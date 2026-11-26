@@ -1,151 +1,283 @@
 package nro.models.player;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
-import nro.models.consts.ConstTaskBadges;
 import nro.models.item.Item;
-import nro.models.item.Item.ItemOption;
-import nro.models.task.BadgesTaskService;
 
 /**
  *
- * @author By Mr Blue
+ * @author By Mr Blue (Refactored by Antigravity)
  *
  */
 public class Inventory {
 
-    public static final long LIMIT_GOLD = 200_000_000_000L;
-    public static final int MAX_ITEMS_BAG = 80;
-    public static final int MAX_ITEMS_BOX = 100;
-    public Item trainArmor;
-    public List<String> giftCode;
-    public List<Item> itemsBody;
-    public List<Item> itemsBag;
-    public List<Item> itemsBox;
+    // =========================================================================
+    // HẰNG SỐ GIỚI HẠN VÀNG & TÀI NGUYÊN (CHỐNG TRÀN SỐ int / long)
+    // =========================================================================
+    public static final long LIMIT_GOLD_DEFAULT = 2_000_000_000L;    // Giới hạn vàng mặc định tân thủ (2 tỷ)
+    public static final long LIMIT_GOLD = LIMIT_GOLD_DEFAULT;         // Tương thích ngược với hằng số cũ Inventory.LIMIT_GOLD (2 tỷ)
+    public static final long LIMIT_GOLD_MAX = 200_000_000_000L;       // Trần giới hạn vàng tối đa Server (200 tỷ)
 
-    public List<Item> itemsBoxCrackBall;
-    public List<Item> itemsDaBan;
+    public static final int LIMIT_RESOURCE_MAX = 2_000_000_000;       // Trần tối đa cho Gem, Ruby, Coupon, PointBoss (2 tỷ)
 
-    public long gold;
-    public int gem;
-    public int ruby;
-    public int coupon;
-    public int event;
-    public Iterable<Item> items;
+    // =========================================================================
+    // HẰNG SỐ SỨC CHỨA CÁC NGĂN ĐỒ (MIN / MAX)
+    // =========================================================================
+    public static final int MAX_ITEMS_BODY = 15;                      // Tối đa 15 ô trang bị trên người
+    public static final int MIN_ITEMS_BAG = 20;                       // 20 ô hành trang ban đầu tân thủ
+    public static final int MAX_ITEMS_BAG = 80;                       // Tối đa 80 ô hành trang sau khi mở rộng
+    public static final int MIN_ITEMS_BOX = 20;                       // 20 ô rương đồ tại nhà ban đầu
+    public static final int MAX_ITEMS_BOX = 100;                      // Tối đa 100 ô rương đồ sau khi mở rộng
+    public static final int MIN_ITEMS_BOX_CAI_TRANG = 40;             // 40 ô rương cải trang 1 ngăn phẳng ban đầu
+    public static final int MAX_ITEMS_BOX_CAI_TRANG = 100;            // Tối đa 100 ô rương cải trang sau khi mở rộng
+    public static final int MAX_ITEMS_BOX_LUCKY_ROUND = 100;          // 100 ô rương chứa phần thưởng vòng quay may mắn
+    public static final int MAX_ITEMS_DA_BAN = 10;                    // 10 ô lưu trữ vật phẩm đã bán để chuộc lại
+
+    // =========================================================================
+    // DANH SÁCH CÁC NGĂN CHỨA VẬT PHẨM
+    // =========================================================================
+    public Item trainArmor;                                           // Áo giáp luyện tập đang mặc
+    public List<Item> itemsBody;                                      // 15 ô trang bị trên người
+    public List<Item> itemsBag;                                       // Hành trang cá nhân
+    public List<Item> itemsBox;                                       // Rương đồ tĩnh tại nhà
+    public List<Item> itemsBoxCaiTrang;                               // Rương thời trang 1 ngăn phẳng (chứa 7 loại phụ kiện)
+    public List<Item> itemsBoxLuckyRound;                             // Rương phụ nhận thưởng vòng quay may mắn
+    public List<Item> itemsDaBan;                                     // Danh sách vật phẩm đã bán để chuộc lại
+
+    // =========================================================================
+    // TIỀN TỆ & GIỚI HẠN TÀI NGUYÊN NHÂN VẬT
+    // =========================================================================
+    public long gold;                                                 // Vàng hiện có
+    public long limitGold = LIMIT_GOLD_DEFAULT;                       // Giới hạn vàng cá nhân của người chơi (mặc định 2 tỷ)
+
+    public int gem;                                                   // Ngọc xanh hiện có
+    public int ruby;                                                  // Hồng ngọc hiện có
+    public int coupon;                                                // Điểm vé/coupon quay thưởng
+    public int pointBoss;                                             // Điểm săn Boss
+    public int event;                                                 // Điểm sự kiện (săn boss, đổi quà)
 
     public Inventory() {
-        itemsBody = new ArrayList<>();
-        itemsBag = new ArrayList<>();
-        itemsBox = new ArrayList<>();
-        itemsBoxCrackBall = new ArrayList<>();
-        itemsDaBan = new ArrayList<>();
-        giftCode = new ArrayList<>();
+        // Cấp phát initialCapacity chính xác để tránh mảng bị resize liên tục
+        this.itemsBody = new ArrayList<>(MAX_ITEMS_BODY);
+        this.itemsBag = new ArrayList<>(MIN_ITEMS_BAG);
+        this.itemsBox = new ArrayList<>(MIN_ITEMS_BOX);
+        this.itemsBoxCaiTrang = new ArrayList<>(MIN_ITEMS_BOX_CAI_TRANG);
+        this.itemsBoxLuckyRound = new ArrayList<>(MAX_ITEMS_BOX_LUCKY_ROUND); // Danh sách rỗng, add khi quay thưởng
+        this.itemsDaBan = new ArrayList<>(MAX_ITEMS_DA_BAN);                  // Danh sách rỗng, add khi bán đồ
+    }
+
+    // =========================================================================
+    // [REFACTOR OOP] KHỞI TẠO TÀI NGUYÊN & TRANG BỊ CHO NHÂN VẬT TÂN THỦ
+    // Tự quản lý toàn bộ giá trị mặc định của Inventory thay vì để rải rác bên ngoài Player
+    // =========================================================================
+    public void initDefaultNewPlayer() {
+        this.gold = 0;                                                 // Vàng ban đầu: 0
+        this.limitGold = LIMIT_GOLD_DEFAULT;                           // Giới hạn vàng ban đầu tân thủ: 2 tỷ
+        this.gem = 0;                                                  // Ngọc xanh ban đầu: 0
+        this.ruby = 0;                                                 // Hồng ngọc ban đầu: 0
+        this.coupon = 0;                                               // Điểm coupon ban đầu: 0
+        this.pointBoss = 0;                                            // Điểm săn boss ban đầu: 0
+        initDefaultSlots();                                            // Khởi tạo các ô trang bị và rương đồ mặc định
+    }
+
+    // =========================================================================
+    // KHỞI TẠO CÁC Ô TRANG BỊ & HÀNH TRANG BAN ĐẦU
+    // =========================================================================
+    private void initDefaultSlots() {
+        initSlotList(this.itemsBody, MAX_ITEMS_BODY);
+        initSlotList(this.itemsBag, MIN_ITEMS_BAG);
+        initSlotList(this.itemsBox, MIN_ITEMS_BOX);
+        initSlotList(this.itemsBoxCaiTrang, MIN_ITEMS_BOX_CAI_TRANG);
+        // itemsBoxLuckyRound và itemsDaBan giữ rỗng ban đầu để tiết kiệm RAM Heap
+        this.itemsBoxLuckyRound.clear();
+        this.itemsDaBan.clear();
+    }
+
+    private void initSlotList(List<Item> list, int count) {
+        list.clear();
+        for (int i = 0; i < count; i++) {
+            list.add(new Item());
+        }
+    }
+
+    // =========================================================================
+    // GETTER GIỚI HẠN VÀ TÀI NGUYÊN
+    // =========================================================================
+    public long getLimitGold() {
+        if (this.limitGold < LIMIT_GOLD_DEFAULT) {
+            return LIMIT_GOLD_DEFAULT;
+        }
+        return Math.min(this.limitGold, LIMIT_GOLD_MAX);
+    }
+
+    public long getGold() {
+        return this.gold;
     }
 
     public int getGem() {
         return this.gem;
     }
 
-    public int getParam(Item it, int id) {
-        for (ItemOption op : it.itemOptions) {
-            if (op != null && op.optionTemplate.id == id) {
-                return op.param;
-            }
-        }
-        return 0;
+    public int getRuby() {
+        return this.ruby;
     }
 
-    public boolean haveOption(List<Item> l, int index, int id) {
-        Item it = l.get(index);
-        if (it != null && it.isNotNullItem()) {
-            return it.itemOptions.stream().anyMatch(op -> op != null && op.optionTemplate.id == id);
+    public int getCoupon() {
+        return this.coupon;
+    }
+
+    public int getPointBoss() {
+        return this.pointBoss;
+    }
+
+    // =========================================================================
+    // CÁC HÀM CỘNG AN TOÀN (CHỐNG TRÀN SỐ NGUYÊN int / long)
+    // Sử dụng thuật toán: if (amount >= max - current) => current = max
+    // =========================================================================
+    public void addGold(long amount) {
+        if (amount <= 0) return;
+        long max = getLimitGold();
+        if (amount >= max - this.gold) {
+            this.gold = max;
+        } else {
+            this.gold += amount;
+        }
+    }
+
+    public void addGem(int amount) {
+        if (amount <= 0) return;
+        if (amount >= LIMIT_RESOURCE_MAX - this.gem) {
+            this.gem = LIMIT_RESOURCE_MAX;
+        } else {
+            this.gem += amount;
+        }
+    }
+
+    public void addRuby(int amount) {
+        if (amount <= 0) return;
+        if (amount >= LIMIT_RESOURCE_MAX - this.ruby) {
+            this.ruby = LIMIT_RESOURCE_MAX;
+        } else {
+            this.ruby += amount;
+        }
+    }
+
+    public void addCoupon(int amount) {
+        if (amount <= 0) return;
+        if (amount >= LIMIT_RESOURCE_MAX - this.coupon) {
+            this.coupon = LIMIT_RESOURCE_MAX;
+        } else {
+            this.coupon += amount;
+        }
+    }
+
+    public void addPointBoss(int amount) {
+        if (amount <= 0) return;
+        if (amount >= LIMIT_RESOURCE_MAX - this.pointBoss) {
+            this.pointBoss = LIMIT_RESOURCE_MAX;
+        } else {
+            this.pointBoss += amount;
+        }
+    }
+
+    // =========================================================================
+    // CÁC HÀM TRỪ TIỀN NGUYÊN TỬ (ATOMIC SUB - CHỐNG BUG KINH TẾ)
+    // =========================================================================
+    public boolean trySubGold(long amount) {
+        if (amount <= 0) return true;
+        if (this.gold >= amount) {
+            this.gold -= amount;
+            return true;
         }
         return false;
     }
 
-    public void subGem(int num) {
-        this.gem -= num;
-    }
-
-    public void subGold(int num) {
-        this.gold -= num;
-    }
-
-    public void addGold(int gold) {
-        this.gold += gold;
-        if (this.gold > LIMIT_GOLD) {
-            this.gold = LIMIT_GOLD;
+    public boolean trySubGem(int amount) {
+        if (amount <= 0) return true;
+        if (this.gem >= amount) {
+            this.gem -= amount;
+            return true;
         }
+        return false;
     }
 
+    public boolean trySubRuby(int amount) {
+        if (amount <= 0) return true;
+        if (this.ruby >= amount) {
+            this.ruby -= amount;
+            return true;
+        }
+        return false;
+    }
+
+    public boolean trySubCoupon(int amount) {
+        if (amount <= 0) return true;
+        if (this.coupon >= amount) {
+            this.coupon -= amount;
+            return true;
+        }
+        return false;
+    }
+
+    public boolean trySubPointBoss(int amount) {
+        if (amount <= 0) return true;
+        if (this.pointBoss >= amount) {
+            this.pointBoss -= amount;
+            return true;
+        }
+        return false;
+    }
+
+    public void subGold(long amount) {
+        trySubGold(amount);
+    }
+
+    public void subGem(int amount) {
+        trySubGem(amount);
+    }
+
+    public void subRuby(int amount) {
+        trySubRuby(amount);
+    }
+
+    public void subCoupon(int amount) {
+        trySubCoupon(amount);
+    }
+
+    public void subPointBoss(int amount) {
+        trySubPointBoss(amount);
+    }
+
+    // =========================================================================
+    // GIẢI PHÓNG BỘ NHỚ RAM (NULL-SAFE DISPOSE CHỐNG MEMORY LEAK)
+    // =========================================================================
     public void dispose() {
         if (this.trainArmor != null) {
             this.trainArmor.dispose();
+            this.trainArmor = null;
         }
-        this.trainArmor = null;
-        if (this.itemsBody != null) {
-            for (Item it : this.itemsBody) {
-                it.dispose();
-            }
-            this.itemsBody.clear();
-        }
-        if (this.itemsBag != null) {
-            for (Item it : this.itemsBag) {
-                it.dispose();
-            }
-            this.itemsBag.clear();
-        }
-        if (this.itemsBox != null) {
-            for (Item it : this.itemsBox) {
-                it.dispose();
-            }
-            this.itemsBox.clear();
-        }
-        if (this.itemsBoxCrackBall != null) {
-            for (Item it : this.itemsBoxCrackBall) {
-                it.dispose();
-            }
-            this.itemsBoxCrackBall.clear();
-        }
-        if (this.itemsDaBan != null) {
-            for (Item it : this.itemsDaBan) {
-                it.dispose();
-            }
-            this.itemsDaBan.clear();
-        }
+        disposeList(this.itemsBody);
+        disposeList(this.itemsBag);
+        disposeList(this.itemsBox);
+        disposeList(this.itemsBoxCaiTrang);
+        disposeList(this.itemsBoxLuckyRound);
+        disposeList(this.itemsDaBan);
+
         this.itemsBody = null;
         this.itemsBag = null;
         this.itemsBox = null;
-        this.itemsBoxCrackBall = null;
+        this.itemsBoxCaiTrang = null;
+        this.itemsBoxLuckyRound = null;
         this.itemsDaBan = null;
     }
 
-    public void checkAndUpdateMeRongBadges(Player player) {
-        Set<Integer> checkedItemIds = new HashSet<>();
-
-        List<List<Item>> inventories = Arrays.asList(
-                this.itemsBag,
-                this.itemsBox,
-                this.itemsBody
-        );
-
-        for (List<Item> inventory : inventories) {
-            for (Item item : inventory) {
-                if (item != null && isPermanent(item)) {
-                    int itemId = item.template.id;
-                    if (itemId >= 1765 && itemId <= 1771 && !checkedItemIds.contains(itemId)) {
-                        BadgesTaskService.updateCountBagesTask(player, ConstTaskBadges.ME_RONG, 1);
-                        checkedItemIds.add(itemId);
-                    }
-                }
+    private void disposeList(List<Item> items) {
+        if (items == null) return;
+        for (Item it : items) {
+            if (it != null) {
+                it.dispose();
             }
         }
-    }
-
-    private boolean isPermanent(Item item) {
-        return item != null && item.getOptionById(93) == null;
+        items.clear();
     }
 }

@@ -2,7 +2,7 @@ package nro.models.shop;
 
 import nro.models.player.Player;
 import java.util.ArrayList;
-import nro.models.services.InventoryService;
+import nro.services.InventoryService;
 
 /**
  *

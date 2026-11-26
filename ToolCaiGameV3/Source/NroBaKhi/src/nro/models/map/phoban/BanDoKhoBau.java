@@ -7,12 +7,12 @@ import nro.models.map.TrapMap;
 import nro.models.map.Zone;
 import nro.models.mob.Mob;
 import nro.models.player.Player;
-import nro.models.services.ItemTimeService;
-import nro.models.map.service.MapService;
-import nro.models.services.Service;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.TimeUtil;
-import nro.models.utils.Util;
+import nro.services.ItemTimeService;
+import nro.services.map.MapService;
+import nro.services.Service;
+import nro.services.map.ChangeMapService;
+import nro.utils.TimeUtil;
+import nro.utils.Util;
 import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -114,7 +114,7 @@ public class BanDoKhoBau extends AbstractClanDungeon {
             this.init();
             sendTextTime();
         } catch (Exception e) {
-            nro.models.utils.Logger.logException(BanDoKhoBau.class, e);
+            nro.utils.Logger.logException(BanDoKhoBau.class, e);
             this.dispose();
         }
     }
@@ -175,7 +175,7 @@ public class BanDoKhoBau extends AbstractClanDungeon {
                     );
                     this.bosses.add(boss);
                 } catch (Exception exception) {
-                    nro.models.utils.Logger.logException(BanDoKhoBau.class, exception);
+                    nro.utils.Logger.logException(BanDoKhoBau.class, exception);
                 }
             }
         }

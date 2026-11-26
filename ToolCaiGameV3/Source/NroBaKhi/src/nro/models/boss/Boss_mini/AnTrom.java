@@ -3,22 +3,22 @@ package nro.models.boss.Boss_mini;
 import nro.models.boss.Boss;
 import nro.models.boss.BossData;
 import nro.models.boss.BossID;
-import nro.models.consts.BossStatus;
-import static nro.models.consts.BossType.ANTROM;
-import nro.models.consts.ConstPlayer;
-import nro.models.consts.ConstTaskBadges;
+import nro.consts.BossStatus;
+import static nro.consts.BossType.ANTROM;
+import nro.consts.ConstPlayer;
+import nro.consts.ConstTaskBadges;
 import nro.models.map.ItemMap;
 import nro.models.map.Zone;
 import nro.models.player.Player;
-import nro.models.services.EffectSkillService;
-import nro.models.services.Service;
-import nro.models.services.SkillService;
-import nro.models.map.service.ChangeMapService;
-import nro.models.map.service.MapService;
-import nro.models.services.PlayerService;
+import nro.services.EffectSkillService;
+import nro.services.Service;
+import nro.services.SkillService;
+import nro.services.map.ChangeMapService;
+import nro.services.map.MapService;
+import nro.services.PlayerService;
 import nro.models.skill.Skill;
-import nro.models.task.BadgesTaskService;
-import nro.models.utils.Util;
+import nro.services.BadgesTaskService;
+import nro.utils.Util;
 
 public class AnTrom extends Boss {
 

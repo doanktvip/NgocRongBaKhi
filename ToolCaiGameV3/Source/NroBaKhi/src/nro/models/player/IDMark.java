@@ -1,6 +1,6 @@
 package nro.models.player;
 
-import nro.models.consts.ConstNpc;
+import nro.consts.ConstNpc;
 import nro.models.npc.Npc;
 import nro.models.shop.Shop;
 import lombok.Data;

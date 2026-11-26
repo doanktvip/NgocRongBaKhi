@@ -13,6 +13,23 @@ public class Charms {
         this.player = player;
     }
 
+    // =========================================================================
+    // [REFACTOR OOP] KHỞI TẠO MỐC THỜI GIAN BÙA MẶC ĐỊNH
+    // Gán mốc thời gian bắt đầu từ thời điểm tạo nhân vật
+    // =========================================================================
+    public void initDefaultCharms(long time) {
+        this.tdTriTue = time;                       // Thời hạn Bùa trí tuệ
+        this.tdManhMe = time;                       // Thời hạn Bùa mạnh mẽ
+        this.tdDaTrau = time;                       // Thời hạn Bùa da trâu
+        this.tdOaiHung = time;                      // Thời hạn Bùa oai hùng
+        this.tdBatTu = time;                        // Thời hạn Bùa bất tử
+        this.tdDeoDai = time;                       // Thời hạn Bùa dẻo dai
+        this.tdThuHut = time;                       // Thời hạn Bùa thu hút
+        this.tdDeTu = time;                         // Thời hạn Bùa đệ tử
+        this.tdTriTue3 = time;                      // Thời hạn Bùa trí tuệ x3
+        this.tdTriTue4 = time;                      // Thời hạn Bùa trí tuệ x4
+    }
+
     public long tdTriTue;
     public long tdManhMe;
     public long tdDaTrau;

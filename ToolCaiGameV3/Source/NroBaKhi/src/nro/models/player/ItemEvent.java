@@ -1,6 +1,6 @@
 package nro.models.player;
 
-import nro.models.utils.Util;
+import nro.utils.Util;
 
 /**
  *

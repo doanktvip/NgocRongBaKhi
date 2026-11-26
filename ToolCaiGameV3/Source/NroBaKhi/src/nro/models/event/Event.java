@@ -1,10 +1,10 @@
 package nro.models.event;
 
 import nro.models.boss.Boss_Manager.BossManager;
-import nro.models.ievent.IEvent;
-import nro.models.map.service.MapService;
+import nro.models.event.interfaces.IEvent;
+import nro.services.map.MapService;
 import nro.models.npc.NpcFactory;
-import nro.models.utils.Logger;
+import nro.utils.Logger;
 
 public abstract class Event implements IEvent {
 

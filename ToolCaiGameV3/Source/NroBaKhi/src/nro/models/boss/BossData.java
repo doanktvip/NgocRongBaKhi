@@ -1,6 +1,6 @@
 package nro.models.boss;
 
-import nro.models.consts.AppearType;
+import nro.consts.AppearType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

@@ -2,9 +2,9 @@ package nro.models.item;
 
 import nro.models.player.NPoint;
 import nro.models.player.Player;
-import nro.models.services.Service;
-import nro.models.utils.Util;
-import nro.models.services.ItemTimeService;
+import nro.services.Service;
+import nro.utils.Util;
+import nro.services.ItemTimeService;
 
 public class ItemTime {
 

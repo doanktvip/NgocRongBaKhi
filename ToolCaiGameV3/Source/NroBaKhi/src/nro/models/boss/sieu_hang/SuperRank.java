@@ -1,22 +1,22 @@
 package nro.models.boss.sieu_hang;
 
 
-import nro.models.consts.ConstRatio;
+import nro.consts.ConstRatio;
 import nro.models.boss.Boss;
 import nro.models.boss.BossData;
 import nro.models.boss.Boss_Manager.OtherBossManager;
-import nro.models.consts.BossStatus;
-import nro.models.consts.BossType;
-import nro.models.consts.ConstSuperRank;
+import nro.consts.BossStatus;
+import nro.consts.BossType;
+import nro.consts.ConstSuperRank;
 import nro.models.player.Player;
-import nro.models.services.EffectSkillService;
-import nro.models.services.PlayerService;
-import nro.models.services.Service;
-import nro.models.services.SkillService;
-import nro.models.map.service.ChangeMapService;
-import nro.models.services_func.UseItem;
-import nro.models.utils.SkillUtil;
-import nro.models.utils.Util;
+import nro.services.EffectSkillService;
+import nro.services.PlayerService;
+import nro.services.Service;
+import nro.services.SkillService;
+import nro.services.map.ChangeMapService;
+import nro.services.func.UseItem;
+import nro.models.skill.SkillUtil;
+import nro.utils.Util;
 import nro.models.skill.Skill;
 import nro.models.map.MaBuHold;
 
@@ -189,10 +189,6 @@ public abstract class SuperRank extends Boss {
                 this.precentMabuHold++;
                 damage = 1;
             }
-            if (plAtt != null && this.nPoint.islinhthuydanhbac) {
-                Service.gI().sendThongBao(plAtt, "Không thể tấn công! Vì người chơi này đã nạp lần đầu!");
-                return 0;
-            }
 
             if (plAtt != null && plAtt.playerSkill.skillSelect != null) {
                 switch (plAtt.playerSkill.skillSelect.template.id) {
@@ -223,34 +219,15 @@ public abstract class SuperRank extends Boss {
                     case Skill.QUA_CAU_KENH_KHI:
                     case Skill.MAKANKOSAPPO:
                     case Skill.DICH_CHUYEN_TUC_THOI:
-                        tlNeDon -= plAtt.nPoint.tlchinhxac;
+                        tlNeDon -= plAtt.nPoint.tlChinhXac;
                         break;
                     default:
                         tlNeDon = 0;
                         break;
                 }
 
-                switch (plAtt.playerSkill.skillSelect.template.id) {
-                    case Skill.KAMEJOKO:
-                    case Skill.MASENKO:
-                    case Skill.ANTOMIC:
-                        if (tlGiap - plAtt.nPoint.tlxgc >= 0) {
-                            tlGiap -= plAtt.nPoint.tlxgc;
-                        } else {
-                            tlGiap = 0;
-                        }
-                        break;
-                    case Skill.DRAGON:
-                    case Skill.DEMON:
-                    case Skill.GALICK:
-                    case Skill.LIEN_HOAN:
-                    case Skill.KAIOKEN:
-                        if (tlGiap - plAtt.nPoint.tlxgcc >= 0) {
-                            tlGiap -= plAtt.nPoint.tlxgcc;
-                        } else {
-                            tlGiap = 0;
-                        }
-                        break;
+                if (plAtt.nPoint.tlXuyenGiap > 0) {
+                    tlGiap = Math.max(0, tlGiap - plAtt.nPoint.tlXuyenGiap);
                 }
             }
 

@@ -1,77 +1,83 @@
 package nro.models.player;
 
+import nro.services.PlayerAppearanceService;
 import java.time.LocalDateTime;
-import nro.models.utils.Functions;
+import nro.utils.Functions;
 import nro.models.npc.NonInteractiveNPC;
 import nro.models.radar.Card;
 import nro.models.radar.RadarCard;
-import nro.models.services.RadarService;
+import nro.services.RadarService;
 import nro.models.map.timed_map.MajinBuuService;
 import nro.models.skill.PlayerSkill;
+import nro.models.task.SideTask;
+import nro.models.task.ClanTask;
+import nro.models.task.TaskMain;
+import nro.server.Manager;
+import nro.services.IntrinsicService;
 import java.util.List;
 import nro.models.clan.Clan;
 import nro.models.intrinsic.IntrinsicPlayer;
 import nro.models.item.Item;
 import nro.models.item.ItemTime;
 import nro.models.npc.MagicTree;
-import nro.models.consts.ConstPlayer;
-import nro.models.consts.ConstTask;
+import nro.consts.ConstPlayer;
+import nro.consts.ConstTask;
 import nro.models.npc.MabuEgg;
 import nro.models.mob.MobMe;
-import nro.models.data.DataGame;
+import nro.data.DataGame;
 import nro.models.clan.ClanMember;
-import nro.models.consts.ConstAchievement;
+import nro.consts.ConstAchievement;
 import nro.models.map.Zone;
-import nro.models.interfaces.IPVP;
-import nro.models.matches.TYPE_LOSE_PVP;
+import nro.interfaces.IPVP;
+import nro.systems.matches.TYPE_LOSE_PVP;
 import nro.models.skill.Skill;
-import nro.models.services.Service;
-import nro.models.network.MySession;
+import nro.services.Service;
+import nro.network.MySession;
 import nro.models.task.TaskPlayer;
 import nro.models.map.timed_map.TimedMapManager;
-import nro.models.network.Message;
-import nro.models.server.Client;
-import nro.models.services.EffectSkillService;
-import nro.models.services.FriendAndEnemyService;
-import nro.models.map.service.MapService;
-import nro.models.services.PetService;
-import nro.models.services.PlayerService;
-import nro.models.services.TaskService;
-import nro.models.map.service.ChangeMapService;
-import nro.models.combine.Combine;
-import nro.models.consts.ConstDailyGift;
-import nro.models.utils.Logger;
-import nro.models.utils.Util;
+import nro.network.Message;
+import nro.server.Client;
+import nro.services.EffectSkillService;
+import nro.services.FriendAndEnemyService;
+import nro.services.map.MapService;
+import nro.services.PetService;
+import nro.services.PlayerService;
+import nro.services.TaskService;
+import nro.services.map.ChangeMapService;
+import nro.systems.combine.Combine;
+import nro.consts.ConstDailyGift;
+import nro.utils.Logger;
+import nro.utils.Util;
 import java.util.ArrayList;
 import lombok.Getter;
 import lombok.Setter;
 import nro.models.map.timed_map.BlackBallWarService;
-import nro.models.matches.giai_dau.The23rdMartialArtCongressManager;
+import nro.systems.matches.giai_dau.The23rdMartialArtCongressManager;
 import nro.models.map.ItemMap;
 import nro.models.map.MaBuHold;
 import nro.models.map.timed_map.MajinBuu14H;
-import nro.models.services_dungeon.SuperDivineWaterService;
-import nro.models.matches.dai_hoi_vo_thuat.The23rdMartialArtCongress;
-import nro.models.daily_Giftcode.DailyGiftData;
-import nro.models.daily_Giftcode.DailyGiftService;
-import nro.models.services.InventoryService;
-import nro.models.services_dungeon.NgocRongNamecService;
-import nro.models.server.Maintenance;
-import nro.models.services.shenron.Shenron_Event;
+import nro.services.dungeon.SuperDivineWaterService;
+import nro.systems.matches.dai_hoi_vo_thuat.The23rdMartialArtCongress;
+import nro.services.daily_giftcode.DailyGiftData;
+import nro.services.daily_giftcode.DailyGiftService;
+import nro.services.InventoryService;
+import nro.services.dungeon.NgocRongNamecService;
+import nro.server.Maintenance;
+import nro.services.shenron.Shenron_Event;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.concurrent.Executors;
-import nro.models.minigame.ChonAiDay_Gem;
-import nro.models.minigame.ChonAiDay_Gold;
+import nro.systems.minigame.ChonAiDay_Gem;
+import nro.systems.minigame.ChonAiDay_Gold;
 import nro.models.npc.DuaHauEgg;
-import nro.models.player_badges.Badges;
-import nro.models.player_badges.BadgesData;
-import nro.models.services.ItemTimeService;
+import nro.models.player.badges.Badges;
+import nro.models.player.badges.BadgesData;
+import nro.services.ItemTimeService;
 import nro.models.task.BadgesTask;
-import nro.models.task.BadgesTaskService;
+import nro.services.BadgesTaskService;
 
 /**
  *
@@ -80,283 +86,318 @@ import nro.models.task.BadgesTaskService;
  */
 public class Player implements Runnable {
 
-    public long lastTimeEatPea;
-    public Map<Integer, Long> activeEffects = new HashMap<>();
+    // =========================================================================
+    // PHẦN 1: THÔNG TIN CƠ BẢN NHÂN VẬT (ÁNH XẠ 1:1 VỚI BẢNG PLAYER CSDL MYSQL)
+    // =========================================================================
     @Setter
     @Getter
-    public MySession session;
-    public long id;
-    public String name;
-    public byte gender;
-    public boolean isNewMember;
-    public short head;
-    public short body;
-    public short leg;
-    public int deltaTime;
-    public byte typePk;
-    public byte cFlag;
-    public boolean haveTennisSpaceShip;
-    public Badges badges;
-    public boolean isBot;
-    public PlayerEvent event;
-    public boolean isCopy;
-    public int point_sukien;
-    public int point_sukien1;
-    public int point_sukien2;
-    public int thachdauwhis = 0;
-    public int DuaHau;
-    public int point_vuahung;
-    public int point_maydam;
-    public long total_damage_maydam;
-    public boolean powerReduced = false;
-    public String originalName;
-    public boolean beforeDispose;
+    public MySession session;               // Phiên kết nối mạng Socket của nhân vật
+    public long id;                         // ID nhân vật (Khóa chính bảng player)
+    public String name;                     // Tên nhân vật
+    public byte gender;                     // Giới tính/Hành tinh (0: Trái Đất, 1: Namếc, 2: Xayda)
+    public boolean isNewMember;             // Cờ đánh dấu thành viên mới
+    public short head;                      // ID ngoại hình phần đầu (tóc)
+    public short body;                      // ID ngoại hình phần thân (áo)
+    public short leg;                       // ID ngoại hình phần chân (quần)
+    public boolean haveTennisSpaceShip;     // Sở hữu tàu vũ trụ Tennis (true/false)
+    public String notify = null;            // Thông báo hiển thị cho người chơi (cột notify)
+    public Date firstTimeLogin;             // Thời gian đăng nhập đầu tiên (cột firstTimeLogin)
 
-    public int mbv = 0;
-    public boolean baovetaikhoan;
-    public long mbvtime;
+    // --- Bang hội & Thành viên ---
+    public Clan clan;                       // Bang hội nhân vật đang tham gia
+    public ClanMember clanMember;           // Thông tin thành viên trong bang
+    public String nameClan;                 // Tên bang hội hiển thị
+    public long lastClanCheckIn = 0;        // Thời gian điểm danh bang hội gần nhất
+    public LocalDateTime lastCheckIn;       // Mốc điểm danh
 
-    public int timeGohome;
+    // --- Bảo mật tài khoản & Mã bảo vệ ---
+    public int mbv = 0;                     // Mã bảo vệ (0 là chưa đặt)
+    public boolean baovetaikhoan;           // Trạng thái kích hoạt khóa bảo vệ tài khoản
+    public long mbvtime;                    // Thời gian hiệu lực / mở khóa mã bảo vệ
 
-    public long lastUpdateGohomeTime;
+    // =========================================================================
+    // PHẦN 2: CÁC ĐỐI TƯỢNG MIỀN / CẤU TRÚC JSON (DOMAIN AGGREGATES & ENTITIES)
+    // =========================================================================
+    public Location location;               // Tọa độ vị trí (x, y) - data_location
+    public NPoint nPoint;                   // Chỉ số sinh mệnh (HP, MP, Dame, Giáp, Chí mạng, Sức mạnh) - data_point
+    public Inventory inventory;             // Túi đồ, rương, vàng ngọc, trang bị - data_inventory & items_*
+    public PlayerSkill playerSkill;         // Bộ kỹ năng chiến đấu & phím tắt - skills & skills_shortcut
+    public TaskPlayer playerTask;           // Hệ thống nhiệm vụ chính, nhiệm vụ ngày, bang - data_task & data_side_task
+    public IntrinsicPlayer playerIntrinsic; // Nội tại nhân vật - data_intrinsic
+    public MagicTree magicTree;             // Cây đậu thần - data_magic_tree
+    public Charms charms;                   // Bùa chú nâng cấp - data_charm
+    public ItemTime itemTime;               // Thời gian hiệu lực các loại bùa / vật phẩm sử dụng - data_item_time
+    public RewardBlackBall rewardBlackBall; // Phần thưởng Ngọc Rồng Đen - data_black_ball
+    public Pet pet;                         // Đệ tử đi theo - pet
+    public NewPet newPet;                   // Thú cưng đi theo mới (NewPet)
+    public MobMe mobMe;                     // Quái theo sau (kỹ năng đẻ trứng)
+    public MabuEgg mabuEgg;                 // Trứng Ma Bư ấp nở - data_mabu_egg
+    public DuaHauEgg DuaHauEgg;             // Trứng dưa hấu sự kiện - data_duahau_egg
+    public List<Friend> friends;            // Danh sách bạn bè - friends
+    public List<Enemy> enemies;             // Danh sách kẻ thù - enemies
+    public List<Card> Cards = new ArrayList<>(); // Bộ thẻ bài Radar - data_card
+    public Achievement achievement;         // Thành tựu người chơi - data_achievement
+    public GiftCode giftCode;               // Lịch sử nhận GiftCode - giftcode
+    public SuperRank superRank;             // Dữ liệu Đấu Trường Siêu Hạng - rank
+    public Badges badges;                   // Danh hiệu nhân vật
+    public List<BadgesData> dataBadges = new ArrayList<>(); // Dữ liệu danh hiệu đã mở
+    public List<BadgesTask> dataTaskBadges = new ArrayList<>(); // Dữ liệu tiến độ nhiệm vụ danh hiệu - dataTaskBadges
+    public List<DailyGiftData> dailyGiftData = new ArrayList<>(); // Dữ liệu điểm danh nhận quà hàng ngày - dailyGift
+    public ItemEvent itemEvent;             // Dữ liệu sự kiện vật phẩm (TVGS, Hoa Hồng, Bánh)
 
-    public boolean goHome;
+    // =========================================================================
+    // PHẦN 3: TRẠNG THÁI VẬN HÀNH RUNTIME TRONG RAM (GAME LOOP & VOLATILE)
+    // =========================================================================
+    public boolean isPlayer;                // Là nhân vật người chơi thật
+    public boolean isPet;                   // Là đệ tử
+    public boolean isNewPet;                // Là Pet loại mới 1
+    public boolean isNewPet1;               // Là Pet loại mới 2
+    public boolean isBoss;                  // Là Boss
+    public boolean isBot;                   // Là Bot giả lập
+    public boolean isCopy;                  // Là phân thân sao chép
+    public boolean isOffline = false;       // Cờ đánh dấu người chơi đang ở trạng thái offline
+    public byte type = 0;                   // Loại đối tượng
+    public byte typePk;                     // Kiểu PK (cờ, đồ sát, thách đấu)
+    public byte cFlag;                      // Cờ hiệu PK (0-8)
+    public IPVP pvp;                        // Phiên giao đấu PVP
+    public byte maxTime = 30;               // Thời gian tối đa trong một số phiên
+    public int deltaTime;                   // Độ trễ điều phối vòng lặp update
 
-    public long lastPkCommesonTime;
+    // --- Vị trí & Di chuyển ---
+    public Zone zone;                       // Khu vực hiện tại nhân vật đang đứng
+    public int mapIdBeforeLogout;           // Map ID lưu lại trước khi logout để phục hồi
+    public Zone mapBeforeCapsule;           // Map trước khi sử dụng capsule bay
+    public List<Zone> mapCapsule;           // Danh sách map trong capsule
+    public int xSend, ySend;                // Tọa độ gửi cho client
+    public boolean isFly;                   // Cờ trạng thái nhân vật đang bay
+    public long timeChangeZone;             // Thời điểm đổi khu vực gần nhất
+    public boolean thongBaoChangeMap;       // Cờ bật thông báo đổi map
+    public String textThongBaoChangeMap;    // Nội dung thông báo đổi map
+    public boolean changeMapVIP;            // Cờ chuyển map VIP
 
-    public boolean callBossPocolo;
-    public Zone zoneSieuThanhThuy;
-    public boolean winSTT;
-    public long lastTimeWinSTT;
-    public long lastTimeUpdateSTT;
+    // --- Sống / Chết & Hồi sinh ---
+    public boolean justRevived;             // Cờ vừa được hồi sinh
+    public long lastTimeRevived;            // Mốc thời gian hồi sinh gần nhất
+    public boolean lostByDeath;             // Thua do bị tiêu diệt
+    public boolean thongBaoThua;            // Cờ thông báo thua cuộc
+    public String textThongBaoThua;         // Nội dung thông báo thua cuộc
+    public long totalDamageTaken;           // Tổng sát thương phải nhận
 
-    public MajinBuu14H maBu2H;
-    public boolean isUntargetable = false;
-    public boolean isMabuHold;
-    public MaBuHold maBuHold;
-    public int precentMabuHold;
-    public boolean isPhuHoMapMabu;
+    // --- Hiệu ứng, Hợp thể & Nâng cấp ---
+    public Map<Integer, Long> activeEffects = new HashMap<>(); // Danh sách ID hiệu ứng và thời hạn hết
+    public SetClothes setClothes;           // Bộ đồ kích hoạt set kích hoạt (SKH)
+    public EffectSkill effectSkill;         // Hiệu ứng kỹ năng (thôi miên, trói, choáng)
+    public EffectSkin effectSkin;           // Hiệu ứng cải trang
+    public Fusion fusion;                   // Trạng thái hợp thể (bông tai porata / lưỡng long nhất thể)
+    public Combine combineNew;              // Thao tác kết hợp / đập đồ / nâng cấp bà Hạt Mít
+    public IDMark idMark;                   // Quản lý cờ menu tương tác, shop, nạp dữ liệu
+    public NewSkill newSkill;               // Kỹ năng mới mở rộng
+    public Satellite satellite;             // Vệ tinh hỗ trợ
+    public DropItem dropItem;               // Xử lý rơi vật phẩm của nhân vật
+    public PlayerEvent event;               // Quản lý sự kiện riêng của người chơi
+    public LearnSkill LearnSkill;           // Học kỹ năng
+    public List<Integer> BoughtSkill = new ArrayList<>(); // Danh sách ID skill đã mua
+    public Item itemLoa = null;             // Vật phẩm loa phóng thanh
 
-    public boolean danhanthoivang;
-    public long lastRewardGoldBarTime;
-    public boolean isMayDoSucManh = false;
+    // --- Thời gian hồi & Chống Spam ---
+    public long lastTimeEatPea;             // Thời gian hồi ăn đậu thần
+    public long lastUseOptionTime;          // Thời điểm sử dụng chức năng gần nhất (chống click spam)
+    public String captcha = "";             // Mã captcha bảo vệ
+    public boolean doesNotAttack;           // Trạng thái bị khóa không thể tấn công
+    public long lastTimePlayerNotAttack;    // Mốc thời gian bắt đầu bị khóa đánh
+    public int timeNotAttack = 1800000;     // Thời lượng khóa đánh (mặc định 30 phút)
+    public String lastChatMessage;          // Tin nhắn chat gần nhất
 
-    public int timesPerDayBDKB = 0;
-    public long lastTimeJoinBDKB;
-    public long lastTimeOpenBDKBSession;
+    // --- Kẻ thù tạm thời & Cơ chế giải phóng ---
+    public List<Player> temporaryEnemies = new ArrayList<>(); // Kẻ thù tạm thời trong phiên PK
+    public boolean beforeDispose;           // Cờ dọn dẹp bộ nhớ trước khi hủy thực thể
+    public Player menuPlayer;               // Nhân vật đang tương tác menu cùng
+    public String originalName;             // Tên gốc ban đầu của nhân vật (trước khi đổi tên/hóa thân)
 
-    public boolean joinCDRD;
-    public long lastTimeJoinCDRD;
-    public boolean talkToThuongDe;
-    public boolean talkToThanMeo;
-    public long timeChangeMap144;
-    public Date firstTimeLogin;
-    public long lastTimeJoinDT;
+    // =========================================================================
+    // PHẦN 4: HỆ THỐNG VIP & LUYỆN TẬP TỰ ĐỘNG (AUTO TRAINING & OFFLINE)
+    // =========================================================================
+    public byte vip;                        // Cấp độ VIP (0: thường, 1-3: VIP)
+    public long timevip;                    // Thời hạn VIP
+    public int vipPurchaseCount;            // Số lần gia hạn VIP
+    public boolean nhanVangNangVIP;         // Đã nhận vàng thưởng nâng cấp VIP chưa
+    public boolean nhanDeTuNangVIP;         // Đã nhận đệ tử nâng cấp VIP chưa
+    public boolean nhanSKHVIP;              // Đã nhận set kích hoạt VIP chưa
+    public int timesPerDayCuuSat;           // Số lần cừu sát trong ngày
+    public long lastTimeCuuSat;             // Thời điểm cừu sát gần nhất
 
-    public int typeChibi;
-    public long lastTimeChibi;
-    public long lastTimeUpdateChibi;
+    // --- Luyện tập Offline & Tự động ---
+    public Traning traning;                 // Bộ điều phối luyện tập
+    public int levelLuyenTap;               // Cấp độ luyện tập
+    public boolean isThachDau;              // Đang trong trạng thái thách đấu luyện tập
+    public int tnsmLuyenTap;                // Tiềm năng sức mạnh tích lũy khi luyện tập
+    public boolean dangKyTapTuDong;         // Cờ đăng ký tập tự động (Auto Train)
+    public long lastTimeOffline;            // Mốc thời gian bắt đầu offline
+    public int mapIdDangTapTuDong;          // Map đăng ký tập tự động
+    public int lastMapOffline;              // Map trước khi offline
+    public int lastZoneOffline;             // Khu vực trước khi offline
+    public int lastXOffline;                // Tọa độ X trước khi offline
+    public String thongBaoTapTuDong;        // Thông báo kết quả tập tự động
+    public boolean teleTapTuDong;           // Dịch chuyển đến bãi tập tự động
+    public int autoTrainState = 0;          // Trạng thái máy luyện tập tự động
 
-    public String captcha = "";
-    public boolean doesNotAttack;
-    public long lastTimePlayerNotAttack;
-    public int timeNotAttack = 1800000;
+    // =========================================================================
+    // PHẦN 5: MINI GAMES, PHÓ BẢN & ĐẤU TRƯỜNG (DUNGEONS & CHALLENGES)
+    // =========================================================================
+    // --- Bản Đồ Kho Báu (BDKB) ---
+    public int timesPerDayBDKB = 0;         // Số lượt đi BDKB trong ngày
+    public long lastTimeJoinBDKB;           // Mốc thời gian tham gia BDKB gần nhất
+    public long lastTimeOpenBDKBSession;    // Mốc thời gian mở phiên BDKB
+    public int levelBDKBDone;               // Cấp độ BDKB cao nhất đã hoàn thành
+    public long timeBDKBDone;               // Thời gian hoàn thành BDKB
+    public long lastTimeUpdateTopBDKB;      // Thời gian cập nhật BXH BDKB
 
-    public boolean isPet;
-    public boolean isNewPet;
-    public boolean isNewPet1;
-    public boolean isBoss;
-    public boolean isPlayer;
-    public IPVP pvp;
-    public byte maxTime = 30;
-    public byte type = 0;
-    public boolean isOffline = false;
+    // --- Con Đường Rắn Độc (CDRD) ---
+    public boolean joinCDRD;                // Cờ tham gia CDRD
+    public long lastTimeJoinCDRD;           // Thời điểm tham gia CDRD gần nhất
+    public boolean talkToThuongDe;          // Đã đối thoại với Thượng Đế
+    public boolean talkToThanMeo;           // Đã đối thoại với Thần Mèo
+    public int levelCDRDDone;               // Cấp độ CDRD cao nhất hoàn thành
+    public long timeCDRDDone;               // Thời gian hoàn thành CDRD
+    public long lastTimeUpdateTopCDRD;      // Cập nhật BXH CDRD
 
-    public String notify = null;
+    // --- Khí Gas Hủy Diệt ---
+    public int levelKhiGasDone;             // Cấp độ Khí Gas hoàn thành
+    public long timeKhiGasDone;             // Thời gian hoàn thành Khí Gas
+    public long lastTimeUpdateTopKhiGas;    // Cập nhật BXH Khí Gas
+    public long destronGas70CompletionCount;// Số lần vượt Khí Gas cấp 70 (KOL)
 
-    public int mapIdBeforeLogout;
-    public List<Zone> mapBlackBall;
-    public List<Zone> mapMaBu;
+    // --- Doanh Trại Độc Nhãn ---
+    public long lastTimeJoinDT;             // Thời điểm tham gia Doanh Trại gần nhất
 
-    public List<Player> temporaryEnemies = new ArrayList<>();
-    public List<String> textRuongGo = new ArrayList<>();
-    public Zone zone;
-    public Zone mapBeforeCapsule;
-    public List<Zone> mapCapsule;
-    public Pet pet;
-    public NewPet newPet;
-    public MobMe mobMe;
-    public Location location;
-    public SetClothes setClothes;
-    public EffectSkill effectSkill;
-    public MabuEgg mabuEgg;
-    public DuaHauEgg DuaHauEgg;
-    public TaskPlayer playerTask;
-    public ItemTime itemTime;
-    public Fusion fusion;
-    public MagicTree magicTree;
-    public IntrinsicPlayer playerIntrinsic;
-    public Inventory inventory;
-    public PlayerSkill playerSkill;
-    public Combine combineNew;
-    public IDMark idMark;
-    public Charms charms;
-    public EffectSkin effectSkin;
-    public NPoint nPoint;
-    public RewardBlackBall rewardBlackBall;
-    public FightMabu fightMabu;
-    public NewSkill newSkill;
-    public Satellite satellite;
-    public Achievement achievement;
-    public GiftCode giftCode;
-    public Traning traning;
+    // --- Rương Gỗ & Đại Hội Võ Thuật 23 ---
+    public int levelWoodChest;              // Cấp độ mở rương gỗ
+    public long goldChallenge;              // Vàng đặt cược thách đấu
+    public long rubyChallenge;              // Hồng ngọc đặt cược
+    public long lastTimeRewardWoodChest;    // Thời điểm nhận thưởng rương gỗ gần nhất
+    public List<Item> itemsWoodChest = new ArrayList<>(); // Danh sách vật phẩm trong rương gỗ
+    public int indexWoodChest;              // Chỉ mục ô rương gỗ đang mở
+    public List<String> textRuongGo = new ArrayList<>(); // Nội dung ghi chú rương gỗ
+    public long lastTimePKDHVT23;           // Thời điểm PK tại ĐHVT 23 gần nhất
+    public boolean isPKDHVT;                // Cờ đang trong trận ĐHVT
+    public long martialArtsTournamentWins;  // Số lần vô địch ĐHVT (KOL)
 
-    public Clan clan;
-    public ClanMember clanMember;
+    // --- Võ Đài Sinh Tử (VDST) ---
+    public long lastTimePKVoDaiSinhTu;      // Thời điểm PK Võ Đài Sinh Tử gần nhất
+    public boolean haveRewardVDST;          // Có phần thưởng VDST đang chờ nhận
+    public int thoiVangVoDaiSinhTu;         // Số thỏi vàng thưởng VDST
+    public long timePKVDST;                 // Thời gian trận đấu VDST
 
-    public List<Friend> friends;
-    public List<Enemy> enemies;
+    // --- Siêu Thần Thủy (STT) & Pocolo ---
+    public boolean callBossPocolo;          // Cờ gọi Boss Piccolo
+    public Zone zoneSieuThanhThuy;          // Vùng đấu Siêu Thần Thủy
+    public boolean winSTT;                  // Thắng trận Siêu Thần Thủy
+    public long lastTimeWinSTT;             // Mốc thời gian thắng STT gần nhất
+    public long lastTimeUpdateSTT;          // Mốc cập nhật STT
 
-    public boolean justRevived;
-    public long lastTimeRevived;
+    // --- Map Ma Bư 14H / 2H ---
+    public MajinBuu14H maBu2H;              // Phiên map Ma Bư 14H
+    public boolean isUntargetable = false;  // Không thể bị chọn làm mục tiêu
+    public boolean isMabuHold;              // Bị Ma Bư trói/giữ
+    public MaBuHold maBuHold;               // Đối tượng giữ của Ma Bư
+    public int precentMabuHold;             // Tỷ lệ thoát khỏi Ma Bư giữ
+    public boolean isPhuHoMapMabu;          // Cờ hưởng bùa hộ mệnh map Ma Bư
+    public FightMabu fightMabu;             // Chiến đấu Ma Bư
+    public List<Zone> mapMaBu;              // Danh sách khu vực map Ma Bư
 
-    public long timeChangeZone;
-    public long lastUseOptionTime;
+    // --- Sự Kiện Gọi Rồng Thần (Shenron) ---
+    public long lastTimeShenronAppeared;    // Mốc thời gian Rồng Thần xuất hiện gần nhất
+    public boolean isShenronAppear;         // Cờ Rồng Thần đang xuất hiện
+    public Shenron_Event shenronEvent;      // Bộ xử lý sự kiện Rồng Thần
 
-    public short idNRNM = -1;
-    public short idGo = -1;
-    public long lastTimePickNRNM;
+    // --- Ngọc Rồng Sao Đen (Black Ball War) ---
+    public List<Zone> mapBlackBall;         // Danh sách zone map Ngọc Rồng Sao Đen
 
-    public List<Card> Cards = new ArrayList<>();
+    // --- Ngọc Rồng Namếc ---
+    public short idNRNM = -1;               // ID Ngọc Rồng Namếc đang nhặt
+    public short idGo = -1;                 // ID chỉ hướng di chuyển
+    public long lastTimePickNRNM;           // Mốc thời gian nhặt NRNM gần nhất
 
-    public int levelWoodChest;
-    public long goldChallenge;
-    public long rubyChallenge;
-    public long lastTimeRewardWoodChest;
-    public List<Item> itemsWoodChest = new ArrayList<>();
-    public int indexWoodChest;
-    public long lastTimePKDHVT23;
+    // =========================================================================
+    // PHẦN 6: SỰ KIỆN, NHIỆM VỤ KOL & CÁC BIẾN TÍCH LŨY (EVENTS & STATS)
+    // =========================================================================
+    // --- Nhiệm vụ KOL ---
+    public int kolQuestStage;               // Giai đoạn tiến độ nhiệm vụ KOL
+    public int kolVIPQuestStage;            // Giai đoạn tiến độ nhiệm vụ KOL VIP
+    public long dailySuperHardQuestCompletionCount; // Số lần hoàn thành nhiệm vụ siêu khó trong ngày
+    public long bossBabyDefeatParticipationCount;   // Số lần tham gia tiêu diệt Boss Baby
+    public long monsterKillCountAutoTrain;          // Số lượng quái tiêu diệt trong chế độ luyện tập
 
-    public boolean lostByDeath;
+    // --- Điểm Tích Lũy Sự Kiện ---
+    public int point_sukien;                // Điểm sự kiện chung
+    public int point_sukien1;               // Điểm sự kiện phân loại 1
+    public int point_sukien2;               // Điểm sự kiện phân loại 2
+    public int point_vuahung;               // Điểm sự kiện Vua Hùng
+    public int point_maydam;                // Điểm máy đấm
+    public long total_damage_maydam;        // Tổng sát thương tích lũy máy đấm
+    public int thachdauwhis = 0;            // Thách đấu Whis
+    public int DuaHau;                      // Điểm dưa hấu
+    public long thoiGianBatDauTrong;        // Thời gian bắt đầu trồng dưa
+    public int soLuongDuaTrongHomNay;       // Số lượng dưa đã trồng trong ngày
+    public int rewardEggs;                  // Trứng thưởng
+    private long duaHauStartTime;           // Thời điểm bắt đầu dưa hấu
+    public int mamcay;                      // Mầm cây
+    public long timemamcay;                 // Thời gian mầm cây
+    public int tayThong;                    // Cây thông Noel
 
-    public boolean isPKDHVT;
+    // --- Điểm Phân Loại Sự Kiện (Event Points 1-6) ---
+    public int eventPointType1;             // Điểm sự kiện loại 1
+    public int eventPointType2;             // Điểm sự kiện loại 2
+    public int eventPointType3;             // Điểm sự kiện loại 3
+    public int eventPointType4;             // Điểm sự kiện loại 4
+    public int eventPointType5;             // Điểm sự kiện loại 5
+    public int eventPointType6;             // Điểm sự kiện loại 6
+    public boolean checkDailyReward;        // Đã nhận thưởng ngày chưa
+    public boolean checkTopReward1;         // Đã nhận thưởng Top 1 chưa
+    public boolean checkTopReward2;         // Đã nhận thưởng Top 2 chưa
+    public boolean checkTopReward3;         // Đã nhận thưởng Top 3 chưa
 
-    public int xSend;
-    public int ySend;
-    public boolean isFly;
+    // --- Con Số May Mắn & Vàng/Ngọc Mini Game ---
+    public int gemNormar;                   // Ngọc thường minigame
+    public int gemVIP;                      // Ngọc VIP minigame
+    public int goldNormar;                  // Vàng thường minigame
+    public int goldVIP;                     // Vàng VIP minigame
+    public int id_CSMM_Gold;                // ID phiên con số may mắn vàng
 
-    // shenron event
-    public long lastTimeShenronAppeared;
-    public boolean isShenronAppear;
-    public Shenron_Event shenronEvent;
+    // --- Bình Chọn Hạt Mít & Người Chơi ---
+    public int binhChonHatMit;              // Điểm bình chọn bà Hạt Mít
+    public int binhChonPlayer;              // Điểm bình chọn người chơi
+    public Zone zoneBinhChon;               // Vùng diễn ra bình chọn
 
-    // vo dai sinh tu
-    public long lastTimePKVoDaiSinhTu;
-    public boolean haveRewardVDST;
-    public int thoiVangVoDaiSinhTu;
-    public long timePKVDST;
+    // --- Nhận Thỏi Vàng ---
+    public boolean danhanthoivang;          // Đã nhận thỏi vàng miễn phí chưa
+    public long lastRewardGoldBarTime;      // Thời gian nhận thỏi vàng gần nhất
 
-    public int binhChonHatMit;
-    public int binhChonPlayer;
-    public Zone zoneBinhChon;
+    // --- Giao Dịch Qua Web (WVP) ---
+    public List<Item> itemsTradeWVP = new ArrayList<>(); // Danh sách item giao dịch WVP
+    public long goldTradeWVP;               // Vàng giao dịch WVP
+    public boolean tradeWVP;                // Cờ đang giao dịch WVP
+    public long plIdWVP;                    // ID đối tác giao dịch WVP
 
-    public ItemEvent itemEvent;
-
-    public int levelLuyenTap;
-    public boolean isThachDau;
-    public int tnsmLuyenTap;
-    public boolean dangKyTapTuDong;
-    public long lastTimeOffline;
-    public int mapIdDangTapTuDong;
-    public int lastMapOffline;
-    public int lastZoneOffline;
-    public int lastXOffline;
-    public String thongBaoTapTuDong;
-    public boolean teleTapTuDong;
-    public byte vip;
-    public long timevip;
-    public int timesPerDayCuuSat;
-    public long lastTimeCuuSat;
-    public boolean nhanVangNangVIP;
-    public boolean nhanDeTuNangVIP;
-    public boolean nhanSKHVIP;
-    public Item itemLoa = null;
-
-    public long totalDamageTaken;
-    public boolean thongBaoChangeMap;
-    public String textThongBaoChangeMap;
-    public boolean thongBaoThua;
-    public String textThongBaoThua;
-    public SuperRank superRank;
-
-    public int mamcay;
-    public long timemamcay;
-
-    public boolean canReward;
-    public boolean changeMapVIP;
-    public boolean haveReward;
-
-    public int tayThong;
-
-    public List<Item> itemsTradeWVP = new ArrayList<>();
-    public long goldTradeWVP;
-    public boolean tradeWVP;
-    public long plIdWVP;
-
-    private DropItem dropItem;
-    public int eventPointType1;
-    public int eventPointType2;
-    public int eventPointType3;
-    public int eventPointType4;
-    public int eventPointType5;
-    public int eventPointType6;
-    public boolean checkDailyReward;
-    public boolean checkTopReward1;
-    public boolean checkTopReward2;
-    public boolean checkTopReward3;
-    private String lastChatMessage;
-    public List<BadgesData> dataBadges = new ArrayList<>();
-    public List<BadgesTask> dataTaskBadges = new ArrayList<>();
-    public long lastTimeChangeBadges;
-    public int autoTrainState = 0;
-    public List<Integer> BoughtSkill = new ArrayList<>();
-    public LearnSkill LearnSkill;
-    public List<DailyGiftData> dailyGiftData = new ArrayList<>();
-    public int gemNormar;
-    public int gemVIP;
-    public int goldNormar;
-    public int goldVIP;
-    public int id_CSMM_Gold;
-    public String nameClan;
-    public int levelBDKBDone;
-    public long timeBDKBDone;
-    public long lastTimeUpdateTopBDKB;
-    public int levelKhiGasDone;
-    public long timeKhiGasDone;
-    public long lastTimeUpdateTopKhiGas;
-    public int levelCDRDDone;
-    public long timeCDRDDone;
-    public long lastTimeUpdateTopCDRD;
-    public long thoiGianBatDauTrong;
-    public int soLuongDuaTrongHomNay;
-    public int rewardEggs;
-    private long duaHauStartTime;
-    public Player menuPlayer;
-    public boolean hasReducedPower = false;
-    public long originalPower = -1;
-    public boolean receivedKilis = false;
-    public int kolQuestStage;
-    public int kolVIPQuestStage;
-    public long martialArtsTournamentWins;
-    public long destronGas70CompletionCount;
-    public long dailySuperHardQuestCompletionCount;
-    public long bossBabyDefeatParticipationCount;
-    public long monsterKillCountAutoTrain;
-    public int vipPurchaseCount;
-    public long lastClanCheckIn = 0;
-    public long lastChallengeGauTuongCuopTime;
-    public long lastChallengeGauTuopCuopTime;
-    public LocalDateTime lastCheckIn;
+    // --- Biến Trạng Thái Khác ---
+    public boolean isMayDoSucManh = false;  // Máy dò sức mạnh
+    public boolean powerReduced = false;    // Đã bị giảm sức mạnh
+    public boolean hasReducedPower = false; // Đã từng giảm sức mạnh ở tương lai
+    public long originalPower = -1;         // Sức mạnh ban đầu trước khi giảm
+    public boolean receivedKilis = false;   // Đã nhận năng lượng Kilis
+    public int typeChibi;                   // Loại biến hình Chibi
+    public long lastTimeChibi;              // Thời điểm biến hình Chibi
+    public long lastTimeUpdateChibi;        // Cập nhật trạng thái Chibi
+    public long lastPkCommesonTime;         // Thời gian PK Commeson
+    public long timeChangeMap144;           // Thời điểm chuyển map 144
+    public int timeGohome;                  // Thời gian về nhà
+    public long lastUpdateGohomeTime;       // Cập nhật thời gian về nhà
+    public boolean goHome;                  // Cờ trạng thái về nhà
+    public boolean canReward;               // Cờ có thể nhận thưởng
+    public boolean haveReward;              // Cờ có phần thưởng chờ
+    public long lastTimeChangeBadges;       // Thời điểm đổi danh hiệu gần nhất
+    public long lastChallengeGauTuongCuopTime; // Thách đấu Gấu Tướng Cướp
+    public long lastChallengeGauTuopCuopTime;  // Thách đấu Gấu Tướng Cướp (tương thích)
 
     public Player() {
         LearnSkill = new LearnSkill();
@@ -390,6 +431,56 @@ public class Player implements Runnable {
         dropItem = new DropItem(this);
         event = new PlayerEvent(this);
         badges = new Badges();
+    }
+
+    // =========================================================================
+    // [REFACTOR DDD/FACTORY METHOD] KHỞI TẠO THỰC THỂ PLAYER MỚI TẠO
+    // Chuyển toàn bộ quyền điều phối khởi tạo các đối tượng miền (Location, NPoint, 
+    // Inventory, Skills, Charms, Task, MagicTree, Intrinsic) về cho Player quản lý
+    // =========================================================================
+    public static Player createDefaultPlayer(int userId, String name, byte gender, int head) {
+        Player player = new Player();
+        player.id = userId;                         // ID người chơi (khóa chính liên kết bảng account)
+        player.name = name;                         // Tên hiển thị nhân vật trong game
+        player.gender = gender;                     // Giới tính/Hành tinh (0: Trái Đất, 1: Namếc, 2: Xayda)
+        player.head = (short) head;                 // ID ngoại hình phần đầu (tóc) ban đầu
+        player.haveTennisSpaceShip = false;         // Cờ sở hữu tàu Tennis (mặc định false)
+
+        // Vị trí xuất hiện mặc định theo hành tinh (Trái đất: 39, Namếc: 40, Xayda: 41)
+        player.location.x = 100;                    // Tọa độ x ban đầu tại map nhà
+        player.location.y = 384;                    // Tọa độ y ban đầu tại map nhà
+        player.mapIdBeforeLogout = 39 + gender;     // Map ID nhà gốc để load khi vào game (39: Trái Đất, 40: Namếc, 41: Xayda)
+
+        // Khởi tạo chỉ số cơ bản
+        player.nPoint.initDefaultNewPlayer();       // Thiết lập HP/MP=100, Dame=10, Sức mạnh/Tiềm năng=2000
+
+        // Xong
+        player.inventory.initDefaultNewPlayer();    // Tự đóng gói: Vàng/Ngọc/Ruby=0, limitGold=2 tỷ, 15 ô body, 20 ô bag, 20 ô box, 40 ô cải trang phẳng
+
+        // Cây đậu thần cấp 1, 5 hạt đậu
+        long now = System.currentTimeMillis();
+        player.magicTree = new MagicTree(player, (byte) 1, (byte) 5, now, false, now); // Cây đậu cấp 1, có sẵn 5 hạt đậu
+
+        // Bùa mặc định thời hạn bắt đầu từ thời điểm tạo
+        player.charms.initDefaultCharms(now);       // Khởi tạo 10 mốc thời gian bùa bằng mốc hiện tại
+
+        // Kỹ năng ban đầu theo hành tinh & phím tắt
+        player.playerSkill.initDefaultSkills(gender); // Chiêu 1 lv1, các chiêu còn lại lv0, phím tắt 0
+
+        // Nhiệm vụ chính đầu tiên & nhiệm vụ phụ
+        TaskMain taskMain = TaskService.gI().getTaskMainById(player, (Manager.TEST ? 28 : 0)); // Lấy template nhiệm vụ đầu tiên
+        if (taskMain != null) {
+            player.playerTask.taskMain = taskMain;  // Gán nhiệm vụ chính
+        }
+        player.playerTask.sideTask = new SideTask(); // Khởi tạo nhiệm vụ hàng ngày
+        player.playerTask.sideTask.leftTask = 20;   // 20 lượt nhận nhiệm vụ phụ mỗi ngày
+        player.playerTask.clanTask = new ClanTask(); // Khởi tạo nhiệm vụ bang hội
+
+        // Nội tại khởi tạo mặc định (chưa mở, 0 lần mở)
+        player.playerIntrinsic.intrinsic = IntrinsicService.gI().getIntrinsicById(0); // Nội tại id 0 (chưa kích hoạt)
+        player.playerIntrinsic.countOpen = 0;       // Số lần mở nội tại bằng vàng trong ngày: 0
+
+        return player;
     }
 
     //--------------------------------------------------------------------------
@@ -482,9 +573,6 @@ public class Player implements Runnable {
                     }
                     if (satellite != null) {
                         satellite.update();
-                    }
-                    if (this.nPoint.timeXinbatoBuff + 10_000 < System.currentTimeMillis()) {
-                        this.nPoint.tlNeDonBuffXinbato = 0;
                     }
                     if (this.isPl() && !this.isBot && !this.isDie() && this.effectSkill != null && !this.effectSkill.isChibi && Util.canDoWithTime(lastTimeChibi, 1000)) {
                         if (Util.isTrue(20, 100) && !MapService.gI().isMapBlackBallWar(this.zone.map.mapId)) {
@@ -635,42 +723,10 @@ public class Player implements Runnable {
         }
     }
 
-    private static final short[][] idOutfitFusion = {
-        {380, 381, 382},
-        {383, 384, 385},
-        {391, 392, 393},
-        {870, 871, 872},
-        {873, 874, 875},
-        {867, 868, 869},
-        {1866, 1859, 1860}, //td btc3
-        {1861, 1864, 1865}, //nm btc3
-        {1856, 1859, 1860} 
-    };
-
-    public static final short[][] idOutfitGod = {
-        {-1, 472, 473}, {-1, 476, 477}, {-1, 474, 475}
-    };
-
-    public static final short[][][] idOutfitHalloween = {
-        {
-            {545, 548, 549}, {547, 548, 549}, {546, 548, 549}
-        },
-        {
-            {2082, 2085, 2086}, {2084, 2085, 2086}, {2083, 2085, 2086}
-        },
-        {
-            {760, 761, 762}, {760, 761, 762}, {760, 761, 762}
-        },
-        {
-            {654, 655, 656}, {654, 655, 656}, {654, 655, 656}
-        },
-        {
-            {651, 652, 653}, {651, 652, 653}, {651, 652, 653}
-        }};
-
-    public static final short[][] idOutfitMafuba = {
-        {1218, 1219, 1220}, {1218, 1219, 1220}, {1218, 1219, 1220}
-    };
+    public static final short[][] idOutfitFusion = PlayerAppearanceService.idOutfitFusion;
+    public static final short[][] idOutfitGod = PlayerAppearanceService.idOutfitGod;
+    public static final short[][][] idOutfitHalloween = PlayerAppearanceService.idOutfitHalloween;
+    public static final short[][] idOutfitMafuba = PlayerAppearanceService.idOutfitMafuba;
 
     public String percentGold(int type) {
         try {
@@ -725,504 +781,39 @@ public class Player implements Runnable {
     }
 
     public int getHat() {
-        return -1;
+        return PlayerAppearanceService.gI().getHat(this);
     }
 
     public byte getAura() {
-        if (!isPl() || this.Cards.isEmpty()) {
-            return -1;
-        }
-        for (Card card : this.Cards) {
-            if (card != null && (card.Id == 956 || card.Id == 1792 || card.Id == 1793 || card.Id == 1791 || card.Id == 1204 || card.Id == 1142) && card.Level > 1) {
-                RadarCard radarTemplate = RadarService.gI().RADAR_TEMPLATE.stream().filter(r -> r.Id == card.Id).findFirst().orElse(null);
-                if (radarTemplate != null) {
-                    return (byte) radarTemplate.AuraId;
-                }
-            }
-        }
-        return -1;
+        return PlayerAppearanceService.gI().getAura(this);
     }
 
     public byte getEffFront() {
-        if (this.inventory == null) {
-            return -1;
-        }
-        if (this.inventory.itemsBody.isEmpty() || this.inventory.itemsBody.size() < 10) {
-            return -1;
-        }
-        int levelAo = 0;
-        Item.ItemOption optionLevelAo = null;
-        int levelQuan = 0;
-        Item.ItemOption optionLevelQuan = null;
-        int levelGang = 0;
-        Item.ItemOption optionLevelGang = null;
-        int levelGiay = 0;
-        Item.ItemOption optionLevelGiay = null;
-        int levelNhan = 0;
-        Item.ItemOption optionLevelNhan = null;
-        Item itemAo = this.inventory.itemsBody.get(0);
-        Item itemQuan = this.inventory.itemsBody.get(1);
-        Item itemGang = this.inventory.itemsBody.get(2);
-        Item itemGiay = this.inventory.itemsBody.get(3);
-        Item itemNhan = this.inventory.itemsBody.get(4);
-        for (Item.ItemOption io : itemAo.itemOptions) {
-            if (io.optionTemplate.id == 72) {
-                levelAo = io.param;
-                optionLevelAo = io;
-                break;
-            }
-        }
-        for (Item.ItemOption io : itemQuan.itemOptions) {
-            if (io.optionTemplate.id == 72) {
-                levelQuan = io.param;
-                optionLevelQuan = io;
-                break;
-            }
-        }
-        for (Item.ItemOption io : itemGang.itemOptions) {
-            if (io.optionTemplate.id == 72) {
-                levelGang = io.param;
-                optionLevelGang = io;
-                break;
-            }
-        }
-        for (Item.ItemOption io : itemGiay.itemOptions) {
-            if (io.optionTemplate.id == 72) {
-                levelGiay = io.param;
-                optionLevelGiay = io;
-                break;
-            }
-        }
-        for (Item.ItemOption io : itemNhan.itemOptions) {
-            if (io.optionTemplate.id == 72) {
-                levelNhan = io.param;
-                optionLevelNhan = io;
-                break;
-            }
-        }
-        if (optionLevelAo != null && optionLevelQuan != null && optionLevelGang != null && optionLevelGiay != null && optionLevelNhan != null
-                && levelAo >= 8 && levelQuan >= 8 && levelGang >= 8 && levelGiay >= 8 && levelNhan >= 8) {
-            return 8;
-        } else if (optionLevelAo != null && optionLevelQuan != null && optionLevelGang != null && optionLevelGiay != null && optionLevelNhan != null
-                && levelAo >= 7 && levelQuan >= 7 && levelGang >= 7 && levelGiay >= 7 && levelNhan >= 7) {
-            return 7;
-        } else if (optionLevelAo != null && optionLevelQuan != null && optionLevelGang != null && optionLevelGiay != null && optionLevelNhan != null
-                && levelAo >= 6 && levelQuan >= 6 && levelGang >= 6 && levelGiay >= 6 && levelNhan >= 6) {
-            return 6;
-        } else if (optionLevelAo != null && optionLevelQuan != null && optionLevelGang != null && optionLevelGiay != null && optionLevelNhan != null
-                && levelAo >= 5 && levelQuan >= 5 && levelGang >= 5 && levelGiay >= 5 && levelNhan >= 5) {
-            return 5;
-        } else if (optionLevelAo != null && optionLevelQuan != null && optionLevelGang != null && optionLevelGiay != null && optionLevelNhan != null
-                && levelAo >= 4 && levelQuan >= 4 && levelGang >= 4 && levelGiay >= 4 && levelNhan >= 4) {
-            return 4;
-        } else {
-            return -1;
-        }
+        return PlayerAppearanceService.gI().getEffFront(this);
     }
 
     public short getHead() {
-        if (this.isPl() && this.pet != null && this.fusion.typeFusion == ConstPlayer.HOP_THE_GOGETA || this.fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE || this.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || this.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || this.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3) {
-            Item item = inventory.itemsBody.get(5);
-            Item petItem = pet.inventory.itemsBody.get(5);
-            boolean hasItem1 = item.isNotNullItem() && (item.template.id == 1693 || item.template.id == 1553);
-            boolean hasItem2 = petItem.isNotNullItem() && (petItem.template.id == 1693 || petItem.template.id == 1553);
-            boolean sameItem = item.isNotNullItem() && petItem.isNotNullItem() && item.template.id == petItem.template.id;
-            if (hasItem1 && hasItem2 && !sameItem) {
-                return 1578;
-            }
-        }
-        if (effectSkill != null && effectSkill.isBinh) {
-            return idOutfitMafuba[effectSkill.typeBinh][0];
-        }
-        if (effectSkill != null && effectSkill.isStone) {
-            return 454;
-        }
-        if (effectSkill != null && effectSkill.isHalloween) {
-            return idOutfitHalloween[effectSkill.idOutfitHalloween][this.gender][0];
-        }
-        if (effectSkill != null && effectSkill.isMonkey) {
-            return (short) ConstPlayer.HEADMONKEY[effectSkill.levelMonkey - 1];
-        } else if (effectSkill != null && effectSkill.isSocola) {
-            return 412;
-        } else if (fusion != null && fusion.typeFusion != ConstPlayer.NON_FUSION) {
-            if (nPoint != null && nPoint.isGogeta) {
-                return 2100;
-            } else if (fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE) {
-                return idOutfitFusion[this.gender == ConstPlayer.NAMEC ? 2 : 0][0];
-            } else if (fusion.typeFusion == ConstPlayer.HOP_THE_PORATA) {
-//                if (this.pet.typePet == 1) {
-//                    return idOutfitFusion[3 + this.gender][0];
-//                }
-                return idOutfitFusion[this.gender == ConstPlayer.NAMEC ? 2 : 1][0];
-            } else if (fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2) {
-                if (nPoint != null && nPoint.levelBT == 3) {
-                    return idOutfitFusion[3 + this.gender][0];
-                }
-                return idOutfitFusion[3 + this.gender][0];
-            } else if (fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3) {
-                if (nPoint != null && nPoint.levelBT == 4) {
-                    return idOutfitFusion[6 + this.gender][0];
-                }
-                return idOutfitFusion[6 + this.gender][0];
-            }
-        } else if (inventory != null && inventory.itemsBody.get(5).isNotNullItem()) {
-            int headId = inventory.itemsBody.get(5).template.head;
-            if (headId != -1) {
-                return (short) headId;
-            }
-        }
-        return this.head;
+        return PlayerAppearanceService.gI().getHead(this);
     }
 
     public short getBody() {
-        if (this.isPl() && this.pet != null && this.fusion.typeFusion == ConstPlayer.HOP_THE_GOGETA || this.fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE || this.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || this.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || this.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3) {
-            Item item = inventory.itemsBody.get(5);
-            Item petItem = pet.inventory.itemsBody.get(5);
-
-            boolean hasItem1 = item.isNotNullItem() && (item.template.id == 1693 || item.template.id == 1553);
-            boolean hasItem2 = petItem.isNotNullItem() && (petItem.template.id == 1693 || petItem.template.id == 1553);
-            boolean sameItem = item.isNotNullItem() && petItem.isNotNullItem() && item.template.id == petItem.template.id;
-            if (hasItem1 && hasItem2 && !sameItem) {
-                return 1581;
-            }
-        }
-        if (effectSkill != null && effectSkill.isBinh) {
-            return idOutfitMafuba[effectSkill.typeBinh][1];
-        }
-        if (effectSkill != null && effectSkill.isStone) {
-            return 455;
-        }
-        if (effectSkill != null && effectSkill.isHalloween) {
-            return idOutfitHalloween[effectSkill.idOutfitHalloween][this.gender][1];
-        }
-        if (effectSkill != null && effectSkill.isMonkey) {
-            return 193;
-        } else if (effectSkill != null && effectSkill.isSocola) {
-            return 413;
-        } else if (isPhuHoMapMabu && fusion != null && fusion.typeFusion == ConstPlayer.NON_FUSION) {
-            return idOutfitGod[this.gender][1];
-        } else if (fusion != null && fusion.typeFusion != ConstPlayer.NON_FUSION) {
-            if (nPoint != null && nPoint.isGogeta) {
-                return 2101;
-            } else if (fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE) {
-                return idOutfitFusion[this.gender == ConstPlayer.NAMEC ? 2 : 0][1];
-            } else if (fusion.typeFusion == ConstPlayer.HOP_THE_PORATA) {
-//                if (this.pet.typePet == 1) {
-//                    return idOutfitFusion[3 + this.gender][1];
-//                }
-                return idOutfitFusion[this.gender == ConstPlayer.NAMEC ? 2 : 1][1];
-            } else if (fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2) {
-                if (nPoint != null && nPoint.levelBT == 3) {
-                    return idOutfitFusion[3 + this.gender][1];
-                }
-                return idOutfitFusion[3 + this.gender][1];
-            } else if (fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3) {
-                if (nPoint != null && nPoint.levelBT == 4) {
-                    return idOutfitFusion[6 + this.gender][1];
-                }
-                return idOutfitFusion[6 + this.gender][1];
-            }
-        } else if (inventory != null && inventory.itemsBody.get(5).isNotNullItem()) {
-            int body = inventory.itemsBody.get(5).template.body;
-            if (body != -1) {
-                return (short) body;
-            }
-        }
-        if (inventory != null && inventory.itemsBody.get(0).isNotNullItem()) {
-            return inventory.itemsBody.get(0).template.part;
-        }
-        return (short) (gender == ConstPlayer.NAMEC ? 59 : 57);
+        return PlayerAppearanceService.gI().getBody(this);
     }
 
     public short getLeg() {
-        if (this.isPl() && this.pet != null && this.fusion.typeFusion == ConstPlayer.HOP_THE_GOGETA || this.fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE || this.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || this.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || this.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3) {
-            Item item = inventory.itemsBody.get(5);
-            Item petItem = pet.inventory.itemsBody.get(5);
-
-            boolean hasItem1 = item.isNotNullItem() && (item.template.id == 1693 || item.template.id == 1553);
-            boolean hasItem2 = petItem.isNotNullItem() && (petItem.template.id == 1693 || petItem.template.id == 1553);
-            boolean sameItem = item.isNotNullItem() && petItem.isNotNullItem() && item.template.id == petItem.template.id;
-            if (hasItem1 && hasItem2 && !sameItem) {
-                return 1582;
-            }
-        }
-        if (effectSkill != null && effectSkill.isBinh) {
-            return idOutfitMafuba[effectSkill.typeBinh][2];
-        }
-        if (effectSkill != null && effectSkill.isStone) {
-            return 456;
-        }
-        if (effectSkill != null && effectSkill.isHalloween) {
-            return idOutfitHalloween[effectSkill.idOutfitHalloween][this.gender][2];
-        }
-        if (effectSkill != null && effectSkill.isMonkey) {
-            return 194;
-        } else if (effectSkill != null && effectSkill.isSocola) {
-            return 414;
-        } else if (isPhuHoMapMabu && fusion != null && fusion.typeFusion == ConstPlayer.NON_FUSION) {
-            return idOutfitGod[this.gender][2];
-        } else if (fusion != null && fusion.typeFusion != ConstPlayer.NON_FUSION) {
-            if (nPoint != null && nPoint.isGogeta) {
-                return 2102;
-            } else if (fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE) {
-                return idOutfitFusion[this.gender == ConstPlayer.NAMEC ? 2 : 0][2];
-            } else if (fusion.typeFusion == ConstPlayer.HOP_THE_PORATA) {
-//                if (this.pet.typePet == 1) {
-//                    return idOutfitFusion[3 + this.gender][2];
-//                }
-                return idOutfitFusion[this.gender == ConstPlayer.NAMEC ? 2 : 1][2];
-            } else if (fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2) {
-                if (nPoint != null && nPoint.levelBT == 3) {
-                    return idOutfitFusion[3 + this.gender][2];
-                }
-                return idOutfitFusion[3 + this.gender][2];
-            } else if (fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3) {
-                if (nPoint != null && nPoint.levelBT == 4) {
-                    return idOutfitFusion[6 + this.gender][2];
-                }
-                return idOutfitFusion[6 + this.gender][2];
-            }
-        } else if (inventory != null && inventory.itemsBody.get(5).isNotNullItem()) {
-            int leg = inventory.itemsBody.get(5).template.leg;
-            if (leg != -1) {
-                return (short) leg;
-            }
-        }
-        if (inventory != null && inventory.itemsBody.get(1).isNotNullItem()) {
-            return inventory.itemsBody.get(1).template.part;
-        }
-        return (short) (gender == 1 ? 60 : 58);
+        return PlayerAppearanceService.gI().getLeg(this);
     }
 
     public short getFlagBag() {
-        if (this.idMark.isHoldBlackBall()) {
-            return 31;
-        } else if (this.idNRNM >= 353 && this.idNRNM <= 359) {
-            return 30;
-        }
-        if (TaskService.gI().getIdTask(this) == ConstTask.TASK_3_2) {
-            return 28;
-        }
-        if (this.inventory.itemsBody.size() >= 11) {
-            if (this.inventory.itemsBody.get(8).isNotNullItem()) {
-                return this.inventory.itemsBody.get(8).template.part;
-            }
-        }
-        if (this.isPet && this.inventory.itemsBody.size() >= 8) {
-            if (this.inventory.itemsBody.get(7).isNotNullItem()) {
-                return this.inventory.itemsBody.get(7).template.part;
-            }
-        }
-        if (this.clan != null) {
-            return (short) this.clan.imgId;
-        }
-        return -1;
+        return PlayerAppearanceService.gI().getFlagBag(this);
     }
 
     public short getMount() {
-        if (this.inventory.itemsBody.isEmpty() || this.inventory.itemsBody.size() < 10) {
-            return -1;
-        }
-        Item item = this.inventory.itemsBody.get(9);
-        if (!item.isNotNullItem()) {
-            return -1;
-        }
-        if (item.template.type == 24 || item.template.type == 23) {
-            if (item.template.gender == 3 || item.template.gender == this.gender) {
-                return item.template.id;
-            } else {
-                return -1;
-            }
-        } else {
-            if (item.template.id < 500) {
-                return item.template.id;
-            } else {
-                Short value = (Short) DataGame.MAP_MOUNT_NUM.get(item.template.id);
-                return value != null ? value : -1;
-            }
-        }
+        return PlayerAppearanceService.gI().getMount(this);
     }
 
     public synchronized int injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (!this.isDie()) {
-            if (plAtt != null && !plAtt.equals(this)) {
-                setTemporaryEnemies(plAtt);
-            }
-
-            if (plAtt != null && plAtt.playerSkill.skillSelect != null && !plAtt.isBoss && MapService.gI().isMapMaBu(this.zone.map.mapId)) {
-                switch (plAtt.playerSkill.skillSelect.template.id) {
-                    case Skill.KAMEJOKO, Skill.MASENKO, Skill.ANTOMIC, Skill.DRAGON, Skill.DEMON, Skill.GALICK, Skill.LIEN_HOAN, Skill.KAIOKEN ->
-                        damage = damage > this.nPoint.hpMax / 20 ? this.nPoint.hpMax / 20 : damage;
-                }
-            }
-            if (plAtt != null && plAtt.isBoss) {
-                this.effectSkin.isVoHinh = false;
-                this.effectSkin.lastTimeVoHinh = System.currentTimeMillis();
-            }
-            if (this.isUntargetable) {
-                return 0;
-            }
-            if (this.isMabuHold && this.zone != null && this.zone.map.mapId != 128) {
-                return 0;
-            }
-            if (plAtt != null && plAtt.effectSkill != null && plAtt.effectSkill.isBinh
-                    && !Util.canDoWithTime(plAtt.effectSkill.lastTimeUpBinh, 3000)) {
-                return 0;
-            }
-            if (plAtt != null && plAtt.isPl() && this.maBuHold != null && this.zone != null && this.zone.map.mapId == 128) {
-                this.precentMabuHold++;
-                damage = 1;
-            }
-            if (plAtt != null && plAtt.idNRNM != -1 && (this.isBoss || this.isNewPet)) {
-                return 1;
-            }
-            if (plAtt != null && (plAtt.idNRNM != -1 || this.idNRNM != -1) && plAtt.clan != null && this.clan != null && plAtt.clan == this.clan) {
-                Service.gI().chatJustForMe(plAtt, this, "Ê cùng bang mà");
-                return 0;
-            }
-            if (!Util.canDoWithTime(this.lastTimeRevived, 1500)) {
-                return 0;
-            }
-
-            if (plAtt != null && plAtt.playerSkill.skillSelect != null) {
-                switch (plAtt.playerSkill.skillSelect.template.id) {
-                    case Skill.KAMEJOKO, Skill.MASENKO, Skill.ANTOMIC -> {
-                        if (this.nPoint.voHieuChuong > 0) {
-                            PlayerService.gI().hoiPhuc(this, 0, (int) (damage * this.nPoint.voHieuChuong / 100));
-                            return 0;
-                        }
-                    }
-                }
-            }
-
-            int tlGiap = this.nPoint.tlGiap;
-            int tlNeDon = this.nPoint.tlNeDon;
-            int tlNeDonXinbato = this.nPoint.tlNeDonXinbato;
-
-            if (plAtt != null && !isMobAttack && plAtt.playerSkill.skillSelect != null) {
-                switch (plAtt.playerSkill.skillSelect.template.id) {
-                    case Skill.KAMEJOKO, Skill.MASENKO, Skill.ANTOMIC, Skill.DRAGON, Skill.DEMON, Skill.GALICK, Skill.LIEN_HOAN, Skill.KAIOKEN, Skill.QUA_CAU_KENH_KHI, Skill.MAKANKOSAPPO, Skill.DICH_CHUYEN_TUC_THOI ->
-                        tlNeDon -= plAtt.nPoint.tlchinhxac;
-                    default ->
-                        tlNeDon = 0;
-                }
-
-                switch (plAtt.playerSkill.skillSelect.template.id) {
-                    case Skill.KAMEJOKO, Skill.MASENKO, Skill.ANTOMIC -> {
-                        if (tlGiap - plAtt.nPoint.tlxgc >= 0) {
-                            tlGiap -= plAtt.nPoint.tlxgc;
-                        } else {
-                            tlGiap = 0;
-                        }
-                    }
-                    case Skill.DRAGON, Skill.DEMON, Skill.GALICK, Skill.LIEN_HOAN, Skill.KAIOKEN -> {
-                        if (tlGiap - plAtt.nPoint.tlxgcc >= 0) {
-                            tlGiap -= plAtt.nPoint.tlxgcc;
-                        } else {
-                            tlGiap = 0;
-                        }
-                    }
-                }
-            }
-
-            if (piercing) {
-                tlGiap = 0;
-            }
-
-            if (tlNeDon > 90) {
-                tlNeDon = 90;
-            }
-            if (tlNeDonXinbato > 90) {
-                tlNeDonXinbato = 90;
-            }
-            if (tlGiap > 86) {
-                tlGiap = 86;
-            }
-
-            if (Util.isTrue(tlNeDon, 100)) {
-                return 0;
-            }
-            boolean hasXinbato = this.effectSkill != null && this.effectSkill.isXinbato;
-            if (hasXinbato) {
-                if (tlNeDonXinbato > 90) {
-                    tlNeDonXinbato = 90;
-                }
-                if (Util.isTrue(tlNeDonXinbato, 100)) {
-                    return 0; // né thành công với Xinbato
-                }
-            }
-
-            damage -= ((damage / 100) * tlGiap);
-
-            if (!piercing) {
-                damage = this.nPoint.subDameInjureWithDeff(damage);
-            }
-
-            boolean isUseGX = false;
-            if (!piercing && plAtt != null && plAtt.playerSkill.skillSelect != null) {
-                switch (plAtt.playerSkill.skillSelect.template.id) {
-                    case Skill.KAMEJOKO, Skill.MASENKO, Skill.ANTOMIC, Skill.DRAGON, Skill.DEMON, Skill.GALICK, Skill.LIEN_HOAN, Skill.KAIOKEN, Skill.QUA_CAU_KENH_KHI, Skill.MAKANKOSAPPO, Skill.DICH_CHUYEN_TUC_THOI ->
-                        isUseGX = true;
-                }
-            }
-            if ((isUseGX || isMobAttack) && this.itemTime != null) {
-                if (this.itemTime.isUseGiapXen && !this.itemTime.isUseGiapXen2) {
-                    damage /= 2;
-                }
-                if (this.itemTime.isUseGiapXen2) {
-                    damage = damage / 100 * 40;
-                }
-            }
-
-            if (!piercing && effectSkill.isShielding && !isMobAttack) {
-                if (this.idMark != null) {
-                    this.idMark.setDamePST((int) Math.min(damage, 2_147_483_647L));
-                }
-                if (damage > nPoint.hpMax) {
-                    EffectSkillService.gI().breakShield(this);
-                }
-                damage = 1;
-                if (MapService.gI().isMapPhoBan(this.zone.map.mapId)) {
-                    damage = 10;
-                }
-            }
-            damage = Math.min(damage, 2_147_483_647);
-            if (isMobAttack && this.charms.tdBatTu > System.currentTimeMillis() && damage >= this.nPoint.hp) {
-                damage = this.nPoint.hp - 1;
-            }
-
-            if (this.zone.map.mapId == 129) {
-                if (damage >= this.nPoint.hp) {
-                    this.lostByDeath = true;
-                    The23rdMartialArtCongress mc = The23rdMartialArtCongressManager.gI().getMC(zone);
-                    if (mc != null) {
-                        mc.die();
-                    }
-                    return 0;
-                }
-            }
-            if (this.zone.map.mapId == 51) {
-                this.totalDamageTaken += damage;
-            }
-            this.nPoint.subHP(damage);
-            if ((plAtt != null || isMobAttack) && isDie() && !isBoss && !isNewPet && !isNewPet1) {
-                if (plAtt != null && this.isPl()) {
-                    //TaskService.gI().checkDoneTaskPK(plAtt);
-                    if (this.idMark != null && this.idMark.isHoldBlackBall()) {
-                        //   TaskService.gI().checkDoneTaskNRSD(plAtt);
-                    }
-                }
-                if (Util.isTrue(this.nPoint.tlBom, 100)) {
-                    setBom(plAtt);
-                } else {
-                    setDie(plAtt);
-                }
-            }
-
-            return (int) damage;
-        } else {
-            return 0;
-        }
+        return PlayerCombatHandler.injured(this, plAtt, damage, piercing, isMobAttack);
     }
 
     public void setTemporaryEnemies(Player pl) {
@@ -1334,6 +925,11 @@ public class Player implements Runnable {
         if (isPl() && inventory != null && inventory.itemsBody.get(7) != null) {
             Item it = inventory.itemsBody.get(7);
             if (it != null && it.isNotNullItem() && newPet == null) {
+                if (it.template.head > 0 && it.template.body > 0 && it.template.leg > 0) {
+                    PetService.Pet2(this, it.template.head, it.template.body, it.template.leg);
+                    Service.gI().point(this);
+                    return;
+                }
                 switch (it.template.id) {
                     case 892 -> {
                         PetService.Pet2(this, 882, 883, 884);
@@ -1572,7 +1168,7 @@ public class Player implements Runnable {
                         Service.gI().point(this);
                     }
                     case 1765 -> {
-                        PetService.Pet2(this, 1662, 1663, 1764);
+                        PetService.Pet2(this, 1662, 1663, 1664);
                         Service.gI().point(this);
                     }
                     case 1729 -> {
@@ -1609,6 +1205,10 @@ public class Player implements Runnable {
                     }
                     case 1771 -> {
                         PetService.Pet2(this, 1680, 1681, 1682);
+                        Service.gI().point(this);
+                    }
+                    case 1900 -> {
+                        PetService.Pet2(this, 1968, 1969, 1970);
                         Service.gI().point(this);
                     }
                 }

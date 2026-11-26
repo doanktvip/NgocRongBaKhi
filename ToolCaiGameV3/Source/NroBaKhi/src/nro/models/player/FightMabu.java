@@ -1,9 +1,9 @@
 package nro.models.player;
 
 import nro.models.map.timed_map.MajinBuuService;
-import nro.models.map.service.MapService;
-import nro.models.services.Service;
-import nro.models.utils.Util;
+import nro.services.map.MapService;
+import nro.services.Service;
+import nro.utils.Util;
 
 /**
  *

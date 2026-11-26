@@ -3,13 +3,14 @@ package nro.models.boss.cumber;
 import nro.models.boss.Boss;
 import nro.models.boss.BossesData;
 import nro.models.boss.BossID;
-import nro.models.consts.ConstPlayer;
-import nro.models.consts.ConstTaskBadges;
+import nro.consts.ConstItem;
+import nro.consts.ConstPlayer;
+import nro.consts.ConstTaskBadges;
 import nro.models.player.Player;
-import nro.models.services.EffectSkillService;
-import nro.models.utils.Util;
-import nro.models.services.SkillService;
-import nro.models.task.BadgesTaskService;
+import nro.services.EffectSkillService;
+import nro.utils.Util;
+import nro.services.SkillService;
+import nro.services.BadgesTaskService;
 
 public class Cumber extends Boss {
 
@@ -32,12 +33,16 @@ public class Cumber extends Boss {
         BadgesTaskService.updateCountBagesTask(plKill, ConstTaskBadges.TRUM_SAN_BOSS, 1);
         this.rewardEventPoint(plKill, 10);
 
-        // Rơi duy nhất đúng 1 món theo bảng tỉ lệ phân tầng (1% Thần Linh, 5% Đồ Sao cấp 9-11, 94% Ngọc Rồng)
-        this.drop(plKill).pickOne()
-                .rate(1).equipment(13)
+        this.dropPickOne(plKill)
+                .rate(1).thanLinh()
                 .rate(5).equipment(9, 11).randomStar(100)
-                .otherwise().random(15, 16, 17, 18, 19, 20)
-                .execute();
+                .otherwise().random(
+                        ConstItem.NGOC_RONG_5_SAO,
+                        ConstItem.NGOC_RONG_6_SAO,
+                        ConstItem.NGOC_RONG_7_SAO)
+                .drop();
+
+        this.dropFree().goldPiles(Util.nextInt(5, 8), Util.nextInt(450_000, 550_000)).drop();
     }
 }
 

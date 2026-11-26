@@ -1,9 +1,9 @@
 package nro.models.mob;
-import nro.models.network.Message;
+import nro.network.Message;
 import nro.models.player.Player;
-import nro.models.services.Service;
+import nro.services.Service;
 import nro.models.skill.Skill;
-import nro.models.utils.Util;
+import nro.utils.Util;
 
 public class MobEffectSkill {
 

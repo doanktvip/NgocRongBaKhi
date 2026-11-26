@@ -1,4 +1,4 @@
-package nro.models.Bot;
+package nro.models.bot;
 
 import com.mysql.jdbc.Messages;
 import java.util.Random;
@@ -7,14 +7,14 @@ import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
 import nro.models.map.ItemMap;
-import nro.models.map.service.ItemMapService;
+import nro.services.map.ItemMapService;
 import nro.models.mob.Mob;
-import nro.models.services.PlayerService;
-import nro.models.services.*;
-import nro.models.services.SkillService;
+import nro.services.PlayerService;
+import nro.services.*;
+import nro.services.SkillService;
 import nro.models.skill.Skill;
-import nro.models.utils.Logger;
-import nro.models.utils.Util;
+import nro.utils.Logger;
+import nro.utils.Util;
 
 public class BotPemQuai {
 

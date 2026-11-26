@@ -4,20 +4,20 @@ package nro.models.boss.event_trung_thu;
 import nro.models.boss.Boss;
 import nro.models.boss.BossesData;
 import nro.models.boss.BossID;
-import nro.models.consts.BossStatus;
-import static nro.models.consts.BossType.TRUNGTHU_EVENT;
+import nro.consts.BossStatus;
+import static nro.consts.BossType.TRUNGTHU_EVENT;
 
 import nro.models.item.Item;
 import java.util.ArrayList;
 import java.util.List;
 import nro.models.map.ItemMap;
 import nro.models.player.Player;
-import nro.models.services.EffectSkillService;
-import nro.models.services.PlayerService;
-import nro.models.services.Service;
-import nro.models.services.SkillService;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.Util;
+import nro.services.EffectSkillService;
+import nro.services.PlayerService;
+import nro.services.Service;
+import nro.services.SkillService;
+import nro.services.map.ChangeMapService;
+import nro.utils.Util;
 
 public class NhatThan extends Boss {
 

@@ -1,5 +1,5 @@
 package nro.models.intrinsic;
-import nro.models.services.IntrinsicService;
+import nro.services.IntrinsicService;
 
 public class IntrinsicPlayer {
 

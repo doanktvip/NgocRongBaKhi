@@ -1,15 +1,15 @@
 package nro.models.map.timed_map;
-import nro.models.utils.Functions;
+import nro.utils.Functions;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Data;
 import nro.models.map.Zone;
 import nro.models.map.MaBuHold;
 import nro.models.player.Player;
-import nro.models.server.Maintenance;
-import nro.models.map.service.MapService;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.TimeUtil;
+import nro.server.Maintenance;
+import nro.services.map.MapService;
+import nro.services.map.ChangeMapService;
+import nro.utils.TimeUtil;
 import nro.models.map.timed_map.TimedMapManager;
 
 @Data

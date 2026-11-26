@@ -4,12 +4,12 @@ package nro.models.boss.event_trung_thu;
 import nro.models.boss.Boss;
 import nro.models.boss.BossesData;
 import nro.models.boss.BossID;
-import static nro.models.consts.BossType.TRUNGTHU_EVENT;
+import static nro.consts.BossType.TRUNGTHU_EVENT;
 import nro.models.map.ItemMap;
 import nro.models.player.Player;
-import nro.models.services.EffectSkillService;
-import nro.models.services.Service;
-import nro.models.utils.Util;
+import nro.services.EffectSkillService;
+import nro.services.Service;
+import nro.utils.Util;
 
 public class KhiDot extends Boss {
 

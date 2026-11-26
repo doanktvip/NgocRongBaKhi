@@ -3,7 +3,7 @@ package nro.models.boss.yardrat;
 
 import nro.models.boss.BossID;
 import nro.models.boss.BossesData;
-import static nro.models.consts.BossType.YARDART;
+import static nro.consts.BossType.YARDART;
 
 public class DOITRUONG5 extends Yardart {
 

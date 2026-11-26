@@ -1,25 +1,13 @@
 package nro.models.map.timed_map;
 
-
-
-import nro.models.utils.Functions;
-import nro.models.database.MrBlue;
-import nro.models.database.PlayerDAO;
 import java.util.List;
-import java.util.ArrayList;
-import nro.models.player.Player;
-import nro.models.map.service.MapService;
-import nro.models.services.Service;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.TimeUtil;
-import nro.models.utils.Util;
-import nro.models.utils.Logger;
-
 import lombok.Data;
 import nro.models.map.Zone;
-import nro.models.server.Client;
-import nro.models.server.Maintenance;
-import nro.models.map.timed_map.TimedMapManager;
+import nro.models.player.Player;
+import nro.services.Service;
+import nro.services.map.MapService;
+import nro.utils.TimeUtil;
+import nro.utils.Util;
 
 @Data
 public class BlackBallWar {
@@ -88,51 +76,10 @@ public class BlackBallWar {
     }
 
     private synchronized void win(Player player) {
-        player.zone.finishBlackBallWar = true;
-        int star = player.idMark.getTempIdBlackBallHold() - 371;
-        player.rewardBlackBall.reward((byte) star);
-        Service.gI().sendThongBao(player, "Chúc mừng bạn đã "
-                + "dành được Ngọc rồng " + star + " sao đen cho bang");
-
-        if (player.clan != null) {
-            List<Integer> offlineMemberIds = new ArrayList<>();
-            for (var m : player.clan.members) {
-                Player p = Client.gI().getPlayer(m.id);
-                if (p != null) {
-                    p.rewardBlackBall.reward((byte) star);
-                } else {
-                    offlineMemberIds.add(m.id);
-                }
-            }
-            if (!offlineMemberIds.isEmpty()) {
-                Thread.ofVirtual().name("BlackBall-OfflineReward-Clan-" + player.clan.id).start(() -> {
-                    for (int memberId : offlineMemberIds) {
-                        try {
-                            Player pFromDb = MrBlue.loadById(memberId);
-                            if (pFromDb != null) {
-                                pFromDb.rewardBlackBall.reward((byte) star);
-                                PlayerDAO.updatePlayer(pFromDb);
-                            }
-                        } catch (Exception e) {
-                            Logger.logException(BlackBallWar.class, e, "Lỗi trao thưởng NRĐ offline ID: " + memberId);
-                        }
-                    }
-                });
-            }
-        }
-
-        kickAllPlayersOutOfMap(player.zone);
+        BlackBallWarService.gI().winWar(player);
     }
 
     private void kickOutOfMap(Player player) {
         TimedMapManager.gI().checkAndKickIfClosed(player);
-    }
-
-    private void kickAllPlayersOutOfMap(Zone zone) {
-        List<Player> players = zone.getPlayers();
-        for (int i = players.size() - 1; i >= 0; i--) {
-            Player pl = players.get(i);
-            kickOutOfMap(pl);
-        }
     }
 }

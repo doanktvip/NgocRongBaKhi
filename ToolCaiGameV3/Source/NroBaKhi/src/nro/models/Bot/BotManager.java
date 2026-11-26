@@ -1,8 +1,8 @@
-package nro.models.Bot;
+package nro.models.bot;
 
 import java.util.ArrayList;
 import java.util.List;
-import nro.models.server.ServerManager;
+import nro.server.ServerManager;
 
 public class BotManager implements Runnable {
 

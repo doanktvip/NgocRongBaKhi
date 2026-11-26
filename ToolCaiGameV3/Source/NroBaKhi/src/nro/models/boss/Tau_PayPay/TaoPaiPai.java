@@ -4,11 +4,11 @@ package nro.models.boss.Tau_PayPay;
 import nro.models.boss.Boss;
 import nro.models.boss.BossID;
 import nro.models.boss.BossesData;
-import static nro.models.consts.BossType.FINAL;
+import static nro.consts.BossType.FINAL;
 import nro.models.player.Player;
-import nro.models.services.EffectSkillService;
-import nro.models.services.Service;
-import nro.models.utils.Util;
+import nro.services.EffectSkillService;
+import nro.services.Service;
+import nro.utils.Util;
 
 public class TaoPaiPai extends Boss {
 

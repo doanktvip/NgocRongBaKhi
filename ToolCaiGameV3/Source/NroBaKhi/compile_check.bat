@@ -48,7 +48,7 @@ if errorlevel 1 (
 
 del "%TEMP%\nrobakhi_compile_check.txt" >nul 2>&1
 
-"%JAR_CMD%" uf NroBaKhi.jar -C build\classes .
+"%JAR_CMD%" ufe NroBaKhi.jar nro.server.ServerManager -C build\classes .
 if errorlevel 1 (
     echo [PACK_JAR_FAILED] Khong the cap nhat NroBaKhi.jar!
     exit /b 1

@@ -1,24 +1,24 @@
 package nro.models.player;
 
-import nro.models.consts.ConstPlayer;
+import nro.consts.ConstPlayer;
 import nro.models.item.Item;
 import lombok.Getter;
-import nro.models.map.service.MapService;
+import nro.services.map.MapService;
 import nro.models.mob.Mob;
 import nro.models.skill.Skill;
-import nro.models.utils.SkillUtil;
-import nro.models.services.Service;
-import nro.models.utils.Util;
-import nro.models.network.Message;
-import nro.models.services.ItemTimeService;
-import nro.models.services.PlayerService;
-import nro.models.services.SkillService;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.TimeUtil;
+import nro.models.skill.SkillUtil;
+import nro.services.Service;
+import nro.utils.Util;
+import nro.network.Message;
+import nro.services.ItemTimeService;
+import nro.services.PlayerService;
+import nro.services.SkillService;
+import nro.services.map.ChangeMapService;
+import nro.utils.TimeUtil;
 import java.util.List;
-import nro.models.consts.ConstAchievement;
-import nro.models.services.AchievementService;
-import nro.models.services_func.UseItem;
+import nro.consts.ConstAchievement;
+import nro.services.AchievementService;
+import nro.services.func.UseItem;
 
 /**
  *
@@ -361,7 +361,6 @@ public class Pet extends Player {
                             if ((this.typePet == 2 || this.typePet == 4 || this.typePet == 5)
                                     && Util.isTrue(1, 5)
                                     && playerAttack.nPoint.hp < 1_000_000_000
-                                    && !playerAttack.nPoint.islinhthuydanhbac
                                     && !playerAttack.isBoss) {
                                 playerAttack.setDie(this);
                                 Service.gI().chat(this, "HAKAI " + playerAttack.name + "!");

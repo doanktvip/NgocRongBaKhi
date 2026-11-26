@@ -1,9 +1,9 @@
 package nro.models.skill;
 
-import nro.models.player_system.Template.SkillTemplate;
+import nro.models.player.system.Template.SkillTemplate;
 import java.util.ArrayList;
 import java.util.List;
-import nro.models.utils.Util;
+import nro.utils.Util;
 
 /**
  *

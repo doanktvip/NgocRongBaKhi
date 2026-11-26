@@ -1,10 +1,10 @@
 package nro.models.player;
 
-import nro.models.map.service.MapService;
-import nro.models.services.PlayerService;
-import nro.models.services.Service;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.Util;
+import nro.services.map.MapService;
+import nro.services.PlayerService;
+import nro.services.Service;
+import nro.services.map.ChangeMapService;
+import nro.utils.Util;
 
 /**
  *

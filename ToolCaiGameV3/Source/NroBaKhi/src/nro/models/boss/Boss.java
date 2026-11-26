@@ -15,57 +15,59 @@ import nro.models.boss.Boss_Manager.SnakeWayManager;
 import nro.models.boss.Boss_Manager.HungVuongEventManager;
 import nro.models.boss.Boss_Manager.OtherBossManager;
 import nro.models.boss.Boss_Manager.BossManager;
-import nro.models.consts.AppearType;
-import nro.models.consts.BossStatus;
-import nro.models.consts.BossType;
-import nro.models.consts.ConstPlayer;
-import static nro.models.consts.BossStatus.ACTIVE;
-import static nro.models.consts.BossStatus.AFK;
-import static nro.models.consts.BossStatus.CHAT_E;
-import static nro.models.consts.BossStatus.CHAT_S;
-import static nro.models.consts.BossStatus.DIE;
-import static nro.models.consts.BossStatus.JOIN_MAP;
-import static nro.models.consts.BossStatus.LEAVE_MAP;
-import static nro.models.consts.BossStatus.RESPAWN;
-import static nro.models.consts.BossStatus.REST;
-import static nro.models.consts.BossType.BROLY;
-import static nro.models.consts.BossType.CHRISTMAS_EVENT;
-import static nro.models.consts.BossType.FINAL;
-import static nro.models.consts.BossType.HALLOWEEN_EVENT;
-import static nro.models.consts.BossType.HUNGVUONG_EVENT;
-import static nro.models.consts.BossType.PHOBAN;
-import static nro.models.consts.BossType.PHOBANBDKB;
-import static nro.models.consts.BossType.PHOBANCDRD;
-import static nro.models.consts.BossType.PHOBANDT;
-import static nro.models.consts.BossType.PHOBANKGHD;
-import static nro.models.consts.BossType.SKILLSUMMONED;
-import static nro.models.consts.BossType.TET_EVENT;
-import static nro.models.consts.BossType.TRUNGTHU_EVENT;
-import static nro.models.consts.BossType.YARDART;
-import nro.models.network.Message;
-import nro.models.services.EffectSkillService;
+import nro.consts.AppearType;
+import nro.consts.BossStatus;
+import nro.consts.BossType;
+import nro.consts.ConstPlayer;
+import static nro.consts.BossStatus.ACTIVE;
+import static nro.consts.BossStatus.AFK;
+import static nro.consts.BossStatus.CHAT_E;
+import static nro.consts.BossStatus.CHAT_S;
+import static nro.consts.BossStatus.DIE;
+import static nro.consts.BossStatus.JOIN_MAP;
+import static nro.consts.BossStatus.LEAVE_MAP;
+import static nro.consts.BossStatus.RESPAWN;
+import static nro.consts.BossStatus.REST;
+import static nro.consts.BossType.BROLY;
+import static nro.consts.BossType.CHRISTMAS_EVENT;
+import static nro.consts.BossType.FINAL;
+import static nro.consts.BossType.HALLOWEEN_EVENT;
+import static nro.consts.BossType.HUNGVUONG_EVENT;
+import static nro.consts.BossType.PHOBAN;
+import static nro.consts.BossType.PHOBANBDKB;
+import static nro.consts.BossType.PHOBANCDRD;
+import static nro.consts.BossType.PHOBANDT;
+import static nro.consts.BossType.PHOBANKGHD;
+import static nro.consts.BossType.SKILLSUMMONED;
+import static nro.consts.BossType.TET_EVENT;
+import static nro.consts.BossType.TRUNGTHU_EVENT;
+import static nro.consts.BossType.YARDART;
+import nro.network.Message;
+import nro.services.EffectSkillService;
 import java.util.ArrayList;
 import java.util.List;
 import nro.models.map.Zone;
 import nro.models.mob.Mob;
 import nro.models.player.Pet;
 import nro.models.player.Player;
-import nro.models.player.DropItem;
+import nro.models.player.Location;
+import nro.services.DropItemService;
+import nro.services.DropItemService.DropBuilder;
 import nro.models.skill.Skill;
-import nro.models.server.ServerNotify;
-import nro.models.map.service.MapService;
-import nro.models.services.PlayerService;
-import nro.models.services.Service;
-import nro.models.services.SkillService;
-import nro.models.services.TaskService;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.Logger;
-import nro.models.utils.SkillUtil;
-import nro.models.utils.Util;
-import nro.models.interfaces.IBoss;
+import nro.server.ServerNotify;
+import nro.services.map.MapService;
+import nro.services.PlayerService;
+import nro.services.Service;
+import nro.services.SkillService;
+import nro.services.TaskService;
+import nro.services.map.ChangeMapService;
+import nro.utils.Logger;
+import nro.models.skill.SkillUtil;
+import nro.utils.Util;
+import nro.interfaces.IBoss;
 import nro.models.item.Item;
 import nro.models.map.ItemMap;
-import nro.models.services.ItemService;
+import nro.services.ItemService;
 import java.io.IOException;
 
 public class Boss extends Player implements IBoss {
@@ -752,41 +754,26 @@ public class Boss extends Player implements IBoss {
         TaskService.gI().checkDoneTaskKillBoss(plKill, this);
     }
 
-    // =========================================================================
-    // FLUENT DROP BUILDER (HỆ THỐNG KIẾN TẠO RƠI ĐỒ LINH HOẠT TỰ DO)
-    // =========================================================================
-
-    /**
-     * KHỞI TẠO BỘ KIẾN TẠO RƠI ĐỒ (Fluent Drop Builder) CHO BOSS:
-     * Tự động liên kết với Zone và Location hiện tại của Boss.
-     * Mặc định allowAutoPick = false để đồ Boss nổ bung ngập sàn, tạo cảm giác săn Boss đỉnh cao.
-     * 
-     * Ví dụ sử dụng:
-     * - this.drop(plKill).equipment(13).rate(1, 5000).execute(); // 1/5000 rơi đồ Thần Linh
-     * - this.drop(plKill).random(18, 19, 20).rate(80).execute(); // 80% rơi ngọc rồng
-     * - this.drop(plKill).burst(listItems).executeAll();         // Nổ cụm đồ hình cánh sen
-     * 
-     * @param plKill Người chơi kết liễu Boss
-     * @return DropBuilder để tự do cấu hình rơi đồ
-     */
-    public DropItem.DropBuilder drop(Player plKill) {
-        return DropItem.to(plKill, this.zone, this.location).autoPick(false);
+    public DropBuilder dropTo(Player plKill) {
+        return DropItemService.gI().to(plKill, this.zone, this.location).autoPick(false);
     }
 
-    /**
-     * Khởi tạo rơi đồ tự do cho toàn bộ map cùng tranh nhau nhặt (Free-for-all).
-     */
-    public DropItem.DropBuilder dropFree() {
-        return DropItem.free(this.zone, this.location).autoPick(false);
+    public DropBuilder dropFree() {
+        return DropItemService.gI().free(this.zone, this.location).autoPick(false);
     }
 
-    /**
-     * Thưởng điểm sự kiện cho người chơi kết liễu Boss.
-     * Tự động cộng điểm vào tài khoản và PlayerEvent đã tự gửi thông báo "+[point] Điểm săn Boss".
-     *
-     * @param plKill Người chơi kết liễu Boss
-     * @param point Số điểm sự kiện (ví dụ: 1 hoặc 5)
-     */
+    public DropBuilder dropForMe(Player plKill) {
+        return DropItemService.gI().forMe(plKill, this.zone, this.location).autoPick(false);
+    }
+
+    public DropBuilder dropPickOne(Player plKill) {
+        return dropTo(plKill).pickOne();
+    }
+
+    public DropBuilder dropPickOneFree() {
+        return dropFree().pickOne();
+    }
+
     public void rewardEventPoint(Player plKill, int point) {
         if (plKill != null && plKill.event != null && point > 0) {
             plKill.event.addEventPoint(point);

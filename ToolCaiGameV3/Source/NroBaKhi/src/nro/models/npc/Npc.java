@@ -1,14 +1,14 @@
 package nro.models.npc;
-import nro.models.consts.ConstNpc;
+import nro.consts.ConstNpc;
 import nro.models.map.Map;
 import nro.models.map.Zone;
 import nro.models.player.Player;
-import nro.models.server.Manager;
-import nro.models.network.Message;
-import nro.models.map.service.MapService;
-import nro.models.services.Service;
-import nro.models.utils.Logger;
-import nro.models.utils.Util;
+import nro.server.Manager;
+import nro.network.Message;
+import nro.services.map.MapService;
+import nro.services.Service;
+import nro.utils.Logger;
+import nro.utils.Util;
 
 public abstract class Npc implements IAtionNpc {
 

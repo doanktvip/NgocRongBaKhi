@@ -3,11 +3,10 @@ package nro.models.boss.tieu_doi_sat_thu_namek;
 import nro.models.boss.Boss;
 import nro.models.boss.BossID;
 import nro.models.boss.BossesData;
-import nro.models.consts.BossStatus;
-import nro.models.consts.ConstItem;
-import nro.models.player.DropItem.DropBuilder;
+import nro.consts.BossStatus;
+import nro.consts.ConstItem;
 import nro.models.player.Player;
-import nro.models.utils.Util;
+import nro.utils.Util;
 
 public class SO4_NM extends Boss {
 
@@ -22,15 +21,10 @@ public class SO4_NM extends Boss {
         }
         super.reward(plKill);
 
-        // Rơi các cọc Ngọc Hồng (ID 861) và ngẫu nhiên 1 viên Ngọc Rồng tỏa cánh sen
-        DropBuilder drop = this.drop(plKill);
-        int piles = Util.nextInt(5, 10);
-        for (int i = 0; i < piles; i++) {
-            drop.item(ConstItem.HONG_NGOC, Util.nextInt(1, 3));
-        }
-        drop.random(ConstItem.NGOC_RONG_5_SAO, ConstItem.NGOC_RONG_6_SAO, ConstItem.NGOC_RONG_7_SAO).execute();
+        this.dropTo(plKill)
+            .itemPiles(ConstItem.HONG_NGOC, Util.nextInt(5, 10), 1)
+            .random(ConstItem.NGOC_RONG_6_SAO, ConstItem.NGOC_RONG_7_SAO).drop();
 
-        // Cộng 5 điểm sự kiện và thông báo
         this.rewardEventPoint(plKill, 5);
     }
 

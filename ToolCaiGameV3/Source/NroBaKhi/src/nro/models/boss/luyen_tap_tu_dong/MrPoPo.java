@@ -2,12 +2,12 @@ package nro.models.boss.luyen_tap_tu_dong;
 
 
 import nro.models.boss.BossID;
-import nro.models.consts.BossStatus;
+import nro.consts.BossStatus;
 import nro.models.boss.BossesData;
-import static nro.models.consts.BossType.PHOBAN;
+import static nro.consts.BossType.PHOBAN;
 import nro.models.player.Player;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.Util;
+import nro.services.map.ChangeMapService;
+import nro.utils.Util;
 
 public class MrPoPo extends TrainingBoss {
 

@@ -3,9 +3,9 @@ package nro.models.map.timed_map;
 import nro.models.map.Zone;
 import nro.models.npc.Npc;
 import nro.models.player.Player;
-import nro.models.services.Service;
-import nro.models.utils.TimeUtil;
-import nro.models.utils.Util;
+import nro.services.Service;
+import nro.utils.TimeUtil;
+import nro.utils.Util;
 
 /**
  * Quản lý Sự kiện Ma Bư 12h (Map 114, 115, 117, 118, 119, 120) - Mở lúc 12h00 - 13h00

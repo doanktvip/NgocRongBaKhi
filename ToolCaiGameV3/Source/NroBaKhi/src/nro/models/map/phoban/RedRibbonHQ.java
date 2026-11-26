@@ -1,5 +1,5 @@
 package nro.models.map.phoban;
-import nro.models.utils.Functions;
+import nro.utils.Functions;
 import nro.models.boss.Boss;
 import nro.models.boss.doanh_trai.NinjaAoTim;
 import nro.models.boss.doanh_trai.RobotVeSi;
@@ -7,22 +7,22 @@ import nro.models.boss.doanh_trai.TrungUyThep;
 import nro.models.boss.doanh_trai.TrungUyTrang;
 import nro.models.boss.doanh_trai.TrungUyXanhLo;
 import nro.models.clan.Clan;
-import nro.models.consts.ConstItem;
-import nro.models.consts.ConstItem;
+import nro.consts.ConstItem;
+import nro.consts.ConstItem;
 import nro.models.map.Zone;
 import nro.models.mob.Mob;
 import nro.models.player.Player;
-import nro.models.map.service.ChangeMapService;
+import nro.services.map.ChangeMapService;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Data;
 import nro.models.map.ItemMap;
-import nro.models.server.Maintenance;
-import nro.models.map.service.ItemMapService;
-import nro.models.services.ItemTimeService;
-import nro.models.map.service.MapService;
-import nro.models.services.Service;
-import nro.models.utils.Util;
+import nro.server.Maintenance;
+import nro.services.map.ItemMapService;
+import nro.services.ItemTimeService;
+import nro.services.map.MapService;
+import nro.services.Service;
+import nro.utils.Util;
 
 @Data
 @lombok.EqualsAndHashCode(callSuper = false)
@@ -154,12 +154,15 @@ public class RedRibbonHQ extends AbstractClanDungeon {
             }
 
             if (mapId == 59) {
+                zone.isbulon1Alive = true;
+                zone.isbulon2Alive = true;
+                zone.isTUTAlive = true;
                 try {
                     long bHp = Math.min(avgDame * 60 * n, MAX_HP_CAP);
                     long bDame = Math.min((avgHp * 6) / 100, MAX_DAME_CAP);
                     bosses.add(new TrungUyTrang(zone, (int) Math.max(1L, bDame), (int) Math.max(1L, bHp)));
                 } catch (Exception e) {
-                    nro.models.utils.Logger.logException(RedRibbonHQ.class, e);
+                    nro.utils.Logger.logException(RedRibbonHQ.class, e);
                 }
             }
             if (mapId == 62) {
@@ -168,7 +171,7 @@ public class RedRibbonHQ extends AbstractClanDungeon {
                     long bDame = Math.min((avgHp * 8) / 100, MAX_DAME_CAP);
                     bosses.add(new TrungUyXanhLo(zone, (int) Math.max(1L, bDame), (int) Math.max(1L, bHp)));
                 } catch (Exception e) {
-                    nro.models.utils.Logger.logException(RedRibbonHQ.class, e);
+                    nro.utils.Logger.logException(RedRibbonHQ.class, e);
                 }
             }
             if (mapId == 55) {
@@ -177,7 +180,7 @@ public class RedRibbonHQ extends AbstractClanDungeon {
                     long bDame = Math.min((avgHp * 10) / 100, MAX_DAME_CAP);
                     bosses.add(new TrungUyThep(zone, (int) Math.max(1L, bDame), (int) Math.max(1L, bHp)));
                 } catch (Exception e) {
-                    nro.models.utils.Logger.logException(RedRibbonHQ.class, e);
+                    nro.utils.Logger.logException(RedRibbonHQ.class, e);
                 }
             }
             if (mapId == 54) {
@@ -186,7 +189,7 @@ public class RedRibbonHQ extends AbstractClanDungeon {
                     long bDame = Math.min((avgHp * 12) / 100, MAX_DAME_CAP);
                     bosses.add(new NinjaAoTim(zone, clan, (int) Math.max(1L, bDame), (int) Math.max(1L, bHp)));
                 } catch (Exception e) {
-                    nro.models.utils.Logger.logException(RedRibbonHQ.class, e);
+                    nro.utils.Logger.logException(RedRibbonHQ.class, e);
                 }
             }
             if (mapId == 57) {
@@ -197,7 +200,7 @@ public class RedRibbonHQ extends AbstractClanDungeon {
                         bosses.add(new RobotVeSi(zone, i, (int) Math.max(1L, bDame), (int) Math.max(1L, bHp)));
                     }
                 } catch (Exception e) {
-                    nro.models.utils.Logger.logException(RedRibbonHQ.class, e);
+                    nro.utils.Logger.logException(RedRibbonHQ.class, e);
                 }
             }
         }
@@ -360,84 +363,5 @@ public class RedRibbonHQ extends AbstractClanDungeon {
     protected void onResetExtraState() {
         this.winDT = false;
         this.isTimePicking = false;
-    }
-
-    public void updateHPDame() {
-        List<Player> participants = new ArrayList<>();
-        for (Zone zone : this.zones) {
-            if (zone != null) {
-                List<Player> players = zone.getPlayers();
-                if (players != null) {
-                    for (Player pl : players) {
-                        if (pl != null && !pl.isBoss && !participants.contains(pl)) {
-                            participants.add(pl);
-                        }
-                    }
-                }
-            }
-        }
-        if (participants.isEmpty()) {
-            return;
-        }
-        long[] stats = calculateAvgDameHp(participants);
-        long avgDame = stats[0];
-        long avgHp = stats[1];
-        long n = stats[2];
-
-        // Cập nhật quái còn sống
-        for (Zone zone : this.zones) {
-            int mapId = zone.map.mapId;
-            int mobHp = getMobHp(mapId, avgDame);
-            int mobDame = getMobDame(avgHp);
-
-            for (Mob mob : zone.mobs) {
-                if (mob.isDie()) {
-                    continue;
-                }
-                mob.point.dame = mobDame;
-                mob.point.maxHp = mobHp;
-                mob.point.hp = Math.min(mob.point.hp, mob.point.maxHp);
-                mob.setTiemNang();
-            }
-        }
-
-        // Cập nhật Boss còn sống
-        for (Boss boss : bosses) {
-            if (boss == null || boss.isDie() || boss.zone == null || boss.zone.map == null) {
-                continue;
-            }
-            int mapId = boss.zone.map.mapId;
-            long bDame = 0;
-            long bHp = 0;
-            switch (mapId) {
-                case 59 -> {
-                    bHp = Math.min(avgDame * 60 * n, MAX_HP_CAP);
-                    bDame = Math.min((avgHp * 6) / 100, MAX_DAME_CAP);
-                }
-                case 62 -> {
-                    bHp = Math.min(avgDame * 90 * n, MAX_HP_CAP);
-                    bDame = Math.min((avgHp * 8) / 100, MAX_DAME_CAP);
-                }
-                case 55 -> {
-                    bHp = Math.min(avgDame * 120 * n, MAX_HP_CAP);
-                    bDame = Math.min((avgHp * 10) / 100, MAX_DAME_CAP);
-                }
-                case 54 -> {
-                    bHp = Math.min(avgDame * 150 * n, MAX_HP_CAP);
-                    bDame = Math.min((avgHp * 12) / 100, MAX_DAME_CAP);
-                    if (boss.id >= -14 && boss.id <= -9) {
-                        bDame = Math.max(1, bDame / 10);
-                        bHp = Math.max(1, bHp / 10);
-                    }
-                }
-                case 57 -> {
-                    bHp = Math.min(avgDame * 50 * n, MAX_HP_CAP);
-                    bDame = Math.min((avgHp * 8) / 100, MAX_DAME_CAP);
-                }
-            }
-            boss.nPoint.hpMax = (int) Math.max(1L, bHp);
-            boss.nPoint.dame = (int) Math.max(1L, bDame);
-            boss.nPoint.hp = Math.min(boss.nPoint.hp, boss.nPoint.hpMax);
-        }
     }
 }

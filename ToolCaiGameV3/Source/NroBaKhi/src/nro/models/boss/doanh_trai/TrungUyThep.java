@@ -3,16 +3,17 @@ package nro.models.boss.doanh_trai;
 import nro.models.boss.Boss;
 import nro.models.boss.BossID;
 import nro.models.boss.BossesData;
-import nro.models.consts.BossStatus;
+import nro.consts.BossStatus;
 import nro.models.boss.Boss_Manager.RedRibbonHQManager;
-import static nro.models.consts.BossType.PHOBANDT;
-import nro.models.consts.ConstItem;
+import static nro.consts.BossType.PHOBANDT;
+import nro.consts.ConstItem;
 import nro.models.map.Zone;
 import nro.models.player.Player;
-import nro.models.services.Service;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.Logger;
-import nro.models.utils.SkillUtil;
+import nro.services.Service;
+import nro.services.map.ChangeMapService;
+import nro.utils.Logger;
+import nro.models.skill.SkillUtil;
+import nro.utils.Util;
 
 /**
  * Boss Trung Úy Thép - Phó bản Doanh Trại Độc Nhãn (Tháp tầng 3 - Map 55)
@@ -30,14 +31,15 @@ public class TrungUyThep extends Boss {
             return;
         }
         super.reward(plKill);
-        this.drop(plKill)
+        this.dropTo(plKill)
                 .random(
                         ConstItem.NGOC_RONG_4_SAO,
                         ConstItem.NGOC_RONG_5_SAO,
                         ConstItem.NGOC_RONG_6_SAO,
                         ConstItem.NGOC_RONG_7_SAO
                 )
-                .execute();
+                .drop();
+        this.dropFree().goldPiles(Util.nextInt(3, 5), Util.nextInt(250_000, 350_000)).drop();
     }
 
     @Override

@@ -1,13 +1,13 @@
 package nro.models.mob;
 
-import nro.models.services.InventoryService;
-import nro.models.services.Service;
-import nro.models.services.TaskService;
-import nro.models.map.service.ItemMapService;
-import nro.models.consts.ConstItem;
-import nro.models.consts.ConstMap;
-import nro.models.consts.ConstMob;
-import nro.models.consts.ConstTask;
+import nro.services.InventoryService;
+import nro.services.Service;
+import nro.services.TaskService;
+import nro.services.map.ItemMapService;
+import nro.consts.ConstItem;
+import nro.consts.ConstMap;
+import nro.consts.ConstMob;
+import nro.consts.ConstTask;
 import nro.models.item.Item;
 import nro.models.map.ItemMap;
 import java.util.List;
@@ -16,23 +16,23 @@ import nro.models.player.Location;
 import nro.models.player.Pet;
 import nro.models.player.Player;
 import nro.models.player.DropItem;
-import nro.models.network.Message;
+import nro.network.Message;
 import java.io.IOException;
-import nro.models.server.Maintenance;
-import nro.models.utils.Util;
+import nro.server.Maintenance;
+import nro.utils.Util;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
-import nro.models.consts.ConstTaskBadges;
-import nro.models.services.AchievementService;
-import nro.models.services_dungeon.TrainingService;
-import nro.models.services.ChatGlobalService;
-import nro.models.services.ItemService;
-import nro.models.services.RewardService;
-import nro.models.map.service.MapService;
+import nro.consts.ConstTaskBadges;
+import nro.services.AchievementService;
+import nro.services.dungeon.TrainingService;
+import nro.services.ChatGlobalService;
+import nro.services.ItemService;
+import nro.services.RewardService;
+import nro.services.map.MapService;
 import nro.models.skill.Skill;
-import nro.models.task.BadgesTaskService;
-import nro.models.utils.TimeUtil;
+import nro.services.BadgesTaskService;
+import nro.utils.TimeUtil;
 
 public class Mob {
 
@@ -351,7 +351,7 @@ public class Mob {
         try {
             List<Player> players = this.zone.getNotBosses();
             for (Player pl : players) {
-                if (!pl.isDie() && !pl.isBoss && !pl.isNewPet && (pl.satellite == null || !pl.satellite.isDefend) && (pl.effectSkin == null || !pl.effectSkin.isVoHinh) && (this.tempId > 18 || (this.tempId > 9 && this.type == 4)) || isBigBoss()) {
+                if (!pl.isDie() && !pl.isBoss && !pl.isNewPet && (pl.satellite == null || !pl.satellite.isDefend) && (pl.effectSkin == null || !pl.effectSkin.isVoHinh) && (pl.nPoint == null || !pl.nPoint.isQuaiKhongDanh) && ((this.tempId > 18 || (this.tempId > 9 && this.type == 4)) || isBigBoss())) {
                     int dis = Util.getDistance(pl, this);
                     if (dis <= distance || isBigBoss()) {
                         plAttack = pl;
@@ -378,7 +378,7 @@ public class Mob {
                         continue;
                     }
                     if (plAttt.isDie() || plAttt.isBoss || (plAttt.satellite != null && plAttt.satellite.isDefend)
-                            || (plAttt.effectSkin != null && plAttt.effectSkin.isVoHinh) || !this.temporaryEnemies.contains(plAttt)) {
+                            || (plAttt.effectSkin != null && plAttt.effectSkin.isVoHinh) || (plAttt.nPoint != null && plAttt.nPoint.isQuaiKhongDanh) || !this.temporaryEnemies.contains(plAttt)) {
                         continue;
                     }
                     int d = Util.getDistance(plAttt, this);
@@ -417,7 +417,7 @@ public class Mob {
         }
 
         if (player.satellite != null && player.satellite.isDefend) {
-            dameMob -= dameMob / 5;
+            dameMob -= (int) ((long) dameMob * player.satellite.percentDefend / 100);
         }
 
         if (player.itemTime != null && player.itemTime.isUseCMS) {
@@ -1135,8 +1135,14 @@ public class Mob {
 
         if (this.zone.map.mapId >= 0) {
             int dropRate = 10;
-            if (player.itemTime.isUseCoBonLa) {
+            if (player.itemTime != null && player.itemTime.isUseCoBonLa) {
                 dropRate = (int) (dropRate * 1.15);
+            }
+            if (player.nPoint != null && player.nPoint.isDoPhaLe) {
+                dropRate = (int) (dropRate * 1.5);
+            }
+            if (player.nPoint != null && player.nPoint.tlRoiDo > 0) {
+                dropRate += (dropRate * player.nPoint.tlRoiDo / 100);
             }
 
             if (Util.isTrue(dropRate, 100)) { // spl
@@ -1315,7 +1321,7 @@ public class Mob {
         if (plTarget == null || plTarget.inventory == null) {
             return;
         }
-        int percentPST = plTarget.nPoint.tlPST;
+        int percentPST = plTarget.nPoint.tlPhanSatThuong;
         if (percentPST != 0) {
             int damePST = (int) (long) (dame * percentPST / 100L);
             Message msg;

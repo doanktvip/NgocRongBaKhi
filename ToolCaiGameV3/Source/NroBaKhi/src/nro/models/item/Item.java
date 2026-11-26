@@ -1,9 +1,9 @@
 package nro.models.item;
 
-import nro.models.player_system.Template;
-import nro.models.player_system.Template.ItemTemplate;
-import nro.models.services.ItemService;
-import nro.models.utils.Util;
+import nro.models.player.system.Template;
+import nro.models.player.system.Template.ItemTemplate;
+import nro.services.ItemService;
+import nro.utils.Util;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -195,10 +195,20 @@ public class Item {
     }
 
     public int getOptionParam(int id) {
-        for (int i = 0; i < this.itemOptions.size(); i++) {
-            ItemOption itemOption = this.itemOptions.get(i);
-            if (itemOption != null && itemOption.optionTemplate.id == id) {
-                return itemOption.param;
+        if (this.itemOptions != null) {
+            for (int i = 0; i < this.itemOptions.size(); i++) {
+                ItemOption itemOption = this.itemOptions.get(i);
+                if (itemOption != null && itemOption.optionTemplate != null && itemOption.optionTemplate.id == id) {
+                    return itemOption.param;
+                }
+            }
+        }
+        if (this.template != null) {
+            List<ItemOption> defaultOptions = ItemService.gI().getOptionItemTemplate(this.template.id);
+            for (ItemOption opt : defaultOptions) {
+                if (opt != null && opt.optionTemplate != null && opt.optionTemplate.id == id) {
+                    return opt.param;
+                }
             }
         }
         return 0;

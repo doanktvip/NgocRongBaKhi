@@ -1,16 +1,16 @@
 package nro.models.map.timed_map;
 
-import nro.models.consts.ConstNpc;
+import nro.consts.ConstNpc;
 import nro.models.player.Player;
-import nro.models.map.service.MapService;
-import nro.models.services.Service;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.Util;
+import nro.services.map.MapService;
+import nro.services.Service;
+import nro.services.map.ChangeMapService;
+import nro.utils.Util;
 import java.util.List;
 import nro.models.map.Zone;
 import nro.models.npc.Npc;
-import nro.models.map.service.NpcService;
-import nro.models.utils.TimeUtil;
+import nro.services.map.NpcService;
+import nro.utils.TimeUtil;
 
 /**
  * Service quản lý toàn diện Map và Hoạt động Mabư 12h (114, 115, 117, 118, 119, 120)

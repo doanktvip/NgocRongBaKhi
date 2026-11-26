@@ -1,26 +1,26 @@
 package nro.models.boss.luyen_tap_tu_dong;
 
 
-import nro.models.consts.ConstRatio;
+import nro.consts.ConstRatio;
 import nro.models.boss.Boss;
 import nro.models.boss.BossData;
 import nro.models.boss.Boss_Manager.OtherBossManager;
-import nro.models.consts.BossStatus;
-import nro.models.consts.BossType;
-import nro.models.network.Message;
-import nro.models.consts.ConstPlayer;
+import nro.consts.BossStatus;
+import nro.consts.BossType;
+import nro.network.Message;
+import nro.consts.ConstPlayer;
 import java.io.IOException;
-import nro.models.services_dungeon.TrainingService;
+import nro.services.dungeon.TrainingService;
 import nro.models.player.Player;
-import nro.models.services.EffectSkillService;
-import nro.models.map.service.MapService;
-import nro.models.services.PlayerService;
-import nro.models.services.Service;
-import nro.models.services.SkillService;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.Logger;
-import nro.models.utils.SkillUtil;
-import nro.models.utils.Util;
+import nro.services.EffectSkillService;
+import nro.services.map.MapService;
+import nro.services.PlayerService;
+import nro.services.Service;
+import nro.services.SkillService;
+import nro.services.map.ChangeMapService;
+import nro.utils.Logger;
+import nro.models.skill.SkillUtil;
+import nro.utils.Util;
 
 public abstract class TrainingBoss extends Boss {
 

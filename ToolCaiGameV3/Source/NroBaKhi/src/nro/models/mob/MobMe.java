@@ -1,10 +1,10 @@
 package nro.models.mob;
 import nro.models.map.Zone;
 import nro.models.player.Player;
-import nro.models.utils.SkillUtil;
-import nro.models.services.Service;
-import nro.models.utils.Util;
-import nro.models.network.Message;
+import nro.models.skill.SkillUtil;
+import nro.services.Service;
+import nro.utils.Util;
+import nro.network.Message;
 
 public final class MobMe extends Mob {
 

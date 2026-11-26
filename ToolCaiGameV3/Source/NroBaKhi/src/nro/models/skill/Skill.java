@@ -1,6 +1,6 @@
 package nro.models.skill;
 
-import nro.models.player_system.Template.SkillTemplate;
+import nro.models.player.system.Template.SkillTemplate;
 
 /**
  *

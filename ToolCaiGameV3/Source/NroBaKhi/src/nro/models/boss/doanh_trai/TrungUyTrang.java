@@ -3,15 +3,16 @@ package nro.models.boss.doanh_trai;
 import nro.models.boss.Boss;
 import nro.models.boss.BossID;
 import nro.models.boss.BossesData;
-import nro.models.consts.BossStatus;
-import nro.models.consts.ConstItem;
+import nro.consts.BossStatus;
+import nro.consts.ConstItem;
 import nro.models.boss.Boss_Manager.RedRibbonHQManager;
-import static nro.models.consts.BossType.PHOBANDT;
+import static nro.consts.BossType.PHOBANDT;
 import nro.models.map.Zone;
 import nro.models.player.Player;
-import nro.models.services.Service;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.Logger;
+import nro.services.Service;
+import nro.services.map.ChangeMapService;
+import nro.utils.Logger;
+import nro.utils.Util;
 
 public class TrungUyTrang extends Boss {
 
@@ -26,7 +27,7 @@ public class TrungUyTrang extends Boss {
             return;
         }
         super.reward(plKill);
-        this.drop(plKill)
+        this.dropTo(plKill)
                 .random(
                         ConstItem.NGOC_RONG_4_SAO,
                         ConstItem.NGOC_RONG_5_SAO,
@@ -34,7 +35,8 @@ public class TrungUyTrang extends Boss {
                         ConstItem.NGOC_RONG_7_SAO
                 )
                 .item(ConstItem.MANH_TRUNG_UY_TRANG, 1)
-                .execute();
+                .drop();
+        this.dropFree().goldPiles(Util.nextInt(3, 5), Util.nextInt(250_000, 350_000)).drop();
     }
 
     @Override

@@ -3,19 +3,19 @@ package nro.models.boss.Boss_mini;
 import nro.models.boss.Boss;
 import nro.models.boss.BossesData;
 import nro.models.boss.BossID;
-import nro.models.consts.BossStatus;
+import nro.consts.BossStatus;
 import nro.models.boss.Boss_Manager.BossManager;
-import nro.models.consts.ConstTaskBadges;
+import nro.consts.ConstTaskBadges;
 import java.util.ArrayList;
 import java.util.List;
 import nro.models.map.ItemMap;
 import nro.models.map.Zone;
 import nro.models.player.Player;
-import nro.models.services.Service;
-import nro.models.map.service.ChangeMapService;
-import nro.models.task.BadgesTaskService;
-import nro.models.utils.Logger;
-import nro.models.utils.Util;
+import nro.services.Service;
+import nro.services.map.ChangeMapService;
+import nro.services.BadgesTaskService;
+import nro.utils.Logger;
+import nro.utils.Util;
 
 public class SoiHecQuyn extends Boss {
 

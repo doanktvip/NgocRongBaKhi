@@ -4,15 +4,15 @@ package nro.models.boss.event_noel;
 import nro.models.boss.Boss;
 import nro.models.boss.BossesData;
 import nro.models.boss.BossID;
-import nro.models.consts.BossStatus;
+import nro.consts.BossStatus;
 import nro.models.boss.Boss_Manager.BossManager;
-import static nro.models.consts.BossType.CHRISTMAS_EVENT;
+import static nro.consts.BossType.CHRISTMAS_EVENT;
 import nro.models.map.ItemMap;
 import nro.models.player.Player;
-import nro.models.services.Service;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.Logger;
-import nro.models.utils.Util;
+import nro.services.Service;
+import nro.services.map.ChangeMapService;
+import nro.utils.Logger;
+import nro.utils.Util;
 
 public class OngGiaNoel extends Boss {
 

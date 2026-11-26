@@ -4,15 +4,15 @@ package nro.models.boss.event.Halloween;
 import nro.models.boss.Boss;
 import nro.models.boss.BossesData;
 import nro.models.boss.BossID;
-import static nro.models.consts.BossType.HALLOWEEN_EVENT;
-import nro.models.consts.ConstPlayer;
+import static nro.consts.BossType.HALLOWEEN_EVENT;
+import nro.consts.ConstPlayer;
 import nro.models.map.ItemMap;
 import nro.models.player.Player;
-import nro.models.services.EffectSkillService;
-import nro.models.services.Service;
-import nro.models.services.SkillService;
-import nro.models.utils.SkillUtil;
-import nro.models.utils.Util;
+import nro.services.EffectSkillService;
+import nro.services.Service;
+import nro.services.SkillService;
+import nro.models.skill.SkillUtil;
+import nro.utils.Util;
 
 public class BiMa extends Boss {
 

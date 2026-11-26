@@ -3,16 +3,16 @@ package nro.models.boss.Broly;
 import nro.models.boss.Boss;
 import nro.models.boss.BossData;
 import nro.models.boss.BossID;
-import nro.models.consts.BossStatus;
-import static nro.models.consts.BossType.BROLY;
-import nro.models.consts.ConstPlayer;
+import nro.consts.BossStatus;
+import static nro.consts.BossType.BROLY;
+import nro.consts.ConstPlayer;
 import nro.models.map.Zone;
 import nro.models.player.Player;
-import nro.models.services.SkillService;
-import nro.models.map.service.ChangeMapService;
+import nro.services.SkillService;
+import nro.services.map.ChangeMapService;
 import nro.models.skill.Skill;
-import nro.models.utils.SkillUtil;
-import nro.models.utils.Util;
+import nro.models.skill.SkillUtil;
+import nro.utils.Util;
 
 public class Broly extends Boss {
     private long lastTimeAttack;

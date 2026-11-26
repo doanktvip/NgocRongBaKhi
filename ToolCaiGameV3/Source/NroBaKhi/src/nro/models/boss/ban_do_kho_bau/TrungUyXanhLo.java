@@ -3,20 +3,20 @@ package nro.models.boss.ban_do_kho_bau;
 import nro.models.boss.Boss;
 import nro.models.boss.BossID;
 import nro.models.boss.BossesData;
-import nro.models.consts.BossStatus;
-import nro.models.consts.ConstItem;
-import nro.models.consts.ConstPlayer;
+import nro.consts.BossStatus;
+import nro.consts.ConstItem;
+import nro.consts.ConstPlayer;
 import nro.models.boss.Boss_Manager.TreasureUnderSeaManager;
-import static nro.models.consts.BossType.PHOBANBDKB;
+import static nro.consts.BossType.PHOBANBDKB;
 import nro.models.map.ItemMap;
 import nro.models.map.Zone;
 import nro.models.map.phoban.BanDoKhoBau;
-import nro.models.player.DropItem;
+import nro.services.DropItemService.DropBuilder;
 import nro.models.player.Player;
-import nro.models.services.Service;
-import nro.models.services.TaskService;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.Util;
+import nro.services.Service;
+import nro.services.TaskService;
+import nro.services.map.ChangeMapService;
+import nro.utils.Util;
 
 public class TrungUyXanhLo extends Boss {
 
@@ -36,36 +36,34 @@ public class TrungUyXanhLo extends Boss {
             return;
         }
         super.reward(plKill);
+        int lvl = Math.min(100, Math.max(1, this.level));
+        int soCocVang = Math.min(50, Math.max(1, (lvl + 1) / 2));
+        int numerator = Math.min(20_000, lvl * 200);
+        
+        this.dropFree().goldPiles(soCocVang, 2_000_000).drop();
+        this.dropTo(plKill).thanLinh().rate(numerator, 100_000).drop();
 
-        int soThoiVang = Math.min(20, Math.max(1, (int) Math.round(this.level * 20.0 / 100.0)));
-        DropItem.DropBuilder dropGold = this.drop(plKill);
-        for (int i = 0; i < soThoiVang; i++) {
-            dropGold.item(ConstItem.THOI_VANG, 1);
-        }
-        dropGold.executeAll();
+        int w1s = lvl * 50;
+        int w2s = lvl * 100;
+        int w3s = lvl * 150;
+        int w4s = lvl * 200;
 
-        int rateThanLinh = Math.min(10, Math.max(1, (int) Math.round(this.level / 10.0)));
-        this.drop(plKill).thanLinh().rate(rateThanLinh).execute();
-
-        int w1s = Math.max(1, this.level * 2);
-        int w2s = Math.max(2, this.level * 3);
-        int w3s = Math.max(3, this.level * 4);
-        int w4s = 150;
-        int w5s = Math.max(10, 300 - this.level * 2);
-        int w6s = Math.max(10, 400 - this.level * 3);
-        int w7s = Math.max(10, 500 - this.level * 4);
+        int totalWeight = 100_000;
+        int remain = totalWeight - (w1s + w2s + w3s + w4s);
+        int wOther = remain / 3;
+        int w7s = remain - (wOther * 2);
 
         int[][] dragonBallWeights = new int[][]{
             {ConstItem.NGOC_RONG_1_SAO, w1s},
             {ConstItem.NGOC_RONG_2_SAO, w2s},
             {ConstItem.NGOC_RONG_3_SAO, w3s},
             {ConstItem.NGOC_RONG_4_SAO, w4s},
-            {ConstItem.NGOC_RONG_5_SAO, w5s},
-            {ConstItem.NGOC_RONG_6_SAO, w6s},
+            {ConstItem.NGOC_RONG_5_SAO, wOther},
+            {ConstItem.NGOC_RONG_6_SAO, wOther},
             {ConstItem.NGOC_RONG_7_SAO, w7s}
         };
-        this.drop(plKill).weighted(dragonBallWeights).execute();
-        }
+        this.dropTo(plKill).weighted(dragonBallWeights).drop();
+    }
 
     @Override
     public void joinMap() {

@@ -1,16 +1,14 @@
-    package nro.models.map;
+package nro.models.map;
 
 import java.util.ArrayList;
 import java.util.List;
-import nro.models.player_system.Template.ItemTemplate;
+import nro.models.player.system.Template.ItemTemplate;
 import nro.models.item.Item.ItemOption;
-import nro.models.player.Player;
-import nro.models.utils.Util;
-import nro.models.map.service.ItemMapService;
-import nro.models.services.ItemService;
-import nro.models.map.service.MapService;
-import nro.models.services.PlayerService;
-import nro.models.services.Service;
+import nro.utils.Util;
+import nro.services.map.ItemMapService;
+import nro.services.ItemService;
+import nro.services.SatelliteService;
+import nro.consts.ConstItem;
 
 public class ItemMap {
 
@@ -25,13 +23,17 @@ public class ItemMap {
     public List<ItemOption> options;
 
     public long createTime;
-
     public int clanId = -1;
 
     public boolean isBlackBall;
     public boolean isNamecBall;
     public boolean isPickedUp;
     public String id;
+
+    public int protectTime = 45_000;
+    public int lifeTime = 50_000;
+    public boolean canDisappear = true;
+    public long lastTimeMoveToPlayer;
 
     public ItemMap(Zone zone, int tempId, int quantity, int x, int y, long playerId) {
         this.zone = zone;
@@ -43,9 +45,10 @@ public class ItemMap {
         this.playerId = playerId != -1 ? Math.abs(playerId) : playerId;
         this.createTime = System.currentTimeMillis();
         this.options = new ArrayList<>();
-        this.isBlackBall = ItemMapService.gI().isBlackBall(this.itemTemplate.id);
-        this.isNamecBall = ItemMapService.gI().isNamecBall(this.itemTemplate.id);
+        this.isBlackBall = ItemMapService.gI().isBlackBall(this.itemTemplate != null ? this.itemTemplate.id : -1);
+        this.isNamecBall = ItemMapService.gI().isNamecBall(this.itemTemplate != null ? this.itemTemplate.id : -1);
         this.lastTimeMoveToPlayer = System.currentTimeMillis();
+        initDefaultLifecycle();
         this.zone.addItem(this);
     }
 
@@ -59,9 +62,10 @@ public class ItemMap {
         this.playerId = playerId != -1 ? Math.abs(playerId) : playerId;
         this.createTime = System.currentTimeMillis();
         this.options = new ArrayList<>();
-        this.isBlackBall = ItemMapService.gI().isBlackBall(this.itemTemplate.id);
-        this.isNamecBall = ItemMapService.gI().isNamecBall(this.itemTemplate.id);
+        this.isBlackBall = ItemMapService.gI().isBlackBall(this.itemTemplate != null ? this.itemTemplate.id : -1);
+        this.isNamecBall = ItemMapService.gI().isNamecBall(this.itemTemplate != null ? this.itemTemplate.id : -1);
         this.lastTimeMoveToPlayer = System.currentTimeMillis();
+        initDefaultLifecycle();
         this.zone.addItem(this);
     }
 
@@ -77,116 +81,80 @@ public class ItemMap {
         this.isBlackBall = itemMap.isBlackBall;
         this.isNamecBall = itemMap.isNamecBall;
         this.lastTimeMoveToPlayer = itemMap.lastTimeMoveToPlayer;
+        this.protectTime = itemMap.protectTime;
+        this.lifeTime = itemMap.lifeTime;
+        this.canDisappear = itemMap.canDisappear;
         this.createTime = System.currentTimeMillis();
         this.zone.addItem(this);
+    }
+
+    private void initDefaultLifecycle() {
+        if (this.itemTemplate == null) {
+            return;
+        }
+        int id = this.itemTemplate.id;
+        int type = this.itemTemplate.type;
+
+        if (type == 22 || id == 726 || id == 992) {
+            this.protectTime = Integer.MAX_VALUE;
+        }
+
+        if (this.isNamecBall) {
+            this.canDisappear = false;
+        } else if (isManhDoanhTrai()) {
+            this.lifeTime = 300_000;
+        } else if (id == 460 && this.playerId == 123456789) {
+            this.lifeTime = 5_000;
+        }
     }
 
     public void update() {
         if (isNotNullItem()) {
             if (this.isBlackBall) {
-                if (Util.canDoWithTime(lastTimeMoveToPlayer, timeMoveToPlayer)) {
-                    if (this.zone != null && !this.zone.getPlayers().isEmpty()) {
-                        Player player = this.zone.getPlayers().get(0);
-                        if (player.zone != null && player.zone.equals(this.zone)) {
-                            this.x = player.location.x;
-                            this.y = this.zone.map.yPhysicInTop(this.x, player.location.y - 24);
-                            reAppearItem();
-                            this.lastTimeMoveToPlayer = System.currentTimeMillis();
-                        }
-                    }
-                }
+                ItemMapService.gI().updateBlackBall(this);
                 return;
             }
 
             //========================SATELLITE========================
             if (this.itemTemplate.type == 22) {
-                satelliteUpdate();
+                SatelliteService.gI().update(this);
             }
-            if (Util.canDoWithTime(createTime, 45000)) {
-                if (this.itemTemplate.type != 22 && this.itemTemplate.id != 726 && this.itemTemplate.id != 992) {
-                    this.playerId = -1;
-                }
+
+            // 1. Hết hạn bảo hộ -> Cho phép nhặt tự do (-1)
+            if (this.playerId != -1 && Util.canDoWithTime(createTime, protectTime)) {
+                this.playerId = -1;
             }
-            if ((Util.canDoWithTime(createTime, 50000) && isNotNullItem() && itemTemplate.type != 22 || Util.canDoWithTime(createTime, 1800000)) && !this.isNamecBall) {
-                if (this.zone != null && this.zone.map.mapId != 21 && this.zone.map.mapId != 22
-                        && this.zone.map.mapId != 23 && this.itemTemplate.id != 78
-                        && this.itemTemplate.id != 726 && !MapService.gI().isMapDoanhTrai(this.zone.map.mapId)) {
+
+            // 2. Hết hạn tồn tại -> Tự động biến mất khỏi sàn
+            if (this.canDisappear && Util.canDoWithTime(createTime, lifeTime)) {
+                if (this.zone != null && (this.zone.map.mapId < 21 || this.zone.map.mapId > 23)
+                        && this.itemTemplate.id != 78 && this.itemTemplate.id != 726) {
                     ItemMapService.gI().removeItemMapAndSendClient(this);
+                    return;
                 }
             }
+
             //========================DHVT ITEM 726========================
-            if (this.zone != null && this.zone.map.mapId == 52 && isNotNullItem() && this.itemTemplate.id == 726) {
-                if (!findPlayerByID(this.playerId)) {
+            if (this.zone != null && this.zone.map.mapId == 52 && this.itemTemplate.id == 726) {
+                if (this.zone.getPlayerInMap(this.playerId) == null) {
                     ItemMapService.gI().removeItemMapAndSendClient(this);
                 }
             }
-            if (this.zone != null && isNotNullItem() && this.itemTemplate.id == 460 && this.playerId == 123456789 && Util.canDoWithTime(createTime, 5000)) {
-                ItemMapService.gI().removeItemMapAndSendClient(this);
-            }
         }
-    }
-
-    private boolean findPlayerByID(long id) {
-        for (Player pl : this.zone.getPlayers()) {
-            if (pl.id == id) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private void satelliteUpdate() {
-        for (Player pl : this.zone.getPlayers()) {
-            if (!pl.isDie() && Util.getDistance(pl.location.x, pl.location.y, x, y) < 200 && pl.satellite != null && (pl.id == this.playerId || this.clanId != -1 && pl.clan != null && pl.clan.id == this.clanId)) {
-                switch (this.itemTemplate.id) {
-                    case 342 -> {
-                        if (!pl.satellite.isMP) {
-                            pl.satellite.isMP = true;
-                            pl.satellite.lastMPTime = System.currentTimeMillis();
-                            if (pl.nPoint.mp < pl.nPoint.mpMax) {
-                                pl.nPoint.addMp(pl.nPoint.mpMax / 10);
-                                PlayerService.gI().sendInfoMp(pl);
-                            }
-                        }
-                    }
-                    case 343 -> {
-                        if (!pl.satellite.isIntelligent) {
-                            pl.satellite.isIntelligent = true;
-                            pl.satellite.lastIntelligentTime = System.currentTimeMillis();
-                        }
-                    }
-                    case 344 -> {
-                        if (!pl.satellite.isDefend) {
-                            pl.satellite.isDefend = true;
-                            pl.satellite.lastDefendTime = System.currentTimeMillis();
-                        }
-                    }
-                    case 345 -> {
-                        if (!pl.satellite.isHP) {
-                            pl.satellite.isHP = true;
-                            pl.satellite.lastHPTime = System.currentTimeMillis();
-                            if (pl.nPoint.hp < pl.nPoint.hpMax) {
-                                pl.nPoint.addHp(pl.nPoint.hpMax / 10);
-                                PlayerService.gI().sendInfoHp(pl);
-                                Service.gI().Send_Info_NV(pl);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private final int timeMoveToPlayer = 10000;
-    private long lastTimeMoveToPlayer;
-
-    private void reAppearItem() {
-        ItemMapService.gI().sendItemMapDisappear(this);
-        Service.gI().dropItemMap(this.zone, this);
     }
 
     public boolean isNotNullItem() {
         return itemTemplate != null;
+    }
+
+    public boolean isManhDoanhTrai() {
+        if (this.itemTemplate == null) {
+            return false;
+        }
+        int id = this.itemTemplate.id;
+        return (id >= ConstItem.MANH_LINH_DOC_NHAN && id <= ConstItem.MANH_TRUNG_UY_XANH_LO)
+                || id == ConstItem.MANH_DOC_NHAN
+                || id == ConstItem.MANH_DOI_TRUONG_VANG;
     }
 
     public void dispose() {

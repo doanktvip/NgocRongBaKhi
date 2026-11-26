@@ -3,7 +3,7 @@ package nro.models.player;
 import nro.models.item.Item;
 import nro.models.mob.Mob;
 import nro.models.skill.Skill;
-import nro.models.services.SkillService;
+import nro.services.SkillService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Timer;

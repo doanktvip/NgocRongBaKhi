@@ -2,7 +2,8 @@ package nro.models.boss.Cell;
 
 import nro.models.boss.Boss;
 import nro.models.boss.BossData;
-import nro.models.consts.BossStatus;
+import nro.consts.BossStatus;
+import nro.consts.ConstItem;
 import nro.models.player.Player;
 
 public class XenCon extends Boss {
@@ -24,7 +25,9 @@ public class XenCon extends Boss {
             return;
         }
         super.reward(plKill);
-        this.drop(plKill).random(17, 18, 19, 20).rate(80).execute();
+
+        this.dropTo(plKill).random(ConstItem.NGOC_RONG_5_SAO, ConstItem.NGOC_RONG_6_SAO, ConstItem.NGOC_RONG_7_SAO).drop();
+
         this.rewardEventPoint(plKill, 1);
     }
 

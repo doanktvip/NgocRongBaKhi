@@ -2,7 +2,7 @@ package nro.models.map.timed_map;
 
 import nro.models.map.Zone;
 import nro.models.player.Player;
-import nro.models.utils.TimeUtil;
+import nro.utils.TimeUtil;
 
 /**
  * Quản lý Sự kiện Ác quỷ Hirudegarn (Map 126) - Mở lúc 22h00 - 23h00

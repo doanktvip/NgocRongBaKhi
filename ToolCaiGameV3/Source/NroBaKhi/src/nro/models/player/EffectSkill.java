@@ -2,9 +2,9 @@ package nro.models.player;
 
 import lombok.Setter;
 import nro.models.mob.Mob;
-import nro.models.services.EffectSkillService;
-import nro.models.services.ItemTimeService;
-import nro.models.utils.Util;
+import nro.services.EffectSkillService;
+import nro.services.ItemTimeService;
+import nro.utils.Util;
 
 /**
  *

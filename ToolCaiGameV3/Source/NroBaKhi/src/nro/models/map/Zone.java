@@ -1,33 +1,33 @@
 package nro.models.map;
 
-import nro.models.consts.ConstTask;
+import nro.consts.ConstTask;
 import nro.models.boss.Boss;
 import nro.models.boss.BossID;
 import nro.models.item.Item;
 import nro.models.mob.Mob;
 import nro.models.npc.Npc;
-import nro.models.map.service.NpcManager;
+import nro.services.map.NpcManager;
 import nro.models.player.Player;
-import nro.models.network.Message;
+import nro.network.Message;
 import nro.models.boss.luyen_tap_tu_dong.TrainingBoss;
-import nro.models.consts.ConstMob;
-import nro.models.map.service.ItemMapService;
-import nro.models.services.ItemService;
-import nro.models.map.service.MapService;
-import nro.models.services.PlayerService;
-import nro.models.services.Service;
-import nro.models.services.TaskService;
-import nro.models.services.InventoryService;
-import nro.models.utils.FileIO;
-import nro.models.utils.Logger;
-import nro.models.utils.Util;
+import nro.consts.ConstMob;
+import nro.services.map.ItemMapService;
+import nro.services.ItemService;
+import nro.services.map.MapService;
+import nro.services.PlayerService;
+import nro.services.Service;
+import nro.services.TaskService;
+import nro.services.InventoryService;
+import nro.utils.FileIO;
+import nro.utils.Logger;
+import nro.utils.Util;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import lombok.Getter;
 import lombok.Setter;
-import nro.models.Bot.BotAttackplayer;
-import nro.models.mob_bigboss.GauTuongCuop;
+import nro.models.bot.BotAttackplayer;
+import nro.models.mob.bigboss.GauTuongCuop;
 import nro.models.npc.*;
 import nro.models.player.Pet;
 
@@ -274,23 +274,29 @@ public class Zone {
         this.pets.remove(player);
     }
 
-    public ItemMap getItemMapByItemMapId(int itemId) {
-        for (ItemMap item : this.items) {
-            if (item != null && item.itemMapId == itemId) {
-                return item;
+        public ItemMap getItemMapByItemMapId(int itemId) {
+            synchronized (this.items) {
+                for (int i = 0; i < this.items.size(); i++) {
+                    ItemMap item = this.items.get(i);
+                    if (item != null && item.itemMapId == itemId) {
+                        return item;
+                    }
+                }
             }
+            return null;
         }
-        return null;
-    }
-
-    public ItemMap getItemMapByTempId(int tempId) {
-        for (ItemMap item : this.items) {
-            if (item.itemTemplate.id == tempId) {
-                return item;
+    
+        public ItemMap getItemMapByTempId(int tempId) {
+            synchronized (this.items) {
+                for (int i = 0; i < this.items.size(); i++) {
+                    ItemMap item = this.items.get(i);
+                    if (item != null && item.itemTemplate != null && item.itemTemplate.id == tempId) {
+                        return item;
+                    }
+                }
             }
+            return null;
         }
-        return null;
-    }
 
     public List<ItemMap> getItemMapsForPlayer(Player player) {
         List<ItemMap> list = new ArrayList<>();
@@ -329,101 +335,6 @@ public class Zone {
             }
         }
         return null;
-    }
-
-    public void pickItem(Player player, int itemMapId) {
-        ItemMap itemMap = getItemMapByItemMapId(itemMapId);
-        if (itemMap != null && !itemMap.isPickedUp) {
-            synchronized (itemMap) {
-                if (!itemMap.isPickedUp) {
-                    if (itemMap.itemTemplate != null) {
-                        if (itemMap.itemTemplate.type == 22) {
-                            return;
-                        }
-                        int playerId = Math.abs(itemMap.playerId > 100_000_000 ? 1_000_000_000 - (int) itemMap.playerId : (int) itemMap.playerId);
-                        if (playerId == player.id || itemMap.playerId == player.id || itemMap.playerId == -1) {
-                            Item item = ItemService.gI().createItemFromItemMap(itemMap);
-                            boolean picked = false;  // Variable to track if the item was successfully picked
-
-                            if (item.template.id == 648) {
-                                if (!InventoryService.gI().findItemTatVoGiangSinh(player)) {
-                                    Service.gI().sendThongBao(player, "Cần thêm Tất,vớ giáng sinh");
-                                    return;
-                                }
-                            }
-
-                            if (InventoryService.gI().addItemBag(player, item)) {
-                                int itemType = item.template.type;
-                                Message msg;
-                                try {
-                                    msg = new Message(-20);
-                                    msg.writer().writeShort(itemMapId);
-                                    switch (itemType) {
-                                        case 9, 10, 34 -> {
-                                            msg.writer().writeUTF(item.quantity > Short.MAX_VALUE ? "Bạn vừa nhận được " + Util.formatNumber(item.quantity) + " " + item.template.name : "");
-                                            PlayerService.gI().sendInfoHpMpMoney(player);
-                                        }
-                                        default -> {
-                                            switch (item.template.id) {
-                                                case 73 ->
-                                                    msg.writer().writeUTF("");
-                                                case 74 ->
-                                                    msg.writer().writeUTF("Bạn mới vừa ăn " + item.template.name);
-                                                case 78 ->
-                                                    msg.writer().writeUTF("Wow, một cậu bé dễ thương!");
-                                                default -> {
-                                                    if (item.template.type >= 0 && item.template.type < 5) {
-                                                        msg.writer().writeUTF("Bạn nhận được " + item.template.name);
-                                                    }
-                                                    if (item.template.id == 648) {
-                                                        InventoryService.gI().subQuantityItemsBag(player, InventoryService.gI().findItemBag(player, 649), 1);
-                                                    }
-                                                    InventoryService.gI().sendItemBags(player);
-                                                }
-                                            }
-                                        }
-                                    }
-                                    msg.writer().writeShort(item.quantity > Short.MAX_VALUE ? 9999 : item.quantity);
-                                    player.sendMessage(msg);
-                                    msg.cleanup();
-                                    Service.gI().sendToAntherMePickItem(player, itemMapId);
-
-                                    picked = true;
-                                    if (itemMap.itemTemplate != null && itemMap.itemTemplate.id != 74 && itemMap.itemTemplate.id != 78) {
-                                        itemMap.isPickedUp = true;
-                                    }
-
-                                    if (!(this.map.mapId >= 21 && this.map.mapId <= 23
-                                            && itemMap.itemTemplate != null && itemMap.itemTemplate.id == 74
-                                            || this.map.mapId >= 42 && this.map.mapId <= 44
-                                            && itemMap.itemTemplate != null && itemMap.itemTemplate.id == 78)) {
-                                        removeItemMap(itemMap);
-                                    }
-                                } catch (Exception e) {
-                                    Logger.logException(Zone.class, e);
-                                }
-                            } else {
-                                if (!ItemMapService.gI().isBlackBall(item.template.id) && !ItemMapService.gI().isNamecBall(item.template.id) && !ItemMapService.gI().isNamecBallStone(item.template.id)) {
-                                    String text = "Hành trang không còn chỗ trống, không thể nhặt thêm";
-                                    Service.gI().sendThongBao(player, text);
-                                    return;
-                                }
-                            }
-
-                            picked = true;  // Mark the item as picked up if the condition is satisfied
-                        } else {
-                            Service.gI().sendThongBao(player, "Không thể nhặt vật phẩm của người khác");
-                            return;
-                        }
-                        TaskService.gI().checkDoneTaskPickItem(player, itemMap);
-                        TaskService.gI().checkDoneSideTaskPickItem(player, itemMap);
-                        TaskService.gI().checkDoneClanTaskPickItem(player, itemMap);
-                    } else {
-                        Service.gI().sendThongBao(player, "Không thể thực hiện");
-                    }
-                }
-            }
-        }
     }
 
     public synchronized void addItem(ItemMap itemMap) {

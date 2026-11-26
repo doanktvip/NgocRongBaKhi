@@ -1,8 +1,8 @@
 package nro.models.boss.Boss_Manager;
 
 import nro.models.boss.Boss;
-import nro.models.server.Maintenance;
-import nro.models.utils.Functions;
+import nro.server.Maintenance;
+import nro.utils.Functions;
 
 public class TreasureUnderSeaManager extends BossManager {
 

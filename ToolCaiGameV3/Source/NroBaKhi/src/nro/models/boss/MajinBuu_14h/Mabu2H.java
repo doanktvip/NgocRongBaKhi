@@ -4,17 +4,17 @@ import nro.models.boss.Boss;
 import nro.models.boss.BossID;
 import nro.models.boss.BossesData;
 import nro.models.boss.Boss_Manager.FinalBossManager;
-import nro.models.consts.BossStatus;
-import nro.models.consts.ConstItem;
-import nro.models.consts.ConstTaskBadges;
+import nro.consts.BossStatus;
+import nro.consts.ConstItem;
+import nro.consts.ConstTaskBadges;
 import nro.models.player.Player;
 import nro.models.skill.Skill;
-import nro.models.task.BadgesTaskService;
-import nro.models.utils.TimeUtil;
-import nro.models.utils.Util;
+import nro.services.BadgesTaskService;
+import nro.utils.TimeUtil;
+import nro.utils.Util;
 import java.util.List;
 import java.util.ArrayList;
-import nro.models.map.service.ChangeMapService;
+import nro.services.map.ChangeMapService;
 
 public class Mabu2H extends Boss {
 
@@ -32,20 +32,19 @@ public class Mabu2H extends Boss {
             return;
         }
         super.reward(plKill);
+
         this.rewardEventPoint(plKill, 5);
 
-        // Rơi duy nhất đúng 1 món theo bảng tỉ lệ phân tầng (1% Thần Linh, 5% Đồ Sao, 94% Ngọc Rồng)
-        this.drop(plKill).pickOne()
+        this.dropPickOne(plKill)
                 .rate(1).thanLinh()
                 .rate(5).equipment(9, 11).randomStar(100)
                 .otherwise().random(
-                        ConstItem.NGOC_RONG_2_SAO,
-                        ConstItem.NGOC_RONG_3_SAO,
-                        ConstItem.NGOC_RONG_4_SAO,
                         ConstItem.NGOC_RONG_5_SAO,
                         ConstItem.NGOC_RONG_6_SAO,
                         ConstItem.NGOC_RONG_7_SAO)
-                .execute();
+                .drop();
+
+        this.dropFree().goldPiles(Util.nextInt(3, 5), 500_000).drop();
     }
 
     public void releasePlayersInMabu() {

@@ -3,7 +3,7 @@ package nro.models.player;
 import lombok.Getter;
 import lombok.Setter;
 import nro.models.player.Player;
-import nro.models.services.Service;
+import nro.services.Service;
 
 /**
  * @author By Mr Blue

@@ -1,21 +1,21 @@
-package nro.models.Bot;
+package nro.models.bot;
 
 import java.util.Random;
-import nro.models.consts.ConstPlayer;
+import nro.consts.ConstPlayer;
 import nro.models.map.Map;
 import nro.models.map.Zone;
-import nro.models.map.service.ChangeMapService;
-import nro.models.map.service.MapService;
+import nro.services.map.ChangeMapService;
+import nro.services.map.MapService;
 import nro.models.player.Player;
-import nro.models.services.PlayerService;
-import nro.models.player_system.Template.SkillTemplate;
-import nro.models.server.Manager;
-import nro.models.services.EffectSkillService;
-import nro.models.services.Service;
-import nro.models.services.SkillService;
+import nro.services.PlayerService;
+import nro.models.player.system.Template.SkillTemplate;
+import nro.server.Manager;
+import nro.services.EffectSkillService;
+import nro.services.Service;
+import nro.services.SkillService;
 import nro.models.skill.NClass;
 import nro.models.skill.Skill;
-import nro.models.utils.Util;
+import nro.utils.Util;
 
 public class Bot extends Player {
 

@@ -3,9 +3,11 @@ package nro.models.boss.Cell;
 import nro.models.boss.Boss;
 import nro.models.boss.BossID;
 import nro.models.boss.BossesData;
-import nro.models.consts.ConstTaskBadges;
+import nro.consts.ConstItem;
+import nro.consts.ConstTaskBadges;
 import nro.models.player.Player;
-import nro.models.task.BadgesTaskService;
+import nro.services.BadgesTaskService;
+import nro.utils.Util;
 
 public class XenBoHung extends Boss {
 
@@ -21,9 +23,9 @@ public class XenBoHung extends Boss {
             return;
         }
         super.reward(plKill);
-        // BadgesTaskService.updateCountBagesTask(plKill, ConstTaskBadges.TRUM_SAN_BOSS, 1);
-        // Rơi 1 viên Ngọc Rồng 4sao
-        this.drop(plKill).item(17, 1).execute();
-        this.rewardEventPoint(plKill, 3);
+
+        this.dropTo(plKill).random(ConstItem.NGOC_RONG_5_SAO, ConstItem.NGOC_RONG_6_SAO, ConstItem.NGOC_RONG_7_SAO).drop();
+
+        this.rewardEventPoint(plKill, 1);
     }
 }

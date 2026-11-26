@@ -1,13 +1,13 @@
 package nro.models.map.timed_map;
 
 import nro.models.map.Zone;
-import nro.models.map.service.ChangeMapService;
-import nro.models.map.service.MapService;
+import nro.services.map.ChangeMapService;
+import nro.services.map.MapService;
 import nro.models.player.Player;
-import nro.models.server.Maintenance;
-import nro.models.services.Service;
-import nro.models.utils.TimeUtil;
-import nro.models.utils.Util;
+import nro.server.Maintenance;
+import nro.services.Service;
+import nro.utils.TimeUtil;
+import nro.utils.Util;
 
 import java.util.List;
 
@@ -59,10 +59,10 @@ public final class TimedMapManager implements Runnable {
                 try {
                     event.tick();
                 } catch (Exception e) {
-                    nro.models.utils.Logger.logException(TimedMapManager.class, e, "Lỗi điều phối TimedMapEvent");
+                    nro.utils.Logger.logException(TimedMapManager.class, e, "Lỗi điều phối TimedMapEvent");
                 }
             }
-            nro.models.utils.Functions.sleep(Math.max(500 - (System.currentTimeMillis() - startTime), 50));
+            nro.utils.Functions.sleep(Math.max(500 - (System.currentTimeMillis() - startTime), 50));
         }
     }
 

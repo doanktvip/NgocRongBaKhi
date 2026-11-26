@@ -1,12 +1,12 @@
 package nro.models.npc;
 
-import nro.models.map.service.ChangeMapService;
-import nro.models.services.PetService;
+import nro.services.map.ChangeMapService;
+import nro.services.PetService;
 import nro.models.player.Player;
-import nro.models.utils.Util;
-import nro.models.network.Message;
-import nro.models.services.Service;
-import nro.models.utils.Logger;
+import nro.utils.Util;
+import nro.network.Message;
+import nro.services.Service;
+import nro.utils.Logger;
 
 public class MabuEgg {
 

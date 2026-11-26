@@ -2,16 +2,16 @@ package nro.models.boss.event_tet;
 import nro.models.boss.Boss;
 import nro.models.boss.BossesData;
 import nro.models.boss.BossID;
-import nro.models.consts.BossStatus;
+import nro.consts.BossStatus;
 import nro.models.boss.Boss_Manager.BossManager;
-import static nro.models.consts.BossType.TET_EVENT;
+import static nro.consts.BossType.TET_EVENT;
 import nro.models.player.Player;
-import nro.models.server.Client;
-import nro.models.services.EffectSkillService;
-import nro.models.services.Service;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.Logger;
-import nro.models.utils.Util;
+import nro.server.Client;
+import nro.services.EffectSkillService;
+import nro.services.Service;
+import nro.services.map.ChangeMapService;
+import nro.utils.Logger;
+import nro.utils.Util;
 
 public class LanCon extends Boss {
 

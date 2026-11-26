@@ -1,27 +1,27 @@
-package nro.models.Bot;
+package nro.models.bot;
 
 import java.util.List;
 import java.util.Random;
-import nro.models.consts.ConstPlayer;
-import nro.models.map.service.MapService;
+import nro.consts.ConstPlayer;
+import nro.services.map.MapService;
 import nro.models.mob.Mob;
-import nro.models.network.Message;
+import nro.network.Message;
 import nro.models.player.NPoint;
 import nro.models.player.Player;
-import nro.models.services.PlayerService;
-import nro.models.services.Service;
-import nro.models.services.SkillService;
-import nro.models.map.service.EffectMapService;
+import nro.services.PlayerService;
+import nro.services.Service;
+import nro.services.SkillService;
+import nro.services.map.EffectMapService;
 import nro.models.skill.PlayerSkill;
 import nro.models.skill.Skill;
-import nro.models.utils.Logger;
-import nro.models.utils.SkillUtil;
+import nro.utils.Logger;
+import nro.models.skill.SkillUtil;
 
 import java.util.List;
 import java.util.Random;
 import nro.models.map.Map;
 import nro.models.map.Zone;
-import nro.models.map.service.ChangeMapService;
+import nro.services.map.ChangeMapService;
 
 public class BotAttackplayer extends Bot {
 
@@ -217,7 +217,7 @@ public class BotAttackplayer extends Bot {
         if (attacker == null) {
             return;
         }
-        int percentPST = target.nPoint.tlPST;
+        int percentPST = target.nPoint.tlPhanSatThuong;
         if (percentPST == 0) {
             return;
         }

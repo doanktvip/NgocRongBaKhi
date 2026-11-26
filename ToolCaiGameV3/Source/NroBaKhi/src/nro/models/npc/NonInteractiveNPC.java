@@ -3,13 +3,13 @@ package nro.models.npc;
 import nro.models.boss.BossID;
 import nro.models.map.Map;
 import nro.models.map.Zone;
-import nro.models.matches.giai_dau.WorldMartialArtsTournamentManager;
-import nro.models.server.Manager;
-import nro.models.map.service.MapService;
-import nro.models.services.Service;
-import nro.models.utils.Util;
+import nro.systems.matches.giai_dau.WorldMartialArtsTournamentManager;
+import nro.server.Manager;
+import nro.services.map.MapService;
+import nro.services.Service;
+import nro.utils.Util;
 import nro.models.player.Player;
-import nro.models.services.PlayerService;
+import nro.services.PlayerService;
 
 public class NonInteractiveNPC extends Player {
 

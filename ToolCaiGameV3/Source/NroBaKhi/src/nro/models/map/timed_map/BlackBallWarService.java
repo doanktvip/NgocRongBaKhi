@@ -12,11 +12,14 @@ import static nro.models.map.timed_map.BlackBallWar.X7;
 import nro.models.map.ItemMap;
 import nro.models.map.Zone;
 import nro.models.player.Player;
-import nro.models.services.PlayerService;
-import nro.models.services.Service;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.TimeUtil;
-import nro.models.utils.Util;
+import nro.repositories.PlayerRepository;
+import nro.server.Client;
+import nro.services.PlayerService;
+import nro.services.Service;
+import nro.services.map.ChangeMapService;
+import nro.utils.Logger;
+import nro.utils.TimeUtil;
+import nro.utils.Util;
 
 /**
  * Service quản lý toàn diện Map và Hoạt động Sao Đen (Map 85..91)
@@ -186,6 +189,68 @@ public class BlackBallWarService {
                 Service.gI().hideWaitDialog(player);
             }
         } catch (Exception ex) {
+        }
+    }
+
+    /**
+     * Xử lý trao giải tập trung khi một người chơi giữ ngọc sao đen thành công
+     * Trao cho người chơi và toàn bộ thành viên trong bang (kể cả offline)
+     * Trục xuất toàn bộ người chơi trong khu vực thắng
+     */
+    public synchronized void winWar(Player player) {
+        if (player == null || player.zone == null) {
+            return;
+        }
+        player.zone.finishBlackBallWar = true;
+        int star = player.idMark != null ? player.idMark.getTempIdBlackBallHold() - 371 : 0;
+        if (star < 1 || star > 7) {
+            return;
+        }
+        if (player.rewardBlackBall != null) {
+            player.rewardBlackBall.reward((byte) star);
+        }
+        Service.gI().sendThongBao(player, "Chúc mừng bạn đã dành được Ngọc rồng " + star + " sao đen cho bang");
+
+        if (player.clan != null) {
+            List<Integer> offlineMemberIds = new ArrayList<>();
+            for (var m : player.clan.members) {
+                Player p = Client.gI().getPlayer(m.id);
+                if (p != null) {
+                    if (p.rewardBlackBall != null) {
+                        p.rewardBlackBall.reward((byte) star);
+                    }
+                } else {
+                    offlineMemberIds.add(m.id);
+                }
+            }
+            if (!offlineMemberIds.isEmpty()) {
+                Thread.ofVirtual().name("BlackBall-OfflineReward-Clan-" + player.clan.id).start(() -> {
+                    for (int memberId : offlineMemberIds) {
+                        try {
+                            Player pFromDb = PlayerRepository.loadById(memberId);
+                            if (pFromDb != null) {
+                                if (pFromDb.rewardBlackBall != null) {
+                                    pFromDb.rewardBlackBall.reward((byte) star);
+                                }
+                                PlayerRepository.updatePlayer(pFromDb);
+                            }
+                        } catch (Exception e) {
+                            Logger.logException(BlackBallWarService.class, e, "Lỗi trao thưởng NRĐ offline ID: " + memberId);
+                        }
+                    }
+                });
+            }
+        }
+
+        // Trục xuất toàn bộ người chơi trong khu vực thắng
+        List<Player> players = player.zone.getPlayers();
+        for (int i = players.size() - 1; i >= 0; i--) {
+            if (i < players.size()) {
+                Player pl = players.get(i);
+                if (pl != null) {
+                    TimedMapManager.gI().checkAndKickIfClosed(pl);
+                }
+            }
         }
     }
 }

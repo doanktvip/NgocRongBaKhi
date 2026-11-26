@@ -1,22 +1,22 @@
 package nro.models.boss.luyen_tap_tu_dong;
 
 import nro.models.boss.BossesData;
-import nro.models.consts.ConstPlayer;
-import nro.models.consts.ConstTask;
-import nro.models.network.Message;
+import nro.consts.ConstPlayer;
+import nro.consts.ConstTask;
+import nro.network.Message;
 import nro.models.player.Player;
-import nro.models.services.Service;
-import nro.models.services.TaskService;
-import nro.models.utils.Logger;
-import nro.models.utils.Util;
+import nro.services.Service;
+import nro.services.TaskService;
+import nro.utils.Logger;
+import nro.utils.Util;
 
 import java.io.IOException;
 
 import nro.models.boss.BossID;
-import nro.models.consts.BossStatus;
-import static nro.models.consts.BossType.PHOBAN;
-import nro.models.map.service.ChangeMapService;
-import nro.models.map.service.MapService;
+import nro.consts.BossStatus;
+import static nro.consts.BossType.PHOBAN;
+import nro.services.map.ChangeMapService;
+import nro.services.map.MapService;
 
 public class TauPayPay extends TrainingBoss {
 

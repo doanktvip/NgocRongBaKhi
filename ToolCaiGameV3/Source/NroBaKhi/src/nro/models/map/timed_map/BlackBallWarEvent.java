@@ -1,16 +1,10 @@
 package nro.models.map.timed_map;
 
-import java.util.ArrayList;
-import java.util.List;
-import nro.models.database.MrBlue;
-import nro.models.database.PlayerDAO;
 import nro.models.map.Zone;
 import nro.models.player.Player;
-import nro.models.server.Client;
-import nro.models.services.Service;
-import nro.models.utils.Logger;
-import nro.models.utils.TimeUtil;
-import nro.models.utils.Util;
+import nro.services.Service;
+import nro.utils.TimeUtil;
+import nro.utils.Util;
 
 /**
  * Quản lý Sự kiện Ngọc Rồng Sao Đen (Map 85..91) - Mở lúc 20h00 - 21h00
@@ -58,51 +52,7 @@ public class BlackBallWarEvent extends AbstractTimedMapEvent {
     }
 
     private synchronized void win(Player player) {
-        if (player.zone == null) {
-            return;
-        }
-        player.zone.finishBlackBallWar = true;
-        int star = player.idMark.getTempIdBlackBallHold() - 371;
-        player.rewardBlackBall.reward((byte) star);
-        Service.gI().sendThongBao(player, "Chúc mừng bạn đã dành được Ngọc rồng " + star + " sao đen cho bang");
-
-        if (player.clan != null) {
-            List<Integer> offlineMemberIds = new ArrayList<>();
-            for (var m : player.clan.members) {
-                Player p = Client.gI().getPlayer(m.id);
-                if (p != null) {
-                    p.rewardBlackBall.reward((byte) star);
-                } else {
-                    offlineMemberIds.add(m.id);
-                }
-            }
-            if (!offlineMemberIds.isEmpty()) {
-                Thread.ofVirtual().name("BlackBall-OfflineReward-Clan-" + player.clan.id).start(() -> {
-                    for (int memberId : offlineMemberIds) {
-                        try {
-                            Player pFromDb = MrBlue.loadById(memberId);
-                            if (pFromDb != null) {
-                                pFromDb.rewardBlackBall.reward((byte) star);
-                                PlayerDAO.updatePlayer(pFromDb);
-                            }
-                        } catch (Exception e) {
-                            Logger.logException(BlackBallWarEvent.class, e, "Lỗi trao thưởng NRĐ offline ID: " + memberId);
-                        }
-                    }
-                });
-            }
-        }
-
-        // Trục xuất toàn bộ người chơi trong khu vực thắng
-        List<Player> players = player.zone.getPlayers();
-        for (int i = players.size() - 1; i >= 0; i--) {
-            if (i < players.size()) {
-                Player pl = players.get(i);
-                if (pl != null) {
-                    kickOutPlayer(pl);
-                }
-            }
-        }
+        BlackBallWarService.gI().winWar(player);
     }
 
     @Override

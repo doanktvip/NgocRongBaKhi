@@ -6,8 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import nro.models.map.Zone;
 import nro.models.player.Player;
-import nro.models.services.Service;
-import nro.models.utils.Util;
+import nro.services.Service;
+import nro.utils.Util;
 
 /**
  * Service quản lý hoạt động Khí Gas Hủy Diệt (DestronGas)

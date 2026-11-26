@@ -1,10 +1,10 @@
 package nro.models.shop;
 
-import nro.models.player_system.Template;
+import nro.models.player.system.Template;
 import nro.models.item.Item;
 import java.util.ArrayList;
 import java.util.List;
-import nro.models.utils.SkillUtil;
+import nro.models.skill.SkillUtil;
 
 /**
  *

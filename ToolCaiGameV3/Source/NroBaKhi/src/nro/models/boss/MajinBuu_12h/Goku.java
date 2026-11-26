@@ -2,23 +2,23 @@ package nro.models.boss.MajinBuu_12h;
 
 import nro.models.boss.Boss;
 import nro.models.boss.BossID;
-import nro.models.consts.BossStatus;
+import nro.consts.BossStatus;
 import nro.models.boss.BossesData;
-import static nro.models.consts.BossType.FINAL;
+import static nro.consts.BossType.FINAL;
 import nro.models.item.Item;
 import java.util.ArrayList;
 import java.util.List;
 import nro.models.map.ItemMap;
 import nro.models.player.Player;
-import nro.models.services.EffectSkillService;
-import nro.models.services.Service;
-import nro.models.utils.Util;
-import nro.models.server.ServerNotify;
-import nro.models.services.ItemService;
-import nro.models.services.PlayerService;
-import nro.models.services.SkillService;
-import nro.models.services.TaskService;
-import nro.models.map.service.ChangeMapService;
+import nro.services.EffectSkillService;
+import nro.services.Service;
+import nro.utils.Util;
+import nro.server.ServerNotify;
+import nro.services.ItemService;
+import nro.services.PlayerService;
+import nro.services.SkillService;
+import nro.services.TaskService;
+import nro.services.map.ChangeMapService;
 
 public class Goku extends Boss {
 

@@ -1,7 +1,7 @@
 package nro.models.task;
 
-import nro.models.consts.ConstTask;
-import nro.models.utils.Util;
+import nro.consts.ConstTask;
+import nro.utils.Util;
 
 /**
  *

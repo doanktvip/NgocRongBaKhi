@@ -1,17 +1,17 @@
 package nro.models.boss.luyen_tap_tu_dong;
 
 import nro.models.boss.BossID;
-import nro.models.consts.BossStatus;
+import nro.consts.BossStatus;
 import nro.models.boss.BossesData;
-import static nro.models.consts.BossType.PHOBAN;
-import nro.models.database.PlayerDAO;
-import nro.models.database.TraningDAO;
+import static nro.consts.BossType.PHOBAN;
+import nro.repositories.PlayerRepository;
+
 import nro.models.player.Player;
-import nro.models.services.Service;
-import nro.models.map.service.ChangeMapService;
-import nro.models.server.Manager;
-import static nro.models.server.Manager.isTopWhisChanged;
-import nro.models.utils.Util;
+import nro.services.Service;
+import nro.services.map.ChangeMapService;
+import nro.server.Manager;
+import static nro.server.Manager.isTopWhisChanged;
+import nro.utils.Util;
 
 public class Whis extends TrainingBoss {
 
@@ -101,13 +101,13 @@ public class Whis extends TrainingBoss {
                 Manager.isTopWhisChanged = true;
             }
             Service.gI().sendMoney(plKill);
-            PlayerDAO.updatePlayer(plKill);
+            PlayerRepository.updatePlayer(plKill);
 
             try {
                 playerAtt.traning.setTop((int) level);
                 playerAtt.traning.setTime((int) (System.currentTimeMillis() - lastJoinMapTime));
                 playerAtt.traning.setLastTime(System.currentTimeMillis());
-                TraningDAO.updatePlayer(playerAtt);
+            PlayerRepository.gI().updateTraining(playerAtt);
             } catch (Exception e) {
                 e.printStackTrace();
             }

@@ -2,11 +2,11 @@ package nro.models.player;
 
 import java.util.ArrayList;
 import java.util.List;
-import nro.models.consts.ConstTaskBadges;
-import nro.models.matches.dai_hoi_vo_thuat.SuperRankService;
-import nro.models.services.Service;
-import nro.models.map.service.NpcService;
-import nro.models.task.BadgesTaskService;
+import nro.consts.ConstTaskBadges;
+import nro.systems.matches.dai_hoi_vo_thuat.SuperRankService;
+import nro.services.Service;
+import nro.services.map.NpcService;
+import nro.services.BadgesTaskService;
 
 /**
  *
@@ -20,6 +20,7 @@ public class SuperRank {
     public int rank;
     public int win;
     public int lose;
+    public int winStreak;
     public List<String> history;
     public List<Long> lastTime;
     public long lastPKTime;

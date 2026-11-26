@@ -5,8 +5,8 @@ import java.util.List;
 import nro.models.map.Zone;
 import nro.models.map.MaBuHold;
 import nro.models.player.Player;
-import nro.models.map.service.MapService;
-import nro.models.map.service.ChangeMapService;
+import nro.services.map.MapService;
+import nro.services.map.ChangeMapService;
 
 /**
  * Service quản lý toàn diện Map và Hoạt động Mabư 14h (Map 127, 128)

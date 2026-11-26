@@ -2,7 +2,7 @@ package nro.models.boss.sieu_hang;
 
 
 import nro.models.boss.BossData;
-import static nro.models.consts.BossType.PHOBAN;
+import static nro.consts.BossType.PHOBAN;
 import java.util.ArrayList;
 import java.util.List;
 import nro.models.player.Player;

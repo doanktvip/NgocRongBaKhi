@@ -6,20 +6,20 @@ import java.util.concurrent.ConcurrentHashMap;
 import nro.models.boss.Boss;
 import nro.models.boss.BossData;
 import nro.models.boss.BossID;
-import nro.models.consts.BossStatus;
-import nro.models.consts.ConstPlayer;
-import nro.models.consts.ConstTaskBadges;
+import nro.consts.BossStatus;
+import nro.consts.ConstPlayer;
+import nro.consts.ConstTaskBadges;
 import nro.models.item.Item;
 import nro.models.map.ItemMap;
-import nro.models.map.service.ChangeMapService;
+import nro.services.map.ChangeMapService;
 import nro.models.player.Player;
-import nro.models.server.Client;
-import nro.models.services.ItemTimeService;
-import nro.models.services.Service;
-import nro.models.services.SkillService;
+import nro.server.Client;
+import nro.services.ItemTimeService;
+import nro.services.Service;
+import nro.services.SkillService;
 import nro.models.skill.Skill;
-import nro.models.task.BadgesTaskService;
-import nro.models.utils.Util;
+import nro.services.BadgesTaskService;
+import nro.utils.Util;
 
 /**
  *

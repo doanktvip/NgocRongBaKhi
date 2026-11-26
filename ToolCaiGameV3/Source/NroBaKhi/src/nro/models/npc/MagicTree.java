@@ -1,16 +1,16 @@
 package nro.models.npc;
 
-import nro.models.consts.ConstNpc;
+import nro.consts.ConstNpc;
 import nro.models.item.Item;
-import nro.models.map.service.NpcManager;
+import nro.services.map.NpcManager;
 import nro.models.player.Player;
-import nro.models.services.Service;
-import nro.models.utils.Util;
-import nro.models.network.Message;
-import nro.models.services.ItemService;
-import nro.models.services.PlayerService;
-import nro.models.services.InventoryService;
-import nro.models.utils.Logger;
+import nro.services.Service;
+import nro.utils.Util;
+import nro.network.Message;
+import nro.services.ItemService;
+import nro.services.PlayerService;
+import nro.services.InventoryService;
+import nro.utils.Logger;
 
 public class MagicTree {
 

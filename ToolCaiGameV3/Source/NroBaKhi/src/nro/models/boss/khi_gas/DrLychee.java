@@ -2,20 +2,20 @@ package nro.models.boss.khi_gas;
 import nro.models.boss.Boss;
 import nro.models.boss.BossData;
 import nro.models.boss.BossID;
-import nro.models.consts.BossStatus;
-import nro.models.consts.ConstPlayer;
+import nro.consts.BossStatus;
+import nro.consts.ConstPlayer;
 import nro.models.boss.Boss_Manager.GasDestroyManager;
-import static nro.models.consts.BossType.PHOBANKGHD;
+import static nro.consts.BossType.PHOBANKGHD;
 import nro.models.clan.Clan;
 import nro.models.item.Item;
 import nro.models.map.ItemMap;
 import nro.models.map.Zone;
 import nro.models.player.Player;
-import nro.models.services.EffectSkillService;
+import nro.services.EffectSkillService;
 import nro.models.skill.Skill;
-import nro.models.services.Service;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.Util;
+import nro.services.Service;
+import nro.services.map.ChangeMapService;
+import nro.utils.Util;
 
 public class DrLychee extends Boss {
 

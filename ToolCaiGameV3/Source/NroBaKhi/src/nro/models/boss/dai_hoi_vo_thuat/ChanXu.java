@@ -3,14 +3,14 @@ package nro.models.boss.dai_hoi_vo_thuat;
 
 import nro.models.boss.BossID;
 import nro.models.boss.BossesData;
-import static nro.models.consts.BossType.PHOBAN;
-import nro.models.consts.ConstRatio;
+import static nro.consts.BossType.PHOBAN;
+import nro.consts.ConstRatio;
 import nro.models.player.Player;
-import nro.models.services.EffectSkillService;
-import nro.models.services.ItemTimeService;
-import nro.models.services.SkillService;
-import nro.models.utils.SkillUtil;
-import nro.models.utils.Util;
+import nro.services.EffectSkillService;
+import nro.services.ItemTimeService;
+import nro.services.SkillService;
+import nro.models.skill.SkillUtil;
+import nro.utils.Util;
 
 public class ChanXu extends The23rdMartialArtCongress {
 

@@ -1,5 +1,6 @@
 package nro.models.radar;
 
+import nro.models.player.NPoint;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -47,6 +48,20 @@ public class Card {
         Level = le < 0 ? 1 : le;
         Options = o;
         Used = u;
+    }
+
+    /**
+     * Tự động áp dụng các option của Card vào NPoint
+     */
+    public void applyCardStats(NPoint point) {
+        if (point == null || this.Options == null) {
+            return;
+        }
+        for (OptionCard io : this.Options) {
+            if (io != null && (io.active == this.Level || (this.Level == -1 && io.active == 0))) {
+                point.applyOption(io.id, io.param);
+            }
+        }
     }
 
     @Override

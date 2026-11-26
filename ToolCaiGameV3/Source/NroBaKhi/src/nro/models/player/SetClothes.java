@@ -1,7 +1,9 @@
 package nro.models.player;
 
+import java.util.List;
 import nro.models.item.Item;
-import nro.models.services.ItemService;
+import nro.models.item.Item.ItemOption;
+import nro.services.ItemService;
 
 /**
  *
@@ -37,6 +39,8 @@ public class SetClothes {
 
     public byte worldcup;
     public byte setDHD;
+    public byte set200;
+    public boolean wearingCostume1999;
 
     public boolean godClothes;
     public int ctHaiTac = -1;
@@ -197,6 +201,8 @@ public class SetClothes {
         this.cadicM = 0;
         this.setDHD = 0;
         this.worldcup = 0;
+        this.set200 = 0;
+        this.wearingCostume1999 = false;
         this.godClothes = false;
         this.ctHaiTac = -1;
     }
@@ -235,5 +241,135 @@ public class SetClothes {
 
     public void dispose() {
         this.player = null;
+    }
+
+    /**
+     * Quét và thiết lập các set trang bị đặc biệt: World Cup, Cải trang 1999, Set kích hoạt 200
+     */
+    public void applySpecialSets(NPoint point) {
+        this.worldcup = 0;
+        this.set200 = 0;
+        this.wearingCostume1999 = false;
+
+        if (this.player == null || this.player.inventory == null) {
+            return;
+        }
+
+        removeOption200ClientBonuses(this.player.inventory.itemsBag);
+        removeOption200ClientBonuses(this.player.inventory.itemsBox);
+        prepareOption200CriticalDisplay(this.player.inventory.itemsBody);
+
+        boolean option200CriticalDisplayAdded = false;
+
+        if (this.player.inventory.itemsBody != null) {
+            for (Item item : this.player.inventory.itemsBody) {
+                if (item != null && item.isNotNullItem()) {
+                    if (item.template != null) {
+                        if (item.template.id == 1999) {
+                            this.wearingCostume1999 = true;
+                        }
+                        switch (item.template.id) {
+                            case 966:
+                            case 982:
+                            case 983:
+                            case 883:
+                            case 904:
+                                this.worldcup++;
+                                break;
+                        }
+                    }
+
+                    if (item.itemOptions != null) {
+                        boolean hasOption200 = item.itemOptions.stream()
+                                .anyMatch(option -> option != null && option.optionTemplate != null && option.optionTemplate.id == 200);
+                        if (hasOption200) {
+                            this.set200++;
+                            if (!option200CriticalDisplayAdded) {
+                                if (!item.isHaveOption(5)) {
+                                    item.itemOptions.add(new ItemOption(5, 0));
+                                }
+                                option200CriticalDisplayAdded = true;
+                            } else {
+                                item.itemOptions.removeIf(option -> option == null || option.optionTemplate == null || option.optionTemplate.id == 5);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Kích hoạt mốc chỉ số Set 200
+        int option200CriticalDamagePercent = 0;
+        if (this.set200 >= 2) {
+            point.tlDame += 10;
+            option200CriticalDamagePercent += 10;
+        }
+        if (this.set200 >= 4) {
+            point.tlDame += 15;
+            option200CriticalDamagePercent += 20;
+        }
+        if (this.set200 >= 5) {
+            point.tlDame += 30;
+            option200CriticalDamagePercent += 30;
+            if (this.wearingCostume1999) {
+                point.critAdd += 10; // Tương đương option 14: Chí mạng +10%.
+            }
+        }
+        if (option200CriticalDamagePercent > 0) {
+            point.tlSucDanhChiMang += option200CriticalDamagePercent;
+        }
+        updateOption200CriticalDisplay(option200CriticalDamagePercent);
+    }
+
+    private void prepareOption200CriticalDisplay(List<Item> items) {
+        if (items == null) {
+            return;
+        }
+        for (Item item : items) {
+            if (item == null || !item.isNotNullItem() || !item.isHaveOption(200) || item.itemOptions == null) {
+                continue;
+            }
+            item.itemOptions.removeIf(option -> option == null || option.optionTemplate == null || option.optionTemplate.id == 50);
+            ItemOption criticalDamageOption = item.getOptionById(5);
+            if (criticalDamageOption != null) {
+                criticalDamageOption.param = 0;
+            }
+        }
+    }
+
+    private void removeOption200ClientBonuses(List<Item> items) {
+        if (items == null) {
+            return;
+        }
+        for (Item item : items) {
+            if (item != null && item.isNotNullItem() && item.isHaveOption(200) && item.itemOptions != null) {
+                item.itemOptions.removeIf(option -> option == null || option.optionTemplate == null || option.optionTemplate.id == 50
+                        || option.optionTemplate.id == 5);
+            }
+        }
+    }
+
+    private void updateOption200CriticalDisplay(int criticalDamagePercent) {
+        if (this.player == null || this.player.inventory == null || this.player.inventory.itemsBody == null) {
+            return;
+        }
+        if (criticalDamagePercent <= 0) {
+            for (Item item : this.player.inventory.itemsBody) {
+                if (item != null && item.isNotNullItem() && item.isHaveOption(200) && item.itemOptions != null) {
+                    item.itemOptions.removeIf(option -> option == null || option.optionTemplate == null || option.optionTemplate.id == 5);
+                }
+            }
+            return;
+        }
+        for (Item item : this.player.inventory.itemsBody) {
+            if (item == null || !item.isNotNullItem() || !item.isHaveOption(200)) {
+                continue;
+            }
+            ItemOption criticalDamageOption = item.getOptionById(5);
+            if (criticalDamageOption != null) {
+                criticalDamageOption.param = criticalDamagePercent;
+            }
+            break;
+        }
     }
 }

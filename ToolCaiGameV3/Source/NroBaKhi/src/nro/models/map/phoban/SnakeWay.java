@@ -1,27 +1,27 @@
 package nro.models.map.phoban;
 
-import nro.models.utils.Functions;
-import nro.models.boss_con_duong_ran_doc.SAIBAMEN;
-import nro.models.boss_con_duong_ran_doc.NADIC;
-import nro.models.boss_con_duong_ran_doc.CADICH;
+import nro.utils.Functions;
+import nro.models.boss.con_duong_ran_doc.SAIBAMEN;
+import nro.models.boss.con_duong_ran_doc.NADIC;
+import nro.models.boss.con_duong_ran_doc.CADICH;
 import nro.models.boss.Boss;
-import nro.models.consts.BossStatus;
+import nro.consts.BossStatus;
 import nro.models.clan.Clan;
 import nro.models.map.Zone;
 import nro.models.mob.Mob;
 import nro.models.player.Player;
-import nro.models.services.ItemTimeService;
-import nro.models.map.service.MapService;
-import nro.models.services.Service;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.Util;
+import nro.services.ItemTimeService;
+import nro.services.map.MapService;
+import nro.services.Service;
+import nro.services.map.ChangeMapService;
+import nro.utils.Util;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import nro.models.server.Maintenance;
-import nro.models.map.service.ItemMapService;
-import nro.models.utils.TimeUtil;
+import nro.server.Maintenance;
+import nro.services.map.ItemMapService;
+import nro.utils.TimeUtil;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -158,7 +158,7 @@ public class SnakeWay extends AbstractClanDungeon {
                             (int) bossMaxHealth
                     ));
                 } catch (Exception exception) {
-                    nro.models.utils.Logger.logException(SnakeWay.class, exception);
+                    nro.utils.Logger.logException(SnakeWay.class, exception);
                 }
             }
         }

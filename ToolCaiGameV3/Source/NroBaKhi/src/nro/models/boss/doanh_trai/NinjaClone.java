@@ -2,14 +2,14 @@ package nro.models.boss.doanh_trai;
 
 import nro.models.boss.Boss;
 import nro.models.boss.BossesData;
-import nro.models.consts.BossStatus;
+import nro.consts.BossStatus;
 import nro.models.boss.Boss_Manager.RedRibbonHQManager;
-import static nro.models.consts.BossType.PHOBANDT;
-import nro.models.consts.ConstItem;
+import static nro.consts.BossType.PHOBANDT;
+import nro.consts.ConstItem;
 import nro.models.map.Zone;
 import nro.models.player.Player;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.Util;
+import nro.services.map.ChangeMapService;
+import nro.utils.Util;
 
 public class NinjaClone extends Boss {
 
@@ -27,15 +27,14 @@ public class NinjaClone extends Boss {
         if (plKill == null) {
             return;
         }
-        this.drop(plKill)
-                .rate(50)
+        this.dropTo(plKill)
                 .random(
-                        ConstItem.NGOC_RONG_4_SAO,
                         ConstItem.NGOC_RONG_5_SAO,
                         ConstItem.NGOC_RONG_6_SAO,
                         ConstItem.NGOC_RONG_7_SAO
                 )
-                .execute();
+                .drop();
+        this.dropFree().goldPiles(Util.nextInt(3, 5), Util.nextInt(50_000, 150_000)).drop();
     }
 
     @Override

@@ -1,6 +1,6 @@
 package nro.models.player;
 
-import nro.models.utils.Util;
+import nro.utils.Util;
 
 /**
  *
@@ -14,16 +14,18 @@ public class Satellite {
     public boolean isMP;
     public boolean isIntelligent;
     public boolean isDefend;
+    public int percentIntelligent;
+    public int percentDefend;
     public long lastHPTime;
     public long lastMPTime;
     public long lastIntelligentTime;
     public long lastDefendTime;
 
     public void update() {
-        if (isHP && Util.canDoWithTime(lastHPTime, 3000)) {
+        if (isHP && Util.canDoWithTime(lastHPTime, 30000)) {
             isHP = false;
         }
-        if (isMP && Util.canDoWithTime(lastMPTime, 3000)) {
+        if (isMP && Util.canDoWithTime(lastMPTime, 30000)) {
             isMP = false;
         }
         if (isIntelligent && Util.canDoWithTime(lastIntelligentTime, 3000)) {

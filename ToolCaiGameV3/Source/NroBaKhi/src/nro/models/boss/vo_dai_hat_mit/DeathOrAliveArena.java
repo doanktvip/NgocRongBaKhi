@@ -1,19 +1,19 @@
 package nro.models.boss.vo_dai_hat_mit;
 
 
-import nro.models.consts.ConstRatio;
+import nro.consts.ConstRatio;
 import nro.models.boss.Boss;
 import nro.models.boss.BossData;
 import nro.models.boss.Boss_Manager.OtherBossManager;
-import nro.models.consts.BossStatus;
-import nro.models.consts.BossType;
+import nro.consts.BossStatus;
+import nro.consts.BossType;
 import nro.models.player.Player;
-import nro.models.services.EffectSkillService;
-import nro.models.services.PlayerService;
-import nro.models.services.SkillService;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.SkillUtil;
-import nro.models.utils.Util;
+import nro.services.EffectSkillService;
+import nro.services.PlayerService;
+import nro.services.SkillService;
+import nro.services.map.ChangeMapService;
+import nro.models.skill.SkillUtil;
+import nro.utils.Util;
 
 public abstract class DeathOrAliveArena extends Boss {
 

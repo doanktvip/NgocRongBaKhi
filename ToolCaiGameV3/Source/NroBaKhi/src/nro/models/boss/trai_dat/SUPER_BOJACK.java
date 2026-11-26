@@ -8,9 +8,9 @@ import nro.models.item.Item;
 import java.util.List;
 import nro.models.map.ItemMap;
 import nro.models.player.Player;
-import nro.models.services.ItemService;
-import nro.models.services.Service;
-import nro.models.utils.Util;
+import nro.services.ItemService;
+import nro.services.Service;
+import nro.utils.Util;
 
 public class SUPER_BOJACK extends Boss {
 

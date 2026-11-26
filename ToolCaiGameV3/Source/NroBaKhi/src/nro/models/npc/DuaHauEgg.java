@@ -1,12 +1,12 @@
 package nro.models.npc;
 
 import nro.models.item.Item;
-import nro.models.network.Message;
+import nro.network.Message;
 import nro.models.player.Player;
-import nro.models.services.InventoryService;
-import nro.models.services.ItemService;
-import nro.models.services.Service;
-import nro.models.utils.Logger;
+import nro.services.InventoryService;
+import nro.services.ItemService;
+import nro.services.Service;
+import nro.utils.Logger;
 
 public class DuaHauEgg {
 

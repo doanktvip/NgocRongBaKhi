@@ -8,15 +8,15 @@ import nro.models.item.Item;
 import java.util.List;
 import nro.models.map.ItemMap;
 import nro.models.player.Player;
-import nro.models.services.EffectSkillService;
-import nro.models.services.Service;
-import nro.models.utils.Util;
+import nro.services.EffectSkillService;
+import nro.services.Service;
+import nro.utils.Util;
 
 import java.util.Random;
-import nro.models.consts.ConstTaskBadges;
-import nro.models.services.ItemService;
-import nro.models.services.TaskService;
-import nro.models.task.BadgesTaskService;
+import nro.consts.ConstTaskBadges;
+import nro.services.ItemService;
+import nro.services.TaskService;
+import nro.services.BadgesTaskService;
 
 public class Cooler extends Boss {
 

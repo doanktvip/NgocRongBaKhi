@@ -3,8 +3,10 @@ package nro.models.boss.Nappa;
 import nro.models.boss.Boss;
 import nro.models.boss.BossID;
 import nro.models.boss.BossesData;
-import nro.models.consts.ConstItem;
+import nro.consts.ConstItem;
 import nro.models.player.Player;
+import nro.services.DropItemService.DropBuilder;
+import nro.utils.Util;
 
 public class MapDauDinh extends Boss {
 
@@ -18,7 +20,9 @@ public class MapDauDinh extends Boss {
             return;
         }
         super.reward(plKill);
-        this.drop(plKill).random(ConstItem.NGOC_RONG_5_SAO, ConstItem.NGOC_RONG_6_SAO, ConstItem.NGOC_RONG_7_SAO).rate(80).execute();
+        
+        this.dropTo(plKill).random(ConstItem.NGOC_RONG_5_SAO, ConstItem.NGOC_RONG_6_SAO, ConstItem.NGOC_RONG_7_SAO).drop();
+
         this.rewardEventPoint(plKill, 1);
     }
 }

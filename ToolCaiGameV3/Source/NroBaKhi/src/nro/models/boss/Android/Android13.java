@@ -2,11 +2,11 @@ package nro.models.boss.Android;
 
 import nro.models.boss.Boss;
 import nro.models.boss.BossID;
-import nro.models.consts.BossStatus;
+import nro.consts.BossStatus;
 import nro.models.boss.BossesData;
-import nro.models.consts.ConstItem;
+import nro.consts.ConstItem;
 import nro.models.player.Player;
-import nro.models.utils.Util;
+import nro.utils.Util;
 
 public class Android13 extends Boss {
 
@@ -28,7 +28,9 @@ public class Android13 extends Boss {
             return;
         }
         super.reward(plKill);
-        this.drop(plKill).random(ConstItem.NGOC_RONG_5_SAO, ConstItem.NGOC_RONG_6_SAO, ConstItem.NGOC_RONG_7_SAO).rate(80).execute();
+
+        this.dropTo(plKill).random(ConstItem.NGOC_RONG_5_SAO, ConstItem.NGOC_RONG_6_SAO, ConstItem.NGOC_RONG_7_SAO).drop();
+
         this.rewardEventPoint(plKill, 1);
     }
 

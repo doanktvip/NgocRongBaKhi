@@ -1,18 +1,18 @@
 package nro.models.boss.dai_hoi_vo_thuat;
 
 
-import nro.models.consts.ConstPlayer;
-import nro.models.consts.ConstRatio;
-import nro.models.consts.BossStatus;
+import nro.consts.ConstPlayer;
+import nro.consts.ConstRatio;
+import nro.consts.BossStatus;
 import nro.models.boss.BossesData;
-import static nro.models.consts.BossType.PHOBAN;
-import nro.models.matches.dai_hoi_vo_thuat.The23rdMartialArtCongressService;
+import static nro.consts.BossType.PHOBAN;
+import nro.systems.matches.dai_hoi_vo_thuat.The23rdMartialArtCongressService;
 import nro.models.player.Player;
-import nro.models.services.EffectSkillService;
-import nro.models.services.PlayerService;
-import nro.models.services.SkillService;
-import nro.models.utils.SkillUtil;
-import nro.models.utils.Util;
+import nro.services.EffectSkillService;
+import nro.services.PlayerService;
+import nro.services.SkillService;
+import nro.models.skill.SkillUtil;
+import nro.utils.Util;
 
 public class ThienXinHangClone extends The23rdMartialArtCongress {
 

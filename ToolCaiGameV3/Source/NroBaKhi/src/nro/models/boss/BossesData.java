@@ -1,9 +1,9 @@
 package nro.models.boss;
 
-import nro.models.consts.AppearType;
-import nro.models.consts.ConstPlayer;
+import nro.consts.AppearType;
+import nro.consts.ConstPlayer;
 import nro.models.skill.Skill;
-import nro.models.utils.Util;
+import nro.utils.Util;
 
 public class BossesData {
 

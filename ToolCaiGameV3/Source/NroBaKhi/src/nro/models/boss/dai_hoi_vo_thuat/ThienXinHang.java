@@ -3,10 +3,10 @@ package nro.models.boss.dai_hoi_vo_thuat;
 
 import nro.models.boss.BossID;
 import nro.models.boss.BossesData;
-import static nro.models.consts.BossType.PHOBAN;
+import static nro.consts.BossType.PHOBAN;
 import nro.models.player.Player;
-import nro.models.services.EffectSkillService;
-import nro.models.utils.Util;
+import nro.services.EffectSkillService;
+import nro.utils.Util;
 
 public class ThienXinHang extends The23rdMartialArtCongress {
 

@@ -1,25 +1,25 @@
 package nro.models.boss.Golden_fireza;
 
-import nro.models.services.SkillService;
-import nro.models.services.Service;
-import nro.models.services.EffectSkillService;
-import nro.models.utils.SkillUtil;
-import nro.models.utils.Util;
-import nro.models.utils.TimeUtil;
+import nro.services.SkillService;
+import nro.services.Service;
+import nro.services.EffectSkillService;
+import nro.models.skill.SkillUtil;
+import nro.utils.Util;
+import nro.utils.TimeUtil;
 import nro.models.boss.Boss;
 import nro.models.boss.BossID;
 import nro.models.boss.BossesData;
-import nro.models.consts.BossStatus;
-import nro.models.consts.ConstPlayer;
+import nro.consts.BossStatus;
+import nro.consts.ConstPlayer;
 import nro.models.item.Item;
 import nro.models.item.Item.ItemOption;
 import nro.models.map.ItemMap;
-import nro.models.map.service.ChangeMapService;
-import nro.models.map.service.MapService;
+import nro.services.map.ChangeMapService;
+import nro.services.map.MapService;
 import nro.models.mob.Mob;
-import nro.models.network.Message;
+import nro.network.Message;
 import nro.models.player.Player;
-import nro.models.services.PlayerService;
+import nro.services.PlayerService;
 
 import java.util.*;
 import java.util.concurrent.*;

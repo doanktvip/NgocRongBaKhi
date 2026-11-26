@@ -5,15 +5,15 @@ import java.util.List;
 import lombok.Data;
 import nro.models.boss.Boss;
 import nro.models.clan.Clan;
-import nro.models.consts.BossStatus;
+import nro.consts.BossStatus;
 import nro.models.map.Zone;
 import nro.models.mob.Mob;
 import nro.models.player.Player;
-import nro.models.map.service.ItemMapService;
-import nro.models.server.Maintenance;
-import nro.models.utils.Functions;
-import nro.models.utils.Logger;
-import nro.models.utils.Util;
+import nro.services.map.ItemMapService;
+import nro.server.Maintenance;
+import nro.utils.Functions;
+import nro.utils.Logger;
+import nro.utils.Util;
 
 @Data
 public abstract class AbstractClanDungeon implements Runnable {
@@ -163,7 +163,7 @@ public abstract class AbstractClanDungeon implements Runnable {
         this.isOpened = false;
         try {
             this.removeTextTime();
-            for (Boss boss : this.bosses) {
+            for (Boss boss : new ArrayList<>(this.bosses)) {
                 if (boss != null && boss.zone != null) {
                     boss.leaveMap();
                 }

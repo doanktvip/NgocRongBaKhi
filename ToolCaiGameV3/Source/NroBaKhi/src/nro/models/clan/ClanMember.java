@@ -1,6 +1,6 @@
 package nro.models.clan;
 import nro.models.player.Player;
-import nro.models.utils.TimeUtil;
+import nro.utils.TimeUtil;
 import java.util.Date;
 
 public class ClanMember {

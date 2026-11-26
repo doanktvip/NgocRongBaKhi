@@ -89,8 +89,8 @@ import nro.models.boss.event_trung_thu.NhatThan;
 import nro.models.boss.event_tet.LanCon;
 import nro.models.boss.event_noel.OngGiaNoel;
 import nro.models.player.Player;
-import nro.models.network.Message;
-import nro.models.map.service.MapService;
+import nro.network.Message;
+import nro.services.map.MapService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -98,11 +98,11 @@ import nro.models.boss.Baby.Baby;
 import nro.models.boss.Boss_mini.MatTroi;
 import nro.models.boss.cumber.Cumber;
 import nro.models.map.Zone;
-import nro.models.mob_bigboss.GauTuongCuop;
-import nro.models.server.Maintenance;
-import nro.models.server.ServerManager;
-import nro.models.utils.Functions;
-import nro.models.utils.Logger;
+import nro.models.mob.bigboss.GauTuongCuop;
+import nro.server.Maintenance;
+import nro.server.ServerManager;
+import nro.utils.Functions;
+import nro.utils.Logger;
 
 public class BossManager implements Runnable {
 

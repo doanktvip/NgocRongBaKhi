@@ -4,11 +4,11 @@ import nro.models.item.Item;
 import java.util.ArrayList;
 import java.util.List;
 import nro.models.map.Zone;
-import nro.models.map.service.ChangeMapService;
+import nro.services.map.ChangeMapService;
 import nro.models.player.Player;
-import nro.models.services.InventoryService;
-import nro.models.services.Service;
-import nro.models.utils.Util;
+import nro.services.InventoryService;
+import nro.services.Service;
+import nro.utils.Util;
 
 /**
  * Service quản lý hoạt động Bản Đồ Kho Báu (BanDoKhoBau)
@@ -67,7 +67,12 @@ public class TreasureUnderSeaService extends AbstractClanDungeonService<BanDoKho
                             return;
                         }
 
-                        long now = System.currentTimeMillis();
+                        InventoryService.gI().subQuantityItemsBag(player, item, 1);
+                        InventoryService.gI().sendItemBags(player);
+
+                        banDoKhoBau.startRoom(player.clan, level);
+                        long now = banDoKhoBau.getLastTimeOpen();
+
                         if (player.clan.timesPerDayBDKB == 0) {
                             player.clan.lastTimeOpenBanDoKhoBau = now;
                         }
@@ -81,9 +86,6 @@ public class TreasureUnderSeaService extends AbstractClanDungeonService<BanDoKho
                         player.timesPerDayBDKB++;
                         player.lastTimeOpenBDKBSession = now;
 
-                        InventoryService.gI().subQuantityItemsBag(player, item, 1);
-                        InventoryService.gI().sendItemBags(player);
-                        banDoKhoBau.startRoom(player.clan, level);
                         ChangeMapService.gI().goToDBKB(player);
                     } else {
                         Service.gI().sendThongBao(player, "Hang kho báu đã đầy, hãy quay lại sau 30 phút");

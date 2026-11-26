@@ -1,12 +1,12 @@
 package nro.models.map;
 
-import nro.models.consts.ConstMap;
-import nro.models.consts.ConstNpc;
-import nro.models.player_system.Template;
+import nro.consts.ConstMap;
+import nro.consts.ConstNpc;
+import nro.models.player.system.Template;
 import nro.models.boss.Boss;
 import nro.models.boss.BossID;
 import nro.models.boss.Boss_Manager.BossManager;
-import nro.models.consts.ConstMob;
+import nro.consts.ConstMob;
 import java.io.DataInputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -18,20 +18,20 @@ import nro.models.mob.Mob;
 import nro.models.npc.Npc;
 import nro.models.npc.NpcFactory;
 import nro.models.player.Player;
-import nro.models.server.Manager;
-import nro.models.services.Service;
-import nro.models.utils.Functions;
-import nro.models.utils.Util;
+import nro.server.Manager;
+import nro.services.Service;
+import nro.utils.Functions;
+import nro.utils.Util;
 import java.util.ArrayList;
 import java.util.List;
-import nro.models.mob_bigboss.GaChinCua;
-import nro.models.mob_bigboss.GauTuongCuop;
-import nro.models.mob_bigboss.Hirudegarn;
-import nro.models.mob_bigboss.NguaChinLmao;
-import nro.models.mob_bigboss.Piano;
-import nro.models.mob_bigboss.RobotBaoVe;
-import nro.models.mob_bigboss.VoiChinNga;
-import nro.models.mob_bigboss.VuaBachTuoc;
+import nro.models.mob.bigboss.GaChinCua;
+import nro.models.mob.bigboss.GauTuongCuop;
+import nro.models.mob.bigboss.Hirudegarn;
+import nro.models.mob.bigboss.NguaChinLmao;
+import nro.models.mob.bigboss.Piano;
+import nro.models.mob.bigboss.RobotBaoVe;
+import nro.models.mob.bigboss.VoiChinNga;
+import nro.models.mob.bigboss.VuaBachTuoc;
 import nro.models.map.phoban.BanDoKhoBau;
 import nro.models.map.phoban.TreasureUnderSeaService;
 import nro.models.map.timed_map.BlackBallWarService;
@@ -43,12 +43,12 @@ import nro.models.map.timed_map.MajinBuu14H;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import nro.models.Bot.BotAttackplayer;
+import nro.models.bot.BotAttackplayer;
 import nro.models.map.timed_map.MajinBuu14HService;
-import nro.models.services_dungeon.SuperDivineWaterService;
-import nro.models.map.service.MapService;
-import nro.models.mob_bigboss.MayDoSucManh;
-import nro.models.utils.Logger;
+import nro.services.dungeon.SuperDivineWaterService;
+import nro.services.map.MapService;
+import nro.models.mob.bigboss.MayDoSucManh;
+import nro.utils.Logger;
 
 public class Map implements Runnable {
 
@@ -205,7 +205,7 @@ public class Map implements Runnable {
 
     public void loadStaticMapAssets(int mapId) {
         try {
-            byte[] bg = nro.models.utils.FileIO.readFile("data/map/item_bg_map_data/" + mapId);
+            byte[] bg = nro.utils.FileIO.readFile("data/map/item_bg_map_data/" + mapId);
             if (bg != null) {
                 this.bgItemData = bg;
             }
@@ -213,7 +213,7 @@ public class Map implements Runnable {
             Logger.logException(Map.class, e, "Lỗi nạp item_bg_map_data map " + mapId);
         }
         try {
-            byte[] eff = nro.models.utils.FileIO.readFile("data/map/eff_map/" + mapId);
+            byte[] eff = nro.utils.FileIO.readFile("data/map/eff_map/" + mapId);
             if (eff != null) {
                 this.effMapData = eff;
             }

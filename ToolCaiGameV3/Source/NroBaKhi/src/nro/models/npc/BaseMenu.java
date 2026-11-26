@@ -1,7 +1,7 @@
 package nro.models.npc;
 import java.io.IOException;
 import nro.models.player.Player;
-import nro.models.network.Message;
+import nro.network.Message;
 
 public class BaseMenu {
 

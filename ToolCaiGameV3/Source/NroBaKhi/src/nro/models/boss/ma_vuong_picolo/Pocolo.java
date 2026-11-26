@@ -4,24 +4,24 @@ package nro.models.boss.ma_vuong_picolo;
 import nro.models.boss.Boss;
 import nro.models.boss.BossData;
 import nro.models.boss.BossID;
-import nro.models.consts.BossStatus;
-import nro.models.consts.ConstPlayer;
-import static nro.models.consts.BossType.PHOBAN;
+import nro.consts.BossStatus;
+import nro.consts.ConstPlayer;
+import static nro.consts.BossType.PHOBAN;
 import nro.models.boss.Boss_Manager.OtherBossManager;
-import nro.models.network.Message;
+import nro.network.Message;
 import java.io.IOException;
-import nro.models.services_dungeon.SuperDivineWaterService;
+import nro.services.dungeon.SuperDivineWaterService;
 import nro.models.map.Zone;
 import nro.models.mob.Mob;
 import nro.models.player.Player;
-import nro.models.services.EffectSkillService;
-import nro.models.services.PlayerService;
-import nro.models.services.Service;
-import nro.models.services.SkillService;
+import nro.services.EffectSkillService;
+import nro.services.PlayerService;
+import nro.services.Service;
+import nro.services.SkillService;
 import nro.models.skill.Skill;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.SkillUtil;
-import nro.models.utils.Util;
+import nro.services.map.ChangeMapService;
+import nro.models.skill.SkillUtil;
+import nro.utils.Util;
 
 public class Pocolo extends Boss {
 

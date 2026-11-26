@@ -6,10 +6,10 @@ import java.util.ArrayList;
 import java.util.List;
 import nro.models.map.Zone;
 import nro.models.player.Player;
-import nro.models.services.Service;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.TimeUtil;
-import nro.models.utils.Util;
+import nro.services.Service;
+import nro.services.map.ChangeMapService;
+import nro.utils.TimeUtil;
+import nro.utils.Util;
 
 /**
  * Service quản lý hoạt động Con Đường Rắn Độc (SnakeWay)

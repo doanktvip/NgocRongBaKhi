@@ -1,17 +1,17 @@
-package nro.models.Bot;
+package nro.models.bot;
 
 import java.util.Random;
 import java.util.ArrayList;
 import java.util.List;
 import nro.models.item.Item;
 import nro.models.map.Zone;
-import nro.models.map.service.ChangeMapService;
+import nro.services.map.ChangeMapService;
 import nro.models.player.Player;
-import nro.models.services.PlayerService;
-import nro.models.services.ChatGlobalService;
-import nro.models.services.ItemService;
-import nro.models.services.Service;
-import nro.models.services_func.Trade;
+import nro.services.PlayerService;
+import nro.services.ChatGlobalService;
+import nro.services.ItemService;
+import nro.services.Service;
+import nro.services.func.Trade;
 
 public class BotGiaoDich {
    public int idItem;

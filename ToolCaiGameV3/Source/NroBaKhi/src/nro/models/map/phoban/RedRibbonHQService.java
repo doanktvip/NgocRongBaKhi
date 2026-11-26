@@ -2,12 +2,12 @@ package nro.models.map.phoban;
 
 import nro.models.map.Zone;
 import nro.models.player.Player;
-import nro.models.services.Service;
-import nro.models.map.service.ChangeMapService;
+import nro.services.Service;
+import nro.services.map.ChangeMapService;
 import java.util.ArrayList;
 import java.util.List;
-import nro.models.utils.TimeUtil;
-import nro.models.utils.Util;
+import nro.utils.TimeUtil;
+import nro.utils.Util;
 
 /**
  * Service quản lý hoạt động Doanh Trại Độc Nhãn (RedRibbonHQ)
@@ -71,6 +71,11 @@ public class RedRibbonHQService extends AbstractClanDungeonService<RedRibbonHQ> 
         }
         if (pl.clan.doanhTrai != null) {
             ChangeMapService.gI().changeMapInYard(pl, 53, -1, 60);
+            if (pl.clan.doanhTrai.isTimePicking) {
+                nro.services.ItemTimeService.gI().sendTextTimePickDoanhTrai(pl);
+            } else {
+                nro.services.ItemTimeService.gI().sendTextDoanhTrai(pl);
+            }
             return;
         }
         if (pl.clan.lastTimeOpenDoanhTrai > 0 && !Util.canDoWithTime(pl.clan.lastTimeOpenDoanhTrai, TIME_RESET_DOANH_TRAI)) {

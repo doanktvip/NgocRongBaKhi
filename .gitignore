@@ -1,59 +1,76 @@
-# ==========================================
-# 1. Bỏ qua các thư mục client, mod, tool ngoài gốc (chỉ giữ trên máy cục bộ)
-# ==========================================
-/Teamobi2026/
+# ==============================================================================
+# 1. CHỈ LẤY THƯ MỤC ToolCaiGameV3 VÀ CÁC FILE QUẢN LÝ Ở GỐC
+# ==============================================================================
+/*
+!/ToolCaiGameV3/
+!/.gitignore
+!/GEMINI.md
+!/README.md
+
+# Danh sách tường minh các thư mục client, mod, tools ngoài gốc
+/Mod Local/
 /Mod-nro-unity/
 /NROTOOLS/
 /Garp_skin/
 /AWN_Version/
 /NROBAKHI/
-/ToolCaiGameV3/Eff/
+/SRC GAME/
+/Teamobi2026/
+/scratch/
 
-# ==========================================
-# 2. Bỏ qua tài nguyên game tĩnh (chỉ giữ lại LOGIC GAME)
-# ==========================================
+# ==============================================================================
+# 2. BỎ QUA TOÀN BỘ DATA & TÀI NGUYÊN NẶNG TRONG ToolCaiGameV3 (src < 100MB)
+# ==============================================================================
+# Bỏ qua tài nguyên game tĩnh (data map, item, eff, mob...)
 ToolCaiGameV3/Source/NroBaKhi/data/
+ToolCaiGameV3/Source/NroBaKhi/data.rar
 ToolCaiGameV3/Source/Teamobi2026/data/
+ToolCaiGameV3/Eff/
+ToolCaiGameV3/scratch/
+
+# Luôn giữ toàn bộ mã nguồn Java trong src/ (kể cả package nro.data)
+!ToolCaiGameV3/Source/NroBaKhi/src/**
+
+# Bỏ qua tài nguyên tĩnh Web (file cài đặt download, icon, ảnh)
+ToolCaiGameV3/Source/WebBaKhi/download/
+ToolCaiGameV3/Source/WebBaKhi/icon/
+ToolCaiGameV3/Source/WebBaKhi/images/
+ToolCaiGameV3/Source/WebTeamobi/download/
 ToolCaiGameV3/Source/WebTeamobi/icon/
 ToolCaiGameV3/Source/WebTeamobi/images/
-ToolCaiGameV3/Source/WebTeamobi/download/
 
-# ==========================================
-# 3. Bỏ qua thư mục build biên dịch & log, backup
-# ==========================================
-ToolCaiGameV3/Source/NroBaKhi/build/
-ToolCaiGameV3/Source/NroBaKhi/dist/
-ToolCaiGameV3/Source/NroBaKhi/nbproject/private/
-ToolCaiGameV3/Source/NroBaKhi/log/
-ToolCaiGameV3/Source/NroBaKhi/*.log
-ToolCaiGameV3/Source/NroBaKhi/*.backup
-ToolCaiGameV3/Source/Teamobi2026/build/
-ToolCaiGameV3/Source/Teamobi2026/dist/
-ToolCaiGameV3/Source/Teamobi2026/nbproject/private/
-ToolCaiGameV3/Source/Teamobi2026/log/
-ToolCaiGameV3/Source/Teamobi2026/*.log
-ToolCaiGameV3/Source/Teamobi2026/*.backup
-ToolCaiGameV3/.state/
-ToolCaiGameV3/Logs/
-
-# ==========================================
-# 4. Bỏ qua các file nén dung lượng lớn & file binary nặng
-# ==========================================
-*.rar
-*.zip
-*.7z
-*.mp4
-*.exe
-*.resS
-*.assets
-
-# ==========================================
-# 5. File hệ thống, log & IDE tạm thời
-# ==========================================
-.DS_Store
-Thumbs.db
-*.tmp
+# ==============================================================================
+# 3. BỎ QUA THƯ MỤC BUILD BIÊN DỊCH, LOG, CACHE & TRẠNG THÁI TẠM THỜI
+# ==============================================================================
+**/build/
+**/dist/
+**/nbproject/private/
+**/log/
+**/Logs/
+**/.state/
 *.log
 *.backup
 *.bak
-/cleanup_admin_accounts.sql
+*.tmp
+
+# ==============================================================================
+# 4. BỎ QUA CÁC ĐỊNH DẠNG FILE NÉN & BINARY NẶNG
+# ==============================================================================
+*.rar
+*.zip
+*.7z
+*.tar
+*.gz
+*.mp4
+*.exe
+*.apk
+*.ipa
+*.resS
+*.assets
+
+# ==============================================================================
+# 5. FILE HỆ THỐNG & IDE TẠM THỜI
+# ==============================================================================
+.DS_Store
+Thumbs.db
+

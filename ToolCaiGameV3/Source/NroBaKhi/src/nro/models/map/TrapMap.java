@@ -1,8 +1,8 @@
 package nro.models.map;
 import nro.models.player.Player;
-import nro.models.services.PlayerService;
-import nro.models.map.service.EffectMapService;
-import nro.models.utils.Util;
+import nro.services.PlayerService;
+import nro.services.map.EffectMapService;
+import nro.utils.Util;
 
 public class TrapMap {
 

@@ -54,7 +54,7 @@ Mục đích: Giúp Lập trình viên và AI Agent **không bao giờ phải đ
 ### 3.1. Các Cột Nguyên Thủy (Scalar Columns) trong bảng `player`
 * `id` (`int`): ID nhân vật (`player.id`). Lưu ý: Đệ tử có `pet.id = -player.id`.
 * `account_id` (`int`): Liên kết tới `account.id`.
-* `name` (`varchar(20)`): Tên nhân vật (5–10 ký tự, chữ thường).
+* `name` (`varchar(20)`): Tên nhân vật (5–10 ký tự, chữ thường). Khóa duy nhất: `uk_player_name` (`UNIQUE KEY`).
 * `head` (`int`): ID ngoại hình đầu mặc định (`player.head`).
 * `gender` (`int`): Hành tinh (`0` = Trái Đất, `1` = Namec, `2` = Xayda).
 * `have_tennis_space_ship` (`tinyint(1)`): `1` = Có tàu vũ trụ Tennis.
@@ -75,12 +75,12 @@ Mục đích: Giúp Lập trình viên và AI Agent **không bao giờ phải đ
 ### 3.2. Cấu Trúc Chi Tiết Từng Cột JSON Trong Bảng `player`
 
 #### (1) `data_inventory` — Tiền tệ trong hành trang
-Định dạng: `[gold, gem, ruby, coupon, event]`
+Định dạng: `[gold, gem, ruby, coupon, diem_san_boss]`
 * **`[0]` (`long`)**: `player.inventory.gold` — Vàng hiện có (Giới hạn bởi `Inventory.LIMIT_GOLD`).
 * **`[1]` (`int`)**: `player.inventory.gem` — Ngọc xanh.
 * **`[2]` (`int`)**: `player.inventory.ruby` — Hồng ngọc.
 * **`[3]` (`int`)**: `player.inventory.coupon` — Điểm Coupon / Điểm tích lũy cửa hàng.
-* **`[4]` (`int`)**: `player.inventory.event` — Điểm sự kiện hành trang *(Lưu ý: trong `MrBlue.java:209` đang có điều kiện `if (dataArray.size() >= 5 && false)` nên khi load luôn gán về `0`)*.
+* **`[4]` (`int`)**: `player.inventory.pointBoss` (hoặc `event`) — Điểm săn boss (trước đây là `event_point`). Lưu trữ tiến trình điểm khi săn boss.
 
 #### (2) `data_location` — Vị trí bản đồ
 Định dạng: `[mapId, x, y]`
@@ -113,16 +113,20 @@ Mục đích: Giúp Lập trình viên và AI Agent **không bao giờ phải đ
 * **`[3]` (`long`)**: `magicTree.lastTimeHarvest` — Timestamp lần thu hoạch cuối.
 * **`[4]` (`long`)**: `magicTree.lastTimeUpgrade` — Timestamp bắt đầu nâng cấp cây.
 
-#### (5) `items_body`, `items_bag`, `items_box`, `items_box_lucky_round`, `items_daban` — Cấu trúc Lưu Vật Phẩm
-Tất cả 5 cột hành trang đều là mảng JSON chứa các chuỗi JSON con (Double-encoded JSON Array strings).
+#### (5) `items_body`, `items_bag`, `items_box`, `items_box_caitrang`, `items_box_lucky_round`, `items_daban` — Cấu trúc Lưu Vật Phẩm
+Tất cả 6 cột hành trang & tủ đồ đều là mảng JSON chứa các chuỗi JSON con (Double-encoded JSON Array strings).
 Mỗi phần tử đại diện cho **1 ô (slot) đồ** có cấu trúc 4 phần tử:
 `"[tempId, quantity, \"[[optId, param], [optId, param]]\", createTime]"`
 * **Slot `[0]` (`short`)**: `item.template.id` — ID mẫu vật phẩm (`-1` nếu ô trống).
 * **Slot `[1]` (`int`)**: `item.quantity` — Số lượng (`0` nếu ô trống).
 * **Slot `[2]` (`String` JSON Array)**: Danh sách `itemOptions`, mỗi option là mảng 2 phần tử `[optionTemplate.id, param]`.
 * **Slot `[3]` (`long`)**: `item.createTime` — Timestamp tạo vật phẩm (ms) *(Lưu ý: `items_box_lucky_round` khi lưu có ghi `createTime`, khi đọc trong `MrBlue` chỉ đọc 3 phần tử đầu)*.
-* **Thứ tự ô mặc định của `items_body` (11 ô trang bị nhân vật)**:
-  * `0`: Áo | `1`: Quần | `2`: Găng | `3`: Giày | `4`: Rada | `5`: Cải trang | `6`: Giáp tập luyện | `7`: Vệ tinh / Linh thú | `8`: Vật phẩm đeo lưng (Flag/Cánh) | `9`: Chân mệnh / Phụ kiện | `10`: Chibi / Thú cưỡi phụ.
+* **Thứ tự 15 ô trang bị chuẩn hóa của `items_body` (0..14)**:
+  * `0`: Áo | `1`: Quần | `2`: Găng | `3`: Giày | `4`: Rada | `5`: Cải trang | `6`: Avatar | `7`: Giáp tập luyện | `8`: Đeo lưng | `9`: Thú cưỡi | `10`: Linh thú | `11`: Pet theo sau | `12`: Danh hiệu | `13`: Ngọc bội | `14`: Chân thiên tử.
+* **Cấu trúc Tủ thời trang `items_box_caitrang` (Mảng 2 chiều: 7 Tab x 10 ô = 70 ô)**:
+  * Gồm 7 Tab chuyên biệt lưu dạng mảng 2 chiều lồng nhau `[ [10 ô Tab 0], [10 ô Tab 1], ..., [10 ô Tab 6] ]`:
+    * Tab `0`: Cải trang | `1`: Avatar | `2`: Đeo lưng | `3`: Thú cưỡi | `4`: Linh thú | `5`: Pet theo sau | `6`: Danh hiệu.
+    * Mỗi Tab có 10 ô đồ có định dạng chuẩn: `"[tempId, quantity, \"options\", createTime]"`. Mặc định khi tạo mới toàn bộ 70 ô là `-1, 0, "[]", timestamp`. Code hỗ trợ nạp cả chuẩn mảng 2 chiều lẫn mảng phẳng 1 chiều cũ.
 
 #### (6) `pet` — Toàn bộ dữ liệu Đệ Tử (Mảng 4 phần tử lớn)
 Nếu chưa có đệ tử: `"[]"`. Nếu đã có đệ tử, cột `pet` là mảng gồm **4 chuỗi JSON con**: `[petInfo, petPoint, petBody, petSkill]`:
@@ -143,12 +147,17 @@ Nếu chưa có đệ tử: `"[]"`. Nếu đã có đệ tử, cột `pet` là m
 * **`skills_shortcut`**: Mảng 10 số nguyên `[skillId_0, ..., skillId_9]` tương ứng 10 ô phím tắt kỹ năng trên màn hình.
 
 #### (8) `friends` & `enemies` — Bạn bè & Kẻ thù
-Mỗi phần tử trong mảng là chuỗi JSON 7 giá trị: `"[id, name, head, body, leg, bag, power]"`.
+Mảng 2 chiều sạch: `[ [id, name, head, body, leg, bag, power], ... ]` (Hỗ trợ nạp cả chuẩn mảng 2 chiều lẫn mảng chuỗi lồng cũ).
+Mỗi phần tử đại diện cho 1 người bạn hoặc 1 kẻ thù gồm 7 giá trị:
+* `[0]` (`int`): `id` | `[1]` (`String`): `name` | `[2]` (`short`): `head` | `[3]` (`short`): `body` | `[4]` (`short`): `leg` | `[5]` (`byte`): `bag` | `[6]` (`long`): `power`.
+Mặc định khi tạo mới là `[]`.
 
-#### (9) `data_intrinsic` — Nội tại (8 phần tử)
-Định dạng: `[intrinsicId, param1, param2, countOpen, isIntrinsic, skillID, cooldown, lastTimeUseSkill]`
-* `[0]` (`byte`): ID Nội tại | `[1]` (`short`): Chỉ số 1 | `[2]` (`short`): Chỉ số 2 | `[3]` (`byte`): Số lần đã mở nội tại.
-* `[4]` (`boolean`): `effectSkill.isIntrinsic` | `[5]` (`int`): `skillID` | `[6]` (`int`): `cooldown` | `[7]` (`long`): `lastTimeUseSkill`.
+#### (9) `data_intrinsic` — Nội tại (3 phần tử)
+Định dạng chuẩn gọn: `[intrinsicId, param, countOpen]` (Hỗ trợ nạp tương thích ngược cả dữ liệu cũ 8 phần tử).
+* `[0]` (`byte`): `id` — ID Nội tại (`0` là chưa có nội tại nào).
+* `[1]` (`short`): `param` — Chỉ số của nội tại quay được (ví dụ: `15`%).
+* `[2]` (`byte`): `countOpen` — Số lần đã mở nội tại bằng vàng trong ngày (dùng để tính lũy tiến vàng mở lần sau, reset về `0` khi mở VIP).
+Mặc định khi tạo mới là `[0, 0, 0]`.
 
 #### (10) `data_task`, `data_side_task`, `data_clan_task` — Nhiệm vụ
 * **`data_task` (Nhiệm vụ chính tuyến - 4 phần tử)**: `[taskId, subTaskIndex, currentCount, lastTime]`
@@ -158,8 +167,12 @@ Mỗi phần tử trong mảng là chuỗi JSON 7 giá trị: `"[id, name, head,
 #### (11) `data_charm` — Bùa Hạt Mít (10 phần tử Timestamp hết hạn ms)
 Định dạng: `[tdTriTue, tdManhMe, tdDaTrau, tdOaiHung, tdBatTu, tdDeoDai, tdThuHut, tdDeTu, tdTriTue3, tdTriTue4]`
 
-#### (12) `data_black_ball` — Phần thưởng Ngọc Rồng Sao Đen (7 phần tử cho 1–7 Sao)
-Mỗi phần tử `i` (`0..6` tương ứng 1..7 sao) là chuỗi JSON 3 giá trị: `"[timeOutOfDateReward, lastTimeGetReward, quantilyBlackBall]"`.
+#### (12) `data_black_ball` — Phần thưởng Ngọc Rồng Sao Đen (Mảng 8 phần tử chuẩn mới)
+Định dạng chuẩn mới: `[timeExpire, s1, s2, s3, s4, s5, s6, s7]`
+* **`[0]` (`long`)**: `player.rewardBlackBall.timeOutOfDateReward` — Mốc timestamp hết hạn chung (ms) của bộ ngọc rồng sao đen (22 tiếng = 79.200.000 ms, kết thúc vào 19h00 hôm sau). Nếu bằng `0` hoặc nhỏ hơn thời gian hiện tại thì toàn bộ sao hết hạn.
+* **`[1..7]` (`int`)**: Trạng thái đoạt được từ 1 Sao Đen đến 7 Sao Đen (`1` = đã đoạt được trong sự kiện, `0` = chưa đoạt được).
+* Mặc định khi tạo mới hoặc hết hạn: `[0, 0, 0, 0, 0, 0, 0, 0]`.
+* **Tương thích ngược**: Code nạp trong `PlayerRepository.java` tự động nhận diện cả định dạng cũ (mảng 7 chuỗi JSON con `"[time, lastTime, quantily]"`) và định dạng mới 8 phần tử số. Khi người chơi thoát game, dữ liệu sẽ được lưu tự động theo chuẩn mới 8 phần tử.
 
 #### (13) Các Cột JSON Tính Năng Phụ & Sự Kiện Khác
 * **`checkNhanQua` (3 phần tử)**: `[luotNhanNgocMienPhi, luotNhanCapsuleBang, lastCheckInIsoString]` (Mặc định: `[1,1,"1970-01-01T00:00:00"]`).

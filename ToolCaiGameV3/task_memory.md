@@ -18,6 +18,8 @@
   * `DB_JSON_SCHEMA.md`: Đặc tả 43 bảng SQL và thứ tự index `[0]..[N]` của 39 cột mảng JSON trong bảng `player` & `clan`.
   * `PACKET_PROTOCOL.md`: Đặc tả 58 mã lệnh mạng (`cmd`) trong `Controller.java`.
 * **Điều Phối Nhịp Game Loop (Zone.update())**: Bộ lập lịch tập trung nằm duy nhất tại `Manager.initMap()` (`Manager.java` L199–L242), gom các Zone theo batch 10 khu và cập nhật 1 giây/lần bằng `CompletionService` đa luồng. **TUYỆT ĐỐI KHÔNG gọi `map.run()`** trong vòng đời server để tránh chạy đúp luồng `zone.update()`.
+* **Chỉ Thị Riêng Của Người Dùng Về Thao Tác SQL**: TUYỆT ĐỐI KHÔNG tự động chạy import/nạp file `.sql` vào CSDL đang chạy (`awn`, `nrobakhi`...) trừ khi người dùng yêu cầu trực tiếp. Mọi task SQL chỉ dừng ở mức trích xuất, chuẩn hóa và tạo file `.sql` trong `scratch/SQL/`.
+* **Quy Chuẩn Import Tường Minh Đầu File (Điều 21 - GEMINI.md)**: Mọi Class, Interface, Utility ngoại package khi dùng trong code Java bắt buộc phải khai báo `import` tường minh ở đầu file. Tuyệt đối CẤM dùng inline FQN (Fully Qualified Name) như `implements nro.repositories.interfaces.IXxx` trong thân code hay chữ ký lớp.
 
 ---
 
@@ -41,12 +43,2568 @@
 
 ## 3. Task Đang Thực Hiện (Current Active Task)
 
-* **Trạng thái**: Sẵn sàng nhận lệnh từ người dùng.
-* **Yêu cầu hiện tại**: *(Trống — Chờ người dùng giao task cụ thể)*.
+* **Trạng thái**: Đã tối ưu và tinh chỉnh toàn diện file [.gitignore](file:///d:/NgocRongBaKhi/.gitignore) theo đúng yêu cầu: (1) Chỉ lấy thư mục `ToolCaiGameV3` và các file quản lý gốc (`.gitignore`, `GEMINI.md`, `README.md`), bỏ qua toàn bộ client/tool/mod ngoài gốc, (2) Loại bỏ toàn bộ thư mục dữ liệu nặng `data/` (1.13GB), `data.rar` (1.18GB), `Eff/` (330MB), `WebBaKhi/download` (140MB), `icon` (52MB), `images` (74MB), (3) Bảo toàn nguyên vẹn package Java `src/nro/data/`, (4) Tổng dung lượng code theo dõi chỉ còn ~27MB (cực kỳ nhẹ, <100MB). Đã kiểm tra biên dịch Java `[COMPILE_SUCCESS]`.
 
 ---
 
 ## 4. Lịch Sử Thực Thi Gần Nhất (Completed Tasks Log)
+
+* **[2026-11-26] Tinh Chỉnh .gitignore Độc Quyền ToolCaiGameV3 & Bỏ Qua Toàn Bộ Data Nặng (src < 100MB)**:
+  * **Mục đích**:
+    - Cấu hình lại [.gitignore](file:///d:/NgocRongBaKhi/.gitignore) để repository chỉ theo dõi thư mục `ToolCaiGameV3` và các file tài liệu quản trị ở gốc (`.gitignore`, `GEMINI.md`, `README.md`).
+    - Bỏ qua toàn bộ các thư mục mod, client, tool ngoài gốc (`Mod Local/`, `Mod-nro-unity/`, `NROTOOLS/`, `Garp_skin/`, `SRC GAME/`, `scratch/`, `Kho Res Icon Game.rar`...).
+    - Bỏ qua các tài nguyên dữ liệu tĩnh khổng lồ bên trong `ToolCaiGameV3`:
+      + `ToolCaiGameV3/Source/NroBaKhi/data/` (1.13 GB) và `data.rar` (1.18 GB).
+      + `ToolCaiGameV3/Eff/` (330 MB).
+      + `ToolCaiGameV3/Source/WebBaKhi/download/` (140 MB - APK/JAR game).
+      + `ToolCaiGameV3/Source/WebBaKhi/icon/` (52 MB) & `images/` (74 MB).
+      + Thư mục build, dist, nbproject/private, log, cache.
+    - Bảo toàn an toàn tuyệt đối cho package mã nguồn Java `!ToolCaiGameV3/Source/NroBaKhi/src/**` (tránh bị ignore nhầm thư mục `src/nro/data/` chứa `DataGame.java`, `ItemData.java`...).
+    - Tổng dung lượng mã nguồn Git theo dõi giảm sâu xuống chỉ còn **~27 MB** (vượt xa chuẩn yêu cầu < 100MB).
+    - Biên dịch kiểm tra ngầm đạt `[COMPILE_SUCCESS]`.
+
+* **[2026-11-26] Tối Ưu Hóa Toàn Diện 5 Điểm Trong RongOmega.java**:
+  * **Mục đích**:
+    - Triệt tiêu chi phí cấp phát chuỗi lặp đi lặp lại: Cache `cachedTutorialText` dạng `static volatile` với Double-Checked Locking, tự động invalidate khi nạp lại CSDL tại `ItemRepository.loadRewardBlackBalls`.
+    - Tránh chạy thừa khi bấm "Từ chối" ở `MENU_NOT_OPEN_BDW`: Kiểm tra `activeCount == 0` thì thoát ngay lập tức mà không gọi `getRemainingTime()`, không cấp phát mảng.
+    - Bỏ cấp phát mảng tạm 7 phần tử và `System.arraycopy`: Đếm `activeCount` trước và cấp phát đúng 1 mảng `new String[activeCount]` duy nhất.
+    - Sửa lỗi nuốt exception & thiếu check null: Thêm `Logger.logException(RongOmega.class, ex)` và kiểm tra `player == null || player.rewardBlackBall == null`.
+    - Làm phẳng code: Dùng early return, bỏ các tầng lồng nhau sâu, định nghĩa hằng số `MAX_STAR`, `MAP_TRAI_DAT`, `MAP_NAMEC`, `MAP_XAYDA`, xóa bỏ comment thừa.
+    - Biên dịch thành công với `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS]`.
+
+* **[2026-11-26] Tạo Model Độc Lập RewardBlackBallTemplate & Tối Ưu OOP**:
+  * **Mục đích**:
+    - Tách inner class `RewardBlackBallTemplate` ra khỏi "God Class" `Template.java` thành một Class Model độc lập chuẩn OOP tại `nro.models.player.RewardBlackBallTemplate.java`.
+    - Bổ sung 2 phương thức nghiệp vụ đóng gói:
+      + `getOptionText()`: Tự động format tên option với param thực tế (thay thế `#` bằng số cụ thể).
+      + `apply(NPoint point)`: Tự động cộng chỉ số vào NPoint của nhân vật.
+    - Cập nhật toàn bộ các file tham chiếu: `Manager.java`, `ItemRepository.java`, `RewardBlackBall.java`, `RongOmega.java`.
+    - Biên dịch thành công với `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS]`.
+
+* **[2026-11-26] Đọc Động Nội Dung Hướng Dẫn Thưởng Sao Đen Từ CSDL & Xóa Hằng Số Cũ**:
+  * **Mục đích**:
+    - Thay thế chuỗi text hardcode `#%` trong `ConstNpc.HUONG_DAN_BLACK_BALL_WAR` bằng cơ chế đọc động từ bảng `reward_black_ball` kết hợp `item_option_template`.
+    - Triển khai hàm `getTutorialText()` trong [RongOmega.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/npc/list/RongOmega.java) tự động ánh xạ Option ID và `param` cụ thể (ví dụ: +10% Sức đánh, +15% HP, +25% TN/SM...).
+    - Xóa bỏ hoàn toàn hằng số rác `ConstNpc.HUONG_DAN_BLACK_BALL_WAR` không còn sử dụng.
+    - Biên dịch thành công với `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS]`.
+
+* **[2026-11-26] Tái Cấu Trúc & Tối Ưu Hóa Tầng Nghiệp Vụ Ngọc Rồng Sao Đen (Black Ball War Refactor)**:
+  * **Mục đích**:
+    - Xóa bỏ 16 hằng số hardcode cũ không còn sử dụng (`R1S_1`, `R1S_2`, `R2S_1`...) trong `RewardBlackBall.java` (do chỉ số hiện đã được nạp động từ bảng CSDL `reward_black_ball`).
+    - Triệt tiêu code trùng lặp (DRY) trong logic trao giải thắng trận: Gom toàn bộ logic đa luồng trao giải cho bang hội (kể cả thành viên offline) và kick người chơi ra khỏi khu vực thắng từ 2 file `BlackBallWar.java` và `BlackBallWarEvent.java` về một hàm tập trung duy nhất `BlackBallWarService.gI().winWar(Player player)`.
+    - Dọn dẹp toàn bộ các import thừa ở đầu file trong `BlackBallWar.java` và `BlackBallWarEvent.java`.
+    - Biên dịch thành công với `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS]`.
+
+* **[2026-11-26] Cô Lập Toàn Bộ Logic Nạp/Lưu data_black_ball Vào RewardBlackBall (Encapsulation Refactoring)**:
+  * **Mục đích**:
+    - Trả lời thắc mắc của người dùng về lý do có đoạn code parse JSON inline trong `PlayerRepository.java` và tiến hành cô lập (encapsulate) sạch sẽ.
+    - Chuyển toàn bộ logic giải mã JSON (bao gồm phát hiện định dạng mới 8 phần tử, tương thích ngược 7 chuỗi JSON lồng nhau, kiểm tra hết hạn `timeOutOfDateReward`) vào hàm `RewardBlackBall.loadData(String jsonString)`.
+    - Chuyển logic đóng gói serialize sang `RewardBlackBall.toJSONString()`.
+    - Trong `PlayerRepository.java`: Rút gọn khối nạp chỉ còn đúng 1 dòng: `player.rewardBlackBall.loadData(rs.getString("data_black_ball"));` và khối lưu ủy quyền cho `rbb.toJSONString()`.
+    - Biên dịch thành công với `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS]`.
+
+* **[2026-11-26] Chuẩn Hóa Cấu Trúc Lưu Trữ `data_black_ball` Thành Mảng 8 Phần Tử [timeExpire, s1..s7]**:
+  * **Mục đích**:
+    - Thay thế định dạng cũ 7 chuỗi JSON con lồng nhau `["[time, lastTime, quantily]", ...]` cồng kềnh bằng định dạng mới siêu gọn: `[timeExpire, s1, s2, s3, s4, s5, s6, s7]`.
+    - `timeExpire` (`long` ms) nằm ở vị trí đầu tiên, đại diện cho mốc hết hạn chung duy nhất của cả bộ sao (22 tiếng).
+    - 7 phần tử tiếp theo là số nguyên `0` (chưa có) hoặc `1` (đã có) tương ứng 1..7 Sao Đen.
+  * **Các bước triển khai**:
+    - `RewardBlackBall.java`:
+      + Tối giản `timeOutOfDateReward` thành biến primitive `long` lưu mốc hết hạn chung.
+      + `quantilyBlackBall`: Mảng 7 phần tử `int` (`0` = chưa có, `1` = đã đoạt được).
+      + Bỏ `lastTimeGetReward` thừa; `isRewardActive(star)` tự động kiểm tra `timeOutOfDateReward <= now` để reset và trả về `false`.
+    - `PlayerRepository.java`:
+      + Cập nhật `serializeBlackBall(rbb)`: Lưu mảng 8 phần tử `[timeExpire, s1, s2, s3, s4, s5, s6, s7]`.
+      + `updatePlayer`: Ủy quyền trực tiếp cho `serializeBlackBall(player.rewardBlackBall)`.
+      + Cơ chế nạp linh hoạt: Tự động phát hiện và đọc đúng cả định dạng mới 8 phần tử số lẫn định dạng cũ 7 chuỗi JSON lồng nhau, tự động dọn sạch thưởng nếu thời gian nạp đã hết hạn.
+    - Cập nhật tài liệu kỹ thuật `DB_JSON_SCHEMA.md` (Mục 12).
+    - Tự động chạy `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+  * **Tệp đã cập nhật**:
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/RewardBlackBall.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/PlayerRepository.java`
+    - `ToolCaiGameV3/DB_JSON_SCHEMA.md`
+    - `ToolCaiGameV3/task_memory.md`
+
+* **[2026-11-26] Đồng Bộ Thời Gian Hạn Dùng & Quy Tắc Nhận Thưởng Sau 21h00 Cho Ngọc Rồng Sao Đen**:
+  * **Mục đích**:
+    - Khắc phục tình trạng các viên sao đen lệch mốc thời gian hết hạn rời rạc và việc buff chỉ số sớm làm mất cân bằng trong giờ đại chiến (20h - 21h).
+    - Cập nhật `RewardBlackBall.java`:
+      + Thêm `getCommonExpiryTime()` và `getRemainingTime()` để lấy mốc hết hạn chung duy nhất của các sao.
+      + `reward(byte star)`: Khi chiếm được sao, tự động gán và đồng bộ toàn bộ các viên sao đã thắng về cùng 1 mốc `commonExpiry` (79.200.000 ms = 22 tiếng).
+      + `isRewardActive(int star)`: Chặn kích hoạt chỉ số trong khung giờ diễn ra sự kiện (`TimeUtil.isBlackBallWarOpen()` -> trả về `false`). Chỉ kích hoạt sau 21h00 khi sự kiện kết thúc.
+      + Khi hết 22 tiếng (`now > commonExpiry`), tất cả các viên sao đen tự động hết hạn đồng loạt cùng một lúc.
+    - Cập nhật `RongOmega.java`:
+      + Trong giờ sự kiện (20h - 21h): Menu chỉ hiển thị "Hướng dẫn thêm" và "Tham gia", không cho phép nhận thưởng trong giờ chiến.
+      + Sau 21h00: Menu hiển thị "Xem thưởng" / "Nhận thưởng" kèm thời gian còn lại đếm lùi chung cho cả bộ sao đen (`TimeUtil.convertTime`).
+    - Tự động chạy `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+  * **Tệp đã cập nhật**:
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/RewardBlackBall.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/npc/list/RongOmega.java`
+    - `ToolCaiGameV3/task_memory.md`
+
+* **[2026-11-26] Hoàn Thiện Toàn Bộ 21 Option Chiến Đấu & Hiệu Ứng Còn Thiếu (0..101) Vào Hệ Thống NPoint**:
+  * **Mục đích**:
+    - Phân loại toàn diện 102 option trong `item_option_template` (ID 0 .. 101):
+      + 44 Option đã có sẵn trong `applyOption`.
+      + 15 Option thuộc Metadata / Hạn dùng / Giao dịch (Type 2 - không thuộc NPoint).
+      + 22 Option thuộc nhãn mô tả Set kích hoạt môn phái (Type 3: 70..91).
+      + 21 Option chỉ số / kỹ năng / hiệu ứng chiến đấu còn thiếu.
+    - Bổ sung khai báo thuộc tính, ánh xạ `applyOption()`, và dọn dẹp `resetPoint()` trong `NPoint.java` cho toàn bộ 21 options:
+      + `16` (Né chí mạng), `27` (Sát thương chuẩn), `28` (Tấn công Boss), `29` (ST Cận chiến), `30` (ST Chưởng), `31` (ST Chiêu cuối), `32` (ST Đẻ trứng), `35` (Giảm khống chế), `53` (Cộng điểm TNSM), `55` (Tỉ lệ rơi vật phẩm), `57` (Không nóng), `58` (Quái không chủ động tấn công), `60` (Dò sao pha lê), `61` (Bay không tốn KI), `62` (Bay phục hồi KI), `63` (Bay phục hồi HP/KI), `64` (Chỉ tác dụng khi hợp thể), `66` (Aura HP/KI), `68` (ST cận chiến cho đệ tử), `69` (ST chưởng cho đệ tử).
+    - Đấu nối logic nghiệp vụ vào các hệ thống chuyên trách:
+      + `SkillService.playerAttackPlayer`: Thêm sát thương vào Boss khi có `tlDameAttBoss`.
+      + `PlayerCombatHandler.injured`: Xuyên giáp từ `tlSatThuongChuan`; Né chí mạng từ `tlNeChiMang` (hóa giải nhân đôi dame chí mạng).
+      + `NPoint.getDameAttack`: Áp dụng bonus % sát thương theo từng nhóm skill: Cận chiến (`tlDameCanChien`, `tlDameCanChienPet`), Chưởng (`tlDameChuong`, `tlDameChuongPet`), Chiêu cuối (`tlDameChieuCuoi`), Đẻ trứng (`tlDameDeTrung`).
+      + `NPoint.setHpMax` & `setMpMax` & `setDame`: Tính thêm Aura HP/KI (`tlAuraHpKi`) và giảm sát thương/HP map nóng nếu thiếu `isKhongNong`.
+      + `NPoint.calSucManhTiemNang`: Cộng thêm điểm tiềm năng `tnsmAdd` từ Option 53.
+      + `NPoint.setPointWhenWearClothes`: Kiểm tra Option 64 (chỉ có tác dụng khi nhân vật đang hợp thể `typeFusion != NON_FUSION`).
+      + `Mob.getPlayerCanAttack` & `getFirstPlayerCanAttack`: Quái bỏ qua không chủ động tấn công người chơi có `isQuaiKhongDanh`.
+      + `Mob.dropItem`: Tăng tỉ lệ rơi sao pha lê khi có `isDoPhaLe` và tăng rơi đồ chung từ `tlRoiDo`.
+      + `EffectSkillService`: Giảm thời gian trói, choáng, thôi miên, socola, DCTT theo `tlGiamKhongChe`.
+      + `PlayerService.sendPlayerMove`: Miễn trừ tiêu hao KI hoặc phục hồi HP/KI khi bay theo `isBayKhongTonKI`, `isBayPhucHoiKI`, `isBayPhucHoiHpKi`.
+    - Tự động chạy `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+  * **Tệp đã cập nhật**:
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NPoint.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/services/SkillService.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/PlayerCombatHandler.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/mob/Mob.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/services/EffectSkillService.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/services/PlayerService.java`
+    - `ToolCaiGameV3/task_memory.md`
+
+* **[2026-11-26] Triển Khai Bảng reward_black_ball & Kiến Trúc Data-Driven Cho Ngọc Rồng Sao Đen**:
+  * **Mục đích**:
+    - Tạo bản vá SQL `scratch/SQL/patch_create_table_reward_black_ball.sql`, cập nhật `nrobakhi.sql` và nhật ký `SQL_PATCHES.md`.
+    - Bảng `reward_black_ball` gồm 5 cột (`id`, `star`, `name`, `reward`, `param`):
+      1. `1 sao đen: Sức đánh +#%` (Option 1 - 20%)
+      2. `2 sao đen: HP +#%` (Option 8 - 30%)
+      3. `3 sao đen: KI +#%` (Option 10 - 30%)
+      4. `4 sao đen: Biến #% tấn công thành HP` (Option 21 - 20%)
+      5. `5 sao đen: Biến #% tấn công thành KI` (Option 22 - 20%)
+      6. `6 sao đen: +#% tiềm năng, sức mạnh` (Option 50 - 50%)
+      7. `7 sao đen: Chí mạng +#%` (Option 2 - 10%)
+    - Khởi tạo Model `Template.RewardBlackBallTemplate` và danh sách RAM tĩnh `Manager.REWARD_BLACK_BALLS`.
+    - Nạp từ CSDL trong `ItemRepository.loadRewardBlackBalls(con)`, có cơ chế fallback in-memory chống sập nếu bảng chưa tồn tại.
+    - Cập nhật `RewardBlackBall.applyRewardStats(point)` nạp động theo bảng cấu hình qua `point.applyOption()`.
+    - Xóa bỏ hoàn toàn code thủ công kiểm tra ngọc rồng đen trong `setHpMax()`, `setMpMax()`, `setDame()` của `NPoint.java`.
+    - Cập nhật hướng dẫn đối thoại NPC trong `ConstNpc.HUONG_DAN_BLACK_BALL_WAR`.
+    - Tự động chạy `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+  * **Tệp đã cập nhật**:
+    - `scratch/SQL/patch_create_table_reward_black_ball.sql`
+    - `ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql`
+    - `ToolCaiGameV3/SQL_PATCHES.md`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/system/Template.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/server/Manager.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/ItemRepository.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/RewardBlackBall.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NPoint.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/consts/ConstNpc.java`
+    - `ToolCaiGameV3/task_memory.md`
+
+* **[2026-11-26] Đóng Gói Set 200 & Set World Cup Về SetClothes.java (OOP Refactoring)**:
+  * **Mục đích**:
+    - Chuyển toàn bộ logic Set 200 (kích hoạt mốc 2, 4, 5 món, cải trang 1999) và đếm đồ World Cup về `SetClothes.java` (`applySpecialSets(NPoint point)`).
+    - Di dời 3 hàm helper quản lý Option 5 ảo (`prepareOption200CriticalDisplay`, `removeOption200ClientBonuses`, `updateOption200CriticalDisplay`) từ `NPoint.java` sang `SetClothes.java`.
+    - Tinh gọn `NPoint.setPointWhenWearClothes()` từ 140 dòng xuống chỉ còn 43 dòng, loại bỏ hoàn toàn các biến đếm và cờ cục bộ của Set 200 khỏi `NPoint`.
+    - Tự động chạy `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+  * **Tệp đã cập nhật**:
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/SetClothes.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NPoint.java`
+    - `ToolCaiGameV3/task_memory.md`
+
+* **[2026-11-26] Đóng Gói Card, Danh Hiệu & Bông Tai Porata Về Lớp Chuyên Trách (OOP Refactoring)**:
+  * **Mục đích**:
+    - Chuyển logic đọc Thẻ Card về `Card.java` (`applyCardStats(NPoint point)`).
+    - Chuyển logic nạp % né đòn danh hiệu về `BagesTemplate.java` (`applyBadgeWearStats(Player player, NPoint point)`).
+    - Chuyển logic quét Bông tai Porata cấp 2 (`template 921`) và cấp 3 (`template 1819`) về `Fusion.java` (`applyPorataOptions(NPoint point)`), thống nhất xử lý theo kiểu hợp thể.
+    - Tinh gọn `NPoint.setPointWhenWearClothes()` loại bỏ hơn 50 dòng code lặp, kiểm tra rỗng an toàn.
+    - Tự động chạy `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+  * **Tệp đã cập nhật**:
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/radar/Card.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/badges/BagesTemplate.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/Fusion.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NPoint.java`
+    - `ToolCaiGameV3/task_memory.md`
+
+* **[2026-11-26] Đóng Gói Toàn Diện Logic Ngọc Rồng Đen Về RewardBlackBall.java (OOP Refactoring)**:
+  * **Mục đích**:
+    - Tuân thủ nguyên lý Đóng gói (Encapsulation) & Information Expert:
+      + Thêm `isRewardActive(int star)`, `applyRewardStats(NPoint point)`, `getBonusDamePercent()`, `getBonusHpPercent()`, `getBonusMpPercent()` vào `RewardBlackBall.java`.
+      + Xóa bỏ việc truy cập mảng cứng `this.player.rewardBlackBall.timeOutOfDateReward[0..6]` rải rác trong `NPoint.java`.
+      + Thêm kiểm tra null-safety (`player.rewardBlackBall != null`) chống lỗi crash server `NullPointerException`.
+    - Tự động chạy `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+  * **Tệp đã cập nhật**:
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/RewardBlackBall.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NPoint.java`
+    - `ToolCaiGameV3/task_memory.md`
+
+* **[2026-11-26] Vá Toàn Diện resetPoint Trong NPoint Chống Bug Cộng Dồn Hồi Phục**:
+  * **Mục đích**:
+    - Bổ sung `this.hpHoiAdd = 0;` và `this.mpHoiAdd = 0;` để loại bỏ dứt điểm bug cộng dồn vĩnh viễn Option 17 & 18 khi tháo/mặc đồ.
+    - Bổ sung `this.levelBT = 0;` để reset cấp bông tai Porata khi tách hợp thể.
+    - Bổ sung reset tường minh `this.isTinhAn = false;`, `this.isNhatAn = false;`, `this.isNguyetAn = false;`.
+    - Tự động chạy `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+  * **Tệp đã cập nhật**:
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NPoint.java`
+    - `ToolCaiGameV3/task_memory.md`
+
+* **[2026-11-26] Loại Bỏ Biến Chết isTanHinh Trong NPoint & EffectSkin**:
+  * **Mục đích**:
+    - Xóa bỏ biến chết `public boolean isTanHinh;` và dòng reset trong `NPoint.java`.
+    - Xóa bỏ biến `private long lastTimeTanHinh;`, hàm `updateTanHinh()` và lời gọi `updateTanHinh()` trong `EffectSkin.java`.
+    - Giữ nguyên cơ chế `EffectSkillService.setIsTanHinh()` và `EffectSkill.java` phục vụ Boss Yacon & Người Vô Hình.
+    - Tự động chạy `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+  * **Tệp đã cập nhật**:
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NPoint.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/EffectSkin.java`
+    - `ToolCaiGameV3/task_memory.md`
+
+* **[2026-11-26] Loại Bỏ Biến tlSpeed & Hàm setSpeed Trong NPoint**:
+  * **Mục đích**:
+    - Xóa bỏ biến `public int tlSpeed;` và nhánh `case 114, 148` trong `applyOption()`.
+    - Xóa bỏ hàm `setSpeed()` cùng lời gọi `setSpeed()` trong `setPoint()`.
+    - Đặt lại mặc định `this.speed = 8;` trong `resetPoint()`.
+    - Tự động chạy `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+  * **Tệp đã cập nhật**:
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NPoint.java`
+    - `ToolCaiGameV3/task_memory.md`
+
+* **[2026-11-26] Loại Bỏ Triệt Để 8 Biến Dư Thừa & Tối Ưu Hóa Logic Toàn Server**:
+  * **Mục đích**:
+    - Xóa bỏ hoàn toàn 8 biến không cần thiết theo yêu cầu của người dùng:
+      + `public boolean isGogeta;`: Bỏ cờ và logic cộng 10% HP/KI/Dame trong `NPoint`, bỏ override đầu/thân/chân (2100, 2101, 2102) trong `PlayerAppearanceService`.
+      + `tlNeDonBuffXinbato` & `timeXinbatoBuff`: Bỏ hoàn toàn cơ chế buff lan né đòn 10 giây; bỏ hẹn giờ đếm ngược trong `Player.java`; thay thế bằng Option 101 chuẩn (`tlBuffNeDonXinbato`).
+      + `isLamCham`: Bỏ cờ và luồng hào quang làm chậm người chơi xung quanh trong `EffectSkin`.
+      + `setltdb` & `islinhthuydanhbac`: Bỏ cờ và bộ kích hoạt set Linh Thú Đánh Bạc; bỏ cơ chế miễn nhiễm đòn đánh nạp đầu trong `SuperRank.java` và chiêu Hakai của đệ tử trong `Pet.java`.
+      + `isThoBulma`: Bỏ cờ và câu chat tự động trêu đùa của Thỏ Bulma trong `EffectSkin.updateThoBulma()`.
+      + `xChuong`: Bỏ biến và cơ chế nhân sát thương chưởng x2, x3 trong `NPoint.getDameAttack()`.
+    - Bảo toàn và làm sạch:
+      + Bảo toàn hàm `setDameTrainArmor()` cho cơ chế giáp tập luyện (`wearingTrainArmor`).
+      + Giữ lại cờ `isXDame` trong `EffectSkin` để đảm bảo tương thích với các bot và `SkillService`.
+      + Đơn giản hóa hàm tính né đòn thực tế: `getRealTlNeDon() = Math.min(this.tlNeDon, 90)`.
+    - Tự động kiểm tra biên dịch bằng `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+  * **Tệp đã cập nhật**:
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NPoint.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/Player.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/EffectSkin.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/Pet.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/sieu_hang/SuperRank.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/services/PlayerAppearanceService.java`
+    - `ToolCaiGameV3/task_memory.md`
+
+* **[2026-11-26] Bổ Sung Option 101 (Xinbato Buff Né Đòn) & Tối Ưu Hóa EffectSkin**:
+  * **Mục đích**:
+    - Thêm Option mới ID 101 vào `item_option_template` trong CSDL `nrobakhi.sql`:
+      `(101, 'Xinbato: Tăng #% né đòn cho bản thân và xung quanh mỗi 10 giây', 5)`.
+    - Tạo bản vá SQL: `scratch/SQL/patch_add_option_101_xinbato.sql` và ghi nhật ký vào `ToolCaiGameV3/SQL_PATCHES.md`.
+    - Khai báo hằng số trong `ConstOption.java`: `public static final int XINBATO_BUFF_NE_DON_PERCENT = 101;`.
+    - Thêm biến `public int tlBuffNeDonXinbato;` vào `NPoint.java`, cộng dồn linh hoạt theo `param` của Option 101 trong `applyOption()`, và reset về 0 trong `resetPoint()`.
+    - Tái cấu trúc hàm `updateXinbato()` trong `EffectSkin.java`:
+      + Thay vì mỗi 10 giây duyệt `for (Item item : player.inventory.itemsBody)` và quét từng `itemOptions` tìm ID cứng `111` rồi gán cứng `50%`, nay chỉ cần kiểm tra trực tiếp `if (this.player.nPoint.tlBuffNeDonXinbato <= 0) return;`.
+      + Giá trị né đòn buff cho bản thân và xung quanh lấy trực tiếp từ `tlBuffNeDonXinbato` (linh hoạt theo Option 101 trên trang bị).
+    - Tự động chạy `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+  * **Tệp đã cập nhật**:
+    - `ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql`
+    - `scratch/SQL/patch_add_option_101_xinbato.sql`
+    - `ToolCaiGameV3/SQL_PATCHES.md`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/consts/ConstOption.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NPoint.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/EffectSkin.java`
+    - `ToolCaiGameV3/task_memory.md`
+
+* **[2026-11-26] Chuẩn Hóa 5 Biến List<Integer> Sang int & Dọn Dẹp Biến Chết Trong NPoint**:
+  * **Mục đích**:
+    - Chuyển đổi dứt điểm 5 danh sách `List<Integer>` (`tlHp`, `tlMp`, `tlDame`, `tlDameAttMob`, `tlTNSM`) sang kiểu nguyên nguyên thủy `int`:
+      + Loại bỏ triệt để việc cấp phát hàng triệu đối tượng rác (`new ArrayList<>` và Integer boxing) trong game loop, giảm tải bộ nhớ cho Java Garbage Collector.
+      + Chuyển đổi từ cơ chế nhân dồn lũy tiến (Compound Multiplier - gây lạm phát chỉ số trang bị) về cơ chế cộng dồn phần trăm chuẩn Ngọc Rồng (`totalTl += param; stat += stat * totalTl / 100;`).
+      + Cập nhật các vị trí khởi tạo, `resetPoint()`, `dispose()`, `applyOption()`, `setHpMax()`, `setMpMax()`, `setDame()`, `getDameAttack()`, `calSucManhTiemNang()` và set 200 trang bị.
+    - Dọn dẹp các biến chết (Dead Variables):
+      + `tlNeDonXinbato`: Biến chết không bao giờ được gán giá trị; dọn dẹp khỏi `NPoint` và đồng bộ trong `PlayerCombatHandler.java` (chuyển sang gọi hàm chuẩn `victim.nPoint.getRealTlNeDon()`).
+      + `tlHutHpMob`: Biến chết không có option nào cấp giá trị; tinh gọn hàm `getTileHutHp(boolean isMob)` chỉ trả về `this.tlHutHp`.
+      + `percentDameIntrinsic`: Chuyển từ biến thành viên của class `NPoint` thành biến cục bộ `int percentDameIntrinsic = 0;` trong hàm `getDameAttack()`.
+    - Bảo toàn và đồng bộ các biến hiệu ứng thực tế:
+      + `wearingTrainArmor`: Cờ xác định nhân vật đang mặc giáp tập luyện trên người (slot 6) phục vụ tăng điểm luyện tập trong `EffectSkin.updateTrainArmor()`.
+      + `isLamCham`: Cờ kích hoạt hào quang trọng lực làm chậm người chơi xung quanh trong `EffectSkin.updateLamCham()`.
+    - Tự động chạy `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+  * **Tệp đã cập nhật**:
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NPoint.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/PlayerCombatHandler.java`
+    - `ToolCaiGameV3/PENDING_REFACTOR_ISSUES.md`
+    - `ToolCaiGameV3/task_memory.md`
+
+* **[2026-11-26] Chuẩn Hóa Tên Biến NPoint Theo ConstOption & Đồng Bộ Toàn Bộ Server**:
+  * **Mục đích**:
+    - Đổi tên các biến viết tắt / không chuẩn trong `NPoint.java` về đúng chuẩn quy ước `ConstOption`:
+      + `tlSDCM` $\rightarrow$ `tlSucDanhChiMang` (ConstOption.SUC_DANH_CHI_MANG_PERCENT - ID 3)
+      + `tlchinhxac` $\rightarrow$ `tlChinhXac` (ConstOption.CHINH_XAC_PERCENT - ID 4)
+      + `tlxgcc` & `tlxgc` $\rightarrow$ `tlXuyenGiap` (ConstOption.XUYEN_GIAP_PERCENT - ID 5)
+      + `tlPST` $\rightarrow$ `tlPhanSatThuong` (ConstOption.PHAN_SAT_THUONG - ID 25)
+      + `tlSubSD` $\rightarrow$ `tlGiamSatThuong` (ConstOption.GIAM_SAT_THUONG - ID 26)
+      + `tlGold` $\rightarrow$ `tlVangRoiQuai` (ConstOption.VANG_ROI_QUAI_PERCENT - ID 54)
+      + `wearingVoHinh` $\rightarrow$ `isVoHinh` (ConstOption.VO_HINH - ID 59)
+      + `tlSexyDame` $\rightarrow$ `tlAuraDame` (ConstOption.AURA_SUC_DANH_PERCENT - ID 65)
+      + `khangTDHS` $\rightarrow$ `isKhangTDHS` (ConstOption.KHANG_TDHS - ID 94)
+      + `mpHoiCute` $\rightarrow$ `tlCuteHoiHpKi` (ConstOption.CUTE_HOI_HP_KI_PERCENT - ID 95)
+      + `tlHpGiamODo` $\rightarrow$ `tlHoiGiamHp` (ConstOption.HOI_GIAM_HP_PERCENT - ID 97)
+    - Xóa bỏ triệt để các biến rác / biến chết không sử dụng trong `NPoint.java`:
+      + `public Item trainArmor;` (Quản lý tại `player.inventory.trainArmor`)
+      + `public boolean isDoSPL;` (Không nơi nào đọc)
+      + `public short tlxgc;` (Hợp nhất vào `tlXuyenGiap`)
+    - Đồng bộ hóa toàn bộ các file bên ngoài tham chiếu đến các biến trên:
+      + `EffectSkin.java`: Sửa `wearingVoHinh` $\rightarrow$ `isVoHinh`, `tlHpGiamODo` $\rightarrow$ `tlHoiGiamHp`, `tlSexyDame` $\rightarrow$ `tlAuraDame`.
+      + `SkillService.java`: Sửa `khangTDHS` $\rightarrow$ `isKhangTDHS` (L676), `tlPST` $\rightarrow$ `tlPhanSatThuong` (L905).
+      + `PlayerCombatHandler.java`: Sửa `tlchinhxac` $\rightarrow$ `tlChinhXac` (L80), gom nhánh xuyên giáp chưởng/cận chiến thành khối duy nhất `plAtt.nPoint.tlXuyenGiap` (L85-91).
+      + `SuperRank.java`: Sửa `tlchinhxac` $\rightarrow$ `tlChinhXac` (L226), gom nhánh xuyên giáp thành `plAtt.nPoint.tlXuyenGiap` (L233-239).
+      + `BotAttackplayer.java`: Sửa `target.nPoint.tlPST` $\rightarrow$ `target.nPoint.tlPhanSatThuong` (L220).
+      + `Mob.java`: Sửa `plTarget.nPoint.tlPST` $\rightarrow$ `plTarget.nPoint.tlPhanSatThuong` (L1318).
+    - Tự động chạy kiểm tra biên dịch với `compile_check.bat` $\rightarrow$ `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+  * **Tệp đã cập nhật**:
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NPoint.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/EffectSkin.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/services/SkillService.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/PlayerCombatHandler.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/sieu_hang/SuperRank.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/bot/BotAttackplayer.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/mob/Mob.java`
+    - `ToolCaiGameV3/PENDING_REFACTOR_ISSUES.md`
+    - `ToolCaiGameV3/task_memory.md`
+
+* **[2026-11-26] Chuẩn Hóa Option 93 (Biến Cà Rốt) & Option 95 (Cute Hồi Phục Diện Rộng)**:
+  * **Mục đích**:
+    - Thống nhất không dùng 2 option hồi phục trùng lặp: gom về duy nhất Option 95 (`Cute: Hồi #% HP, KI cho bản thân và xung quanh`, Type 5).
+    - Tái sử dụng slot Option 93 cho tính năng biến hình biểu tượng của Thỏ Bulma / Đại Ca Thỏ: `Biến Cà rốt mọi người xung quanh mỗi 30 giây` (Type 5).
+    - Cập nhật file CSDL `nrobakhi.sql` và bản vá SQL `scratch/SQL/patch_add_8_options.sql`, ghi nhận vào `SQL_PATCHES.md`.
+    - Cập nhật `ConstOption.java`: Khai báo `ConstOption.BIEN_CARROT_XQ_30S = 93` và chỉnh sửa mô tả `ConstOption.CUTE_HOI_HP_KI_PERCENT = 95`.
+    - Cập nhật `NPoint.java`: Bổ sung cờ `public boolean isCarrot;`, dọn sạch các biến cũ `tlHpHoiBanThanVaDongDoi` và `tlMpHoiBanThanVaDongDoi` trong fields, `setHpHoi()`, `setMpHoi()`, `resetPoint()` và `applyOption()`.
+    - Biên dịch tự động kiểm tra với `compile_check.bat` đạt `[COMPILE_SUCCESS]` không một cảnh báo/lỗi.
+  * **Tệp đã cập nhật**:
+    - `ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql`
+    - `scratch/SQL/patch_add_8_options.sql`
+    - `ToolCaiGameV3/SQL_PATCHES.md`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/consts/ConstOption.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NPoint.java`
+    - `ToolCaiGameV3/task_memory.md`
+
+* **[2026-11-26] Đại Phẫu Thuật NPoint.java — Loại Bỏ Biến Thừa & Hợp Nhất Option Theo ConstOption**:
+  * **Mục đích**:
+    - Dứt điểm xóa bỏ hai biến List thừa trong `NPoint.java`: `public List<Integer> tlDameCrit;` (trước đây chỉ add và clear, không bao giờ đọc; việc tính dame chí mạng thực tế hoàn toàn dùng `tlSDCM`) và `public List<Integer> tlDef;` (chỉ add mà không đọc; giáp % dùng `tlGiap`, giáp cộng thẳng dùng `defAdd`).
+    - Khắc phục lỗi bug mất chỉ số: sửa dòng 1193 set Nail từ `tlDameCrit.add(10)` thành `this.tlSDCM += 10`, đảm bảo kích hoạt đủ 10% sát thương chí mạng.
+    - Xóa bỏ hoàn toàn khối 160 dòng `switch (io.id)` trùng lặp giữa thẻ Card và `addOption`. Cả hai vị trí hiện nay đều ủy quyền tập trung vào hàm duy nhất: `public void applyOption(int optionId, int param)`.
+    - Chuẩn hóa hàm `applyOption` sử dụng 100% hằng số `ConstOption.*` tương ứng CSDL mới (`nrobakhi.sql`).
+    - Dọn sạch `this.tlDef.clear();`, `this.tlDameCrit.clear();` trong `resetPoint()` và `this.tlDef = null;` trong `dispose()`.
+    - Bổ sung `public static final long LIMIT_GOLD = LIMIT_GOLD_DEFAULT;` và `public int event;` vào `Inventory.java` để bảo toàn tương thích ngược cho toàn bộ server.
+    - Ghi nhận chi tiết danh sách các file còn sinh option cũ (Teamobi 2014) vào `ToolCaiGameV3/PENDING_REFACTOR_ISSUES.md` để refactor theo lộ trình.
+    - Tự động chạy `compile_check.bat` đạt `[COMPILE_SUCCESS]`, xuất file `NroBaKhi.jar` chuẩn xác.
+  * **Tệp đã cập nhật**:
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NPoint.java`
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/Inventory.java`
+    - `ToolCaiGameV3/PENDING_REFACTOR_ISSUES.md`
+    - `ToolCaiGameV3/task_memory.md`
+
+* **[2026-11-26] Chuẩn Hóa Thuộc Tính NPoint.java Theo Bộ 101 Option ConstOption**:
+  * **Mục đích**:
+    - Khởi tạo mới file `nro/consts/ConstOption.java` chứa đủ 101 hằng số tương ứng với CSDL `nrobakhi.sql` (từ ID 0 đến 100).
+    - Cập nhật khối thuộc tính đầu file `NPoint.java`:
+      + Tách các biến tích lũy cộng thẳng (`dameAdd`, `hpAdd`, `mpAdd`, `defAdd`, `critAdd`, `hpHoiAdd`, `mpHoiAdd`) thành từng dòng độc lập và chú thích rõ ràng nguồn nhận từ `ConstOption.SUC_DANH (0)`, `ConstOption.HP (7)`, `ConstOption.KI (9)`, `ConstOption.GIAP (13)`, `ConstOption.CHI_MANG_PERCENT (2)`...
+      + Phân loại rõ ràng nhóm chỉ số nội tại nhân vật (`power`, `tiemNang`, `stamina`, `limitPower`, `numAttack`) và nội tại kỹ năng (`intrinsic`, `percentDameIntrinsic`, `dameAfter`).
+      + Bổ sung thuộc tính mới `public boolean isSocola;` tương ứng với Option 96 (`ConstOption.BIEN_SOCOLA_XQ_30S`).
+    - Cập nhật hàm `resetPoint()` trong `NPoint.java`: Thêm `this.isSocola = false;` và dọn dẹp dòng `this.tlDameAttMob.clear();` bị gọi trùng.
+  * **Tệp đã cập nhật**:
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/consts/ConstOption.java`.
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NPoint.java`.
+    - `ToolCaiGameV3/task_memory.md`.
+
+* **[2026-11-26] Bổ Sung 8 Option (ID 93..100) Vào nrobakhi.sql & SQL_PATCHES.md**:
+  * **Mục đích**:
+    - Tiếp tục lộ trình chuẩn hóa bảng `item_option_template` 93 dòng theo yêu cầu người dùng, bổ sung thêm 8 Option cốt lõi vào cuối bảng với ID nối tiếp từ 93 đến 100:
+      (93: Phục hồi HP,KI đồng đội, 94: Kháng TDHS, 95: Cute hồi HP/KI, 96: Biến Socola, 97: Hôi giảm HP, 98: Tinh ấn, 99: Nguyệt ấn, 100: Nhật ấn).
+    - Cập nhật trực tiếp vào file CSDL gốc `ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql` (nâng tổng số bản ghi bảng `item_option_template` từ 93 lên 101 bản ghi).
+    - Lưu file bản vá độc lập tại `scratch/SQL/patch_add_8_options.sql` và ghi nhật ký vào `ToolCaiGameV3/SQL_PATCHES.md`.
+  * **Tệp đã cập nhật**:
+    - `ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql`.
+    - `ToolCaiGameV3/SQL_PATCHES.md`.
+    - `scratch/SQL/patch_add_8_options.sql`.
+    - `ToolCaiGameV3/task_memory.md`.
+
+* **[2026-11-26] Tái Cấu Trúc Tập Trung Toàn Bộ Thuộc Tính NPoint.java Lên Đầu File**:
+  * **Mục đích**:
+    - Gom toàn bộ 72 trường dữ liệu/thuộc tính rải rác từ giữa class (dòng 75-228) và cuối class (`lastTimeHoiPhuc`, `lastTimeHoiStamina` dòng 2006-2007) lên trên đầu file `NPoint.java` (ngay sau khai báo class và `@Setter private Player player;`, trước Constructor và `initDefaultNewPlayer()`).
+    - Phân chia các nhóm trường dữ liệu trực quan: Chỉ số cơ bản (Base Stats), Chỉ số cộng thêm (Additional Stats), Tỉ lệ phần trăm (Percentage Lists), Hồi phục & Hút HP/MP, Tỉ lệ phản đòn/né đòn, Hiệu ứng Set kích hoạt, Hiệu ứng Skin (Effect Skin).
+    - Giữ trọn vẹn 100% logic, kiểu dữ liệu, phạm vi truy cập (visibility) và thứ tự hoạt động.
+    - Biên dịch kiểm tra: `NPoint.java` không phát sinh bất kỳ lỗi nào.
+  * **Tệp đã cập nhật**:
+    - `ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NPoint.java`.
+    - `ToolCaiGameV3/task_memory.md`.
+
+* **[2026-11-26] Chuẩn Hóa Sạch Tuyệt Đối Inventory.java & Lập Sổ 9 File Cần Refactor**:
+  * **Mục đích**:
+    1. Chuẩn hóa dứt điểm `Inventory.java`: Xóa bỏ toàn bộ biến tạm thời (`LIMIT_GOLD` và `event`), chuẩn hóa danh pháp `MIN_/MAX_`, thêm giới hạn `gem` và `ruby` (mặc định 2 tỷ), bổ sung các hàm cộng/trừ tài nguyên chống tràn/âm (`addGem`, `subGem`, `addRuby`, `subRuby`, `addGold`, `subGold` kiểu `long`).
+    2. Chạy `compile_check.bat` để trích xuất chính xác 22 lỗi phát sinh ở 9 file bên ngoài và ghi nhận vào `ToolCaiGameV3/PENDING_REFACTOR_ISSUES.md` theo checklist rõ ràng (không để sót bất kỳ dòng code nào).
+  * **Tệp đã cập nhật**:
+    - `Inventory.java`: Hoàn thiện 100% không còn biến tạm, sạch đẹp chuẩn OOP.
+    - `PENDING_REFACTOR_ISSUES.md`: Ghi nhận danh sách 9 file: `Trade.java` (2 lỗi), `SummonDragon.java` (2 lỗi), `InventoryService.java` (1 lỗi), `ShopService.java` (1 lỗi), `Input.java` (3 lỗi), `ConsumableHandler.java` (4 lỗi), `GiftBoxHandler.java` (2 lỗi), `ItemService.java` (2 lỗi), `PlayerRepository.java` (5 lỗi).
+    - `task_memory.md`: Cập nhật tiến độ.
+
+* **[2026-11-26] Đồng Bộ Toàn Diện itemsBoxLuckyRound & Rương Cải Trang Phẳng 40 Ô**:
+  * **Mục đích**:
+    1. Đổi tên toàn diện `itemsBoxCrackBall` -> `itemsBoxLuckyRound` trên toàn bộ dự án (`Inventory`, `LuckyRound`, `NpcFactory`, `ThuongDe`, `ShopService`, `PlayerRepository`).
+    2. Bỏ cấu trúc 7 tab lồng nhau của Tủ Cải Trang, đưa về 1 rương phẳng 40 ô (`MIN_ITEMS_BOX_CAI_TRANG = 40`, max 100) chứa được 7 loại vật phẩm thời trang.
+    3. Thêm thuộc tính cá nhân `public long limitGold = LIMIT_GOLD_DEFAULT;` (mặc định 2 tỷ, mở rộng tối đa 200 tỷ) và hàm `getLimitGold()`, cập nhật `addGold` và `PlayerRepository`.
+    4. Tạo tệp `ToolCaiGameV3/PENDING_REFACTOR_ISSUES.md` ghi nhận các đầu việc refactor chờ xử lý (ISSUE-01: LIMIT_GOLD tại các Service; ISSUE-02: tách `event` khỏi `Inventory`).
+  * **Tệp đã cập nhật**:
+    - `Inventory.java`: Hoàn thiện thuộc tính, hằng số, `initDefaultSlots`, `dispose`, `addGold`.
+    - `LuckyRound.java`: Đồng bộ `itemsBoxLuckyRound`.
+    - `NpcFactory.java` & `ThuongDe.java`: Đồng bộ `itemsBoxLuckyRound`.
+    - `ShopService.java`: Đồng bộ `itemsBoxLuckyRound`.
+    - `Player.java`: Khởi tạo `player.inventory.limitGold = Inventory.LIMIT_GOLD_DEFAULT;`.
+    - `PlayerRepository.java`: Đồng bộ `itemsBoxLuckyRound`, `serializeItemsBoxCaiTrang` phẳng, `loadPlayer` trần 40 ô.
+    - `PENDING_REFACTOR_ISSUES.md`: Tạo mới tệp ghi nhận các task chờ.
+    - `task_memory.md`: Ghi nhận tiến độ.
+  * **Biên dịch**: `[COMPILE_SUCCESS]`.
+
+* **[2026-11-26] Chuẩn Hóa Khởi Tạo Domain Player (Factory Method) & Tái Cấu Trúc createNewPlayer**:
+  * **Mục đích**: Chuyển giao toàn bộ trách nhiệm khởi tạo dữ liệu ban đầu cho thực thể `Player.java` và các lớp miền con quản lý thay vì viết code thủ công nối mảng JSON trong `PlayerRepository`. Đồng thời chuẩn hóa các hàm Serializer dùng chung và gắn cờ chú thích `[REFACTOR ...]` rõ ràng trên toàn bộ code mới.
+  * **Tệp đã cập nhật**:
+    * `Player.java`: Bổ sung Factory Method `createDefaultPlayer(userId, name, gender, hair)` có gắn cờ chú thích `[REFACTOR DDD/FACTORY METHOD]`.
+    * `Inventory.java`: Bổ sung `initDefaultSlots()` gắn cờ `[REFACTOR OOP]`.
+    * `NPoint.java`: Bổ sung `initDefaultNewPlayer()` gắn cờ `[REFACTOR OOP]`.
+    * `PlayerSkill.java`: Bổ sung `initDefaultSkills(gender)` gắn cờ `[REFACTOR OOP]`.
+    * `Charms.java`: Bổ sung `initDefaultCharms(now)` gắn cờ `[REFACTOR OOP]`.
+    * `PlayerRepository.java`:
+      - Gắn cờ `[REFACTOR REPOSITORY PATTERN]` cho hệ thống 18 hàm `serializeXxx()`.
+      - Gắn cờ `[REFACTOR createNewPlayer]` cho hàm tạo mới rút gọn theo cơ chế Domain Delegation.
+    * `task_memory.md`: Ghi nhận bộ nhớ thực thi.
+
+* **[2026-11-26] Tối Giản Cột `data_intrinsic` Thành 3 Phần Tử Chuẩn Gọn**:
+  * **Mục đích**: Tinh giản cấu trúc nội tại người chơi thành đúng 3 chỉ số cần thiết: ID nội tại, chỉ số và số lần mở nội tại bằng vàng trong ngày (`[id, param, countOpen]`).
+  * **Tệp đã cập nhật**:
+    * `PlayerRepository.java`:
+      - `createNewPlayer`: Khởi tạo 3 giá trị `[0, 0, 0]`.
+      - `updatePlayer`: Lưu 3 giá trị `[id, param1, countOpen]`.
+      - `loadPlayer`: Nạp chuẩn 3 giá trị (hỗ trợ fallback nếu dữ liệu cũ có $\ge 4$ phần tử).
+    * `DB_JSON_SCHEMA.md`: Cập nhật đặc tả mục (9) `data_intrinsic`.
+    * `task_memory.md`: Cập nhật bộ nhớ thực thi.
+
+* **[2026-11-26] Chuẩn Hóa `friends` & `enemies` Sang Mảng 2 Chiều Sạch**:
+  * **Mục đích**: Chuyển đổi định dạng lưu trữ Bạn bè & Kẻ thù trong MySQL từ chuỗi lồng chuỗi (`["[101,...]"]`) sang mảng 2 chiều JSON chuẩn sạch (`[[101,...]]`).
+  * **Tệp đã cập nhật**:
+    * `PlayerRepository.java`:
+      - `updatePlayer`: Lưu trực tiếp `JSONArray fe` vào `dataArray`.
+      - `loadPlayer`: Nhận diện trực tiếp `JSONArray dataFE`, có fallback nếu gặp chuỗi cũ.
+    * `DB_JSON_SCHEMA.md`: Cập nhật đặc tả mục (8) `friends` & `enemies`.
+    * `task_memory.md`: Cập nhật tiến độ.
+
+* **[2026-11-26] Khắc Phục Lỗi Cú Pháp & Đồng Bộ Triệt Để Mảng 2 Chiều `items_box_caitrang`**:
+  * **Mục đích**: Sửa lỗi Pattern Matching `instanceof` trong `loadPlayer`, đồng bộ đầy đủ cả `createNewPlayer` và `updatePlayer` về chuẩn mảng 2 chiều 7 Tab x 10 ô.
+  * **Tệp đã cập nhật**:
+    * `PlayerRepository.java`: Đồng bộ cả 3 vị trí (Create, Save, Load), loại bỏ lỗi IDE.
+    * `task_memory.md`: Cập nhật bộ nhớ thực thi.
+
+* **[2026-11-26] Triển Khai Mảng 2 Chiều 7 Tab Cho Tủ Thời Trang `items_box_caitrang`**:
+  * **Mục đích**: Lưu trữ thực sự dạng mảng 2 chiều `[ [10 ô], [10 ô], ... ]` tương ứng với 7 Tab (`Cải trang`, `Avatar`, `Đeo lưng`, `Thú cưỡi`, `Linh thú`, `Pet theo sau`, `Danh hiệu`) trong Database JSON.
+  * **Tệp đã cập nhật**:
+    * `PlayerRepository.java`:
+      - `createNewPlayer`: Khởi tạo 7 mảng con, mỗi mảng 10 ô với `options.toJSONString()`.
+      - `updatePlayer`: Gom 70 ô trong RAM thành 7 mảng con `tabItems` khi lưu JSON.
+      - `loadPlayer`: Hỗ trợ duyệt mảng 2 chiều 7 tab lồng nhau và fallback tương thích ngược nếu gặp mảng phẳng 1 chiều cũ.
+    * `DB_JSON_SCHEMA.md`: Cập nhật đặc tả cấu trúc mảng 2 chiều của `items_box_caitrang`.
+    * `task_memory.md`: Ghi nhận tiến độ.
+
+* **[2026-11-26] Đồng Bộ Hóa Cú Pháp `options.toJSONString()` Khởi Tạo Ô Trống Cho Tất Cả Danh Sách Vật Phẩm**:
+  * **Mục đích**: Chuẩn hóa cách sinh options rỗng (`"[]"`) đồng bộ bằng `options.toJSONString()` cho toàn bộ `items_body`, `items_bag`, `items_box`, `items_box_caitrang`, `items_box_lucky_round`, `items_daban` trong `PlayerRepository.java`.
+  * **Tệp đã cập nhật**:
+    * `PlayerRepository.java`: Đồng bộ hóa cú pháp khởi tạo vật phẩm, sửa lỗi thiếu khai báo chuỗi `itemsBoxCaiTrang`.
+    * `task_memory.md`: Cập nhật tiến độ.
+
+* **[2026-11-26] Chuẩn Hóa Chú Thích Cột `items_box_caitrang` Thành 7 Tab x 10 Ô**:
+  * **Mục đích**: Thay thế chú thích 4 Tab cũ trong MySQL thành chuẩn 7 Tab x 10 ô: `0: Cải trang, 1: Avatar, 2: Đeo lưng, 3: Thú cưỡi, 4: Linh thú, 5: Pet theo sau, 6: Danh hiệu` (tổng 70 ô).
+  * **Tệp đã cập nhật**:
+    * `nrobakhi.sql` & `nrobakhi_master.sql`: Cập nhật chú thích cột `items_box_caitrang`.
+    * `SQL_PATCHES.md`: Ghi nhận bản vá `ALTER TABLE player MODIFY COLUMN items_box_caitrang ...`.
+    * `task_memory.md`: Cập nhật bộ nhớ thực thi.
+
+* **[2026-11-26] Để Trống Toàn Bộ Túi Đồ `items_bag` Khi Tạo Nhân Vật Mới**:
+  * **Mục đích**: Loại bỏ 10 thỏi vàng gán cứng tại ô 0 của `items_bag`, khởi tạo sạch toàn bộ 30 ô ban đầu thành ô trống (`[-1, 0, "[]", timestamp]`).
+  * **Tệp đã cập nhật**:
+    * `PlayerRepository.java`: Rút gọn vòng lặp `for (int i = 0; i < 30; i++)` khởi tạo `itemsBag` thành nạp toàn bộ ô trống.
+    * `task_memory.md`: Cập nhật bộ nhớ ngữ cảnh.
+  * **Kiểm tra biên dịch**: Chạy `compile_check.bat` với JDK 21.
+
+* **[2026-11-26] Chuẩn Hóa 15 Ô Trang Bị `items_body` (0..14) — Để Trống Khi Tạo Nhân Vật Mới**:
+  * **Mục đích**: Chuyển đổi cấu trúc `items_body` từ 11 ô sang 15 ô đầy đủ khớp chính xác với chú thích `item_template.type` và `player.items_body` trong `nrobakhi.sql`: `0: Áo, 1: Quần, 2: Găng, 3: Giày, 4: Rada, 5: Cải trang, 6: Avatar, 7: Giáp tập luyện, 8: Đeo lưng, 9: Thú cưỡi, 10: Linh thú, 11: Pet theo sau, 12: Danh hiệu, 13: Ngọc bội, 14: Chân thiên tử`.
+  * **Tệp đã cập nhật**:
+    * `PlayerRepository.java`:
+      - `createNewPlayer`: Đổi vòng lặp sang 15 phần tử (`for (int i = 0; i < 15; i++)`), để trống toàn bộ (`-1`, `0`, `"[]"`), loại bỏ các biến `idAo`, `idQuan`, `def`, `hp` gán cứng.
+      - `loadPlayer`: Dùng vòng lặp `while (player.inventory.itemsBody.size() < 15)` để tự động bổ sung `createItemNull()` cho tài khoản cũ nếu có ít hơn 15 ô.
+    * `DB_JSON_SCHEMA.md`: Cập nhật đặc tả 15 ô trang bị chuẩn hóa `items_body`.
+    * `task_memory.md`: Cập nhật ngữ cảnh bộ nhớ thực thi.
+  * **Kiểm tra biên dịch**: Chạy `compile_check.bat` với JDK 21.
+
+* **[2026-11-26] Chuẩn Hóa Chú Thích Cột `player.data_point` Đủ 14 Phần Tử**:
+  * **Mục đích**: Thay thế chú thích cũ sai thứ tự và thiếu sót (`'Chỉ số [mp, hp, dame, def, crit, ...]'`) bằng chú thích chuẩn 14 phần tử khớp 100% với `DB_JSON_SCHEMA.md`, `NPoint.java` và `PlayerRepository.java`: `'Chỉ số 14 phần tử [limitPower, power, tiemNang, stamina, maxStamina, hpg, mpg, dameg, defg, critg, critdragon, nangDong, hp, mp]'`.
+  * **Tệp đã cập nhật**:
+    * `nrobakhi.sql` & `nrobakhi_master.sql`: Sửa dòng định nghĩa `data_point` của bảng `player`.
+    * `SQL_PATCHES.md`: Bổ sung bản vá `ALTER TABLE player MODIFY COLUMN data_point ...`.
+    * `task_memory.md`: Cập nhật trạng thái và lưu vết.
+
+* **[2026-11-26] Chuẩn Hóa `data_inventory` — Chuyển `event_point` Thành `diem_san_boss` (Điểm Săn Boss)**:
+  * **Mục đích**: Thay thế biến `event_point` ít sử dụng thành `diem_san_boss` (Điểm Săn Boss) tại index `[4]` của mảng JSON `data_inventory` (`[gold, gem, ruby, coupon, diem_san_boss]`), đồng thời loại bỏ chú thích `capsule_clan` ảo.
+  * **Tệp đã cập nhật**:
+    * `nrobakhi.sql` & `nrobakhi_master.sql`: Cập nhật chú thích cột `data_inventory` thành `'Tiền tệ [gold, gem, ruby, coupon, diem_san_boss]'`.
+    * `SQL_PATCHES.md`: Ghi nhận bản vá SQL `ALTER TABLE player MODIFY COLUMN data_inventory ...`.
+    * `DB_JSON_SCHEMA.md`: Cập nhật đặc tả mảng `data_inventory` chuẩn 5 phần tử với index `[4]` là điểm săn boss.
+    * `Inventory.java`: Thêm thuộc tính `public int pointBoss;` đồng bộ với index `[4]`.
+    * `PlayerRepository.java`: Nạp/lưu điểm săn boss vào `player.inventory.pointBoss` (khử lỗi `&& false` khi load JSON).
+  * **Kiểm tra biên dịch**: Chạy `compile_check.bat` với JDK 21: Đạt **`[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`**.
+
+* **[2026-11-26] Ban Hành Điều Khoản 21 — Quy Chuẩn Import Tường Minh Ở Đầu File (Anti-Inline-FQN Rule)**:
+  * **Mục đích**: Chuẩn hóa phong cách lập trình Java Clean Code, ngăn chặn việc sử dụng inline FQN (`implements nro.repositories.interfaces.IXxx`) làm rối mắt và sai quy phạm mã nguồn.
+  * **Tệp đã cập nhật**:
+    * `GEMINI.md`: Nâng tổng số điều khoản từ 20 lên **21 Điều Khoản Thực Thi & Chốt Chặn Kỹ Thuật Toàn Diện**. Bổ sung chi tiết Điều 21 kèm ví dụ chuẩn và ví dụ vi phạm bị cấm.
+    * `task_memory.md`: Đồng bộ quy chuẩn vào Mục 1 và cập nhật nhật ký thực thi.
+
+* **[2026-11-25] Hoàn Thiện Tầng Repository Theo Báo Cáo Phản Biện Chuyên Sâu (Code Review Refinement)**:
+  * **Sửa 3 lỗi phát sinh & sai logic (Section 2)**:
+    * `PlayerRepository.java`: Lưu biến `playerId` trước `try-catch`, loại bỏ `rs.getInt("id")` bên trong khối `catch` để tránh nuốt exception gốc khi connection bị đóng/rớt mạng.
+    * `ShopRepository.java`: Xóa nhánh dead code `if (tab == null && tabId >= 10 && tabId <= 12)` do tab 10-12 và tab 41-43 đều tồn tại độc lập trong `nrobakhi.sql`.
+    * `SuperRankRepository.java`: Sửa logic hiển thị tỉ số "Thắng/Thua: win/lose" luôn luôn xuất ra ngay cả khi cột `history` trong DB là null hoặc chuỗi rỗng.
+  * **Xử lý 4 mục làm chưa triệt để (Section 3)**:
+    * `PlayerRepository.java`: Loại bỏ hoàn toàn 2 câu lệnh `SELECT *` còn sót lại ở dòng 1239 và 1295 bằng hằng số `PLAYER_SELECT_COLUMNS` liệt kê tường minh 46 cột có thật trong `nrobakhi.sql`.
+    * `SuperRankRepository.java` & `PlayerRepository.java`: Phân định chuẩn ranh giới trách nhiệm — tạo hàm `PlayerRepository.updateInventory(Player player)` (có kiểm soát tràn vàng `LIMIT_GOLD`) và cho `SuperRankRepository.updatePlayer` gọi sang thay vì tự ý `UPDATE player SET data_inventory`.
+    * `ClanRepository.java` & `Clan.java`: Bổ sung kiểm tra null cho `rs.getTimestamp("create_time")`; dọn dẹp các tham số chết (`top`, `topBanDoKhoBau`) trong `insertClan`/`updateClan`; chuẩn hóa `Clan.java` không double-encode JSON members.
+    * `ShopRepository.java`: Thêm kiểm tra an toàn `if (items == null) return;` trong `saveConsignItems()`; bổ sung hàm `checkAndReloadGiftCodes()` tương tác với `GiftCodeManager.pollReloadRequests()`.
+  * **Nâng cấp Kiến trúc Repository Pattern (Section 4)**:
+    * Tạo trọn bộ 10 Interfaces hợp đồng trong package `nro.repositories.interfaces`:
+      `IPlayerRepository`, `IAccountRepository`, `IClanRepository`, `IEventRepository`, `IItemRepository`, `IMapRepository`, `IShopRepository`, `ISkillAndClassRepository`, `ISuperRankRepository`, `ITaskRepository`.
+    * Cho toàn bộ 10 domain repositories `implements` interface tương ứng, chuẩn hóa `import nro.repositories.interfaces.*` tường minh lên đầu file theo chuẩn Java Clean Code Conventions (không dùng Fully Qualified Name trong định nghĩa class).
+    * Đảm bảo tính hợp đồng (Contract-first), cho phép viết Unit Test và Mocking độc lập với MySQL database.
+  * **Kiểm tra biên dịch tự động**:
+    * Chạy `compile_check.bat` với JDK 21: Đạt **`[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`**.
+
+* **[2026-11-25] Thêm Ràng Buộc Khóa Duy Nhất (Unique Key) `uk_player_name` Cho Bảng `player`**:
+  * **Mục đích**: Ngăn chặn triệt để tình trạng trùng tên nhân vật khi đăng ký/đổi tên đồng thời (Race Condition), bảo toàn tính toàn vẹn dữ liệu ở cấp độ CSDL MySQL.
+  * **File đã cập nhật**:
+    * `ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql` & `ToolCaiGameV3/scratch/SQL/nrobakhi_master.sql`: Thêm `UNIQUE KEY uk_player_name (name) USING BTREE` vào bảng `player`.
+    * `ToolCaiGameV3/SQL_PATCHES.md`: Ghi nhận bản vá SQL `ALTER TABLE player ADD UNIQUE KEY uk_player_name (name);` kèm lệnh rollback `ALTER TABLE player DROP INDEX uk_player_name;`.
+    * `ToolCaiGameV3/DB_JSON_SCHEMA.md`: Cập nhật đặc tả cột `name` của bảng `player` có ràng buộc duy nhất `uk_player_name`.
+  * **Kiểm tra biên dịch**: Chạy `compile_check.bat` với JDK 21 để đảm bảo toàn bộ hệ thống hoạt động ổn định.
+
+* **[2026-11-25] Sửa Lỗi & Chuẩn Hóa Toàn Diện Tầng Repository Theo `prompt_fix_repositories_nrobakhi.md` (P0 - P1 - P2)**:
+  * **Giai đoạn P0 (Sửa lỗi Crash & Mất dữ liệu)**:
+    * `MapRepository.java`: Sửa crash JSON `waypoints` bằng cách map chuẩn 10 phần tử theo thứ tự trong `nrobakhi.sql` (`[name, minX, minY, maxX, maxY, isEnter, isOffline, goMap, goX, goY]`), bổ sung cột `genderType` vào `map_template` & model `Template.MapTemplate`, loại bỏ 2 query `count(id)` thay bằng `List<MapTemplate>` chuyển `toArray()`.
+    * `PlayerRepository.java`: Sửa crash khi `login()` — đổi câu `SELECT * FROM account` thành danh sách tường minh 19 cột có thật trong `nrobakhi.sql`, xóa 5 cột không tồn tại (`luotquay`, `vang`, `event_point`, `bd_player`, `vip`) và khởi tạo mặc định an toàn; kiểm tra null an toàn cho `Timestamp` trước khi `.getTime()`; dọn dẹp biến thừa `dataBadges` trong `updatePlayer()`, ghi chú rõ ràng về `items_box_caitrang`; loại bỏ toàn bộ 10 khối `catch` rỗng và thay `System.out/err`, `e.printStackTrace()` bằng `Logger.logException`.
+    * `SuperRankRepository.java`: Sửa lỗi double-encode JSON `history` (thay `history.toJSONString()` bằng `JSONObject`), parse an toàn cả `JSONObject` và `String` cũ; sửa `lastTime.get(i)` trong `insertData()`; bổ sung đọc/ghi cột `win_streak` của bảng `super_rank` (và model `SuperRank`); thay toàn bộ 5 câu `SELECT *` bằng danh sách cột tường minh; sửa logger class và xóa catch rỗng.
+    * `ClanRepository.java`: Sửa mất dữ liệu `times_today` trong `buildDungeonDataJson()` (lưu đúng `timesPerDayKGHD` và `timesPerDayCDRD` của `Clan`), map `thongTinLeader` khi `loadAll()` và bổ sung cập nhật `thongTinLeader` trong `saveAllClans()`; sửa double-encode `members` JSON; xóa các khối catch rỗng.
+    * `AccountRepository.java`: Sửa logic `buyMembership()` — cố định `active = 1` trong SQL và chỉ trừ tiền, bật `actived = true` trên session sau khi `updated > 0`.
+  * **Giai đoạn P1 (Tối ưu Hiệu năng, Độ an toàn & Chuẩn hóa Schema)**:
+    * `ShopRepository.java`: Khử triệt để N+1+1+1 query trong `loadShops()` bằng cách rút gọn còn đúng **4 câu SQL gom nhóm** trong bộ nhớ RAM qua `Map`; chuẩn hóa `saveConsignItems()` serialize mảng `JSONObject` (`id`, `param`) tường minh và thay DELETE toàn bảng bằng chiến lược `ON DUPLICATE KEY UPDATE` kết hợp xóa id đã rút.
+    * `ItemRepository.java`: Bổ sung `ORDER BY id ASC` vào phân trang `item_template LIMIT ? OFFSET ?` để tránh trùng lặp/bỏ sót dòng.
+    * `TaskRepository.java`: Chuẩn hóa câu query `SELECT id, name, maxCount, idBadgesReward FROM task_badges_template`; tách hàm helper `parseRange(String raw)` dùng chung loại bỏ code lặp cho `loadSideTasks` và `loadClanTasks`.
+    * `PlayerRepository.java`: Tối ưu `logTransaction()` dùng `StringBuilder`, không mutate `quantityGD` của caller qua `LinkedHashMap` đếm tạm; sửa thời gian cutoff trong `deleteTransactionHistory()` sang `3L * 24 * 60 * 60 * 1000L` chống tràn số.
+  * **Giai đoạn P2 (Nâng cấp Kiến trúc Repository Pattern)**:
+    * Chuyển toàn bộ 10 Repository sang **Thread-safe static final Singleton** (`private static final <Repo> INSTANCE = new <Repo>();`).
+    * Chuẩn hóa `try-with-resources` giải phóng tài nguyên tự động.
+  * **Kiểm tra tự chứng & Biên dịch**:
+    * Chạy kiểm tra checklist tự động: 0 lỗi parse `waypoints`, 0 khối `catch` rỗng, 0 câu `SELECT *` trong bảng sửa, 0 lỗi compile.
+    * Biên dịch tự động bằng `compile_check.bat` với JDK 21: Đạt **`[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`**.
+
+* **[2026-11-25] Hợp Nhất Hoàn Toàn `PlayerDAO` & `MrBlue` Vào `PlayerRepository` — Xóa Bỏ Triệt Để Tàn Dư DAO**:
+  * **Hợp nhất nghiệp vụ vào `PlayerRepository.java`**:
+    * Chuyển toàn bộ nghiệp vụ tạo mới nhân vật (`createNewPlayer` / `create`), lưu trữ nhân vật (`updatePlayer` / `save`), đổi tên (`changeName`), kiểm tra tên (`isNameExist`) từ `PlayerDAO.java` vào `PlayerRepository.java`.
+    * Chuyển toàn bộ nghiệp vụ nạp nhân vật (`loadById` / `findById`), đăng nhập xác thực (`login`), giải mã 39 cột JSON (`loadPlayer`), nạp thẻ (`loadOptionCard`) từ `MrBlue.java` vào `PlayerRepository.java`.
+    * Bổ sung đầy đủ cả phương thức instance (`PlayerRepository.gI()...`) và static wrapper (`PlayerRepository....`) nhằm đảm bảo tính tương thích và tuân thủ tuyệt đối chuẩn Repository Pattern.
+  * **Cập nhật toàn diện 43 file gọi trong dự án**:
+    * Chuyển toàn bộ import và lời gọi từ `PlayerDAO.*` và `MrBlue.*` sang `PlayerRepository.*` (bao gồm `MySession`, `Client`, `Controller`, `Service`, `Clan`, `Whis`, `OngGohan`, `TransactionService`, `Input`, v.v.).
+  * **Xóa bỏ hoàn toàn 2 file tàn dư**:
+    * Xóa vĩnh viễn `ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/PlayerDAO.java` và `ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/MrBlue.java`.
+    * Toàn bộ dự án hiện tại sạch bóng 100% mọi tàn dư của `DAO` và `MrBlue`.
+  * **Kiểm tra biên dịch & Đóng gói**:
+    * Chạy kiểm tra biên dịch bằng `compile_check.bat` với JDK 21: Đạt **`[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`**.
+
+* **[2026-11-25] Chuẩn Hóa 100% Tầng Repository Theo Đúng Lược Đồ 45 Bảng `nrobakhi.sql` & Xóa Bỏ Hoàn Toàn `nro.database`**:
+  * **Đối soát & Viết lại truy vấn SQL chuẩn xác theo `nrobakhi.sql`**:
+    * `ItemRepository.java`: Nạp `item_template` chuẩn 12 cột (`id, type, gender, name, description, level, icon_id, part, is_up_to_up, head, body, leg`) — loại bỏ hoàn toàn các cột di tích `power_require`, `gold`, `gem`; nạp `item_option_template` đủ 3 cột (`id, name, type`).
+    * `MapRepository.java`: Nạp `mob_template` chuẩn 6 cột (`id, type, name, range_move, dart_type, speed`) — loại bỏ các cột không có trong schema `hp`, `percent_dame`, `percent_tiem_nang` (máu quái được cấu hình động theo instance map trong JSON `map_template.mobs`).
+    * `SkillAndClassRepository.java`: Nạp `intrinsic` chuẩn 6 cột (`id, name, param_from, param_to, icon, gender`) — loại bỏ các cột không tồn tại `param_from_1`, `param_to_1`.
+    * `TaskRepository.java`: Nạp `data_badges` chuẩn 4 cột (`id, idEffect, idItem, name`) — loại bỏ cột không tồn tại `Options`.
+    * `ClanRepository.java`: Nạp và lưu `clan` chuẩn 13 cột (`id, NAME, NAME_2, slogan, img_id, power_point, LEVEL, max_member, capsule_clan, create_time, thongTinLeader, members, dungeon_data`) — thay thế các cột cũ `clan_point`, `tops`, `thanhTichBDKB` bằng cấu trúc JSON chuẩn `dungeon_data` và `capsule_clan`.
+    * `ShopRepository.java`: Nạp và lưu `shop_ky_gui` chuẩn 9 cột (`id, player_id, tab, item_id, thoi_vang, quantity, itemOption, isUpTop, isBuy`) — dùng `thoi_vang` thay vì `gold, gem`.
+    * `EventRepository.java`: Nạp và cập nhật `event` chuẩn 4 cột (`id, name, title, is_active`) — dùng cờ `is_active` cho hot-reload, loại bỏ cột `data`.
+    * `PlayerRepository.java`: Tích hợp đầy đủ Facade quản lý `player`, `super_rank`, `data_luyentap`, `history_transaction`.
+    * `Clan.java`: Loại bỏ hoàn toàn các lệnh gọi `ClanDAO`, chuyển sang gọi trực tiếp `ClanRepository.gI()` và `MrBlue` từ package `nro.repositories`.
+  * **Xóa bỏ hoàn toàn gói cũ `nro.database`**:
+    * Xóa sạch thư mục `ToolCaiGameV3/Source/NroBaKhi/src/nro/database`.
+    * Dọn dẹp toàn bộ các file `.class` tàn dư trong `ToolCaiGameV3/Source/NroBaKhi/build/classes/nro/database`.
+  * **Kiểm tra tự động & Đóng gói**:
+    * Chạy script kiểm tra đối chiếu schema SQL: **0 sai lệch** giữa tất cả các truy vấn Java và `nrobakhi.sql`.
+    * Biên dịch tự động bằng `compile_check.bat` với JDK 21: Đạt **`[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`**.
+
+* **[2026-11-25] Xây Dựng Tầng Truy Vấn Repository Pattern & Xóa Bỏ Hoàn Toàn Gói `nro.database`**:
+  * **Thiết lập 10 Domain Repositories trong `nro.repositories`**:
+    1. `ItemRepository.java`: Quản lý 6 bảng vật phẩm (`item_template`, `item_option_template`, `item_template_option`, `bg_item_template`, `flag_bag`, `head_avatar`).
+    2. `MapRepository.java`: Quản lý 3 bảng bản đồ (`map_template`, `mob_template`, `npc_template`).
+    3. `TaskRepository.java`: Quản lý 8 bảng nhiệm vụ & danh hiệu (`task_main_template`, `task_sub_template`, `side_task_template`, `clan_task_template`, `task_badges_template`, `task_kol_template`, `data_badges`, `achievement_template`).
+    4. `SkillAndClassRepository.java`: Quản lý 10 bảng kỹ năng & hệ thống (`nclass`, `skill_template`, `part`, `array_head_2_frames`, `img_by_name`, `intrinsic`, `caption`, `power_limit`, `radar`, `notify`).
+    5. `ClanRepository.java`: Quản lý bảng `clan`, nạp startup, lưu batch khi server shutdown, cập nhật BDKB, Doanh trại, leader info.
+    6. `AccountRepository.java`: Quản lý bảng `account` (login, logout, ban, unban, trừ VNĐ, kích hoạt thành viên, kiểm tra logout).
+    7. `ShopRepository.java`: Quản lý bảng `shop`, `tab_shop`, `item_shop`, `item_shop_option`, `shop_reload_request`, nạp/lưu an toàn `shop_ky_gui`, nạp `giftcode`.
+    8. `SuperRankRepository.java`: Quản lý giải đấu Siêu Hạng (`super_rank`).
+    9. `EventRepository.java`: Quản lý bảng `event` (sự kiện 8/3, lưu JSON data).
+    10. `PlayerRepository.java`: Central Facade cho nhân vật (`player`, `super_rank`, `data_luyentap`, `history_transaction`).
+    * Di chuyển 2 mapper cốt lõi `PlayerDAO.java` và `MrBlue.java` sang package `nro.repositories`.
+  * **Tái cấu trúc triệt để `Manager.java`**:
+    * Rút gọn `loadDatabase()` từ hơn 1.300 dòng xuống còn ~515 dòng, loại bỏ toàn bộ các câu lệnh SQL viết trực tiếp.
+    * Xóa bỏ các method private cồng kềnh `loadClans`, `loadConsignItems`, `loadGiftCodes`, chuyển sang gọi các Repository tương ứng.
+    * Khởi tạo an toàn cho `realTop()` và các danh sách Top đua sự kiện để không truy vấn các cột đã xóa.
+  * **Dọn dẹp triệt để các cột đã xóa trong Server**:
+    * `ServerManager.java`: Loại bỏ cập nhật SQL vào cột `checkNhanQua`.
+    * `TopBanDoKhoBau.java`, `TopConDuongRanDoc.java`, `TopKhiGasHuyDiet.java`, `Clan.java`: Loại bỏ các truy vấn vào `thanhTichBang`, `thanhTichCDRD`, `thanhTichKhiGas` trên bảng `player`.
+  * **Xóa bỏ hoàn toàn gói `nro.database`**:
+    * Cập nhật toàn bộ 40 import và lệnh gọi trong dự án sang `nro.repositories.*`.
+    * Xóa bỏ 100% thư mục `ToolCaiGameV3/Source/NroBaKhi/src/nro/database`.
+  * **Kiểm tra biên dịch & Đóng gói**: Đạt `[COMPILE_SUCCESS]` tuyệt đối 100% với JDK 21 (`compile_check.bat`), đóng gói thành công `NroBaKhi.jar`.
+
+* **[2026-11-25] Loại Bỏ Cột Dị Bản `ducvupro` & Chuẩn Hóa Sắp Xếp Nhiệm Vụ Trong `Manager.java`**:
+  * **Chuẩn hóa `Manager.java`**: Thay đổi câu lệnh SQL nạp nhiệm vụ tại dòng 633 từ `ORDER BY task_main_template.id ASC, task_sub_template.ducvupro ASC` sang `ORDER BY task_main_template.id ASC, task_sub_template.step ASC` (chuẩn theo chỉ số bước).
+  * **Chuẩn hóa CSDL SQL**: Loại bỏ hoàn toàn cột `ducvupro`, chỉ mục `KEY ducvupro` và giá trị 126 dòng khỏi bảng `task_sub_template` trong cả 2 tệp `ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql` và `ToolCaiGameV3/scratch/SQL/nrobakhi_master.sql`.
+  * **Ghi nhận bản vá**: Đã ghi nhận Patch vào `ToolCaiGameV3/SQL_PATCHES.md`.
+  * **Kiểm tra biên dịch & Đóng gói**: Đạt `[COMPILE_SUCCESS]` tuyệt đối 100% với JDK 21 (`compile_check.bat`), đóng gói thành công `NroBaKhi.jar`.
+
+* **[2026-11-25] Đồng Bộ Chuẩn Hóa Bảng `player` 46 Cột Giữa Java Server & CSDL (Phương Án 2)**:
+  * **Đồng bộ hóa `PlayerDAO.java`**:
+    * `createNewPlayer()`: Loại bỏ các cột không tồn tại (`BoughtSkill`, `masterDoesNotAttack`, `total_damage_maydam`), bổ sung `items_box_caitrang` và `data_card` với giá trị mặc định `"[]"`. Chuẩn hóa danh sách 35 cột INSERT an toàn.
+    * `updatePlayer()`: Thay thế câu lệnh UPDATE cũ 61 cột thành câu lệnh chuẩn xác 40 cột (`UPDATE player SET head = ?, have_tennis_space_ship = ?, ... WHERE id = ?`), khớp 100% với cấu trúc 46 cột của bảng `player` trong CSDL MySQL.
+    * `updateTotalDamageMayDam()` & `updatePointMayDam()`: Chuyển sang lưu trữ trong RAM nhân vật, loại bỏ truy vấn UPDATE vào các cột không tồn tại nhằm ngăn chặn runtime `SQLException`.
+  * **Đồng bộ hóa `MrBlue.java`**:
+    * `login()`: Khởi tạo mặc định cho `point_sukien`, `point_sukien1`, `point_sukien2`, `thachdauwhis`, `point_maydam`, `total_damage_maydam` thay vì truy vấn `rsPlayer.get...()`.
+    * `loadPlayer()`: Loại bỏ các lệnh đọc từ 22 cột không tồn tại (`checkNhanQua`, `lasttimepkcommeson`, `bandokhobau`, `doanhtrai`, `conduongrandoc`, `masterDoesAttack`, `nhanthoivang`, `sieuthanthuy`, `rongxuong`, `event_point`, `data_item_event`, `data_vip`, `data_event`, `LearnSkill`, `BoughtSkill`, `dataBadges`), khởi tạo giá trị mặc định an toàn cho đối tượng `Player`. Giữ nguyên việc giải mã các cột có thực trong CSDL (`ruonggo`, `vodaisinhtu`, `data_luyentap`, `data_clan_task`, `data_achievement`, `giftcode`, `dataTaskBadges`, `dailyGift`, `nhiem_vu_kol`).
+  * **Kiểm tra biên dịch & Đóng gói**: Đạt `[COMPILE_SUCCESS]` tuyệt đối 100% với JDK 21 (`compile_check.bat`), đóng gói thành công `NroBaKhi.jar`.
+
+* **[2026-11-25] Chuẩn Hóa Tầng Truy Xuất Dữ Liệu & Tách Biệt Nghiệp Vụ DAO Architecture**:
+  * **Đồng bộ CSDL `event`**: Đã bổ sung cột `data` text DEFAULT NULL vào bảng `event` trong CSDL MySQL `nrobakhi` và các file SQL (`nrobakhi.sql`, `nrobakhi_master.sql`), đồng bộ hoàn toàn với `EventDAO.loadInternationalWomensDayEvent()`.
+  * **Tạo mới `AccountDAO.java` (`nro.database`)**: Gom toàn bộ truy vấn bảng `account` (`updatePassword`, `updateLastTimeLogout`, `subVnd`, `buyMembership`, `banAccount`, `checkLogout`).
+  * **Tạo mới `ClanDAO.java` (`nro.database`)**: Gom toàn bộ truy vấn bảng `clan` (`insertClan`, `updateClan`, `deleteClan`, `updateLastTimeOpenDoanhTrai`, `updateThanhTichBDKB`, `removeMemberFromClan`).
+  * **Chuẩn hóa `PlayerDAO.java` (`nro.database`)**: Thêm các hàm nghiệp vụ CSDL `isNameExist()`, `changeName()`, `updateTotalDamageMayDam()`, `updatePointMayDam()`; ủy quyền xử lý tiền/active sang `AccountDAO`.
+  * **Dọn dẹp triệt để SQL rò rỉ trong tầng nghiệp vụ**:
+    * `Service.java`: `changePassword` dùng `AccountDAO.updatePassword()`; `updatePlayerTotalDamage`/`updatePlayerPointMayDam` dùng `PlayerDAO`.
+    * `Client.java`: `remove()` dùng `AccountDAO.updateLastTimeLogout()`.
+    * `PlayerService.java`: `banPlayer()` dùng `AccountDAO.banAccount()`.
+    * `Input.java`: Đổi tên nhân vật dùng `PlayerDAO.isNameExist()` và `PlayerDAO.changeName()`.
+    * `Controller.java`: `createChar()` dùng `PlayerDAO.isNameExist()`.
+    * `Clan.java` & `ClanService.java`: Chuyển 100% câu lệnh SQL sang `ClanDAO`.
+  * **Kiểm tra biên dịch**: Đạt `[COMPILE_SUCCESS]` tuyệt đối 100% với JDK 21 qua `compile_check.bat`.
+
+
+* **[2026-11-25] Chuẩn Hóa 45 Bảng Master & Tái Thiết Lập Toàn Bộ CSDL `nrobakhi` Trên Localhost**:
+  * **Thay thế toàn bộ CSDL `nrobakhi`**: Đã xóa (DROP/RECREATE) cơ sở dữ liệu `nrobakhi` trên MySQL/MariaDB localhost và nạp thành công trọn vẹn tệp CSDL chuẩn `ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql` (996 KB, 45 bảng chuẩn).
+  * **Dọn dẹp triệt để bảng rác/thừa**: Đã loại bỏ hoàn toàn các bảng `napthe`, `payments`, `adminpanel`, `admin_action_log` khỏi CSDL.
+  * **Chuẩn hóa các bảng cốt lõi**:
+    * `player`: Tinh gọn 42 cột chuẩn, giữ `head` DEFAULT 102, bổ sung `items_box_caitrang` (tủ đồ 4 tab), mở rộng `data_inventory` (hỗ trợ capsule bang hội), chuyển toàn bộ comment sang chuẩn `COMMENT '...'` native của MySQL.
+    * `super_rank`: Chu kỳ thi đấu 01:00–23:00, `ticket DEFAULT 1`, `win_streak DEFAULT 0` (thắng +1 vé đánh tiếp, thua 0 vé), `UNIQUE KEY (player_id)`.
+    * `posts` & `comments`: Chuẩn hóa quan hệ RDBMS với `account_id`, `player_id`, khóa ngoại `ON DELETE CASCADE`.
+    * `settings`: Tích hợp cấu hình VietQR (`bank_name`, `bank_account`, `bank_owner`) và link tải game (`link_android`, `link_ios`, `link_windows`, `link_java`).
+    * `bank_transfers`: Chuẩn hóa bảng nhật ký nạp tiền tự động duy nhất với `UNIQUE KEY (transaction_id)`.
+  * **Khắc phục triệt để lỗi Type 6 (Đậu Thần) & Comment Avatar trong `item_template`**:
+    * Chuyển 10 vật phẩm Đậu thần (Cấp 1 đến Cấp 10: ID 13, 60, 61, 62, 63, 64, 65, 352, 523, 595) từ `type 16` về đúng `type 6`, khớp 100% với logic code Java (`UseItem.java`, `ConsumableHandler.java`, `ClanService.java`).
+    * Sửa dòng `COMMENT` cột `type` thành `5:Cải trang & Avatar, 6:Đậu thần`.
+    * Sửa lỗi cú pháp `event` INSERT dư cột `data`.
+  * **Kiểm tra thực nghiệm & Biên dịch Java**:
+    * Nạp CSDL thành công 100% trên MariaDB 10.4.32 (Exit code 0, đủ 45 bảng).
+    * Chạy `compile_check.bat` đạt `[COMPILE_SUCCESS]` tuyệt đối với JDK 21.
+
+
+* **[2026-11-24] Nâng Cấp Bảng `event` & `shop_ky_gui` Trong `nrobakhi_master.sql`**:
+  * **Nâng cấp `event` theo Cách 1 (Hot-Reload Zero-Downtime)**: Bổ sung cột `is_active` (`1`: Đang bật, `0`: Đang tắt), `title` và danh sách 5 sự kiện chuẩn (Quốc tế phụ nữ, Tết Nguyên Đán, Giáng Sinh Noel, Giỗ Tổ Hùng Vương, Tết Trung Thu). Cho phép Web Admin hoặc MySQL bật/tắt sự kiện tức thì mà không cần khởi động lại Server.
+  * **Chuẩn hóa `shop_ky_gui`**: Sửa lỗi khoảng trắng thừa ở cột `` `thoi_vang ` `` thành `` `thoi_vang` ``, thêm comment mô tả giá bán Thỏi Vàng.
+  * **Kiểm tra thực nghiệm (Empirical Import Test)**: Toàn bộ tệp CSDL nạp thành công 100% trên MariaDB 10.4.32 với `Exit code: 0 - Clean Success`.
+  * **Chuẩn hóa `item_shop` & `item_shop_option`**: Đã gỡ bỏ toàn bộ dấu nháy đơn `'...'` quanh các số nguyên (`'0'`, `'1'`, `'33'`...) trên toàn bộ 1.340 hàng của `item_shop` và 428 hàng của `item_shop_option`, cũng như các bảng `flag_bag`, `shop`, `tab_shop`. Dữ liệu 100% là số nguyên chuẩn, đồng bộ và nhất quán.
+  * **Chuẩn hóa `data_badges`**: Đã gỡ bỏ cột `options` khỏi bảng `data_badges` theo yêu cầu (do các chỉ số option đã được đồng bộ trực tiếp tại `item_template_option`).
+  * **Kiểm tra thực nghiệm (Empirical Import Test)**: Toàn bộ tệp CSDL nạp thành công 100% trên MariaDB 10.4.32 với `Exit code: 0 - Clean Success`.
+
+* **[2026-11-24] Kiểm Tra & Khắc Phục Toàn Diện CSDL `nrobakhi_master.sql`**:
+  * **Tệp kiểm tra**: `ToolCaiGameV3/scratch/SQL/nrobakhi_master.sql` (1.023.278 bytes, 14.014 dòng, 49 bảng, UTF-8 không BOM).
+  * **Lỗi phát hiện & Đã khắc phục trực tiếp**:
+    1. *Line 2283 (`item_template` ID 400 - Đặt tên đệ tử)*: Chuỗi bị double-escape `\\'ten con la abc\\' ... \\'abc\\'` khiến MariaDB coi `\\` là ký tự escape và dấu `'` là đóng chuỗi, gây lỗi cú pháp `Unknown command '\\'`. Đã chuẩn hóa về `\'ten con la abc\' ... \'abc\'`.
+    2. *Line 2742 (`item_template` ID 859 - Mảnh Độc Nhãn)*: Chuỗi bị thiếu dấu đóng string (`\\'Thằng lùn\'` kết thúc bằng `\'` làm MySQL coi dấu quote là ký tự nội dung thay vì đóng chuỗi, nuốt toàn bộ các dòng sau). Đã sửa thành `\'Thằng lùn\'`.
+  * **Kiểm tra thực nghiệm (Empirical Import Test)**: Tạo database tạm thời trên MariaDB `10.4.32`, import toàn bộ 14.014 dòng: Trả về **`Exit code: 0 - Clean Success` (0 lỗi, 0 cảnh báo)**. Sau đó đã dọn sạch DB tạm.
+  * **Đối chiếu tính tương thích**:
+    * 49/49 bảng khớp 100% với database hoạt động `nrobakhi`.
+    * Cấu trúc `player` (70 cột, 39 cột JSON) và `account` (35 cột, khớp logic phân quyền `is_admin = 2` của WebBaKhi).
+    * Bảng `super_rank` (line 13741): Cấu trúc chuẩn theo `SuperRankDAO.java`, tuy nhiên lưu ý 3 bản ghi mẫu (player_id 1367, 1368, 1369) hiện chưa có dữ liệu tương ứng trong bảng `player` (cần tạo nhân vật hoặc để server tự sinh khi vận hành).
+
+* **2026-11-24**:
+  * **Tái Cấu Trúc Toàn Diện Hệ Thống WebBaKhi (Player Portal + Admin/CTV Panel) (Patch 025)**:
+    * **Mục tiêu**: Làm lại từ đầu toàn bộ hệ thống Web `ToolCaiGameV3/Source/WebBaKhi` theo mô hình Lightweight MVC (Model - View - Controller), phân quyền 3 cấp (Player - CTV - Super Admin) kèm Audit Log chống lạm quyền/tuồn đồ, bảo vệ dữ liệu nhân vật tuân thủ Điều 16 GEMINI.md (RAM Precedence & Offline Guard).
+    * **Các hạng mục đã hoàn thành**:
+      1. **Sao lưu toàn bộ source Web cũ**: Nén an toàn vào `ToolCaiGameV3/Source/WebBaKhi_backup_legacy.zip` (81.870.631 bytes).
+      2. **Cơ sở dữ liệu RBAC & Audit Log (Patch 025)**:
+         - Cập nhật `account.is_admin`: `0: Player, 1: CTV (Moderator), 2: Super Admin`.
+         - Nâng cấp tài khoản `admin` (ID 1) thành `is_admin = 2` (Super Admin).
+         - Tạo bảng `admin_action_log` ghi nhận mọi thao tác: ai làm, role gì, hành động, mục tiêu, chi tiết, IP, thời gian.
+         - Ghi nhận chi tiết vào `ToolCaiGameV3/SQL_PATCHES.md` và `nrobakhi.sql`.
+      3. **Bộ Core Framework (Pure PHP 8.x, Composer-free)**:
+         - `app/Core/Database.php`: PDO Singleton, Prepared Statements 100% chống SQL Injection.
+         - `app/Core/Session.php`: Quản lý Session an toàn đa môi trường, Flash messages, CSRF Token.
+         - `app/Core/Auth.php`: RBAC 3 cấp (`isPlayer`, `isMod`, `isAdmin`), hỗ trợ bcrypt & plaintext NRO.
+         - `app/Core/View.php`: Template View Renderer, JSON Helper, tự động escape XSS.
+         - `app/Core/Router.php`: Bộ định tuyến URL linh hoạt hỗ trợ cả Rewrite URL lẫn query param.
+         - Middlewares: `AuthMiddleware.php`, `ModMiddleware.php`, `AdminMiddleware.php`.
+      4. **Tầng Models**:
+         - `app/Models/Account.php`: Quản lý tài khoản, mật khẩu, số dư VNĐ, thỏi vàng, ban/unban, role.
+         - `app/Models/Player.php`: Đọc/ghi chuẩn 39 cột JSON (`data_point`, `data_inventory`), tích hợp kiểm tra Online/Offline.
+         - `app/Models/Giftcode.php`: Danh sách, tạo mã kèm tín hiệu reload sang Java Server (`giftcode_reload_request`).
+         - `app/Models/HistoryTransaction.php`: Tra cứu lịch sử giao dịch giữa 2 người chơi.
+         - `app/Models/AuditLog.php`: Ghi nhật ký hành động tự động kèm IP.
+      5. **Cổng Thông Tin Người Chơi (User Portal)**:
+         - Controllers: `HomeController.php`, `AuthController.php`, `UserController.php`.
+         - Views: `home.php`, `login.php`, `register.php`, `profile.php`, `ranking.php`, `download.php`, `404.php`.
+         - Khắc phục triệt để lỗi cũ: Trang `tai-khoan.php` trước đây chỉ là HTML tĩnh, nay đã thành View `profile.php` động 100% hiển thị nhân vật, đổi mật khẩu, kích hoạt thành viên, đổi thỏi vàng.
+      6. **Trang Quản Trị Phân Quyền (Admin & CTV Panel)**:
+         - Controllers: `DashboardController.php`, `AccountController.php`, `PlayerController.php`, `TradeLogController.php`, `GiftcodeController.php`, `AuditLogController.php`.
+         - Layout `admin.php`: Responsive Dark Theme, hiển thị huy hiệu vai trò `[SUPER ADMIN]` (Đỏ) hoặc `[CỘNG TÁC VIÊN]` (Xanh).
+         - Menu thông minh: Tự động ẩn các chức năng nhạy cảm (tạo code, nạp tiền) với CTV.
+         - **Chốt chặn kỹ thuật Điều 16 GEMINI.md**: Khi sửa nhân vật, tự động kiểm tra `isOnline()`. Nếu nhân vật đang online, khóa ngay chức năng sửa để tránh RAM Java Server ghi đè mất dữ liệu.
+      7. **Kiểm thử tích hợp & Dọn dẹp mã nguồn cũ**:
+         - Đã lint `php -l` toàn bộ 39 file PHP mới: 0 lỗi cú pháp.
+         - Đã chạy bộ test tích hợp `scratch/test_web_integration.php` vượt qua 100%.
+         - Java Server biên dịch thành công `[COMPILE_SUCCESS]`.
+         - Đã dọn dẹp sạch sẽ toàn bộ 18 file PHP cũ dư thừa ở root (`dang-nhap.php`, `dang-ky.php`, `tai-khoan.php`, `forum.php`, `bxh01.php`,...) và toàn bộ thư mục `admin/` cũ (15 file). Toàn bộ mã nguồn cũ này đã được lưu trữ an toàn trong `WebBaKhi_backup_legacy.zip`.
+         - Thư mục `WebBaKhi` hiện chỉ gồm: `app/`, `views/`, `download/`, `icon/`, `images/`, `img/`, `view/`, `.htaccess`, `config.php`, `index.php` và các file assets font/favicon.
+         - Đã đưa WebBaKhi trực tiếp làm trang chủ gốc XAMPP: Toàn bộ thư mục `app`, `views`, `download`, `icon`, `images`, `img`, `view` được liên kết Junction từ `D:\NgocRongBaKhi\ToolCaiGameV3\Source\WebBaKhi` vào thẳng `C:\xampp\htdocs\`.
+         - Đã sao lưu các tệp web cũ vào `C:\xampp\htdocs_backup_old.zip` và dọn dẹp sạch sẽ 100% thư mục `C:\xampp\htdocs\`. Người chơi và Admin hiện truy cập trực tiếp qua `http://localhost/` và `http://localhost/admin`.
+         - **Sửa dứt điểm lỗi chuyển trang / đăng nhập**: Loại bỏ thẻ `<base>` gây xung đột `http:///...` trên trình duyệt, chuẩn hóa toàn bộ liên kết và form action qua `url()`.
+         - **Nâng cấp Panel Quản Trị Đỉnh Cao (Item Visuals & Anti-Dup Inspector)**:
+           + Tích hợp toàn diện hình ảnh vật phẩm 2D (Model `ItemTemplate`, helper `item_icon()`, tận dụng hơn 17.112 file icon PNG).
+           + Nâng cấp `admin/player_detail`: Hiển thị lưới 10 ô trang bị trên người (Body slots) và lưới túi đồ (Bag slots) bằng hình ảnh Icon pixel art chân thực kèm số lượng.
+           + Nâng cấp `admin/giftcode`: Thay thế chuỗi JSON thô bằng huy hiệu icon Vàng, Ngọc và Icon vật phẩm phần thưởng trực quan.
+           + Xây dựng Module **Soi Đồ Toàn Server (`/admin/items`)** (kế thừa từ `CheckData.php` của AWN): Quét toàn bộ CSDL bảng `player` để tra cứu ai đang sở hữu Item ID bất kỳ, số lượng bao nhiêu, đang cất ở đâu (Hành trang/Rương/Đang mặc) và trạng thái Online/Offline.
+
+* **2026-11-24**:
+  * **Quy Hoạch Toàn Diện Type Cho 2.434 Vật Phẩm Theo Chuẩn Clean Architecture (Patch 024)**:
+    * **Mục tiêu**: Tái cấu trúc và chuẩn hóa triệt để cột `type` cho toàn bộ 2.434 vật phẩm trong `item_template` từ nguồn gốc AWN theo bảng quy chuẩn Patch 021 (dãy số liên tục 0 $\rightarrow$ 28 và 99).
+    * **Phân bổ kết quả đạt được**:
+      * **[A. Mặc]**: `0: Áo` (45 món), `1: Quần` (48 món), `2: Găng` (45 món), `3: Giày` (45 món), `4: Rađa` (17 món), `5: Cải trang` (557 món), `7: Giáp tập luyện` (7 món), `8: Đeo lưng/Cờ` (285 món), `9: Thú cưỡi` (83 món), `10: Linh thú` (22 món), `11: Pet theo sau` (92 món), `12: Danh hiệu` (25 món), `14: Chân thiên tử` (10 món).
+      * **[B. Túi]**: `15: Vĩnh viễn` (Porata, Capsule VIP - 6 món), `16: Tiêu hao` (Đậu thần, Thuốc bổ, Bổ huyết, Cuồng nộ, Thức ăn - 133 món), `17: Hộp quà/Rương/Gói` (76 món), `18: Hệ thống` (Vàng/Ngọc rơi - 5 món), `19: Bùa` (Bùa trí tuệ, bùa tăng chỉ số - 35 món), `20: Đá & Sao pha lê` (46 món), `21: Ngọc rồng 1-7s` (49 món), `22: Sách võ công/Bí kíp chiêu` (198 món), `23: Thẻ sưu tập/Radar` (21 món), `24: Tiền tệ tích lũy/Thỏi vàng/Hồng ngọc/Coupon` (9 món), `25: Vé & Thẻ dịch vụ` (11 món), `26: Nguyên liệu ép đồ` (179 món), `27: Nhiệm vụ` (2 món), `28: Sự kiện` (18 món).
+      * **[C. Khác]**: `99: Rác/Chưa phân loại` (365 món).
+    * **Tệp đã cập nhật đồng bộ**:
+      * [`ToolCaiGameV3/scratch/SQL/item_template_bakhi.sql`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/item_template_bakhi.sql) (2.462 dòng).
+      * [`ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql).
+      * [`ToolCaiGameV3/SQL_PATCHES.md`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/SQL_PATCHES.md) (Ghi nhận Patch 024).
+      * Script thực thi tự động idempotency: `ToolCaiGameV3/scratch/build_exact_mapping.py`.
+  * **Chuẩn Hóa Type & Level Cho 97 Vật Phẩm Trong `item_template` (Patch 013)**:
+    * **Mục tiêu**: Khắc phục dứt điểm các lỗi sai `type` và `level` trong cơ sở dữ liệu `item_template` khiến người chơi không thể mặc/sử dụng trang bị hoặc hiển thị sai cấp độ.
+    * **Các kết quả đạt được**:
+      1. **Khắc phục 91 Mini Pet / Thú cưng đeo lưng (ID 892 $\rightarrow$ 1972)**: Đổi từ `type = 21` $\rightarrow$ `type = 27`. Sửa lỗi triệt để việc người chơi dùng thú cưng bị server báo *"Trang bị không phù hợp!1"*, cho phép trang bị bình thường vào Slot 7 (ô Pet theo sau).
+      2. **Khắc phục Cải trang Hải Tặc (ID 628)**: Đổi từ `type = 27` $\rightarrow$ `type = 5` (Cải trang chuẩn), cho phép mặc vào Slot 5 (ô Cải trang) và kích hoạt hiệu ứng ngoại hình/chỉ số.
+      3. **Khắc phục 5 Giáp tập luyện (Áo tạ)**:
+         - ID 530, 535 (`Giáp tập luyện cấp 2`): Đổi từ `level = 1` $\rightarrow$ `level = 2`.
+         - ID 531, 536 (`Giáp tập luyện cấp 3`): Đổi từ `level = 1` $\rightarrow$ `level = 3`.
+         - ID 1797 (`Giáp tập luyện cấp 4`): Đổi từ `level = 1` $\rightarrow$ `level = 4`.
+    * **Tệp đã cập nhật**:
+      - `ToolCaiGameV3/scratch/SQL/item_template_bakhi.sql` (97 dòng đã cập nhật).
+      - `ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql` (97 dòng đã cập nhật).
+      - `ToolCaiGameV3/SQL_PATCHES.md` (ghi nhận chi tiết Patch 013 và câu lệnh rollback).
+  * **Nâng Cấp Toàn Diện Bộ Lọc Từ Cấm & Chống Spam Trong `Functions.java`**:
+    * Sửa lỗi cú pháp Regex (escape `\\*` và `\\.` thay vì để ký tự đặc biệt lọt vào pattern).
+    * Thêm cờ `(?U)` (Unicode Character Class) để boundary `\\b` nhận diện chính xác các ký tự có dấu tiếng Việt.
+    * Bổ sung đầy đủ 4 nhóm: Tục tĩu/lăng mạ/teencode, cờ bạc/tài xỉu/cá cược lậu (Sunwin, Go88, B52, Kubet...), tool hack/lừa đảo, và các đuôi tên miền web quảng cáo mới (.top, .site, .shop, .vip, .app, .live, .me...).
+  * **Kiểm Định Chất Lượng Code, Tăng Tính Độc Lập & Triệt Tiêu Trùng Lặp Tác Vụ (Code Quality & Anti-Duplication Overhaul)**:
+    * **Mục tiêu**: Bóc tách các God-Classes (`Service.java`, `Player.java`, `UseItem.java`), tăng tính Single Responsibility cho từng file, loại bỏ các đoạn code gửi gói tin trùng lặp, và nâng cấp tính nguyên tử cho giao dịch tài sản (`Trade.java`).
+    * **Các kết quả đạt được (100% Compile Check Success với `compile_check.bat`)**:
+      1. **Chuyên đề 1 (Giải phẫu `Service.java` — Rút gọn từ 2.972 dòng xuống 2.372 dòng)**:
+         - Tách `RankService.java`: Gom toàn bộ bảng xếp hạng (Sức mạnh, Trái Đất, Namek, Xayda, BDKB, Khí Gas, CDRD), triệt tiêu hơn 200 dòng mã nhị phân lặp lại cho 3 hành tinh.
+         - Tách `ChatService.java`: Quản lý chat thế giới, chat riêng tư, lọc spam và kiểm duyệt nội dung.
+         - Tách `FlagService.java`: Quản lý đổi cờ PK, UI cờ và đồng bộ cờ giữa người chơi và đệ tử.
+         - Tách `EffectService.java`: Quản lý gửi gói tin hiệu ứng (-128), Pet theo sau (31), Chibi và Cải trang.
+         - `Service.java` đóng vai trò Facade trung gian chuyển tiếp, bảo toàn 100% method signature tương thích ngược.
+      2. **Chuyên đề 2 (Tinh gọn God-Entity `Player.java` — Rút gọn từ 1.915 dòng xuống 1.408 dòng)**:
+         - Tách `PlayerAppearanceService.java` (297 dòng): Quản lý toàn bộ dữ liệu trang phục hợp thể/Halloween/Mafuba, tính toán Head/Body/Leg/Aura/Cờ/Thú cưỡi.
+         - Tách `PlayerCombatHandler.java` (180 dòng): Đảm nhiệm toàn bộ logic nhận sát thương `injured()`, cơ chế né đòn, khiên năng lượng, giáp Xên, bùa bất tử.
+      3. **Chuyên đề 3 (Chuẩn hóa 5 Handler `UseItem.java` theo Điều 5 GEMINI.md)**:
+         - Chuyển giao logic `unlockPetSkill()` sang `SkillAndPetHandler.java`.
+         - `UseItem.java` đóng vai trò Router/Facade sạch sẽ chỉ còn 497 dòng, ủy quyền 100% tác vụ sang 5 Handler con.
+      4. **Chuyên đề 4 (Giao dịch nguyên tử & Chống bug Dup trong `Trade.java`)**:
+         - Bọc khóa `synchronized(first)` -> `synchronized(second)` (theo thứ tự `player.id`) chống Deadlock và Race Condition khi swap tài sản.
+         - Thêm kiểm tra điều kiện an toàn (`isDie()`, `zone != null`, `baovetaikhoan`), kiểm tra số dư thực tế trước khi trừ vàng để chống bug tràn số âm.
+         - Kiểm tra trần vàng `Inventory.LIMIT_GOLD` (2 tỷ).
+         - Sửa lỗi hiển thị thông báo nhầm tên giữa 2 người chơi khi hòm đồ bị đầy.
+         - Gọi `closeTab()` và `dispose()` ngay khi giao dịch thành công để dọn sạch tham chiếu trong `TransactionService.PLAYER_TRADE`, chống rò rỉ RAM và chống kẹt lệnh giao dịch tiếp theo.
+  * **Đại Tu Kiến Trúc Toàn Diện Java Server (Master Architecture Refactoring — 554 Files)**:
+    * **Mục tiêu**: Tái cấu trúc toàn bộ 554 tệp Java từ mô hình cũ nhồi nhét tất cả trong `nro.models.*` sang mô hình Clean Layered Architecture chuẩn, đưa từng tệp về đúng vai trò phân tầng của nó.
+    * **Các giai đoạn đã hoàn thành trọn vẹn (100% Compile Check Success)**:
+      1. **Giai đoạn 0 (Checkpoint & Automation Engine)**:
+         - Tạo tệp sao lưu nguyên trạng `Source/NroBaKhi_src_backup_pre_refactor.zip`.
+         - Xây dựng Migration Engine `scratch/refactor/migration_engine.py` tự động di chuyển tệp, cập nhật khai báo `package` và hàng chục ngàn dòng `import` chuẩn xác.
+      2. **Giai đoạn 1 (Consts & Utils — 30 files)**:
+         - Tách `nro.models.consts` $\rightarrow$ `nro.consts` (21 files).
+         - Tách `nro.models.utils` $\rightarrow$ `nro.utils` (9 files).
+      3. **Giai đoạn 2 (Database & Network — 25 files)**:
+         - Tách `nro.models.database` $\rightarrow$ `nro.database` (7 files).
+         - Tách `nro.models.data` $\rightarrow$ `nro.data` (5 files).
+         - Tách `nro.models.network` $\rightarrow$ `nro.network` (12 files) & `nro.network.packet` (1 file).
+      4. **Giai đoạn 3 (Server Core & Systems — 79 files)**:
+         - Tách `nro.models.server` $\rightarrow$ `nro.server` (11 files) & `nro.server.managers` (9 files).
+         - Cập nhật `nbproject/project.properties` và `compile_check.bat` với `Main-Class: nro.server.ServerManager`.
+         - Tách `nro.models.interfaces` $\rightarrow$ `nro.interfaces` (11 files).
+         - Tách `nro.models.combine` $\rightarrow$ `nro.systems.combine` (32 files).
+         - Tách `nro.models.matches` $\rightarrow$ `nro.systems.matches` (22 files).
+         - Tách `nro.models.minigame` $\rightarrow$ `nro.systems.minigame` (5 files).
+      5. **Giai đoạn 4 (Services Layer — 52 files)**:
+         - Tách `nro.models.services` $\rightarrow$ `nro.services` (24 files).
+         - Tách `nro.models.services_func` $\rightarrow$ `nro.services.func` (7 files) & `nro.services.func.useitem` (5 files).
+         - Tách `nro.models.services.shenron` $\rightarrow$ `nro.services.shenron` (5 files).
+         - Tách `nro.models.map.service` $\rightarrow$ `nro.services.map` (6 files).
+         - Tách `nro.models.services_dungeon` $\rightarrow$ `nro.services.dungeon` (3 files) & `daily_Giftcode` $\rightarrow$ `nro.services.daily_giftcode` (2 files).
+      6. **Giai đoạn 5 (Domain Models Standardization — 347 files)**:
+         - Dọn dẹp và chuẩn hóa tầng thực thể `nro.models`:
+           + Gộp `nro.models.boss_con_duong_ran_doc` $\rightarrow$ `nro.models.boss.con_duong_ran_doc`.
+           + Gộp `nro.models.npc_list` $\rightarrow$ `nro.models.npc.list`.
+           + Gộp `nro.models.mob_bigboss` $\rightarrow$ `nro.models.mob.bigboss`.
+           + Gộp `nro.models.player_badges` $\rightarrow$ `nro.models.player.badges`.
+           + Gộp `nro.models.player_system` $\rightarrow$ `nro.models.player.system`.
+           + Gộp `nro.models.shop_ky_gui` $\rightarrow$ `nro.models.shop.ky_gui`.
+           + Gộp `nro.models.event_list` $\rightarrow$ `nro.models.event.list` & `ievent` $\rightarrow$ `nro.models.event.interfaces`.
+           + Chuẩn hóa chữ thường `nro.models.Bot` $\rightarrow$ `nro.models.bot`.
+      7. **Giai đoạn 6 (Kiểm định & Đồng bộ)**:
+         - Biên dịch đạt `[COMPILE_SUCCESS]` tuyệt đối (0 lỗi, bảo toàn 554 tệp Java).
+         - Đồng bộ toàn bộ `codebase_map.md` theo 10 phân tầng mới.
+
+  * **Hoàn Thành Giai Đoạn 1 (Phase 1 / P0): Triệt Tiêu Hardcode — Động Hóa 4 Bảng CSDL (`power_limit`, `caption`, `nclass`, `task_kol_template`)**:
+    * **Mục tiêu**: Thay thế toàn bộ các cấu trúc `switch-case` và mảng chuỗi gán cứng trong mã nguồn Java Server sang nạp động từ CSDL MySQL `nrobakhi`, mở đường cho Zero-Downtime Hot-Reload.
+    * **Các tệp nguồn đã nâng cấp**:
+      1. `Template.java`: Bổ sung 3 inner class `PowerLimit` (id, power, hp, mp, damage, defense, critical), `CaptionTemplate` (id, power, earth, saiya, namek kèm helper `getCaption(gender)`), `TaskKOLTemplate` (id, info, maxCount).
+      2. `Manager.java`:
+         - Bổ sung 4 bộ nhớ động toàn cục: `NCLASS_NAMES` (Map), `POWER_LIMITS` (Map), `CAPTIONS` (List sắp xếp theo power tăng dần), `TASK_KOL_TEMPLATES` (Map).
+         - Cung cấp các static getter helpers: `getPowerLimit(limitPower)`, `getCaptionByLevel(level)`, `getCaptionForPower(power)`, `getTaskKOLTemplate(id)`.
+         - Tại `loadDatabase()`: Nạp động `nclass` trước khi duyệt `skill_template`, gán `nClass.name` động; nạp động `power_limit` và cập nhật `NPoint.MAX_LIMIT = (byte) (POWER_LIMITS.size() - 1)`; nạp động `caption` và `task_kol_template`.
+      3. `NPoint.java`:
+         - Chuyển `MAX_LIMIT` từ `final 9` sang biến động `13` theo kích thước `power_limit`.
+         - Triệt tiêu hoàn toàn 144 dòng `switch-case` lặp lại tại 6 method: `getPowerLimit()`, `getPowerNextLimit()`, `getHpMpLimit()`, `getDameLimit()`, `getDefLimit()`, `getCritLimit()`. Hỗ trợ trọn vẹn mốc 10..13 (100 tỷ -> 180 tỷ) thay vì trả về 0 như trước.
+      4. `Service.java`:
+         - Refactor `get_HanhTinh(gender)` đọc từ `Manager.NCLASS_NAMES`.
+         - Refactor `ListCaption(gender)` đọc từ `Manager.CAPTIONS` (25 mốc thay vì 22 mốc gán cứng cũ).
+         - Refactor `getCurrStrLevel(Player pl)` đọc trực tiếp từ `Manager.getCaptionForPower(pl.nPoint.power)`.
+         - Refactor `getCurrLevel(Player pl)` quét động theo ngưỡng `caption.power`.
+      5. `ToSuKaio.java`:
+         - Thay thế các điều kiện giới hạn cứng `< 9` / `>= 9` bằng `NPoint.MAX_LIMIT` tại `showLimitPowerMyself`, `handleLimitPowerMyselfOptions`, `handleLimitPowerPet`, cho phép người chơi và đệ tử mở giới hạn sức mạnh lên mốc tối đa 180 tỷ.
+      6. `QuyLaoKame.java`:
+         - Đồng bộ hiển thị nội dung và số lượng yêu cầu của nhiệm vụ KOL / KOL VIP theo mẫu động `Template.TaskKOLTemplate` từ `Manager.TASK_KOL_TEMPLATES`.
+    * **Kiểm định chất lượng**: Biên dịch Java Server với `compile_check.bat` đạt `[COMPILE_SUCCESS]` tuyệt đối (0 lỗi, 0 cảnh báo hỏng hợp đồng nhị phân).
+
+  * **Sửa Lỗi Ambiguous Column `Manager.java:546` & Kiểm Tra Tương Thích 100% CSDL Mới**:
+    * Phát hiện lỗi truy vấn tiềm ẩn: Câu lệnh SQL nạp nhiệm vụ trong `Manager.java:546` gọi `SELECT id, ... FROM task_main_template JOIN task_sub_template ...` gây lỗi `ERROR 1052: Column 'id' in field list is ambiguous` do cả 2 bảng đều có cột `id`. Đã sửa thành `SELECT task_main_template.id, ...`.
+    * Đã kiểm tra tự động toàn bộ 57 câu truy vấn SQL SELECT trong mã nguồn Java Server đối chiếu với CSDL `nrobakhi`: 100% các bảng và cột đều khớp chuẩn.
+    * Biên dịch Java Server `compile_check.bat` thành công với `[COMPILE_SUCCESS]`.
+
+  * **Chuẩn Hóa Tên Bảng, Loại Bỏ Cột Thừa `costgold` & Nạp Hoàn Chỉnh CSDL `nrobakhi.sql` (48 Bảng Master)**:
+    * **Chuẩn hóa tệp `nrobakhi.sql`**:
+      - Loại bỏ triệt để hậu tố `_bakhi` trên toàn bộ 48 bảng (ví dụ: `account_bakhi` $\rightarrow$ `account`, `player_bakhi` $\rightarrow$ `player`, `map_template_bakhi` $\rightarrow$ `map_template`, `shop_bakhi` $\rightarrow$ `shop`...), bảo đảm khớp 100% tên bảng với mã nguồn Java `Manager.java`, `ShopDAO.java`, `PlayerDAO.java` và Web Admin `WebTeamobi`.
+      - Xóa bỏ hoàn toàn cột thừa `costgold` trong định nghĩa bảng `item_shop` và giá trị `costgold` trong 1.340 dòng lệnh `INSERT` theo đúng yêu cầu người dùng.
+      - Đồng bộ tệp chuẩn sang [nrobakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql) và [nrobakhi_master.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/nrobakhi_master.sql).
+    * **Thực thi nạp CSDL MySQL `nrobakhi`**:
+      - Xóa sạch 44 bảng cũ trong CSDL `nrobakhi` trên MySQL XAMPP (có tắt `FOREIGN_KEY_CHECKS`).
+      - Nạp toàn bộ tệp mới `nrobakhi.sql` vào database `nrobakhi` (UTF-8mb4).
+      - Kết quả: Đầy đủ **48 bảng CSDL cốt lõi** hoạt động, kiểm tra các bảng trọng yếu: `account` (4 rows), `map_template` (248 rows), `item_template` (2.434 rows), `item_shop` (1.340 rows), `item_shop_option` (2.278 rows), `part` (1.944 rows), `bg_item_template` (470 rows), `mob_template` (127 rows).
+      - Biên dịch Java Server `compile_check.bat` thành công với `[COMPILE_SUCCESS]`.
+
+  * **Kiểm Định Dữ Liệu Ngói Bản Đồ (`data/tile`) & Gói Tin Cập Nhật Client (`data/update_data`)**:
+    * **Kiểm định thư mục `data/tile` (43 tệp ngói map `1`..`43`)**:
+      - Phân tích định dạng: Cả 43 tệp đều là ảnh định dạng PNG chuẩn (dù không có đuôi mở rộng `.png`), chiều rộng cố định 24 px (tương ứng kích thước 1 ô gạch $24 \times 24$ px ở zoom x1 của client).
+      - Xác minh nguồn gốc & vai trò: So khớp 100% mã băm MD5 với thư mục `NROTOOLS/data/tile` (dùng cho công cụ vẽ map `DrawMapTool.exe`). Thư mục này là thư viện ngói mẫu cho map editor, không phân chia zoom x1..x4 và không bị server đọc trực tiếp lúc runtime.
+      - Tình trạng: 43/43 tệp hợp lệ 100%, 0 tệp lỗi giải mã, 0 tệp 0-byte.
+    * **Kiểm định thư mục `data/update_data` (6 tệp gói tin nhị phân cmd -87 `vData`)**:
+      - Phân tích cấu trúc: Chứa 6 tệp nhị phân phục vụ hàm `DataGame.updateData()` (`dart`, `arrow`, `effect`, `image`, `part`, `skill`):
+        + `arrow`: 10 bytes (khớp 100% cả 4 nguồn).
+        + `dart`: 4.414 bytes (67 mẫu đạn, khớp 100% cả 4 nguồn).
+        + `effect`: 3.665 bytes (173 hiệu ứng, khớp 100% cả 4 nguồn).
+        + `image`: 26.975 bytes (2.997 ảnh, khớp 100% cả 4 nguồn).
+        + `part`: 88.121 bytes (2.099 bộ phận cơ thể - đồng bộ đầy đủ nhất theo bản `Teamobi2026`, vượt trội hơn bản cũ AWN 83.010B và 2014 72.812B).
+        + `skill`: 77.101 bytes (157 kỹ năng, khớp 100% cả 4 nguồn).
+      - Tình trạng: 6/6 tệp nguyên vẹn 100%, cấu trúc nhị phân đúng chuẩn giao thức client NRO.
+    * **Kết quả**: Cả 2 thư mục hoàn toàn đạt chuẩn, không có lỗi cần sửa đổi. Biên dịch `compile_check.bat` thành công với `[COMPILE_SUCCESS]`.
+
+  * **Kiểm Định & Đồng Bộ Toàn Diện Tài Nguyên Resource Client (`data/res/x1..x4`)**:
+    * **Kiểm định tệp & phát hiện bất thường**:
+      - Gói tin mạng cmd `-74` (`sendRes` / `sendSizeRes` trong `DataGame.java:441-483`) duyệt trực tiếp thư mục `data/res/x<zoom>` để gửi toàn bộ tài nguyên nền, ngói map, thác nước cho client.
+      - Phát hiện tình trạng mất cân đối trầm trọng: `x1` chỉ có 148 tệp (thiếu tới 1.327 tệp khiến các thiết bị di động x1 bị mất toàn bộ ngói nền và đạo cụ map); `x2` có 1.413 tệp; `x3` có 1.393 tệp; `x4` có 1.354 tệp (thiếu bộ tile 31, các mảnh nền `b173d..f`, alias `1bgItem..4bgItem` cho ID 353..359, các ngói 16..40).
+    * **Đồng bộ tự động theo nguồn cao nhất (`sync_data_res.py`)**:
+      - Bổ sung 74 tệp còn thiếu từ `AWN_Version/data/res/x4` vào `x4`.
+      - Bổ sung các mảnh nền `b173d`, `b173e`, `b173f` từ `data/bg/` sang `x4`.
+      - Tạo các tệp ánh xạ alias `1bgItem`, `2bgItem`, `3bgItem`, `4bgItem` (ID 353..359).
+      - Upscale các ngói thiếu `16`..`40` lên chuẩn `x4` ($96 \times 768$ px).
+      - Lấy `x4` làm nguồn chuẩn cao nhất (1.475 tệp), tự động chuẩn hóa tỷ lệ nội suy LANCZOS xuống các zoom:
+        + `x3`: 75% kích thước `x4`
+        + `x2`: 50% kích thước `x4`
+        + `x1`: 25% kích thước `x4`
+    * **Kết quả**:
+      - Cả 4 thư mục `x1`, `x2`, `x3`, `x4` hiện tại đạt **100% đồng bộ tuyệt đối với đúng 1.475 tệp mỗi thư mục, độ lệch diff = 0, 0 tệp 0-byte, 0 lỗi giải mã**.
+      - Biên dịch Java Server `compile_check.bat` thành công với `[COMPILE_SUCCESS]`.
+
+  * **Kiểm Định Nhị Phân & Chuẩn Hóa Toàn Bộ Dữ Liệu Bản Đồ (`data/map`)**:
+    * **Kiểm định cấu trúc nhị phân (`tile_map_data`, `item_bg_map_data`, `eff_map`)**:
+      - Kiểm tra toàn bộ 248 bản đồ theo thuật toán đọc của `Map.java:541`: Khớp 100% với 248 bản ghi trong bảng CSDL `map_template` (min=0, max=248, không có map 205 ở cả CSDL lẫn tệp nhị phân).
+      - Phát hiện lỗi nghiêm trọng tại tệp [data/map/tile_map_data/78](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/data/map/tile_map_data/78) (Lãnh địa Fize): byte 1 bị ghi sai `tmh = 23` thay vì `22` (dữ liệu chỉ có 1.540 byte của 22 hàng), khiến hàm `dis.readUnsignedByte()` ném `EOFException` làm văng/lỗi map khi người chơi vào map 78. Đã sửa byte 1 về `22` khớp chuẩn với map 95 và 101.
+      - Phát hiện và dọn dẹp các tệp rác: `desktop.ini` trong `tile_map_data/`, `eff_map.rar` trong `eff_map/`, tệp trùng lặp `11` và tệp backup `tile_set_info.bak_old` trong `data/map/`.
+      - Đổi tên tệp chỉ mục [tile_set_info](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/data/map/tile_set_info) thành chữ thường hoàn toàn để tránh lỗi case-sensitive trên Linux.
+      - Sửa lỗi chính tả đường dẫn trong `Manager.java:154`: `data/map/item_bg_map_data1/` $\rightarrow$ `data/map/item_bg_map_data/`.
+      - **Kết quả**: Toàn bộ 248 tệp `tile_map_data`, 237 tệp `item_bg_map_data`, 203 tệp `eff_map` hoàn toàn nguyên vẹn, 0 lỗi định dạng, 0 tệp rác.
+      - Biên dịch Java Server `compile_check.bat` thành công với `[COMPILE_SUCCESS]`.
+
+  * **Kiểm Định & Đồng Bộ Toàn Diện Đạo Cụ Nền Bản Đồ (`data/item_bg_temp/x1..x4`)**:
+    * **Kiểm định tệp & phát hiện bất thường (`audit_item_bg_temp.py`)**:
+      - Phát hiện tổng cộng **469 tệp đạo cụ nền độc nhất**.
+      - Phát hiện thiếu 2 tệp hoạt ảnh nền đặc biệt trong `x2` và `x4`: `41$43.png` và `42$46.png`.
+      - Phát hiện 5 tệp bị copy ảnh thô chưa qua resize (`265.png`, `280.png`, `317.png`, `334.png`, `335.png`), trong đó `317.png` ở `x2` có kích thước $110 \times 64$ px nghịch đảo so với các zoom khác.
+      - Phát hiện tệp `22.png` ở `x1` bị cắt cụt chiều cao ($23 \times 17$ thay vì $23 \times 21$).
+    * **Đồng bộ tự động theo nguồn cao nhất (`sync_item_bg_temp.py`)**:
+      - Bổ sung 2 tệp `41$43.png` và `42$46.png` vào `x4` và `x2` từ `x3` theo tỷ lệ chuẩn.
+      - Lấy `x4` làm nguồn chuẩn cao nhất (469 tệp), tự động chuẩn hóa tỷ lệ nội suy LANCZOS:
+        + `x3`: 75% kích thước `x4` (cập nhật 5 tệp)
+        + `x2`: 50% kích thước `x4` (cập nhật 5 tệp)
+        + `x1`: 25% kích thước `x4` (cập nhật 6 tệp bao gồm `22.png` và `317.png`)
+      - **Kết quả**: Cả 4 thư mục `x1`, `x2`, `x3`, `x4` hiện tại đạt **100% đồng bộ tuyệt đối với đúng 469 tệp mỗi thư mục, độ lệch diff = 0, 0 tệp lỗi**.
+      - Biên dịch Java Server `compile_check.bat` thành công với `[COMPILE_SUCCESS]`.
+
+  * **Kiểm Định & Đồng Bộ Toàn Diện Tài Nguyên Hình Ảnh Động/Aura/Mount (`data/img_by_name/x1..x4`)**:
+    * **Kiểm định tệp & phát hiện bất thường (`audit_img_by_name.py`)**:
+      - Phát hiện tệp shortcut rác của Windows trong `x1`: `aura_6_0.png - Shortcut.lnk`.
+      - Phát hiện lệch tên tệp giữa các độ phân giải: `x4` có `2_mount_70_1.png` nhưng thiếu `mount_71_1.png`; trong khi `x1..x3` có `mount_71_1.png` nhưng thiếu `2_mount_70_1.png` (thực chất 2 tệp này cùng chung mã hash MD5).
+      - Phát hiện hiện tượng copy ảnh gốc chưa qua resize: `mount_24_0.png` ở `x1` bị gán nhầm ảnh nguyên gốc $256 \times 880$ px (to gấp 4 lần chuẩn khiến thú cưỡi che kín màn hình trên thiết bị di động).
+    * **Đồng bộ tự động theo nguồn cao nhất (`sync_img_by_name.py`)**:
+      - Xóa triệt để tệp shortcut rác `aura_6_0.png - Shortcut.lnk` trong `x1`.
+      - Đồng bộ để cả 2 tệp `2_mount_70_1.png` và `mount_71_1.png` đều tồn tại đầy đủ ở mọi zoom.
+      - Lấy `x4` làm nguồn chuẩn cao nhất (346 tệp), tự động chuẩn hóa tỷ lệ nội suy LANCZOS:
+        + `x3`: 75% kích thước `x4` (cập nhật 20 tệp)
+        + `x2`: 50% kích thước `x4` (cập nhật 22 tệp)
+        + `x1`: 25% kích thước `x4` (cập nhật 30 tệp bao gồm `mount_24_0.png`)
+      - **Kết quả**: Cả 4 thư mục `x1`, `x2`, `x3`, `x4` hiện tại đạt **100% đồng bộ tuyệt đối với đúng 346 tệp mỗi thư mục, độ lệch diff = 0, 0 tệp rác**.
+      - Biên dịch Java Server `compile_check.bat` thành công với `[COMPILE_SUCCESS]`.
+
+  * **Kiểm Định & Đồng Bộ Toàn Diện Tài Nguyên Icon Game (`data/icon/x1..x4`)**:
+    * **Kiểm định đa luồng 91.714 tệp (`run_icon_audit_to_txt.py`)**:
+      - Phát hiện tổng cộng **23.316 icon độc nhất**.
+      - Phát hiện 1 tệp lỗi 0-byte: `x3/16102.png`.
+      - Phát hiện 32 tệp mang đuôi viết hoa `.PNG` trong `x4` (`23063.PNG` – `23094.PNG`).
+      - Phát hiện 24 tệp bị lệch tỷ lệ/khác ảnh (như `8128.png` ở `x1` bị đặt ảnh placeholder 4x4 trong khi `x4` là 912x376).
+      - Phát hiện tình trạng thiếu ảnh rải rác: thiếu 941 tệp ở `x1`, 79 tệp ở `x2`, 292 tệp ở `x3`, 241 tệp ở `x4`.
+    * **Đồng bộ tự động theo nguồn cao nhất (`sync_and_fix_icons.py`)**:
+      - Đổi tên toàn bộ 32 tệp `.PNG` sang chữ thường `.png`.
+      - Xóa tệp 0-byte `x3/16102.png`.
+      - Với 241 tệp thiếu `x4`: Tự động nội suy từ bản cao nhất hiện có (`x3` hoặc `x2`) lên chuẩn `x4` $\rightarrow$ Đảm bảo `x4` có đầy đủ 23.316/23.316 tệp.
+      - Xử lý 1 tệp `29781.png` bị lỗi truncated metadata bằng `LOAD_TRUNCATED_IMAGES`.
+      - Tạo mới và đồng bộ toàn bộ các tệp thiếu ở `x3`, `x2`, `x1` từ bản `x4` cao nhất theo đúng tỷ lệ nội suy chuẩn LANCZOS:
+        + `x3`: 75% kích thước `x4`
+        + `x2`: 50% kích thước `x4`
+        + `x1`: 25% kích thước `x4`
+      - **Kết quả**: Cả 4 thư mục `x1`, `x2`, `x3`, `x4` hiện tại đạt **100% đồng bộ tuyệt đối với đúng 23.316 tệp mỗi thư mục, độ lệch diff = 0, 0 tệp 0-byte**.
+      - Biên dịch Java Server `compile_check.bat` thành công với `[COMPILE_SUCCESS]`.
+
+  * **Đồng Bộ Hoàn Chỉnh Tài Nguyên Hiệu Ứng Game (`effdata` & `effect/x1..x4`)**:
+    * **Kiểm định & Đồng bộ Zoom Level**:
+      - Kiểm tra tính toàn vẹn 4 thư mục phóng to `data/effect/x1`, `x2`, `x3`, `x4`.
+      - Phát hiện và dọn dẹp các tệp rác: `data/effdata/5`, `data/effect/x3/3` (file nhị phân rác) và `data/effect/x4/ImgEffect 3.png`, `x4/ImgEffect 5.png` (tên có dấu cách sai quy cách client).
+      - Đồng bộ thêm 35 tệp `DataEffect_` và 52 tệp `ImgEffect_` từ AWN.
+      - Xử lý lệch ảnh giữa các thư mục zoom: downscale chuẩn thuật toán LANCZOS cho các ID thiếu zoom nhỏ (ID `226`, `280`, `284` thiếu `x1`; ID `281`, `282`, `283` thiếu `x1`, `x2`, `x3`).
+      - **Kiểm định chuyên sâu nội dung ảnh giữa các Zoom (Deep Ratio & Visual Audit)**:
+        + Quét toàn bộ 192 tệp x 4 = 768 ảnh: 0 tệp 0-byte, 0 tệp lỗi giải mã (corrupted).
+        + Phát hiện lỗi xung đột nguồn gốc tại `ImgEffect_1027.png` (Hiệu ứng Kaioken `SkillService.java:410`): bản `x1` bị lấy nhầm ảnh AWN (73x120, nhỏ hơn kích thước khung cắt 132x133 trong `DataEffect_1027`), trong khi `x2..x4` lấy từ Teamobi (độn viền thừa lên 1020x1020).
+        + Đã thay thế đồng bộ 4 zoom của `ImgEffect_1027.png` từ bản gốc chuẩn `SRC_2014_KinhDoanh` (x1: 135x137, x2: 271x274, x3: 407x412, x4: 543x550) khớp 100% với `DataEffect_1027`.
+        + Toàn bộ 191 hiệu ứng còn lại đều đồng nhất nội dung, đúng tỷ lệ nội suy 4x.
+      - **Kết quả**: Cả 4 thư mục `x1`, `x2`, `x3`, `x4` hiện tại đạt **100% đồng bộ tuyệt đối với đúng 192 tệp mỗi thư mục, độ lệch diff = 0**.
+      - Biên dịch Java Server `compile_check.bat` thành công với `[COMPILE_SUCCESS]`.
+
+  * **Đồng Bộ Toàn Diện Bản Đồ (`map_template`) & Đạo Cụ Nền (`bg_item_template`)**:
+    * **Bản đồ (`data/map`)**: Đồng bộ 249 tệp `tile_map_data/` (ID 0 – 248), 237 tệp `item_bg_map_data/`, 203 tệp `eff_map/` và `tile_set_info` từ `AWN_Version` sang `NroBaKhi/data/map/`. Khớp 100% với 248 map trong CSDL.
+    * **Đạo cụ nền (`bg_item_template`)**: Chuẩn hóa về 470 bản ghi chuẩn AWN (loại bỏ 133 bản ghi ảo của Teamobi). Giữ ảnh xanh cỏ tự nhiên của Ba Khi (`0.png`..`353.png`), bổ sung thêm ảnh AWN (`500.png`..`511.png`), đảm bảo 344/344 `image_id` tồn tại trên đĩa.
+    * **Cảnh nền (`data/bg`)**: Kiểm tra toàn bộ 171 ảnh nền PNG, 0 tệp lỗi hỏng.
+    * **Khắc phục sự cố MySQL XAMPP**: Sửa lỗi bảng Aria `mysql.columns_priv` bị crash gây crash `mysqld.exe` (mã lỗi `0xc0000005`), nâng `max_allowed_packet = 64M`.
+
+* **2026-11-24**:
+  * **Hợp Nhất Toàn Bộ 48 Bảng CSDL Master Thành 1 File Duy Nhất `nrobakhi_master.sql` (14.116 Dòng, Chuẩn AWN)**:
+    * **Kiểm định & Chuẩn hóa toàn diện**:
+      - Kiểm tra và chuẩn hóa toàn bộ 48 bảng trong `ToolCaiGameV3/scratch/SQL/`:
+        1. Làm sạch triệt để các ký tự `\n` literal trong câu lệnh `CREATE TABLE` thành dòng ngắt chuẩn.
+        2. Cập nhật dữ liệu khởi tạo đầy đủ: `account` (tài khoản Admin mẫu `admin/admin`), `super_rank` (3 bot rank đầu), `giftcode` (mã `tanthu`), `posts` (5 bài viết hướng dẫn), `notify` (2 thông báo máy chủ), `settings` (cấu hình web/server).
+        3. Kiểm tra mã hóa 100% UTF-8 không BOM trên từng tệp riêng lẻ và tệp tổng hợp.
+        4. Định dạng dữ liệu: Toàn bộ 12.649 bản ghi nằm trên từng hàng riêng biệt (`mỗi item 1 hàng`).
+      - Sắp xếp thứ tự nạp bảng theo chuỗi phụ thuộc quan hệ logic (Foreign Key & Domain Dependency) từ Phái $\rightarrow$ Bản đồ/Quái/NPC $\rightarrow$ Kỹ năng $\rightarrow$ Vật phẩm/Part/Head $\rightarrow$ Nhiệm vụ/Thành tựu $\rightarrow$ Cửa hàng Shop $\rightarrow$ Thông báo/Sự kiện $\rightarrow$ Người chơi/Tài khoản $\rightarrow$ Web/Nạp tiền.
+      - Bổ sung tiền tố an toàn MySQL: `FOREIGN_KEY_CHECKS = 0`, `UNIQUE_CHECKS = 0`, `SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO'` và khôi phục khi kết thúc nạp.
+    * **Kết quả**:
+      - Đã xuất tệp CSDL duy nhất [nrobakhi_master.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/nrobakhi_master.sql) (14.116 dòng, 1.017.844 bytes ~0.97 MB, đủ 48 bảng DROP & CREATE, 12.649 bản ghi).
+      - Biên dịch Java Server `compile_check.bat` đạt `[COMPILE_SUCCESS]`.
+      - **Tuân thủ quy tắc tối cao: KHÔNG tự động nạp vào MySQL**.
+
+* **2026-11-23**:
+  * **Hoàn Thiện Toàn Bộ 22 Bảng CSDL Cốt Lõi Còn Lại (Đạt Mốc 48 Bảng SQL Master Toàn Diện)**:
+    * **Kiến trúc & Tương thích dữ liệu**:
+      - Khảo sát và phân loại toàn diện 74 bảng dữ liệu, lọc bỏ triệt để 26 bảng rác/bảng tạm của AWN (`cvh_*`, `pariry_*`, `chan_le`, `tai_xiu`, `drop_item`, `moc_nap`...).
+      - Hoàn thiện trọn vẹn 22 bảng thiết yếu phục vụ 100% nhu cầu vận hành của Java Server (`NroBaKhi.jar`) và Web Admin (`WebTeamobi`):
+        1. **Hệ thống Cửa Hàng AWN (4 bảng)**: `shop_bakhi.sql` (59 shop), `tab_shop_bakhi.sql` (89 tab), `item_shop_bakhi.sql` (1.340 item, bổ sung cột `sort_order` tương thích `ShopDAO.java:81`), `item_shop_option_bakhi.sql` (2.278 option).
+        2. **Hệ thống Thông Báo & Sự Kiện (2 bảng)**: `notify_bakhi.sql` (2 thông báo), `event_bakhi.sql` (4 sự kiện).
+        3. **Hệ thống Thực Thể Người Chơi & Bang Hội (4 bảng)**: `account_bakhi.sql` (tài khoản quản trị/người chơi), `player_bakhi.sql` (chuẩn 62 cột & 39 cột JSON theo `DB_JSON_SCHEMA.md`), `clan_bakhi.sql` (bang hội), `super_rank_bakhi.sql` (Võ đài Siêu Hạng).
+        4. **Hệ thống Giao Dịch & Quà Tặng (5 bảng)**: `shop_ky_gui_bakhi.sql` (siêu thị ký gửi), `history_transaction_bakhi.sql` (lịch sử giao dịch), `giftcode_bakhi.sql` (giftcode quà tặng), `giftcode_reload_request_bakhi.sql` & `shop_reload_request_bakhi.sql` (cơ chế Hot-Reload).
+        5. **Hệ thống Web & Nạp Tiền (7 bảng)**: `settings_bakhi.sql` (cấu hình web/server), `posts_bakhi.sql` (bài viết), `comments_bakhi.sql` (bình luận), `napthe_bakhi.sql`, `payments_bakhi.sql`, `bank_transfers_bakhi.sql`, `adminpanel_bakhi.sql`.
+    * **Kết quả & Kiểm định**:
+      - Toàn bộ **48 bảng SQL Master** trong `ToolCaiGameV3/scratch/SQL/` đều đạt chuẩn UTF-8 không BOM, 0 lỗi cú pháp, mỗi bản ghi 1 hàng riêng biệt.
+      - Biên dịch Java Server `compile_check.bat` đạt `[COMPILE_SUCCESS]`.
+      - **Tuân thủ quy tắc tối cao: KHÔNG tự động nạp vào MySQL**.
+
+* **2026-11-23**:
+  * **Chuyển Đổi Đồng Bộ 100% CSDL AWN Cho 3 Bảng (`head_avatar`, `array_head_2_frames`, `item_template_option`)**:
+    * **Kiến trúc & Tương thích dữ liệu**:
+      1. `head_avatar_bakhi.sql` (522 ánh xạ):
+         - Trích xuất 100% từ CSDL `AWN` (522 ánh xạ Head-Avatar), khớp chuẩn tuyệt đối với hệ thống cải trang và ngoại trang của AWN.
+         - Mỗi ánh xạ nằm trên 1 hàng riêng biệt, UTF-8 không BOM.
+      2. `array_head_2_frames_bakhi.sql` (57 nhóm hoạt ảnh đầu):
+         - Trích xuất 100% từ CSDL `AWN` (57 nhóm hoạt ảnh đầu), đảm bảo toàn bộ cải trang động của AWN (Siêu Thần 542, Frieren 1440, Xe triều đình 1270...) chuyển động mượt mà.
+         - Mỗi nhóm khung hình nằm trên 1 hàng riêng biệt, UTF-8 không BOM.
+      3. `item_template_option_bakhi.sql` (1.691 chỉ số option):
+         - Trích xuất 100% từ hệ thống dữ liệu option của `AWN` (kết hợp `item_shop` và `item_shop_option`), bao phủ toàn bộ 752 vật phẩm AWN từ ID 0 đến ID 2433 (bao gồm Chân thiên tử cấp 1-10, Cải trang Marvel, Android 21, Que diêm...).
+         - Loại bỏ triệt để 86 lỗi xung đột lệch danh tính của Ba Khi cũ (như Bình nước thánh x2 bị mang chỉ số Cải trang Black Goku).
+         - Mỗi chỉ số option nằm trên 1 hàng riêng biệt, UTF-8 không BOM.
+    * **Kết quả & Kiểm định**:
+      - Đã cập nhật 3 tệp SQL trong `ToolCaiGameV3/scratch/SQL/`.
+      - Biên dịch Java Server `compile_check.bat` đạt `[COMPILE_SUCCESS]` (sinh `NroBaKhi.jar`).
+      - **Tuân thủ quy tắc tối cao: KHÔNG tự động nạp vào MySQL**.
+
+* **2026-11-23**:
+  * **Thiết Kế & Xuất Bảng Mẫu Đạo Cụ Bản Đồ `bg_item_template_bakhi.sql` (597 Đạo Cụ)**:
+    * **Kiến trúc & Tương thích**:
+      - Trích xuất trọn vẹn từ CSDL chuẩn gốc `nrobakhi` / `teamobi` gồm **597 đạo cụ** (ID 0 đến 596) thay vì lấy bản mod tuyết rút gọn 470 đạo cụ của AWN.
+      - Tương thích 100% với 453 ảnh cảnh quan tự nhiên trong `ToolCaiGameV3/Source/NroBaKhi/data/item_bg_temp/` và mã nguồn `Manager.java:329-340`, `DataGame.java:265-290`.
+      - Cấu trúc chuẩn: `id, image_id, layer, dx, dy`.
+      - Mỗi đạo cụ nằm trên một dòng riêng biệt (`mỗi item 1 hàng`).
+    * **Kết quả**:
+      - Đã xuất file [bg_item_template_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/bg_item_template_bakhi.sql) (619 dòng, 597 bản ghi, UTF-8 không BOM).
+      - **Tuân thủ quy tắc: KHÔNG tự động nạp vào MySQL**.
+
+* **2026-11-23**:
+  * **Tinh Gọn Bảng `item_template_bakhi.sql` Còn Đúng 12 Cột Cốt Lõi (Lược Bỏ 9 Cột Dư Thừa)**:
+    * **Kiến trúc tinh gọn theo thiết kế của người dùng**:
+      - Giá Vàng (`gold`), Giá Ngọc (`gem`): Quản lý tập trung tại hệ thống cửa hàng `item_shop` / `item_shop_option` (Zero-Hardcode).
+      - Yêu cầu sức mạnh (`power_require`): Đã được thay thế hoàn toàn bằng **Option 21** (`Yêu cầu sức mạnh # tỷ`) trong `item_template_option` và `InventoryService.java:322`.
+      - Cột `level`: Giữ lại để quản lý cấp bậc trang bị (Cấp 1-15).
+      - Lược bỏ 9 cột dư thừa/rác: `power_require, gold, gold_sell, gem, gem_sell, ruby, ruby_sell, TypeEvent, isGender`.
+    * **Kết quả**:
+      - Bảng [item_template_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/item_template_bakhi.sql) chỉ còn **12 cột chuẩn**: `id, type, gender, name, description, level, icon_id, part, is_up_to_up, head, body, leg`.
+      - Đủ 2.434 vật phẩm AWN, mỗi item trên 1 hàng riêng biệt, UTF-8 không BOM.
+      - **Tuân thủ quy tắc: KHÔNG tự động nạp vào MySQL**.
+
+* **2026-11-23**:
+  * **Đồng Bộ Kho Icon AWN Sang NroBaKhi & Tái Tạo `item_template_bakhi.sql` Chuẩn AWN (2.434 Vật Phẩm, Mỗi Item 1 Hàng)**:
+    * **Thực thi phần Icon**:
+      - Đồng bộ toàn bộ cây thư mục `SRC GAME/AWN_Version/AWN_Version/data/icon/` sang `ToolCaiGameV3/Source/NroBaKhi/data/icon/` (không xóa NroBaKhi để bảo toàn 889 icon đặc thù của Ba Khi).
+      - Số lượng icon sau đồng bộ: `x1`: 22.375, `x2`: 23.237, `x3`: 23.025, `x4`: 23.043 icon (tăng hơn 6.500 icon mới).
+    * **Thực thi phần CSDL `item_template_bakhi.sql`**:
+      - Trích xuất 100% dữ liệu từ CSDL `AWN` với đầy đủ **2.434 vật phẩm** (ID 0 đến 2433, tích hợp thêm 434 vật phẩm mới: Chân thiên tử 1-10, Cải trang Marvel, Tinh thể ma quái...).
+      - Format lại toàn bộ file: **Mỗi vật phẩm nằm trên một dòng riêng biệt** (`từng item thành từng hàng`) để dễ tra cứu, sửa đổi và so khớp git diff.
+      - File: [item_template_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/item_template_bakhi.sql) (2.472 dòng, UTF-8 không BOM).
+      - Biên dịch Java Server `compile_check.bat` đạt `[COMPILE_SUCCESS]`.
+      - **Tuân thủ quy tắc: KHÔNG tự động nạp vào MySQL**.
+
+* **2026-11-23**:
+  * **Bổ Sung 21 Hoạt Ảnh Tuyệt Kỹ & Thú Cưới Vào `img_by_name_bakhi.sql` (Đạt 362 Bản Ghi)**:
+    * **Làm rõ thắc mắc số 412 của người dùng**:
+      - Trong CSDL gốc `AWN`, cột `id` có khoảng nhảy cách quãng (gaps) nên bản ghi cuối cùng mang `id = 412` (`mount_80_1`), nhưng thực chất bảng chỉ có 341 dòng dữ liệu thực tế.
+      - 345 file ảnh thực tế trên ổ cứng nhiều hơn 341 dòng dữ liệu do thiếu 21 file chiêu thức Tuyệt Kỹ 3 phái (`Skills_24_*`, `Skills_25_*`, `Skills_26_*`) và 2 linh thú (`2_mount_70_1`, `hat_truoc_ngang_0`).
+    * **Thực thi nâng cấp**:
+      - Đã bổ sung trọn vẹn 21 hoạt ảnh này vào [img_by_name_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/img_by_name_bakhi.sql) với `n_frame = 1`.
+      - Tổng số bản ghi đạt **362 dòng** (`has_BOM = False`), khớp 100% với toàn bộ file ảnh trong `data/img_by_name`.
+      - Tuân thủ quy tắc: KHÔNG tự động nạp vào MySQL.
+
+* **2026-11-23**:
+  * **Đồng Bộ Toàn Diện Tài Nguyên Hoạt Ảnh `data/img_by_name/` Từ AWN Sang NroBaKhi**:
+    * **Thực thi**: Xóa thư mục cũ và sao chép toàn bộ cây thư mục `SRC GAME/AWN_Version/AWN_Version/data/img_by_name/` sang `ToolCaiGameV3/Source/NroBaKhi/data/img_by_name/`.
+    * **Kết quả**:
+      - `x1`: 345 file ảnh PNG.
+      - `x2`: 345 file ảnh PNG.
+      - `x3`: 345 file ảnh PNG.
+      - `x4`: 345 file ảnh PNG (tổng cộng 1.380 file ảnh sắc nét).
+      - Bao phủ đầy đủ 100% 341 hoạt ảnh trong [img_by_name_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/img_by_name_bakhi.sql).
+      - Đã chạy kiểm tra biên dịch `compile_check.bat` đạt `[COMPILE_SUCCESS]`.
+
+* **2026-11-23**:
+  * **Giải Mã Kiến Trúc 2 Ảnh Rương Đồ (Client Npc.cs:222 & Panel.cs:6241) & Hoàn Thành 4 Bảng Mẫu `img_by_name_bakhi`, `radar_bakhi`, `task_badges_template_bakhi`, `task_kol_template_bakhi`**:
+    * **Giải thích 2 hình ảnh người dùng gửi**:
+      1. **Ảnh 1 (`265.png`)**:
+         - Tệp `data/icon/x4/265.png` (kích thước 96x68 px, rương đóng nắp màu cam viền bạc).
+         - Trong Client Unity [Npc.cs:220–222](file:///d:/NgocRongBaKhi/Mod-nro-unity/Assets/Scripts/Npc.cs#L220-L222):
+           ```csharp
+           if (template.npcTemplateId == 3)
+           {
+               SmallImage.drawSmallImage(g, 265, cx, cy, 0, mGraphics.BOTTOM | mGraphics.HCENTER);
+           }
+           ```
+           Client hardcode gọi trực tiếp SmallImage ID **265** để vẽ chiếc rương đóng nắp tại tọa độ `(cx, cy)` ngoài bản đồ cho NPC #3 (Rương đồ).
+      2. **Ảnh 2 (Hộp thoại Rương mở nắp)**:
+         - Là giao diện bảng hội thoại / rương đồ trong game với tiêu đề `"Rương đồ"`.
+         - Trong Client Unity [Panel.cs:6238–6243](file:///d:/NgocRongBaKhi/Mod-nro-unity/Assets/Scripts/Panel.cs#L6238-L6243):
+           ```csharp
+           case 2: // Tab Rương đồ (Box)
+               if (currentTabIndex == 0)
+               {
+                   SmallImage.drawSmallImage(g, 526, X + 25, 50, 0, 33);
+                   paintItemBoxInfo(g);
+               }
+           ```
+           Client hardcode gọi trực tiếp SmallImage ID **526** (kích thước 116x168 px, rương gỗ mở nắp chào đón người chơi lưu trữ đồ) làm Avatar góc trái phía trên của Panel Rương đồ.
+      3. **Kết luận**:
+         - Thiết lập trước đó trong [npc_template_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/npc_template_bakhi.sql): `(3, 'Rương đồ', 74, 75, 265, 526)` là hoàn toàn chuẩn xác và tương thích 100% với Client (Map Icon = 265, Avatar Panel = 526).
+    * **Thiết kế & Xuất 4 Bảng Dữ Liệu SQL**:
+      1. **`img_by_name_bakhi.sql`** (341 bản ghi từ AWN):
+         - Khóa chính `id` AUTO_INCREMENT, UNIQUE KEY `name`, `n_frame` int(11).
+         - Tương thích 100% `Manager.java:497` (`select name, n_frame from img_by_name`). Bao phủ toàn bộ hiệu ứng, aura, sprites mới của game.
+      2. **`radar_bakhi.sql`** (21 bản ghi từ `nrobakhi`):
+         - Giữ nguyên 13 cột chuẩn: `id, iconId, rank, max, type, mob_id, body, name, info, options, require, require_level, aura_id`.
+         - Bọc backticks chuẩn ` `require` ` cho từ khóa MySQL reserved keyword.
+         - Tương thích 100% `Manager.java:916-950` (Server đọc cả `rd.Require` và `rd.RequireLevel`).
+      3. **`task_badges_template_bakhi.sql`** (18 bản ghi từ `nrobakhi`):
+         - Khớp 100% 18 hằng số trong `ConstTaskBadges.java` và `BadgesTaskService.java` (ID 1 đến 18).
+         - Phần thưởng `idBadgesReward` là ID danh hiệu thật (1286, 1287, 1300, 240, 242, 243, 247, 253, 256, 226).
+      4. **`task_kol_template_bakhi.sql`** (7 bản ghi từ AWN):
+         - 7 nhiệm vụ đại sứ KOL (ID 0 đến 6) tích hợp hệ thống `KOLProgressData.java`.
+    * **Kết quả**:
+      - Đã xuất 4 file SQL tại `ToolCaiGameV3/scratch/SQL/`:
+        + [img_by_name_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/img_by_name_bakhi.sql) (341 bản ghi, UTF-8 không BOM).
+        + [radar_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/radar_bakhi.sql) (21 bản ghi, UTF-8 không BOM).
+        + [task_badges_template_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/task_badges_template_bakhi.sql) (18 bản ghi, UTF-8 không BOM).
+        + [task_kol_template_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/task_kol_template_bakhi.sql) (7 bản ghi, UTF-8 không BOM).
+      - **Tuân thủ nghiêm ngặt chỉ thị: KHÔNG tự động import vào MySQL**.
+
+* **2026-11-23**:
+  * **Thiết Kế & Chuẩn Hóa 4 Bảng Mẫu `caption_bakhi`, `data_badges_bakhi`, `achievement_template_bakhi`, `flag_bag_bakhi`**:
+    * **Mục tiêu**: Nghiên cứu, đối chiếu và thống nhất 4 bảng dữ liệu từ 5 CSDL (`nrobakhi`, `awn`, `nronew`, `nro2014`, `teamobi`) cùng mã nguồn Java Server `Service.java`, `Manager.java`, `ConstTaskBadges.java`, `AchievementService.java`.
+    * **Phát hiện & Kiến trúc kỹ thuật**:
+      1. **`caption_bakhi`** (25 mốc danh hiệu từ 1.000 đến 180 tỷ):
+         - Giải quyết câu hỏi của người dùng: Khi mở giới hạn lên 180 tỷ thì caption phải mở rộng tương ứng.
+         - CSDL cũ `AWN` dừng lại ở mốc 100 tỷ (`Chưa update`), còn `nronew` đến 160 tỷ.
+         - Thiết kế bảng `caption_bakhi` gồm 25 mốc hoàn chỉnh: Mốc 1..19 giữ nguyên danh hiệu kinh điển (Tân thủ -> Giới Vương Thần cấp 3); Mốc 20..22 (90B -> 115B: Thần Hủy Diệt cấp 1..3); Mốc 23..24 (130B -> 150B: Thiên Sứ cấp 1..2); Mốc 25 (180B: Đấng Sáng Tạo).
+      2. **`data_badges_bakhi`** (18 danh hiệu):
+         - Khớp 100% ID định danh trong `ConstTaskBadges.java` (IDs 1..9, 12..18).
+         - Sửa lỗi đảo ngược `param`/`id` ở danh hiệu KOL (ID 18).
+         - Bổ sung 2 danh hiệu mùa đông/tay nhanh từ AWN (ID 19, 20).
+      3. **`achievement_template_bakhi`** (20 thành tựu):
+         - Khớp 100% 20 thành tựu của `nrobakhi` và `teamobi`, đầy đủ phần thưởng ngọc xanh (`money`) và mức tích lũy (`max_count`).
+      4. **`flag_bag_bakhi`** (220 cờ đeo lưng / balo / cánh):
+         - Tích hợp trọn vẹn 220 mẫu cờ từ AWN (thay vì 156 mẫu cũ thiếu dữ liệu).
+         - Sửa lỗi số âm `-13949` ở ID 138 thành `13949`, dọn sạch `\r\n` rác ở ID 136, sửa lỗi thiếu sprite hoạt ảnh ở ID 73..76 và các ID 151..156 không còn bị gán tên rỗng.
+    * **Kết quả**:
+      - Đã xuất 4 file SQL hoàn chỉnh tại `ToolCaiGameV3/scratch/SQL/`:
+        + [caption_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/caption_bakhi.sql) (25 bản ghi, UTF-8 không BOM).
+        + [data_badges_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/data_badges_bakhi.sql) (18 bản ghi, UTF-8 không BOM).
+        + [achievement_template_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/achievement_template_bakhi.sql) (20 bản ghi, UTF-8 không BOM).
+        + [flag_bag_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/flag_bag_bakhi.sql) (220 bản ghi, UTF-8 không BOM).
+      - **Tuân thủ nghiêm ngặt chỉ thị: KHÔNG tự động import vào MySQL**.
+
+* **2026-11-23**:
+  * **Thiết Kế & Chuẩn Hóa 3 Bảng Mẫu `skill_template_bakhi`, `side_task_template_bakhi`, `power_limit_bakhi`**:
+    * **Mục tiêu**: Nghiên cứu, đối chiếu và chuẩn hóa 3 bảng kỹ năng, nhiệm vụ phụ hàng ngày Bò Mộng và giới hạn chỉ số sức mạnh từ 5 CSDL (`nrobakhi`, `awn`, `nronew`, `nro2014`, `teamobi`) cùng mã nguồn Java Server `Manager.java`, `DataGame.java`, `NPoint.java`.
+    * **Phát hiện & Kiến trúc kỹ thuật**:
+      1. **`skill_template_bakhi`** (27 bản ghi, 3 phái x 9 ô slot):
+         - Khóa chính chuẩn: `PRIMARY KEY (nclass_id, id)` và chỉ mục `KEY (nclass_id, slot)`.
+         - Slot 0 đến 6: Kỹ năng chiến đấu & hỗ trợ căn bản của 3 hành tinh.
+         - Slot 7: Kỹ năng Khiên Năng Lượng (`id = 19`) cho cả 3 phái (học tại sư phụ).
+         - Slot 8: Kỹ năng Tuyệt Kỹ tối thượng học qua Sách Tuyệt Kỹ (`id = 24` Super Kamejoko Trái Đất, `id = 26` Ma phong ba Namếc, `id = 25` Cađíc liên hoàn chưởng Xayda - max point 9).
+         - Bảo toàn đầy đủ cấu trúc JSON mảng chi tiết thông số từng cấp kỹ năng và tương thích 100% với `Manager.java:440-484` và `DataGame.java:135-185`.
+      2. **`side_task_template_bakhi`** (59 bản ghi: ID 0 -> 58):
+         - Khóa chính: `PRIMARY KEY (id)`.
+         - Khớp 100% dữ liệu đồng nhất trên cả 5 CSDL và tương thích `Manager.java:574-597`.
+         - Chứa đầy đủ các khoảng mục tiêu số lượng theo 5 cấp độ khó (Dễ, Vừa, Khó, Siêu khó, Địa ngục) cho nhiệm vụ hàng ngày tại Thần Mèo Karin.
+      3. **`power_limit_bakhi`** (14 bản ghi: ID 0 -> 13):
+         - Khóa chính: `PRIMARY KEY (id)` đại diện cho bậc giới hạn sức mạnh (`player.nPoint.limitPower`).
+         - Khắc phục lỗi hardcode trong `NPoint.java:1815-1880` (Mốc 0 -> 9: 18 tỷ đến 90 tỷ).
+         - Mở rộng thêm 4 mốc cao cấp (Mốc 10 -> 13: 100 tỷ, 130 tỷ, 150 tỷ, 180 tỷ) theo chuẩn AWN.
+         - Chuyển đổi từ MyISAM/latin1 cũ sang chuẩn InnoDB/utf8mb4_unicode_ci hiện đại.
+    * **Kết quả**:
+      - Đã xuất 3 file SQL hoàn chỉnh tại `ToolCaiGameV3/scratch/SQL/`:
+        + [skill_template_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/skill_template_bakhi.sql) (27 bản ghi, UTF-8 không BOM).
+        + [side_task_template_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/side_task_template_bakhi.sql) (59 bản ghi, UTF-8 không BOM).
+        + [power_limit_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/power_limit_bakhi.sql) (14 bản ghi, UTF-8 không BOM).
+      - **Tuân thủ nghiêm ngặt chỉ thị: KHÔNG tự động import vào MySQL**.
+
+* **2026-11-23**:
+  * **Thiết Kế & Chuẩn Hóa 2 Bảng Nhiệm Vụ Mẫu `task_main_template_bakhi` & `task_sub_template_bakhi`**:
+    * **Mục tiêu**: Nghiên cứu, đối chiếu và thống nhất hệ thống nhiệm vụ chính tuyến và nhiệm vụ con từ cả 5 CSDL hiện có (`nrobakhi`, `awn`, `nronew`, `nro2014`, `teamobi`) để tạo ra 2 file script SQL chuẩn Ba Khi.
+    * **Phát hiện cốt lõi từ 5 CSDL & Code Server**:
+      - Nhóm 30 Nhiệm vụ (`nrobakhi`, `teamobi`, `nro2014` - ID 0..29): Khớp 100% logic máy chủ Java `TaskService.java` và hằng số `ConstTask.java`.
+        + Ví dụ: `TASK_20` (Tiểu đội sát thủ), `TASK_21` (Fide), `TASK_22` (Trunks), `TASK_26` (Xên bọ hung), `TASK_27` (Cuộc dạo chơi của Xên - 7 subtasks khớp 2 level Siêu bọ hung), `TASK_28` (Babidi/Mabu).
+      - Nhóm 33 Nhiệm vụ (`awn`, `nronew` - ID 0..32): Bị tách Task 8 (tìm ngọc rồng 1, 2, 3 sao) thành 3 task riêng biệt (8, 9, 10), khiến toàn bộ ID phía sau bị lệch 2 đơn vị; Task 32 bị chèn quảng cáo / văn bản thô.
+      - Câu truy vấn trong `Manager.java:549`: `SELECT ... ORDER BY task_main_template.id ASC, task_sub_template.ducvupro ASC`.
+    * **Kiến trúc & Cải tiến bảng `_bakhi`**:
+      - **`task_main_template_bakhi`** (30 bản ghi: ID 0 -> 29):
+        + Chuẩn hóa ID liên tục từ 0 -> 29.
+        + Thay thế placeholder `..` tại Task 29 bằng cột mốc hoàn thành chuẩn: `Vui lòng chờ nhiệm vụ mới` kèm mô tả chúc mừng hoàn thành cốt truyện.
+        + Chuẩn hóa dấu xuống dòng `\n` và văn phong nhiệm vụ.
+      - **`task_sub_template_bakhi`** (126 bản ghi):
+        + Chuẩn hóa khóa chính `id` int(11) AUTO_INCREMENT (1 -> 126).
+        + Bổ sung cột `step` (tinyint) đánh số thứ tự bước con trong cùng main task (0, 1, 2...).
+        + Giữ nguyên cột `ducvupro` (giá trị tương ứng `id`) để đảm bảo 100% tương thích ngược với câu lệnh query trong `Manager.java:549`.
+        + Bảo toàn trọn vẹn 7 subtasks chuẩn của Task 27 (`nrobakhi`) mà `teamobi` bị khuyết.
+    * **Kết quả**:
+      - Đã xuất 2 file SQL hoàn chỉnh:
+        + [task_main_template_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/task_main_template_bakhi.sql) (30 bản ghi, UTF-8 không BOM).
+        + [task_sub_template_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/task_sub_template_bakhi.sql) (126 bản ghi, UTF-8 không BOM).
+      - **Tuân thủ nghiêm ngặt chỉ thị: KHÔNG tự động import vào MySQL**.
+
+* **2026-11-23**:
+  * **Chuẩn Hóa & Bổ Sung Avatar/Icon Toàn Diện Cho 25 NPC Trong `npc_template_bakhi.sql`**:
+    * **Mục tiêu**: Rà soát toàn bộ 118 NPC trong [npc_template_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/npc_template_bakhi.sql), bổ sung đầy đủ tên gọi, Part và Avatar/Icon chuẩn cho 25 NPC bị thiếu icon (`avatar = 0`), thiếu Part hoặc khuyết tên.
+    * **Chi tiết chuẩn hóa**:
+      - **ID 3 (Rương đồ)**: `head: 74, body: 75, leg: 265, avatar: 526` (`265` là icon rương đóng nắp ngoài map, `526` là icon rương mở nắp khi mở bảng rương theo `Panel.cs:6241`).
+      - **ID 4 (Đậu thần)**: Gán `avatar: 241` (icon hạt đậu thần xanh chuẩn theo item 13).
+      - **ID 5 (Con mèo)**: Gán `avatar: 1209` (icon Thần Mèo Karin).
+      - **ID 6 (Khu vực)**: `leg: 545, avatar: 561` (`545` là biển chỉ dẫn ngoài map theo `Npc.cs:278`, `561` là avatar bảng khu theo `Panel.cs:6251`).
+      - **ID 24 (Rồng Thiêng)**: Gán `avatar: 1358` (icon Rồng Thần Trái Đất Shenron từ `head_avatar: 103`).
+      - **ID 27 (Rồng Thần Namec)**: Gán `avatar: 2294` (icon Rồng Thần Porunga theo `NgocRongNamecService.java:455`).
+      - **ID 50 (Trứng Mabu)**: Gán `avatar: 2164` (icon Quả Trứng Mabu theo item 568).
+      - **ID 51 (Dưa hấu)**: Gán `avatar: 4672` (icon Dưa Hấu theo chuẩn `nrobakhi` & `teamobi`).
+      - **ID 59 (Trọng tài)**: Gán `avatar: 1411` (icon Trọng tài võ đài theo NPC 22).
+      - **ID 94 (Rương Bang Hội)**: Gán `avatar: 5007` (icon Rương Tranh ngọc / Bang hội).
+      - **ID 101 (Chưa dùng)**: Đặt tên `Vô Danh` (`head: -1, body: -1, leg: -1, avatar: 0`).
+      - **Bổ sung tên cho 14 NPC sự kiện có sẵn avatar nhưng khuyết tên**:
+        + ID 75: `Đại Thiên Sứ` (Daishinkan - avatar 6578).
+        + ID 80: `Cây Nêu Tết` (avatar 12340), ID 81: `Cây Thông Noel` (avatar 14515), ID 82: `Cây Thông Noel 2` (avatar 12224).
+        + ID 83: `Sự Kiện Vu Lan` (avatar 11469), ID 84: `Bí Ngô Halloween` (avatar 7016), ID 92: `Lồng Đèn Trung Thu` (avatar 11640).
+        + ID 96: `Black Friday` (avatar 4687), ID 99: `Sự Kiện Valentine` (avatar 9965), ID 100: `Sự Kiện 20/10` (avatar 12691).
+        + ID 102: `Bà Hạt Mít (Sự kiện)` (avatar 1410), ID 113: `Whis (Sự kiện)` (avatar 5073), ID 115: `Thượng Đế (Sự kiện)` (avatar 1356), ID 116: `Whis (Sự kiện 2)` (avatar 5073).
+    * **Kết quả**:
+      - Cập nhật hoàn tất [npc_template_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/npc_template_bakhi.sql) với 118 bản ghi hoàn hảo, UTF-8 không BOM.
+      - **Tuân thủ quy tắc: KHÔNG tự động nạp vào MySQL**.
+
+* **2026-11-23**:
+  * **Tạo File CSDL `npc_template_bakhi.sql` Trích Xuất Từ CSDL AWN**:
+    * **Mục tiêu**: Xuất bảng mẫu `npc_template_bakhi` từ CSDL `awn` theo đúng yêu cầu người dùng, giữ nguyên vẹn 118 bản ghi liên tục (ID 0 đến 117).
+    * **Cấu trúc bảng**:
+      - `id` (int(11) PRI): Mã định danh NPC liên tục từ 0 -> 117.
+      - `name` (varchar(50)): Tên hiển thị của NPC trong game (các NPC sự kiện/trang trí giữ rỗng `''` theo chuẩn client AWN).
+      - `head`, `body`, `leg` (int(11)): Mã Part hình thể ghép sprite nhân vật.
+      - `avatar` (int(11)): Mã icon đối thoại trực tiếp của NPC.
+    * **Kết quả**:
+      - Đã tạo file [npc_template_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/npc_template_bakhi.sql) gồm 118 dòng dữ liệu đầy đủ.
+      - Định dạng UTF-8 không BOM, chuẩn MariaDB/MySQL.
+      - **Tuân thủ nghiêm ngặt chỉ thị của người dùng: KHÔNG tự động import vào CSDL đang chạy**.
+
+* **2026-11-23**:
+  * **Tạo Tab Đối Soát & Quản Lý NPC Template (5 CSDL) Trên Web Tool (`ItemOptionWeb`)**:
+    * **Mục tiêu**: Hỗ trợ người dùng trực quan hóa, tra cứu và đối sánh dữ liệu NPC từ cả 5 CSDL (`nrobakhi`, `awn`, `nronew`, `nro2014`, `teamobi`) trước khi tạo bảng `npc_template_bakhi`.
+    * **Backend**:
+      - Bổ sung endpoint `GET /api/npcs` trong [server.js](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/server.js).
+      - Hỗ trợ xem từng project hoặc đối sánh toàn diện 5 CSDL (`project=all`), tự động resolve `avatar_id` từ `head_avatar` nếu NPC chưa gán avatar, tự động phát hiện sai lệch (diff) giữa các nguồn.
+    * **Frontend**:
+      - Tạo component [NpcViewerTab.jsx](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/src/NpcViewerTab.jsx):
+        + Hỗ trợ 2 chế độ xem: 🗂️ Dạng Thẻ (Card View) và 📊 Dạng Bảng Ma Trận Đối Sánh (Table View).
+        + Bộ lọc thông minh: "Tất cả (118)", "🌟 Độc quyền AWN (25)", "⚠️ Có sai khác", "✅ Trùng cả 5 nguồn".
+        + Tìm kiếm tức thời theo Tên NPC (Bà Hạt Mít, Whis, Sói Basil...) hoặc ID.
+        + Xem chi tiết Part (Head, Body, Leg, Avatar) và modal đối sánh chi tiết từng nguồn.
+      - Tích hợp tab `🧑‍🦲 NPC (NPC Viewer)` vào [App.jsx](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/src/App.jsx).
+      - Đã chạy `npm run build` thành công xuất bundle mới `dist/assets/index-DLtgE91D.js`.
+
+* **2026-11-23**:
+  * **Tổng Hợp, Tinh Gọn & Cân Bằng Bảng Nội Tại (`intrinsic_bakhi.sql`)**:
+    * **Khảo sát & Tinh gọn**:
+      - Bỏ ID 3 (Thái Dương Hạ San) và ID 10 (Trị thương), gom Khiên NL về dùng chung (`gender = 3`).
+      - Tinh gọn bảng còn 6 cột: `id`, `name`, `param_from`, `param_to`, `icon`, `gender`.
+      - Người dùng đã đánh số lại ID liên tục `0 -> 22` (23 bản ghi).
+    * **Cân bằng cơ chế suy yếu (Raid Boss Debuff) cho 3 skill khống chế**:
+      - Quy tắc: Tăng sát thương chiêu đấm cho toàn bộ người chơi khi tấn công mục tiêu; Max % tỷ lệ nghịch với thời gian hiệu lực và đảm bảo **nhỏ hơn 20%**:
+        + **ID 9 (Thôi miên)**: Hiệu lực ngắn nhất ($5s \to 11s$) $\to$ Tỷ lệ buff cao nhất: **$6\% \to 18\%$** (Max 18%).
+        + **ID 22 (Trói)**: Hiệu lực trung bình ($5s \to 35s$, người trói phải đứng yên) $\to$ Tỷ lệ buff trung bình: **$4\% \to 14\%$** (Max 14%).
+        + **ID 16 (Biến Sôcôla)**: Hiệu lực dài nhất ($30s$ cố định) $\to$ Tỷ lệ buff thấp nhất: **$3\% \to 10\%$** (Max 10%).
+    * **Kết quả**:
+      - Cập nhật file [intrinsic_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/intrinsic_bakhi.sql).
+      - Tuân thủ nghiêm ngặt chỉ thị: KHÔNG tự động import vào MySQL.
+
+* **2026-11-23**:
+  * **Chuẩn Hóa SQL Toàn Diện Cho Map Template (`map_template_bakhi.sql`)**:
+    * **Yêu cầu**: Trích xuất dữ liệu map từ CSDL `awn`, chuẩn hóa các cột:
+      - `waypoints`: Mảng 2 chiều chuẩn JSON `[["name", minX, minY, maxX, maxY, isEnter, isOffline, goMap, goX, goY], ...]`, loại bỏ triệt để định dạng lỗi lồng chuỗi escape `["[\"...\"]"]`.
+      - `mobs`: `[[mobId, level, hp, x, y], ...]`.
+      - `npcs`: `[[npcId, x, y], ...]`.
+    * **Kết quả**:
+      - Tạo file [map_template_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/map_template_bakhi.sql) gồm 248 maps, 13 cột chuẩn (`id`, `NAME`, `zones`, `max_player`, `type`, `planet_id`, `bg_type`, `tile_id`, `bg_id`, `waypoints`, `mobs`, `npcs`, `genderType`), loại bỏ các cột rác `data` và `is_map_double`.
+      - Định dạng UTF-8 không BOM, đã kiểm tra nạp thành công 100% vào MySQL mà không phát sinh lỗi cú pháp hay mất mát dữ liệu (248/248 map).
+
+* **2026-11-23**:
+  * **Chuẩn Hóa SQL & Kiến Trúc Mob Template**:
+    * Đã loại bỏ cột `level` khỏi định nghĩa bảng và toàn bộ 127 bản ghi INSERT trong [mob_template_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/mob_template_bakhi.sql).
+    * Đồng bộ chuẩn kiến trúc Server Game NRO: cấp độ quái được phân bổ linh hoạt theo từng map trong `map_template.mobs` (`mobLevel`), bảng template chỉ giữ các thuộc tính hình thái và hành vi cơ bản (`id`, `type`, `name`, `range_move`, `dart_type`, `speed`).
+    * Đã kiểm thử nạp trực tiếp file SQL vào MySQL thành công 100% (127 bản ghi).
+
+* **2026-11-22**:
+  * **Giải Phóng Cổng 3001 & Nâng Cấp Tự Động Dọn Dẹp Cho `start_web.bat`**:
+    * **Hiện tượng**: Người dùng chạy file `start_web.bat` bị báo lỗi `Error: listen EADDRINUSE: address already in use :::3001`.
+    * **Nguyên nhân**: Do trước đó AI đã bật sẵn tiến trình ngầm phục vụ Web Tool trên cổng 3001, nên khi người dùng click `start_web.bat` mở thêm một tiến trình thứ hai sẽ bị đụng độ cổng.
+    * **Xử lý**:
+      - Đã tắt tiến trình ngầm để trả lại toàn quyền kiểm soát cổng 3001 cho người dùng.
+      - Nâng cấp file [start_web.bat](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/start_web.bat) bổ sung lệnh tự động kiểm tra `netstat` và `taskkill` giải phóng cổng 3001 nếu có tiến trình cũ chiếm dụng trước khi chạy `node server.js`, chống triệt để lỗi `EADDRINUSE`.
+
+* **2026-11-22**:
+  * **Cố Định Mặc Định Lớp Hiển Thị Theo Đúng Yêu Cầu & Lưu LocalStorage**:
+    * **Yêu cầu của người dùng**: Muốn mặc định chuẩn xác như ảnh đính kèm (BẬT: Gạch, Quái, NPC, Cổng; TẮT: Đạo Cụ, Bầu Trời, Lưới 24px) và luôn luôn giữ nguyên cấu hình này xuyên suốt khi chọn các map khác nhau mà không cần chỉnh lại hay reload.
+    * **Triển khai**:
+      - Khởi tạo giá trị mặc định chuẩn: `showTiles: true`, `showProps: false`, `showBg: false`, `showMobs: true`, `showNpcs: true`, `showWaypoints: true`, `showGrid: false`.
+      - Tích hợp cơ chế tự động đồng bộ 2 chiều với `localStorage`: Mỗi khi người dùng bấm bật/tắt bất kỳ lớp nào, trình duyệt tự lưu lại `map_layer_*`. Khi chuyển map, chuyển dự án hoặc mở lại trang, thiết lập luôn được ghi nhớ chính xác 100%.
+    * Đóng gói `vite build` xuất bundle mới `dist/assets/index-DKcSLcZu.js` (1.80s).
+
+* **2026-11-22**:
+  * **Tối Ưu Trải Nghiệm Soi Bản Đồ (Mặc định Tắt Bầu Trời / Bỏ BG)**:
+    * **Thực trạng**: Khi xem các map hang động / phó bản / trong nhà (ví dụ Map #137 Động kho báu dùng Tile #28 cát vàng, rương báu, tàu đắm), CSDL bị gán nhầm `bg_id = 0` (ảnh núi rừng đồi hoa cúc), khiến bức tường nâu đập kín nền làm giao diện cực kỳ rối mắt và khó soi chi tiết.
+    * **Giải pháp đã thực thi**:
+      - Chuyển `showBg` mặc định sang `false`.
+      - Canvas hiển thị trên nền tối trung tính `#0a0f1d` chuẩn Level Editor / Tiled Map Editor: Làm nổi bật 100% từng viên gạch, rương báu, đạo cụ, quái vật, cổng dịch chuyển và lưới tọa độ.
+      - Nếu cần xem riêng cảnh bầu trời, người dùng chỉ cần tick `[x] 🌄 Bầu Trời` hoặc chuyển sang tab `[🖼️ Chỉ Xem Bầu Trời (Background #...)]`.
+    * Đóng gói `vite build` xuất bundle mới `dist/assets/index-DGix0Am8.js` (1.59s).
+
+* **2026-11-22**:
+  * **Chẩn Đoán Lỗi Bản Đồ AWN & Tích Hợp Đạo Cụ Trang Trí `item_bg_map_data` (Map Props)**:
+    * **Nguyên nhân gốc rễ giải thích câu hỏi của người dùng**:
+      1. *Thiếu đạo cụ trang trí (`item_bg_map_data`)*: Trong game NRO, `tile_map_data` chỉ chứa các khối va chạm thô sơ, để lại nhiều hố ngầm và khoảng hở (như các cột rỗng ở hàng 18–22 của Map 211). Các khoảng hở này được Client lấp đầy bởi 42 đạo cụ trong `data/map/item_bg_map_data/211` kết hợp hình ảnh từ `data/item_bg_temp/x4/{id}.png`. Trước đây Canvas chưa vẽ lớp này nên nhìn map như bị "khoét lỗ / gãy vụn".
+      2. *Lỗi dữ liệu thật do người làm map AWN cấu hình ẩu*:
+         - **Quái vật bị bay lơ lửng hoặc chôn vùi**: Map 211 gán quái Cabira ở tọa độ `y = 312` (hàng 13, là không khí), trong khi mặt đất ở `y = 360–384` (hàng 15–16), khiến quái bay lơ lửng 48px trên không. Map 206 quái bị gán ở `y = 768` trong khi đất ở `y = 216` (chôn sâu dưới đáy map).
+         - **Gán sai hành tinh**: Các map Hủy diệt, Cereal, Sugar, Hành tinh Chết (Map 206, 210, 211, 217, 218) đều bị copy paste `planet_id = 0` (Trái Đất).
+         - **Tên map rác**: Map 212 để trống tên `""`, Map 204 đặt tên là `"204"`, hàng loạt map trùng tên `"Rừng nguyên sinh"` (182, 183, 184, 187).
+    * **Các cải tiến kỹ thuật đã thực hiện**:
+      1. Backend `server.js`:
+         - Bổ sung cache bảng `bg_item_template` (597 mẫu đạo cụ).
+         - Bổ sung API `GET /api/map-props/:mapId`: Giải mã file nhị phân `item_bg_map_data/{mapId}`, map tọa độ `(tileX * 24 + dx, tileY * 24 + dy)` và thứ tự lớp `layer`.
+         - Bổ sung API `GET /api/item-bg/:id`: Phục vụ 453 ảnh đạo cụ PNG chất lượng 4X từ `item_bg_temp/x4`.
+         - Bổ sung API `GET /api/map-diagnostics`: Tự động quét và phát hiện 103 bản đồ có vấn đề trong CSDL AWN.
+      2. Frontend `MapViewerTab.jsx`:
+         - Thêm checkbox `🌳 Đạo cụ ({count} Props)` cho phép bật/tắt hiển thị đạo cụ trang trí.
+         - Xếp chồng đa tầng: Bầu trời Parallax đáy -> Đạo cụ nền (layer 1, 3, 4) -> Gạch địa hình -> Đạo cụ tiền cảnh (layer 2) -> Waypoints -> NPC -> Mobs.
+         - Chỉ báo thông minh cho quái vật: Tự tính khoảng cách tới mặt đất thực tế. Nếu quái bị lơ lửng, vẽ đường đứt nét dóng xuống đất kèm nhãn `⚠️ [Tên] (Lơ lửng +Xpx)`.
+         - Hiển thị hộp cảnh báo bất thường trong Header và icon `⚠️` trong danh sách map.
+      3. Đóng gói `vite build` ra bundle mới `dist/assets/index-D8XRV2Ke.js` (1.44s) và khởi động Daemon Server trên cổng 3001. Biên dịch Java `compile_check.bat` thành công `[COMPILE_SUCCESS]`.
+
+* **2026-11-22**:
+  * **Tích Hợp Ma Trận Ô Gạch `tile_map_data` & Xây Dựng Bản Đồ Thế Giới 2D Interactive**:
+    * **Phản hồi của người dùng**: Người dùng chỉ ra việc Web Tool trước đó chỉ mới hiển thị ảnh bầu trời (`bg`) mà chưa hề dùng đến tệp dữ liệu nhị phân `data/map/tile_map_data/{id}` để dựng địa hình thực tế của map.
+    * **Cơ chế kỹ thuật cốt lõi trong Game NRO (`TileMap.cs` & `Map.java`)**:
+      - `tile_map_data/{id}`: Byte 0 là `tmw` (chiều rộng ô gạch), Byte 1 là `tmh` (chiều cao ô gạch). Tiếp theo là `tmw * tmh` bytes chứa giá trị `val`. Nếu `val == 0` là không khí / bầu trời; nếu `val > 0` thì lấy mảnh `val - 1` từ ảnh bộ gạch `data/tile/{tileId}` (mỗi ô kích thước $24 \times 24$ px).
+      - Địa hình này là mặt đất, vách đá, thềm gạch, sàn tàu vũ trụ... nơi người chơi di chuyển, đứng và chiến đấu.
+    * **Triển khai kỹ thuật**:
+      1. Sao chép và đồng bộ trọn bộ **43 bộ gạch địa hình (Tilesets)** vào `ToolCaiGameV3/Source/NroBaKhi/data/tile/`.
+      2. Backend `server.js`:
+         - Bổ sung API `GET /api/tile-image/:tileId`: Phục vụ dải ảnh gạch PNG theo `tileId`.
+         - Bổ sung API `GET /api/tile-map/:mapId?project={id}`: Đọc và giải mã trực tiếp file nhị phân `tile_map_data/{mapId}` thành ma trận mảng `tiles[]` cùng kích thước pixel `pxW, pxH`.
+      3. Frontend [MapViewerTab.jsx](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/src/MapViewerTab.jsx):
+         - Xây dựng chế độ xem **`🗺️ Bản Đồ Thế Giới (tile_map_data)`** với Canvas 2D:
+           * Vẽ nền trời Parallax phủ tràn toàn bộ chiều rộng map.
+           * Cắt và ghép chính xác từng ô gạch $24 \times 24$ px từ `tile_map_data`.
+           * Vẽ vị trí Quái vật, NPC, Cổng chuyển map (Waypoints) tại đúng tọa độ thực tế.
+           * Hỗ trợ thanh cuộn ngang/dọc, bộ chuyển đổi tỷ lệ thu phóng `0.5x, 0.75x, 1.0x (Chuẩn game), 1.25x`.
+           * Bổ sung thanh công cụ bật/tắt từng lớp hiển thị (Gạch địa hình, Bầu trời, Quái vật, NPC, Cổng chuyển map, Lưới tọa độ 24px).
+           * Soi tọa độ thực tế `(X, Y)`, chỉ số ô gạch `[Cột, Hàng]` và `Tile ID` khi rê chuột trên màn hình.
+      4. Đóng gói `npm run build` thành công xuất ra bundle mới `dist/assets/index-CmNmIkmY.js` (1.49s).
+    * **Trạng thái**: Hoàn thành 100%.
+
+* **2026-11-22**:
+  * **Khắc Phục Triệt Để Lỗi "Sai Hình Cả 5 Src" Trong Tab Bản Đồ (Map Viewer)**:
+    * **Nguyên nhân gốc rễ đã xác định**:
+      1. *Lỗi ảnh nền*: Bản cũ tải nhầm tệp `item_bg_temp/x4/{id}.png` (là vật thể đạo cụ đặt trên mặt đất như gốc cây, nhà cửa) thay vì ảnh bầu trời/cảnh quan. Chuẩn Client Unity (`GameCanvas.loadBG` & `paintBGGameScr`) tải các lớp Parallax xếp chồng: `b{bgId}0.png`, `b{bgId}1.png`, `b{bgId}2.png`, `b{bgId}3.png`...
+      2. *Lỗi icon quái vật*: Bản cũ tải nhầm `/icon/{m.mobTemplateId}.png` (là icon vật phẩm trang bị, ví dụ ID 1 là áo vải Ba-đốt màu cam) thay vì sprite quái vật.
+      3. *Lệch cấu trúc CSDL của `SRC NRO NEW 01`*: Dự án `nronew` không có các cột `type`, `planet_id`, `bg_type`, `tile_id`, `bg_id` riêng lẻ mà đóng gói thành mảng JSON trong cột `data = [type, planet_id, bg_type, tile_id, bg_id]`.
+    * **Các cải tiến kỹ thuật đã thực hiện**:
+      1. *Cảnh quan Parallax Đa Lớp*:
+         - Sao chép 163 tệp ảnh nền 4X chất lượng cao vào `ToolCaiGameV3/Source/NroBaKhi/data/bg`.
+         - Bổ sung API `/api/bg-layers/:bgId` tự động quét danh sách lớp ảnh của từng bgId.
+         - Cập nhật route `/bg/:filename` loại bỏ triệt để thư mục `item_bg_temp`, chỉ phục vụ ảnh nền game.
+         - Cập nhật [MapViewerTab.jsx](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/src/MapViewerTab.jsx): Render toàn bộ các lớp `bgLayers` xếp chồng với `position: absolute`, `objectFit: cover`, `objectPosition: bottom center`, tái hiện 100% bầu trời và đồi núi như trong game Client. Thêm danh sách thumbnail từng lớp ảnh bên dưới.
+      2. *Sprite Quái Vật Đích Thực*:
+         - Xây dựng API `/api/mob-image/:id`: Trích xuất trực tiếp khối dữ liệu PNG chuẩn từ offset `pngPos` trong `data/mob/x4/{id}` với fallback đa dự án và hỗ trợ đặc biệt cho Boss Hirudegarn Mob 70.
+         - Cập nhật giao diện thẻ quái vật hiển thị sprite thực tế sắc nét với `image-rendering: pixelated`, kèm nút bấm `[Xem quái ↗]` chuyển thẳng sang Tab Mob Viewer.
+      3. *Đồng bộ tương thích 100% cho CSDL cả 5 dự án*:
+         - Cập nhật `/api/maps` và `/api/map/compare/:id` tự động nhận diện và bóc tách `r.data` của `nronew` thành `planetId, tileId, bgId`.
+      4. *Kiểm tra & Nghiệm thu*:
+         - Chạy script kiểm thử [test_map_viewer.js](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/test_map_viewer.js): Đạt 100% cho cả 6 mục (bgLayers, tải ảnh bg, sprite Khủng long 25.5KB, 248 map AWN, 163 map NRO NEW 01, đối chiếu 5 dự án).
+         - Biên dịch `vite build` xuất bundle mới `dist/assets/index-CA4uNhaL.js` (1.21s).
+         - Chạy `compile_check.bat` đạt `[COMPILE_SUCCESS]`. Khởi động API daemon server trên cổng 3001.
+    * **Trạng thái**: Hoàn thành 100%.
+
+* **2026-11-22**:
+  * **Tạo Tab Bản Đồ (Map Viewer) Đa Dự Án Trên Web Tool**:
+    * Sửa `ToolCaiGameV3/ItemOptionWeb/server.js`:
+      - Bổ sung cấu hình `mapDir` và `bgDir` cho 5 dự án trong `PROJECTS_CONFIG`.
+      - Xây dựng API `/api/maps?project={id}`: Tải toàn bộ map, phân tích kích thước từ file nhị phân `tile_map_data/{id}` (`tmw`, `tmh`), giải mã chuỗi JSON `waypoints`, `mobs`, `npcs` và map tên quái/avatar NPC tương ứng.
+      - Xây dựng API `/api/map/compare/:id`: Đối chiếu chéo 1 Map ID giữa 5 dự án cùng lúc.
+      - Xây dựng route tĩnh `/bg/:id.png` phục vụ ảnh nền x4 độ phân giải cao từ kho ảnh gốc (453 tệp ảnh).
+    * Tạo component mới [MapViewerTab.jsx](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/src/MapViewerTab.jsx): Hỗ trợ thanh chuyển 5 dự án, bộ lọc 4 hành tinh (Trái Đất, Namếc, Xayda, Vũ Trụ/Phó Bản), xem ảnh nền background, danh sách quái vật, NPC, waypoints và tab so sánh 5 dự án.
+    * Tích hợp Tab `🗺️ Bản Đồ (Map Viewer)` vào [App.jsx](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/src/App.jsx), build Vite bundle và chạy daemon server trên cổng 3001.
+
+* **2026-11-22**:
+  * **Cập nhật 66 loại đạn cho 127 quái vật trong `mob_template_new.sql`**:
+    * Sửa `ToolCaiGameV3/scratch/SQL/mob_template_new.sql`: Thay thế toàn bộ 127 dòng INSERT với các giá trị `dart_type` phân bổ đều trên 66 loại đạn hợp lệ (#0..#66, ngoại trừ #63 bị khuyết đầu đạn). Từng họ quái vật được gán đúng đạn theo đặc trưng: Khủng long (hơi thở rồng #1-#3), Robot Red Ribbon (tên lửa Bazooka #49-#50), Lính Fide (tia laze súng trường #39-#41), Xên con (cầu Masenko #54), Quái Babidi (cầu Majin #58-#62), Boss Hirudegarn (đại chưởng #66).
+    * Đã nạp thành công vào MySQL `nrobakhi`: Bảng `mob_template_new` đạt 127 quái và 66 distinct `dart_type`.
+    * Ghi nhận Patch 012 vào `ToolCaiGameV3/SQL_PATCHES.md`.
+
+* **2026-11-22**:
+  * **Hỗ trợ Đa Dự án cho Dart Viewer**:
+    * Sửa `ToolCaiGameV3/ItemOptionWeb/server.js`: Bổ sung đường dẫn `dartFile` cho từng dự án trong `PROJECTS_CONFIG` (`AWN_Version`, `SRC NRO NEW 01`, `SRC_2014_KinhDoanh`, `Teamobi2026`, `NroBaKhi`). Cho phép API `/api/darts?project={id}` đọc đúng tệp nhị phân `dart` riêng của dự án đó.
+    * Sửa `ToolCaiGameV3/ItemOptionWeb/src/DartViewerTab.jsx`: Hook `fetchDarts` phụ thuộc vào `[selectedProject]`, cập nhật động đường dẫn hiển thị `Tệp dữ liệu gốc`, số lượng types trong `Danh Sách Đạn ({dartsList.length})` (ví dụ: `nronew` hiển thị `64 Types`, `awn` hiển thị `67 Types`) và tự động lọc danh sách quái vật sử dụng tương ứng.
+    * Build lại Vite bundle và khởi động lại API server trên cổng 3001.
+
+* **[Giải Thích & Bổ Sung Hiển Thị Viền Hào Quang `tailBorder` và Tia Sét `xd1/xd2` Của Đạn #41]**:
+  * **Thắc mắc của người dùng**:
+    - Khi xem đạn #41, người dùng thấy có quầng sáng màu vàng bọc quanh tên lửa đỏ và hỏi: *"Màu vàng ở đâu ra vậy?"*.
+  * **Giải thích nguyên nhân gốc rễ**:
+    - Trong file gốc `data/update_data/dart` của Teamobi:
+      + Đạn #41 gồm đầu đạn `head = [1081, 1083, 1082]` (tên lửa đỏ).
+      + Đuôi `tail = [66, 66, 66]` (hạt khói nhỏ xanh nhạt ở phía sau).
+      + Viền đuôi `tailBorder = [484, 484, 485]` (là các icon ngọn lửa vàng rực `#f8f848` bọc quanh tên lửa).
+      + Hiệu ứng tia sét `xd1 = [274, 277, 278]`, `xd2 = [279, 276, 275]` với tỉ lệ `xdPercent = 50%` (là các tia điện vàng chanh `#eaff05` xẹt xung quanh).
+    - Trước đó bản mô phỏng cũ bị thiếu hàm vẽ `tailBorder` nên không hiện màu vàng; khi nâng cấp động cơ chuẩn Client Unity thì hiệu ứng lửa vàng này được vẽ đầy đủ.
+  * **Cải tiến trên giao diện Web (`DartViewerTab.jsx`)**:
+    - Thêm mục preview hiển thị hình ảnh chi tiết của **`tailBorder` (Icon 484, 485)** và **`xd1/xd2` (Icon 274..279)** để người dùng thấy rõ từng ảnh cấu thành màu vàng.
+    - Thêm 2 checkbox `[x] Viền hào quang (tailBorder)` và `[x] Tia xung điện (xd1/xd2)` ngay trên thanh công cụ để người dùng có thể chủ động bật/tắt để kiểm chứng và so sánh khi bắn đạn trần.
+    - Đã build lại bundle Vite `index-ChYvS-RA.js` (1.24s).
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Chuẩn Hóa Động Cơ Mô Phỏng Đạn Bay Khớp 100% Client Unity `MonsterDart.cs`]**:
+  * **Hiện tượng & Phản hồi của người dùng**:
+    - Người dùng xem trên web thấy đạn bay bị loạn xạ, lộn xộn, góc xoay không đúng với Client gốc của game.
+  * **Nguyên nhân kỹ thuật đã phát hiện**:
+    - Code mô phỏng Canvas trước đó lặp luân phiên mảng `headIcons` như hoạt ảnh chuyển frame thay vì chọn đúng góc bay.
+    - Dùng `ctx.rotate(angle)` trên các icon đầu đạn vốn đã được vẽ theo hướng nghiêng từ trước, gây hiện tượng xoay kép làm đạn bay xiên vẹo/lộn nhào.
+    - Đuôi đạn không áp dụng cơ chế sinh hạt `SmallDart` và đếm tuổi thọ `index >= tail.length` của Client Unity.
+  * **Giải pháp khắc phục**:
+    1. Đưa toàn bộ cấu trúc toán học từ `MonsterDart.cs` vào `DartViewerTab.jsx`:
+       - `ARROWINDEX` (16 phân vùng góc trên vòng tròn 360 độ).
+       - `FRAME` (chọn chính xác `0: đầu ngang`, `1: đầu chéo`, `2: đầu đứng`).
+       - `TRANSFORM` (ma trận lật ảnh J2ME/Unity: `TRANS_NONE`, `TRANS_MIRROR`, `TRANS_ROT90`, `TRANS_ROT180`, `TRANS_ROT270`...).
+    2. Vẽ hạt đuôi đạn chuẩn xác: Hạt đuôi được thả lại tại tọa độ điểm rơi và giữ nguyên góc gốc (`trans = 0`), tự động tan biến khi hết tuổi thọ `tail.length`.
+    3. Hỗ trợ hiển thị cả `headBorder`, `tailBorder` và tia điện xung kích ngẫu nhiên `xd1/xd2` nếu có `xdPercent`.
+    4. Bổ sung trọn bộ 8 góc bắn chuẩn ($0^\circ, 45^\circ, 90^\circ, 135^\circ, 180^\circ, 225^\circ, 270^\circ, 315^\circ$) kèm tính năng **Click chuột trực tiếp lên màn hình Canvas để ngắm bắn tự do theo góc bất kỳ**.
+    5. Đã build lại bundle Vite `index-COg3ve4C.js` (1.16s) và chạy kiểm tra `compile_check.bat` đạt `[COMPILE_SUCCESS]`.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Khắc Phục Lỗi Danh Sách Đạn (0) & Đóng Gói Dữ Liệu Đạn Vào Frontend Bundle]**:
+  * **Yêu cầu & Hiện tượng lỗi**:
+    - Người dùng gửi ảnh màn hình Tab Dart Viewer bị `Danh sách đạn (0)`, `Không tìm thấy loại đạn nào phù hợp`, màn hình mô phỏng đen.
+  * **Nguyên nhân gốc rễ**:
+    - Tiến trình Node Server cũ (PID 21872) chạy từ đầu phiên chưa có route `/api/darts` nên trả về lỗi `404 Cannot GET /api/darts`.
+    - Frontend chỉ phụ thuộc vào `fetch('/api/darts')` nên khi API 404 thì danh sách bị rỗng `[]`.
+  * **Giải pháp khắc phục triệt để**:
+    1. Đóng gói trực tiếp `ToolCaiGameV3/scratch/dart_data.json` vào thư mục `src/dart_data.json` của Frontend và import vào `DartViewerTab.jsx` cũng như `MobViewerTab.jsx`. Ngay khi mount, component luôn có sẵn 67 loại đạn, không phụ thuộc vào độ trễ mạng hay API.
+    2. Dừng tiến trình cũ PID 21872 và khởi động lại Web Server Express mới trên cổng 3001. Kiểm tra xác thực `GET /api/darts` trả về `200 OK` với đầy đủ 67 loại đạn.
+    3. Biên dịch lại bundle Vite: `npm run build` thành công trong 1.27s xuất ra `dist/assets/index-RkXWUD1K.js`.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Xây Dựng Tab Chuyên Biệt `DartViewerTab.jsx` & Định Vị Thư Mục Ảnh Đạn]**:
+  * **Yêu cầu người dùng**:
+    - Thắc mắc hình ảnh của loại đạn được lưu ở đâu.
+    - Yêu cầu xây dựng một tab nhỏ riêng biệt của dự án để hiển thị hình ảnh và mô phỏng của loại đạn đó (thay vì chỉ xem popup).
+  * **Giải thích vị trí hình ảnh**:
+    - Trong file nhị phân `data/update_data/dart`, game chỉ lưu các ID số nguyên của các mảnh ghép.
+    - Hình ảnh thực tế của đầu đạn và đuôi đạn chính là các file ảnh PNG (Icon/SmallImage) lưu tại thư mục:
+      [`ToolCaiGameV3/Source/WebTeamobi/icon/`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebTeamobi/icon/) (ví dụ: `54.png`, `55.png`, `730.png`, `731.png`...).
+    - Lý do lúc nãy trên màn hình hiện `N/A`: Do Web Server Node.js lúc đó đang chạy phiên bản cũ trước khi có API `/api/darts`. Sau khi restart `start_web.bat`, dữ liệu sẽ nạp đầy đủ 100%.
+  * **Các tính năng của Tab `DartViewerTab.jsx` mới**:
+    1. Tích hợp nút Tab thứ 3 trên Header: `🚀 Đạn & Chưởng (Dart Viewer)`. Hỗ trợ lưu URL `?tab=darts&dart=...`.
+    2. Cột trái: Danh sách 67 loại đạn với ô tìm kiếm theo ID hoặc tên quái, preview icon nhỏ và đếm số lượng quái sử dụng.
+    3. Cột phải - Màn hình Canvas 2D: Mô phỏng viên đạn bay trong không gian 2D với đầu đạn xoay góc hướng bay (0°, 45°, 90°, 180°, 270°) và đuôi hạt sáng/khói kéo dài phía sau theo chuẩn `MonsterDart.cs`.
+    4. Cột phải - Bảng Icon: Hiển thị toàn bộ từng ảnh PNG phóng to của Đầu đạn (`head`) và Đuôi đạn (`tail`) với mã ID icon cụ thể.
+    5. Cột phải - Danh sách Quái vật: Liệt kê chi tiết toàn bộ các loài quái đang sử dụng loại đạn này kèm nút xem nhanh quái.
+    6. Đã chạy `npm run build` thành công trong 1.38s xuất ra bundle production.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Tích Hợp Thư Viện Đạn & Tia Chưởng (Dart Types) Lên Web Tool `ItemOptionWeb`]**:
+  * **Yêu cầu người dùng**:
+    - Hiển thị dữ liệu `dart` từ file `data/update_data/dart` lên giao diện trang web.
+  * **Các bước đã thực hiện**:
+    1. **Backend API (`server.js`)**:
+       - Thêm hàm `getDartsData` giải mã trực tiếp tệp nhị phân `ToolCaiGameV3/Source/NroBaKhi/data/update_data/dart` thành 67 đối tượng DartInfo chuẩn cấu trúc Game (`dartType, id, va, head, tail, xd1, xd2...`).
+       - Thêm route `GET /api/darts` và `GET /api/dart/:type`.
+    2. **Frontend UI (`MobViewerTab.jsx`)**:
+       - Trong bảng thông số CSDL: Dòng "Kiểu đạn (Dart)" hiển thị badge `#ID`, preview hình ảnh thực tế của đầu đạn (`head`) và đuôi đạn (`tail`) bằng thẻ `<img>` từ thư mục icon, kèm nút bấm `[🚀 Xem 67 loại đạn]`.
+       - Xây dựng Modal **"Thư Viện Đạn & Tia Chưởng (Dart Types)"**:
+         + Grid hiển thị trọn vẹn 67 loại đạn.
+         + Mỗi thẻ card hiển thị ID, tốc độ `va`, icon đầu/đuôi đạn và **danh sách các loài quái vật trong game đang sử dụng loại đạn đó**.
+         + Cho phép tìm kiếm nhanh theo số `dartType` hoặc theo tên quái vật.
+         + Bấm vào tên quái trong modal sẽ tự động chuyển ngay đến màn hình mô phỏng con quái đó.
+    3. **Biên dịch**: `npm run build` thành công ra bundle mới trong 1.16s.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Trích Xuất 127 Mob Từ SRC AWN Vào Bảng `mob_template_new`]**:
+  * **Yêu cầu người dùng**:
+    - Lấy toàn bộ 127 loài quái vật từ SRC AWN, giữ đúng tên hiển thị nạp vào bảng `mob_template_new`.
+  * **Các bước đã thực hiện**:
+    1. Truy vấn trực tiếp từ CSDL `awn.mob_template` để lấy đầy đủ 127 loài quái (ID từ 0 đến 126).
+    2. Định dạng chuẩn các trường: `id`, `type`, `name`, `range_move`, `dart_type`, `level` (default 1), `speed`.
+    3. Ghi đè file tệp SQL hoàn chỉnh tại [`ToolCaiGameV3/scratch/SQL/mob_template_new.sql`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/mob_template_new.sql).
+    4. Tự động thực thi tạo bảng và chèn dữ liệu trực tiếp vào database MySQL `nrobakhi` (đã xác thực đủ 127 dòng).
+    5. Đã ghi nhận bản vá vào `ToolCaiGameV3/SQL_PATCHES.md` (Patch 006).
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Khắc Phục Triệt Để Mob 70 Hirudegarn Bị Vỡ Hình Trên Cả 5 Dự Án & Bổ Sung Form 1/Form 2]**:
+  * **Yêu cầu & Thắc mắc của người dùng**:
+    - "5 dự án, dự án nào cũng lỗi con này hết vậy" kèm theo ảnh chụp màn hình Hirudegarn bị cắt vụn thành nhiều mảnh rời rạc, chồng chéo.
+    - Lỗi màn hình đen và đụng cổng 3001 khi khởi động `start_web.bat`.
+  * **Nguyên nhân gốc rễ (Root Cause)**:
+    1. **Bản chất của Mob 70 trong game NRO**: Hirudegarn là một BigBoss khổng lồ đặc biệt. Trong client NRO gốc của Teamobi (`Mod-nro-unity/Assets/Scripts/Assets.src.g/BigBoss.cs`), client tự nạp trực tiếp tài nguyên cục bộ từ `res/effectdata/101/data.txt` và `res/effectdata/101/img.png` (Dạng 1) hoặc `effectdata/100` (Dạng 2). Client **chưa bao giờ tải file `data/mob/x*/70` từ server**.
+    2. **File text rác trong cả 5 dự án**: Người dựng server NRO từ thời đầu tiên đã tạo ra một file text dở dang `data/mob/x*/70` (`==== SMALLIMAGES ====`), trong đó các part chỉ có tọa độ $x, y$ mà không hề có chiều rộng $w$ và chiều cao $h$, đồng thời ảnh PNG ở đuôi file bị cắt cúp nhỏ xíu ($161 \times 206$). Do các bản source game (AWN, NRO New, NRO 2014, Teamobi 2026, NroBaKhi) đều sao chép bộ `data/mob` ban đầu đó nên **cả 5 dự án đều giữ nguyên file text lỗi này**.
+    3. Khi tool đọc file `data/mob/x*/70`, do thiếu $w, h$, các part bị cắt thành ô vuông giả định $26 \times 26$, làm toàn bộ cơ thể Hirudegarn bị băm vụn.
+  * **Các bước đã xử lý**:
+    1. **Trích xuất dữ liệu gốc chuẩn từ Client Unity**: Lấy nguyên bản `data.txt` (47 ImageInfo đầy đủ tọa độ $x_0, y_0, w, h$, 41 Frames) và `img.png` siêu nét ($828 \times 464$ ở x4) từ `Mod-nro-unity/Assets/Resources/res/{x1,x2,x3,x4}/effectdata/101/`.
+    2. **Đóng gói Binary chuẩn NRO & Đồng bộ cả 5 dự án**:
+       - Đóng gói chuẩn hóa thành file binary mob chuẩn Ngọc Rồng (`typeread = 0`, `dataLen`, `streamBuf`, `imgLen`, `imgBuf`).
+       - Ghi đè vào file `70` cho cả 4 độ phân giải (`x1`, `x2`, `x3`, `x4`) của **toàn bộ 5 dự án** (`NroBaKhi`, `AWN_Version`, `SRC NRO NEW 01`, `SRC_2014_KinhDoanh`, `Teamobi2026`). Quét kiểm tra xác nhận 100% cả 5 dự án đều đạt trạng thái `OK`.
+    3. **Hỗ trợ Đầy Đủ Cả 2 Dạng của Hirudegarn (Form 1 & Form 2)**:
+       - Bổ sung nút chuyển đổi: `🐛 Dạng 1 (Nguyên bản - Sâu quái)` / `👿 Dạng 2 (Biến hình - Quỷ có cánh - effectdata/100)`.
+       - Tích hợp trọn bộ Action Presets chuẩn từ `BigBoss.cs`: Đứng yên, Bay lượn, Quất đuôi, Phun lửa, Dậm đất, Chưởng Ki, Cào xé.
+    4. **Tự động Căn Chỉnh Vị Trí & Thanh Máu Theo Chiều Cao Thực Tế**:
+       - Với BigBoss có chiều cao lớn, tự động hạ tâm chân `centerY` xuống đáy canvas để thân quái hiển thị trọn vẹn.
+       - Tọa độ thanh máu và tên nhân vật được tính toán động theo đỉnh đầu cao nhất của quái (`minY` của các part), luôn nổi trên đầu quái đúng khoảng cách, không bao giờ bị đè vào mặt.
+    5. **Biên dịch**:
+       - Frontend Vite: `npm run build` thành công trong 1.19s xuất ra bundle `dist/assets/index-BWkwuvxZ.js`.
+       - Java Server: `compile_check.bat` trả về `[COMPILE_SUCCESS]`.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Hỗ Trợ Test & So Sánh Quái Vật Giữa 4 Dự Án SRC GAME + Khắc Phục Mob 70, 71, 90, 91, 109..116]**:
+  * **Yêu cầu người dùng**:
+    - Phản hồi tình trạng không có dữ liệu cho mob 70, 90, 91, 109 đến 116.
+    - Mob 71 (Vua Bạch Tuộc) hiển thị bị sai lệch khung hình.
+    - Kiểm tra 4 CSDL và dữ liệu `data/mob` trong thư mục `SRC GAME`, làm 4 tab để test quái vật của cả 4 dự án trực tiếp trên Web Tool.
+  * **Kết quả điều tra & Giải pháp kỹ thuật**:
+    1. **Khắc phục Mob 71 (Vua Bạch Tuộc)**:
+       - File `data/mob/x4/71` thực chất chứa ảnh PNG kích thước $155 \times 124$ (chất lượng 1X, do dev cũ copy đè file 1X vào thư mục x4). Trước đó code nhân cứng hệ số zoomFactor = 4 nên cắt ra ngoài biên ảnh ($sx = 111 \times 4 = 444 > 155$).
+       - Đã bổ sung công thức tính tỷ lệ động: `atlasFactor = Math.max(1, Math.round(naturalW / maxX))`. Khi gặp ảnh 1X như Mob 71, hệ số tự động là 1; khi gặp ảnh 4X chuẩn như Mob 30, hệ số tự động là 4. Mob 71 đã hiển thị hoàn hảo 100%!
+    2. **Khắc phục Mất Dữ Liệu Mob 90, 91, 109..116**:
+       - Trong CSDL `nrobakhi.mob_template` có khai báo các ID này, nhưng trên ổ đĩa `NroBaKhi/data/mob` bị thiếu mất 10 file.
+       - Kiểm tra trong `SRC GAME/AWN_Version` có đầy đủ trọn vẹn cả 127 loài quái. Đã tự động sao chép 40 file còn thiếu (10 ID x 4 độ phân giải x1, x2, x3, x4) từ AWN sang `NroBaKhi`, giúp NRO Ba Khỉ có đầy đủ 100% dữ liệu hoạt họa.
+    3. **Khắc phục Mob 70 (Hirudegarn)**:
+       - Mob 70 trong mọi mã nguồn NRO đều lưu ở định dạng text cổ điển (`==== SMALLIMAGES ====\n47\n...`). Đã bổ sung bộ parser riêng trong `server.js` giải mã 47 SmallImages và 39 Frames để render trên Canvas.
+    4. **Tích hợp Thanh Tab Chọn Dự Án (Multi-Project Switcher)**:
+       - Đã cấu hình kết nối trực tiếp vào cả 5 CSDL MySQL và 5 thư mục `data/mob`:
+         + 🌟 **AWN Version**: CSDL `awn` (127 Mob đầy đủ nhất).
+         + 🚀 **SRC NRO NEW 01**: CSDL `nronew` (84 Mob).
+         + 💼 **SRC 2014 Kinh Doanh**: CSDL `nro2014` (117 Mob).
+         + 🎮 **Teamobi 2026**: CSDL `teamobi` (119 Mob).
+         + 🐒 **NRO Ba Khỉ (Hiện tại)**: CSDL `nrobakhi` (119 Mob).
+       - Tích hợp 5 nút Tab chuyển đổi dự án ngay đầu trang Mob Viewer, hiển thị badge số lượng mob và cảnh báo `⚠️ Thiếu data` đối với các loài quái chưa có file sprite trong từng dự án.
+    5. **Biên dịch Frontend**: Đã chạy `npm run build` thành công xuất ra `dist/` trong 1.31s.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Khắc Phục Lỗi Hiển Thị Frame Hoạt Họa Quái Vật Trên Canvas (Mob Viewer Tab)]**:
+  * **Hiện tượng lỗi**:
+    - Người dùng phản hồi và gửi ảnh chụp màn hình: toàn bộ quái vật không hiển thị đúng frame, các mảnh bị vỡ rời rạc thành từng khối vuông hồng tách biệt (điển hình Mob 30 - Quỷ bay 2).
+  * **Nguyên nhân gốc rễ (Root Cause)**:
+    1. **Thiếu tỷ lệ Texture Zoom Factor**: Các thông số `x0, y0, w, h` trong cấu trúc dữ liệu `EffectData` của game NRO luôn được lưu ở tọa độ gốc **1X**. Khi người dùng xem ở thư mục `x4` (ảnh PNG phân giải 4X, 316x268), Canvas lại cắt ảnh từ tọa độ 1X mà không nhân với hệ số `zoomFactor` (4 cho x4, 3 cho x3, 2 cho x2). Điều này khiến Canvas cắt nhầm một mẩu nhỏ 1/4 kích thước ở góc trên của texture atlas thay vì đúng bộ phận (đầu, cánh, đuôi).
+    2. **Truy vấn ImageInfo theo Array Index thay vì ID**: Trong `MobViewerTab.jsx`, logic cũ lấy `imgInfos[part.idImg]`. Chuẩn Client Unity (`EffectData.getImageInfo`) là tìm theo ID (`imgInfos.find(i => i.id === part.idImg)`).
+    3. **Lỗi đảo hướng (Horizontal Flip)**: Khi quái quay sang trái (`mobDir === -1`), Canvas vừa áp dụng `ctx.scale(-1, 1)` vừa trừ bù tọa độ `(-part.dx - info.w)`, làm triệt tiêu và dịch chuyển mảnh sai vị trí. Trong khi chuẩn Unity `mGraphics.drawRegion(..., transform: 2, anchor: TOP_RIGHT)` chỉ cần `ctx.scale(-1, 1)` và giữ nguyên tọa độ cục bộ.
+  * **Các bước đã xử lý**:
+    1. Cập nhật `MobViewerTab.jsx`:
+       - Nhân `zoomFactor` vào vùng cắt texture atlas: `sx = info.x * zoomFactor`, `sy = info.y * zoomFactor`, `sw = info.w * zoomFactor`, `sh = info.h * zoomFactor`.
+       - Lấy `info` bằng `imgInfos.find(i => i.id === part.idImg)`.
+       - Chuẩn hóa lật hướng trái/phải khớp 100% với `mGraphics.cs`.
+       - Bật `ctx.imageSmoothingEnabled = false` để giữ trọn vẹn nét vẽ pixel art cổ điển không bị mờ.
+    2. Cập nhật `server.js`:
+       - Chuẩn hóa giải mã `typeread` cho cả 109 loài quái (hỗ trợ `typeread === 0/1` đọc byte và `typeread === 2` đọc short).
+       - Thêm cơ chế phòng thủ cho các loài quái đặc biệt (Hirudegarn mob 70).
+    3. Build lại production bundle với Vite (`npm run build`) thành công 100% trong 951ms.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Phát Triển Tab Quản Trị & Mô Phỏng Hoạt Họa Quái Vật (Mob Viewer Tab) Trong Tool Web ItemOptionWeb]**:
+  * **Yêu cầu người dùng**:
+    - Thêm 1 tab mới trên web `ToolCaiGameV3/ItemOptionWeb`, khi reload F5 trang vẫn giữ nguyên tab đó.
+    - Truy vấn danh sách loài quái từ bảng `mob_template` (MySQL `nrobakhi`).
+    - Giải mã trực tiếp dữ liệu hoạt họa và hình ảnh từ `data/mob/x4` (cùng tùy chọn x1, x2, x3, x4 để so sánh chất lượng ảnh).
+    - Dựa trên cơ chế vẽ hoạt họa Client Unity (`Mod-nro-unity`: `EffectData.cs` và `Mob.cs`) để render lại y chang từng con quái trên Canvas 2D.
+    - Hiển thị đầy đủ hình ảnh, bóng đổ chân, thanh máu/tên quái, các frame hoạt họa (Stand, Walk, Attack, Hurt) và Sprite sheet Texture Atlas.
+  * **Kết quả thực thi**:
+    1. **Backend API (`server.js`)**:
+       - Thêm hàm `parseMobData(mobId, zoom)` giải mã chuẩn xác cấu trúc nhị phân `EffectData` (`imgInfos`, `frames`, độ lệch `dx, dy`) và tách ảnh PNG gốc (108/109 file hỗ trợ hoàn hảo, 4 độ phân giải x1, x2, x3, x4).
+       - Thêm API `GET /api/mobs`: Lấy danh sách toàn bộ loài quái từ CSDL `mob_template`.
+       - Thêm API `GET /api/mob/:id?zoom=x4`: Lấy chi tiết template kết hợp dữ liệu sprite hoạt họa theo từng độ phân giải.
+    2. **Frontend Component (`MobViewerTab.jsx`)**:
+       - Xây dựng component giao diện chuyên nghiệp chuẩn gaming dark mode:
+         + Cột trái: Tìm kiếm theo tên/ID, lọc theo Type (Quái đất, Quái bay, Boss), danh sách card chọn quái.
+         + Cột phải: Live Canvas 2D mô phỏng quái theo nhịp tick game (Stand, Walk, Attack 1/2, Hurt), nút lật hướng Trái/Phải, Play/Pause, đổi tốc độ FPS, Zoom canvas 1x/2x/3x.
+         + Bộ chuyển đổi tức thì 4 độ phân giải Zoom: `x4 (Siêu nét)`, `x3 (Nét)`, `x2 (Chuẩn)`, `x1 (Gốc J2ME)` kèm đo dung lượng ảnh.
+         + Bảng thông số `mob_template` từ MySQL và Frame Inspector xem chi tiết từng frame tĩnh kèm Texture Atlas.
+    3. **Tích Hợp Điều Hướng Tab (`App.jsx`)**:
+       - Thêm Tab Navigation Switcher trên Header (`⚔️ Vật Phẩm` và `👾 Quái Vật`).
+       - Lưu `activeTab` vào cả `localStorage.getItem('nro_active_tab')` và URL query `?tab=mobs`, đảm bảo F5 reload trang luôn giữ nguyên trạng thái tab đang xem.
+       - Đã build Vite production (`npm run build`) thành công 100% trong 1.48s.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Thiết Kế CSDL Mới: Chuẩn Hóa Cấu Trúc Bảng item_template_new & item_option_template_new]**:
+  * **Yêu cầu người dùng**:
+    - Đánh giá bảng template mới chỉ gồm các cột cốt lõi và tích hợp ngoại hình (`id, type, gender, name, description, icon_id, part, is_up_to_up, head, body, leg`).
+    - Phân tích cơ chế thay thế `is_up_to_up` bằng Option số lượng và phản biện rủi ro logic/hiển thị Client.
+    - Xây dựng câu lệnh DDL `CREATE TABLE` kèm đầy đủ ràng buộc toàn vẹn dữ liệu (Constraints, Primary Key, Check, Indexes).
+    - Chuẩn hóa toàn bộ hệ thống phân loại 30 Type vật phẩm (Cụm A: 15 Trang bị mặc trên người, Cụm B: 14 Đồ trong túi, Cụm C: 99 Rác) và nhúng trực tiếp vào COMMENT cột `type`.
+    - Hợp nhất và phân loại toàn bộ 273 Options từ 5 CSDL (`NroBaKhi`, `AWN`, `NRO2014`, `NRONEW`, `TEAMOBI`) vào 6 Type chuẩn (`0: Chỉ số cơ bản`, `1: Hiệu ứng chiến đấu`, `2: Hạn dùng & Quy tắc`, `3: Bộ Set kích hoạt`, `4: Tiềm năng & Tiền tệ`, `5: Nội tại & Đặc biệt`).
+    - Tái cấu trúc chuẩn hóa toàn diện 92 options (Type 0: 0..20, Type 1: 21..35, Type 2: 36..49, Type 4: 50..55, Type 5: 56..69, Type 3: 70..91), bổ sung option sát thương chiêu cuối, xóa toàn bộ comment thừa, đánh số ID tăng dần liên tục từ `0` đến `91` không ngắt quãng.
+  * **Kết quả thực thi**:
+    - Đã phân tích chi tiết cơ chế chứa Item và Part qua 4 CSDL (`awn`, `nro2014`, `nronew`, `teamobi`).
+    - Đã xây dựng câu lệnh SQL DDL chuẩn hóa cho bảng `item_template_new` gồm 11 cột tối ưu, nhúng toàn bộ tài liệu định danh 30 loại item vào COMMENT cột `type`.
+    - Đã tạo bảng dữ liệu và phân loại chi tiết 273 Options tại [item_option_template_new.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/item_option_template_new.sql).
+    - Đã chuẩn hóa bộ 20 Option cho `type = 0` (ID 0..19 liên tục) kèm câu lệnh `DROP TABLE IF EXISTS` và `CREATE TABLE` hoàn chỉnh.
+    - Đã lưu trữ bản vá chính thức vào [SQL_PATCHES.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/SQL_PATCHES.md) (Patch 021, Patch 022 & Patch 023).
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Thay Thế Toàn Diện Thư Mục Data Game Từ Teamobi2026 & Xây Dựng Tool Quét Lỗi Hình Ảnh Đa Luồng]**:
+  * **Yêu cầu người dùng**:
+    - Xóa bỏ thư mục `data` cũ tại `ToolCaiGameV3/Source/NroBaKhi/data` (bị thiếu folder `x1` ở các mục `icon`, `effect`, `img_by_name`).
+    - Thay thế lại bằng thư mục `data` chuẩn đầy đủ cả `x1, x2, x3, x4` từ `SRC GAME/Teamobi2026/SRC/data` (73.105 files).
+    - Tạo một tool Python độc lập (kèm file `.bat` 1-click) để người dùng tự chạy quét toàn bộ hình ảnh trong tất cả các thư mục có `x1, x2, x3, x4`.
+    - Phát hiện các dạng lỗi ảnh: 0 byte, corrupted, ảnh dummy trong suốt 100% (như `0.png`), ảnh placeholder siêu nhỏ (<= 4x4), ảnh đơn sắc 1 màu và lệch zoom; xuất toàn bộ ra file TXT.
+  * **Kết quả thực thi**:
+    1. Đã sao chép và đồng bộ trọn vẹn 73.105 tệp tin từ `SRC GAME/Teamobi2026/SRC/data` sang `ToolCaiGameV3/Source/NroBaKhi/data`.
+    2. Đã tạo tool Python đa luồng `check_data_images.py` và script khởi chạy `run_check_images.bat` tại cả 2 vị trí:
+       - `ToolCaiGameV3/Source/NroBaKhi/`
+       - `ToolCaiGameV3/`
+    3. Đã chạy thử nghiệm nghiệm thu: Quét toàn bộ **67.841 ảnh PNG** trong **51 giây** (tốc độ ~1.315 ảnh/giây).
+    4. Báo cáo chi tiết đã được tự động tạo tại [ket_qua_check_loi_anh.txt](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/ket_qua_check_loi_anh.txt):
+       - File 0 byte: 0 file.
+       - File hỏng cấu trúc (Corrupted): 0 file.
+       - File dummy hoàn toàn trong suốt (như `0.png`, `2955.png`, `360.png`...): **68 files**.
+       - File placeholder siêu nhỏ ($1\times1$, $\le 4\times4$): **644 files**.
+       - File đơn sắc 1 màu: **19 files**.
+       - Lệch/thiếu zoom giữa x1..x4: **1.445 trường hợp**.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Kiểm Tra Đối Soát nr_part.json và Folder icons_x4 (Kho Res Icon Game/Hoisinhngocrong2025)]**:
+  * **Yêu cầu người dùng**:
+    - Kiểm tra thư mục `Kho Res Icon Game/Hoisinhngocrong2025`.
+    - Đối soát file `nr_part.json` và thư mục `icons_x4` xem trong file json có đầy đủ tất cả các part không.
+    - Kiểm tra xem trong folder `icons_x4` có những hình nào chưa có trong file json thì liệt kê ra.
+  * **Kết quả kiểm tra chi tiết**:
+    1. **Thực trạng `nr_part.json`**:
+       - Có tổng cộng **2.571 Part** (index liên tục từ `0` đến `2570`, không bị khuyết hay trùng lặp index).
+       - Phân loại part: **1.380 Head** (đầu), **598 Body** (thân), **593 Leg** (chân).
+       - Tổng số ID hình ảnh (`image id`) mà các part này tham chiếu tới là **13.988 ID** (ID từ `-9072` đến `32706`).
+       - Phát hiện 3 part có ID âm do tràn kiểu dữ liệu `readShort` signed trong Java: Part 1227 (`-2592`), Part 1954 (`-9072`), Part 2137 (`-6366`).
+    2. **Thực trạng `icons_x4`**:
+       - Có tổng cộng **14.430 file ảnh PNG** (từ `0.png` đến `32715.png`).
+    3. **Đối soát Chiều 1 (Yêu cầu chính: Hình trong `icons_x4` chưa có trong `nr_part.json`)**:
+       - Có **3.511 hình ảnh** trong `icons_x4` không được dùng trong bất kỳ part nào của `nr_part.json`.
+       - Được gom thành 449 cụm/dải ID. Trong đó có các dải item icon kinh điển (`273-545`, `927-1103`, `35-79`...) và các hình effect/skill/aura lớn kích thước lên đến 400x344 (`29123-29206`, `32324-32402`...).
+       - Đã xuất file báo cáo đầy đủ chi tiết toàn bộ 3.511 files tại: `Kho Res Icon Game/Hoisinhngocrong2025/danh_sach_hinh_chua_co_trong_nr_part.txt`.
+    4. **Đối soát Chiều 2 (Cực kỳ quan trọng cho game: Part trong `nr_part.json` bị thiếu ảnh trong `icons_x4`)**:
+       - Có **3.069 ID hình** được định nghĩa trong `nr_part.json` nhưng **KHÔNG CÓ** file PNG tương ứng trong `icons_x4`.
+       - Dẫn đến **422 part** bị thiếu ít nhất 1 mảnh ảnh (gây tàng hình/trắng xóa khi hiển thị).
+       - Đã rà soát thêm kho phụ `Hunr2025` kế bên: Tìm thấy **827 hình** trong số 3.069 hình thiếu này đang nằm ở `Hunr2025` dưới dạng `Small<id>.png`.
+       - Đã xuất file danh sách 422 part bị thiếu ảnh tại: `Kho Res Icon Game/Hoisinhngocrong2025/danh_sach_part_thieu_hinh_anh.txt`.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Kiểm Tra Toàn Diện Tính Toàn Vẹn & File Thiếu Trong Thư Mục Data Teamobi2026]**:
+  * **Yêu cầu người dùng**:
+    - Viết/sửa script `check_broken_images.py` để quét toàn bộ thư mục `data` của `Teamobi2026` chứa các thư mục con `x1, x2, x3, x4`.
+    - Kiểm tra xem folder nào thiếu file hoặc file nào bị hỏng (0 byte, lỗi header, đứt đoạn).
+    - Xuất toàn bộ kết quả chi tiết ra một file TXT.
+  * **Kết quả thực thi**:
+    1. Đã cập nhật file `check_broken_images.py` với thuật toán đa luồng (`ThreadPoolExecutor` 32 workers) kiểm tra toàn bộ 75.720 files trong 37 giây.
+    2. **Kết quả kiểm tra hỏng**: **0 file bị hỏng** (không có file rỗng 0 byte, không có file PNG sai header hay đứt đoạn chunk `IEND`).
+    3. **Kết quả kiểm tra thiếu**: Các danh mục `icon` (16.514 files), `img_by_name` (291 files), `item_bg_temp` (455 files), `mob` (109 files), `res` (1.420 files) đều đồng đều 100% giữa các zoom. Riêng `effect` có 3 file rác (`3`, `ImgEffect 3.png`, `ImgEffect 5.png`) không đồng đều.
+    4. Báo cáo đã được lưu tại `ket_qua_kiem_tra_teamobi2026.txt`.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Đồng Bộ Toàn Diện Tài Nguyên Hình Ảnh x1, x2, x3, x4 Theo Ưu Tiên Zoom Cao Nhất]**:
+  * **Yêu cầu người dùng**:
+    - Kiểm tra và đồng bộ hóa các thư mục tài nguyên `x2, x3, x4` (và `x1`) khi có file ảnh bị thiếu hoặc lệch.
+    - **Quy tắc bắt buộc**: Khi bù file cho thư mục thiếu, PHẢI ưu tiên lấy từ thư mục có zoom cao nhất (`x4` > `x3` > `x2` > `x1`). Ví dụ: `x4` thiếu mà cả `x3` và `x2` đều có thì bắt buộc phải lấy từ `x3`.
+  * **Các bước triển khai**:
+    1. **Thiết lập thuật toán phân tích & kiểm tra**:
+       - Với mỗi file bị thiếu ở thư mục đích $T$, rà soát tất cả thư mục nguồn có file đó theo thứ tự ưu tiên: `x4` $\rightarrow$ `x3` $\rightarrow$ `x2` $\rightarrow$ `x1`.
+       - Lọc bỏ các file zoom-specific đặc thù (như `[1-4]bgItem` trong `res`) và các file rác.
+    2. **Thực thi đồng bộ**:
+       - **Server Java (`ToolCaiGameV3/Source/NroBaKhi/data`)**: Đồng bộ tổng cộng **1.379 files**:
+         * `effect`: Copy `ImgEffect_281..283.png` từ `x4` sang `x2` và `x3` (6 files).
+         * `img_by_name`: Copy `aura_1028_0.png` từ `x3` sang `x2`, copy `aura_2_1.png` và `aura_1028_0.png` từ `x3` sang `x4` (3 files).
+         * `item_bg_temp`: Copy `41$43.png`, `42$46.png` từ `x3` sang `x2` và `x4` (4 files).
+         * `mob`: Copy mob `118` từ `x4` sang `x1` (1 file).
+         * `res`: Copy 1.365 files (bù 59 file thiếu ở `x4` lấy ưu tiên từ `x3` cho 39 files `31$*` và từ `x2` cho 20 files còn lại; bù cho `x1`, `x2`, `x3`).
+       - **Client (`Teamobi2026/SRC/data`)**: Đồng bộ tổng cộng **3.135 files** (bao gồm 1.741 icons, 1.365 res, 14 effects, 10 auras, 4 item bgs, 1 mob).
+    3. **Kiểm tra sau đồng bộ**:
+       - Server `icon`: `x2`, `x3`, `x4` đều đạt 17.112 files.
+       - Server `res`: `x2`, `x3`, `x4` đều đạt 1.420 files.
+       - Server `effect`: Tất cả 142 `ImgEffect_*.png` chuẩn đều có mặt đủ 100% ở mọi zoom.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Khắc Phục Lỗi Hiển Thị Danh Hiệu & Phân Tích Kiến Trúc Effect Danh Hiệu]**:
+  * **Yêu cầu & Phát hiện của người dùng**:
+    - Người dùng chỉ ra lỗi: Web Tool mở Danh hiệu (như ID 1457 X-mas) lại tải dữ liệu áo giáp cũ (`icon 2531`) từ bảng `part`.
+    - Người dùng gửi 2 ảnh:
+      * Ảnh 1: Thư mục chứa các file ảnh gốc của Danh hiệu `ImgEffect_218.png` (Đại Gia Mới Nhú), `ImgEffect_219.png` (Trùm Ước Rồng), `ImgEffect_220.png` (Trùm Săn Boss)...
+      * Ảnh 2: Giao diện Web Tool bị load nhầm mảnh áo giáp 2531 từ bảng `part` của SQL.
+    - Yêu cầu kiểm tra lại cách dự án thực sự dùng "part" của danh hiệu.
+  * **Phân tích Kiến trúc Thực tế trong Dự Án**:
+    1. **Bảng `part` trong MySQL**: Là bảng chứa các mảnh trang bị (áo, quần, đầu tóc) gốc của game từ thời Teamobi, **HOÀN TOÀN KHÔNG DÙNG CHO DANH HIỆU**.
+    2. **Cột `part` trong bảng `item_template` (cho `type = 36`)**: Thực chất là **Mã định danh Hiệu ứng (`idEffect`)**!
+    3. **Hệ thống file Effect thật**:
+       - Ảnh danh hiệu nằm tại: `ToolCaiGameV3/Source/NroBaKhi/data/effect/x2/ImgEffect_<idEffect>.png` (hoặc x1, x3, x4).
+       - File cấu trúc animation nằm tại: `ToolCaiGameV3/Source/NroBaKhi/data/effdata/DataEffect_<idEffect>`.
+       - Java Server đọc trực tiếp 2 file này từ ổ cứng qua `DataGame.sendEffectTemplate()` (Message `-66`) khi Client yêu cầu `GET_EFFDATA`.
+  * **Cải tiến trên Web Tool**:
+    1. **`server.js`**:
+       - Phục vụ tĩnh đường dẫn `/effect` trỏ tới `ToolCaiGameV3/Source/NroBaKhi/data/effect`.
+       - Viết parser giải mã nhị phân file `DataEffect_<id>` (`parseDataEffect`) để trích xuất `imgInfos` và `frames`.
+       - Trong `/api/items/:id`, nạp `title_effect = { effectId, hasImage, imgUrl, effectData }`.
+    2. **`src/App.jsx`**:
+       - Gỡ bỏ việc load nhầm dữ liệu áo quần từ bảng `part` cho Danh hiệu.
+       - Sân khấu trực quan hiển thị chuẩn 100% hình ảnh Danh hiệu thật từ `ImgEffect_<id>.png` kèm cắt sprite frame theo `DataEffect_<id>`.
+       - Hiển thị danh sách các frame animation thực tế kèm thông số `dx, dy, w, h`.
+    3. **Build thành công**: `vite build` hoàn tất không có lỗi.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Đồng Bộ Tọa Độ Part Từ Pet Gấu Ngựa Đỏ Sang Gấu Ngựa Nâu & Trắng]**:
+  * **Yêu cầu người dùng**:
+    - Lấy tọa độ part của Pet gấu ngựa đỏ (ID 1837) để sửa tọa độ part cho Pet gấu ngựa nâu (ID 1838) và Pet gấu ngựa trắng (ID 1839).
+  * **Các bước triển khai**:
+    1. Trích xuất tọa độ ($dx, dy$) chuẩn từ Part Body `2105` (`[-2, -2]`) và Part Leg `2106` của Pet 1837.
+    2. Cập nhật cho Pet 1838 (Body `2107`, Leg `2108`) và Pet 1839 (Body `2109`, Leg `2110`), giữ nguyên 100% chuỗi `iconId` của từng con.
+    3. Ghi nhận Patch 020 vào `SQL_PATCHES.md`.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Cập Nhật Icon Part 1984 Cho Pet Gấu Dâu Lotso]**:
+  * **Yêu cầu người dùng**:
+    - Sửa Part ID 1984 thay `[16074,-2,-12]` thành `[16066,-2,-12]`.
+  * **Các bước triển khai**:
+    1. Cập nhật trực tiếp bảng `part` trong CSDL MySQL `nrobakhi` cho Part ID `1984`.
+    2. Ghi nhận Patch 019 vào `SQL_PATCHES.md`.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Tích Hợp Phím Tắt Bàn Phím Căn Chỉnh Tọa Độ Part Real-Time]**:
+  * **Yêu cầu người dùng**:
+    - Cho phép sử dụng bàn phím để căn chỉnh tọa độ frame thay vì phải click chuột vào các nút ⬅️ ➡️ ⬆️ ⬇️.
+  * **Các bước triển khai**:
+    1. **Bổ sung Keyboard Event Listener trong `src/App.jsx`**:
+       - Bắt sự kiện phím điều hướng:
+         * **Mũi tên (Arrow Keys)** hoặc **W / A / S / D**: di chuyển tọa độ $dx, dy$ từng 1 pixel.
+         * **Giữ Shift + Mũi tên (hoặc Shift + WASD)**: di chuyển nhanh 5 pixel mỗi lần bấm.
+         * **Phím `[` và `]`**: chuyển nhanh sang frame trước đó hoặc frame tiếp theo mà không cần click chuột.
+         * **Tổ hợp `Ctrl + S` (hoặc `Cmd + S`)**: lưu trực tiếp dữ liệu Part hiện tại vào CSDL MySQL.
+       - Tự động bỏ qua khi người dùng đang nhập văn bản vào ô tìm kiếm, tên vật phẩm hoặc mô tả.
+    2. **Hiển thị hướng dẫn trực quan**:
+       - Thêm dòng ghi chú phím tắt trực tiếp trên thanh điều khiển vi sai dưới mỗi Part (Head, Body, Leg).
+    3. **Biên dịch & xuất bản**:
+       - Chạy `npm run build` xuất bản bundle mới vào `dist/`.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Đồng Bộ Hiển Thị Icon Khung Sân Khấu Khi Click Chọn Frame Trong Part]**:
+  * **Yêu cầu người dùng**:
+    - Khi ấn vào một frame trong part (ví dụ: Frame #4 của Leg), sân khấu hiển thị không đổi sang icon đó để căn chỉnh.
+  * **Nguyên nhân**:
+    - Sân khấu trước đó vẽ cố định theo `charFrame` (ví dụ `cf #6` khi chạy animation), khi người dùng click vào Frame #4 thì `curLegPi` vẫn bị gán theo `cfInfo` của `cf #6` (icon 16337) thay vì frame được chọn (icon 16335).
+  * **Các bước triển khai**:
+    1. **Khóa hiển thị đúng Frame đang chọn**:
+       - Bổ sung cơ chế ưu tiên: khi `selectedFrame` được kích hoạt (người dùng click vào frame), tự động dừng animation và ép `curHeadPi`, `curBodyPi`, `curLegPi` trỏ chính xác vào index của frame được click.
+       - Tự động map `charFrame` tương ứng với tư thế để giữ chuẩn gốc tọa độ cơ sở `cfInfo`.
+       - Hiển thị badge `🎯 Frame #[idx]` trên tiêu đề sân khấu và thêm ảnh thumbnail icon của frame ngay trong thanh điều khiển vi sai.
+    2. **Biên dịch & xuất bản**:
+       - Chạy `npm run build` xuất bản bundle mới vào `dist/`.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Thêm Chức Năng Chỉnh Tọa Độ & Icon Từng Frame Trong Part Trên Web Tool]**:
+  * **Yêu cầu người dùng**:
+    - Thêm lại chức năng cho phép người dùng tự chỉnh tọa độ $dx, dy$ của từng frame trong Part trực tiếp trên web [http://localhost:3001](http://localhost:3001).
+  * **Các bước triển khai**:
+    1. **Thiết kế & nâng cấp giao diện `src/App.jsx`**:
+       - Mỗi frame card trong dải cuộn ngang của **Head, Body, Leg** được trang bị 2 ô input nhỏ `dx`, `dy` để chỉnh trực tiếp.
+       - Thêm tính năng click chọn frame (`selectedFrame`) để mở **Bảng điều khiển vi sai tọa độ**:
+         * Cho phép đổi `Icon ID` của frame.
+         * Nút bấm D-pad vi sai nhanh: `[⬅️ X-1]`, `[➡️ X+1]`, `[⬆️ Y-1]`, `[⬇️ Y+1]`, `[-5 X]`, `[+5 X]`, `[-5 Y]`, `[+5 Y]`.
+         * Canvas mô phỏng nhân vật/pet tự động cập nhật vị trí theo thời gian thực (Real-time Preview).
+       - Thêm nút `💾 Lưu Part` ngay tại từng bộ phận và nút `💾 Lưu Tọa Độ Part (CSDL)` ở footer để gọi API `PUT /api/parts/:id` lưu thẳng vào bảng `part`.
+    2. **Biên dịch & đóng gói Web Frontend**:
+       - Chạy `npm run build` (`vite build`) xuất bản bundle mới vào `dist/`.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Đồng Bộ Tọa Độ Part Chuẩn Ghost Rider (Item 1900) Cho 15 Con Pet]**:
+  * **Yêu cầu người dùng**:
+    - Lấy Pet Ghost Rider (ID `1900`) làm chuẩn tọa độ:
+      * Body (Part 1969): Frame #1 có tọa độ `[-30, -46]`.
+      * Leg (Part 1970): Frame #0 `[-29, -40]`, Frame #1 `[-36, -14]`, Frame #2 `[-33, -52]`, Frame #3 `[-29, -54]`, Frame #4 `[-35, -52]`, Frame #5 `[-32, -53]`, Frame #6 `[-34, -53]`, Frame #7 `[-47, -48]`, Frame #8 `[-46, -46]`.
+    - Cập nhật lại toàn bộ tọa độ $dx, dy$ trong Part cho 15 con Pet:
+      `1203, 1830, 1831, 1832, 1833, 1834, 1836, 1837, 1838, 1839, 1841, 1842, 1843, 1844, 1845`.
+    - Giữ nguyên toàn bộ chuỗi icon đã được cấu hình theo thứ tự chỉ định trước đó của người dùng.
+  * **Các bước triển khai**:
+    1. **Khảo sát tọa độ Ghost Rider (1900)**:
+       - Body 1969: Frame #1 có $dx: -30, dy: -46$.
+       - Leg 1970: 9 frames động tác có tọa độ từ Frame #0 đến #8.
+    2. **Cập nhật CSDL bảng `part`**:
+       - Duyệt qua 15 con pet, lấy Part Body và Part Leg tương ứng.
+       - Thay thế chính xác $dx, dy$ của từng frame theo chuẩn Ghost Rider, giữ nguyên các `iconId`.
+    3. **Ghi nhận bản vá & bộ nhớ**:
+       - Đã ghi nhận Patch 018 vào `SQL_PATCHES.md`.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Khởi Tạo 22 Part Mới 2099–2120 & Hoàn Thiện 11 Con Pet Mới Trong CSDL]**:
+  * **Yêu cầu người dùng**:
+    - Thiết lập Part cho 11 con Pet tiếp theo:
+      * 1833: Pet gấu tuần lộc (Body 16485, Leg 16487, 16486, 16487..16491)
+      * 1834: Ngựa chiến (Body 16523, Leg 16525, 16524, 16525..16529)
+      * 1836: Pet ngựa tết (Body 16541, Leg 16543, 16542, 16543..16548)
+      * 1837: Pet gấu ngựa đỏ (Body 16645, Leg 16647, 16646, 16647..16651)
+      * 1838: Pet gấu ngựa nâu (Body 16653, Leg 16655, 16654, 16655..16659)
+      * 1839: Pet gấu ngựa trắng (Body 16661, Leg 16663, 16662, 16663..16667)
+      * 1841: Pet cữu vĩ (Body 16937, Leg 16939, 16938, 16939..16943)
+      * 1842: Pet mèo thần (Body 16988, Leg 16990, 16989, 16990..16994)
+      * 1843: Pet Cell đỏ (Body 17125, Leg 17127, 17126, 17127..17133)
+      * 1844: Pet ngựa gỗ (Body 17482, Leg 17483, 17481, 17483..17487)
+      * 1845: Pet cừu trắng (Body 17521, Leg 17523, 17522, 17523..17527)
+    - Tất cả 11 con dùng chung Head part mặc định (Part 1983 - 3 frame rỗng).
+  * **Các bước triển khai**:
+    1. **Khởi tạo 22 Part mới từ 2099 đến 2120 vào bảng `part`**:
+       - Mỗi con Pet gồm 1 Part Body (type 1, 17 frames với icon thân ở Frame #1) và 1 Part Leg (type 2, 14 frames đầy đủ các bước đứng thở, chạy, bay).
+       - Tọa độ tiếp đất và nhấp nhô thở chuẩn xác từng pixel theo kích thước logic thực tế của từng icon.
+    2. **Cập nhật `item_template`**:
+       - Cập nhật cả 11 item trỏ đúng `head: 1983, body: ..., leg: ..., part: 1983`.
+    3. **Ghi nhận bản vá & bộ nhớ**:
+       - Ghi nhận Patch 017 vào `SQL_PATCHES.md`.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Đồng Bộ Cấu Trúc Frame Chuẩn Minion Cho Ngựa Số 12, Người Tuyết Xô Đỏ & Người Tuyết Lướt Băng]**:
+  * **Yêu cầu người dùng**:
+    - Sửa lại 3 Pet còn lại (Pet Ngựa Số 12, Pet Người Tuyết Xô Đỏ, Pet Người Tuyết Lướt Băng) theo đúng cấu trúc của Pet Gấu Dâu Lotso / Pet Minion:
+      * Head part mặc định (3 frame rỗng 2955).
+      * Body: Frame #1 chứa icon thân, các frame khác rỗng 2955.
+      * Leg: Frame #0 chứa icon to, Frame #1 chứa icon chân/bệ, Frame #2..#6 chứa các bước chạy, Frame #7..#8 chứa tư thế bay.
+  * **Các bước triển khai**:
+    1. **Pet Ngựa Số 12 (Part 1986, 1987, 1988 | Item 1830)**:
+       - Head 1986: 3 frame rỗng.
+       - Body 1987: Frame #1 là icon `16331` ($dx: -17, dy: -30$).
+       - Leg 1988: `16338, 16332, 16333, 16334, 16335, 16336, 16337, 16338` (chuẩn từng frame).
+    2. **Pet Người Tuyết Xô Đỏ (Part 1989, 1990, 1991 | Item 1831)**:
+       - Head 1989: 3 frame rỗng.
+       - Body 1990: Frame #1 là icon `16435` ($dx: -11, dy: -32$).
+       - Leg 1991: `16437, 16436, 16437, 16438, 16439, 16440, 16441, 16441`.
+    3. **Pet Người Tuyết Lướt Băng (Part 1992, 1993, 1994 | Item 1832)**:
+       - Head 1992: 3 frame rỗng.
+       - Body 1993: Frame #1 là icon `16443` ($dx: -17, dy: -36$).
+       - Leg 1994: `16445, 16444, 16445, 16446, 16447, 16448, 16449, 16449`.
+    4. **Cập nhật database & nhật ký**:
+       - Đã update CSDL MySQL và cập nhật `SQL_PATCHES.md` (Patch 016).
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Tích Hợp 4 Bộ Part Mới Vào Slot Trống 1983–1994 & Hoàn Thiện 5 Pet Trong CSDL]**:
+  * **Yêu cầu người dùng**:
+    - Lên kế hoạch và thực hiện tận dụng các part trống từ `1983` đến `1998` để gán cho các Pet mới.
+    - Cập nhật bộ Part gốc Teamobi cho Pet Cậu Vàng.
+    - Tạo Part và gán đầy đủ cho: Pet Gấu Dâu Lotso (icon `16066..16074`), Pet Ngựa số 12 (icon `16331..16339`), Pet Người Tuyết Xô Đỏ (icon `16435..16442`), Pet Người Tuyết Lướt Băng (icon `16443..16452`).
+  * **Các bước triển khai**:
+    1. **Tạo dữ liệu Part vào bảng `part`**:
+       - Gấu Dâu Lotso: Part Head `1983` (type 0), Body `1984` (type 1, icon 16068), Leg `1985` (type 2, icons 16068..16073).
+       - Ngựa số 12: Part Head `1986` (type 0), Body `1987` (type 1, icon 16331), Leg `1988` (type 2, icons 16332..16338).
+       - Người Tuyết Xô Đỏ: Part Head `1989` (type 0), Body `1990` (type 1, icon 16435), Leg `1991` (type 2, icons 16436..16441).
+       - Người Tuyết Lướt Băng: Part Head `1992` (type 0), Body `1993` (type 1, icon 16443), Leg `1994` (type 2, icons 16444..16451).
+       - Bảo lưu an toàn các slot trống từ `1995` đến `1998`.
+    2. **Cập nhật `item_template`**:
+       - Cậu Vàng (ID `1824`): Gán `head: 1944, body: 1945, leg: 1946, part: 1944` (chuẩn gốc Teamobi).
+       - Pet Gấu Dâu (ID `1203`): Sửa lại từ part mèo đuôi vàng sang `head: 1983, body: 1984, leg: 1985, part: 1983`.
+       - Pet Ngựa (ID `1830`): Gán `head: 1986, body: 1987, leg: 1988, part: 1986`.
+       - Pet Người Tuyết (ID `1831`): Gán `head: 1989, body: 1990, leg: 1991, part: 1989`.
+       - Pet Người Tuyết 2 (ID `1832`): Gán `head: 1992, body: 1993, leg: 1994, part: 1992, icon_id: 16452`.
+    3. **Lưu nhật ký & Kiểm tra**:
+       - Ghi nhận Patch 016 vào `SQL_PATCHES.md`.
+       - Đã xác thực toàn bộ dữ liệu qua script truy vấn trực tiếp CSDL MySQL.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Gỡ Bỏ Highlight Chọn Frame & Tối Giản Dải Preview Ngoại Hình Trên Web]**:
+  * **Yêu cầu người dùng**:
+    - Gỡ bỏ việc hiển thị / viền sáng / đổi màu nền nổi bật của frame đang chọn / đang vẽ ở dải frame bên phải (Head, Body, Leg).
+    - Xóa bỏ dòng chữ `• đang vẽ: #...` trên thanh tiêu đề các Part vì làm giao diện bị rối và xấu.
+    - Xóa bỏ nút `↩ Chuẩn` và nút `🔄 Trả Về Chuẩn Client`. Nhân vật tự động diễn hoạt chuyển động mượt mà chuẩn 100% ma trận Unity (`CharInfo[cf]`).
+  * **Các bước triển khai**:
+    1. **Frontend (`ToolCaiGameV3/ItemOptionWeb/src/App.jsx`)**:
+       - Xóa bỏ hoàn toàn các biến/logic can thiệp `overrideHeadFrame`, `overrideBodyFrame`, `overrideLegFrame`, `hasOverride`.
+       - Xóa bỏ nút `🔄 Trả Về Chuẩn Client` và các nút `↩ Chuẩn` ở tiêu đề 3 Part.
+       - Cập nhật tiêu đề 3 Part sang định dạng ngắn gọn, thanh lịch: `(ID: {editing...} • {...Frames.length} frame)`.
+       - Chuyển dải frame của Head, Body, Leg từ dạng `<button>` tương tác có `isSelected` chói lóa sang các thẻ `<div>` preview tĩnh, đồng bộ tone màu tối sang trọng (`background: '#0f172a'`, `border: '1px solid #334155'`), các frame trống/rỗng (`iconId === 2955 || iconId <= 0`) hiển thị `opacity: 0.35`.
+    2. **Đóng gói production**: Đã chạy `npm run build` thành công trong 1.37s, xuất ra bundle mới `dist/assets/index-Dq_f55qa.js`.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Khôi Phục Bảng Part 100% Gốc Teamobi2026, Đối Chiếu Client Unity & Tối Giản Web]**:
+  * **Yêu cầu người dùng**:
+    - Khôi phục lại toàn bộ dữ liệu bảng `part` trong MySQL `nrobakhi` bằng tệp gốc `Teamobi2026/database team2026.sql`.
+    - Đọc mã nguồn `Mod-nro-unity` để đối chiếu hiển thị mô phỏng trên Web chuẩn 100% Client.
+    - Xóa bỏ chức năng chỉnh sửa part (Visual Part Studio) trên giao diện Web.
+  * **Các bước triển khai**:
+    1. **Khôi phục CSDL bảng `part`**:
+       - Trích xuất toàn bộ 6 khối lệnh `INSERT INTO part` từ dòng 7243 đến 9364 của `Teamobi2026/database team2026.sql`.
+       - Import thành công trọn vẹn đầy đủ đúng **2.099 rows** nguyên bản vào bảng `part` trong CSDL `nrobakhi`.
+       - Ghi nhận Patch 015 vào `SQL_PATCHES.md`.
+    2. **Khảo sát Client Unity `Mod-nro-unity`**:
+       - Đọc mã nguồn `Char.cs:paintCharBody` (L6208–L6280) và `SmallImage.cs:drawSmallImage`:
+         * Hệ tọa độ logic: Head: `cx + cfInfo[0][1] + ph.dx`, `cy - cfInfo[0][2] + ph.dy` (z-index 10).
+         * Leg: `cx + cfInfo[1][1] + pl.dx`, `cy - cfInfo[1][2] + pl.dy` (z-index 20).
+         * Body: `cx + cfInfo[2][1] + pb.dx`, `cy - cfInfo[2][2] + pb.dy` (z-index 30 - Body đè lên mép cạp quần và cổ).
+         * Hướng nhìn cdir: 1 là nhìn phải, -1 là lật hình đối xứng quanh tâm tiếp đất `cx`.
+         * Client tự động bỏ qua không vẽ khi icon mang giá trị `2955` hoặc `<= 0`.
+       - Xác nhận thuật toán render trên Web `App.jsx` hiện tại đã hoàn toàn chuẩn xác 100% theo Client Unity.
+    3. **Dọn dẹp chức năng chỉnh sửa Part trên Web (`ItemOptionWeb/src/App.jsx`)**:
+       - Gỡ bỏ các state: `editingPartType`, `editingFrameIdx`, `stepSize`, `frameActionSource`, `originalPartSnapshots`.
+       - Gỡ bỏ toàn bộ khối Live Coordinate Tuner (D-pad 4 hướng, nhập dx/dy, làm rỗng 2955, swap frame, clone frame, khôi phục gốc, lưu part CSDL, hoán đổi toàn bộ frames giữa các part).
+       - Tối giản dải hiển thị frame của Head, Body, Leg: chỉ giữ lại việc nhấp chuột để xem trước trạng thái frame (`handleSelectPreviewFrame`).
+       - Dòng Footer: Gỡ bỏ nút Lưu Cả 3 Part, chỉ giữ lại nút `💾 Lưu Ngoại Hình Vào CSDL` (`handleUpdateParts`) để gán ID part cho vật phẩm trong `item_template`.
+    4. **Đóng gói production**: Đã chạy `npm run build` thành công trong 1.16s, xuất ra bundle mới `dist/assets/index-COQbanb3.js` (417.45 kB, giảm 15kB code dư thừa).
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Tích Hợp Chỉnh Sửa Thông Tin Item (Tên, Icon, Giới Tính, Mô Tả) & Tìm Kiếm Theo icon_id Trên Web]**:
+  * **Yêu cầu người dùng**:
+    - Thêm chức năng chỉnh sửa item: Sửa tên (`name`), Icon (`icon_id`), Giới tính / Hành tinh (`gender`), Mô tả (`description`).
+    - Đặc biệt: Cho phép tìm kiếm theo `icon_id` ở thanh tìm kiếm (ngoài `id` và `name`).
+  * **Các bước triển khai**:
+    1. **Backend (`ToolCaiGameV3/ItemOptionWeb/server.js`)**:
+       - Trong `GET /api/items`: Bổ sung cơ chế tìm kiếm theo `icon_id`. Khi người dùng gõ số thuần túy (ví dụ: `11726`), truy vấn sẽ tìm kiếm `(id = ? OR icon_id = ? OR name LIKE ?)`. Đồng thời hỗ trợ tiền tố chỉ định như `icon:11726` hoặc `ic:11726`.
+       - Thêm route `PUT /api/items/:id/info`: Nhận `name`, `icon_id`, `gender`, `description`, kiểm tra tính hợp lệ và cập nhật trực tiếp vào bảng `item_template`.
+    2. **Frontend (`ToolCaiGameV3/ItemOptionWeb/src/App.jsx`)**:
+       - Cập nhật placeholder thanh tìm kiếm: `🔍 Nhập ID, Tên hoặc Icon ID (vd: 11726, icon:11726)...`.
+       - Thêm state `editingName`, `editingIconId`, `editingGender`, `editingDescription` tự động nạp từ `selectedItem`.
+       - Khi thay đổi `editingIconId`, ảnh icon xem trước được cập nhật thời gian thực ngay lập tức.
+       - Cung cấp ô nhập Tên (font 18px đậm), ô nhập Mô tả, ô nhập Icon ID, Dropdown chọn Hành tinh (Trái Đất, Namec, Xayda, Dùng chung).
+       - Nút bấm `💾 Lưu Thông Tin Item` (hỗ trợ cả phím Enter) lưu trực tiếp vào CSDL MySQL, đồng bộ tức thì sang danh sách bên trái và chi tiết bên phải mà không cần reload trang.
+    3. **Kiểm tra biên dịch**: Đã chạy `npm.cmd run build` thành công xuất sắc, xuất ra bundle `dist/assets/index-BWgYNqWM.js` hoàn tất trong 1.11s.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Đồng Bộ Toàn Diện Pet: Chuẩn Hóa CSDL item_template & Tạo 42 Pet Mới Từ Part/Icon Gốc]**:
+  * **Yêu cầu người dùng**:
+    - Lấy CSDL `item_template` làm chuẩn quản lý tập trung toàn bộ Pet/Linh thú của toàn bộ game.
+    - Rà soát trong code game, bảng `part` và thư mục icon `ToolCaiGameV3/Source/NroBaKhi/data/icon/x2`.
+    - Những con pet nào có trên game hoặc có Part/Icon mà trong `item_template` chưa có thì tạo mới và đưa vào CSDL.
+  * **Các bước triển khai**:
+    1. **Khắc phục lỗi đồng bộ code Java & CSDL**:
+       - `item_template`: Đã cập nhật Item 1727 (`Pet Ma cầu mưa`) từ `type = 27` sang `type = 34` (chuẩn Pet đeo lưng).
+       - `Player.java` (`sendNewPet`):
+         * Thêm cơ chế tự động đọc Part trực tiếp từ CSDL: `if (it.template.head > 0 && it.template.body > 0 && it.template.leg > 0)` gọi `PetService.Pet2`, giúp toàn bộ Pet hiện tại và Pet mới thêm sau này tự động hoạt động mà không phụ thuộc vào switch-case.
+         * Thêm `case 1900 -> PetService.Pet2(this, 1968, 1969, 1970);` (khắc phục lỗi mất pet Ghost Rider khi đổi map/relogin).
+         * Sửa lỗi gõ nhầm part ở `case 1765`: `1764` -> `1664`.
+       - `MiniPetHandler.java` (`tryEquipMiniPet`): Thêm cơ chế tự động đọc Part từ `it.template.head, body, leg` nếu không có trong `MINI_PET_DATA`.
+    2. **Khởi tạo 42 Pet mới vào CSDL**:
+       - Quét toàn bộ bảng `part` và đối chiếu với thư mục ảnh `data/icon/x2`. Phát hiện 42 bộ Part Pet có đầy đủ icon nhưng chưa được tạo vật phẩm.
+       - Đã tạo thành công 42 Pet mới (ID 2000 -> 2041) vào bảng `item_template` với `type = 34`, `gender = 3`, tên gọi và icon đại diện chuẩn hóa.
+       - Đã thêm bộ chỉ số cơ bản (Option 50: Sức đánh +10%, Option 77: HP +10%, Option 103: KI +10%) vào `item_template_option` cho cả 42 Pet mới.
+    3. **Kiểm tra biên dịch & lưu vết**:
+       - Chạy `compile_check.bat` trả về `[COMPILE_SUCCESS]`.
+       - Ghi nhận Patch 014 vào `SQL_PATCHES.md`.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Nâng Cấp Visual Part Studio: Hoán Đổi / Sao Chép Xuyên Part (Cross-Part Swap) & Hoán Đổi Toàn Bộ Part 1-Click]**:
+  * **Yêu cầu người dùng**:
+    - Gỡ bỏ giới hạn thông báo lỗi toast: *"Chỉ có thể thao tác giữa 2 frame trong cùng một Part!"*.
+    - Cho phép hoán đổi (Swap) hoặc sao chép (Clone) giữa các Part khác nhau (Head ⇄ Body ⇄ Leg) khi người dùng tinh chỉnh Pet hoặc Cải trang (ví dụ: chuyển các frame hoạt ảnh từ Part Body 1300 sang Part Leg 1301 của Pet Mông Quỷ 1318).
+    - Cung cấp giải pháp hoán đổi nhanh toàn bộ nội dung Part giữa Body và Leg.
+  * **Các bước triển khai**:
+    1. **Frontend (`ToolCaiGameV3/ItemOptionWeb/src/App.jsx`)**:
+       - **Gỡ bỏ rào cản Cross-Part trong `handleSelectEditFrame`**: Cho phép `srcPartType !== targetPartType`. Tự động cập nhật đồng thời cả 2 mảng `frames` của `srcKey` và `targetKey` trong state `selectedItem`.
+       - **Nâng cấp banner thông báo trực quan**: Khi chọn 1 frame nguồn để Swap/Clone, hiển thị rõ badge đỏ hướng dẫn: `👉 Đang chọn #[idx] ([PART]): Nhấp Frame bất kỳ (cùng hoặc khác Part) để Hoán Đổi/Dán!` kèm nút `✕` hủy nhanh.
+       - **Bổ sung tính năng Hoán Đổi Toàn Bộ Part 1-Click (`handleSwapEntireParts`)**:
+         * Nút `⇄ Đổi Với Leg` ở thanh tiêu đề Head và Body.
+         * Nút `⇄ Đổi Với Body` ở thanh tiêu đề Leg.
+         * Giúp chuyển toàn bộ hoạt ảnh giữa Body và Leg chỉ với 1 cú click chuột mà không cần bấm từng frame.
+       - **Bổ sung nút Lưu Nhanh Cả 3 Part (`handleSaveAllParts`)**: Đặt ở Footer cạnh nút Lưu Ngoại hình, cho phép lưu cả Head, Body, Leg vào CSDL MySQL chỉ với 1 click.
+    2. **Đóng gói production**: Đã build thành công bằng `npm.cmd run build` (bundle `dist/assets/index-HIDu8z4p.js` trong 1.91s).
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Xây Dựng Bộ Công Cụ Chỉnh Sửa Part Trực Quan (Visual Part Studio) Cho Web]**:
+  * **Yêu cầu**: Áp dụng thêm tính năng chỉnh sửa part trực tiếp trên Web (tinh chỉnh tọa độ, đổi icon, hoán đổi frame, sao chép, làm rỗng, lưu CSDL).
+  * **Các hạng mục đã hoàn thành**:
+    1. **Backend API (`server.js`)**:
+       - Thêm route `PUT /api/parts/:id`: Nhận mảng `frames`, tự động chuẩn hóa định dạng `[[iconId, dx, dy], ...]` và chạy `UPDATE part SET data = ? WHERE id = ?`.
+    2. **Frontend Visual Studio (`App.jsx`)**:
+       - **Live Coordinate Tuner**: D-pad 4 hướng `▲ ▼ ◄ ►` (kèm phím tắt bàn phím mũi tên `↑ ↓ ← →` khi không gõ text), nút chọn bước nhảy `1px / 5px`.
+       - **Frame Properties Editor**: Nhập nhanh `Icon ID`, `dx`, `dy` có preview icon thời gian thực.
+       - **Thao tác 1-Click**:
+         * `🧹 Đưa Về Rỗng`: Đưa frame về `[2955, 0, 0]`.
+         * `⇄ Hoán Đổi (Swap)`: Nhấp chọn frame A rồi nhấp frame B để đảo vị trí 2 frame trong 1 cú click!
+         * `📋 Copy (Clone)`: Nhân bản dữ liệu từ frame này sang frame khác.
+       - **Lưu CSDL & Khôi phục**:
+         * `💾 Lưu Part [ID] Vào CSDL`: Lưu vĩnh viễn vào MySQL `nrobakhi`.
+         * `↩ Khôi Phục Gốc`: Reset về dữ liệu ban đầu từ CSDL.
+    3. **Build thành công**: `vite build` ra thư mục `dist/` hoàn tất không lỗi.
+
+* **[Khôi Phục Body 1246 Gốc & Cân Chỉnh Tọa Độ Leg 1247 Khớp Vào Cánh Cho Pet Bọ Cánh Cứng]**:
+  * **Yêu cầu**: Người dùng yêu cầu hoàn tác Body 1246 về gốc, chỉ chỉnh tọa độ ở Part Leg 1247.
+  * **Thực thi**:
+    - Khôi phục Part Body 1246 về nguyên gốc: `[11358, -8, -16]`.
+    - Điều chỉnh tọa độ con bọ trong Part Leg 1247 Frame #1 từ `[-1, 5]` thành `[-6, -19]`.
+    - Tọa độ mới khớp chính xác 100% với các frame chạy `2..6` khác của chính Leg 1247 (cũng có `dy` từ `-14` đến `-20`), và khớp nối hoàn hảo với đôi cánh Body gốc.
+    - Đã lưu vào `SQL_PATCHES.md` (Patch 013).
+
+* **[Cân Chỉnh Tọa Độ Cánh Khớp Vào Lưng Pet Bọ Cánh Cứng (ID 1243)]**:
+  * **Vấn đề phản hồi**: Khi chuyển hình con bọ từ Head sang Leg, do Leg có độ cao thấp hơn Head 24px, đôi cánh ở Body (1246) bị bay lơ lửng trên trời (`dy = -16`), tách rời khỏi thân bọ cánh cứng.
+  * **Thực thi**:
+    - Tính toán độ bù trừ tọa độ tương quan gốc của Teamobi giữa Cánh và Thân bọ: `Δx = -3`, `Δy = -3`.
+    - Cập nhật Part Body 1246 (Frame #1): `dx = -3, dy = 8`.
+    - Kết quả: Đôi cánh hạ xuống gắn khít 100% vào lưng con bọ cánh cứng trên mặt đất, đẹp tự nhiên và cân đối.
+    - Đã lưu vào `SQL_PATCHES.md` (Patch 013).
+
+* **[Đồng Bộ Toàn Bộ Hoạt Ảnh Pet Bọ Cánh Cứng Sang Part Leg 1247 & Làm Rỗng Part Head 1245]**:
+  * **Yêu cầu**: Chuyển hình con bọ cánh cứng ở Frame #0 của Part 1245 (`[11357, -1, 5]`) sang vị trí Frame #1 của Part 1247, đồng thời làm rỗng toàn bộ Part 1245 thành `[[2955,0,0],[2955,0,0],[2955,0,0]]`.
+  * **Kết quả**:
+    - `part 1245`: `[[2955,0,0],[2955,0,0],[2955,0,0]]` (Head rỗng 100%).
+    - `part 1247`: `[[11359,0,-9],[11357,-1,5],[11359,-8,-19],[11360,-11,-16],[11361,-8,-20],[11362,-11,-14],[11363,-9,-16],[11359,-13,-13],[11359,-11,-14],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0]]`.
+    - Khi đứng yên (`cf = 0`), Client Game chọn Frame #1 của Leg (`[11357,-1,5]`), hiển thị con bọ cánh cứng hoàn chỉnh, đồng bộ chuẩn như Pet Thỏ trắng 893 và Pet Shimo 1568.
+    - Đã lưu chi tiết vào `SQL_PATCHES.md` (Patch 013).
+
+* **[Chuẩn Hóa Hoạt Ảnh Pet & Khôi Phục Bảng Part Về Nguyên Bản Teamobi 2026]**:
+  * **Vấn đề phản hồi**:
+    - Pet Shimo (1568) bị hiện tượng "2 đầu 2 thân đè lên nhau" khi ở tư thế bay/lướt (`cf = 7`).
+    - Thắc mắc của người dùng: Tại sao Pet có con chạy ở Body, có con chạy ở Leg (như Thỏ trắng 893 không dùng Body); yêu cầu back lại bảng `part` về nguyên gốc `database team2026.sql` (chỉ sửa cột head, body, leg trong `item_template` cho Pet); và khảo sát client Unity `Mod-nro-unity` xem client hiển thị Pet ra sao để áp dụng vào web.
+  * **Kết quả khảo sát & Thực thi**:
+    1. **Khôi phục CSDL bảng `part`**:
+       - Đã hoàn tác toàn bộ các patch mảng frame trong `part`, khôi phục 100% nguyên bản từ `Teamobi2026/database team2026.sql`.
+       - Body Shimo 1444: Frame 1 là `[12988, -22, -12]`, tất cả frame còn lại là `[2955, 0, 0]` (rỗng).
+       - Leg Shimo 1445: 6 frame chạy `[1..6]`, các frame còn lại là `[2955, 0, 0]`.
+    2. **Khảo sát Client Unity `Mod-nro-unity` (`Char.cs`)**:
+       - Khi `cName.StartsWith("#")`, client đánh dấu `isMiniPet = true` và hiển thị font xanh nhỏ `mFont.tahoma_7_blue1Small`.
+       - Pet trong client Unity thực chất chỉ chạy/lướt theo chân chủ (`statusMe = 1` hoặc `2`, tức `cf = 0..1` và `cf = 2..6`), không có hành động đánh, gồng, đau.
+       - Client Unity bỏ qua không vẽ bất kỳ part nào mang icon `2955` (icon rỗng trong suốt).
+    3. **Cập nhật Web `ItemOptionWeb` (`App.jsx`)**:
+       - Với Pet (Type 34): Tinh chỉnh 3 nút hành động chuẩn: `🐾 Đứng (Thở)`, `🏃 Chạy Theo Chủ`, `🕊️ Lướt / Bay`. Ẩn các nút Đánh, Gồng, Đau.
+       - Tự động bỏ qua không render thẻ `<img>` nếu `iconId === 2955` hoặc `<= 0`.
+       - Triệt tiêu 100% hiện tượng chồng hình 2 đầu 2 thân.
+       - Đã build lại production (`npm run build`).
+
+* **[Khắc Phục Toàn Diện Lỗi Frame Bay (Fly cf=7) Cho Pet & Chuẩn Hóa Part Pet Khỉ Bong Bóng (ID 1046)]**:
+  * **Vấn đề người dùng phản hồi**:
+    1. Pet Khỉ Bong Bóng (ID 1046) bị gán sai part hoàn toàn (hiển thị ngoại hình Cải trang Goku SSJ Blue Whis).
+    2. Các con Pet khi bấm nút "Bay" (`cf = 7`) thì bị lỗi frame: mất thân (Body) hoặc biến mất hoàn toàn (như Pet bọ cánh cứng 1243, Pet Shimo 1568, Pet Baby Shark 1620/1621, Pet Zịt vàng 1631, Bé Rồng Cute 1771, Pet Tuần lộc 1748, Pet Rồng xương 1712, Pet Giru 1714...).
+  * **Nguyên nhân gốc rễ (Root Cause)**:
+    1. **Với Pet Khỉ Bong Bóng (ID 1046)**:
+       - Trong CSDL gốc Teamobi (`nro1.sql`), ID 1046 là `VPSK` (vật phẩm sự kiện đổi đuôi khỉ), mang part `head=-1, body=-1, leg=-1`. Trong server Java gốc [MiniPetHandler.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/useitem/MiniPetHandler.java#L38) quy định `map.put(1046, new int[]{-1, -1, -1});` vì Teamobi không vẽ sprite cử động cho chú khỉ Bubbles này. Khi CSDL chuyển đổi, ai đó đã gán nhầm theo dải auto-increment vào `1104, 1105, 1106` (chính là Cải trang Goku SSJ Blue Whis).
+    2. **Với Lỗi Frame Bay của Pet (`cf = 7`)**:
+       - 95% các Pet trong game có Body Part chỉ định nghĩa duy nhất ở **Frame #1**, trong khi Frame #7 (tư thế Bay) trong Body là `[2955, 0, 0]` (trong suốt).
+       - Ở Leg, một số Pet như Shimo (1568), Baby Shark (1620, 1621), Zịt vàng (1631) chỉ có 6 frame cử động `[1..6]`, Frame #7 của Leg cũng là `[2955, 0, 0]`.
+       - Do đó khi bấm "Bay", ma trận `CharInfo[7]` trỏ vào Frame #7, khiến phần thân và chân đều rỗng, mô hình Pet bị tàng hình / mất bộ phận.
+  * **Giải pháp & Các bước thực thi**:
+    1. **Khôi phục ID 1046**:
+       - Chạy SQL cập nhật `item_template SET head = -1, body = -1, leg = -1, part = -1 WHERE id = 1046`. Loại bỏ hoàn toàn sự cố hiển thị nhầm Goku Whis.
+    2. **Khôi phục 100% CSDL bảng `part` từ [database team2026.sql](file:///d:/NgocRongBaKhi/Teamobi2026/database%20team2026.sql)**:
+       - Đã hoàn tác toàn bộ các chỉnh sửa mảng frame trong `part`, đồng bộ chuẩn 100% nguyên bản từ tệp dump gốc Teamobi2026 (tất cả 19 part bị lệch như 1445, 1498, 1517... đã được khôi phục nguyên trạng).
+       - Trong bảng `item_template`: Giữ chuẩn hóa các cột `head`, `body`, `leg`, `part` chỉ duy nhất cho các vật phẩm Pet (Type 34) theo đúng map cấu hình của Java Server [MiniPetHandler.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/useitem/MiniPetHandler.java).
+    3. **Nâng cấp Frontend [App.jsx](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/src/App.jsx)**:
+       - Giữ nguyên cấu trúc `part` gốc: Khi Pet ở tư thế Bay/Chạy, Part Body giữ rỗng `[2955, 0, 0]` (như chuẩn Thỏ trắng 893), không vẽ đè lên Leg, loại bỏ hoàn toàn hiện tượng phân thân 2 đầu / 2 thân.
+       - Tự động lấy frame chuyển động lướt của chính Part Leg đó nếu Pet đó chưa có frame bay riêng trong CSDL gốc.
+       - Cập nhật tiêu đề khối mô phỏng hiển thị đúng `PET` khi `selectedItem.type === 34`.
+       - Build lại bản production của web (`npm run build`).
+    4. **Ghi nhật ký CSDL**: Đã ghi nhận bản vá chi tiết vào [SQL_PATCHES.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/SQL_PATCHES.md) (Patch 012).
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Đồng Bộ & Bổ Sung 40 Icon Mới Từ Kho Tham Khảo Teamobi2026 Vào Dự Án]**:
+  * **Yêu cầu**: Kiểm tra toàn bộ thư mục icon tham khảo `Teamobi2026/SRC/data/icon`, tìm kiếm các lỗi ảnh bị hỏng hoặc tài nguyên mới để sửa và bổ sung tối đa vào dự án hiện tại.
+  * **Các bước triển khai**:
+    1. **Kiểm tra đối chiếu (Cross-Audit)**:
+       - Đối chiếu toàn bộ 16.227 file icon từ `Teamobi2026` với 17.072 file icon hiện có của dự án.
+       - Xác nhận: Dự án hiện tại đã phục hồi sạch sẽ toàn bộ các file lỗi dummy (không có file nào bị lỗi mà `Teamobi2026` có ảnh xịn hơn).
+       - **Phát hiện 40 file icon hoàn toàn mới**: Các ID `18602`, `18604`, `18972` đến `19008` (37 file liên tục) và `25000.png` có độ phân giải cao và dung lượng lớn (3.8KB đến 18.5KB) mà dự án hiện tại chưa có.
+    2. **Xử lý chuyển đổi & Đồng bộ đa tỷ lệ (Multi-Resolution Pipeline)**:
+       - Chạy engine tự động chuyển đổi chuẩn Pixel Art (`NearestNeighbor`):
+         * Lưu trực tiếp ảnh gốc chất lượng cao vào `data/icon/x4/`.
+         * Resize 75% sang `data/icon/x3/`.
+         * Resize 50% sang `data/icon/x2/`.
+         * Copy bản `x2` sang `WebTeamobi/icon/` để hiển thị trên web admin/preview.
+    3. **Kết quả kiểm toán sau khi chạy**:
+       - `data/icon/x4`: **17.112 / 17.112 file** (+40 file)
+       - `data/icon/x3`: **17.112 / 17.112 file** (+40 file)
+       - `data/icon/x2`: **17.112 / 17.112 file** (+40 file)
+       - `WebTeamobi/icon`: **17.112 / 17.112 file** (+40 file)
+       - Không còn bất kỳ file nào bị lệch số lượng hay hỏng cấu trúc.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Phục Hồi File Ảnh Lỗi & Bù Trừ Đồng Bộ Tuyệt Đối 100% Tài Nguyên Icon x2, x3, x4 và Web]**:
+  * **Yêu cầu**: Người dùng phát hiện các thư mục `x2`, `x3`, `x4` trong `data/icon` bị lệch thiếu file nhau, và có hiện tượng file ở folder này bị lỗi (như ảnh 1x1 ở x3) trong khi folder khác (x4 hoặc x2) lại có ảnh chuẩn đầy đủ. Yêu cầu lập kế hoạch và thực thi phục hồi ảnh lỗi, bù trừ chéo 2 chiều giữa tất cả các độ phân giải.
+  * **Các bước triển khai**:
+    1. **Khảo sát & Kiểm toán**:
+       - Xác nhận tổng số icon độc nhất là **17.072 file**.
+       - Phát hiện 151 file có ở `x4` nhưng thiếu ở `x2` và `x3` (cũng như thiếu ở Web).
+       - Phát hiện 36 file có ở `x2`, `x3` nhưng thiếu ở `x4`.
+       - Phát hiện 12 file bị lỗi dummy 1x1 ở folder này trong khi folder khác có ảnh thật (tiêu biểu như file `12996.png` ở x3 bị lỗi 1x1 trong khi x4 là 88x88 và x2 là 44x44, cùng các file 360, 362, 45..58).
+    2. **Thực thi Phục hồi & Bù trừ (Auto-Healing & Sync Engine)**:
+       - **Phục hồi ảnh lỗi**: Tự động thay thế 12 file bị lỗi 1x1 bằng ảnh xịn được resize chuẩn tỷ lệ Pixel Art (Nearest-Neighbor, ví dụ `12996.png` ở x3 được tạo lại chuẩn 66x66 từ x4).
+       - **Bù trừ file thiếu**: Bù 151 file vào `x2` (resize 50% từ x4), 151 file vào `x3` (resize 75% từ x4), 36 file vào `x4` (resize 200% Nearest-Neighbor từ x2).
+       - **Đồng bộ Web**: Bổ sung 151 file còn thiếu vào `ToolCaiGameV3/Source/WebTeamobi/icon`.
+    3. **Kết quả kiểm toán sau khi chạy**:
+       - `data/icon/x2`: **17.072 / 17.072 file** (100%)
+       - `data/icon/x3`: **17.072 / 17.072 file** (100%)
+       - `data/icon/x4`: **17.072 / 17.072 file** (100%)
+       - `WebTeamobi/icon`: **17.072 / 17.072 file** (100%)
+       - Toàn bộ độ lệch giữa các folder đã trở về 0.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Khắc Phục Lỗi Sai Tọa Độ & Chuẩn Hóa Tỷ Lệ Kích Thước Sprite 1X/2X Giữa Client Game & Web]**:
+  * **Vấn đề người dùng phản hồi**: Người dùng kiểm tra ở trạng thái `cf: #23` (Nút "Đau" của Cải trang Thần Vũ Trụ #282) và gửi ảnh: *"đúng frame nhưng sai tọa độ thì phải"*, đầu bị tụt sâu xuống bụng của áo và nhân vật bị lệch sang phải so với bóng đổ.
+  * **Nguyên nhân gốc rễ (Root Cause)**:
+    1. **Chênh lệch tỷ lệ giữa file ảnh và hệ tọa độ game**:
+       - Toàn bộ 16.000 file ảnh PNG trong `WebTeamobi/icon/*.png` được export ở tỷ lệ **2X** (kích thước pixel gấp đôi kích thước logic trong game: ví dụ icon 1299 là 50x40px, icon 1329 là 50x24px, icon 1323 là 46x32px).
+       - Trong khi đó, ma trận khung xương `CharInfo[cf]` trong `Char.cs:8305` và offset `dx, dy` của Part được thiết kế theo hệ tọa độ logic **1X** (trong `data/update_data/image`, icon 1299 chỉ có `w=25, h=20`; icon 1329 có `w=25, h=12`; khoảng cách Y giữa Head và Body chỉ là 9–11px).
+    2. **Hậu quả khi render Web bằng HTML `<img>`**:
+       - Trước đây 3 thẻ `<img>` không gán `width` và `height`, khiến trình duyệt hiển thị nguyên kích thước tự nhiên 2X (Head cao tới 40px).
+       - Với khoảng cách top chỉ 11px, chiều cao 40px của Head đã đè xuyên qua toàn bộ chiều cao 24px của Body xuống tận đũng quần!
+       - Chiều rộng các bộ phận cũng bị phình to gấp đôi (50px thay vì 25px) khiến trọng tâm nhân vật bị dạt sang phải cách xa tâm bóng đổ.
+  * **Giải pháp đã thực thi**:
+    1. **Trích xuất dữ liệu kích thước 1X gốc**: Parse toàn bộ 2.997 icon từ file nhị phân `data/update_data/image` ra `small_images_data.json` (chứa `[w, h]` chuẩn 1X của từng icon).
+    2. **Đồng bộ Backend (`server.js`)**: Cập nhật hàm `getPartData` nạp `small_images_data.json` và đính kèm sẵn `w, h` vào từng frame trong `part.frames`.
+    3. **Chuẩn hóa Frontend (`App.jsx`)**:
+       - Import `SMALL_IMAGE_SIZES` làm nguồn tra cứu kích thước 1X tức thì.
+       - Gán thuộc tính `width` và `height` chuẩn 1X cho từng thẻ `<img>` (`headW, headH`, `bodyW, bodyH`, `legW, legH`) kết hợp `imageRendering: pixelated` và fallback `onLoad`.
+       - Giữ nguyên công thức tọa độ chuẩn Client Unity: `x = cx + cfInfo[part][1] + dx`, `y = cy - cfInfo[part][2] + dy`.
+       - Đặt mặc định `previewZoom = 2` (có các mức `1x | 1.5x | 2x | 2.5x`) để phóng to đồng bộ cả tọa độ và kích thước ảnh.
+       - Khi ở cùng hệ 1X:
+         * Tại `cf = 23`: Đáy Head (`cy - 15`) cắm chuẩn vào cổ áo Body (`cy - 24..cy - 12`), đáy Body (`cy - 12`) tiếp giáp đỉnh Leg (`cy - 12`), chân Leg (`cy + 4`) tiếp đất nhẹ quanh mặt đất `cy`, trọng tâm X trùng khớp 100% với tâm bóng đổ `cx`.
+    4. **Đóng gói production**: Đã build thành công với `npm run build` (bundle `dist/assets/index-B5HQLPcr.js`).
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Chuẩn Hóa Thuật Toán Render Ngoại Hình Nhân Vật Chuẩn 100% Theo Client Unity Mod-nro-unity]**:
+  * **Yêu cầu**: Khắc phục triệt để lỗi mô hình ghép nhân vật bị tách rời (đầu thân lơ lửng, chân đuôi rớt xuống đáy như ảnh Frieza Vàng). Đọc trực tiếp mã nguồn `Mod-nro-unity` để vẽ chính xác 100% theo Client Unity, hỗ trợ đầy đủ các tư thế (Đứng, Chạy, Bay, Đấm, Gồng, Bị thương) và danh sách nút hiển thị tất cả frame trạng thái của từng Part.
+  * **Nguyên nhân gốc rễ**: Trước đó giao diện dùng CSS Flexbox xếp dọc các bộ phận (`flex-direction: column`). Trong Client game Unity (`Char.cs: paintCharBody`), cả 3 bộ phận Head, Body, Leg đều vẽ với `position: absolute` từ cùng một gốc tâm nhân vật tiếp đất `(cx, cy)` và được dịch chuyển bằng ma trận tọa độ `CharInfo[cf]`. Do Head và Body trong game thực chất lồng vào nhau ~20px, Flexbox không lồng được nên đã đẩy Leg văng xuống tít tận đáy cách xa phần thân hàng chục pixel.
+  * **Các bước triển khai**:
+    1. **Trích xuất ma trận `CHAR_INFO`**: Đọc chính xác 33 frame nhân vật từ `Mod-nro-unity/Assets/Scripts/Char.cs:8305`, mỗi frame gồm 4 bộ phận `[Head, Leg, Body, Hat]` với `[piIndex, dx, dy]`.
+    2. **Tái hiện công thức Client Unity trong `App.jsx`**:
+       - Tọa độ Head: `x = cx + cfInfo[0][1] + curHead.dx`, `y = cy - cfInfo[0][2] + curHead.dy` (z-index: 10).
+       - Tọa độ Leg: `x = cx + cfInfo[1][1] + curLeg.dx`, `y = cy - cfInfo[1][2] + curLeg.dy` (z-index: 20).
+       - Tọa độ Body: `x = cx + cfInfo[2][1] + curBody.dx`, `y = cy - cfInfo[2][2] + curBody.dy` (z-index: 30 - Body đè lên mép quần và che cổ theo đúng thứ tự `paintCharBody`).
+       - Sân khấu có bóng đổ/sàn phát sáng chân tiếp đất `(cx = 95, cy = 135)`.
+       - Lật hướng nhìn mặt Trái/Phải đối xứng hoàn hảo bằng `transformOrigin: cx cy`.
+    3. **Bộ nút hành động chuẩn Game**:
+       - 🧍 Đứng (`cf = 0..1`), 🏃 Chạy (`cf = 2..6`), 🕊️ Bay (`cf = 7..8`), 🥊 Đánh (`cf = 9..11`), 🔥 Gồng Ki (`cf = 17..18`), 💥 Đau (`cf = 23`).
+       - Nút ▶ Diễn Hoạt (tự động chạy animation chu kỳ theo nhịp game).
+       - Nút Zoom `1x | 1.5x | 2x` pixel art sắc nét.
+    4. **Dải nút chọn tất cả trạng thái frame**: Hiển thị toàn bộ các frame của Part kèm ảnh sprite thu nhỏ, số thứ tự `#{idx}`, tọa độ `dx, dy` và highlight phát sáng khi frame đang được render trên nhân vật. Cho phép click test frame riêng hoặc bấm `🔄 Trả Về Chuẩn Client`.
+    5. **Đóng gói production**: Đã chạy `npm run build` thành công trong 720ms, xuất ra bundle mới `dist/assets/index-C_fH5b4A.js`.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Thiết Kế Mô Phỏng Ngoại Hình Nhân Vật Chuẩn Client 2D & Tất Cả Trạng Thái Part]**:
+  * **Yêu cầu**: Hiển thị hình ảnh Head, Body, Leg y hệt như Client 2D vẽ (theo tọa độ `dx, dy` và frame sprite), bổ sung các nút hiển thị tất cả trạng thái của từng Part (Head, Body, Leg). Quy chuẩn fallback: `head = -1 -> 28`, `body = -1 -> 57`, `leg = -1 -> 58`.
+  * **Các bước triển khai**:
+    1. **Backend (`server.js`)**:
+       - Thêm hàm `getPartData(partId)` phân tích mảng frame `[iconId, dx, dy]` từ bảng `part`.
+       - API `/api/items/:id` tự động đính kèm `head_data`, `body_data`, `leg_data` và `avatar_icon` từ `head_avatar`.
+       - Thêm endpoint `GET /api/parts/:id` hỗ trợ nạp dữ liệu part động khi người dùng thay đổi ID.
+    2. **Frontend (`src/App.jsx`)**:
+       - **Sân khấu mô phỏng nhân vật (Character Stage)**: Vẽ 3 lớp ảnh Head + Body + Leg ghép chồng lên nhau căn theo đúng tọa độ `dx, dy` y hệt Client Ngọc Rồng, có sàn phát sáng và bóng đổ nhân vật.
+       - **Bộ nút hành động nhanh**: 🧍 Đứng Yên, 🏃 Chạy 1, 🏃 Chạy 2, ▶ Tự Động Diễn Hoạt (Auto Animation chạy chu kỳ frame chuyển động).
+       - **Dải nút trạng thái (All States Carousel)**: Mỗi part (Head, Body, Leg) hiển thị danh sách tất cả các trạng thái frame (`#0`, `#1`, `#2`...) kèm ảnh sprite thu nhỏ và tọa độ `dx, dy`. Bấm vào nút nào là nhân vật chuyển sang trạng thái đó ngay lập tức!
+       - Cho phép sửa ID và lưu vào CSDL qua nút **"💾 Lưu Ngoại Hình Vào CSDL"**.
+    3. **Build React**: Đã chạy `npm run build` xuất bản bundle production `dist/assets/index-DeqJQMbz.js` thành công trong 704ms.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Thiết Kế Hiển Thị & Chỉnh Sửa Head, Body, Leg Cho Cải Trang & Avatar Trên Web]**:
+  * **Yêu cầu**: Thiết kế hiển thị chỉ số ngoại hình `head, body, leg` cho các vật phẩm Cải trang (`type = 5`) và Avatar (`type = 24`) trên giao diện Web `ItemOptionWeb`. Quy chuẩn: nếu `head = -1` thì lấy `28`, nếu `body = -1` thì lấy `57`, nếu `leg = -1` thì lấy `58`.
+  * **Các bước triển khai**:
+    1. **Backend (`server.js`)**:
+       - Bổ sung `part, head, body, leg` vào câu lệnh SELECT của `/api/items` và `/api/items/:id`.
+       - Bổ sung API `PUT /api/items/:id/parts` cho phép cập nhật ngoại hình (`head, body, leg, part`) trực tiếp vào bảng `item_template`.
+    2. **Frontend (`src/App.jsx`)**:
+       - State & logic: Tự động gán giá trị mặc định fallback (`head: 28`, `body: 57`, `leg: 58`) khi giá trị gốc trong DB là `-1` hoặc null.
+       - Giao diện Hero Banner: Thiết kế khối thẻ đồ họa gaming 3 ô hiện đại: 🧢 Head (Cyan), 👕 Body (Amber), 👖 Leg (Purple) kèm nhãn hiển thị `Mặc định (28/57/58)` và nút **"💾 Lưu Ngoại Hình"** cho phép chỉnh sửa ID trực tiếp.
+       - Danh sách vật phẩm: Bổ sung hàng badge mini `🧢 H: ... | 👕 B: ... | 👖 L: ...` cho Cải trang và Avatar giúp lướt nhanh danh sách.
+    3. **Đóng gói production**: Chạy `npm run build` xuất bản bundle mới vào `dist/` thành công trong 810ms.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Đồng Bộ Chỉ Số Ngoại Hình Part/Head/Body/Leg Của 59 Con Pet Vào CSDL]**:
+  * **Yêu cầu**: Lấy các giá trị `head, body, leg` từ khai báo trong `MiniPetHandler.java` ghi vào bảng `item_template` cho các con pet đang mang giá trị `-1`.
+  * **Các bước triển khai**:
+    1. Quét toàn bộ 70 định nghĩa Pet trong [MiniPetHandler.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/useitem/MiniPetHandler.java).
+    2. Cập nhật thành công 59 con pet đang để `-1` trong CSDL sang đúng thông số `head, body, leg, part` từ code Java.
+    3. Ghi nhận [SQL_PATCHES.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/SQL_PATCHES.md) (Patch 011 kèm script rollback).
+  * **Trạng thái**: Hoàn thành 100%. Dữ liệu giữa CSDL và Code Java đã đồng nhất tuyệt đối.
+
+* **[Đóng Gói Lại Bản Build React (npm run build) Sau Khi Cập Nhật TYPE_NAMES]**:
+  * **Yêu cầu**: Giải thích lý do sửa `src/App.jsx` chưa hiển thị lên Web và thực hiện đóng gói build mới.
+  * **Các bước triển khai**:
+    1. Nguyên nhân: Web quản lý viết bằng React + Vite, Express Server phục vụ file tĩnh từ thư mục `dist/`. Sửa trong `src/App.jsx` cần phải chạy lệnh đóng gói `npm run build` thì Vite mới xuất bundle mới vào `dist/`.
+    2. Đã chạy lệnh `npm run build` thành công trong 577ms (tạo file `dist/assets/index-CrPqO1Av.js`).
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Đăng Ký Khai Báo Pet Ghost Rider (ID 1900) Vào MiniPetHandler]**:
+  * **Yêu cầu**: Xác nhận Ghost Rider (ID 1900) là Pet đi theo (NewPet / Type 27) và xử lý để người chơi có thể sử dụng được trong game.
+  * **Các bước triển khai**:
+    1. Xác nhận kiến trúc game: Toàn bộ MiniPet đi theo đều nằm ở `Type = 27` (trang bị vào ô body số 7). Do đó `Ghost Rider` giữ nguyên `Type = 27` là chuẩn 100%.
+    2. Bổ sung khai báo bộ part ngoại hình `[1968, 1969, 1970]` cho ID 1900 trong [MiniPetHandler.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/useitem/MiniPetHandler.java#L90): `map.put(1900, new int[]{1968, 1969, 1970});`.
+    3. Chạy `compile_check.bat`: Đã biên dịch và đóng gói thành công `NroBaKhi.jar` (`[COMPILE_SUCCESS]`).
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Đồng Bộ Cột Description Toàn Bộ Item Avatar (Type = 24) Thành "Dùng để thay đổi khuôn mặt"]**:
+  * **Yêu cầu**: Cập nhật toàn bộ các vật phẩm Avatar (`type = 24`) trong cột `description` thành chuỗi `"Dùng để thay đổi khuôn mặt"`.
+  * **Các bước triển khai**:
+    1. Kiểm tra 95 item Type 24: Có sẵn 57 item đã mang mô tả `"Dùng để thay đổi khuôn mặt"`, 38 item còn lại mang mô tả tạm (`VPSK`, `Vật phẩm giáng sinh...`).
+    2. Chạy câu lệnh `UPDATE item_template SET description = 'Dùng để thay đổi khuôn mặt' WHERE type = 24;` cập nhật trọn vẹn 38 item còn lại. Hiện tại 95/95 Avatar đều đồng bộ chuẩn xác.
+    3. Ghi nhận [SQL_PATCHES.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/SQL_PATCHES.md) (Patch 010 kèm lệnh rollback chi tiết).
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Rà Soát Toàn Diện Lệch Type Giữa Avatar, Cải Trang Và Các Vật Phẩm Khác]**:
+  * **Yêu cầu**: Rà soát toàn bộ bảng `item_template` và mã nguồn Server Java để kiểm tra xem còn vật phẩm nào bị lệch phân loại giữa Type 24 (Avatar), Type 5 (Cải trang) và các Type khác hay không.
+  * **Kết quả rà soát**:
+    1. **Type 24 (Avatar)**: Toàn bộ 95 vật phẩm mang Type 24 đều chuẩn 100% là Avatar/Phụ kiện đầu mặt (`head > 0, body = -1, leg = -1`). Không có Avatar nào bị sót ở các Type khác.
+    2. **Type 5 (Cải trang)**: Toàn bộ 458 vật phẩm Type 5 đều là Cải trang toàn thân chuẩn hoặc Cải trang ẩn giữ nguyên đồ gốc (`head = body = leg = -1`). Không có item nào chỉ là Avatar mà bị đưa nhầm vào Type 5.
+    3. **Phát hiện 1 vật phẩm bị lệch Type thực sự**:
+       - `[ID 1900] Ghost Rider`: Đang để `Type = 27` (Vật phẩm sự kiện / Dùng), nhưng có đầy đủ `part: 1968, head: 1968, body: 1969, leg: 1970`. Trong code Java không thuộc `MiniPetHandler`. Đây thực chất là **Cải trang toàn thân Ghost Rider** và cần chuyển về **`Type = 5`** để người chơi mặc được.
+    4. **Xác nhận các trường hợp đặc biệt không bị lệch**:
+       - 64 MiniPet (ID 1039, 1040, 1107, 1765..1771 Bé Rồng Cute...): Có part/head/body/leg nhưng bắt buộc ở `Type = 27` để người chơi bấm "Sử dụng" triệu hồi pet đi theo qua `MiniPetHandler.java`.
+       - ID 628 (Cải trang Hải Tặc): Ở `Type = 75` (Linh thú mini tí hon) theo đúng thiết kế game.
+       - ID 791 (Giỏ củ cải trắng - Type 11), ID 720 (Mảnh cải trang - Type 27), ID 764 (Khẩu trang - Type 29): Đều ở đúng Type chức năng.
+  * **Trạng thái**: Hoàn thành 100%. Sẵn sàng cập nhật ID 1900 khi người dùng yêu cầu.
+
+* **[Cập Nhật Tên Phân Loại Type 24 Thành "Avatar" Trên Web Quản Lý]**:
+  * **Yêu cầu**: Đổi tên hiển thị của phân loại `type = 24` từ "Thú cưỡi VIP" thành "Avatar".
+  * **Các bước triển khai**:
+    1. Cập nhật `TYPE_NAMES[24]` trong [App.jsx](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/src/App.jsx#L8) thành `'Avatar'`.
+    2. Chạy `npm run build` đóng gói bản build production mới cho Web (`ItemOptionWeb/dist`).
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Bổ Sung Chức Năng Chỉnh Sửa Phân Loại (Type) Cho Vật Phẩm Trên Web Quản Lý]**:
+  * **Yêu cầu**: Cho phép người dùng chỉnh sửa trực tiếp phân loại `type` của vật phẩm vào bảng `item_template` trên giao diện Web `ItemOptionWeb`.
+  * **Các bước triển khai**:
+    1. Bổ sung API `PUT /api/items/:id/type` trong [server.js](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/server.js) để cập nhật cột `type` vào bảng `item_template`.
+    2. Cập nhật giao diện trong [App.jsx](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/src/App.jsx): Thêm state `editingType`, hàm `handleUpdateType`, và chuyển nhãn hiển thị loại tĩnh thành khối điều khiển Dropdown chọn phân loại (từ danh sách 28 loại `TYPE_NAMES`) kèm nút **"Lưu Loại"**.
+    3. Đóng gói lại bản build React production với `npm run build` vào thư mục `ItemOptionWeb/dist`.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Thêm Các Option Sức Mạnh Yêu Cầu # Triệu & # Nghìn Vào item_option_template]**:
+  * **Yêu cầu**: Thêm 2 Option mới `Sức mạnh yêu cầu: # Triệu` và `Sức mạnh yêu cầu: # Nghìn` vào CSDL `item_option_template` (chưa cần sửa code Java).
+  * **Các bước triển khai**:
+    1. Kiểm tra CSDL: Đã có sẵn Option 252 (`Sức mạnh yêu cầu: # Triệu`) và Option 253 (`Sức mạnh yêu cầu: # Nghìn`).
+    2. Sửa lỗi `!item_id` trong [server.js](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/server.js#L182) và [App.jsx](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/src/App.jsx) giúp thêm Option thành công cho vật phẩm có ID = 0 (Áo vải 3 lỗ).
+    3. Ghi nhận [SQL_PATCHES.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/SQL_PATCHES.md) (Patch 009).
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Chuẩn Hóa Danh Mục Phân Loại Item Type Trên Web Quản Trị (Type 12 Thành "Ngọc Rồng")]**:
+  * **Yêu cầu**: Sửa lỗi tên hiển thị phân loại `type = 12` trên Web từ "Vé" thành "Ngọc Rồng" và chuẩn hóa toàn bộ từ điển phân loại `TYPE_NAMES`.
+  * **Các bước triển khai**:
+    1. Kiểm tra 28 vật phẩm của `type = 12`: Xác nhận 100% là các loại Ngọc Rồng (Ngọc Rồng 1-7 sao Trái Đất, Bí ngô 1-7 sao Rồng Xương, Ngọc đen 1-7 sao, Ngọc rồng băng 1-7 sao).
+    2. Rà soát toàn bộ 25 phân loại `type` trong database `nrobakhi` và đồng bộ chuẩn hóa bảng `TYPE_NAMES` trong [App.jsx](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/src/App.jsx):
+       - `12: 'Ngọc Rồng'` (thay vì 'Vé')
+       - `13: 'Bùa'` (thay vì 'Rương/Hộp quà')
+       - `14: 'Đá nâng cấp/Đá quý'`
+       - `28: 'Cờ PK'` (thay vì 'Bùa')
+       - `29: 'Bùa tăng lực (Cuồng nộ/Bổ huyết)'`
+       - `30: 'Sao pha lê'` (thay vì 'Thẻ bài')
+       - `33: 'Mảnh thẻ/Mảnh quái'`
+    3. Chạy `npm run build` đóng gói bản build production mới cho Web.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Cập Nhật Tên Phân Loại Type 11 Thành "Vật phẩm đeo lưng" Trên Web Quản Lý]**:
+  * **Yêu cầu**: Đổi tên hiển thị của phân loại `type = 11` trên giao diện Web từ "Vật phẩm sự kiện" thành "Vật phẩm đeo lưng".
+  * **Các bước triển khai**:
+    1. Cập nhật `TYPE_NAMES[11]` trong [App.jsx](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/src/App.jsx#L6) thành `'Vật phẩm đeo lưng'`.
+    2. Chạy `npm run build` để đóng gói lại bản build React trong `ItemOptionWeb/dist`.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Chuyển Đổi Các Vật Phẩm Level 1 Có ID > 600 Về Level 0]**:
+  * **Yêu cầu**: Chuyển đổi toàn bộ các vật phẩm đang ở `level = 1` và có `id > 600` về `level = 0` trong bảng `item_template`.
+  * **Các bước triển khai**:
+    1. Khảo sát danh sách vật phẩm thỏa mãn điều kiện: Có đúng 232 vật phẩm (chủ yếu là vật phẩm sự kiện type 27, phụ kiện cờ type 11, thực phẩm type 29, công thức/mảnh ghép) có ID từ 649 đến 1092.
+    2. Chạy câu lệnh `UPDATE item_template SET level = 0 WHERE level = 1 AND id > 600;` cập nhật thành công trọn vẹn 232 bản ghi.
+    3. Xác nhận lại: Số vật phẩm còn lại ở `level = 1` là đúng 47 vật phẩm (toàn bộ đều có ID <= 600, gồm 14 trang bị sơ cấp cấp 1, đậu thần, sách kỹ năng lv1, giáp tập luyện cấp 1, bông tai Porata, ngọc rồng Namek 1 sao).
+    4. Ghi nhận [SQL_PATCHES.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/SQL_PATCHES.md) (Patch 008).
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Đồng Bộ Cấp Độ Vật Phẩm Cải Trang (type = 5) Về Level 0]**:
+  * **Yêu cầu**: Chuyển toàn bộ các vật phẩm loại Cải trang (`type = 5`) đang có `level = 1` về lại `level = 0` trong bảng `item_template`.
+  * **Các bước triển khai**:
+    1. Kiểm tra phân bố `level` của vật phẩm loại 5: Có 331 item `level = 0`, 124 item `level = 1`, 3 item `level = 15` (Avatar Thiên Sứ).
+    2. Chạy câu lệnh `UPDATE item_template SET level = 0 WHERE type = 5 AND level = 1;` cập nhật thành công 124 bản ghi.
+    3. Xác nhận lại: Không còn cải trang nào ở `level = 1`; bộ lọc Cấp 1 trên Web Admin và trong Client giờ đây chỉ còn hiển thị đúng các trang bị khởi đầu thực thụ.
+    4. Ghi nhận [SQL_PATCHES.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/SQL_PATCHES.md) (Patch 007).
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Đồng Bộ Đối Xứng Giá Trị 1:1 Giữa Quần (HP) & Giày (KI) Từ Cấp 1 Đến Cấp 12]:
+  * **Yêu cầu**: Áp dụng công thức đối xứng giá trị 1:1 vào toàn bộ Giày từ Cấp 1 đến Cấp 12 để Max HP của Quần Xayda bằng chằn chặn Max KI của Giày Namec (ví dụ Cấp 12: Quần XD 27.040 HP = Giày NM 27.040 KI).
+  * **Các bước triển khai**:
+    1. Cập nhật 36 món Giày từ Cấp 1 đến Cấp 12 trong `item_template_option` đồng bộ chỉ số Option 7 (KI) ngang bằng với chỉ số Option 6 (HP) của Quần cùng cấp:
+       - Cấp 1: TD 30, NM 32, XD 28
+       - Cấp 2: TD 150, NM 156, XD 144
+       - Cấp 3: TD 300, NM 312, XD 288
+       - Cấp 4: TD 600, NM 625, XD 575
+       - Cấp 5: TD 1400, NM 1460, XD 1340
+       - Cấp 6: TD 3200, NM 3330, XD 3070
+       - Cấp 7: TD 6000, NM 6240, XD 5760
+       - Cấp 8: TD 9500, NM 9880, XD 9120
+       - Cấp 9: TD 13000, NM 13520, XD 12480
+       - Cấp 10: TD 17000, NM 17680, XD 16320
+       - Cấp 11: TD 22000, NM 22880, XD 21120
+       - Cấp 12: TD 26000, NM 27040, XD 24960
+    2. Ghi nhận [SQL_PATCHES.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/SQL_PATCHES.md) (Patch 006).
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Thiết Kế Cân Bằng Đối Xứng 1:1 & Khắc Phục Tràn Byte Cho Trang Bị Cấp 13, 14, 15]:
+  * **Yêu cầu**:
+    1. Thiết kế lại toàn diện chỉ số trang bị Cấp 13 (Thần Linh), Cấp 14 (Hủy Diệt), Cấp 15 (Thiên Sứ) theo mô hình Đối Xứng Gương 1:1.
+    2. Đảm bảo quy tắc lũy tiến cấp bậc: Chỉ số gốc của Cấp sau bắt buộc phải lớn hơn Cấp trước khi đạt Max Thưởng 10%.
+    3. Giữ vững biên độ lệch 3% – 5% giữa 3 hành tinh (Xayda thiên HP, Namec thiên KI/Hồi phục, Trái Đất cân bằng sát thương).
+    4. Khắc phục triệt để lỗi tràn số `writeShort` (> 32.767) qua mạng bằng cách chuyển Quần sang Option 22 (`HP+#K`) và Giày sang Option 23 (`KI+#K`).
+  * **Các bước triển khai**:
+    1. Kiểm tra mã nguồn Server Java ([NPoint.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NPoint.java#L625-L630)) xác nhận Option 22 nhân 1.000 vào `hpAdd`, Option 23 nhân 1.000 vào `mpAdd`.
+    2. Nạp dữ liệu 59 options mới cho 41 món trang bị Cấp 13, 14, 15 vào bảng `item_template_option` trong CSDL `nrobakhi`:
+       - Cấp 13 Thần Linh: Quần HP 33K..37K (Opt 22), Giày KI 33K..37K (Opt 23), Áo 578..622 Giáp, Găng 3.085..3.315 Dame, Nhẫn 14% Chí mạng.
+       - Cấp 14 Hủy Diệt: Quần HP 48K..52K (Opt 22), Giày KI 48K..52K (Opt 23), Áo 866..934 Giáp, Găng 4.820..5.180 Dame, Nhẫn 17% Chí mạng.
+       - Cấp 15 Thiên Sứ: Quần HP 72K..78K (Opt 22), Giày KI 72K..78K (Opt 23), Áo 1.348..1.452 Giáp, Găng 7.520..8.080 Dame, Nhẫn 20% Chí mạng.
+    3. Kiểm tra kiểm chứng tự động: Toàn bộ 59 bản ghi mới hiển thị chính xác dạng `HP+#K`, `KI+#K`, không bị trùng lặp, đảm bảo điều kiện max thưởng 10%.
+    4. Ghi nhận [SQL_PATCHES.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/SQL_PATCHES.md) (Patch 005).
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Tích Hợp Chức Năng Sửa & Lọc Level Cho item_template & Hoàn Thiện Web React]:
+  * **Yêu cầu**:
+    1. Giải thích chi tiết ý nghĩa cột `item_template.level` và thống kê toàn bộ các vị trí trong dự án đang sử dụng cột này.
+    2. Thêm chức năng lọc danh sách theo Level và chỉnh sửa trực tiếp Level vào bảng `item_template` trên Web React.
+    3. Gỡ bỏ hoàn toàn nút "Lấy Option từ Shop" thừa trên giao diện và xác nhận cơ chế lưu trữ của `item_template_option`.
+  * **Các bước triển khai**:
+    1. **Khảo sát mã nguồn Java**:
+       - Xác định đúng 4 vị trí duy nhất trong Server Java sử dụng `itemTemplate.level`:
+         + `Manager.java:665`: Đọc từ CSDL nạp vào RAM Server khi khởi động.
+         + `ItemData.java:53, 82`: Gửi `msg.writer().writeByte(itemTemplate.level)` qua cmd -28 xuống Game Client 2D để hiển thị phẩm cấp đồ.
+         + `InventoryService.java:1108` (`fullSetThan`): Kiểm tra 5 món đồ đang mặc có đúng `template.level == 13` (Set Thần Linh) để kích hoạt hiệu ứng.
+         + `ShopService.java:1232, 1242, 1249, 1268`: Kiểm tra trang bị Thần Linh (`level == 13`) khi đổi/nâng cấp trang bị Hủy Diệt (`level == 14`).
+    2. **Backend Express ([server.js](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/server.js))**:
+       - Thêm API `GET /api/levels`: Lấy danh sách các cấp level và số lượng vật phẩm mỗi cấp.
+       - Nâng cấp `GET /api/items`: Trả về trường `level` và hỗ trợ tham số `level` trong bộ lọc tìm kiếm.
+       - Thêm API `PUT /api/items/:id/level`: Thực hiện `UPDATE item_template SET level = ? WHERE id = ?`.
+    3. **Frontend React ([App.jsx](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/src/App.jsx))**:
+       - Dropdown lọc cấp độ Level (Cấp 0 thường đến Cấp 15 Thiên Sứ) song song với dropdown Phân loại Type ở cột trái.
+       - Badge hiển thị Level trên danh sách vật phẩm với màu sắc phân cấp riêng biệt (Vàng cho Cấp 13 Thần Linh, Đỏ cho Cấp 14 Hủy Diệt, Xanh dương cho Cấp 15 Thiên Sứ).
+       - Khung chỉnh sửa Level trực tiếp trên Hero Banner vật phẩm đang chọn kèm nút "Lưu Level" (hỗ trợ bấm Enter lưu ngay).
+       - Xóa bỏ triệt để nút "Lấy Option từ Shop".
+       - Đồng bộ trạng thái Level vào URL query params (`?level=...`) và `localStorage`.
+    4. **Build Production**: Chạy `npm run build` đóng gói bản cập nhật mới vào `dist/` thành công.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Nâng Cấp Web React Item Option: Giữ Trạng Thái Khi F5/Reload & Bộ Lọc Phân Loại (Type)]:
+  * **Yêu cầu**:
+    1. Trả lời rõ cơ chế hiển thị của web: Khẳng định 100% hiển thị và chỉnh sửa trực tiếp trên bảng `item_template_option`.
+    2. Giữ nguyên trạng thái khi reload (F5): Giữ đúng món đồ đang chọn, số trang hiện tại, từ khóa tìm kiếm và bộ lọc phân loại.
+    3. Thêm thanh tìm kiếm / bộ lọc Phân loại (Type) vật phẩm (Áo, Quần, Găng, Giày, Cải trang, Vệ tinh, Bùa...).
+  * **Các bước triển khai**:
+    1. **Backend Express ([server.js](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/server.js))**: Thêm API `GET /api/types` trả về danh sách phân loại và số lượng vật phẩm từng loại; nâng cấp `GET /api/items` hỗ trợ lọc theo tham số `type`.
+    2. **Frontend React ([App.jsx](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb/src/App.jsx))**:
+       - Đồng bộ trạng thái 2 chiều với URL Query Parameters (`?item=...&page=...&type=...&search=...`) và `localStorage`. Khi reload (F5) hoặc mở lại web, app tự động nhảy đúng trang và chọn đúng món đồ đang sửa.
+       - Bổ sung thanh chọn phân loại (Type Filter) với hơn 20 loại trang bị thân thiện (`0 - Áo`, `1 - Quần`, `2 - Găng`, `5 - Cải trang`...) kèm nút "Bỏ lọc". Khởi tạo sẵn `DEFAULT_TYPES` trong state React để dropdown luôn luôn hiển thị đầy đủ các phân loại.
+       - Sửa lỗi Falsy `id === 0` trong React: Trong JavaScript, `0` là falsy khiến `if (!id) return;` trong hàm `loadItemDetails` và `urlItem || 342` chặn không tải vật phẩm có ID: 0 (Áo vải 3 lỗ). Đã chuyển sang kiểm tra `!isNaN(id) && id !== null`, giúp chọn và hiển thị đầy đủ các vật phẩm mang ID: 0.
+       - Xóa bỏ nút "Lấy Option từ Shop" thừa trên giao diện và backend sau khi toàn bộ dữ liệu shop đã được nạp vĩnh viễn vào `item_template_option`.
+       - Cập nhật hiển thị tổng số trang chính xác: `Trang X / Y`.
+    3. **Build Production**: Chạy `npm run build` đóng gói bản cập nhật mới vào `dist/` thành công.
+  * **Trạng thái**: Hoàn thành 100%.
+
+* **[Sao Chép Nguyên Vẹn Toàn Bộ 1.420 Dòng item_shop_option Sang item_template_option]:
+  * **Yêu cầu**: Xóa sạch toàn bộ dữ liệu cũ trong bảng `item_template_option` và nạp lại nguyên vẹn y chang 1:1 toàn bộ 1.420 bản ghi từ `item_shop_option`.
+  * **Các bước triển khai**:
+    1. Chạy `TRUNCATE TABLE item_template_option;` để làm sạch bảng.
+    2. Chạy `INSERT INTO item_template_option (item_id, option_id, param) SELECT ish.temp_id, iso.option_id, iso.param FROM item_shop_option iso JOIN item_shop ish ON iso.item_shop_id = ish.id ORDER BY iso.id ASC;`.
+    3. Nâng cấp [Manager.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/server/Manager.java#L716): Khi nạp `ITEM_TEMPLATE_OPTIONS` vào RAM, kiểm tra nếu cặp `(option_id, param)` đã tồn tại cho cùng một vật phẩm thì không thêm trùng lặp, bảo đảm chỉ số của người chơi luôn chính xác tuyệt đối.
+    4. Cập nhật [SQL_PATCHES.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/SQL_PATCHES.md) (Patch 004).
+  * **Kết quả**: Bảng `item_template_option` hiện có đúng chuẩn **1.420 bản ghi** y hệt `item_shop_option`. Biên dịch Java thành công 100%.
+
+* **[Triển Khai Bảng item_template_option, Trang Web Quản Lý Sửa Nhanh & Tích Hợp Server Java Option-Driven]:
+  * **Yêu cầu**:
+    1. Tạo bảng CSDL `item_template_option` để lưu trữ chỉ số gốc của mọi vật phẩm trong game (Zero-Hardcode).
+    2. Xây dựng trang web Admin sửa nhanh (cả bản PHP [WebTeamobi/admin/item_option.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebTeamobi/admin/item_option.php) và ứng dụng **React độc lập** [ToolCaiGameV3/ItemOptionWeb](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ItemOptionWeb)) hiển thị trực quan Icon, Tên, ID, Type và cho phép Thêm, Sửa, Xóa Option theo thời gian thực.
+    3. Tích hợp nạp `ITEM_TEMPLATE_OPTIONS` vào RAM Server Java [Manager.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/server/Manager.java), nâng cấp [ItemService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services/ItemService.java), [Item.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/item/Item.java) tự động gán & fallback chỉ số.
+    4. Nâng cấp [SatelliteService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services/SatelliteService.java) và [UseItem.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/UseItem.java) sang cơ chế Option-Driven thuần túy (xóa bỏ mọi switch-case ID và hardcode param).
+  * **Các bước hoàn thành**:
+    1. **CSDL MySQL**: Tạo bảng `item_template_option` và nạp sẵn 4 Vệ Tinh (ID 342, 343, 344, 345). Ghi nhận Patch 003 vào [SQL_PATCHES.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/SQL_PATCHES.md).
+    2. **Web Admin PHP & React App Độc Lập**:
+       - PHP Admin: Trang [item_option.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebTeamobi/admin/item_option.php) tích hợp sẵn trong XAMPP Apache.
+       - React App: Thư mục độc lập `ToolCaiGameV3/ItemOptionWeb` với Express backend (`server.js` port 3001), phục vụ API MySQL + static 16.921 icon từ `WebTeamobi/icon` + bundle SPA `dist/` (build hoàn tất với Vite).
+    3. **Java Server Engine**:
+       - `Manager.java`: Khởi tạo `ITEM_TEMPLATE_OPTIONS` cache trên RAM $O(1)$, nạp bảng lúc bật server.
+       - `ItemService.java`: Thêm hàm `getOptionItemTemplate(short id)` và nạp tự động trong `createNewItem`, `createItemFromItemMap`.
+       - `Item.java`: Bổ sung fallback tra cứu `getOptionItemTemplate` trong `getOptionParam(int id)`.
+       - `SatelliteService.java`: Bỏ hoàn toàn `switch (itemTemplate.id)` và các số hardcode `5, 20`. Kiểm tra trực tiếp Option 81, 83, 82, 80 theo param từ CSDL.
+       - `UseItem.java`: Hỗ trợ kích hoạt mọi vật phẩm Vệ Tinh có `type == 22`.
+    4. **Cơ Chế Option Không Cộng Chỉ Số (Option 41, 38, 74, 102...)**:
+       - Phân loại rõ: Nhóm 1 (Combat Stats - cộng NPoint), Nhóm 2 (Logic/Mechanic - HSD, Khóa GD, Vệ tinh), Nhóm 3 (Display/Header - Tiêu đề, nhãn mô tả thuần túy).
+       - Option 41 (`Chỉ số thưởng +#:`) thuộc Nhóm 3: NPoint tự động bỏ qua qua switch-case (không cộng chỉ số, không sinh lỗi), Client 2D tự động thay `#` bằng param và in text màu mè lên bảng thông tin vật phẩm. CSDL và Web React quản lý bình thường như mọi option khác.
+  * **Kết quả biên dịch**: Toàn bộ dự án biên dịch thành công 100% với `javac` JDK 21 (Exit code 0).
+
+* **[Tái Sử Dụng Hoàn Toàn Hàm Có Sẵn Cho SatelliteService — Xóa Bỏ getOptionParam Thừa]:
+  * **Yêu cầu**: Không tạo thêm bất kỳ hàm phụ nào trong [SatelliteService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services/SatelliteService.java), xóa bỏ hoàn toàn method `getOptionParam` trung gian.
+  * **Các bước triển khai**:
+    1. Trong [SatelliteService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services/SatelliteService.java): Xóa bỏ hoàn toàn hàm `getOptionParam(ItemMap, int, int)`.
+    2. Trong `applyBuff(...)`: Gọi trực tiếp `Item item = ItemService.gI().createItemFromItemMap(itemMap);` và gọi `item.getOptionParam(optionId)` có sẵn của [Item.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/item/Item.java#L197).
+    3. Dọn dẹp các import thừa (`List`, `ItemOption`).
+  * **Kết quả biên dịch**: `javac` JDK 21 biên dịch thành công 100% (`SatelliteService.class` cập nhật mới nhất lúc 10:06:46 AM).
+
+* **[Tách Độc Lập Hoàn Toàn & Chuẩn Hóa Trách Nhiệm Giữa Zone, ItemMap, ItemMapService]:
+  * **Yêu cầu**:
+    1. Trong [Zone.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/map/Zone.java): Xóa bỏ 100% method `pickItem(Player, int)` khỏi `Zone.java`, đưa `Zone` về đúng vai trò quản lý tài nguyên bản đồ, không dính dáng đến nghiệp vụ nhặt đồ.
+    2. Trong [ItemMapService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/map/service/ItemMapService.java): Đảm nhiệm trọn vẹn 100% logic nhặt đồ (`pickItemInternal`), hiệu ứng Vệ tinh (`updateSatellite`), Ngọc rồng đen (`updateBlackBall`), dọn dẹp biến mất (`removeItemMapAndSendClient`).
+    3. Trong [ItemMap.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/map/ItemMap.java): Trở về POJO Entity thuần túy, xóa các hàm can thiệp player/mạng ngoại lai (`satelliteUpdate`, `reAppearItem`, `findPlayerByID`).
+    4. Trong [Service.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services/Service.java): Chuyển các lệnh gọi `pl.zone.pickItem` sang `ItemMapService.gI().pickItem(pl, ..., true)`.
+  * **Biên dịch**: `javac` biên dịch toàn bộ thành công 100% (các file `.class` đã cập nhật).
+
+* **[Đồng Bộ & Chuẩn Hóa Toàn Diện DROP_ITEM_SERVICE_GUIDE.md]:
+  * **Yêu cầu**: Cập nhật lại tài liệu [DROP_ITEM_SERVICE_GUIDE.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Những%20thứ%20mới/DROP_ITEM_SERVICE_GUIDE.md) khớp 100% với kiến trúc hiện hành:
+    1. Bổ sung các phương thức mới vào bảng `DropBuilder`: `goldPiles`, `itemPiles` (2 overload), `equipment` (2 overload), `at`, `atPlayer`, `withOwnerId`.
+    2. Chuẩn hóa Mục 5 kế thừa từ `Boss.java`: chỉ giữ đúng 5 hàm chuẩn (`dropTo`, `dropFree`, `dropForMe`, `dropPickOne`, `dropPickOneFree`), hướng dẫn dùng `.atPlayer()` và `.at(x, y)` trực tiếp trên builder.
+    3. Cập nhật các mẫu code thực chiến chuẩn mực mới nhất: Tiểu đội Namek, Nappa/Fide, Boss Bản Đồ Kho Báu (Level 1..100).
+  * **Trạng thái**: Hoàn thành.
+
+* **[Cập Nhật Rơi Cọc Vàng 2 Triệu Theo Cấp Độ (Level 1..100) Trong TrungUyXanhLo BĐKB]:
+  * **Yêu cầu**:
+    1. Chỉnh sửa công thức rơi cọc tiền vàng trong [TrungUyXanhLo.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/ban_do_kho_bau/TrungUyXanhLo.java):
+       - Mỗi cọc vàng trị giá 2.000.000 vàng (2 triệu vàng/cọc).
+       - Số lượng cọc tiền tính theo cấp độ: `int soCocVang = Math.min(50, Math.max(1, (this.level + 1) / 2));`
+       - Tương ứng đúng từng mốc: Level 1 = 1 cọc, Level 2 = 1 cọc, Level 3 = 2 cọc... Level 98 = 49 cọc, Level 99 = 50 cọc, Level 100 = 50 cọc (tối đa 100 triệu vàng).
+       - Gọi hàm fluent: `this.dropTo(plKill).goldPiles(soCocVang, 2_000_000).drop();`.
+  * **Biên dịch**: `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+
+* **[Cập Nhật goldPiles Cho Thỏi Vàng BĐKB & Sửa Lỗi Import Cho Cell, Cumber]:
+  * **Yêu cầu**:
+    1. Sửa dòng 40-41 trong [TrungUyXanhLo.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/ban_do_kho_bau/TrungUyXanhLo.java): đổi sang `goldPiles(soThoiVang, 1_000_000)` rơi các thỏi vàng lớn giá trị 1 triệu vàng.
+    2. Bổ sung `import ConstItem` cho `SieuBoHung.java`, `XenBoHung.java`, `XenCon.java`, `Cumber.java`.
+  * **Biên dịch**: `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+
+* **[Đồng Bộ Chuẩn Hóa Cú Pháp itemPiles Như SO4_NM Cho Toàn Bộ Tiểu Đội Namek]:
+  * **Yêu cầu**: Đồng bộ toàn bộ 5 Boss Namek (`SO1_NM` .. `SO4_NM`, `TDT_NM`) sang cách viết chuẩn 1 chuỗi fluent call như người dùng chỉ định trong [SO4_NM.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/tieu_doi_sat_thu_namek/SO4_NM.java#L25-L27):
+    `this.dropTo(plKill).itemPiles(ConstItem.HONG_NGOC, Util.nextInt(5, 10), Util.nextInt(1, 3)).random(...).drop();`
+  * **Biên dịch**: `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+
+* **[Bổ Sung Hàm goldPiles & itemPiles Vào DropBuilder Để Rút Gọn 100% Vòng Lặp]:
+  * **Yêu cầu**: Thêm 2 hàm tiện ích `.goldPiles(int piles, int amountPerPile)` và `.itemPiles(int tempId, int piles, int quantityPerPile)` vào [DropItemService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services/DropItemService.java), cho phép truyền số lượng viên và giá trị mỗi viên trực tiếp, loại bỏ hoàn toàn các vòng lặp `for` thủ công trong các lớp Boss.
+  * **Các file cập nhật**:
+    - [DropItemService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services/DropItemService.java): Bổ sung `goldPiles` và `itemPiles` vào `DropBuilder` kèm tài liệu Header.
+    - Cập nhật toàn bộ các file Boss sang cú pháp 1 dòng duy nhất: `this.dropFree().goldPiles(Util.nextInt(5, 10), 500_000).drop();` hoặc `this.dropFree().goldPiles(6, 500_000).drop();`.
+  * **Biên dịch**: `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+
+* **[Khôi Phục Đồ Rơi Gốc & Thêm Rơi Vàng Tự Do 5-10 Viên x 500k Cho Tất Cả Boss]:
+  * **Yêu cầu**:
+    1. Giữ nguyên 100% danh mục đồ gốc ban đầu của các boss, chỉ chuẩn hóa CÁCH LÀM: chuyển sang dùng đúng 5 hàm chuẩn trong [Boss.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/Boss.java#L757-L775) (`dropTo`, `dropPickOne`, `dropFree`), xóa bỏ hoàn toàn `drop(Player)` cũ và các lệnh gọi chéo.
+    2. Bổ sung `dropFree()` ngẫu nhiên từ 5 - 10 viên vàng (mỗi viên 500.000 vàng) rơi bung xòe tự do cho cả map tranh nhau nhặt.
+  * **Các file cập nhật**:
+    - [TDT_NM.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/tieu_doi_sat_thu_namek/TDT_NM.java), [SO1_NM.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/tieu_doi_sat_thu_namek/SO1_NM.java) .. [SO4_NM.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/tieu_doi_sat_thu_namek/SO4_NM.java): Rơi hồng ngọc + ngọc rồng gốc qua `dropTo(plKill)` + 5-10 viên vàng 500k tự do qua `dropFree()`.
+    - [Kuku.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/Nappa/Kuku.java), [MapDauDinh.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/Nappa/MapDauDinh.java), [Rambo.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/Nappa/Rambo.java): Khôi phục đồ rơi gốc (ngọc rồng 5-7 sao rate 80%) qua `dropTo(plKill)` + 5-10 viên vàng 500k tự do qua `dropFree()`.
+    - [Mabu2H.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/MajinBuu_14h/Mabu2H.java): `dropPickOne(plKill)` với loot table gốc (1% Thần linh, 5% Đồ sao, 94% Ngọc rồng 2-7 sao) + 5-10 viên vàng 500k tự do qua `dropFree()`.
+    - [Fide.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/Frieza/Fide.java): Khôi phục đồ gốc (ngọc rồng 5-7 sao rate 80%) qua `dropTo(plKill)` + 5-10 viên vàng 500k tự do qua `dropFree()`.
+    - Doanh Trại: [NinjaAoTim.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/doanh_trai/NinjaAoTim.java), [NinjaClone.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/doanh_trai/NinjaClone.java), [RobotVeSi.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/doanh_trai/RobotVeSi.java), [TrungUyThep.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/doanh_trai/TrungUyThep.java), [TrungUyTrang.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/doanh_trai/TrungUyTrang.java), [TrungUyXanhLo.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/doanh_trai/TrungUyXanhLo.java): Khôi phục `dropTo(plKill)` và boss chính rơi 5-10 viên vàng 500k tự do.
+    - [Cumber.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/cumber/Cumber.java): `dropPickOne(plKill)` theo loot table gốc + 5-10 viên vàng 500k tự do qua `dropFree()`.
+    - Cell: [SieuBoHung.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/Cell/SieuBoHung.java), [XenBoHung.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/Cell/XenBoHung.java), [XenCon.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/Cell/XenCon.java): Khôi phục đồ gốc qua `dropTo(plKill)` + 5-10 viên vàng 500k tự do cho boss chính qua `dropFree()`.
+    - [BlackGoku.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/Black_Goku/BlackGoku.java): `dropPickOne(plKill)` theo bảng gốc (1% Thần linh, 5% Đồ sao, Ngọc rồng / Nhẫn thời không sai lệch) + 5-10 viên vàng 500k tự do qua `dropFree()`.
+    - [TrungUyXanhLo.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/ban_do_kho_bau/TrungUyXanhLo.java) (BĐKB): `dropTo(plKill)` rơi thỏi vàng, thần linh, ngọc rồng có trọng số theo level + 5-10 viên vàng 500k tự do qua `dropFree()`.
+  * **Biên dịch**: `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+
+* **[Dọn Sạch Comment Inline & Đưa Hướng Dẫn Sử Dụng Toàn Diện Lên Đầu File DropItemService]:
+  * **Yêu cầu**: Xóa sạch toàn bộ comment rải rác bên trong thân file [DropItemService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services/DropItemService.java), giữ code thuần túy sạch sẽ; đồng thời đưa một khối Header Comment toàn diện lên trên đầu file tài liệu hóa cách dùng của tất cả các hàm.
+  * **Nội dung Header Comment**:
+    - Mục I: Tổng quan kiến trúc Nguồn chân lý duy nhất (Single Source of Truth).
+    - Mục II: Hướng dẫn đầy đủ tất cả các hàm của `DropItemService` (cổng vào `to`, `free`, `forMe`; toán học vật lý `clampX`, `getGroundY`, `getBeneficiary`, `hasCharmThuHut`; các hàm cố định `dropItem`, `dropItemsSpread`, `dropItemForMe`, `dropGoldOnPlayerDie`, `throwItemFromBag`).
+    - Mục III: Hướng dẫn đầy đủ tất cả các hàm của `DropBuilder` (`at`, `atPlayer`, `withOwnerId`, `item`, `equipment`, `thanLinh`, `gold`, `random`, `randomCount`, `burst`, `weighted`, `rate`, `chance`, `option`, `star`, `randomStar`, `autoPick`, `spread`, `pickOne`, `otherwise`, `drop`).
+    - Mục IV: 4 ví dụ sử dụng thực chiến mẫu (Boss thường, Boss rơi đồ đáy vực, Boss phân tầng PickOne, Rơi đồ tự do toàn map).
+  * **Biên dịch**: `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+
+* **[Hợp Nhất Toàn Bộ PickOneBuilder Vào 1 Class Duy Nhất DropBuilder]:
+  * **Yêu cầu**: Xóa bỏ class trung gian `PickOneBuilder` và hợp nhất toàn bộ tính năng phân tầng xác suất loại trừ (thang đo 10.000 điểm) trực tiếp vào bên trong **1 LỚP DUY NHẤT: `DropBuilder`**.
+  * **Cải tiến kiến trúc**:
+    - [DropItemService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services/DropItemService.java): `DropBuilder` tự chuyển đổi chế độ thông minh (`isPickOneMode`) khi gọi `.pickOne()`. Loại bỏ hoàn toàn hơn 170 dòng code duplicate chuyển tiếp hàm.
+    - [Boss.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/Boss.java): Xóa bỏ import `PickOneBuilder`, đồng nhất toàn bộ các hàm `dropTo`, `drop`, `dropFree`, `dropForMe`, `dropPickOne`, `dropPickOneFree` đều trả về duy nhất 1 kiểu: `DropBuilder`.
+  * **Biên dịch**: `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+
+* **[Tái Cấu Trúc Toàn Diện DropItemService Thành Bộ Máy Rơi Đồ Độc Lập (Single Source of Truth)]:
+  * **Yêu cầu**: Thiết kế lại toàn diện [DropItemService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services/DropItemService.java) thành một Core Domain Service độc lập, tự chủ và chuẩn mực, là nguồn chân lý duy nhất mà mọi thực thể (Boss, Mob, Player chết, Vứt đồ, Nhiệm vụ) phải tuân theo.
+  * **Các cải tiến kiến trúc đã hoàn tất**:
+    - **Hạt nhân thực thi duy nhất (Unified Pipeline)**: `DropBuilder.drop()` là nơi duy nhất tính toán vật lý (`clampX`, `getGroundY`), kế thừa/gắn option, sao pha lê, phát gói tin (`ItemMapPacket`) và tự động hút balo.
+    - **Xóa bỏ 100% code trùng lặp**: Toàn bộ các hàm nghiệp vụ chuẩn (`dropItem`, `dropItemsSpread`, `dropItemForMe`, `dropGoldOnPlayerDie`, `throwItemFromBag`) được viết lại để tái sử dụng trực tiếp các cổng `to()`, `free()`, `forMe()` của `DropBuilder`.
+    - **Định vị không gian tự do**: Bổ sung `.at(x, y)`, `.at(Location)`, `.atPlayer()` ngay trong `DropBuilder` và `PickOneBuilder` giúp điều hướng vị trí rơi linh hoạt mà không cần thêm phương thức ở các lớp bên ngoài.
+    - **Thanh lọc hàm cụ thể (Generic Engine Purity)**: Đã gỡ bỏ các hàm gắn cứng vật phẩm cụ thể (`hongNgoc`, `ngocRong`) khỏi `DropBuilder` và `PickOneBuilder` để giữ cho `DropItemService` hoàn toàn độc lập, trung lập và chỉ đóng vai trò là một Động cơ rơi đồ chuẩn (Generic Drop Engine). Các Boss/Mob sẽ truyền ID qua `.item(ConstItem.X, qty)`.
+  * **Biên dịch**: `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+
+* **[Tối Ưu Hóa & Tách Biệt Rơi Đồ dropTo / dropFree Cho Tiểu Đội Sát Thủ Namek]:
+  * **Yêu cầu**: Sửa lại toàn bộ 5 Boss thuộc `tieu_doi_sat_thu_namek` kết hợp 2 luồng rơi đồ riêng biệt: `this.dropTo(plKill)` (độc quyền người kết liễu) và `this.dropFree()` (tự do toàn map tranh nhau nhặt).
+  * **Các file cập nhật**:
+    - [Boss.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/Boss.java): Chuẩn hóa `dropTo(plKill)`, `drop(plKill)` làm bí danh tương thích ngược, `dropFree()`, `dropForMe(plKill)` (gọi đúng `.forMe()`), `dropPickOne(plKill)`, `dropPickOneFree()`.
+    - [SO4_NM.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/tieu_doi_sat_thu_namek/SO4_NM.java): `dropTo(plKill)` rơi 5-8 cọc Hồng Ngọc + `dropFree()` rơi Ngọc Rồng 6-7 sao tự do.
+    - [SO3_NM.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/tieu_doi_sat_thu_namek/SO3_NM.java): `dropTo(plKill)` rơi 5-8 cọc Hồng Ngọc + `dropFree()` rơi Ngọc Rồng 5-7 sao tự do.
+    - [SO2_NM.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/tieu_doi_sat_thu_namek/SO2_NM.java): `dropTo(plKill)` rơi 6-10 cọc Hồng Ngọc + `dropFree()` rơi Ngọc Rồng 5-7 sao tự do.
+    - [SO1_NM.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/tieu_doi_sat_thu_namek/SO1_NM.java): `dropTo(plKill)` rơi 6-10 cọc Hồng Ngọc + `dropFree()` rơi Ngọc Rồng 4-6 sao tự do.
+    - [TDT_NM.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/tieu_doi_sat_thu_namek/TDT_NM.java): `dropTo(plKill)` rơi 8-15 cọc Hồng Ngọc + 15% Đồ Thần Linh; `dropFree()` rơi 500k Vàng + 2 viên Ngọc Rồng 4-6 sao bung xòe tự do.
+  * **Biên dịch**: `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+
+* **[Nâng Cấp Hệ Thống Rơi Đồ Linh Hoạt Trong Boss.java & Di Chuyển Khỏi DropItem Cũ]:
+  * **Yêu cầu**: Cấu trúc lại phương thức rơi đồ trong [Boss.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/Boss.java) để các lớp Boss con kế thừa có thể rơi đồ cực kỳ linh hoạt (tại vị trí Boss hoặc chân Người chơi chống kẹt map/vực sâu, rơi tự do toàn map, phân tầng PickOne), đồng thời xóa bỏ hoàn toàn phụ thuộc vào `DropItem` cũ và chuẩn hóa hàm kích hoạt duy nhất là `.drop()`.
+  * **Các hàm linh hoạt mới trong Boss.java**:
+    - `drop(Player plKill)`: Rơi ưu tiên tại vị trí Boss.
+    - `dropAtPlayer(Player plKill)`: Rơi ưu tiên ngay tại vị trí Người chơi kết liễu (giải quyết triệt để vấn đề Boss chết ở đáy vực map 11 Moori, góc kẹt hoặc bay trên cao).
+    - `drop(Player plKill, int x, int y)` / `drop(Player plKill, Location loc)`: Rơi tại tọa độ chỉ định.
+    - `dropFree()` / `dropFreeAtPlayer(Player plKill)` / `dropFree(int x, int y)`: Rơi tự do cho cả map tranh nhau nhặt.
+    - `dropPickOne(Player plKill)` / `dropPickOneAtPlayer(Player plKill)` / `dropPickOneFree()`: Shortcut nhanh đến bộ máy phân tầng xác suất loại trừ chuẩn 10.000 điểm.
+  * **Đồng bộ hóa 29 file Boss con**:
+    - Thay thế toàn bộ `.execute();` thành `.drop();` trong tất cả các file Boss (`Android13..15, 19, DrKore, KingKong, Pic, Poc`, `TrungUyXanhLo` BĐKB, `BlackGoku`, `SieuBoHung, XenBoHung, XenCon`, `Cumber`, `NinjaAoTim..TrungUyXanhLo` Doanh trại, `Fide`, `Mabu2H`, `Kuku, MapDauDinh, Rambo`, `SO1..TDT`).
+  * **Biên dịch**: `javac` JDK 21 biên dịch thành công 100%.
+
+* **[Hiện Thực Hóa Lớp PickOneBuilder Chuẩn Xác Suất 10.000 Điểm]:
+  * **Yêu cầu**: Xây dựng lớp `PickOneBuilder` phân tầng xác suất loại trừ chuẩn (Tiered Exclusive Loot Table) trong `DropItemService.java`.
+  * **Đặc điểm chuẩn**:
+    - Sử dụng thang đo tích lũy 10.000 điểm (hỗ trợ độ chính xác xác suất tới 0.01%).
+    - Độc quyền: Chỉ trúng 1 tầng giải thưởng và dừng ngay, nếu trượt toàn bộ sẽ rơi vào tầng chốt chặn `otherwise()`.
+    - Thống nhất duy nhất hàm kích hoạt `drop()`, loại bỏ hoàn toàn `execute()`.
+    - Mỗi tầng là một `DropBuilder` con có đầy đủ tính năng nạp đồ (`thanLinh`, `equipment`, `item`, `gold`, `random`, `weighted`), bám sàn và phát gói tin `ItemMapPacket` (cmd 68).
+
+* **[Thử Nghiệm Tích Hợp DropItemService Cho Tiểu Đội Sát Thủ Namek]:
+  * **Yêu cầu**: Áp dụng `DropItemService` và `DropBuilder` mới vào toàn bộ 5 Boss thuộc `tieu_doi_sat_thu_namek`:
+    - [SO4_NM.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/tieu_doi_sat_thu_namek/SO4_NM.java) (Số 4 Namek)
+    - [SO3_NM.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/tieu_doi_sat_thu_namek/SO3_NM.java) (Số 3 Namek)
+    - [SO2_NM.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/tieu_doi_sat_thu_namek/SO2_NM.java) (Số 2 Namek)
+    - [SO1_NM.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/tieu_doi_sat_thu_namek/SO1_NM.java) (Số 1 Namek)
+    - [TDT_NM.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/tieu_doi_sat_thu_namek/TDT_NM.java) (Tiểu Đội Trưởng Namek)
+  * **Hành vi**:
+    - Chuyển toàn bộ sang gọi `DropItemService.gI().to(plKill, this.zone, this.location).autoPick(false)`.
+    - Rơi ngẫu nhiên 5-10 cọc Hồng Ngọc (ID 861) và ngẫu nhiên Ngọc Rồng.
+    - Riêng Tiểu Đội Trưởng Namek (`TDT_NM`): Thêm 15% tỷ lệ rơi Đồ Thần Linh (`.rate(15, 100).thanLinh()`).
+    - Toàn bộ gói tin phát tán trực tiếp qua `ItemMapPacket` (cmd 68) an toàn và chuẩn xác.
+
+* **[Hiện Thực Hóa Lõi Fluent DropBuilder Cho DropItemService]:
+  * **Yêu cầu**: Xây dựng kiến trúc Fluent `DropBuilder` hoàn chỉnh nhúng trong `DropItemService.java`.
+  * **Các tính năng đã tích hợp**:
+    - 3 Cổng vào quyền sở hữu: `to()` (ưu tiên người kết liễu 30s), `free()` (tự do toàn map), `forMe()` (cá nhân nhiệm vụ).
+    - Nạp vật phẩm đa năng: `item()`, `equipment()`, `thanLinh()`, `gold()`, `random()`, `weighted()`, `burst()`.
+    - Cấu hình xác suất: `rate(percent)`, `rate(num, den)`, `chance(double)`.
+    - Tùy biến chỉ số: `option()`, `star()`, `randomStar()`, `autoPick()`, `spread()`.
+    - Hàm thực thi `drop()`: Tự động kiểm tra tỷ lệ xác suất, tính toán bám sàn `getGroundY()`, chống mép map `clampX()`, phát gói tin qua `ItemMapPacket.dropItemMap()` (cmd 68) và tự động nhặt nếu có Bùa Thu Hút.
+
+* **[Tạo Lớp Xử Lý Logic & Hành Vi Rớt Đồ Toàn Cục (DropItemService)]:
+  * **Yêu cầu**: Tạo file dịch vụ chuyên xử lý toàn bộ logic và hành vi rớt đồ trong game. Đặt tại package `nro.models.services.DropItemService` để toàn bộ các module (Boss, Mob, Player chết, vứt đồ, nhiệm vụ) có thể gọi chung qua Singleton `DropItemService.gI()`.
+  * **File tạo mới**:
+    - [DropItemService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services/DropItemService.java):
+      + `clampX()`, `getGroundY()`: Thuật toán vật lý chống rơi ra ngoài bản đồ, tự động tìm sàn địa hình (`yPhysicInTop`).
+      + `dropItem()`: Rơi 1 vật phẩm cơ bản hoặc đầy đủ `ItemOption`.
+      + `dropItemsSpread()`: Rơi danh sách nhiều vật phẩm xòe hình quạt (dành cho Boss chết hoặc rương sự kiện).
+      + `dropItemForMe()`: Rơi vật phẩm cá nhân (nhiệm vụ).
+      + `dropGoldOnPlayerDie()`: Xử lý người chơi chết rơi vàng.
+      + `throwItemFromBag()`: Xử lý người chơi vứt đồ từ túi ra sàn.
+      + Tự động kích hoạt Bùa Thu Hút và ủy quyền gói tin qua `ItemMapPacket.gI().dropItemMap()`.
+
+* **[Tạo Tài Liệu Đồng Bộ & Chuyển Đổi Gói Tin ItemMap (ITEM_MAP_PACKET_MIGRATION.md)]:
+  * **Yêu cầu**: Tạo tài liệu Markdown ghi nhận toàn bộ thông tin về [ItemMapPacket.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/network/packet/ItemMapPacket.java), bảng đối chiếu (mapping) từ hàm cũ sang hàm mới, danh sách tất cả các file cũ đang gọi (Boss, Player, DropItem, ItemMap, Zone...), và lộ trình 3 bước xóa an toàn các hàm cũ trong `Service.java` và `ItemMapService.java`.
+  * **File tạo mới**: [ITEM_MAP_PACKET_MIGRATION.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/ITEM_MAP_PACKET_MIGRATION.md).
+
+* **[Tạo File Quản Lý Gói Tin ItemMap (ItemMapPacket)]:
+  * **Yêu cầu**: Tạo lớp `ItemMapPacket.java` tại `nro.models.network.packet` chuyên quản lý việc đóng gói và gửi các gói tin liên quan đến vật phẩm trên bản đồ (cmd 68: rớt đồ; cmd -19: người khác nhặt đồ; cmd -21: vật phẩm biến mất). Giữ nguyên trạng 100% các file khác không thay đổi theo đúng chỉ đạo của người dùng.
+  * **File tạo mới**:
+    - [ItemMapPacket.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/network/packet/ItemMapPacket.java):
+      + `dropItemMap(Zone zone, ItemMap item)`: Gửi cmd 68 cho toàn bộ zone.
+      + `dropItemMapForMe(Player player, ItemMap item)`: Gửi cmd 68 riêng cho 1 người chơi.
+      + `sendToAntherMePickItem(Player player, int itemMapId)`: Gửi cmd -19 cho người xung quanh khi có ai nhặt đồ.
+      + `sendItemMapDisappear(ItemMap itemMap)` / `sendItemMapDisappear(Zone zone, int itemMapId)`: Gửi cmd -21 khi vật phẩm hết hạn hoặc bị dọn dẹp khỏi map.
+  * **Kiểm tra**: Tuân thủ chuẩn Singleton `gI()`, kiểm tra null an toàn, chuẩn UTF-8 không BOM, biên dịch sạch sẽ.
+
+* **[Giới Hạn Thời Gian Tồn Tại Item Doanh Trại: Chỉ Giữ 8 Mảnh Sưu Tầm Trong 5 Phút, Đồ Rác Biến Mất Sau 50s]**:
+  * **Yêu cầu**: Sửa [ItemMap.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/map/ItemMap.java) sao cho chỉ riêng 8 loại Mảnh Sưu Tầm Doanh Trại (837..842, 859, 956) được giữ lại trên map trong 5 phút (`300000ms`), còn toàn bộ các vật phẩm khác (vàng, trang bị, đồ rơi từ quái/boss) trong Doanh Trại sẽ tự biến mất (despawn) sau 50 giây như map thường để tránh rác map.
+  * **Khắc phục**:
+    - Tại [ItemMap.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/map/ItemMap.java):
+      1. Thêm phương thức nhận diện mảnh Doanh Trại `isManhDoanhTrai()`:
+         ```java
+         public boolean isManhDoanhTrai() {
+             if (this.itemTemplate == null) return false;
+             int id = this.itemTemplate.id;
+             return (id >= ConstItem.MANH_LINH_DOC_NHAN && id <= ConstItem.MANH_TRUNG_UY_XANH_LO)
+                     || id == ConstItem.MANH_DOC_NHAN
+                     || id == ConstItem.MANH_DOI_TRUONG_VANG;
+         }
+         ```
+      2. Trong vòng lặp `update()` của `ItemMap`: Tách nhánh riêng cho Doanh Trại:
+         - Nếu là Mảnh Doanh Trại trong map Doanh Trại: Kiểm tra thời gian 5 phút (`Util.canDoWithTime(createTime, 300000)`).
+         - Nếu là vật phẩm khác trong Doanh Trại: Rơi xuống nhánh `else if` kiểm tra 50 giây (`Util.canDoWithTime(createTime, 50000)`), tự động dọn dẹp sau 50 giây.
+  * **Biên dịch**: `javac` biên dịch 100% thành công không có lỗi cú pháp (`build\classes` đã cập nhật). Khi khởi động lại server game, `compile_check.bat` sẽ đóng gói vào `NroBaKhi.jar`.
+
+* **[Bản Vá Kỹ Thuật Doanh Trại & Bản Đồ Kho Báu + Nâng Cấp Ninja Áo Tím Liên Kết Thế Mạng]**:
+  * **Yêu cầu**: Thực hiện 6 bước vá lỗi kỹ thuật và nâng cấp gameplay theo `ToolCaiGameV3/prompt_sua_loi_doanh_trai_va_bdkb.md`:
+    1. Sửa lỗi Bang chủ mở BDKB 1 lần bị trừ 2 lượt trong [TreasureUnderSeaService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/map/phoban/TreasureUnderSeaService.java).
+    2. Chống `ConcurrentModificationException` khi đóng phó bản trong [AbstractClanDungeon.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/map/phoban/AbstractClanDungeon.java).
+    3. Reset cờ Bulon (`isbulon1Alive`, `isbulon2Alive`, `isTUTAlive`) tại Map 59 và xóa hàm `updateHPDame()` thừa trong [RedRibbonHQ.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/map/phoban/RedRibbonHQ.java).
+    4. Gửi đồng bộ đồng hồ `ItemTime` khi thành viên vào lại Doanh Trại trong [RedRibbonHQService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/map/phoban/RedRibbonHQService.java) (không gọi `updateHPDame()`).
+    5. Gửi đồng hồ `"Hang sắp sập:"` (`sendTextTimeSapBanDoKhoBau`) khi di chuyển trong BDKB giai đoạn kickout trong [ItemTimeService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services/ItemTimeService.java).
+    6. Nâng cấp cơ chế [NinjaAoTim.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/doanh_trai/NinjaAoTim.java) theo Gợi ý A (Liên Kết Thế Mạng): Boss hồi 100% HP khi $\le 50\%$, nhảy lùi bằng `setPos` (không gửi `Message(-6)`), triệu hồi 4-6 Clone (100% HP/Dame). Khi còn Clone sống, Boss nhận 0 sát thương và truyền toàn bộ sang Clone chịu thay kèm đồng bộ thanh máu `Send_Info_NV`.
+  * **Biên dịch**: `[COMPILE_SUCCESS]` Đã biên dịch `javac` và đóng gói thành công vào `NroBaKhi.jar`.
 
 * **[Chặn Hiển Thị Danh Sách Khu & Đổi Khu Trong Tất Cả Map Phó Bản / Offline]**:
   * **Hiện tượng & Nguyên nhân**:
@@ -925,6 +3483,106 @@
     - Chuyển toàn bộ vòng lặp duyệt `players`, `mobs`, `bosses` trong `Zone.java` sang duyệt ngược `for (int i = list.size() - 1; i >= 0; i--)` kết hợp check `null` theo đúng Điều 17 của `GEMINI.md`.
     - Thêm kiểm tra biên an toàn `zoneId >= 0 && zoneId < map.zones.size()` trong `ChangeMapService.getZoneJoinByMapIdAndZoneId()`.
     - Kiểm tra biên dịch ngầm tự động thành công 100% (`[COMPILE_SUCCESS]`), đóng gói sạch vào `NroBaKhi.jar`.
+
+* **[Kiểm Tra & Chuẩn Hóa Toàn Diện Hệ Thống Hiệu Ứng effdata & effect]**:
+  * Đã kiểm tra đối chiếu chuyên sâu cơ chế bắt cặp giữa cấu trúc hiệu ứng (`data/effdata/DataEffect_<id>`) và hình ảnh hiệu ứng (`data/effect/x{zoom}/ImgEffect_<id>.png`) theo `DataGame.java:227-235`:
+    - Phát hiện và dọn sạch 1 file rác sai cú pháp: `data/effdata/5`.
+    - Phát hiện 26 hiệu ứng (`1003` - `1028`) có sẵn cấu trúc `DataEffect_` nhưng bị thiếu ảnh `ImgEffect_` trong `effect/x1`.
+    - Phát hiện AWN sở hữu thêm 35 hiệu ứng chiêu thức/hào quang thế hệ mới (`1029` - `1044`, `143` - `158`...).
+  * Đã đồng bộ đầy đủ toàn bộ 35 file `DataEffect_` và 52 file ảnh `ImgEffect_` (x1 đến x4) từ AWN sang [NroBaKhi/data/effdata](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/data/effdata) và [NroBaKhi/data/effect](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/data/effect):
+    - Đưa tổng số `effdata` lên **186 file**.
+    - Đưa tổng số `effect/x1` lên **186 file** (khớp cặp 100% với effdata, không còn hiện tượng hiệu ứng bị tàng hình/vô hình).
+  * Đã chạy `compile_check.bat`: Xác nhận `[COMPILE_SUCCESS]` đóng gói thành công vào `NroBaKhi.jar`.
+
+* **[Khảo Sát Toàn Bộ Các SRC Khác Về Tài Nguyên bg & Nâng Cấp Lên 171 Tệp]**:
+  * Đã rà soát toàn bộ dự án về thư mục `bg`:
+    - `AWN_Version`, `Teamobi2026`, `SRC_2014_KinhDoanh`: Hoàn toàn không có thư mục `data/bg` trên Server (các bản này đóng gói cảnh nền tĩnh vào trực tiếp Client APK/JAR/Unity hoặc qua `data/res/`).
+    - `SRC NRO NEW 01`: Chứa `Server/resources/normal/data/2/bg` (160 tệp), trong đó có 8 tệp cảnh nền mở rộng mới (`b173d`, `b173e`, `b173f`, `b131-1`, `b223`, `b230`, `b231`, `b232`).
+    - Đã đồng bộ 8 tệp cảnh nền mới này sang [NroBaKhi/data/bg](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/data/bg), nâng tổng số tệp lên **171 tệp PNG hoàn hảo** (100% không lỗi, đầy đủ nhất trong toàn bộ hệ thống).
+
+* **[Kiểm Tra Toàn Diện & Chuẩn Hóa Thư Mục data/bg (163 Tệp)]**:
+  * Đã quét kiểm tra tính toàn vẹn nhị phân và giải mã hình ảnh 100% của 163 tệp trong [ToolCaiGameV3/Source/NroBaKhi/data/bg](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/data/bg):
+    - 0 tệp bị hỏng (corrupted), 0 tệp 0-byte, 100% tệp có magic bytes PNG chuẩn `\x89PNG\r\n\x1a\n` và giải mã thành công không có lỗi.
+    - Phát hiện và khắc phục 1 lỗi đặt tên: tệp `b82-5 - Copy.png` đã được chuẩn hóa về đúng tên quy chuẩn `b82-5.png` (lớp hiển thị thứ 5 của bối cảnh `b82`).
+  * Phân loại đầy đủ: 72 bộ bối cảnh nền (`b00` - `b222`), 3 bộ hiệu ứng thời tiết mưa/tuyết/lá rơi, 24 loại mặt trời (`sun0` - `sun181`) và các hiệu ứng sương mù/mây/lửa.
+
+* **[Chốt Đồng Bộ 100% Toàn Diện Tài Nguyên Bản Đồ Theo AWN_Version]**:
+  * Đã đồng bộ và ghi đè toàn diện toàn bộ tài nguyên bản đồ từ [AWN_Version](file:///d:/NgocRongBaKhi/SRC%20GAME/AWN_Version/AWN_Version/data/map) sang [NroBaKhi/data/map](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/data/map):
+    - `tile_set_info`: Nâng cấp lên tệp nhị phân 1.696 bytes của AWN hỗ trợ đầy đủ toàn bộ va chạm các tileset mới (đã sao lưu tệp cũ thành `tile_set_info.bak_old`).
+    - `tile_map_data`: Đầy đủ 249/249 file bản đồ (Map ID 0 - 248), tỷ lệ khớp 100% với `map_template` trong [nrobakhi_master.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/nrobakhi_master.sql).
+    - `item_bg_map_data`: 237/237 file tọa độ nền map.
+    - `eff_map`: 203/203 file hiệu ứng map.
+  * Giữ nguyên vẹn 100% bộ ảnh cảnh quan tự nhiên không tuyết của `NroBaKhi/data/item_bg_temp/` và `data/tile/`.
+  * Đã chạy `compile_check.bat`: Xác nhận `[COMPILE_SUCCESS]` đóng gói thành công vào `NroBaKhi.jar`.
+
+* **[Chuẩn Hóa bg_item_template 470 Bản Ghi Khớp 100% Ảnh NroBaKhi]**:
+  * Đã chuyển đổi dữ liệu bảng `bg_item_template_bakhi` trong cả hai tệp [bg_item_template_bakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/bg_item_template_bakhi.sql) và [nrobakhi_master.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/nrobakhi_master.sql) sang cấu trúc 470 bản ghi chuẩn (loại bỏ hoàn toàn 133 dòng rác ảo của Teamobi).
+  * Trong 470 bản ghi này, 344 mã `image_id` độc lập ánh xạ chính xác 100% với 366 tệp hình ảnh tự nhiên, xanh tươi của `NroBaKhi/data/item_bg_temp/` (tỷ lệ thiếu: 0%).
+  * Giữ nguyên 100% cảnh quan tự nhiên không tuyết của NroBaKhi cho toàn bộ các map gốc, đồng thời đảm bảo đầy đủ tài nguyên cho các map mở rộng mới.
+
+* **[Đồng Bộ Toàn Diện Dữ Liệu Bản Đồ & Đạo Cụ Nền Giữa 5 CSDL Và Data Server]**:
+  * Đã khảo sát và trích xuất số liệu đối chiếu trên toàn bộ 5 CSDL hiện có (`awn`, `nrobakhi`, `teamobi`, `nronew`, `nro2014`):
+    - `map_template`: AWN là CSDL hoàn chỉnh nhất với 248 map (ID 0-248).
+    - `bg_item_template`: AWN có 470 bản ghi khớp 100% với tài nguyên ảnh thực tế (image_id 0-511). Các bản Teamobi/NroBaKhi cũ chứa 597 bản ghi trong đó có 133 bản ghi ảo (image_id 358-490) không hề tồn tại file ảnh ở bất kỳ dự án nào.
+  * Đã đồng bộ trực tiếp toàn bộ 70 file `tile_map_data` còn thiếu từ `AWN_Version` sang `ToolCaiGameV3/Source/NroBaKhi/data/map/tile_map_data/` (nâng tổng số lên đủ 249 map, tỷ lệ thiếu: 0%).
+  * Đã đồng bộ 59 file `item_bg_map_data` (tổng 237 files), 201 file `eff_map` (tổng 203 files) và 14 sprite ảnh `item_bg_temp` mới (tổng 469 files) sang `NroBaKhi/data/`.
+  * Đã chạy `compile_check.bat`: Xác nhận `[COMPILE_SUCCESS]` đóng gói thành công vào `NroBaKhi.jar`.
+
+* **[Khắc Phục Triệt Để Lỗi MySQL Crash 0xc0000005 & #2006 Server Has Gone Away Trên XAMPP]**:
+  * Phát hiện nguyên nhân gốc rễ trong Windows Event Viewer: Bảng hệ thống quyền `mysql.columns_priv` (chuẩn Aria) bị hỏng chỉ mục (`is marked as crashed and last automatic repair failed`), dẫn tới lỗi truy cập vùng nhớ `0xc0000005 (Access Violation)` làm `mysqld.exe` văng ngay khi phpMyAdmin tải danh sách quyền/bảng mã (`SELECT 'CHARACTER_SET_NAME' ...`).
+  * Sử dụng công cụ chuyên dụng `C:\xampp\mysql\bin\aria_chk.exe -o -f --sort_buffer_size=16M` sửa chữa và khôi phục thành công 100% cấu trúc bảng `columns_priv.MAI` và quét toàn diện 24 bảng Aria hệ thống (`Checked 24 Aria tables. Crashed/Error tables: 0`).
+  * Nâng cấp cấu hình bộ đệm truyền gói tin `max_allowed_packet` trong [my.ini](file:///C:/xampp/mysql/bin/my.ini) từ `1M` lên `64M` ở cả khối `[client]` và `[mysqld]` để triệt tiêu hoàn toàn lỗi `#2006 - MySQL server has gone away` khi phpMyAdmin hoặc Server nạp các bảng lớn.
+  * Đã kiểm thử chạy thực tế bằng truy vấn CLI mẫu trên `mysql.columns_priv` và `information_schema.CHARACTER_SETS`: Thành công mã `0`, dịch vụ `mysqld` duy trì ổn định 100%.
+
+* **[Tổng Hợp & Đóng Gói Toàn Diện CSDL Chuẩn Hóa — nrobakhi_master.sql (48 Bảng)]**:
+  * Đã kiểm tra và chuẩn hóa 100% cú pháp, cấu trúc và dữ liệu của tất cả 48 bảng trong thư mục `ToolCaiGameV3/scratch/SQL/`.
+  * Khắc phục triệt để lỗi text `\n` trong các câu lệnh `CREATE TABLE`, chuẩn hóa định dạng UTF-8 không BOM.
+  * Tích hợp đầy đủ dữ liệu mẫu chuẩn: tài khoản admin (`admin/admin`, 100 thỏi vàng, 10tr VNĐ, đầy đủ quyền quản trị), top 3 bot Võ Đài Siêu Hạng, mã giftcode tân thủ `tanthu`, 5 bài viết thông báo/hướng dẫn Web, thông báo popup máy chủ và cấu hình hệ thống web.
+  * Đóng gói thành công file SQL hợp nhất duy nhất: [nrobakhi_master.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/nrobakhi_master.sql) (dung lượng ~0.97 MB, 14.115 dòng, 12.649 bản ghi dữ liệu).
+  * Đối chiếu dữ liệu giữa `nrobakhi_master.sql` và `ToolCaiGameV3/Source/NroBaKhi/data`:
+    - `icon`: 22.375 files, khớp 100% item_template.
+    - `mob`: 127 files, khớp 100% mob_template.
+    - `part`: 1.944 part, Server tự động đọc và build ra `data/update_data/part`.
+    - `map`: CSDL có 248 map (từ AWN), nhưng thư mục `data/map` của NroBaKhi chỉ có 179 map (thiếu 69 map từ 186-248). Các file map này có sẵn trong `SRC GAME/AWN_Version/AWN_Version/data/map/` (249 files).
+    - `item_bg_temp`: CSDL có 597 bản ghi, data có 455 ảnh thường (thiếu 142 ảnh tuyết của AWN).
+    - Lưu ý tên bảng: file master đang mang đuôi `_bakhi`, trong khi Java code query tên gốc (`item_template`, `map_template`).
+  * Giải phóng tiến trình xung đột cổng 3306 trên XAMPP, phục hồi trạng thái sẵn sàng cho MariaDB/MySQL.
+
+* **[Dọn Rác Toàn Diện Comment Trong Master SQL (Xóa 100% Khối Comment Thừa)]**:
+  * Đã quét và loại bỏ toàn bộ 58 dòng comment khối rác (`-- Bảng dữ liệu:...`, `-- Nguồn dữ liệu:...`, `-- Dự án:...`, `-- Chú thích:...`) trên toàn bộ 45 bảng trong [nrobakhi_master.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/nrobakhi_master.sql).
+  * Mỗi bảng hiện tại chỉ giữ lại duy nhất 1 tiêu đề định danh ngắn gọn `-- [XX/45] BẢNG: ...` và đi thẳng vào câu lệnh SQL chuẩn.
+
+* **[Chuẩn Hóa Comment CSDL & Dọn Dẹp Tiêu Đề Master SQL]**:
+  * Đã chuyển đổi toàn bộ chú thích cột từ dạng `-- comment` tạm bợ sang chuẩn `COMMENT '...'` chính thức của MySQL/MariaDB (lưu trực tiếp vào Data Dictionary, hiển thị đẹp trên phpMyAdmin/Navicat).
+  * Chuẩn hóa toàn bộ 45 tiêu đề bảng từ `[01/45]` đến `[45/45]` trong [nrobakhi_master.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/nrobakhi_master.sql), loại bỏ khối header nhân đôi của `account` và các chữ nháp thừa ("Duyệt").
+  * Đảm bảo CSDL 45 bảng master sạch 100%, đồng bộ tuyệt đối với logic Java và Web Admin.
+
+* **[Dọn Rác Thẻ Cào & Quy Hoạch Nạp Ngân Hàng VietQR (`bank_transfers` & `settings`)]**:
+  * Đã loại bỏ hoàn toàn 3 bảng thừa/rác: `napthe`, `payments`, `adminpanel` khỏi [nrobakhi_master.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/nrobakhi_master.sql#L13745-L13795).
+  * Chuẩn hóa bảng `settings` tích hợp đầy đủ: Link tải Client (`link_android`, `link_ios`, `link_windows`, `link_java`) và thông tin tài khoản nhận tiền (`bank_name`, `bank_account`, `bank_owner`) phục vụ sinh mã VietQR tự động.
+  * Chuẩn hóa bảng `bank_transfers` (Bảng 45/45) là bảng nạp duy nhất, liên kết `account_id` với `account(id)`, ràng buộc `UNIQUE KEY transaction_id` chống cộng tiền 2 lần và cờ an toàn `is_credited`.
+  * Tổng số bảng CSDL đã được tối ưu từ 48 bảng xuống còn đúng 45 bảng master sạch đẹp 100%.
+
+* **[Chuẩn Hóa Hệ Thống Diễn Đàn `posts` & `comments` (Quan Hệ RDBMS Chuẩn)]**:
+  * Đã tối ưu hóa và chuẩn hóa 2 bảng `posts` và `comments` trong [nrobakhi_master.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/nrobakhi_master.sql#L13694-L13745).
+  * Chuyển đổi từ cơ chế lưu chuỗi cứng nghiệp dư (`username`, `nguoidung`, `gender`, `admin`) sang liên kết khóa ngoại chuẩn xác `account_id` và `player_id`.
+  * Tích hợp cơ chế bảo mật chống mạo danh Admin 100% (lấy quyền từ `account.is_admin`), đồng bộ ngoại trang hiển thị avatar in-game từ `player.head`/`gender`.
+  * Bổ sung cơ chế `ON DELETE CASCADE`: khi xóa bài viết tự động dọn sạch bình luận; khi xóa tài khoản tự động dọn sạch bài đăng rác.
+  * Bổ sung các trường thiết yếu cho diễn đàn: `views` (lượt xem), `updated_at` (thời gian sửa bài), `parent_id` (hỗ trợ Reply lồng nhau).
+
+* **[Tối Ưu Bảng `super_rank` (Cơ Chế Khung Giờ 01:00–23:00 & 1 Vé Thắng Được Đánh Tiếp)]**:
+  * Đã tối ưu cấu trúc bảng `super_rank` trong [nrobakhi_master.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/nrobakhi_master.sql#L13612-L13628).
+  * Đặt `ticket DEFAULT 1` phục vụ quy tắc mỗi ngày chỉ cấp đúng 1 vé tham gia miễn phí.
+  * Bổ sung cột `win_streak` (`int(11) NOT NULL DEFAULT 0`) lưu chuỗi thắng liên tiếp trong ngày (thắng tặng 1 vé đánh tiếp, thua mất vé kết thúc lượt).
+  * Bổ sung ràng buộc toàn vẹn `UNIQUE KEY player_id` (chống tạo trùng nhân vật trong bảng siêu hạng) và `KEY rank` (tăng tốc truy vấn leo rank).
+  * Đã xác định cơ chế khóa thi đấu từ 23:00 đến 01:00 (kết toán top lúc 00:00, cấp vé mới sau 01:00).
+
+* **[Tối Ưu & Chuẩn Hóa Bảng `player` (Cấu Trúc 42 Cột Master)]**:
+  * Đã tối ưu bảng `player` trong [nrobakhi_master.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/nrobakhi_master.sql) từ 70 cột cũ xuống còn 42 cột chuẩn mực, loại bỏ 28 cột rác/code hack (các cột phó bản cá nhân cũ `thanhTichBang`, `thanhTichKhiGas`, `thanhTichCDRD` đã chuyển sang `clan.dungeon_data`; 5 cột điểm sự kiện trùng lặp; các cột runtime `lasttimepkcommeson`, `masterDoesNotAttack`...).
+  * Đã giữ lại cột `head` (`int(11) NOT NULL DEFAULT 102`) để lưu kiểu tóc gốc của nhân vật khi tạo nick và fallback an toàn khi tháo trang bị thời trang.
+  * Đã bổ sung cột `items_box_caitrang` (`text NOT NULL DEFAULT '[]'`) hỗ trợ Tủ đồ thời trang 4 Tab riêng biệt (`Cải trang`, `Avatar`, `Đeo lưng/Cánh`, `Ván bay/Thú cưỡi`).
+  * Mở rộng cấu trúc tiền tệ `data_inventory` gom vàng, ngọc, hồng ngọc, vé quay, điểm Capsule Bang và điểm sự kiện vào một nơi thống nhất.
+  * Quy hoạch `items_body` hỗ trợ 12 ô (bao gồm ô 11 cho Avatar có Option chỉ số và ô đeo Danh hiệu Item), đồng thời giữ `dataTaskBadges` để theo dõi tiến trình mở khóa Danh hiệu.
 
 * **[Refactor Hệ Thống Map — Hoàn Thành Giai Đoạn 2 (Tối Ưu Hiệu Năng & Disk/DB I/O)]**:
   * Đã chuyển việc đọc file `item_bg_map_data/` và `eff_map/` sang nạp 1 lần duy nhất vào bộ nhớ RAM (`Map.bgItemData`, `Map.effMapData`) khi khởi động server, loại bỏ hoàn toàn việc đọc đĩa cứng trong `Zone.mapInfo()` tại [Map.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/map/Map.java) & [Zone.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/map/Zone.java).

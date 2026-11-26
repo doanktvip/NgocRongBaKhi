@@ -1,12 +1,12 @@
 package nro.models.player;
 
-import nro.models.consts.ConstAchievement;
+import nro.consts.ConstAchievement;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
-import nro.models.player_system.Template.AchievementQuest;
-import nro.models.player_system.Template.AchievementTemplate;
-import nro.models.server.Manager;
+import nro.models.player.system.Template.AchievementQuest;
+import nro.models.player.system.Template.AchievementTemplate;
+import nro.server.Manager;
 
 /**
  *

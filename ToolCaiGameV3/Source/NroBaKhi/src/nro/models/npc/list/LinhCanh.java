@@ -1,0 +1,118 @@
+package nro.models.npc.list;
+
+import nro.consts.ConstNpc;
+import nro.models.map.phoban.RedRibbonHQ;
+import nro.models.map.phoban.RedRibbonHQService;
+import nro.models.npc.Npc;
+import nro.models.player.Player;
+import nro.services.map.NpcService;
+import nro.services.Service;
+import nro.utils.TimeUtil;
+import nro.utils.Util;
+
+public class LinhCanh extends Npc {
+
+    public LinhCanh(int mapId, int status, int cx, int cy, int tempId, int avartar) {
+        super(mapId, status, cx, cy, tempId, avartar);
+    }
+
+    @Override
+    public void openBaseMenu(Player player) {
+        if (!canOpenNpc(player)) {
+            return;
+        }
+        if (player.getSession() == null || !player.getSession().actived) {
+            NpcService.gI().createTutorial(player, tempId, this.avartar,
+                    "Vui lòng mở thành viên trước");
+            return;
+        }
+        if (player.clan == null) {
+            NpcService.gI().createTutorial(player, tempId, this.avartar,
+                    "Chỉ tiếp các bang hội, miễn tiếp khách vãng lai");
+            return;
+        }
+        if (player.clan.getMembers().size() < RedRibbonHQ.N_PLAYER_CLAN) {
+            NpcService.gI().createTutorial(player, tempId, this.avartar,
+                    "Bang hội phải có ít nhất " + RedRibbonHQ.N_PLAYER_CLAN + " thành viên mới có thể tham gia");
+            return;
+        }
+        if (player.clanMember == null || player.clanMember.getNumDateFromJoinTimeToToday() < RedRibbonHQ.N_DAY_JOIN_CLAN) {
+            NpcService.gI().createTutorial(player, tempId, this.avartar,
+                    "Gia nhập bang hội trên " + RedRibbonHQ.N_DAY_JOIN_CLAN + " ngày mới được tham gia");
+            return;
+        }
+        // 1. Nếu Doanh Trại đang mở dở dang -> Cho phép tham gia tiếp viện ngay (đồng bộ chính xác thời gian theo từng giai đoạn)
+        if (player.clan.doanhTrai != null) {
+            String timeLeft;
+            String statusText;
+            if (player.clan.doanhTrai.isTimePicking) {
+                timeLeft = TimeUtil.getTimeLeft(player.clan.doanhTrai.lastTimePick, RedRibbonHQ.TIME_PICK_DOANH_TRAI / 1000);
+                statusText = "Bang hội của ngươi đã tiêu diệt trại độc nhãn và đang thu thập mảnh sưu tầm\nThời gian còn lại là "
+                        + timeLeft + ". Ngươi có muốn tham gia không?";
+            } else {
+                timeLeft = TimeUtil.getTimeLeft(player.clan.doanhTrai.getLastTimeOpen(), RedRibbonHQ.TIME_DOANH_TRAI / 1000);
+                statusText = "Bang hội của ngươi đang đánh trại độc nhãn\nThời gian còn lại là "
+                        + timeLeft + ". Ngươi có muốn tham gia không?";
+            }
+            createOtherMenu(player, ConstNpc.MENU_JOIN_DOANH_TRAI, statusText,
+                    "Tham gia", "Không", "Hướng\ndẫn\nthêm");
+            return;
+        }
+        // 2. Kiểm tra giới hạn thời gian hồi (đúng 24 giờ) của Bang Hội khi Mở Đợt Mới
+        if (player.clan.lastTimeOpenDoanhTrai > 0 && !Util.canDoWithTime(player.clan.lastTimeOpenDoanhTrai, RedRibbonHQ.TIME_RESET_DOANH_TRAI)) {
+            createOtherMenu(player, ConstNpc.IGNORE_MENU,
+                    "Bang hội của ngươi đã tham gia lúc "
+                    + TimeUtil.formatTime(player.clan.lastTimeOpenDoanhTrai, "HH:mm dd/MM") + ".\n"
+                    + "Vui lòng chờ " + TimeUtil.getDateLeft(player.clan.lastTimeOpenDoanhTrai, 86400) + " nữa để mở đợt mới.", "OK", "Hướng\ndẫn\nthêm");
+            return;
+        }
+        // 3. Kiểm tra số đồng đội đứng gần (nếu N_PLAYER_MAP > 0)
+        if (RedRibbonHQ.N_PLAYER_MAP > 0) {
+            int nPlSameClan = 0;
+            if (player.zone != null) {
+                for (Player pl : player.zone.getPlayers()) {
+                    if (pl != null && !pl.equals(player) && pl.clan != null
+                            && pl.clan.equals(player.clan) && pl.location != null
+                            && pl.location.x >= RedRibbonHQ.MIN_X_JOIN && pl.location.x <= RedRibbonHQ.MAX_X_JOIN) {
+                        nPlSameClan++;
+                        if (nPlSameClan >= RedRibbonHQ.N_PLAYER_MAP) {
+                            break;
+                        }
+                    }
+                }
+            }
+            if (nPlSameClan < RedRibbonHQ.N_PLAYER_MAP) {
+                createOtherMenu(player, ConstNpc.IGNORE_MENU,
+                        "Ngươi phải có ít nhất " + RedRibbonHQ.N_PLAYER_MAP + " đồng đội cùng bang đứng gần mới có thể vào\n"
+                        + "tuy nhiên ta khuyên ngươi nên đi cùng với 3-4 người để khỏi chết. "
+                        + "Hahaha.", "OK", "Hướng\ndẫn\nthêm");
+                return;
+            }
+        }
+        // 4. Đủ mọi điều kiện -> Mở menu vào Doanh trại
+        createOtherMenu(player, ConstNpc.MENU_JOIN_DOANH_TRAI,
+                "Hôm nay bang hội của ngươi chưa vào trại lần nào. Ngươi có muốn vào\nkhông?\nĐể vào, ta khuyên ngươi nên có 3-4 người cùng bang đi cùng.",
+                "Vào\n(miễn phí)", "Không", "Hướng\ndẫn\nthêm");
+    }
+
+    @Override
+    public void confirmMenu(Player player, int select) {
+        if (!canOpenNpc(player)) {
+            return;
+        }
+        switch (player.idMark.getIndexMenu()) {
+            case ConstNpc.MENU_JOIN_DOANH_TRAI -> {
+                if (select == 0) {
+                    RedRibbonHQService.gI().joinDoanhTrai(player);
+                } else if (select == 2) {
+                    NpcService.gI().createTutorial(player, tempId, this.avartar, ConstNpc.HUONG_DAN_DOANH_TRAI);
+                }
+            }
+            case ConstNpc.IGNORE_MENU -> {
+                if (select == 1) {
+                    NpcService.gI().createTutorial(player, tempId, this.avartar, ConstNpc.HUONG_DAN_DOANH_TRAI);
+                }
+            }
+        }
+    }
+}

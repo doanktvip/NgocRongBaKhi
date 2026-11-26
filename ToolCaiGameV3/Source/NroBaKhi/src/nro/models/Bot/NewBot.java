@@ -1,10 +1,10 @@
-package nro.models.Bot;
+package nro.models.bot;
 
 import java.util.Random;
-import nro.models.player_system.Template;
-import nro.models.player_system.Template.ItemTemplate;
-import nro.models.server.Manager;
-import nro.models.services.ItemService;
+import nro.models.player.system.Template;
+import nro.models.player.system.Template.ItemTemplate;
+import nro.server.Manager;
+import nro.services.ItemService;
 
 public class NewBot {
 

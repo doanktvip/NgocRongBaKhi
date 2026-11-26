@@ -5,18 +5,17 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import nro.models.boss.Boss;
 import nro.models.boss.BossID;
 import nro.models.boss.BossesData;
-import nro.models.consts.BossStatus;
+import nro.consts.BossStatus;
 import nro.models.boss.Boss_Manager.RedRibbonHQManager;
-import static nro.models.consts.BossType.PHOBANDT;
+import static nro.consts.BossType.PHOBANDT;
 import nro.models.clan.Clan;
-import nro.models.consts.ConstItem;
+import nro.consts.ConstItem;
 import nro.models.map.Zone;
 import nro.models.player.Player;
-import nro.models.services.PlayerService;
-import nro.models.services.Service;
-import nro.models.map.service.ChangeMapService;
-import nro.models.utils.Util;
-import nro.models.network.Message;
+import nro.services.PlayerService;
+import nro.services.Service;
+import nro.services.map.ChangeMapService;
+import nro.utils.Util;
 
 public class NinjaAoTim extends Boss {
 
@@ -35,7 +34,7 @@ public class NinjaAoTim extends Boss {
             return;
         }
         super.reward(plKill);
-        this.drop(plKill)
+        this.dropTo(plKill)
                 .random(
                         ConstItem.NGOC_RONG_4_SAO,
                         ConstItem.NGOC_RONG_5_SAO,
@@ -43,7 +42,9 @@ public class NinjaAoTim extends Boss {
                         ConstItem.NGOC_RONG_7_SAO
                 )
                 .item(ConstItem.MANH_NINJA_AO_TIM, 1)
-                .execute();
+                .drop();
+
+        this.dropFree().goldPiles(Util.nextInt(3, 5), Util.nextInt(250_000, 350_000)).drop();
     }
 
     @Override
@@ -68,11 +69,15 @@ public class NinjaAoTim extends Boss {
                 }
             }
 
+            // Gợi ý A (Liên Kết Thế Mạng): Chừng nào còn Phân thân sống, Phân thân gánh 100% sát thương thay cho Boss thật
             NinjaClone aliveClone = getRandomAliveClone();
-            if (aliveClone != null && Util.isTrue(50, 100)) {
-                this.chat("Đó chỉ là tàn ảnh thôi!");
-                swapPosition(aliveClone);
-                return aliveClone.injured(plAtt, damage, piercing, isMobAttack);
+            if (aliveClone != null) {
+                if (Util.isTrue(30, 100)) {
+                    this.chat("Phân thân chịu đòn!");
+                }
+                aliveClone.injured(plAtt, damage, piercing, isMobAttack);
+                Service.gI().Send_Info_NV(aliveClone);
+                return 0;
             }
 
             return super.injured(plAtt, damage, piercing, isMobAttack);
@@ -80,28 +85,11 @@ public class NinjaAoTim extends Boss {
         return 0;
     }
 
-    private void sendExitMap(Player player) {
-        if (player == null || player.zone == null) {
-            return;
-        }
-        Message msg = null;
-        try {
-            msg = new Message(-6);
-            msg.writer().writeInt((int) player.id);
-            Service.gI().sendMessAnotherNotMeInMap(player, msg);
-        } catch (Exception e) {
-            nro.models.utils.Logger.logException(NinjaAoTim.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
-    }
-
     private void callNinjaClones() {
         this.calledNinja = true;
         this.nPoint.hp = this.nPoint.hpMax;
         PlayerService.gI().sendInfoHp(this);
+        Service.gI().Send_Info_NV(this);
         this.chat("Phân thân chi thuật!");
 
         if (this.zone == null) {
@@ -110,8 +98,6 @@ public class NinjaAoTim extends Boss {
 
         int origX = this.location.x;
         int origY = this.location.y;
-
-        sendExitMap(this);
 
         int count = Util.nextInt(4, 6);
         int hpClone = this.nPoint.hpMax;
@@ -129,28 +115,23 @@ public class NinjaAoTim extends Boss {
             for (int i = 0; i < count; i++) {
                 try {
                     NinjaClone clone = new NinjaClone(this.zone, this, dameClone, hpClone, cloneIds[i]);
-                    if (i == 0) {
-                        ChangeMapService.gI().changeMap(clone, this.zone, origX, origY);
-                        clone.changeToTypePK();
-                        clone.changeStatus(BossStatus.ACTIVE);
-                    } else {
-                        clone.joinMap();
-                    }
+                    clone.joinMap();
                     this.clones.add(clone);
-                    clan.doanhTrai.bosses.add(clone);
+                    this.clan.doanhTrai.bosses.add(clone);
                 } catch (Exception ex) {
-                    nro.models.utils.Logger.logException(NinjaAoTim.class, ex);
+                    nro.utils.Logger.logException(NinjaAoTim.class, ex);
                 }
             }
         }
 
+        // Boss thật nhảy lùi sang một góc (dùng setPos mượt mà, KHÔNG gửi Message -6 để người chơi không bị mất khóa mục tiêu)
         int newX = origX + Util.getOne(-1, 1) * Util.nextInt(120, 220);
+        int newY = origY;
         if (this.zone.map != null) {
             newX = Math.max(100, Math.min(this.zone.map.mapWidth - 100, newX));
-            this.location.y = this.zone.map.yPhysicInTop(newX, origY);
+            newY = this.zone.map.yPhysicInTop(newX, origY);
         }
-        this.location.x = newX;
-        this.zone.load_Me_To_Another(this);
+        Service.gI().setPos(this, newX, newY);
     }
 
     private NinjaClone getRandomAliveClone() {
@@ -179,25 +160,6 @@ public class NinjaAoTim extends Boss {
             }
         }
         return null;
-    }
-
-    private void swapPosition(NinjaClone clone) {
-        if (clone == null || this.zone == null || clone.zone == null) {
-            return;
-        }
-        if (this.location.x <= 0 || clone.location.x <= 0) {
-            return;
-        }
-        int realX = this.location.x;
-        int realY = this.location.y;
-        int cloneX = clone.location.x;
-        int cloneY = clone.location.y;
-
-        sendExitMap(this);
-        Service.gI().setPos(clone, realX, realY);
-        this.location.x = cloneX;
-        this.location.y = cloneY;
-        this.zone.load_Me_To_Another(this);
     }
 
     @Override

@@ -1,19 +1,19 @@
-package nro.models.Bot;
+package nro.models.bot;
 
 import java.util.Comparator;
 import java.util.Random;
 import java.util.ArrayList;
 import java.util.List;
-import nro.models.consts.ConstPlayer;
+import nro.consts.ConstPlayer;
 import nro.models.boss.Boss;
 import nro.models.boss.Boss_Manager.BossManager;
-import nro.models.map.service.ChangeMapService;
+import nro.services.map.ChangeMapService;
 import nro.models.mob.Mob;
 import nro.models.skill.Skill;
-import nro.models.map.service.MapService;
-import nro.models.services.PlayerService;
-import nro.models.services.SkillService;
-import nro.models.utils.Util;
+import nro.services.map.MapService;
+import nro.services.PlayerService;
+import nro.services.SkillService;
+import nro.utils.Util;
 
 public class BotSanBoss {
 

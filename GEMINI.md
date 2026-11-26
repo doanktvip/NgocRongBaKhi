@@ -2,7 +2,7 @@
 
 > **CHỈ THỊ TỐI CAO (HARD CONSTRAINTS):**
 > Bạn đang làm việc trên dự án **NgocRongBaKhi** (`ToolCaiGameV3/Source/NroBaKhi` - Java Server và `ToolCaiGameV3/Source/WebTeamobi` - PHP Web/Admin).
-> Mọi hành động của bạn trong mọi lượt (turn) PHẢI tuân thủ nghiêm ngặt **20 Điều Khoản Thực Thi & Chốt Chặn Kỹ Thuật Toàn Diện** dưới đây. Không có ngoại lệ.
+> Mọi hành động của bạn trong mọi lượt (turn) PHẢI tuân thủ nghiêm ngặt **21 Điều Khoản Thực Thi & Chốt Chặn Kỹ Thuật Toàn Diện** dưới đây. Không có ngoại lệ.
 
 ---
 
@@ -126,3 +126,18 @@ Trước khi sử dụng bất kỳ lệnh tìm kiếm (`grep`, `find`, `ls`) ha
 ### 20. Tách Biệt Cấu Hình & Cấm Tuyệt Đối Hardcode (Zero-Hardcode Configuration)
 * Tuyệt đối không viết cứng IP, Port `14445`, tài khoản/mật khẩu MySQL, MongoDB trong file `.java` hoặc `.php`.
 * Nạp cấu hình Server Java qua `Config.properties` (`Manager.java`), Web qua `WebTeamobi/config.php`. Không để tài khoản test mặc định trong code triển khai.
+
+### 21. Quy Chuẩn Import Tường Minh Ở Đầu File (Explicit Imports at Top-of-File — Anti-Inline-FQN Rule)
+* Mọi Class, Interface, Enum, Utility ngoại package khi sử dụng trong mã nguồn Java **BẮT BUỘC** phải khai báo `import` tường minh ở đầu file:
+  * Ví dụ chuẩn:
+    ```java
+    import nro.repositories.interfaces.IAccountRepository;
+    ...
+    public class AccountRepository implements IAccountRepository { ... }
+    ```
+* **NGHIÊM CẤM** viết tắt hoặc lười sửa import bằng cách dùng tên đầy đủ (Fully Qualified Name - FQN) trực tiếp trong thân code, chữ ký lớp, tham số hàm hay biến cục bộ:
+  * Ví dụ sai (CẤM):
+    ```java
+    public class AccountRepository implements nro.repositories.interfaces.IAccountRepository { ... }
+    ```
+* Cấm dùng `import .*` kiểu wildcard bừa bãi; giữ khối import gọn gàng, đúng chuẩn quy phạm mã nguồn Java (Java Clean Code Conventions).

@@ -3,7 +3,7 @@ package nro.models.map.timed_map;
 import nro.models.map.MaBuHold;
 import nro.models.map.Zone;
 import nro.models.player.Player;
-import nro.models.utils.TimeUtil;
+import nro.utils.TimeUtil;
 
 /**
  * Quản lý Sự kiện Ma Bư 14h (Map 127, 128) - Mở lúc 14h00 - 15h00

@@ -3,9 +3,9 @@ package nro.models.map.timed_map;
 import java.util.List;
 import nro.models.map.Map;
 import nro.models.map.Zone;
-import nro.models.map.service.MapService;
+import nro.services.map.MapService;
 import nro.models.player.Player;
-import nro.models.utils.Logger;
+import nro.utils.Logger;
 
 /**
  * Lớp cha trừu tượng chuẩn hóa vòng đời cho các Sự kiện Bản đồ Mở Theo Giờ

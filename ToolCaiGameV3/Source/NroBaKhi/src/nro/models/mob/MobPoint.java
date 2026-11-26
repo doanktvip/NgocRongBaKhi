@@ -1,6 +1,6 @@
 package nro.models.mob;
 
-import nro.models.utils.Util;
+import nro.utils.Util;
 
 public class MobPoint {
 
