@@ -1,11 +1,9 @@
 package nro.server;
 
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
+import nro.shared.concurrency.GameScheduler;
 import nro.repositories.PlayerRepository;
+import nro.repositories.PlayerSaveQueue;
 import nro.repositories.ShopRepository;
 import nro.models.boss.Boss_Manager.BossManager;
 import nro.models.boss.Boss_Manager.OtherBossManager;
@@ -25,7 +23,7 @@ import nro.utils.Logger;
 import nro.utils.TimeUtil;
 import java.util.*;
 import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import nro.systems.matches.giai_dau.The23rdMartialArtCongressManager;
 import nro.systems.matches.giai_dau.DeathOrAliveArenaManager;
@@ -38,7 +36,6 @@ import nro.models.boss.Boss_Manager.BrolyManager;
 import nro.models.event.EventManager;
 import nro.models.bot.BotManager;
 import nro.models.boss.Boss_Manager.FinalBossManager;
-import nro.data.LocalManager;
 import nro.server.managers.ShenronEventManager;
 import nro.systems.minigame.ChonAiDay_Gem;
 import nro.systems.minigame.ChonAiDay_Gold;
@@ -66,7 +63,7 @@ public class ServerManager {
     public static int EVENT_SEVER = 0;
     private static ServerManager instance;
     public static boolean isRunning;
-    private ScheduledExecutorService topUpdater;
+    private ScheduledFuture<?> topUpdater;
 
     public void init() {
         Manager.gI();
@@ -110,52 +107,51 @@ public class ServerManager {
             isRunning = true;
             activeServerSocket();
 
-            // Gửi các nhiệm vụ cập nhật theo từng dịch vụ
-            new Thread(NgocRongNamecService.gI(), "Update NRNM").start();
-            new Thread(SuperRankManager.gI(), "Update Super Rank").start();
-            new Thread(The23rdMartialArtCongressManager.gI(), "Update DHVT23").start();
-            new Thread(DeathOrAliveArenaManager.gI(), "Update Võ Đài Sinh Tử").start();
-            new Thread(WorldMartialArtsTournamentManager.gI(), "Update WMAT").start();
+            // Gửi các nhiệm vụ cập nhật theo từng dịch vụ qua GameScheduler
+            GameScheduler.gI().execute(NgocRongNamecService.gI());
+            GameScheduler.gI().execute(SuperRankManager.gI());
+            GameScheduler.gI().execute(The23rdMartialArtCongressManager.gI());
+            GameScheduler.gI().execute(DeathOrAliveArenaManager.gI());
+            GameScheduler.gI().execute(WorldMartialArtsTournamentManager.gI());
             AutoMaintenance.AutoMaintenance = true;
             AutoMaintenance.gI().start();
             SessionManager.gI().startCleanupThread();
-            new Thread(ShenronEventManager.gI(), "Update Shenron").start();
+            GameScheduler.gI().execute(ShenronEventManager.gI());
             nro.models.map.timed_map.TimedMapManager.gI().start();
 
             BossManager.gI().loadBoss();
             Manager.MAPS.forEach(nro.models.map.Map::initBoss);
             EventManager.gI().init();
 
-            new Thread(BossManager.gI(), "Update boss").start();
-            new Thread(YardartManager.gI(), "Update yardart boss").start();
-            new Thread(FinalBossManager.gI(), "Update final boss").start();
-            new Thread(SkillSummonedManager.gI(), "Update skill-summoned boss").start();
-            new Thread(BrolyManager.gI(), "Update broly boss").start();
-            new Thread(OtherBossManager.gI(), "Update other boss").start();
-            new Thread(RedRibbonHQManager.gI(), "Update red ribbon hq boss").start();
-            new Thread(TreasureUnderSeaManager.gI(), "Update treasure under sea boss").start();
-            new Thread(SnakeWayManager.gI(), "Update snake way boss").start();
-            new Thread(GasDestroyManager.gI(), "Update gas destroy boss").start();
+            GameScheduler.gI().execute(BossManager.gI());
+            GameScheduler.gI().execute(YardartManager.gI());
+            GameScheduler.gI().execute(FinalBossManager.gI());
+            GameScheduler.gI().execute(SkillSummonedManager.gI());
+            GameScheduler.gI().execute(BrolyManager.gI());
+            GameScheduler.gI().execute(OtherBossManager.gI());
+            GameScheduler.gI().execute(RedRibbonHQManager.gI());
+            GameScheduler.gI().execute(TreasureUnderSeaManager.gI());
+            GameScheduler.gI().execute(SnakeWayManager.gI());
+            GameScheduler.gI().execute(GasDestroyManager.gI());
 
-            new Thread(BotManager.gI(), "Thread Bot Game").start();
-            new Thread(ChonAiDay_Gem.gI(), "Thread MiniGame").start();
-            new Thread(ChonAiDay_Gold.gI(), "Thread MiniGame").start();
-            new Thread(ConSoMayManGold.gI(), "ConSoMayManGoldThread").start();
-            new Thread(ConSoMayManGem.gI(), "ConSoMayManGemThread").start();
+            GameScheduler.gI().execute(BotManager.gI());
+            GameScheduler.gI().execute(ChonAiDay_Gem.gI());
+            GameScheduler.gI().execute(ChonAiDay_Gold.gI());
+            GameScheduler.gI().execute(ConSoMayManGold.gI());
+            GameScheduler.gI().execute(ConSoMayManGem.gI());
 
             startTopUpdater();
-            Executors.newSingleThreadScheduledExecutor().scheduleWithFixedDelay(
-                    () -> GiftCodeManager.gI().pollReloadRequests(), 1, 1, TimeUnit.SECONDS);
-            Executors.newSingleThreadScheduledExecutor().scheduleWithFixedDelay(
-                    () -> ShopRepository.gI().pollReloadRequests(), 1, 1, TimeUnit.SECONDS);
+            GameScheduler.gI().scheduleWithFixedDelay(
+                    () -> GiftCodeManager.gI().pollReloadRequests(), 5, 5, TimeUnit.SECONDS);
+            GameScheduler.gI().scheduleWithFixedDelay(
+                    () -> ShopRepository.gI().pollReloadRequests(), 5, 5, TimeUnit.SECONDS);
         } catch (Exception e) {
             Logger.logException(this.getClass(), e);
         }
     }
 
     private void startTopUpdater() {
-        topUpdater = Executors.newSingleThreadScheduledExecutor();
-        topUpdater.scheduleAtFixedRate(() -> {
+        topUpdater = GameScheduler.gI().scheduleAtFixedRate(() -> {
             if (shouldUpdateTop()) {
                 updateTop();
                 Manager.resetTopFlags();
@@ -172,28 +168,28 @@ public class ServerManager {
     }
 
     private void stopTopUpdater() {
-        if (topUpdater != null && !topUpdater.isShutdown()) {
-            topUpdater.shutdown();
+        if (topUpdater != null && !topUpdater.isCancelled()) {
+            topUpdater.cancel(false);
             System.out.println("Top updater stopped.");
         }
     }
 
     private void updateTop() {
-        try (Connection con = LocalManager.gI().getConnection()) {
+        try {
             if (Manager.isTopMaydamChanged) {
-                Manager.Topmaydam = Manager.realTop(Manager.queryTopmaydam, con);
+                Manager.Topmaydam = Manager.realTop(Manager.queryTopmaydam);
             }
             if (Manager.isTopSukienChanged) {
-                Manager.Topsukien = Manager.realTop(Manager.queryTopsukien, con);
+                Manager.Topsukien = Manager.realTop(Manager.queryTopsukien);
             }
             if (Manager.isTopSukien1Changed) {
-                Manager.Topsukien1 = Manager.realTop(Manager.queryTopsukien1, con);
+                Manager.Topsukien1 = Manager.realTop(Manager.queryTopsukien1);
             }
             if (Manager.isTopSukien2Changed) {
-                Manager.Topsukien2 = Manager.realTop(Manager.queryTopsukien2, con);
+                Manager.Topsukien2 = Manager.realTop(Manager.queryTopsukien2);
             }
             if (Manager.isTopWhisChanged) {
-                Manager.Topwhis = Manager.realTop(Manager.queryTopwhis, con);
+                Manager.Topwhis = Manager.realTop(Manager.queryTopwhis);
             }
 
             Manager.resetTopFlags();
@@ -269,6 +265,8 @@ public class ServerManager {
             Logger.error("Lỗi save shop ký gửi!\n");
         }
         Client.gI().close();
+        PlayerSaveQueue.gI().flushAll();
+        GameScheduler.gI().shutdown();
         Logger.success("SUCCESSFULLY MAINTENANCE!\n");
 
         try {

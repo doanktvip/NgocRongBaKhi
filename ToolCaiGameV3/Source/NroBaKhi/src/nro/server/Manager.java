@@ -5,6 +5,7 @@ import nro.repositories.MapRepository;
 import nro.repositories.TaskRepository;
 import nro.repositories.SkillAndClassRepository;
 import nro.repositories.ClanRepository;
+import nro.repositories.LeaderboardRepository;
 import nro.repositories.ShopRepository;
 import nro.models.radar.OptionCard;
 import nro.services.RadarService;
@@ -371,9 +372,11 @@ public final class Manager {
     }
 
     public static List<TOP> realTop(String query, Connection con) {
-        List<TOP> tops = new ArrayList<>();
-        // Các cột point_sukien, point_maydam, thachdauwhis đã được loại bỏ khỏi bảng player trong CSDL chuẩn
-        return tops;
+        return LeaderboardRepository.gI().getRealTop(query);
+    }
+
+    public static List<TOP> realTop(String query) {
+        return LeaderboardRepository.gI().getRealTop(query);
     }
 
     public void loadProperties() throws IOException {

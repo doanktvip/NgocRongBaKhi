@@ -167,4 +167,25 @@ public class AccountRepository implements IAccountRepository {
         }
         return lastTimeLogout > lastTimeLogin;
     }
+
+    @Override
+    public boolean checkLogout(int accountId) {
+        if (accountId <= 0) {
+            return false;
+        }
+        try (Connection con = LocalManager.getConnection()) {
+            return checkLogout(con, accountId);
+        } catch (Exception e) {
+            Logger.logException(AccountRepository.class, e);
+            return false;
+        }
+    }
+
+    @Override
+    public boolean checkLogout(Player player) {
+        if (player == null || player.getSession() == null) {
+            return false;
+        }
+        return checkLogout(player.getSession().userId);
+    }
 }

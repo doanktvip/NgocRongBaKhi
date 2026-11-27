@@ -3,6 +3,7 @@ package nro.network;
 import java.net.Socket;
 
 import nro.models.player.Player;
+import nro.services.AuthService;
 import nro.server.Controller;
 import nro.data.DataGame;
 import nro.repositories.PlayerRepository;
@@ -107,52 +108,6 @@ public class MySession extends Session {
             Service.gI().sendThongBaoOK(this, "Server đang trong thời gian bảo trì, vui lòng quay lại sau");
             return;
         }
-        if (!this.isAdmin && Client.gI().getPlayers().size() >= Manager.MAX_PLAYER) {
-            Service.gI().sendThongBaoOK(this, "Máy chủ hiện đang quá tải, "
-                    + "cư dân vui lòng di chuyển sang máy chủ khác.");
-            return;
-        }
-        if (this.player == null) {
-            Player pl = null;
-            try {
-                long st = System.currentTimeMillis();
-                this.uu = username;
-                this.pp = password;
-                pl = PlayerRepository.login(this, al);
-                if (pl != null) {
-                    DataGame.sendSmallVersion(this);
-                    DataGame.sendBgItemVersion(this);
-
-                    this.timeWait = 0;
-                    this.joinedGame = true;
-                    pl.nPoint.calPoint();
-                    pl.nPoint.setHp(pl.nPoint.hp);
-                    pl.nPoint.setMp(pl.nPoint.mp);
-                    pl.zone.addPlayer(pl);
-                    if (pl.pet != null) {
-                        pl.pet.nPoint.calPoint();
-                        pl.pet.nPoint.setHp(pl.pet.nPoint.hp);
-                        pl.pet.nPoint.setMp(pl.pet.nPoint.mp);
-                    }
-
-                    pl.setSession(this);
-                    Client.gI().put(pl);
-                    this.player = pl;
-                    DataGame.sendVersionGame(this);
-                    DataGame.sendDataItemBG(this);
-                    Controller.gI().sendInfo(this);
-                    Logger.warning("[" + TimeUtil.getCurrHour() + ":" + TimeUtil.getCurrMin() + "] - Player Login: " + this.player.name + ": " + (System.currentTimeMillis() - st) + " ms\n");
-                    if (this.player.notify != null && !this.player.notify.equals("null") && !this.player.notify.isEmpty() && this.player.notify.length() > 0) {
-                        Service.gI().sendThongBao(this.player, this.player.notify);
-                        this.player.notify = null;
-                    }
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-                if (pl != null) {
-                    pl.dispose();
-                }
-            }
-        }
+        AuthService.gI().login(this, username, password, al);
     }
 }

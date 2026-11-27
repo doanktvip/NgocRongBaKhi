@@ -1,7 +1,5 @@
 package nro.models.clan;
 
-import com.mysql.jdbc.log.Log;
-import nro.data.LocalManager;
 import nro.models.map.phoban.RedRibbonHQ;
 import nro.services.ClanService;
 import java.util.ArrayList;
@@ -14,8 +12,6 @@ import nro.repositories.PlayerRepository;
 import nro.repositories.ClanRepository;
 import nro.utils.Logger;
 import nro.utils.Util;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import nro.server.managers.TopKhiGasHuyDiet;
 import nro.models.map.phoban.BanDoKhoBau;
 import nro.models.map.phoban.SnakeWay;

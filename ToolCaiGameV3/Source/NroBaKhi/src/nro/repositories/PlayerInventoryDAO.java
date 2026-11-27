@@ -5,7 +5,6 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-import nro.data.LocalManager;
 import nro.data.LocalResultSet;
 import nro.models.item.Item;
 import nro.models.player.Inventory;
@@ -397,19 +396,5 @@ public class PlayerInventoryDAO {
         loadItemsBoxCaiTrang(player, rs.getString("items_box_caitrang"));
         loadItemsBoxLuckyRound(player, rs.getString("items_box_lucky_round"));
         loadItemsDaBan(player, rs.getString("items_daban"));
-    }
-
-    /**
-     * Cập nhật tiền tệ hành trang data_inventory chuẩn ranh giới dữ liệu và chống tràn vàng
-     */
-    public static void updateInventory(Player player) {
-        if (player != null && player.idMark != null && player.idMark.isLoadedAllDataPlayer()) {
-            try {
-                String inventory = serializeInventory(player.inventory);
-                LocalManager.executeUpdate("UPDATE player SET data_inventory = ? WHERE id = ?", inventory, player.id);
-            } catch (Exception e) {
-                Logger.logException(PlayerInventoryDAO.class, e, "Lỗi updateInventory player=" + player.name);
-            }
-        }
     }
 }

@@ -1,6 +1,5 @@
 package nro.services.func;
-import nro.data.LocalManager;
-import nro.repositories.PlayerRepository;
+import nro.repositories.AccountRepository;
 import nro.models.player.Player;
 import nro.network.Message;
 import nro.server.Client;
@@ -10,7 +9,6 @@ import nro.utils.Functions;
 import nro.utils.Logger;
 import nro.utils.TimeUtil;
 import nro.utils.Util;
-import java.sql.Connection;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -86,13 +84,8 @@ public class TransactionService implements Runnable {
                             if (action == SEND_INVITE_TRADE) {
                                 if (Util.canDoWithTime(pl.idMark.getLastTimeTrade(), TIME_DELAY_TRADE)
                                         && Util.canDoWithTime(plMap.idMark.getLastTimeTrade(), TIME_DELAY_TRADE)) {
-                                    boolean checkLogout1 = false;
-                                    boolean checkLogout2 = false;
-                                    try (Connection con = LocalManager.getConnection()) {
-                                        checkLogout1 = PlayerRepository.checkLogout(con, pl);
-                                        checkLogout2 = PlayerRepository.checkLogout(con, plMap);
-                                    } catch (Exception e) {
-                                    }
+                                    boolean checkLogout1 = AccountRepository.gI().checkLogout(pl);
+                                    boolean checkLogout2 = AccountRepository.gI().checkLogout(plMap);
                                     if (checkLogout1) {
                                         Client.gI().kickSession(pl.getSession());
                                         break;
@@ -147,7 +140,9 @@ public class TransactionService implements Runnable {
                     break;
                 case LOCK_TRADE:
                     if (Maintenance.isRunning) {
-                        trade.cancelTrade();
+                        if (trade != null) {
+                            trade.cancelTrade();
+                        }
                         break;
                     }
                     if (trade != null) {

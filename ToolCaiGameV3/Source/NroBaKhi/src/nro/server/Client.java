@@ -1,7 +1,7 @@
 package nro.server;
 
-import nro.data.LocalManager;
 import nro.repositories.PlayerRepository;
+import nro.repositories.PlayerSaveQueue;
 import nro.repositories.AccountRepository;
 import lombok.Getter;
 import nro.models.map.ItemMap;
@@ -16,7 +16,6 @@ import nro.services.func.TransactionService;
 import nro.services.dungeon.NgocRongNamecService;
 import nro.utils.Functions;
 import nro.utils.Logger;
-import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -128,7 +127,7 @@ public class Client implements Runnable {
                 ChangeMapService.gI().exitMap(player.pet);
             }
         }
-        PlayerRepository.updatePlayer(player);
+        PlayerSaveQueue.gI().enqueue(player);
     }
 
     public void kickSession(MySession session) {

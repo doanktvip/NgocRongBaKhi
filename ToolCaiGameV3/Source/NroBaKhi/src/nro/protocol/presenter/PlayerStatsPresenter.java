@@ -1,0 +1,107 @@
+package nro.protocol.presenter;
+
+import nro.models.player.Player;
+import nro.network.Message;
+import nro.services.Service;
+
+/**
+ * Presenter responsible for serializing player stats, currency, and speed packets:
+ * cmd -42: Full character point update (HP, KI, Dame, Def, Crit, Speed)
+ * cmd 6: Wallet update (Gold, Gem, Ruby)
+ * cmd -8: Movement speed update
+ *
+ * @author By Antigravity
+ */
+public final class PlayerStatsPresenter {
+
+    private static final PlayerStatsPresenter INSTANCE = new PlayerStatsPresenter();
+
+    private PlayerStatsPresenter() {
+    }
+
+    public static PlayerStatsPresenter gI() {
+        return INSTANCE;
+    }
+
+    /**
+     * Sends the full character point update packet (-42) to the player.
+     */
+    public void point(Player player) {
+        if (player == null || player.nPoint == null) {
+            return;
+        }
+        player.nPoint.calPoint();
+        Service.gI().Send_Info_NV(player);
+        if (!player.isPet && !player.isBot && !player.isBoss && !player.isNewPet) {
+            Message msg;
+            try {
+                msg = new Message(-42);
+                msg.writer().writeInt(player.nPoint.hpg);
+                msg.writer().writeInt(player.nPoint.mpg);
+                msg.writer().writeInt(player.nPoint.dameg);
+                msg.writer().writeInt(player.nPoint.hpMax);
+                msg.writer().writeInt(player.nPoint.mpMax);
+                msg.writer().writeInt(player.nPoint.hp);
+                msg.writer().writeInt(player.nPoint.mp);
+                msg.writer().writeByte(player.nPoint.speed);
+                msg.writer().writeByte(20);
+                msg.writer().writeByte(20);
+                msg.writer().writeByte(1);
+                msg.writer().writeInt(player.nPoint.dame);
+                msg.writer().writeInt(player.nPoint.def);
+                msg.writer().writeByte(player.nPoint.crit);
+                msg.writer().writeLong(player.nPoint.tiemNang);
+                msg.writer().writeShort(100);
+                msg.writer().writeShort(player.nPoint.defg);
+                msg.writer().writeByte(player.nPoint.critg);
+                player.sendMessage(msg);
+                msg.cleanup();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    /**
+     * Sends player currency balance (cmd 6) with version-aware protocol handling.
+     */
+    public void sendMoney(Player pl) {
+        if (pl == null || pl.inventory == null || pl.getSession() == null) {
+            return;
+        }
+        Message msg;
+        try {
+            msg = new Message(6);
+            if (pl.getSession().version >= 214) {
+                msg.writer().writeLong(pl.inventory.gold);
+            } else {
+                msg.writer().writeInt((int) pl.inventory.gold);
+            }
+            msg.writer().writeInt(pl.inventory.gem);
+            msg.writer().writeInt(pl.inventory.ruby);
+            pl.sendMessage(msg);
+            msg.cleanup();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Sends movement speed adjustment packet (cmd -8).
+     */
+    public void sendSpeedPlayer(Player pl, int speed) {
+        if (pl == null || pl.nPoint == null) {
+            return;
+        }
+        Message msg;
+        try {
+            msg = Service.gI().messageSubCommand((byte) 8);
+            msg.writer().writeInt((int) pl.id);
+            msg.writer().writeByte(speed != -1 ? speed : pl.nPoint.speed);
+            pl.sendMessage(msg);
+            msg.cleanup();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}

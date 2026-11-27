@@ -2,7 +2,6 @@ package nro.services.func;
 
 import nro.models.clan.Clan;
 import nro.models.clan.ClanMember;
-import nro.data.LocalManager;
 import nro.consts.ConstNpc;
 import nro.repositories.PlayerRepository;
 import nro.models.item.Item;

@@ -16,7 +16,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.logging.Level;
 import nro.consts.ConstPlayer;
-import nro.data.DataGame;
 import nro.data.LocalManager;
 import nro.data.LocalResultSet;
 import nro.models.clan.Clan;
@@ -46,7 +45,6 @@ import nro.models.player.security.AccountProtection;
 import nro.models.player.training.OfflineTrainingData;
 import nro.models.player.wallet.PlayerWallet;
 import nro.models.player.badges.BadgesData;
-import nro.models.player.system.AntiLogin;
 import nro.models.player.system.Template.AchievementQuest;
 import nro.models.player.system.Template;
 import nro.models.radar.Card;
@@ -59,18 +57,8 @@ import nro.models.task.ClanTask;
 import nro.models.task.SideTask;
 import nro.models.task.TaskMain;
 import nro.models.task.TaskPlayer;
-import nro.network.MySession;
-import nro.server.Client;
+import nro.repositories.TransactionHistoryRepository;
 import nro.server.Manager;
-import nro.services.BadgesTaskService;
-import nro.services.ClanService;
-import nro.services.IntrinsicService;
-import nro.services.ItemService;
-import nro.services.PlayerService;
-import nro.services.Service;
-import nro.services.TaskService;
-import nro.services.map.ChangeMapService;
-import nro.services.map.MapService;
 import nro.repositories.interfaces.IPlayerRepository;
 import nro.systems.matches.dai_hoi_vo_thuat.SuperRankBuilder;
 import nro.utils.Logger;
@@ -580,7 +568,14 @@ public class PlayerRepository implements IPlayerRepository {
      * Cập nhật tiền tệ hành trang data_inventory chuẩn ranh giới dữ liệu và chống tràn vàng
      */
     public static void updateInventory(Player player) {
-        PlayerInventoryDAO.updateInventory(player);
+        if (player != null && player.idMark != null && player.idMark.isLoadedAllDataPlayer()) {
+            try {
+                String inventory = PlayerInventoryDAO.serializeInventory(player.inventory);
+                LocalManager.executeUpdate("UPDATE player SET data_inventory = ? WHERE id = ?", inventory, player.id);
+            } catch (Exception e) {
+                Logger.logException(PlayerRepository.class, e, "Lỗi updateInventory player=" + player.name);
+            }
+        }
     }
 
     public static boolean checkLogout(Connection con, Player player) {
@@ -654,96 +649,15 @@ public class PlayerRepository implements IPlayerRepository {
     // ==========================================
 
 
-    public static Player login(MySession session, AntiLogin al) {
+    public static Player loadByAccountId(int accountId) {
         Player player = null;
-        LocalResultSet rs = null;
         LocalResultSet rsPlayer = null;
-        Player plInGame;
         try {
-            // Chuẩn hóa tường minh 19 cột có thật của bảng account trong nrobakhi.sql
-            String accountSql = "SELECT id, username, password, email, create_time, update_time, ban, is_admin, "
-                              + "last_time_login, last_time_logout, ip_address, active, thoi_vang, server_login, "
-                              + "vnd, tongnap, token, xsrf_token, newpass FROM account WHERE username = ? AND password = ?";
-            rs = LocalManager.executeQuery(accountSql, session.uu, session.pp);
-            if (rs.first()) {
-                session.userId = rs.getInt("id");
-                session.isAdmin = rs.getBoolean("is_admin");
-                Timestamp logoutTs = rs.getTimestamp("last_time_logout");
-                session.lastTimeLogout = (logoutTs != null) ? logoutTs.getTime() : 0L;
-                session.actived = rs.getBoolean("active");
-                session.goldBar = rs.getInt("thoi_vang");
-                // Gán mặc định các field không tồn tại trong account table của nrobakhi.sql để tránh SQLException
-                session.luotquay = 0;
-                session.gold = 0L;
-                session.eventPoint = 0;
-                session.bdPlayer = 0.0;
-                session.vip = 0;
-                session.vnd = rs.getInt("vnd");
-                session.tongnap = rs.getInt("tongnap");
-                
-                Timestamp loginTs = rs.getTimestamp("last_time_login");
-                long lastTimeLogin = (loginTs != null) ? loginTs.getTime() : 0L;
-                int secondsPass1 = (int) ((System.currentTimeMillis() - lastTimeLogin) / 1000);
-                long lastTimeLogout = session.lastTimeLogout;
-                int secondsPass = (int) ((System.currentTimeMillis() - lastTimeLogout) / 1000);
-                Timestamp createTs = rs.getTimestamp("create_time");
-                long createTime = (createTs != null) ? createTs.getTime() : System.currentTimeMillis();
-                int deltaTime = (int) ((System.currentTimeMillis() - createTime) / 1000);
-
-                if (rs.getBoolean("ban")) {
-                    Service.gI().sendThongBaoOK(session, "Tài khoản này đang bị khóa. Liên hệ Admin để biết thêm thông tin");
-                } else if (secondsPass1 < Manager.SECOND_WAIT_LOGIN) {
-                    if (secondsPass < secondsPass1) {
-                        Service.gI().sendWaitToLogin(session, Manager.SECOND_WAIT_LOGIN - secondsPass);
-                        return null;
-                    }
-                    Service.gI().sendWaitToLogin(session, Manager.SECOND_WAIT_LOGIN - secondsPass1);
-                    return null;
-                } else if (lastTimeLogin > session.lastTimeLogout
-                        && (plInGame = Client.gI().getPlayerByUser(session.userId)) != null) {
-                    if (plInGame != null) {
-                        Client.gI().kickSession(plInGame.getSession());
-                    }
-                } else {
-                    if (secondsPass < Manager.SECOND_WAIT_LOGIN) {
-                        Service.gI().sendWaitToLogin(session, Manager.SECOND_WAIT_LOGIN - secondsPass);
-                    } else {
-                        rsPlayer = LocalManager.executeQuery("select " + PLAYER_SELECT_COLUMNS + " from player where account_id = ? limit 1", session.userId);
-                        if (!rsPlayer.first()) {
-                            //-28 -4 version data game
-                            DataGame.sendVersionGame(session);
-                            //-31 data item background
-                            DataGame.sendDataItemBG(session);
-                            Service.gI().switchToCreateChar(session);
-                        } else {
-                            plInGame = Client.gI().getPlayerByUser(session.userId);
-                            if (plInGame != null) {
-                                Client.gI().kickSession(plInGame.getSession());
-                            }
-                            if ((player = loadPlayer(rsPlayer, false)) != null) {
-                                player.isPlayer = true;
-                                player.deltaTime = deltaTime;
-                                player.point_sukien = 0;
-                                player.point_sukien1 = 0;
-                                player.point_sukien2 = 0;
-                                player.thachdauwhis = 0;
-                                player.point_maydam = 0;
-                                player.total_damage_maydam = 0L;
-                                player.isNewMember = !Util.isTimeDifferenceGreaterThanNDays(createTime, 35);
-                                LocalManager.executeUpdate("update account set last_time_login = ?, ip_address = ? where id = ?",
-                                        new Timestamp(System.currentTimeMillis()), session.ipAddress, session.userId);
-                            }
-                        }
-                    }
-                }
-                al.reset();
-            } else {
-                Service.gI().sendThongBaoOK(session, "Thông tin tài khoản hoặc mật khẩu không chính xác");
-                Service.gI().sendLoginFail(session, false);
-                al.wrong();
+            rsPlayer = LocalManager.executeQuery("select " + PLAYER_SELECT_COLUMNS + " from player where account_id = ? limit 1", accountId);
+            if (rsPlayer.first()) {
+                player = loadPlayer(rsPlayer, false);
             }
         } catch (Exception e) {
-            Logger.error(session.uu);
             if (player != null) {
                 player.dispose();
                 player = null;
@@ -752,9 +666,6 @@ public class PlayerRepository implements IPlayerRepository {
         } finally {
             if (rsPlayer != null) {
                 rsPlayer.dispose();
-            }
-            if (rs != null) {
-                rs.dispose();
             }
         }
         return player;
@@ -812,7 +723,7 @@ public class PlayerRepository implements IPlayerRepository {
             int clanId = rs.getInt("clan_id");
             if (clanId != -1) {
                 try {
-                    Clan clan = ClanService.gI().getClanById(clanId);
+                    Clan clan = Manager.getClanById(clanId);
                     for (ClanMember cm : clan.getMembers()) {
                         if (cm.id == player.id) {
                             if (!isOffline) {
@@ -1142,11 +1053,6 @@ public class PlayerRepository implements IPlayerRepository {
                 player.monsterKillCountAutoTrain = 0;
             }
 
-            PlayerService.gI().dailyLogin(player);// RESET DATA KHI QUA 12H ĐÊM
-            if (player.getSession() != null && player.getSession().actived && player.getSession().vnd < 0) {
-                player.getSession().actived = false;
-                player.getSession().vnd = 0;
-            }
             player.idMark.setLoadedAllDataPlayer(true);
         } catch (Exception e) {
             if (player != null) {
@@ -1235,87 +1141,22 @@ public class PlayerRepository implements IPlayerRepository {
     }
 
     /**
-     * Ghi nhận lịch sử giao dịch giữa 2 người chơi
+     * Ghi nhận lịch sử giao dịch giữa 2 người chơi (ủy quyền sang TransactionHistoryRepository)
      */
     public void logTransaction(Player pl1, Player pl2,
                                int goldP1, int goldP2, List<Item> itemP1, List<Item> itemP2,
                                List<Item> bag1Before, List<Item> bag2Before,
                                List<Item> bag1After, List<Item> bag2After,
                                long gold1Before, long gold2Before, long gold1After, long gold2After) {
-        String player1 = pl1.name + " (" + pl1.id + ") [Gold:" + gold1Before + "->" + gold1After + "]";
-        String player2 = pl2.name + " (" + pl2.id + ") [Gold:" + gold2Before + "->" + gold2After + "]";
-        StringBuilder itemPlayer1 = new StringBuilder("Gold: ").append(goldP1).append(", ");
-        StringBuilder itemPlayer2 = new StringBuilder("Gold: ").append(goldP2).append(", ");
-
-        // Dùng Map tạm để cộng dồn số lượng mà không mutate item.quantityGD của caller
-        java.util.Map<Short, Integer> mapGD1 = new java.util.LinkedHashMap<>();
-        java.util.Map<Short, String> nameMap1 = new java.util.HashMap<>();
-        for (Item item : itemP1) {
-            if (item != null && item.isNotNullItem()) {
-                mapGD1.put(item.template.id, mapGD1.getOrDefault(item.template.id, 0) + item.quantityGD);
-                nameMap1.put(item.template.id, item.template.name);
-            }
-        }
-        for (java.util.Map.Entry<Short, Integer> entry : mapGD1.entrySet()) {
-            itemPlayer1.append(nameMap1.get(entry.getKey())).append(" (x").append(entry.getValue()).append("),");
-        }
-
-        java.util.Map<Short, Integer> mapGD2 = new java.util.LinkedHashMap<>();
-        java.util.Map<Short, String> nameMap2 = new java.util.HashMap<>();
-        for (Item item : itemP2) {
-            if (item != null && item.isNotNullItem()) {
-                mapGD2.put(item.template.id, mapGD2.getOrDefault(item.template.id, 0) + item.quantityGD);
-                nameMap2.put(item.template.id, item.template.name);
-            }
-        }
-        for (java.util.Map.Entry<Short, Integer> entry : mapGD2.entrySet()) {
-            itemPlayer2.append(nameMap2.get(entry.getKey())).append(" (x").append(entry.getValue()).append("),");
-        }
-
-        StringBuilder beforeTran1 = new StringBuilder();
-        StringBuilder beforeTran2 = new StringBuilder();
-        for (Item item : bag1Before) {
-            if (item != null && item.isNotNullItem()) {
-                beforeTran1.append(item.template.name).append(" (x").append(item.quantity).append("),");
-            }
-        }
-        for (Item item : bag2Before) {
-            if (item != null && item.isNotNullItem()) {
-                beforeTran2.append(item.template.name).append(" (x").append(item.quantity).append("),");
-            }
-        }
-        StringBuilder afterTran1 = new StringBuilder();
-        StringBuilder afterTran2 = new StringBuilder();
-        for (Item item : bag1After) {
-            if (item != null && item.isNotNullItem()) {
-                afterTran1.append(item.template.name).append(" (x").append(item.quantity).append("),");
-            }
-        }
-        for (Item item : bag2After) {
-            if (item != null && item.isNotNullItem()) {
-                afterTran2.append(item.template.name).append(" (x").append(item.quantity).append("),");
-            }
-        }
-        try {
-            LocalManager.executeUpdate("INSERT INTO history_transaction (player_1, player_2, item_player_1, item_player_2, bag_1_before_tran, bag_2_before_tran, bag_1_after_tran, bag_2_after_tran, time_tran) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    player1, player2, itemPlayer1.toString(), itemPlayer2.toString(), beforeTran1.toString(), beforeTran2.toString(), afterTran1.toString(), afterTran2.toString(), new Timestamp(System.currentTimeMillis()));
-        } catch (Exception ex) {
-            Logger.logException(PlayerRepository.class, ex, "Lỗi lưu lịch sử giao dịch");
-        }
+        TransactionHistoryRepository.gI().logTransaction(pl1, pl2, goldP1, goldP2, itemP1, itemP2,
+                bag1Before, bag2Before, bag1After, bag2After, gold1Before, gold2Before, gold1After, gold2After);
     }
 
     /**
      * Dọn dẹp lịch sử giao dịch cũ hơn 3 ngày (dùng 3L để tránh tràn số)
      */
     public void deleteTransactionHistory() {
-        String cutoff = TimeUtil.getTimeBeforeCurrent(3L * 24 * 60 * 60 * 1000L, "yyyy-MM-dd");
-        try (Connection con = LocalManager.getConnection();
-             PreparedStatement ps = con.prepareStatement("DELETE FROM history_transaction WHERE time_tran < ?")) {
-            ps.setString(1, cutoff);
-            ps.executeUpdate();
-        } catch (Exception e) {
-            Logger.logException(PlayerRepository.class, e, "Lỗi xóa lịch sử giao dịch cũ");
-        }
+        TransactionHistoryRepository.gI().deleteOlderThanDays(3);
     }
 
     /**

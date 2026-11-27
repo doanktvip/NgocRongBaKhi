@@ -260,47 +260,12 @@ public class ShopRepository implements IShopRepository {
     }
 
     /**
-     * Nạp toàn bộ danh sách mã quà tặng giftcode (6 cột: id, code, count_left, detail, datecreate, expired)
+     * Nạp toàn bộ danh sách mã quà tặng giftcode (ủy quyền sang GiftCodeRepository)
      */
-    public void loadGiftCodes(Connection con) throws SQLException {
-        String sql = "SELECT id, code, count_left, detail, datecreate, expired FROM giftcode";
-        try (PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            GiftCodeManager.gI().listGiftCode.clear();
-            while (rs.next()) {
-                GiftCode giftcode = new GiftCode();
-                giftcode.code = rs.getString("code");
-                giftcode.id = rs.getInt("id");
-                giftcode.countLeft = rs.getInt("count_left");
-                if (giftcode.countLeft == -1) {
-                    giftcode.countLeft = 999999999;
-                }
-                giftcode.datecreate = rs.getTimestamp("datecreate");
-                giftcode.dateexpired = rs.getTimestamp("expired");
-                JSONArray jar = (JSONArray) JSONValue.parse(rs.getString("detail"));
-                if (jar != null) {
-                    for (int i = 0; i < jar.size(); ++i) {
-                        JSONObject jsonObj = (JSONObject) jar.get(i);
-                        int id = Integer.parseInt(jsonObj.get("id").toString());
-                        int quantity = Integer.parseInt(jsonObj.get("quantity").toString());
-                        JSONArray option = (JSONArray) jsonObj.get("options");
-                        ArrayList<Item.ItemOption> optionList = new ArrayList<>();
-                        if (option != null) {
-                            for (int u = 0; u < option.size(); u++) {
-                                JSONObject jsonobject = (JSONObject) option.get(u);
-                                int optionId = Integer.parseInt(jsonobject.get("id").toString());
-                                int param = Integer.parseInt(jsonobject.get("param").toString());
-                                optionList.add(new Item.ItemOption(optionId, param));
-                            }
-                        }
-                        giftcode.option.put(id, optionList);
-                        giftcode.detail.put(id, quantity);
-                    }
-                }
-                GiftCodeManager.gI().listGiftCode.add(giftcode);
-            }
-            Logger.success(Logger.RED + "Successfully loaded giftcode (" + GiftCodeManager.gI().listGiftCode.size() + ")\n");
-        }
+    public void loadGiftCodes(Connection con) {
+        GiftCodeManager.gI().listGiftCode.clear();
+        GiftCodeManager.gI().listGiftCode.addAll(GiftCodeRepository.gI().loadAll());
+        Logger.success(Logger.RED + "Successfully loaded giftcode (" + GiftCodeManager.gI().listGiftCode.size() + ")\n");
     }
 
     /**

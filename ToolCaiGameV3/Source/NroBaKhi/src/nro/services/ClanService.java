@@ -1,7 +1,6 @@
 package nro.services;
 
 import nro.repositories.ClanRepository;
-import nro.data.LocalManager;
 import java.util.List;
 import static nro.models.clan.Clan.DEPUTY;
 import static nro.models.clan.Clan.LEADER;
@@ -23,8 +22,6 @@ import nro.server.Manager;
 import nro.services.map.NpcService;
 import nro.utils.Logger;
 import nro.utils.Util;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.util.ArrayList;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;

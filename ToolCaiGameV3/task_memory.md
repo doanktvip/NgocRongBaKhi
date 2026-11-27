@@ -43,16 +43,69 @@
 
 ## 3. Task Đang Thực Hiện (Current Active Task)
 
-* **Trạng thái**: Hoàn tất 100% dọn dẹp và xóa bỏ triệt để toàn bộ 17 biến nguyên thủy rời rạc cũ trên `Player.java` và các lớp liên quan:
-  - `mbv`, `baovetaikhoan`, `mbvtime` -> Chuyển hoàn toàn sang `AccountProtection` (`player.protection`).
-  - `haveRewardVDST`, `thoiVangVoDaiSinhTu`, `lastTimePKVoDaiSinhTu`, `timePKVDST` -> Chuyển hoàn toàn sang `VdstData` (`player.vdst`).
-  - `levelWoodChest`, `goldChallenge`, `rubyChallenge`, `lastTimeRewardWoodChest`, `lastTimePKDHVT23` -> Chuyển hoàn toàn sang `WoodChestData` (`player.woodChest`).
-  - `levelLuyenTap`, `tnsmLuyenTap`, `dangKyTapTuDong`, `lastTimeOffline`, `mapIdDangTapTuDong` -> Chuyển hoàn toàn sang `OfflineTrainingData` (`player.offlineTraining`).
-  - Đã chạy kiểm tra biên dịch đạt `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+* **Trạng thái**: Hoàn tất 100% **Phase 2 — Tách Packet Router & Tầng Presenter (Rã `Controller.java` và `Service.java`)** và bắt đầu triển khai **Phase 3 — Rã God Class cốt lõi (`Player`, `Zone`, `ServerManager`, `NPoint`, `Manager`)** theo [refactoring_blueprint.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/refactoring_blueprint.md):
+  - **Hoàn thành 8 nhóm PacketHandler chuyên trách (Decoupled Packet Handlers)**:
+    + [AuthPacketHandlers.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/protocol/handlers/AuthPacketHandlers.java): cmd -27, -111, 11, -101, -87, -67, 66, -32, 42, 126, -78, -114, 27.
+    + [MovementPacketHandlers.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/protocol/handlers/MovementPacketHandlers.java): cmd -7, 21, 29, -15, -16, -39, -33, -23, -91, -105.
+    + [CombatPacketHandlers.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/protocol/handlers/CombatPacketHandlers.java): cmd -45, 54, -60, 34, -113.
+    + [InventoryPacketHandlers.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/protocol/handlers/InventoryPacketHandlers.java): cmd 6, 7, -20, -40, -41, -43, -81.
+    + [SocialPacketHandlers.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/protocol/handlers/SocialPacketHandlers.java): cmd -86, -100, -71, -72, 44, -80, -99, 18, -59, -46..-57.
+    + [MinigamePacketHandlers.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/protocol/handlers/MinigamePacketHandlers.java): cmd -127, -125, 112, -34.
+    + [NpcPacketHandlers.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/protocol/handlers/NpcPacketHandlers.java): cmd 32, 33, 22, -79.
+    + [UtilityPacketHandlers.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/protocol/handlers/UtilityPacketHandlers.java): cmd 127, -107, -108, -103, -62, -63, -66, -74, -76, -104, -118, -38.
+    + [PacketHandlers.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/protocol/handlers/PacketHandlers.java) & [PacketRouter.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/protocol/router/PacketRouter.java): Tự động nạp toàn bộ 8 nhóm vào mảng direct-index 256 phần tử khi khởi tạo singleton.
+  - **Hoàn thành 4 Protocol Presenter (Tách đóng gói Message khỏi Service)**:
+    + [NotificationPresenter.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/protocol/presenter/NotificationPresenter.java): Đóng gói `sendThongBao` (-25), `sendThongBaoOK` (-26), `sendBigMessage` (-70), `sendWaitToLogin` (122).
+    + [ChatPresenter.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/protocol/presenter/ChatPresenter.java): Điều phối bong bóng chat khu vực, chat riêng và bộ lọc spam.
+    + [PlayerStatsPresenter.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/protocol/presenter/PlayerStatsPresenter.java): Đóng gói `point` (-42), `sendMoney` (6), `sendSpeedPlayer` (-8).
+    + [InventoryPresenter.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/protocol/presenter/InventoryPresenter.java): Đóng gói container `sendItemBags` (-36), `sendItemBody` (-37), `sendItemBox` (-35).
+    + [Service.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/Service.java) & [InventoryService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/InventoryService.java): Rút gọn hàng trăm dòng code bằng cách ủy quyền trực tiếp sang Presenter tương ứng.
+  - **Khởi động Phase 3 — Đồng bộ Luồng & Scheduler ServerManager**:
+    + [ServerManager.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/server/ServerManager.java): Thay thế toàn bộ 22 lời gọi thô `new Thread(...).start()` bằng `GameScheduler.gI().execute(...)` (chạy trên Java 21 Virtual Threads) và chuyển các bộ lập lịch thăm dò reload sang `GameScheduler.gI().scheduleWithFixedDelay(...)`. Bổ sung `GameScheduler.gI().shutdown()` khi bảo trì server.
+  - **Kiểm tra biên dịch**: Chạy `compile_check.bat` đạt `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
 
 ---
 
 ## 4. Lịch Sử Thực Thi Gần Nhất (Completed Tasks Log)
+
+* **[2026-11-27] Hoàn Thành Toàn Diện Phase 2 — Tách Packet Router & Tầng Presenter (Refactoring Blueprint)**:
+  * **Yêu cầu người dùng**: Triển khai Phase 2 theo `refactoring_blueprint.md`.
+  * **Các bước đã thực hiện**:
+    1. Tạo 8 lớp PacketHandler chuyên biệt trong package `nro.protocol.handlers` tương ứng với 101 opcodes trong game.
+    2. Đăng ký tập trung qua `PacketHandlers.registerAll(this)` trong `PacketRouter`.
+    3. Tạo 4 Presenter trong `nro.protocol.presenter` (`NotificationPresenter`, `ChatPresenter`, `PlayerStatsPresenter`, `InventoryPresenter`).
+    4. Rút gọn `Service.java` và `InventoryService.java` bằng cách ủy quyền cho các Presenter.
+    5. Chuẩn hóa threading trong `ServerManager.java` với `GameScheduler`.
+    6. Biên dịch thành công 100% với `compile_check.bat` (`[COMPILE_SUCCESS]`).
+
+* **[2026-11-27] Hoàn Thành Toàn Diện Phase 1 — Tách Triệt Để Persistence & Anti-Corruption Layer (Refactoring Blueprint)**:
+  * **Yêu cầu người dùng**: Triển khai Phase 1 theo `refactoring_blueprint.md`.
+  * **Các bước đã thực hiện**:
+    1. Tạo `TransactionHistoryRepository` & `ITransactionHistoryRepository`, xóa bỏ `LocalManager` và JDBC khỏi `TransactionService.java`.
+    2. Tạo `GiftCodeRepository` & `IGiftCodeRepository`, chuyển toàn bộ logic SQL từ `GiftCodeManager.java` sang Repository.
+    3. Tạo `LeaderboardRepository`, làm sạch các class `Top*.java` khỏi import SQL, sửa triệt để câu query `thanhTichBang` lỗi thời.
+    4. Chuyển thao tác JDBC của `PlayerInventoryDAO` sang `PlayerRepository`, chuẩn hóa 5 Sub-DAO thành 100% Pure JSON Mappers.
+    5. Xóa sạch các import SQL và `LocalManager` thừa ở 8 file tầng service/models/server.
+    6. Tạo `AuthService.java`, rút toàn bộ luồng đăng nhập/khởi tạo phiên khỏi `PlayerRepository` và `MySession`. `PlayerRepository` không còn bất kỳ import nào tới `network`, `services`, hay `Client`.
+    7. Tạo `PlayerSaveQueue.java` (Virtual Threads) giải phóng I/O chặn khối `synchronized` của `Client.remove(player)`, bổ sung cơ chế `flush(playerId)` và `flushAll()`.
+    8. Biên dịch thành công 100% với `compile_check.bat` (`[COMPILE_SUCCESS]`).
+
+* **[2026-11-27] Hoàn Thành Toàn Diện Phase 0 — Nền Tảng & Sửa Lỗi Cấp Bách (Refactoring Blueprint)**:
+  * **Yêu cầu người dùng**: Triển khai kiến trúc Modular Monolith Java 21 từ `refactoring_blueprint.md`.
+  * **Các bước đã thực hiện**:
+    1. Vá lỗi trôi lệnh `case 42:` thiếu `break;` trong `Controller.java`.
+    2. Thêm null check cho `trade` trong `TransactionService.java` khi server bảo trì ở trạng thái `LOCK_TRADE`.
+    3. Tạo `nro.shared.concurrency.GameScheduler` tận dụng Java 21 Virtual Threads và scheduled pool an toàn.
+    4. Tạo `nro.shared.event.DomainEvent` và `nro.shared.event.InMemoryEventBus` phục vụ giao tiếp phi tập trung (decoupled domain events).
+    5. Tạo `nro.protocol.router.PacketHandler` và `nro.protocol.router.PacketRouter` (mảng direct-index 256 phần tử, tra cứu $O(1)$), cắm hook vào đầu `Controller.onMessage()`.
+    6. Kiểm tra biên dịch tự động đạt chuẩn: `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+
+* **[2026-11-27] Loại Bỏ Toàn Bộ Web Khỏi Git Tracking (.gitignore)**:
+  * **Yêu cầu người dùng**: Bỏ toàn bộ Web khỏi Git/GitHub nhưng vẫn giữ nguyên file trên máy tính cục bộ.
+  * **Các bước đã thực hiện**:
+    - Cập nhật [.gitignore](file:///d:/NgocRongBaKhi/.gitignore) thêm `ToolCaiGameV3/Source/WebBaKhi/` và `ToolCaiGameV3/Source/WebTeamobi/` vào danh sách loại trừ (như `scratch/`).
+    - Gỡ bỏ tracking toàn bộ file web khỏi Git index (`git rm -r --cached ToolCaiGameV3/Source/WebBaKhi`).
+    - Xác nhận toàn bộ file Web cục bộ trên ổ cứng vẫn còn nguyên vẹn 100%.
 
 * **[2026-11-27] Dọn Dẹp Triệt Để & Xóa Bỏ Toàn Bộ Biến Rời Rạc Cũ Sau Khi Tái Cấu Trúc Đối Tượng Miền**:
   * **Yêu cầu người dùng**: `"rồi cái cũ cái nào không cần thiết thì xóa luôn cũng được"`.

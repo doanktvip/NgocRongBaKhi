@@ -1,10 +1,12 @@
 package nro.services;
 
 import nro.services.map.MapService;
+import nro.protocol.presenter.ChatPresenter;
+import nro.protocol.presenter.NotificationPresenter;
+import nro.protocol.presenter.PlayerStatsPresenter;
 import nro.services.map.NpcService;
 import nro.services.map.ItemMapService;
 import nro.utils.Functions;
-import nro.data.LocalManager;
 import nro.consts.ConstNpc;
 import nro.consts.ConstPlayer;
 import nro.utils.FileIO;
@@ -367,15 +369,15 @@ public class Service {
     }
 
     public boolean isMessageContainsThang(String text) {
-        return ChatService.gI().isMessageContainsThang(text);
+        return ChatPresenter.gI().isMessageContainsThang(text);
     }
 
     public void chat(Player player, String text) {
-        ChatService.gI().chat(player, text);
+        ChatPresenter.gI().chat(player, text);
     }
 
     public void chatJustForMe(Player me, Player plChat, String text) {
-        ChatService.gI().chatJustForMe(me, plChat, text);
+        ChatPresenter.gI().chatJustForMe(me, plChat, text);
     }
 
     public Npc getNpc(Player player) {
@@ -424,39 +426,7 @@ public class Service {
     }
 
     public void point(Player player) {
-        if (player == null || player.nPoint == null) {
-            return;
-        }
-        player.nPoint.calPoint();
-        Send_Info_NV(player);
-        if (!player.isPet && !player.isBot && !player.isBoss && !player.isNewPet) {
-            Message msg;
-            try {
-                msg = new Message(-42);
-                msg.writer().writeInt(player.nPoint.hpg);
-                msg.writer().writeInt(player.nPoint.mpg);
-                msg.writer().writeInt(player.nPoint.dameg);
-                msg.writer().writeInt(player.nPoint.hpMax);
-                msg.writer().writeInt(player.nPoint.mpMax);
-                msg.writer().writeInt(player.nPoint.hp);
-                msg.writer().writeInt(player.nPoint.mp);
-                msg.writer().writeByte(player.nPoint.speed);
-                msg.writer().writeByte(20);
-                msg.writer().writeByte(20);
-                msg.writer().writeByte(1);
-                msg.writer().writeInt(player.nPoint.dame);
-                msg.writer().writeInt(player.nPoint.def);
-                msg.writer().writeByte(player.nPoint.crit);
-                msg.writer().writeLong(player.nPoint.tiemNang);
-                msg.writer().writeShort(100);
-                msg.writer().writeShort(player.nPoint.defg);
-                msg.writer().writeByte(player.nPoint.critg);
-                player.sendMessage(msg);
-                msg.cleanup();
-            } catch (Exception e) {
-                Logger.logException(Service.class, e);
-            }
-        }
+        PlayerStatsPresenter.gI().point(player);
     }
 
     public String name(Player player) {
@@ -855,109 +825,39 @@ public class Service {
     }
 
     public void sendThongBaoOK(Player pl, String text) {
-        if (pl.isPet || pl.isNewPet) {
-            return;
-        }
-        Message msg;
-        try {
-            msg = new Message(-26);
-            msg.writer().writeUTF(text);
-            pl.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(Service.class, e);
-        }
+        NotificationPresenter.gI().sendThongBaoOK(pl, text);
     }
 
     public void sendThongBaoOK(MySession session, String text) {
-        Message msg;
-        try {
-            msg = new Message(-26);
-            msg.writer().writeUTF(text);
-            session.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        NotificationPresenter.gI().sendThongBaoOK(session, text);
     }
 
     public void sendThongBaoAllPlayer(String thongBao) {
-        Message msg;
-        try {
-            msg = new Message(-25);
-            msg.writer().writeUTF(thongBao);
-            this.sendMessAllPlayer(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        NotificationPresenter.gI().sendThongBaoAllPlayer(thongBao);
     }
 
     public void sendBigMessage(Player player, int iconId, String text) {
-        try {
-            Message msg;
-            msg = new Message(-70);
-            msg.writer().writeShort(iconId);
-            msg.writer().writeUTF(text);
-            msg.writer().writeByte(0);
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (IOException e) {
-
-        }
+        NotificationPresenter.gI().sendBigMessage(player, iconId, text);
     }
 
     public void sendThongBaoFromAdmin(Player player, String text) {
-        sendBigMessage(player, 1139, text);
+        NotificationPresenter.gI().sendThongBaoFromAdmin(player, text);
     }
 
     public void sendThongBao(Player pl, String thongBao) {
-        Message msg;
-        try {
-            msg = new Message(-25);
-            msg.writer().writeUTF(thongBao);
-            pl.sendMessage(msg);
-            msg.cleanup();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        NotificationPresenter.gI().sendThongBao(pl, thongBao);
     }
 
     public void sendThongBao(List<Player> pl, String thongBao) {
-        for (int i = 0; i < pl.size(); i++) {
-            Player ply = pl.get(i);
-            if (ply != null) {
-                this.sendThongBao(ply, thongBao);
-            }
-        }
+        NotificationPresenter.gI().sendThongBao(pl, thongBao);
     }
 
     public void sendThongBaoToAnotherNotMe(Player me, String text) {
-        for (int i = 0; i < Client.gI().getPlayers().size(); i++) {
-            Player pl = Client.gI().getPlayers().get(i);
-            if (pl != null && !pl.equals(me)) {
-                this.sendThongBao(pl, text);
-            }
-        }
+        NotificationPresenter.gI().sendThongBaoToAnotherNotMe(me, text);
     }
 
     public void sendMoney(Player pl) {
-        Message msg;
-        try {
-            msg = new Message(6);
-            if (pl.getSession().version >= 214) {
-                msg.writer().writeLong(pl.inventory.gold);
-            } else {
-                msg.writer().writeInt((int) pl.inventory.gold);
-            }
-            msg.writer().writeInt(pl.inventory.gem);
-            msg.writer().writeInt(pl.inventory.ruby);
-            pl.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        PlayerStatsPresenter.gI().sendMoney(pl);
     }
 
     public void sendToAntherMePickItem(Player player, int itemMapId) {
@@ -1208,16 +1108,7 @@ public class Service {
     }
 
     public void sendSpeedPlayer(Player pl, int speed) {
-        Message msg;
-        try {
-            msg = Service.gI().messageSubCommand((byte) 8);
-            msg.writer().writeInt((int) pl.id);
-            msg.writer().writeByte(speed != -1 ? speed : pl.nPoint.speed);
-            pl.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(Service.class, e);
-        }
+        PlayerStatsPresenter.gI().sendSpeedPlayer(pl, speed);
     }
 
     public void setPos(Player player, int x, int y) {
@@ -1370,15 +1261,7 @@ public class Service {
     }
 
     public void sendWaitToLogin(MySession session, int secondsWait) {
-        Message msg;
-        try {
-            msg = new Message(122);
-            msg.writer().writeShort(secondsWait);
-            session.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(Service.class, e);
-        }
+        NotificationPresenter.gI().sendWaitToLogin(session, secondsWait);
     }
 
     public void sendMessage(MySession session, int cmd, String path) {

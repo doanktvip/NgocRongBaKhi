@@ -17,7 +17,6 @@ import nro.services.map.NpcService;
 import nro.services.TaskService;
 import nro.services.map.ItemMapService;
 import nro.services.FriendAndEnemyService;
-import nro.data.LocalManager;
 import nro.consts.ConstIgnoreName;
 import nro.consts.ConstMap;
 import nro.utils.Util;
@@ -52,6 +51,7 @@ import nro.models.skill.Skill;
 import nro.utils.Logger;
 import nro.data.LocalResultSet;
 import nro.services.ConsignShopService;
+import nro.protocol.router.PacketRouter;
 
 /**
  *
@@ -78,6 +78,9 @@ public class Controller implements IMessageHandler {
         MySession _session = (MySession) s;
         Player player = null;
         try {
+            if (PacketRouter.gI().dispatch(_session, _msg)) {
+                return;
+            }
             player = _session.player;
             byte cmd = _msg.command;
             switch (cmd) {
@@ -198,9 +201,8 @@ public class Controller implements IMessageHandler {
                     }
                     break;
                 case 42:
-//                    //Đăng ký tài khoản nhanh
-//                    Service.gI().regisAccount(_session, _msg);
-//                    break;
+                    // Đăng ký tài khoản nhanh (tạm đóng)
+                    break;
                 case -127:
                     if (player != null) {
                         LuckyRound.gI().readOpenBall(player, _msg);
