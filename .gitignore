@@ -31,13 +31,9 @@ ToolCaiGameV3/scratch/
 # Luôn giữ toàn bộ mã nguồn Java trong src/ (kể cả package nro.data)
 !ToolCaiGameV3/Source/NroBaKhi/src/**
 
-# Bỏ qua tài nguyên tĩnh Web (file cài đặt download, icon, ảnh)
-ToolCaiGameV3/Source/WebBaKhi/download/
-ToolCaiGameV3/Source/WebBaKhi/icon/
-ToolCaiGameV3/Source/WebBaKhi/images/
-ToolCaiGameV3/Source/WebTeamobi/download/
-ToolCaiGameV3/Source/WebTeamobi/icon/
-ToolCaiGameV3/Source/WebTeamobi/images/
+# Bỏ qua toàn bộ mã nguồn & tài nguyên Web (WebBaKhi, WebTeamobi)
+ToolCaiGameV3/Source/WebBaKhi/
+ToolCaiGameV3/Source/WebTeamobi/
 
 # ==============================================================================
 # 3. BỎ QUA THƯ MỤC BUILD BIÊN DỊCH, LOG, CACHE & TRẠNG THÁI TẠM THỜI
