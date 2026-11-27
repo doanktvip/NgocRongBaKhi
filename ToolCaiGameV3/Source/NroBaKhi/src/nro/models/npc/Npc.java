@@ -3,8 +3,8 @@ import nro.consts.ConstNpc;
 import nro.models.map.Map;
 import nro.models.map.Zone;
 import nro.models.player.Player;
+import nro.protocol.presenter.NpcPresenter;
 import nro.server.Manager;
-import nro.network.Message;
 import nro.services.map.MapService;
 import nro.services.Service;
 import nro.utils.Logger;
@@ -57,40 +57,11 @@ public abstract class Npc implements IAtionNpc {
     }
 
     public void createOtherMenu(Player player, int indexMenu, String npcSay, String... menuSelect) {
-        Message msg;
-        try {
-            player.idMark.setIndexMenu(indexMenu);
-            msg = new Message(32);
-            msg.writer().writeShort(tempId);
-            msg.writer().writeUTF(npcSay);
-            msg.writer().writeByte(menuSelect.length);
-            for (String menu : menuSelect) {
-                msg.writer().writeUTF(menu);
-            }
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        NpcPresenter.gI().openMenu(player, tempId, indexMenu, npcSay, menuSelect);
     }
 
     public void createOtherMenu(Player player, int indexMenu, String npcSay, String[] menuSelect, Object object) {
-        NpcFactory.PLAYERID_OBJECT.put(player.id, object);
-        Message msg;
-        try {
-            player.idMark.setIndexMenu(indexMenu);
-            msg = new Message(32);
-            msg.writer().writeShort(tempId);
-            msg.writer().writeUTF(npcSay);
-            msg.writer().writeByte(menuSelect.length);
-            for (String menu : menuSelect) {
-                msg.writer().writeUTF(menu);
-            }
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        NpcPresenter.gI().openMenuWithObject(player, tempId, indexMenu, npcSay, menuSelect, object);
     }
 
     @Override
@@ -101,14 +72,7 @@ public abstract class Npc implements IAtionNpc {
                 if (baseMenu != null) {
                     baseMenu.openMenu(player);
                 } else {
-                    Message msg;
-                    msg = new Message(32);
-                    msg.writer().writeShort(tempId);
-                    msg.writer().writeUTF("Ta có thể giúp gì cho ngươi ?");
-                    msg.writer().writeByte(1);
-                    msg.writer().writeUTF("Từ chối");
-                    player.sendMessage(msg);
-                    msg.cleanup();
+                    NpcPresenter.gI().openMenu(player, tempId, ConstNpc.BASE_MENU, "Ta có thể giúp gì cho ngươi ?", "Từ chối");
                 }
             } catch (Exception e) {
                 Logger.logException(Npc.class, e);
@@ -117,44 +81,15 @@ public abstract class Npc implements IAtionNpc {
     }
 
     public void npcChat(Player player, String text) {
-        Message msg;
-        try {
-            msg = new Message(124);
-            msg.writer().writeShort(tempId);
-            msg.writer().writeUTF(text);
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(Service.class, e);
-        }
+        NpcPresenter.gI().sendNpcChat(player, (short) tempId, text);
     }
 
     public void npcChat(Zone zone, String text) {
-        Message msg;
-        try {
-            msg = new Message(124);
-            msg.writer().writeShort(tempId);
-            msg.writer().writeUTF(text);
-            Service.gI().sendMessAllPlayerInMap(zone, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(Service.class, e);
-        }
+        NpcPresenter.gI().sendNpcChat(zone, (short) tempId, text);
     }
 
     public void npcChat(String text) {
-        Message msg;
-        try {
-            msg = new Message(124);
-            msg.writer().writeShort(tempId);
-            msg.writer().writeUTF(text);
-            for (Zone zone : map.zones) {
-                Service.gI().sendMessAllPlayerInMap(zone, msg);
-            }
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(Service.class, e);
-        }
+        NpcPresenter.gI().sendNpcChatAllMap(map, (short) tempId, text);
     }
 
     public boolean canOpenNpc(Player player) {

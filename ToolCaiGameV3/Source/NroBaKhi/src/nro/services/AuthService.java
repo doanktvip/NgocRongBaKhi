@@ -11,6 +11,7 @@ import nro.repositories.PlayerSaveQueue;
 import nro.server.Client;
 import nro.server.Controller;
 import nro.server.Manager;
+import nro.services.map.MapService;
 import nro.shared.concurrency.PlayerLockManager;
 import nro.utils.Logger;
 import nro.utils.TimeUtil;
@@ -140,6 +141,9 @@ public final class AuthService {
                 player.nPoint.calPoint();
                 player.nPoint.setHp(player.nPoint.hp);
                 player.nPoint.setMp(player.nPoint.mp);
+                if (player.zone == null) {
+                    player.zone = MapService.gI().getMapCanJoin(player, player.location.mapId, -1);
+                }
                 player.zone.addPlayer(player);
                 if (player.pet != null) {
                     player.pet.nPoint.calPoint();

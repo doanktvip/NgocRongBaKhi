@@ -5,11 +5,11 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import nro.data.LocalManager;
 import nro.models.clan.Clan;
 import nro.models.clan.ClanMember;
 import nro.repositories.interfaces.IClanRepository;
-import nro.server.Manager;
 import nro.utils.Logger;
 import nro.utils.Util;
 import org.json.simple.JSONArray;
@@ -27,9 +27,27 @@ import org.json.simple.JSONValue;
 public class ClanRepository implements IClanRepository {
 
     private static final ClanRepository INSTANCE = new ClanRepository();
+    public static final List<Clan> CLANS = new CopyOnWriteArrayList<>();
 
     public static ClanRepository gI() {
         return INSTANCE;
+    }
+
+    public static List<Clan> getClans() {
+        return CLANS;
+    }
+
+    public Clan getClanById(int id) {
+        for (Clan clan : CLANS) {
+            if (clan.id == id) {
+                return clan;
+            }
+        }
+        return null;
+    }
+
+    public void addClan(Clan clan) {
+        CLANS.add(clan);
     }
 
     /**
@@ -41,7 +59,7 @@ public class ClanRepository implements IClanRepository {
                    + "capsule_clan, create_time, thongTinLeader, members, dungeon_data FROM clan";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            Manager.CLANS.clear();
+            CLANS.clear();
             while (rs.next()) {
                 Clan clan = new Clan();
                 clan.id = rs.getInt("id");
@@ -137,7 +155,7 @@ public class ClanRepository implements IClanRepository {
                     }
                 }
                 
-                Manager.CLANS.add(clan);
+                CLANS.add(clan);
             }
 
             try (PreparedStatement psNext = con.prepareStatement("SELECT id FROM clan ORDER BY id DESC LIMIT 1");
@@ -146,7 +164,7 @@ public class ClanRepository implements IClanRepository {
                     Clan.NEXT_ID = rsNext.getInt("id") + 1;
                 }
             }
-            Logger.success(Logger.RED + "Successfully loaded clan (" + Manager.CLANS.size() + "), clan next id: " + Clan.NEXT_ID + "\n");
+            Logger.success(Logger.RED + "Successfully loaded clan (" + CLANS.size() + "), clan next id: " + Clan.NEXT_ID + "\n");
         }
     }
 
@@ -275,7 +293,7 @@ public class ClanRepository implements IClanRepository {
      * Cập nhật thời điểm mở Doanh Trại Độc Nhãn vào JSON dungeon_data
      */
     public void updateLastTimeOpenDoanhTrai(int clanId, long lastTime) {
-        for (Clan c : Manager.CLANS) {
+        for (Clan c : CLANS) {
             if (c.id == clanId) {
                 c.lastTimeOpenDoanhTrai = lastTime;
                 updateDungeonData(clanId, buildDungeonDataJson(c));
@@ -288,7 +306,7 @@ public class ClanRepository implements IClanRepository {
      * Cập nhật thành tích Bản Đồ Kho Báu vào JSON dungeon_data
      */
     public void updateThanhTichBDKB(int clanId, String topBanDoKhoBau) {
-        for (Clan c : Manager.CLANS) {
+        for (Clan c : CLANS) {
             if (c.id == clanId) {
                 updateDungeonData(clanId, buildDungeonDataJson(c));
                 break;

@@ -10,15 +10,15 @@ import nro.utils.Util;
 
 public class DeathOrAliveArenaManager implements Runnable {
 
-    private static DeathOrAliveArenaManager instance;
     private volatile long lastUpdate;
     private static final List<DeathOrAliveArena> list = new ArrayList<>();
 
+    private static final class Holder {
+        private static final DeathOrAliveArenaManager INSTANCE = new DeathOrAliveArenaManager();
+    }
+
     public static DeathOrAliveArenaManager gI() {
-        if (instance == null) {
-            instance = new DeathOrAliveArenaManager();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     @Override

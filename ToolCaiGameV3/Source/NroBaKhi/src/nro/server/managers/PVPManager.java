@@ -9,16 +9,16 @@ import java.util.concurrent.Executors;
 
 public class PVPManager implements Runnable {
 
-    private static PVPManager i;
     private ArrayList<PVP> pvps;
     private boolean isRunning;
     private ExecutorService executor = Executors.newSingleThreadExecutor();
 
+    private static final class Holder {
+        private static final PVPManager INSTANCE = new PVPManager();
+    }
+
     public static PVPManager gI() {
-        if (i == null) {
-            i = new PVPManager();
-        }
-        return i;
+        return Holder.INSTANCE;
     }
 
     public PVPManager() {

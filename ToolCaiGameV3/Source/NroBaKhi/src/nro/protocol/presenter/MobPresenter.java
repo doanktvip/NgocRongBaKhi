@@ -2,6 +2,7 @@ package nro.protocol.presenter;
 
 import java.util.List;
 import nro.models.map.ItemMap;
+import nro.models.map.Zone;
 import nro.models.mob.Mob;
 import nro.models.player.Player;
 import nro.network.Message;
@@ -252,6 +253,171 @@ public final class MobPresenter {
             Service.gI().sendMessAllPlayerInMap(mob.zone, msg);
         } catch (Exception e) {
             log.warn("Loi sendMobMaxHp mobId={}", mob.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendMobEffectSkill(Zone zone, byte mobId, byte b6, byte effectId) {
+        if (zone == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-124);
+            msg.writer().writeByte(0);
+            msg.writer().writeByte(b6);
+            msg.writer().writeByte(effectId);
+            msg.writer().writeByte(mobId);
+            Service.gI().sendMessAllPlayerInMap(zone, msg);
+        } catch (Exception e) {
+            log.warn("Loi sendMobEffectSkill mobId={}", mobId, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void removeSocolaMob(Zone zone, byte mobId) {
+        if (zone == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-112);
+            msg.writer().writeByte(0);
+            msg.writer().writeByte(mobId);
+            Service.gI().sendMessAllPlayerInMap(zone, msg);
+        } catch (Exception e) {
+            log.warn("Loi removeSocolaMob mobId={}", mobId, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendMobMeSpawn(Player player, int tempId, int hp) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-95);
+            msg.writer().writeByte(0);
+            msg.writer().writeInt((int) player.id);
+            msg.writer().writeShort((short) tempId);
+            msg.writer().writeInt(hp);
+            Service.gI().sendMessAllPlayerInMap(player, msg);
+        } catch (Exception e) {
+            log.warn("Loi sendMobMeSpawn player={}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendMobMeAttackPlayer(Player player, int mobMeId, int targetId, int dameHit, int currentHp) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-95);
+            msg.writer().writeByte(2);
+            msg.writer().writeInt(mobMeId);
+            msg.writer().writeInt(targetId);
+            msg.writer().writeInt(dameHit);
+            msg.writer().writeInt(currentHp);
+            Service.gI().sendMessAllPlayerInMap(player, msg);
+        } catch (Exception e) {
+            log.warn("Loi sendMobMeAttackPlayer mobMeId={}", mobMeId, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendMobMeAttackMob(Player player, int mobMeId, int targetMobId, int targetHp, int dame) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-95);
+            msg.writer().writeByte(3);
+            msg.writer().writeInt(mobMeId);
+            msg.writer().writeInt(targetMobId);
+            msg.writer().writeInt(targetHp);
+            msg.writer().writeInt(dame);
+            Service.gI().sendMessAllPlayerInMap(player, msg);
+        } catch (Exception e) {
+            log.warn("Loi sendMobMeAttackMob mobMeId={}", mobMeId, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendMobMeInjured(Player player, int attackerId, byte skillId, int mobMeId, int damage) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-95);
+            msg.writer().writeByte(5);
+            msg.writer().writeInt(attackerId);
+            msg.writer().writeByte(skillId);
+            msg.writer().writeInt(mobMeId);
+            msg.writer().writeInt(damage);
+            Service.gI().sendMessAllPlayerInMap(player, msg);
+        } catch (Exception e) {
+            log.warn("Loi sendMobMeInjured mobMeId={}", mobMeId, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendMobMeDie(Player player) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-95);
+            msg.writer().writeByte(6);
+            msg.writer().writeInt((int) player.id);
+            Service.gI().sendMessAllPlayerInMap(player, msg);
+        } catch (Exception e) {
+            log.warn("Loi sendMobMeDie player={}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendMobMeRemove(Player player) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-95);
+            msg.writer().writeByte(7);
+            msg.writer().writeInt((int) player.id);
+            Service.gI().sendMessAllPlayerInMap(player, msg);
+        } catch (Exception e) {
+            log.warn("Loi sendMobMeRemove player={}", player.id, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();

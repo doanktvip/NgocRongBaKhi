@@ -9,7 +9,7 @@ import nro.models.skill.Skill;
 import nro.models.skill.SkillUtil;
 import nro.services.Service;
 import nro.utils.Util;
-import nro.network.Message;
+import nro.protocol.presenter.PlayerAppearancePresenter;
 import nro.services.ItemTimeService;
 import nro.services.PlayerService;
 import nro.services.SkillService;
@@ -19,6 +19,7 @@ import java.util.List;
 import nro.consts.ConstAchievement;
 import nro.services.AchievementService;
 import nro.services.func.UseItem;
+import nro.utils.Logger;
 
 /**
  *
@@ -267,16 +268,7 @@ public class Pet extends Player {
     }
 
     private void fusionEffect(int type) {
-        Message msg;
-        try {
-            msg = new Message(125);
-            msg.writer().writeByte(type);
-            msg.writer().writeInt((int) master.id);
-            Service.gI().sendMessAllPlayerInMap(master, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-
-        }
+        PlayerAppearancePresenter.gI().sendFusionEffect(master, type);
     }
 
     public long lastTimeMoveIdle;
@@ -563,7 +555,7 @@ public class Pet extends Player {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Pet.class, e);
         }
     }
 
@@ -747,7 +739,7 @@ public class Pet extends Player {
 
             return false;
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Pet.class, e);
             return false;
         }
     }

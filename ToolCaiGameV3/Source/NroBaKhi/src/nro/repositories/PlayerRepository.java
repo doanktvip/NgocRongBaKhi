@@ -57,10 +57,9 @@ import nro.models.task.ClanTask;
 import nro.models.task.SideTask;
 import nro.models.task.TaskMain;
 import nro.models.task.TaskPlayer;
+import nro.models.super_rank.SuperRankBuilder;
 import nro.repositories.TransactionHistoryRepository;
-import nro.server.Manager;
 import nro.repositories.interfaces.IPlayerRepository;
-import nro.systems.matches.dai_hoi_vo_thuat.SuperRankBuilder;
 import nro.utils.Logger;
 import nro.utils.TimeUtil;
 import nro.utils.Util;
@@ -700,7 +699,7 @@ public class PlayerRepository implements IPlayerRepository {
             int clanId = rs.getInt("clan_id");
             if (clanId != -1) {
                 try {
-                    Clan clan = Manager.getClanById(clanId);
+                    Clan clan = ClanRepository.gI().getClanById(clanId);
                     for (ClanMember cm : clan.getMembers()) {
                         if (cm.id == player.id) {
                             if (!isOffline) {

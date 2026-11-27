@@ -44,13 +44,12 @@ public class WorldMartialArtsTournamentManager implements Runnable {
 
     public List<WorldMartialArtsTournament> listTournaments;
 
-    private static WorldMartialArtsTournamentManager instance;
+    private static final class Holder {
+        private static final WorldMartialArtsTournamentManager INSTANCE = new WorldMartialArtsTournamentManager();
+    }
 
     public static WorldMartialArtsTournamentManager gI() {
-        if (instance == null) {
-            instance = new WorldMartialArtsTournamentManager();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public WorldMartialArtsTournamentManager() {

@@ -137,13 +137,15 @@ import nro.utils.Util;
  */
 public class DropItemService {
 
-    private static DropItemService instance;
+    private DropItemService() {
+    }
+
+    private static final class Holder {
+        private static final DropItemService INSTANCE = new DropItemService();
+    }
 
     public static DropItemService gI() {
-        if (instance == null) {
-            instance = new DropItemService();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public DropBuilder to(Player player, Zone zone, int x, int y) {

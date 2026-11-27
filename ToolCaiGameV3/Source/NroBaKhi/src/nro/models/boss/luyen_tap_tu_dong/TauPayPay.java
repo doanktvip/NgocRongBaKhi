@@ -3,7 +3,7 @@ package nro.models.boss.luyen_tap_tu_dong;
 import nro.models.boss.BossesData;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstTask;
-import nro.network.Message;
+import nro.protocol.presenter.ZonePresenter;
 import nro.models.player.Player;
 import nro.services.Service;
 import nro.services.TaskService;
@@ -57,16 +57,8 @@ public class TauPayPay extends TrainingBoss {
     @Override
     public void leaveMap() {
         ChangeMapService.gI().spaceShipArrive(this, (byte) 2, ChangeMapService.DEFAULT_SPACE_SHIP);
-        Message msg;
-        try {
-            msg = new Message(-6);
-            msg.writer().writeInt((int) this.id);
-            playerAtt.sendMessage(msg);
-            msg.cleanup();
-            this.zone = null;
-        } catch (IOException e) {
-            Logger.logException(MapService.class, e);
-        }
+        ZonePresenter.exitMap(playerAtt, this.id);
+        this.zone = null;
     }
 
     @Override

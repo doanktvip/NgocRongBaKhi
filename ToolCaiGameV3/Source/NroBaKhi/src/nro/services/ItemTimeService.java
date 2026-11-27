@@ -21,13 +21,15 @@ import nro.utils.Logger;
  */
 public class ItemTimeService {
 
-    private static ItemTimeService i;
+    private ItemTimeService() {
+    }
+
+    private static final class Holder {
+        private static final ItemTimeService INSTANCE = new ItemTimeService();
+    }
 
     public static ItemTimeService gI() {
-        if (i == null) {
-            i = new ItemTimeService();
-        }
-        return i;
+        return Holder.INSTANCE;
     }
 
     public void sendAllItemTime(Player player) {
@@ -304,6 +306,7 @@ public class ItemTimeService {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
+            Logger.logException(ItemTimeService.class, e);
         }
     }
 
@@ -319,6 +322,7 @@ public class ItemTimeService {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
+            Logger.logException(ItemTimeService.class, e);
         }
     }
 

@@ -2,11 +2,11 @@ package nro.repositories;
 
 import java.sql.ResultSet;
 import nro.data.LocalResultSet;
+import nro.models.intrinsic.Intrinsic;
 import nro.models.intrinsic.IntrinsicPlayer;
 import nro.models.item.ItemTime;
 import nro.models.player.Charms;
 import nro.models.player.Player;
-import nro.services.IntrinsicService;
 import nro.utils.Logger;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONValue;
@@ -106,7 +106,7 @@ public class PlayerItemTimeDAO {
             JSONArray dataArray = (JSONArray) JSONValue.parse(jsonIntrinsic);
             if (dataArray != null && !dataArray.isEmpty()) {
                 byte intrinsicId = Byte.parseByte(String.valueOf(dataArray.get(0)));
-                player.playerIntrinsic.intrinsic = IntrinsicService.gI().getIntrinsicById(intrinsicId);
+                player.playerIntrinsic.intrinsic = Intrinsic.getById(intrinsicId);
                 if (dataArray.size() > 1) {
                     player.playerIntrinsic.intrinsic.param1 = Short.parseShort(String.valueOf(dataArray.get(1)));
                 }

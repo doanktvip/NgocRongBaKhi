@@ -3,8 +3,8 @@ package nro.models.skill;
 import java.util.ArrayList;
 import java.util.List;
 import nro.models.player.Player;
+import nro.protocol.presenter.PlayerStatsPresenter;
 import nro.services.Service;
-import nro.network.Message;
 
 /**
  *
@@ -66,23 +66,7 @@ public class PlayerSkill {
     public byte[] skillShortCut = new byte[10];
 
     public void sendSkillShortCut() {
-        Message msg;
-        try {
-            msg = Service.gI().messageSubCommand((byte) 61);
-            msg.writer().writeUTF("KSkill");
-            msg.writer().writeInt(skillShortCut.length);
-            msg.writer().write(skillShortCut);
-            player.sendMessage(msg);
-            msg.cleanup();
-            msg = Service.gI().messageSubCommand((byte) 61);
-            msg.writer().writeUTF("OSkill");
-            msg.writer().writeInt(skillShortCut.length);
-            msg.writer().write(skillShortCut);
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        PlayerStatsPresenter.gI().sendSkillShortCut(player, skillShortCut);
     }
 
     public boolean prepareQCKK;

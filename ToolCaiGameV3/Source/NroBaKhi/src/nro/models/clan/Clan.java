@@ -5,9 +5,9 @@ import nro.services.ClanService;
 import java.util.ArrayList;
 import java.util.List;
 import nro.models.player.Player;
+import nro.protocol.presenter.ClanPresenter;
 import nro.server.Client;
 import nro.services.Service;
-import nro.network.Message;
 import nro.repositories.PlayerRepository;
 import nro.repositories.ClanRepository;
 import nro.utils.Logger;
@@ -156,34 +156,7 @@ public class Clan {
     }
 
     public void sendMessageClan(ClanMessage cmg) {
-        Message msg;
-        try {
-            msg = new Message(-51);
-            msg.writer().writeByte(cmg.type);
-            msg.writer().writeInt(cmg.id);
-            msg.writer().writeInt(cmg.playerId);
-            if (cmg.type == 2) {
-                msg.writer().writeUTF(cmg.playerName + " (" + Util.numberToMoney(cmg.playerPower) + ")");
-            } else {
-                msg.writer().writeUTF(cmg.playerName);
-            }
-            msg.writer().writeByte(cmg.role);
-            msg.writer().writeInt(cmg.time);
-            if (cmg.type == 0) {
-                msg.writer().writeUTF(cmg.text);
-                msg.writer().writeByte(cmg.color);
-            } else if (cmg.type == 1) {
-                msg.writer().writeByte(cmg.receiveDonate);
-                msg.writer().writeByte(cmg.maxDonate);
-                msg.writer().writeByte(cmg.isNewMessage);
-            }
-            for (Player pl : this.membersInGame) {
-                pl.sendMessage(msg);
-            }
-            msg.cleanup();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        ClanPresenter.gI().sendClanMessage(this.membersInGame, cmg);
     }
 
     public void addClanMessage(ClanMessage cmg) {

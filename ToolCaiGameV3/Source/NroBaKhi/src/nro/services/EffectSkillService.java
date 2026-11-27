@@ -30,17 +30,12 @@ public class EffectSkillService {
     public static final byte SLEEP_EFFECT = 41;
     public static final byte STONE_EFFECT = 42;
 
-    private static EffectSkillService instance;
-
-    private EffectSkillService() {
-
+    private static final class Holder {
+        private static final EffectSkillService INSTANCE = new EffectSkillService();
     }
 
     public static EffectSkillService gI() {
-        if (instance == null) {
-            instance = new EffectSkillService();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void sendEffectUseSkill(Player player, byte skillId) {

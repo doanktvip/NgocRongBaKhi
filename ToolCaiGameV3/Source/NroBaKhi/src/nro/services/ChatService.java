@@ -13,13 +13,15 @@ import nro.utils.Logger;
  */
 public class ChatService {
 
-    private static ChatService instance;
+    private ChatService() {
+    }
+
+    private static final class Holder {
+        private static final ChatService INSTANCE = new ChatService();
+    }
 
     public static ChatService gI() {
-        if (instance == null) {
-            instance = new ChatService();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public boolean isMessageContainsThang(String text) {

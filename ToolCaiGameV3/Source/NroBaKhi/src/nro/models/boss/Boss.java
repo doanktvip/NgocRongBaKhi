@@ -42,7 +42,7 @@ import static nro.consts.BossType.SKILLSUMMONED;
 import static nro.consts.BossType.TET_EVENT;
 import static nro.consts.BossType.TRUNGTHU_EVENT;
 import static nro.consts.BossType.YARDART;
-import nro.network.Message;
+import nro.protocol.presenter.BossPresenter;
 import nro.services.EffectSkillService;
 import java.util.ArrayList;
 import java.util.List;
@@ -1046,18 +1046,7 @@ public class Boss extends Player implements IBoss {
                 long lastTime = System.currentTimeMillis();
                 //gồng tự sát
                 Service.gI().chat(Boss.this, "Rồi, rồi, mày xong rồi!");
-                Message msg;
-                try {
-                    msg = new Message(-45);
-                    msg.writer().writeByte(7);
-                    msg.writer().writeInt((int) Boss.this.id);
-                    msg.writer().writeShort(104);
-                    msg.writer().writeShort(2000);
-                    Service.gI().sendMessAllPlayerInMap(Boss.this, msg);
-                    msg.cleanup();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
+                BossPresenter.gI().sendPrepareSkill(Boss.this, (byte) 7, (short) 104, (short) 2000);
                 while (prepareBom) {
                     if (Util.canDoWithTime(lastTime, 2500)) {
                         setDie(this);

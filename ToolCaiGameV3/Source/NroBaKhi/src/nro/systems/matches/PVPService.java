@@ -17,20 +17,19 @@ public class PVPService {
     private static final byte OPEN_GOLD_SELECT = 0;
     private static final byte ACCEPT_PVP = 1;
 
-    private static PVPService instance;
-
-    public static PVPService gI() {
-        if (instance == null) {
-            instance = new PVPService();
-        }
-        return instance;
-    }
-
     public PVPService() {
         this.optionsGoldChallenge = new String[GOLD_CHALLENGE.length];
         for (int i = 0; i < GOLD_CHALLENGE.length; i++) {
             this.optionsGoldChallenge[i] = Util.numberToMoney(GOLD_CHALLENGE[i]) + " vàng";
         }
+    }
+
+    private static class Holder {
+        private static final PVPService INSTANCE = new PVPService();
+    }
+
+    public static PVPService gI() {
+        return Holder.INSTANCE;
     }
 
     //**************************************************************************THÁCH ĐẤU

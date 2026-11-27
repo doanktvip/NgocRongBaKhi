@@ -28,13 +28,15 @@ import nro.utils.Util;
 
 public class TrainingService {
 
-    private static TrainingService instance;
+    private TrainingService() {
+    }
+
+    private static final class Holder {
+        private static final TrainingService INSTANCE = new TrainingService();
+    }
 
     public static TrainingService gI() {
-        if (instance == null) {
-            instance = new TrainingService();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public Player getNonInteractiveNPC(Zone zone, int id) {

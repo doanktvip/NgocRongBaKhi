@@ -8,8 +8,6 @@ import nro.services.ItemService;
 
 public class NewBot {
 
-    public static NewBot i;
-
     public boolean LOAD_PART = true;
     public int MAXPART = 0;
     public static int[][] PARTBOT = new int[Manager.ITEM_TEMPLATES.size()][4];
@@ -18,11 +16,15 @@ public class NewBot {
             .mapToObj(i -> "mrblue" + i)
             .toArray(String[]::new);
 
+    private NewBot() {
+    }
+
+    private static class Holder {
+        private static final NewBot INSTANCE = new NewBot();
+    }
+
     public static NewBot gI() {
-        if (i == null) {
-            i = new NewBot();
-        }
-        return i;
+        return Holder.INSTANCE;
     }
 
     public void LoadPart() {

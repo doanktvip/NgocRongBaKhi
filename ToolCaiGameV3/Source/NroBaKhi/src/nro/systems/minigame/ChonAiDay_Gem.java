@@ -20,13 +20,15 @@ public class ChonAiDay_Gem implements Runnable {
     public static final int TIME_CHONAIDAY = 300000;
     public List<Player> PlayersNormar = new ArrayList<>();
     public List<Player> PlayersVIP = new ArrayList<>();
-    private static ChonAiDay_Gem instance;
+    private ChonAiDay_Gem() {
+    }
+
+    private static class Holder {
+        private static final ChonAiDay_Gem INSTANCE = new ChonAiDay_Gem();
+    }
 
     public static ChonAiDay_Gem gI() {
-        if (instance == null) {
-            instance = new ChonAiDay_Gem();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void addPlayerVIP(Player pl) {

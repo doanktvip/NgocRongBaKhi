@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import nro.data.LocalManager;
 import nro.models.item.Item;
+import nro.models.item.ItemFactory;
 import nro.models.player.system.GiftCode;
 import nro.models.shop.ItemShop;
 import nro.models.shop.Shop;
@@ -16,9 +17,6 @@ import nro.models.shop.TabShop;
 import nro.models.shop.ky_gui.ConsignItem;
 import nro.models.shop.ky_gui.ConsignShopManager;
 import nro.repositories.interfaces.IShopRepository;
-import nro.server.Manager;
-import nro.server.managers.GiftCodeManager;
-import nro.services.ItemService;
 import nro.utils.Logger;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
@@ -36,6 +34,7 @@ import org.json.simple.JSONValue;
  */
 public class ShopRepository implements IShopRepository {
 
+    public static final List<Shop> SHOPS = new ArrayList<>();
     private static final ShopRepository INSTANCE = new ShopRepository();
     private long lastReloadId;
 
@@ -95,7 +94,7 @@ public class ShopRepository implements IShopRepository {
                         ItemShop item = new ItemShop();
                         item.tabShop = tab;
                         item.id = rs.getInt("id");
-                        item.temp = ItemService.gI().getTemplate(rs.getShort("temp_id"));
+                        item.temp = ItemFactory.getTemplate(rs.getShort("temp_id"));
                         if (item.temp == null) {
                             Logger.error("Unknown item template in shop: " + rs.getInt("temp_id") + "\n");
                             continue;
@@ -124,6 +123,8 @@ public class ShopRepository implements IShopRepository {
         } catch (Exception e) {
             Logger.logException(ShopRepository.class, e, "Lỗi nạp Shop");
         }
+        SHOPS.clear();
+        SHOPS.addAll(shops);
         return shops;
     }
 
@@ -140,7 +141,6 @@ public class ShopRepository implements IShopRepository {
                 }
                 long requestId = rs.getLong(1);
                 List<Shop> shops = loadShops(con);
-                Manager.SHOPS = shops;
                 try (PreparedStatement ack = con.prepareStatement("UPDATE shop_reload_request SET loaded_at = NOW(), shop_count = ? WHERE id <= ? AND loaded_at IS NULL")) {
                     ack.setInt(1, shops.size());
                     ack.setLong(2, requestId);
@@ -263,19 +263,13 @@ public class ShopRepository implements IShopRepository {
      * Nạp toàn bộ danh sách mã quà tặng giftcode (ủy quyền sang GiftCodeRepository)
      */
     public void loadGiftCodes(Connection con) {
-        GiftCodeManager.gI().listGiftCode.clear();
-        GiftCodeManager.gI().listGiftCode.addAll(GiftCodeRepository.gI().loadAll());
-        Logger.success(Logger.RED + "Successfully loaded giftcode (" + GiftCodeManager.gI().listGiftCode.size() + ")\n");
+        GiftCodeRepository.gI().loadAll();
     }
 
     /**
      * Kiểm tra và nạp lại GiftCode khi có yêu cầu từ Web Admin (giftcode_reload_request)
      */
     public void checkAndReloadGiftCodes() {
-        try {
-            GiftCodeManager.gI().pollReloadRequests();
-        } catch (Exception e) {
-            Logger.logException(ShopRepository.class, e, "Lỗi kiểm tra reload giftcode");
-        }
+        GiftCodeRepository.gI().loadAll();
     }
 }

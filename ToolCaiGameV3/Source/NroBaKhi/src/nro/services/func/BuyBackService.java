@@ -15,13 +15,15 @@ public class BuyBackService {
 
     private static final byte MAX_ITEM_IN_BOX = 10;
 
-    private static BuyBackService i;
+    private BuyBackService() {
+    }
+
+    private static class Holder {
+        private static final BuyBackService INSTANCE = new BuyBackService();
+    }
 
     public static BuyBackService gI() {
-        if (i == null) {
-            i = new BuyBackService();
-        }
-        return i;
+        return Holder.INSTANCE;
     }
 
     public void addItem(Player player, Item item) {

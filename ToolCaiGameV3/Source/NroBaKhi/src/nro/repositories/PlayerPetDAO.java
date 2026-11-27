@@ -12,7 +12,7 @@ import nro.models.player.Fusion;
 import nro.models.player.Pet;
 import nro.models.player.Player;
 import nro.models.skill.Skill;
-import nro.services.ItemService;
+import nro.models.item.ItemFactory;
 import nro.utils.Logger;
 import nro.models.skill.SkillUtil;
 import org.json.simple.JSONArray;
@@ -185,7 +185,7 @@ public class PlayerPetDAO {
                 JSONArray dataItem = (JSONArray) JSONValue.parse(String.valueOf(bodyArray.get(i)));
                 short tempId = Short.parseShort(String.valueOf(dataItem.get(0)));
                 if (tempId != -1) {
-                    item = ItemService.gI().createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
+                    item = ItemFactory.createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
                     JSONArray options = (JSONArray) JSONValue.parse(String.valueOf(dataItem.get(2)).replaceAll("\"", ""));
                     for (int j = 0; j < options.size(); j++) {
                         JSONArray opt = (JSONArray) JSONValue.parse(String.valueOf(options.get(j)));
@@ -201,17 +201,17 @@ public class PlayerPetDAO {
                             Date endDate = formatter.parse("28/03/2024");
                             if (currentDate.compareTo(startDate) >= 0 && currentDate.compareTo(endDate) <= 0) {
                                 Logger.warning("Thu hồi cải trang rồng lộn bug player=" + player.name);
-                                item = ItemService.gI().createItemNull();
+                                item = ItemFactory.createItemNull();
                             }
                         } catch (ParseException e) {
                             Logger.logException(PlayerPetDAO.class, e, "Lỗi parse HSD item pet player=" + player.name);
                         }
                     }
-                    if (ItemService.gI().isOutOfDateTime(item)) {
-                        item = ItemService.gI().createItemNull();
+                    if (ItemFactory.isOutOfDateTime(item)) {
+                        item = ItemFactory.createItemNull();
                     }
                 } else {
-                    item = ItemService.gI().createItemNull();
+                    item = ItemFactory.createItemNull();
                 }
                 pet.inventory.itemsBody.add(item);
             }
@@ -228,7 +228,7 @@ public class PlayerPetDAO {
                     break;
             }
             while (pet.inventory.itemsBody.size() < requiredSize) {
-                pet.inventory.itemsBody.add(ItemService.gI().createItemNull());
+                pet.inventory.itemsBody.add(ItemFactory.createItemNull());
             }
 
             // 4. Pet Skills: [3]

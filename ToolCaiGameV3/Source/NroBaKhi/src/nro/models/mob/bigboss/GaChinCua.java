@@ -3,7 +3,7 @@ import java.util.ArrayList;
 import java.util.List;
 import nro.models.mob.BigBoss;
 import nro.models.mob.Mob;
-import nro.network.Message;
+import nro.protocol.presenter.BigBossPresenter;
 import nro.models.player.Player;
 import nro.services.Service;
 import nro.utils.Util;
@@ -51,46 +51,14 @@ public class GaChinCua extends BigBoss {
 //                return;
             }
 
-            Message msg = null;
-            try {
-                msg = new Message(102);
-                msg.writer().writeByte(action);
-                msg.writer().writeByte(this.id);
-                switch (action) {
-                    case 10, 21 -> {
-                        for (Player player : players) {
-                            this.location.x = player.location.x + Util.nextInt(-10, 10);
-                            this.location.y = player.location.y;
-                        }
-                        msg.writer().writeShort(this.location.x);
-                        msg.writer().writeShort(this.location.y);
-                    }
-                    case 11, 12, 13, 14, 15, 16, 17, 18, 19, 20 -> {
-                        msg.writer().writeByte(players.size()); // sl player;
-                        int dir = 0;
-                        for (Player pl : players) {
-                            int dame = pl.injured(null, this.point.getDameAttack(), false, true);
-                            msg.writer().writeInt((int) pl.id); // id player
-                            msg.writer().writeInt(dame); // dame
-                            dir = pl.location.x < this.location.x ? -1 : 1;
-                        }
-                        msg.writer().writeByte(dir); // dir
-                    }
-                    case 22 -> {
-                    }
-                    case 23 -> {
-                    }
-                    default -> {
-                    }
-                }
-                Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-                lastBigBossAttackTime = System.currentTimeMillis();
-            } catch (Exception e) {
-            } finally {
-                if (msg != null) {
-                    msg.cleanup();
+            if (action == 10 || action == 21) {
+                for (Player player : players) {
+                    this.location.x = (short) (player.location.x + Util.nextInt(-10, 10));
+                    this.location.y = player.location.y;
                 }
             }
+            BigBossPresenter.gI().sendBigBossAction(this.zone, (byte) action, (byte) this.id, this.location.x, this.location.y, players, this);
+            lastBigBossAttackTime = System.currentTimeMillis();
         }
     }
 

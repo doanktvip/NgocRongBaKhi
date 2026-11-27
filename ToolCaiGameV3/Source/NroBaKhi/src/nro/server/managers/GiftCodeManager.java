@@ -15,13 +15,15 @@ public class GiftCodeManager {
     public final ArrayList<GiftCode> listGiftCode = new ArrayList<>();
     private long lastReloadId;
 
-    private static GiftCodeManager instance;
+    private GiftCodeManager() {
+    }
+
+    private static final class Holder {
+        private static final GiftCodeManager INSTANCE = new GiftCodeManager();
+    }
 
     public static GiftCodeManager gI() {
-        if (instance == null) {
-            instance = new GiftCodeManager();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public synchronized GiftCode checkUseGiftCode(Player player, String code) {

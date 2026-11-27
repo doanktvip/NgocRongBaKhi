@@ -7,7 +7,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import nro.consts.ConstPlayer;
 import nro.models.intrinsic.Intrinsic;
 import nro.models.player.NPoint;
@@ -17,8 +19,6 @@ import nro.models.radar.RadarCard;
 import nro.models.skill.NClass;
 import nro.models.skill.Skill;
 import nro.repositories.interfaces.ISkillAndClassRepository;
-import nro.server.Manager;
-import nro.services.RadarService;
 import nro.utils.Logger;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
@@ -32,6 +32,23 @@ import org.json.simple.JSONValue;
  * @author NgocRongBaKhi
  */
 public class SkillAndClassRepository implements ISkillAndClassRepository {
+
+    public static final List<ArrHead2Frames> ARR_HEAD_2_FRAMES = new ArrayList<>();
+    public static final Map<Byte, String> NCLASS_NAMES = new HashMap<>();
+    public static final List<NClass> NCLASS = new ArrayList<>();
+    public static final Map<Integer, PowerLimit> POWER_LIMITS = new HashMap<>();
+    public static final List<CaptionTemplate> CAPTIONS = new ArrayList<>();
+    public static final List<Intrinsic> INTRINSICS = new ArrayList<>();
+    public static final List<Intrinsic> INTRINSIC_TD = new ArrayList<>();
+    public static final List<Intrinsic> INTRINSIC_NM = new ArrayList<>();
+    public static final List<Intrinsic> INTRINSIC_XD = new ArrayList<>();
+    public static final List<String> NOTIFY = new ArrayList<>();
+    public static final Map<String, Byte> IMAGES_BY_NAME = new HashMap<>();
+    public static final List<RadarCard> RADAR_TEMPLATE = new ArrayList<>();
+
+    public static byte getNFrameImageByName(String name) {
+        return IMAGES_BY_NAME.getOrDefault(name, (byte) 0);
+    }
 
     private static final SkillAndClassRepository INSTANCE = new SkillAndClassRepository();
 
@@ -105,7 +122,7 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
         String sql = "SELECT data FROM array_head_2_frames";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            Manager.ARR_HEAD_2_FRAMES.clear();
+            ARR_HEAD_2_FRAMES.clear();
             while (rs.next()) {
                 ArrHead2Frames arrHead2Frames = new ArrHead2Frames();
                 JSONArray dataArray = (JSONArray) JSONValue.parse(rs.getString("data"));
@@ -114,9 +131,9 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
                         arrHead2Frames.frames.add(Integer.valueOf(dataArray.get(i).toString()));
                     }
                 }
-                Manager.ARR_HEAD_2_FRAMES.add(arrHead2Frames);
+                ARR_HEAD_2_FRAMES.add(arrHead2Frames);
             }
-            Logger.success(Logger.PURPLE + "Successfully loaded arr head 2 frames (" + Manager.ARR_HEAD_2_FRAMES.size() + ")\n");
+            Logger.success(Logger.PURPLE + "Successfully loaded arr head 2 frames (" + ARR_HEAD_2_FRAMES.size() + ")\n");
         }
     }
 
@@ -127,11 +144,11 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
         String sql = "SELECT id, name FROM nclass ORDER BY id";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            Manager.NCLASS_NAMES.clear();
+            NCLASS_NAMES.clear();
             while (rs.next()) {
-                Manager.NCLASS_NAMES.put(rs.getByte("id"), rs.getString("name"));
+                NCLASS_NAMES.put(rs.getByte("id"), rs.getString("name"));
             }
-            Logger.success(Logger.PURPLE + "Successfully loaded nclass (" + Manager.NCLASS_NAMES.size() + ")\n");
+            Logger.success(Logger.PURPLE + "Successfully loaded nclass (" + NCLASS_NAMES.size() + ")\n");
         }
     }
 
@@ -143,7 +160,7 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
                 + "FROM skill_template ORDER BY nclass_id, slot";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            Manager.NCLASS.clear();
+            NCLASS.clear();
             byte nClassId = -1;
             NClass nClass = null;
             while (rs.next()) {
@@ -151,10 +168,10 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
                 if (id != nClassId) {
                     nClassId = id;
                     nClass = new NClass();
-                    nClass.name = Manager.NCLASS_NAMES.getOrDefault(nClassId,
+                    nClass.name = NCLASS_NAMES.getOrDefault(nClassId,
                             id == ConstPlayer.TRAI_DAT ? "Trái Đất" : id == ConstPlayer.NAMEC ? "Namếc" : "Xayda");
                     nClass.classId = nClassId;
-                    Manager.NCLASS.add(nClass);
+                    NCLASS.add(nClass);
                 }
                 SkillTemplate skillTemplate = new SkillTemplate();
                 skillTemplate.classId = nClassId;
@@ -197,7 +214,7 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
                     }
                 }
             }
-            Logger.success(Logger.PURPLE + "Successfully loaded skill (" + Manager.NCLASS.size() + ")\n");
+            Logger.success(Logger.PURPLE + "Successfully loaded skill (" + NCLASS.size() + ")\n");
         }
     }
 
@@ -208,7 +225,7 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
         String sql = "SELECT id, power, hp, mp, damage, defense, critical FROM power_limit ORDER BY id";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            Manager.POWER_LIMITS.clear();
+            POWER_LIMITS.clear();
             while (rs.next()) {
                 PowerLimit powerLimit = new PowerLimit();
                 powerLimit.id = rs.getInt("id");
@@ -218,12 +235,12 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
                 powerLimit.damage = rs.getInt("damage");
                 powerLimit.defense = rs.getShort("defense");
                 powerLimit.critical = rs.getByte("critical");
-                Manager.POWER_LIMITS.put(powerLimit.id, powerLimit);
+                POWER_LIMITS.put(powerLimit.id, powerLimit);
             }
-            if (!Manager.POWER_LIMITS.isEmpty()) {
-                NPoint.MAX_LIMIT = (byte) (Manager.POWER_LIMITS.size() - 1);
+            if (!POWER_LIMITS.isEmpty()) {
+                NPoint.MAX_LIMIT = (byte) (POWER_LIMITS.size() - 1);
             }
-            Logger.success(Logger.RED + "Successfully loaded power limit (" + Manager.POWER_LIMITS.size() + ", max limit: " + NPoint.MAX_LIMIT + ")\n");
+            Logger.success(Logger.RED + "Successfully loaded power limit (" + POWER_LIMITS.size() + ", max limit: " + NPoint.MAX_LIMIT + ")\n");
         }
     }
 
@@ -234,7 +251,7 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
         String sql = "SELECT id, power, earth, saiya, namek FROM caption ORDER BY power ASC";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            Manager.CAPTIONS.clear();
+            CAPTIONS.clear();
             while (rs.next()) {
                 CaptionTemplate caption = new CaptionTemplate();
                 caption.id = rs.getInt("id");
@@ -242,9 +259,9 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
                 caption.earth = rs.getString("earth");
                 caption.saiya = rs.getString("saiya");
                 caption.namek = rs.getString("namek");
-                Manager.CAPTIONS.add(caption);
+                CAPTIONS.add(caption);
             }
-            Logger.success(Logger.PURPLE + "Successfully loaded caption (" + Manager.CAPTIONS.size() + ")\n");
+            Logger.success(Logger.PURPLE + "Successfully loaded caption (" + CAPTIONS.size() + ")\n");
         }
     }
 
@@ -255,10 +272,10 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
         String sql = "SELECT id, name, param_from, param_to, icon, gender FROM intrinsic";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            Manager.INTRINSICS.clear();
-            Manager.INTRINSIC_TD.clear();
-            Manager.INTRINSIC_NM.clear();
-            Manager.INTRINSIC_XD.clear();
+            INTRINSICS.clear();
+            INTRINSIC_TD.clear();
+            INTRINSIC_NM.clear();
+            INTRINSIC_XD.clear();
             while (rs.next()) {
                 Intrinsic intrinsic = new Intrinsic();
                 intrinsic.id = rs.getByte("id");
@@ -270,18 +287,18 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
                 intrinsic.icon = rs.getShort("icon");
                 intrinsic.gender = rs.getByte("gender");
                 switch (intrinsic.gender) {
-                    case ConstPlayer.TRAI_DAT -> Manager.INTRINSIC_TD.add(intrinsic);
-                    case ConstPlayer.NAMEC -> Manager.INTRINSIC_NM.add(intrinsic);
-                    case ConstPlayer.XAYDA -> Manager.INTRINSIC_XD.add(intrinsic);
+                    case ConstPlayer.TRAI_DAT -> INTRINSIC_TD.add(intrinsic);
+                    case ConstPlayer.NAMEC -> INTRINSIC_NM.add(intrinsic);
+                    case ConstPlayer.XAYDA -> INTRINSIC_XD.add(intrinsic);
                     default -> {
-                        Manager.INTRINSIC_TD.add(intrinsic);
-                        Manager.INTRINSIC_NM.add(intrinsic);
-                        Manager.INTRINSIC_XD.add(intrinsic);
+                        INTRINSIC_TD.add(intrinsic);
+                        INTRINSIC_NM.add(intrinsic);
+                        INTRINSIC_XD.add(intrinsic);
                     }
                 }
-                Manager.INTRINSICS.add(intrinsic);
+                INTRINSICS.add(intrinsic);
             }
-            Logger.success(Logger.RED + "Successfully loaded intrinsic (" + Manager.INTRINSICS.size() + ")\n");
+            Logger.success(Logger.RED + "Successfully loaded intrinsic (" + INTRINSICS.size() + ")\n");
         }
     }
 
@@ -292,11 +309,11 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
         String sql = "SELECT name, text FROM notify ORDER BY id DESC";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            Manager.NOTIFY.clear();
+            NOTIFY.clear();
             while (rs.next()) {
-                Manager.NOTIFY.add(rs.getString("name") + "<>" + rs.getString("text"));
+                NOTIFY.add(rs.getString("name") + "<>" + rs.getString("text"));
             }
-            Logger.success(Logger.PURPLE + "Successfully loaded notify (" + Manager.NOTIFY.size() + ")\n");
+            Logger.success(Logger.PURPLE + "Successfully loaded notify (" + NOTIFY.size() + ")\n");
         }
     }
 
@@ -307,11 +324,11 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
         String sql = "SELECT name, n_frame FROM img_by_name";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            Manager.IMAGES_BY_NAME.clear();
+            IMAGES_BY_NAME.clear();
             while (rs.next()) {
-                Manager.IMAGES_BY_NAME.put(rs.getString("name"), rs.getByte("n_frame"));
+                IMAGES_BY_NAME.put(rs.getString("name"), rs.getByte("n_frame"));
             }
-            Logger.success(Logger.RED + "Successfully loaded images by name (" + Manager.IMAGES_BY_NAME.size() + ")\n");
+            Logger.success(Logger.RED + "Successfully loaded images by name (" + IMAGES_BY_NAME.size() + ")\n");
         }
     }
 
@@ -322,7 +339,7 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
         String sql = "SELECT id, iconId, rank, max, type, mob_id, name, info, body, options, `require`, require_level, aura_id FROM radar";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            RadarService.gI().RADAR_TEMPLATE.clear();
+            RADAR_TEMPLATE.clear();
             while (rs.next()) {
                 RadarCard rd = new RadarCard();
                 rd.Id = rs.getShort("id");
@@ -353,19 +370,19 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
                         JSONObject ob = (JSONObject) arr.get(i);
                         if (ob != null) {
                             rd.Options.add(new OptionCard(
-                                    Integer.parseInt(ob.get("id").toString()),
-                                    Short.parseShort(ob.get("param").toString()),
-                                    Byte.parseByte(ob.get("activeCard").toString())
-                            ));
+                                     Integer.parseInt(ob.get("id").toString()),
+                                     Short.parseShort(ob.get("param").toString()),
+                                     Byte.parseByte(ob.get("activeCard").toString())
+                             ));
                         }
                     }
                 }
                 rd.Require = rs.getShort("require");
                 rd.RequireLevel = rs.getShort("require_level");
                 rd.AuraId = rs.getShort("aura_id");
-                RadarService.gI().RADAR_TEMPLATE.add(rd);
+                RADAR_TEMPLATE.add(rd);
             }
-            Logger.success(Logger.PURPLE + "Successfully loaded radar template (" + RadarService.gI().RADAR_TEMPLATE.size() + ")\n");
+            Logger.success(Logger.PURPLE + "Successfully loaded radar template (" + RADAR_TEMPLATE.size() + ")\n");
         }
     }
 }

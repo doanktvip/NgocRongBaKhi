@@ -5,7 +5,7 @@ import java.util.Random;
 import nro.consts.ConstPlayer;
 import nro.services.map.MapService;
 import nro.models.mob.Mob;
-import nro.network.Message;
+import nro.protocol.presenter.CombatPresenter;
 import nro.models.player.NPoint;
 import nro.models.player.Player;
 import nro.services.PlayerService;
@@ -155,23 +155,7 @@ public class BotAttackplayer extends Bot {
         int realDame = targetPlayer.injured(this, isMiss ? 0 : damage, false, false);
 
         Skill skill = playerSkill.skillSelect;
-
-        try {
-            Message msg = new Message(-60);
-            msg.writer().writeInt((int) this.id);
-            msg.writer().writeByte(skill.skillId);
-            msg.writer().writeByte(1);
-            msg.writer().writeInt((int) targetPlayer.id);
-            msg.writer().writeByte(1);
-            msg.writer().writeByte(0);
-            msg.writer().writeInt(realDame);
-            msg.writer().writeBoolean(targetPlayer.isDie());
-            msg.writer().writeBoolean(nPoint.isCrit);
-            Service.gI().sendMessAllPlayerInMap(this, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(getClass(), e);
-        }
+        CombatPresenter.gI().sendBotAttack(this, targetPlayer, (byte) skill.skillId, realDame, targetPlayer.isDie(), nPoint.isCrit);
 
         hutHPMP(this, realDame, targetPlayer, null);
 
@@ -227,23 +211,8 @@ public class BotAttackplayer extends Bot {
             damePST = attacker.nPoint.hp - 1;
         }
 
-        Message msg = null;
-        try {
-            msg = new Message(56);
-            msg.writer().writeInt((int) attacker.id);
-            damePST = attacker.injured(attacker, damePST, true, false);
-            msg.writer().writeInt(attacker.nPoint.hp);
-            msg.writer().writeInt(damePST);
-            msg.writer().writeBoolean(false);
-            msg.writer().writeByte(36);
-            Service.gI().sendMessAllPlayerInMap(attacker, msg);
-        } catch (Exception e) {
-            Logger.logException(SkillService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        damePST = attacker.injured(attacker, damePST, true, false);
+        CombatPresenter.gI().sendPhanSatThuong(attacker, attacker.nPoint.hp, damePST);
     }
 
     private void hutHPMP(Player player, long dame, Player pl, Mob mob) {

@@ -74,7 +74,6 @@ public class SummonDragon {
     public static final String[] SHENRON_3_STARS_BlackGokuHES
             = new String[]{"Giàu có\n+200\nNgọc", "+2 Tr\nSức mạnh\nvà tiềm năng", "Giàu có\n+20 Tr\nVàng"};
     //--------------------------------------------------------------------------
-    private static SummonDragon instance;
     private final Map pl_dragonStar;
     private long lastTimeShenronAppeared;
     private long lastTimeShenronWait;
@@ -124,11 +123,12 @@ public class SummonDragon {
         }
     }
 
+    private static class Holder {
+        private static final SummonDragon INSTANCE = new SummonDragon();
+    }
+
     public static SummonDragon gI() {
-        if (instance == null) {
-            instance = new SummonDragon();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void openMenuSummonShenron(Player pl, byte dragonBallStar) {

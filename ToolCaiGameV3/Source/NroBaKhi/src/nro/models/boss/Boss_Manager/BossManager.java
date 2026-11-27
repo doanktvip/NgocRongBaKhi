@@ -89,7 +89,7 @@ import nro.models.boss.event_trung_thu.NhatThan;
 import nro.models.boss.event_tet.LanCon;
 import nro.models.boss.event_noel.OngGiaNoel;
 import nro.models.player.Player;
-import nro.network.Message;
+import nro.protocol.presenter.BossPresenter;
 import nro.services.map.MapService;
 import java.util.HashMap;
 import java.util.List;
@@ -293,46 +293,7 @@ public class BossManager implements Runnable {
     }
 
     public void showListBoss(Player player) {
-        if (!player.isAdmin()) {
-            return;
-        }
-        player.idMark.setMenuType(3);
-        Message msg = null;
-        try {
-            msg = new Message(-96);
-            msg.writer().writeByte(0);
-            msg.writer().writeUTF("Boss");
-            msg.writer().writeByte((int) bosses.stream().filter(boss -> !MapService.gI().isMapBossFinal(boss.data[0].getMapJoin()[0]) && !MapService.gI().isMapHuyDiet(boss.data[0].getMapJoin()[0]) && !MapService.gI().isMapCadic(boss.data[0].getMapJoin()[0]) && !MapService.gI().isMapYardart(boss.data[0].getMapJoin()[0]) && !MapService.gI().isMapMaBu(boss.data[0].getMapJoin()[0]) && !MapService.gI().isMapBlackBallWar(boss.data[0].getMapJoin()[0])).count());
-            for (int i = 0; i < bosses.size(); i++) {
-                Boss boss = this.bosses.get(i);
-                if (MapService.gI().isMapBossFinal(boss.data[0].getMapJoin()[0]) || MapService.gI().isMapCadic(boss.data[0].getMapJoin()[0]) || MapService.gI().isMapYardart(boss.data[0].getMapJoin()[0]) || MapService.gI().isMapHuyDiet(boss.data[0].getMapJoin()[0]) || MapService.gI().isMapMaBu(boss.data[0].getMapJoin()[0]) || MapService.gI().isMapBlackBallWar(boss.data[0].getMapJoin()[0])) {
-                    continue;
-                }
-                msg.writer().writeInt(i);
-                msg.writer().writeInt(i);
-                msg.writer().writeShort(boss.data[0].getOutfit()[0]);
-                if (player.getSession().version >= 214) {
-                    msg.writer().writeShort(-1);
-                }
-                msg.writer().writeShort(boss.data[0].getOutfit()[1]);
-                msg.writer().writeShort(boss.data[0].getOutfit()[2]);
-                msg.writer().writeUTF(boss.data[0].getName());
-                if (boss.zone != null) {
-                    msg.writer().writeUTF(boss.bossStatus.toString());
-                    msg.writer().writeUTF(boss.zone.map.mapName + "(" + boss.zone.map.mapId + ") khu " + boss.zone.zoneId + "");
-                } else {
-                    msg.writer().writeUTF(boss.bossStatus.toString());
-                    msg.writer().writeUTF("=))");
-                }
-            }
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            log.warn("Loi gui danh sach boss cho admin {}", player.name, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        BossPresenter.gI().showListBoss(player, this.bosses);
     }
 
     public Boss getBossById(int bossId) {

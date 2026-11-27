@@ -35,16 +35,15 @@ import nro.services.TaskService;
  */
 public class Command {
 
-    private static Command instance;
+    private static final class Holder {
+        private static final Command INSTANCE = new Command();
+    }
 
     private final Map<String, Consumer<Player>> adminCommands = new HashMap<>();
     private final Map<String, BiConsumer<Player, String>> parameterizedCommands = new HashMap<>();
 
     public static Command gI() {
-        if (instance == null) {
-            instance = new Command();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     private Command() {

@@ -1,8 +1,9 @@
 package nro.models.mob;
-import nro.network.Message;
+
 import nro.models.player.Player;
-import nro.services.Service;
 import nro.models.skill.Skill;
+import nro.protocol.presenter.MobPresenter;
+import nro.services.Service;
 import nro.utils.Util;
 
 public class MobEffectSkill {
@@ -63,17 +64,7 @@ public class MobEffectSkill {
 
     private void removeStun() {
         isStun = false;
-        Message msg;
-        try {
-            msg = new Message(-124);
-            msg.writer().writeByte(0);
-            msg.writer().writeByte(1);
-            msg.writer().writeByte(40);
-            msg.writer().writeByte(mob.id);
-            Service.gI().sendMessAllPlayerInMap(mob.zone, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-        }
+        MobPresenter.gI().sendMobEffectSkill(mob.zone, (byte) mob.id, (byte) 1, (byte) 40);
     }
     public boolean isThoiMien;
     public long lastTimeThoiMien;
@@ -87,17 +78,7 @@ public class MobEffectSkill {
 
     public void removeThoiMien() {
         this.isThoiMien = false;
-        Message msg;
-        try {
-            msg = new Message(-124);
-            msg.writer().writeByte(0); //b5
-            msg.writer().writeByte(1); //b6
-            msg.writer().writeByte(41); //num6
-            msg.writer().writeByte(mob.id); //b7
-            Service.gI().sendMessAllPlayerInMap(mob.zone, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-        }
+        MobPresenter.gI().sendMobEffectSkill(mob.zone, (byte) mob.id, (byte) 1, (byte) 41);
     }
 
     public boolean isBlindDCTT;
@@ -112,17 +93,7 @@ public class MobEffectSkill {
 
     public void removeBlindDCTT() {
         this.isBlindDCTT = false;
-        Message msg;
-        try {
-            msg = new Message(-124);
-            msg.writer().writeByte(0);
-            msg.writer().writeByte(1);
-            msg.writer().writeByte(40);
-            msg.writer().writeByte(mob.id);
-            Service.gI().sendMessAllPlayerInMap(mob.zone, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-        }
+        MobPresenter.gI().sendMobEffectSkill(mob.zone, (byte) mob.id, (byte) 1, (byte) 40);
     }
 
     public boolean isAnTroi;
@@ -137,18 +108,7 @@ public class MobEffectSkill {
 
     public void removeAnTroi() {
         isAnTroi = false;
-        Message msg;
-        try {
-            msg = new Message(-124);
-            msg.writer().writeByte(0); //b4
-            msg.writer().writeByte(1);//b5
-            msg.writer().writeByte(32);//num8
-            msg.writer().writeByte(mob.id);//b6
-            Service.gI().sendMessAllPlayerInMap(mob.zone, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-
-        }
+        MobPresenter.gI().sendMobEffectSkill(mob.zone, (byte) mob.id, (byte) 1, (byte) 32);
     }
 
     public boolean isSocola;
@@ -156,17 +116,8 @@ public class MobEffectSkill {
     private int timeSocola;
 
     public void removeSocola() {
-        Message msg;
         this.isSocola = false;
-        try {
-            msg = new Message(-112);
-            msg.writer().writeByte(0);
-            msg.writer().writeByte(mob.id);
-            Service.gI().sendMessAllPlayerInMap(mob.zone, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-
-        }
+        MobPresenter.gI().removeSocolaMob(mob.zone, (byte) mob.id);
     }
 
     public void setSocola(long lastTimeSocola, int timeSocola) {

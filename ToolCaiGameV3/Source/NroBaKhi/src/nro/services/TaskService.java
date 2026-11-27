@@ -32,6 +32,9 @@ import java.util.List;
 import nro.server.Client;
 import nro.services.BadgesTaskService;
 import nro.models.task.ClanTaskTemplate;
+import nro.repositories.TaskRepository;
+import nro.shared.event.InMemoryEventBus;
+import nro.shared.event.TaskCompletedEvent;
 
 /**
  *
@@ -179,20 +182,11 @@ public class TaskService {
     }
 
     public TaskMain getTaskMainById(Player player, int id) {
-        for (TaskMain tm : Manager.TASKS) {
-            if (tm.id == id) {
-                TaskMain newTaskMain = new TaskMain(tm);
-                newTaskMain.detail = transformName(player, newTaskMain.detail);
-                for (SubTaskMain stm : newTaskMain.subTasks) {
-                    stm.mapId = (short) transformMapId(player, stm.mapId);
-                    stm.npcId = (byte) transformNpcId(player, stm.npcId);
-                    stm.notify = transformName(player, stm.notify);
-                    stm.name = transformName(player, stm.name);
-                }
-                return newTaskMain;
-            }
+        if (player == null) {
+            return null;
         }
-        return player.playerTask.taskMain;
+        TaskMain tm = TaskRepository.gI().getTaskMainById(id, player.gender);
+        return tm != null ? tm : player.playerTask.taskMain;
     }
 
     public void sendTaskMain(Player player) {
@@ -230,6 +224,8 @@ public class TaskService {
 
     public void sendNextTaskMain(Player player) {
         rewardDoneTask(player);
+        int oldTaskId = player.playerTask.taskMain.id;
+        int oldTaskIndex = player.playerTask.taskMain.index;
         switch (player.playerTask.taskMain.id) {
             case 3:
                 player.playerTask.taskMain = TaskService.gI().getTaskMainById(player, player.gender + 4);
@@ -246,6 +242,11 @@ public class TaskService {
         sendTaskMain(player);
         Service.gI().sendThongBao(player, "Nhiệm vụ tiếp theo của bạn là "
                 + player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).name);
+        InMemoryEventBus.gI().publishAsync(new TaskCompletedEvent(
+                player.id,
+                oldTaskId,
+                oldTaskIndex,
+                System.currentTimeMillis()));
     }
 
     public void sendUpdateCountSubTask(Player player) {
@@ -254,7 +255,8 @@ public class TaskService {
             msg = new Message(43);
             msg.writer().writeShort(player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).count);
             player.sendMessage(msg);
-        } catch (IOException e) {
+        } catch (Exception e) {
+            Logger.logException(TaskService.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -904,10 +906,7 @@ public class TaskService {
 
     //========================SIDE TASK========================
     public SideTaskTemplate getSideTaskTemplateById(int id) {
-        if (id != -1) {
-            return Manager.SIDE_TASKS_TEMPLATE.get(id);
-        }
-        return null;
+        return TaskRepository.gI().getSideTaskTemplateById(id);
     }
 
     public void changeSideTask(Player player, byte level) {
@@ -1130,10 +1129,7 @@ public class TaskService {
 
     //========================CLAN TASK========================
     public ClanTaskTemplate getClanTaskTemplateById(int id) {
-        if (id != -1) {
-            return Manager.CLAN_TASKS_TEMPLATE.get(id);
-        }
-        return null;
+        return TaskRepository.gI().getClanTaskTemplateById(id);
     }
 
     public void changeClanTask(Npc npc, Player player, byte level) {

@@ -46,6 +46,7 @@ public final class PlayerSaveQueue {
                     try {
                         prev.get(5, TimeUnit.SECONDS);
                     } catch (Exception ignored) {
+                        Logger.warning("Timeout or error waiting for prev save on accountId=" + accountId + ": " + ignored.getMessage());
                     }
                 }
                 PlayerRepository.saveSnapshot(snapshot);

@@ -27,18 +27,17 @@ public class ServerNotify extends Thread {
 
     private final List<String> notifies;
 
-    private static ServerNotify i;
-
     private ServerNotify() {
         this.notifies = new ArrayList<>();
         this.start();
     }
 
+    private static class Holder {
+        private static final ServerNotify INSTANCE = new ServerNotify();
+    }
+
     public static ServerNotify gI() {
-        if (i == null) {
-            i = new ServerNotify();
-        }
-        return i;
+        return Holder.INSTANCE;
     }
 
     @Override

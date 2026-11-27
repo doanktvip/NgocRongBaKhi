@@ -1,10 +1,11 @@
 package nro.models.mob;
+
 import nro.models.map.Zone;
 import nro.models.player.Player;
 import nro.models.skill.SkillUtil;
+import nro.protocol.presenter.MobPresenter;
 import nro.services.Service;
 import nro.utils.Util;
-import nro.network.Message;
 
 public final class MobMe extends Mob {
 
@@ -36,55 +37,27 @@ public final class MobMe extends Mob {
     }
 
     public void attack(Player pl, Mob mob, boolean miss) {
-        Message msg;
-        try {
-            if (pl != null) {
-                int dame = !miss ? this.point.dame : 0;
-                if ((pl.nPoint.hp > dame && pl.nPoint.hp > pl.nPoint.hpMax * 0.05) || this.player.setClothes.pikkoroDaimao == 5) {
-                    int dameHit = pl.injured(this.player, dame, true, true);
-                    msg = new Message(-95);
-                    msg.writer().writeByte(2);
-                    msg.writer().writeInt(this.id);
-                    msg.writer().writeInt((int) pl.id);
-                    msg.writer().writeInt(dameHit);
-                    msg.writer().writeInt(pl.nPoint.hp);
-                    Service.gI().sendMessAllPlayerInMap(this.player, msg);
-                    msg.cleanup();
-                }
+        if (pl != null) {
+            int dame = !miss ? this.point.dame : 0;
+            if ((pl.nPoint.hp > dame && pl.nPoint.hp > pl.nPoint.hpMax * 0.05) || this.player.setClothes.pikkoroDaimao == 5) {
+                int dameHit = pl.injured(this.player, dame, true, true);
+                MobPresenter.gI().sendMobMeAttackPlayer(this.player, this.id, (int) pl.id, dameHit, pl.nPoint.hp);
             }
+        }
 
-            if (mob != null) {
-                if (mob.point.gethp() > this.point.dame) {
-                    long tnsm = mob.getTiemNangForPlayer(this.player, this.point.dame);
-                    msg = new Message(-95);
-                    msg.writer().writeByte(3);
-                    msg.writer().writeInt(this.id);
-                    msg.writer().writeInt((int) mob.id);
-                    mob.point.sethp(mob.point.gethp() - this.point.dame);
-                    msg.writer().writeInt(mob.point.gethp());
-                    msg.writer().writeInt(this.point.dame);
-                    Service.gI().sendMessAllPlayerInMap(this.player, msg);
-                    msg.cleanup();
-                    Service.gI().addSMTN(player, (byte) 2, tnsm, true);
-                }
+        if (mob != null) {
+            if (mob.point.gethp() > this.point.dame) {
+                long tnsm = mob.getTiemNangForPlayer(this.player, this.point.dame);
+                mob.point.sethp(mob.point.gethp() - this.point.dame);
+                MobPresenter.gI().sendMobMeAttackMob(this.player, this.id, (int) mob.id, mob.point.gethp(), this.point.dame);
+                Service.gI().addSMTN(player, (byte) 2, tnsm, true);
             }
-        } catch (Exception e) {
         }
     }
 
     //tạo mobme
     public void spawn() {
-        Message msg;
-        try {
-            msg = new Message(-95);
-            msg.writer().writeByte(0);//type
-            msg.writer().writeInt((int) player.id);
-            msg.writer().writeShort(this.tempId);
-            msg.writer().writeInt(this.point.hp);// hp mob
-            Service.gI().sendMessAllPlayerInMap(this.player, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-        }
+        MobPresenter.gI().sendMobMeSpawn(this.player, this.tempId, this.point.hp);
     }
 
     public void goToMap(Zone zone) {
@@ -96,51 +69,23 @@ public final class MobMe extends Mob {
 
     //xóa mobme khỏi map
     private void removeMobInMap() {
-        Message msg;
-        try {
-            msg = new Message(-95);
-            msg.writer().writeByte(7);//type
-            msg.writer().writeInt((int) player.id);
-            Service.gI().sendMessAllPlayerInMap(this.player, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-        }
+        MobPresenter.gI().sendMobMeRemove(this.player);
     }
 
     public void mobMeDie() {
-        Message msg;
-        try {
-            msg = new Message(-95);
-            msg.writer().writeByte(6);//type
-            msg.writer().writeInt((int) player.id);
-            Service.gI().sendMessAllPlayerInMap(this.player, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-        }
+        MobPresenter.gI().sendMobMeDie(this.player);
     }
 
     @Override
     public synchronized void injured(Player plAtt, long damage, boolean dieWhenHpFull) {
-        Message msg;
-        try {
-            if (damage > point.maxHp / 20) {
-                damage = point.maxHp / 20;
-            }
-            point.hp -= damage;
-            msg = new Message(-95);
-            msg.writer().writeByte(5);//type
-            msg.writer().writeInt((int) plAtt.id);
-            msg.writer().writeByte(plAtt.playerSkill.skillSelect.template.id); // id skill
-            msg.writer().writeInt(id); //mob id
-            msg.writer().writeInt((int) damage);
-            msg.writer().writeInt(point.hp);
-            Service.gI().sendMessAllPlayerInMap(this.player, msg);
-            msg.cleanup();
-            if (isDie()) {
-                mobMeDie();
-                dispose();
-            }
-        } catch (Exception e) {
+        if (damage > point.maxHp / 20) {
+            damage = point.maxHp / 20;
+        }
+        point.hp -= damage;
+        MobPresenter.gI().sendMobMeInjured(this.player, (int) plAtt.id, plAtt.playerSkill.skillSelect.template.id, id, (int) damage);
+        if (isDie()) {
+            mobMeDie();
+            dispose();
         }
     }
 

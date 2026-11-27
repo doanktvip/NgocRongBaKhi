@@ -3,6 +3,7 @@ package nro.models.player.location;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONValue;
 import nro.models.player.Location;
+import nro.utils.Logger;
 
 /**
  * Đối tượng miền quản lý Tọa Độ & Bản Đồ của nhân vật (PlayerLocation).
@@ -40,6 +41,7 @@ public class PlayerLocation extends Location {
                 this.y = Integer.parseInt(String.valueOf(arr.get(2)));
             }
         } catch (Exception ignored) {
+            Logger.error("Failed to parse PlayerLocation JSON: " + ignored.getMessage());
         }
     }
 

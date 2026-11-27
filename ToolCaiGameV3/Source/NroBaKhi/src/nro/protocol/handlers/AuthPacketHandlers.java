@@ -4,6 +4,8 @@ import nro.data.DataGame;
 import nro.interfaces.ISession;
 import nro.protocol.router.PacketRouter;
 import nro.server.Controller;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Handler điều phối các gói tin xác thực, kết nối và dữ liệu tài nguyên client:
@@ -19,6 +21,8 @@ import nro.server.Controller;
  * - Cmd 126, -78, -114, 27: Gói tin hỗ trợ/ping client
  */
 public final class AuthPacketHandlers {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthPacketHandlers.class);
 
     private AuthPacketHandlers() {
     }
@@ -83,6 +87,7 @@ public final class AuthPacketHandlers {
             try {
                 msg.reader().readInt();
             } catch (Exception ignored) {
+                log.debug("AuthPacketHandler error reading cmd -78 move time: {}", ignored.getMessage());
             }
         });
 

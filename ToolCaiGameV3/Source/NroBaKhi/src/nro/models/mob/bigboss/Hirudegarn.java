@@ -4,7 +4,7 @@ import nro.models.item.Item.ItemOption;
 import nro.models.map.ItemMap;
 import nro.models.mob.BigBoss;
 import nro.models.mob.Mob;
-import nro.network.Message;
+import nro.protocol.presenter.BigBossPresenter;
 import nro.models.player.Player;
 import nro.services.ItemService;
 import nro.services.Service;
@@ -34,19 +34,7 @@ public class Hirudegarn extends BigBoss {
             this.location.y = 360;
             this.point.hp = this.point.getHpFull();
             Service.gI().sendBigBoss2(this.zone, action, this);
-            Message msg = null;
-            try {
-                msg = new Message(-9);
-                msg.writer().writeByte(this.id);
-                msg.writer().writeInt(this.point.gethp());
-                msg.writer().writeInt(1);
-                Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-            } catch (Exception e) {
-            } finally {
-                if (msg != null) {
-                    msg.cleanup();
-                }
-            }
+            BigBossPresenter.gI().sendBigBossHp(this.zone, (byte) this.id, this.point.gethp());
         } else if (isDie() && (System.currentTimeMillis() - lastTimeDie) > 5000 && lvMob <= 2) {
             switch (lvMob) {
                 case 0 -> {
@@ -117,19 +105,7 @@ public class Hirudegarn extends BigBoss {
             }
             Service.gI().sendBigBoss2(this.zone, action, this);
             if (lvMob <= 2) {
-                Message msg = null;
-                try {
-                    msg = new Message(-9);
-                    msg.writer().writeByte(this.id);
-                    msg.writer().writeInt(this.point.gethp());
-                    msg.writer().writeInt(1);
-                    Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-                } catch (Exception e) {
-                } finally {
-                    if (msg != null) {
-                        msg.cleanup();
-                    }
-                }
+                BigBossPresenter.gI().sendBigBossHp(this.zone, (byte) this.id, this.point.gethp());
             } else {
                 this.location.x = -1000;
                 this.location.y = -1000;
@@ -142,26 +118,13 @@ public class Hirudegarn extends BigBoss {
             this.location.y = 360;
             this.point.hp = this.point.getHpFull();
             Service.gI().sendBigBoss2(this.zone, action, this);
-            Message msg = null;
-            try {
-                msg = new Message(-9);
-                msg.writer().writeByte(this.id);
-                msg.writer().writeInt(this.point.gethp());
-                msg.writer().writeInt(1);
-                Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-            } catch (Exception e) {
-            } finally {
-                if (msg != null) {
-                    msg.cleanup();
-                }
-            }
+            BigBossPresenter.gI().sendBigBossHp(this.zone, (byte) this.id, this.point.gethp());
         }
     }
 
     @Override
     public void attack() {
         if (!isDie() && !effectSkill.isHaveEffectSkill() && Util.canDoWithTime(lastBigBossAttackTime, 3000)) {
-            Message msg = null;
             try {
                 int[] idAction = new int[]{1, 2, 3, 7};
                 if (this.lvMob >= 2) {
@@ -180,48 +143,12 @@ public class Hirudegarn extends BigBoss {
                     this.location.x = (short) player.location.x;
                     Service.gI().sendBigBoss2(this.zone, 8, this);
                 }
-                msg = new Message(101);
-                msg.writer().writeByte(action);
-                if (action >= 0 && action <= 4) {
-                    switch (action) {
-                        case 1:
-                            msg.writer().writeByte(1);
-                            int dame = player.injured(null, this.point.getDameAttack(), false, true);
-                            msg.writer().writeInt((int) player.id);
-                            msg.writer().writeInt(dame);
-                            break;
-                        case 3:
-                            this.location.x = (short) player.location.x;
-                            msg.writer().writeShort(this.location.x);
-                            msg.writer().writeShort(this.location.y);
-                            break;
-                        default:
-                            msg.writer().writeByte(this.zone.getPlayers().size());
-                            for (int i = 0; i < this.zone.getPlayers().size(); i++) {
-                                Player pl = this.zone.getPlayers().get(i);
-                                dame = pl.injured(null, this.point.getDameAttack(), false, true);
-                                msg.writer().writeInt((int) pl.id);
-                                msg.writer().writeInt(dame);
-                            }
-                            break;
-                    }
-                } else {
-                    if (action == 6 || action == 8) {
-                        this.location.x = (short) player.location.x;
-                        msg.writer().writeShort(this.location.x);
-                        msg.writer().writeShort(this.location.y);
-                    }
-                }
-                Service.gI().sendMessAllPlayerInMap(this.zone, msg);
+                BigBossPresenter.gI().sendHirudegarnAttack(this.zone, action, player, this);
                 lastBigBossAttackTime = System.currentTimeMillis();
             } catch (Exception e) {
                 if (errors < 5) {
                     errors++;
                     e.printStackTrace();
-                }
-            } finally {
-                if (msg != null) {
-                    msg.cleanup();
                 }
             }
         }

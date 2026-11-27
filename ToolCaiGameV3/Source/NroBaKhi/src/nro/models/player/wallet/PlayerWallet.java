@@ -2,6 +2,7 @@ package nro.models.player.wallet;
 
 import org.json.simple.JSONArray;
 import org.json.simple.JSONValue;
+import nro.utils.Logger;
 
 /**
  * Đối tượng miền quản lý toàn bộ Tiền Tệ & Điểm Thưởng (Wallet) của nhân vật:
@@ -207,6 +208,7 @@ public class PlayerWallet {
                 }
             }
         } catch (Exception ignored) {
+            Logger.error("Failed to parse PlayerWallet JSON: " + ignored.getMessage());
         }
     }
 

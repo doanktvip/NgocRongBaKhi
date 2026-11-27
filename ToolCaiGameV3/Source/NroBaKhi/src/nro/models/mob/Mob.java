@@ -19,6 +19,7 @@ import nro.models.player.DropItem;
 import nro.protocol.presenter.MobPresenter;
 import nro.server.Maintenance;
 import nro.utils.Util;
+import nro.utils.Logger;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -32,6 +33,8 @@ import nro.services.map.MapService;
 import nro.models.skill.Skill;
 import nro.services.BadgesTaskService;
 import nro.utils.TimeUtil;
+import nro.shared.event.InMemoryEventBus;
+import nro.shared.event.MobKilledEvent;
 
 public class Mob {
 
@@ -171,6 +174,14 @@ public class Mob {
                     TaskService.gI().checkDoneSideTaskKillMob(plAtt, this);
                     TaskService.gI().checkDoneClanTaskKillMob(plAtt, this);
                     AchievementService.gI().checkDoneTaskKillMob(plAtt, this);
+                    InMemoryEventBus.gI().publishAsync(new MobKilledEvent(
+                            plAtt.id,
+                            this.tempId,
+                            this.type,
+                            this.lvMob,
+                            this.zone != null && this.zone.map != null ? this.zone.map.mapId : -1,
+                            this.zone != null ? this.zone.zoneId : -1,
+                            System.currentTimeMillis()));
                 }
                 if (this.id == 13) {
                     this.zone.isbulon1Alive = false;
@@ -360,7 +371,7 @@ public class Mob {
             }
             this.timeAttack = 2000;
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Mob.class, e);
 
         }
         return plAttack;
@@ -511,7 +522,7 @@ public class Mob {
                 itemReward.add(itemTask);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Mob.class, e);
         }
         return itemReward;
     }

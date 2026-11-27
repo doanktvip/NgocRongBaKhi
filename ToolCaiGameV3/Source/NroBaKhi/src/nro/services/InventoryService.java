@@ -22,6 +22,7 @@ import nro.consts.ConstTaskBadges;
 import nro.models.map.timed_map.BlackBallWarService;
 import nro.services.map.ItemMapService;
 import nro.services.BadgesTaskService;
+import nro.utils.Logger;
 
 /**
  *
@@ -53,6 +54,7 @@ public class InventoryService {
                 }
             }
         } catch (Exception e) {
+            Logger.logException(InventoryService.class, e);
         }
         return null;
     }
@@ -555,6 +557,7 @@ public class InventoryService {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
+            Logger.logException(InventoryService.class, e);
         }
     }
 
@@ -576,6 +579,7 @@ public class InventoryService {
                     min = 60 * 24 * 30;
                 }
             } catch (Exception e) {
+                Logger.logException(InventoryService.class, e);
             }
             player.charms.addTimeCharms(item.template.id, min);
             return true;

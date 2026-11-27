@@ -16,17 +16,18 @@ import nro.server.Maintenance;
 
 public class Shenron_Manager implements Runnable {
 
-    private static Shenron_Manager instance;
     private long lastUpdate;
     private static final List<Shenron_Event> list = new ArrayList<>();
 
-    ;
+    private Shenron_Manager() {
+    }
+
+    private static class Holder {
+        private static final Shenron_Manager INSTANCE = new Shenron_Manager();
+    }
 
     public static Shenron_Manager gI() {
-        if (instance == null) {
-            instance = new Shenron_Manager();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     @Override

@@ -6,7 +6,11 @@ import nro.models.player.system.Template.AchievementTemplate;
 import nro.network.Message;
 import nro.models.player.Player;
 import nro.server.Manager;
+import nro.server.Client;
 import nro.models.skill.Skill;
+import nro.shared.event.MobKilledEvent;
+import nro.shared.event.TradeCompletedEvent;
+import nro.utils.Logger;
 import nro.utils.Util;
 
 /**
@@ -16,13 +20,15 @@ import nro.utils.Util;
  */
 public class AchievementService {
 
-    private static AchievementService instance;
+    private AchievementService() {
+    }
+
+    private static final class Holder {
+        private static final AchievementService INSTANCE = new AchievementService();
+    }
 
     public static AchievementService gI() {
-        if (instance == null) {
-            instance = new AchievementService();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void openAchievementUI(Player player) {
@@ -41,6 +47,7 @@ public class AchievementService {
             }
             player.sendMessage(msg);
         } catch (Exception e) {
+            Logger.logException(AchievementService.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -70,6 +77,7 @@ public class AchievementService {
             msg.writer().writeByte(select);
             player.sendMessage(msg);
         } catch (Exception e) {
+            Logger.logException(AchievementService.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -109,6 +117,7 @@ public class AchievementService {
                 checkDoneTask(player, ConstAchievement.TAP_LUYEN_BAI_BAN);
             }
         } catch (Exception e) {
+            Logger.logException(AchievementService.class, e);
         }
     }
 
@@ -132,6 +141,32 @@ public class AchievementService {
             if (length < 10) {
                 player.achievement.done(ConstAchievement.KHINH_CONG_THANH_THAO, length);
             }
+        }
+    }
+
+    public void onMobKilled(MobKilledEvent evt) {
+        Player player = Client.gI().getPlayer(evt.playerId());
+        if (player != null && player.isPl() && player.achievement != null) {
+            if (evt.mobLevel() > 0) {
+                checkDoneTask(player, ConstAchievement.DANH_BAI_SIEU_QUAI);
+            }
+            if (evt.mobType() == 4) {
+                checkDoneTask(player, ConstAchievement.THO_SAN_THIEN_XA);
+            }
+            if (evt.mobTempId() == 0) {
+                checkDoneTask(player, ConstAchievement.TAP_LUYEN_BAI_BAN);
+            }
+        }
+    }
+
+    public void onTradeCompleted(TradeCompletedEvent evt) {
+        Player p1 = Client.gI().getPlayer(evt.player1Id());
+        if (p1 != null && p1.isPl() && p1.achievement != null) {
+            checkDoneTask(p1, ConstAchievement.HOAT_DONG_CHAM_CHI);
+        }
+        Player p2 = Client.gI().getPlayer(evt.player2Id());
+        if (p2 != null && p2.isPl() && p2.achievement != null) {
+            checkDoneTask(p2, ConstAchievement.HOAT_DONG_CHAM_CHI);
         }
     }
 

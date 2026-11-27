@@ -22,7 +22,13 @@ public class ChatGlobalService implements Runnable {
 
     private static final int COUNT_CHAT = 100;
     private static final int COUNT_WAIT = 100;
-    private static ChatGlobalService i;
+    private static final class Holder {
+        private static final ChatGlobalService INSTANCE = new ChatGlobalService();
+    }
+
+    public static ChatGlobalService gI() {
+        return Holder.INSTANCE;
+    }
 
     private final List<ChatGlobal> listChatting;
     private final List<ChatGlobal> waitingChat;
@@ -37,12 +43,7 @@ public class ChatGlobalService implements Runnable {
         Executors.newSingleThreadExecutor().submit(this, "**Chat global");
     }
 
-    public static ChatGlobalService gI() {
-        if (i == null) {
-            i = new ChatGlobalService();
-        }
-        return i;
-    }
+
 
     public void chat1(Player player, String text) {
         player.idMark.setLastTimeChatGlobal(System.currentTimeMillis());

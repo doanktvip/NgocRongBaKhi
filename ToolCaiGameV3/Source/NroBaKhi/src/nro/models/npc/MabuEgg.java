@@ -3,8 +3,8 @@ package nro.models.npc;
 import nro.services.map.ChangeMapService;
 import nro.services.PetService;
 import nro.models.player.Player;
+import nro.protocol.presenter.NpcPresenter;
 import nro.utils.Util;
-import nro.network.Message;
 import nro.services.Service;
 import nro.utils.Logger;
 
@@ -29,20 +29,7 @@ public class MabuEgg {
     }
 
     public void sendMabuEgg() {
-        Message msg;
-        try {
-
-            msg = new Message(-122);
-            msg.writer().writeShort(this.id);
-            msg.writer().writeByte(1);
-            msg.writer().writeShort(4664);
-            msg.writer().writeByte(0);
-            msg.writer().writeInt(this.getSecondDone());
-            this.player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(MabuEgg.class, e);
-        }
+        NpcPresenter.gI().sendEggInfo(this.player, this.id, (short) 4664, this.getSecondDone(), false);
     }
 
     public int getSecondDone() {
@@ -70,13 +57,7 @@ public class MabuEgg {
     }
 
     public void destroyEgg() {
-        try {
-            Message msg = new Message(-117);
-            msg.writer().writeByte(101);
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-        }
+        NpcPresenter.gI().destroyEgg(this.player);
         this.player.mabuEgg = null;
     }
 

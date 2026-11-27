@@ -2,6 +2,7 @@ package nro.models.player.minigame;
 
 import org.json.simple.JSONArray;
 import org.json.simple.JSONValue;
+import nro.utils.Logger;
 
 /**
  * Đối tượng miền quản lý dữ liệu Rương Gỗ (Đại Hội Võ Thuật 23) của người chơi.
@@ -48,6 +49,7 @@ public class WoodChestData {
                 this.lastTimePKDHVT23 = Long.parseLong(String.valueOf(arr.get(4)));
             }
         } catch (Exception ignored) {
+            Logger.error("Failed to parse WoodChestData JSON: " + ignored.getMessage());
         }
     }
 

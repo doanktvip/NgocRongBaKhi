@@ -14,6 +14,7 @@ import java.util.List;
 import lombok.Setter;
 import nro.services.EffectSkillService;
 import nro.models.skill.Skill;
+import nro.utils.Logger;
 
 /**
  *
@@ -107,7 +108,7 @@ public class EffectSkin {
                     }
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                Logger.logException(EffectSkin.class, e);
             }
             for (int i = 0; i < cts.length; i++) {
                 if (cts[i] != 0) {
@@ -186,7 +187,7 @@ public class EffectSkin {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(EffectSkin.class, e);
         }
     }
 
@@ -217,7 +218,7 @@ public class EffectSkin {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(EffectSkin.class, e);
         }
     }
 
@@ -239,7 +240,7 @@ public class EffectSkin {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(EffectSkin.class, e);
         }
     }
 
@@ -260,7 +261,7 @@ public class EffectSkin {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(EffectSkin.class, e);
         }
     }
 
@@ -280,7 +281,7 @@ public class EffectSkin {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(EffectSkin.class, e);
         }
     }
 

@@ -15,13 +15,15 @@ import nro.models.radar.RadarCard;
  */
 public class PlayerAppearanceService {
 
-    private static PlayerAppearanceService instance;
+    private PlayerAppearanceService() {
+    }
+
+    private static final class Holder {
+        private static final PlayerAppearanceService INSTANCE = new PlayerAppearanceService();
+    }
 
     public static PlayerAppearanceService gI() {
-        if (instance == null) {
-            instance = new PlayerAppearanceService();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public static final short[][] idOutfitFusion = {

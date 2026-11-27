@@ -6,15 +6,17 @@ import nro.server.ServerManager;
 
 public class BotManager implements Runnable {
 
-    public static BotManager i;
-
     public List<Bot> bot = new ArrayList<>();
 
+    private BotManager() {
+    }
+
+    private static class Holder {
+        private static final BotManager INSTANCE = new BotManager();
+    }
+
     public static BotManager gI() {
-        if (i == null) {
-            i = new BotManager();
-        }
-        return i;
+        return Holder.INSTANCE;
     }
 
     @Override

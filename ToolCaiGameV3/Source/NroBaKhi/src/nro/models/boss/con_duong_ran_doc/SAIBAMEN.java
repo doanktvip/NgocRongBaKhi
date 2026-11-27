@@ -10,7 +10,7 @@ import nro.utils.Functions;
 import nro.consts.ConstPlayer;
 import static nro.consts.BossType.PHOBANCDRD;
 import nro.models.clan.Clan;
-import nro.network.Message;
+import nro.protocol.presenter.BossPresenter;
 import java.util.List;
 import nro.models.map.ItemMap;
 import nro.models.map.Zone;
@@ -137,17 +137,7 @@ public class SAIBAMEN extends Boss {
             //gồng tự sát
             this.playerSkill.prepareTuSat = true;
             this.playerSkill.lastTimePrepareTuSat = System.currentTimeMillis();
-            Message msg;
-            try {
-                msg = new Message(-45);
-                msg.writer().writeByte(7);
-                msg.writer().writeInt((int) this.id);
-                msg.writer().writeShort(104);
-                msg.writer().writeShort(2000);
-                Service.gI().sendMessAllPlayerInMap(this, msg);
-                msg.cleanup();
-            } catch (Exception e) {
-            }
+            BossPresenter.gI().sendPrepareSkill(this, (byte) 7, (short) 104, (short) 2000);
             this.nPoint.hp = 0;
         }
         Service.gI().chat(this, "He he he");

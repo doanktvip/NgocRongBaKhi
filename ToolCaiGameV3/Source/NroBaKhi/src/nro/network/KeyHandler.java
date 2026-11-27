@@ -19,6 +19,7 @@ public class KeyHandler implements IKeySessionHandler {
             msg.cleanup();
             session.setSentKey(true);
         } catch (Exception exception) {
+            nro.utils.Logger.error("KeyHandler error sending key: " + exception.getMessage());
         }
     }
 }

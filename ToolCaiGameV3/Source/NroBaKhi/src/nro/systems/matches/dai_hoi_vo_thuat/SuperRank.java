@@ -20,6 +20,7 @@ import nro.services.PlayerService;
 import nro.services.Service;
 import nro.services.map.ChangeMapService;
 import nro.utils.Util;
+import nro.utils.Logger;
 
 @Data
 public final class SuperRank implements Runnable {
@@ -79,7 +80,7 @@ public final class SuperRank implements Runnable {
                 update();
             } catch (Exception e) {
                 if (error++ < 5) {
-                    e.printStackTrace();
+                    Logger.logException(SuperRank.class, e);
                 }
             }
             Functions.sleep(Math.max(1000 - (System.currentTimeMillis() - start), 10));
@@ -141,7 +142,7 @@ public final class SuperRank implements Runnable {
             finishCombat();
             updateResults(true);
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(SuperRank.class, e);
         } finally {
             dispose();
         }
@@ -152,7 +153,7 @@ public final class SuperRank implements Runnable {
             finishCombat();
             updateResults(false);
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(SuperRank.class, e);
         } finally {
             dispose();
         }

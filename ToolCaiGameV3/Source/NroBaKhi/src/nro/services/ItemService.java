@@ -14,6 +14,7 @@ import nro.models.item.Item.ItemOption;
 import java.util.*;
 import java.util.stream.Collectors;
 import nro.models.map.Zone;
+import nro.utils.Logger;
 
 /**
  *
@@ -22,13 +23,15 @@ import nro.models.map.Zone;
  */
 public class ItemService {
 
-    private static ItemService i;
+    private ItemService() {
+    }
+
+    private static final class Holder {
+        private static final ItemService INSTANCE = new ItemService();
+    }
 
     public static ItemService gI() {
-        if (i == null) {
-            i = new ItemService();
-        }
-        return i;
+        return Holder.INSTANCE;
     }
 
     public short getItemIdByIcon(short IconID) {
@@ -495,7 +498,7 @@ public class ItemService {
             Service.gI().sendThongBao(player, "Bạn đã nhận được " + item.template.name);
             CombineService.gI().sendEffectOpenItem(player, icon[0], icon[1]);
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(ItemService.class, e);
         }
     }
 
@@ -539,7 +542,7 @@ public class ItemService {
             Service.gI().sendThongBao(player, "Bạn đã nhận được " + item.template.name);
             CombineService.gI().sendEffectOpenItem(player, icon[0], icon[1]);
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(ItemService.class, e);
         }
     }
 

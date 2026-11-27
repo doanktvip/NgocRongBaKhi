@@ -10,9 +10,6 @@ import nro.models.task.ClanTask;
 import nro.models.task.SideTask;
 import nro.models.task.TaskMain;
 import nro.models.task.TaskPlayer;
-import nro.server.Manager;
-import nro.services.BadgesTaskService;
-import nro.services.TaskService;
 import nro.utils.Logger;
 import nro.utils.TimeUtil;
 import org.json.simple.JSONArray;
@@ -116,15 +113,17 @@ public class PlayerTaskDAO {
         try {
             JSONArray dataArray = (JSONArray) JSONValue.parse(jsonTask);
             if (dataArray != null && !dataArray.isEmpty()) {
-                TaskMain taskMain = TaskService.gI().getTaskMainById(player, Byte.parseByte(String.valueOf(dataArray.get(0))));
-                taskMain.index = Byte.parseByte(String.valueOf(dataArray.get(1)));
-                taskMain.subTasks.get(taskMain.index).count = Short.parseShort(String.valueOf(dataArray.get(2)));
-                if (dataArray.size() > 3) {
-                    taskMain.lastTime = Long.parseLong(String.valueOf(dataArray.get(3)));
-                } else {
-                    taskMain.lastTime = System.currentTimeMillis();
+                TaskMain taskMain = TaskRepository.gI().getTaskMainById(Byte.parseByte(String.valueOf(dataArray.get(0))), player.gender);
+                if (taskMain != null) {
+                    taskMain.index = Byte.parseByte(String.valueOf(dataArray.get(1)));
+                    taskMain.subTasks.get(taskMain.index).count = Short.parseShort(String.valueOf(dataArray.get(2)));
+                    if (dataArray.size() > 3) {
+                        taskMain.lastTime = Long.parseLong(String.valueOf(dataArray.get(3)));
+                    } else {
+                        taskMain.lastTime = System.currentTimeMillis();
+                    }
+                    player.playerTask.taskMain = taskMain;
                 }
-                player.playerTask.taskMain = taskMain;
             }
         } catch (Exception e) {
             Logger.logException(PlayerTaskDAO.class, e, "Lỗi nạp data_task player=" + player.name);
@@ -142,7 +141,7 @@ public class PlayerTaskDAO {
                 long receivedTime = Long.parseLong(String.valueOf(dataArray.get(1)));
                 Date date = new Date(receivedTime);
                 if (TimeUtil.formatTime(date, format).equals(TimeUtil.formatTime(new Date(), format))) {
-                    player.playerTask.sideTask.template = TaskService.gI().getSideTaskTemplateById(Integer.parseInt(String.valueOf(dataArray.get(0))));
+                    player.playerTask.sideTask.template = TaskRepository.gI().getSideTaskTemplateById(Integer.parseInt(String.valueOf(dataArray.get(0))));
                     player.playerTask.sideTask.count = Integer.parseInt(String.valueOf(dataArray.get(2)));
                     player.playerTask.sideTask.maxCount = Integer.parseInt(String.valueOf(dataArray.get(3)));
                     player.playerTask.sideTask.leftTask = Integer.parseInt(String.valueOf(dataArray.get(4)));
@@ -166,7 +165,7 @@ public class PlayerTaskDAO {
                 long receivedTime = Long.parseLong(String.valueOf(dataArray.get(1)));
                 Date date = new Date(receivedTime);
                 if (TimeUtil.formatTime(date, format).equals(TimeUtil.formatTime(new Date(), format))) {
-                    player.playerTask.clanTask.template = TaskService.gI().getClanTaskTemplateById(Integer.parseInt(String.valueOf(dataArray.get(0))));
+                    player.playerTask.clanTask.template = TaskRepository.gI().getClanTaskTemplateById(Integer.parseInt(String.valueOf(dataArray.get(0))));
                     player.playerTask.clanTask.count = Integer.parseInt(String.valueOf(dataArray.get(2)));
                     player.playerTask.clanTask.maxCount = Integer.parseInt(String.valueOf(dataArray.get(3)));
                     player.playerTask.clanTask.leftTask = Integer.parseInt(String.valueOf(dataArray.get(4)));
@@ -180,12 +179,12 @@ public class PlayerTaskDAO {
     }
 
     public static void loadAchievements(Player player, String jsonAchievement) {
-        if (jsonAchievement == null || jsonAchievement.isEmpty() || Manager.ACHIEVEMENT_TEMPLATE == null) {
+        if (jsonAchievement == null || jsonAchievement.isEmpty() || TaskRepository.ACHIEVEMENT_TEMPLATE == null) {
             return;
         }
         try {
             JSONArray dataArray = (JSONArray) JSONValue.parse(jsonAchievement);
-            for (int i = 0; i < Manager.ACHIEVEMENT_TEMPLATE.size(); i++) {
+            for (int i = 0; i < TaskRepository.ACHIEVEMENT_TEMPLATE.size(); i++) {
                 AchievementQuest aq;
                 if (dataArray != null && i < dataArray.size()) {
                     JSONArray data = (JSONArray) JSONValue.parse(dataArray.get(i).toString());
@@ -202,7 +201,7 @@ public class PlayerTaskDAO {
 
     public static void loadBadgesTask(Player player, String jsonBadgesTask) {
         if (jsonBadgesTask == null || jsonBadgesTask.isEmpty()) {
-            BadgesTaskService.createAndResetTask(player);
+            TaskRepository.gI().createDefaultBadgesTasks(player.dataTaskBadges);
             return;
         }
         try {
@@ -219,7 +218,7 @@ public class PlayerTaskDAO {
                 }
             }
         } catch (Exception ex) {
-            BadgesTaskService.createAndResetTask(player);
+            TaskRepository.gI().createDefaultBadgesTasks(player.dataTaskBadges);
         }
     }
 

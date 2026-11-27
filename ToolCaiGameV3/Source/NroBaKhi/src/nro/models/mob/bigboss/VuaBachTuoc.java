@@ -1,7 +1,7 @@
 package nro.models.mob.bigboss;
 import nro.models.mob.BigBoss;
 import nro.models.mob.Mob;
-import nro.network.Message;
+import nro.protocol.presenter.BigBossPresenter;
 import nro.models.player.Player;
 import nro.services.Service;
 import nro.utils.Util;
@@ -37,24 +37,7 @@ public class VuaBachTuoc extends BigBoss {
                     action = 5;
                     this.location.x = (short) player.location.x;
                 }
-                Message msg = null;
-                try {
-                    msg = new Message(102);
-                    msg.writer().writeByte(action);
-                    if (action == 3 || action == 4) {
-                        msg.writer().writeByte(1); // SIZE PLAYER ATTACK
-                        msg.writer().writeInt((int) player.id); // PLAYER ID
-                        msg.writer().writeInt(dame); // DAME
-                    } else {
-                        msg.writer().writeShort(this.location.x);
-                    }
-                    Service.gI().sendMessAllPlayerInMap(zone, msg);
-                } catch (Exception e) {
-                } finally {
-                    if (msg != null) {
-                        msg.cleanup();
-                    }
-                }
+                BigBossPresenter.gI().sendVuaBachTuocAttack(zone, action, player, dame, this.location.x);
             }
             lastBigBossAttackTime = System.currentTimeMillis();
         }

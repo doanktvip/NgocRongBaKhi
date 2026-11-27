@@ -13,13 +13,15 @@ import nro.utils.Logger;
 
 public class ConsignShopManager {
 
-    private static ConsignShopManager instance;
+    private ConsignShopManager() {
+    }
+
+    private static final class Holder {
+        private static final ConsignShopManager INSTANCE = new ConsignShopManager();
+    }
 
     public static ConsignShopManager gI() {
-        if (instance == null) {
-            instance = new ConsignShopManager();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public long lastTimeUpdate;

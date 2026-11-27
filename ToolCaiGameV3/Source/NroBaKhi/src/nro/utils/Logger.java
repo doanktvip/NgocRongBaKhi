@@ -182,6 +182,7 @@ public class Logger {
                 String logEntry = timeNow + " + " + string;
                 writeFile("log/" + playerName + "_log.txt", logEntry);
             } catch (IOException ignored) {
+                System.err.println("Failed to write file log: " + ignored.getMessage());
             }
         });
     }

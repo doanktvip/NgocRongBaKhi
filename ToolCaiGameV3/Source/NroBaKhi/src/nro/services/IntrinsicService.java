@@ -19,14 +19,17 @@ import nro.server.Manager;
  */
 public class IntrinsicService {
 
-    private static IntrinsicService I;
     private static final int[] COST_OPEN = {10, 20, 40, 80, 160, 320, 640, 1280};
 
+    private IntrinsicService() {
+    }
+
+    private static class Holder {
+        private static final IntrinsicService INSTANCE = new IntrinsicService();
+    }
+
     public static IntrinsicService gI() {
-        if (IntrinsicService.I == null) {
-            IntrinsicService.I = new IntrinsicService();
-        }
-        return IntrinsicService.I;
+        return Holder.INSTANCE;
     }
 
     public List<Intrinsic> getIntrinsics(byte playerGender) {
@@ -41,12 +44,7 @@ public class IntrinsicService {
     }
 
     public Intrinsic getIntrinsicById(int id) {
-        for (Intrinsic intrinsic : Manager.INTRINSICS) {
-            if (intrinsic.id == id) {
-                return new Intrinsic(intrinsic);
-            }
-        }
-        return null;
+        return Intrinsic.getById(id);
     }
 
     public void sendInfoIntrinsic(Player player) {

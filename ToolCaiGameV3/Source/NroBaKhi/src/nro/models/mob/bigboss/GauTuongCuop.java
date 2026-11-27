@@ -8,7 +8,7 @@ import java.util.Map;
 import nro.models.clan.Clan;
 import nro.models.clan.ClanMember;
 import nro.models.mob.Mob;
-import nro.network.Message;
+import nro.protocol.presenter.BigBossPresenter;
 import nro.models.player.Player;
 import nro.services.Service;
 import nro.utils.Util;
@@ -58,39 +58,13 @@ public class GauTuongCuop extends Mob {
                 action = 10;
             }
 
-            Message msg = null;
-            try {
-                msg = new Message(102);
-                msg.writer().writeByte(action);
-                msg.writer().writeByte(this.id);
-
-                if (action == 10 || action == 21) {
-                    Player pl = targets.get(0);
-                    this.location.x = pl.location.x + Util.nextInt(-10, 10);
-                    this.location.y = pl.location.y;
-                    msg.writer().writeShort(this.location.x);
-                    msg.writer().writeShort(this.location.y);
-                } else {
-                    msg.writer().writeByte(targets.size());
-                    int dir = 0;
-                    for (Player pl : targets) {
-                        int dame = pl.injured(null, this.getDameAttack(), false, true);
-                        msg.writer().writeInt((int) pl.id);
-                        msg.writer().writeInt(dame);
-                        dir = pl.location.x < this.location.x ? -1 : 1;
-                    }
-                    msg.writer().writeByte(dir);
-                }
-
-                Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-                lastAttackTime = System.currentTimeMillis();
-            } catch (Exception e) {
-                e.printStackTrace();
-            } finally {
-                if (msg != null) {
-                    msg.cleanup();
-                }
+            if (action == 10 || action == 21) {
+                Player pl = targets.get(0);
+                this.location.x = (short) (pl.location.x + Util.nextInt(-10, 10));
+                this.location.y = pl.location.y;
             }
+            BigBossPresenter.gI().sendBigBossAction(this.zone, (byte) action, (byte) this.id, this.location.x, this.location.y, targets, this);
+            lastAttackTime = System.currentTimeMillis();
         }
     }
 
@@ -108,23 +82,8 @@ public class GauTuongCuop extends Mob {
     @Override
     public void setDie() {
         if (!this.isDie()) {
-            Message msg = null;
-            try {
-                msg = new Message(-30);
-                msg.writer().writeByte(-1);
-                msg.writer().writeByte(1);
-                msg.writer().writeByte(this.id);
-                Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-            } catch (Exception e) {
-                e.printStackTrace();
-            } finally {
-                if (msg != null) {
-                    msg.cleanup();
-                }
-            }
-
+            BigBossPresenter.gI().sendBigBossDie(this.zone, (byte) this.id);
             rewardContributors();
-
             damageMap.clear();
         }
 

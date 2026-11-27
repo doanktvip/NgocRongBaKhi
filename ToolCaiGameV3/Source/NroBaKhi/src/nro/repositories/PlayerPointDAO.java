@@ -6,8 +6,6 @@ import nro.models.npc.MagicTree;
 import nro.models.player.Location;
 import nro.models.player.NPoint;
 import nro.models.player.Player;
-import nro.services.map.ChangeMapService;
-import nro.services.map.MapService;
 import nro.utils.Logger;
 import nro.utils.TimeUtil;
 import org.json.simple.JSONArray;
@@ -20,6 +18,11 @@ import org.json.simple.JSONValue;
  * - data_magic_tree: Đậu thần (cấp độ, số hạt, thời gian thu hoạch/nâng cấp)
  */
 public class PlayerPointDAO {
+
+    private static boolean isTemporaryMap(int mapId) {
+        return mapId == 51 || (mapId >= 53 && mapId <= 62) || (mapId >= 85 && mapId <= 91)
+                || mapId == 128 || mapId == 127 || (mapId >= 114 && mapId <= 120);
+    }
 
     public static String serializeLocation(Location loc, int mapId) {
         return serializeLocation(loc, mapId, loc.x, loc.y);
@@ -41,18 +44,10 @@ public class PlayerPointDAO {
         int x = player.location.x;
         int y = player.location.y;
 
-        if (player.isDie()) {
+        if (player.isDie() || isTemporaryMap(mapId)) {
             mapId = player.gender + 21;
             x = 300;
             y = 336;
-        } else {
-            if (MapService.gI().isMapDoanhTrai(mapId)
-                    || MapService.gI().isMapBlackBallWar(mapId)
-                    || ChangeMapService.gI().checkMapCanJoin(player, MapService.gI().getMapCanJoin(player, mapId, 0)) == null) {
-                mapId = player.gender + 21;
-                x = 300;
-                y = 336;
-            }
         }
         return serializeLocation(player.location, mapId, x, y);
     }
@@ -125,15 +120,12 @@ public class PlayerPointDAO {
             player.location.y = Integer.parseInt(String.valueOf(dataArray.get(2)));
             player.location.lastTimeplayerMove = System.currentTimeMillis();
 
-            if (mapId == 51 || MapService.gI().isMapDoanhTrai(mapId)
-                    || MapService.gI().isMapBlackBallWar(mapId)
-                    || MapService.gI().isMapSieuThanhThuy(mapId)
-                    || MapService.gI().isMapMabu2H(mapId)) {
+            if (mapId == 51 || isTemporaryMap(mapId)) {
                 mapId = player.gender + 21;
                 player.location.x = 300;
                 player.location.y = 336;
             }
-            if (MapService.gI().isMapMaBu(mapId)) {
+            if (mapId >= 114 && mapId <= 120) {
                 if (!TimeUtil.isMabuOpen()) {
                     mapId = player.gender + 21;
                     player.location.x = 300;
@@ -152,7 +144,6 @@ public class PlayerPointDAO {
             }
 
             player.location.mapId = mapId;
-            player.zone = MapService.gI().getMapCanJoin(player, mapId, -1);
         } catch (Exception e) {
             Logger.logException(PlayerPointDAO.class, e, "Lỗi load data_location player=" + player.name);
         }

@@ -17,13 +17,15 @@ import nro.models.shop.Shop;
 
 public class GiftCodeService {
 
-    private static GiftCodeService instance;
+    private GiftCodeService() {
+    }
+
+    private static final class Holder {
+        private static final GiftCodeService INSTANCE = new GiftCodeService();
+    }
 
     public static GiftCodeService gI() {
-        if (instance == null) {
-            instance = new GiftCodeService();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void giftCode(Player player, String code) {

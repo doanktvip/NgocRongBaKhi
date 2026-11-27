@@ -37,6 +37,7 @@ public class Session implements ISession {
             this.socket.setSendBufferSize(65536);
             this.socket.setReceiveBufferSize(65536);
         } catch (SocketException ignored) {
+            nro.utils.Logger.error("Could not set socket buffer size: " + ignored.getMessage());
         }
 
         this.ip = ((InetSocketAddress) socket.getRemoteSocketAddress()).getAddress().getHostAddress();
@@ -159,6 +160,7 @@ public class Session implements ISession {
         try {
             this.socket.close();
         } catch (IOException ignored) {
+            nro.utils.Logger.error("Error closing socket for session " + id + ": " + ignored.getMessage());
         }
 
         this.dispose();

@@ -61,17 +61,12 @@ import nro.services.func.TransactionService;
  */
 public class TeleportAndRadarHandler {
 
-    private static TeleportAndRadarHandler instance;
-    private static final Random rand = new Random();
-
-    private TeleportAndRadarHandler() {
+    private static final class Holder {
+        private static final TeleportAndRadarHandler INSTANCE = new TeleportAndRadarHandler();
     }
 
     public static TeleportAndRadarHandler gI() {
-        if (instance == null) {
-            instance = new TeleportAndRadarHandler();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public int randomInRange(int min, int max) {

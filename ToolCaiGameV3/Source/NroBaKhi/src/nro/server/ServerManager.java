@@ -5,6 +5,9 @@ import nro.shared.concurrency.GameScheduler;
 import nro.shared.event.InMemoryEventBus;
 import nro.shared.event.ServerLifecycleEvent;
 import nro.shared.event.TradeCompletedEvent;
+import nro.shared.event.MobKilledEvent;
+import nro.shared.event.TaskCompletedEvent;
+import nro.services.AchievementService;
 import nro.repositories.LeaderboardRepository;
 import nro.repositories.PlayerRepository;
 import nro.repositories.PlayerSaveQueue;
@@ -82,10 +85,17 @@ public class ServerManager {
     }
 
     public void init() {
-        InMemoryEventBus.gI().subscribe(TradeCompletedEvent.class, evt ->
-                log.info("TradeCompleted: {} ({}) <-> {} ({}), gold1={}, gold2={}, items={}/{}",
-                        evt.player1Name(), evt.player1Id(), evt.player2Name(), evt.player2Id(),
-                        evt.goldTrade1(), evt.goldTrade2(), evt.itemCount1(), evt.itemCount2()));
+        InMemoryEventBus.gI().subscribe(TradeCompletedEvent.class, evt -> {
+            log.info("TradeCompleted: {} ({}) <-> {} ({}), gold1={}, gold2={}, items={}/{}",
+                    evt.player1Name(), evt.player1Id(), evt.player2Name(), evt.player2Id(),
+                    evt.goldTrade1(), evt.goldTrade2(), evt.itemCount1(), evt.itemCount2());
+            AchievementService.gI().onTradeCompleted(evt);
+        });
+        InMemoryEventBus.gI().subscribe(MobKilledEvent.class, evt -> {
+            AchievementService.gI().onMobKilled(evt);
+        });
+        InMemoryEventBus.gI().subscribe(TaskCompletedEvent.class, evt ->
+                log.info("TaskCompleted: playerId={}, taskId={}, taskIndex={}", evt.playerId(), evt.taskId(), evt.taskIndex()));
         InMemoryEventBus.gI().subscribe(ServerLifecycleEvent.class, evt ->
                 log.info("ServerLifecycle phase={} at={}", evt.phase(), evt.occurredAt()));
         Manager.gI();

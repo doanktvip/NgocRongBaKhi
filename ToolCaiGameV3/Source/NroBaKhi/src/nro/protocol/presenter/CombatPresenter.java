@@ -1,11 +1,15 @@
 package nro.protocol.presenter;
 
+import java.io.DataOutputStream;
+import java.util.concurrent.TimeUnit;
 import nro.models.mob.Mob;
 import nro.models.player.Player;
 import nro.models.map.Zone;
+import nro.models.skill.Skill;
 import nro.network.Message;
 import nro.services.PlayerService;
 import nro.services.Service;
+import nro.shared.concurrency.GameScheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -317,6 +321,315 @@ public final class CombatPresenter {
             Service.gI().sendMessAllPlayerInMap(player, msg);
         } catch (Exception e) {
             log.warn("Loi gui don danh Mabu tu {}", player != null ? player.id : -1, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendImgSkill9(short skillId, int idAnhSKill) {
+        Message msg = new Message(62);
+        try {
+            DataOutputStream ds = msg.writer();
+            ds.writeShort(skillId);
+            ds.writeByte(1);
+            ds.writeByte(idAnhSKill);
+            ds.flush();
+            Service.gI().sendMessAllPlayer(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui hinh anh skill 9 (62) skillId={}", skillId, e);
+        } finally {
+            msg.cleanup();
+        }
+    }
+
+    public void releaseCooldownSkill(Player pl) {
+        if (pl == null || pl.playerSkill == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-94);
+            for (Skill skill : pl.playerSkill.skills) {
+                msg.writer().writeShort(skill.skillId);
+                skill.lastTimeUseThisSkill = System.currentTimeMillis() - skill.coolDown;
+                msg.writer().writeInt(0);
+            }
+            pl.sendMessage(msg);
+            if (pl.nPoint != null) {
+                pl.nPoint.setMp(pl.nPoint.mpMax);
+            }
+            PlayerService.gI().sendInfoHpMpMoney(pl);
+        } catch (Exception e) {
+            log.warn("Loi gui hoi chieu toan bo skill (-94) cho player {}", pl.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void releaseCooldownSkill(Player pl, Skill skill) {
+        if (pl == null || skill == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-94);
+            msg.writer().writeShort(skill.skillId);
+            skill.lastTimeUseThisSkill = System.currentTimeMillis() - skill.coolDown;
+            msg.writer().writeInt(0);
+            pl.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui hoi chieu skill (-94) cho player {}", pl.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendTimeSkill(Player pl) {
+        if (pl == null || pl.playerSkill == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-94);
+            for (Skill skill : pl.playerSkill.skills) {
+                msg.writer().writeShort(skill.skillId);
+                int timeLeft = (int) (skill.lastTimeUseThisSkill + skill.coolDown - System.currentTimeMillis());
+                if (timeLeft < 0) {
+                    timeLeft = 0;
+                }
+                msg.writer().writeInt(timeLeft);
+            }
+            pl.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui thoi gian hoi chieu toan bo (-94) cho player {}", pl.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendTimeSkill(Player pl, Skill skill) {
+        if (pl == null || skill == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-94);
+            msg.writer().writeShort(skill.skillId);
+            int timeLeft = (int) (skill.lastTimeUseThisSkill + skill.coolDown - System.currentTimeMillis());
+            if (timeLeft < 0) {
+                timeLeft = 0;
+            }
+            msg.writer().writeInt(timeLeft);
+            pl.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui thoi gian hoi chieu (-94) cho player {}", pl.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendMabuHold(Player player, int action, short x, short y) {
+        if (player == null || player.location == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            player.location.x = x;
+            player.location.y = y;
+            if (action == 0) {
+                ZonePresenter.setPos(player, x, y);
+            }
+            msg = new Message(52);
+            msg.writer().writeByte(action); // 0 false, 1 true
+            msg.writer().writeInt((int) player.id);
+            msg.writer().writeShort(x);
+            msg.writer().writeShort(y);
+            Service.gI().sendMessAllPlayerInMap(player, msg);
+        } catch (Exception e) {
+            log.warn("Loi gui mabu hold (52) cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendMabuHoldToMe(Player player, Player plReceive, int action, short x, short y) {
+        if (player == null || plReceive == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(52);
+            msg.writer().writeByte(action);
+            msg.writer().writeInt((int) player.id);
+            msg.writer().writeShort(x);
+            msg.writer().writeShort(y);
+            plReceive.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui mabu hold toi me (52) cho player {}", plReceive.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendEffMabuEat(Player player, Player plTarget) {
+        if (player == null || plTarget == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(52);
+            msg.writer().writeByte(2);
+            msg.writer().writeInt((int) player.id);
+            msg.writer().writeInt((int) plTarget.id);
+            Service.gI().sendMessAllPlayerInMap(player, msg);
+        } catch (Exception e) {
+            log.warn("Loi gui hieu ung mabu an (52) tu player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void logicEffect(Player pl, int id, int layer, int loop, int loopcount, int stand, int times) {
+        if (pl == null || pl.zone == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-128);
+            msg.writer().writeByte(0);
+            msg.writer().writeInt((int) pl.id);
+            msg.writer().writeShort(id);
+            msg.writer().writeByte(layer);
+            msg.writer().writeByte(loop);
+            msg.writer().writeShort(loopcount);
+            msg.writer().writeByte(stand);
+            Service.gI().sendMessAllPlayerInMap(pl.zone, msg);
+            GameScheduler.gI().schedule(() -> removeEffectChar(pl, id), times, TimeUnit.MILLISECONDS);
+        } catch (Exception e) {
+            log.warn("Loi gui logic effect (-128) cho player {}", pl.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void removeEffectChar(Player pl, int id) {
+        if (pl == null || pl.zone == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-128);
+            msg.writer().writeByte(1);
+            msg.writer().writeInt((int) pl.id);
+            msg.writer().writeShort(id);
+            Service.gI().sendMessAllPlayerInMap(pl.zone, msg);
+        } catch (Exception e) {
+            log.warn("Loi xoa hieu ung logic effect (-128) cho player {}", pl.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void resetPoint(Player player, int x, int y) {
+        if (player == null || player.location == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            player.location.x = x;
+            player.location.y = y;
+            msg = new Message(46);
+            msg.writer().writeShort(x);
+            msg.writer().writeShort(y);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui resetPoint (46) cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void stealMoney(Player pl, int stealMoney) {
+        if (pl == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(95);
+            msg.writer().writeInt(stealMoney);
+            pl.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui thong tin trom vang (95) cho player {}", pl.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendBotAttack(Player attacker, Player target, byte skillId, int dame, boolean isDie, boolean isCrit) {
+        if (attacker == null || target == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-60);
+            msg.writer().writeInt((int) attacker.id);
+            msg.writer().writeByte(skillId);
+            msg.writer().writeByte(1);
+            msg.writer().writeInt((int) target.id);
+            msg.writer().writeByte(1);
+            msg.writer().writeByte(0);
+            msg.writer().writeInt(dame);
+            msg.writer().writeBoolean(isDie);
+            msg.writer().writeBoolean(isCrit);
+            Service.gI().sendMessAllPlayerInMap(attacker, msg);
+        } catch (Exception e) {
+            log.warn("Loi sendBotAttack -60 attacker={}", attacker.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendPhanSatThuong(Player attacker, int hp, int damePST) {
+        if (attacker == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(56);
+            msg.writer().writeInt((int) attacker.id);
+            msg.writer().writeInt(hp);
+            msg.writer().writeInt(damePST);
+            msg.writer().writeBoolean(false);
+            msg.writer().writeByte(36);
+            Service.gI().sendMessAllPlayerInMap(attacker, msg);
+        } catch (Exception e) {
+            log.warn("Loi sendPhanSatThuong 56 attacker={}", attacker.id, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();

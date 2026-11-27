@@ -6,7 +6,7 @@ import nro.repositories.PlayerRepository;
 import nro.repositories.SuperRankRepository;
 import nro.server.managers.SuperRankManager;
 import nro.systems.matches.dai_hoi_vo_thuat.SuperRank;
-import nro.systems.matches.dai_hoi_vo_thuat.SuperRankBuilder;
+import nro.models.super_rank.SuperRankBuilder;
 import nro.models.map.Map;
 import nro.models.map.Zone;
 import nro.network.Message;
@@ -21,13 +21,15 @@ import nro.utils.Util;
 
 public class SuperRankService {
 
-    private static SuperRankService instance;
+    private SuperRankService() {
+    }
+
+    private static final class Holder {
+        private static final SuperRankService INSTANCE = new SuperRankService();
+    }
 
     public static SuperRankService gI() {
-        if (instance == null) {
-            instance = new SuperRankService();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void competing(Player player, long id) {

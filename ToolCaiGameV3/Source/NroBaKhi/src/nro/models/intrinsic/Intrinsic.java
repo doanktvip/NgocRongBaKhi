@@ -1,4 +1,7 @@
 package nro.models.intrinsic;
+
+import nro.server.Manager;
+
 public class Intrinsic {
 
     public int id;
@@ -26,6 +29,17 @@ public class Intrinsic {
         this.paramTo2 = intrinsic.paramTo2;
         this.icon = intrinsic.icon;
         this.gender = intrinsic.gender;
+    }
+
+    public static Intrinsic getById(int id) {
+        if (Manager.INTRINSICS != null) {
+            for (Intrinsic intrinsic : Manager.INTRINSICS) {
+                if (intrinsic.id == id) {
+                    return new Intrinsic(intrinsic);
+                }
+            }
+        }
+        return null;
     }
 
     public String getDescription() {

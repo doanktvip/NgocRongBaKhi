@@ -9,7 +9,6 @@ import java.util.List;
 import nro.models.map.WayPoint;
 import nro.models.player.system.Template.*;
 import nro.repositories.interfaces.IMapRepository;
-import nro.server.Manager;
 import nro.utils.Logger;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONValue;
@@ -23,6 +22,10 @@ import org.json.simple.JSONValue;
  * @author NgocRongBaKhi
  */
 public class MapRepository implements IMapRepository {
+
+    public static MapTemplate[] MAP_TEMPLATES;
+    public static final List<MobTemplate> MOB_TEMPLATES = new ArrayList<>();
+    public static final List<NpcTemplate> NPC_TEMPLATES = new ArrayList<>();
 
     private static final MapRepository INSTANCE = new MapRepository();
 
@@ -47,7 +50,7 @@ public class MapRepository implements IMapRepository {
         String sql = "SELECT id, type, name, range_move, dart_type, speed FROM mob_template";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            Manager.MOB_TEMPLATES.clear();
+            MOB_TEMPLATES.clear();
             while (rs.next()) {
                 MobTemplate mobTemp = new MobTemplate();
                 mobTemp.id = rs.getByte("id");
@@ -59,9 +62,9 @@ public class MapRepository implements IMapRepository {
                 mobTemp.hp = 0;
                 mobTemp.percentDame = 0;
                 mobTemp.percentTiemNang = 0;
-                Manager.MOB_TEMPLATES.add(mobTemp);
+                MOB_TEMPLATES.add(mobTemp);
             }
-            Logger.success(Logger.PURPLE + "Successfully loaded mob template (" + Manager.MOB_TEMPLATES.size() + ")\n");
+            Logger.success(Logger.PURPLE + "Successfully loaded mob template (" + MOB_TEMPLATES.size() + ")\n");
         }
     }
 
@@ -73,7 +76,7 @@ public class MapRepository implements IMapRepository {
         String sql = "SELECT id, name, head, body, leg, avatar FROM npc_template";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            Manager.NPC_TEMPLATES.clear();
+            NPC_TEMPLATES.clear();
             while (rs.next()) {
                 NpcTemplate npcTemp = new NpcTemplate();
                 npcTemp.id = rs.getByte("id");
@@ -82,9 +85,9 @@ public class MapRepository implements IMapRepository {
                 npcTemp.body = rs.getShort("body");
                 npcTemp.leg = rs.getShort("leg");
                 npcTemp.avatar = rs.getInt("avatar");
-                Manager.NPC_TEMPLATES.add(npcTemp);
+                NPC_TEMPLATES.add(npcTemp);
             }
-            Logger.success(Logger.RED + "Successfully loaded npc template (" + Manager.NPC_TEMPLATES.size() + ")\n");
+            Logger.success(Logger.RED + "Successfully loaded npc template (" + NPC_TEMPLATES.size() + ")\n");
         }
     }
 
@@ -205,8 +208,8 @@ public class MapRepository implements IMapRepository {
 
                 list.add(mapTemplate);
             }
-            Manager.MAP_TEMPLATES = list.toArray(new MapTemplate[0]);
-            Logger.success(Logger.RED + "Successfully loaded map template (" + Manager.MAP_TEMPLATES.length + ")\n");
+            MAP_TEMPLATES = list.toArray(new MapTemplate[0]);
+            Logger.success(Logger.RED + "Successfully loaded map template (" + MAP_TEMPLATES.length + ")\n");
         }
     }
 }

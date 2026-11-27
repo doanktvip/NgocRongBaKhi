@@ -99,6 +99,7 @@ public class MySession extends Session {
             msg.cleanup();
             sentKey = true;
         } catch (IOException e) {
+            Logger.error("Failed to send session key to session: " + this.getID() + " - " + e.getMessage());
         }
     }
 

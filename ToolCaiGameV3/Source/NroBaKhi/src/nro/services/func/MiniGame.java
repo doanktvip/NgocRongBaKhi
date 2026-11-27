@@ -9,7 +9,6 @@ import nro.systems.minigame.ConSoMayManGold;
  */
 public class MiniGame {
 
-    private static MiniGame instance;
     public final ConSoMayManGold MiniGame_S1_Gold;
     public final ConSoMayManGem MiniGame_S1_Gem;
 
@@ -18,14 +17,11 @@ public class MiniGame {
         MiniGame_S1_Gem = ConSoMayManGem.gI();
     }
 
+    private static class Holder {
+        private static final MiniGame INSTANCE = new MiniGame();
+    }
+
     public static MiniGame gI() {
-        if (instance == null) {
-            synchronized (MiniGame.class) {
-                if (instance == null) {
-                    instance = new MiniGame();
-                }
-            }
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 }

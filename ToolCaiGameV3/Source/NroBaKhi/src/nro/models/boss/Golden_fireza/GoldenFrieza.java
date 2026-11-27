@@ -17,7 +17,7 @@ import nro.models.map.ItemMap;
 import nro.services.map.ChangeMapService;
 import nro.services.map.MapService;
 import nro.models.mob.Mob;
-import nro.network.Message;
+import nro.protocol.presenter.BossPresenter;
 import nro.models.player.Player;
 import nro.services.PlayerService;
 
@@ -185,17 +185,7 @@ public class GoldenFrieza extends Boss {
         this.playerSkill.prepareTuSat = true;
         this.playerSkill.lastTimePrepareTuSat = System.currentTimeMillis();
 
-        try {
-            Message msg = new Message(-45);
-            msg.writer().writeByte(7);
-            msg.writer().writeInt((int) this.id);
-            msg.writer().writeShort(104);
-            msg.writer().writeShort(2000);
-            Service.gI().sendMessAllPlayerInMap(this, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        BossPresenter.gI().sendPrepareSkill(this, (byte) 7, (short) 104, (short) 2000);
 
         bombScheduler.schedule(() -> {
             this.playerSkill.prepareTuSat = false;

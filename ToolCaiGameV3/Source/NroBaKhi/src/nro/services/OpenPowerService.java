@@ -14,17 +14,12 @@ public class OpenPowerService {
 
     public static final int COST_SPEED_OPEN_LIMIT_POWER = 50000000;
 
-    private static OpenPowerService i;
-
-    private OpenPowerService() {
-
+    private static final class Holder {
+        private static final OpenPowerService INSTANCE = new OpenPowerService();
     }
 
     public static OpenPowerService gI() {
-        if (i == null) {
-            i = new OpenPowerService();
-        }
-        return i;
+        return Holder.INSTANCE;
     }
 
     public boolean openPowerBasic(Player player) {

@@ -107,4 +107,31 @@ public final class PlayerStatsPresenter {
             log.warn("Loi gui toc do di chuyen (-8) cho player {}", pl.id, e);
         }
     }
+
+    public void sendSkillShortCut(Player player, byte[] skillShortCut) {
+        if (player == null || skillShortCut == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = Service.gI().messageSubCommand((byte) 61);
+            msg.writer().writeUTF("KSkill");
+            msg.writer().writeInt(skillShortCut.length);
+            msg.writer().write(skillShortCut);
+            player.sendMessage(msg);
+            msg.cleanup();
+
+            msg = Service.gI().messageSubCommand((byte) 61);
+            msg.writer().writeUTF("OSkill");
+            msg.writer().writeInt(skillShortCut.length);
+            msg.writer().write(skillShortCut);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui skill shortcut cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
 }

@@ -10,6 +10,8 @@ import nro.systems.combine.CombineService;
 import nro.services.func.TransactionService;
 import nro.services.func.UseItem;
 import nro.services.map.ItemMapService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Handler điều phối các gói tin mua bán, trang bị, ép đồ và sử dụng vật phẩm:
@@ -22,6 +24,8 @@ import nro.services.map.ItemMapService;
  * - Cmd -81: Hiển thị giao diện kết hợp đồ Bà Hạt Mít (Combine)
  */
 public final class InventoryPacketHandlers {
+
+    private static final Logger log = LoggerFactory.getLogger(InventoryPacketHandlers.class);
 
     private InventoryPacketHandlers() {
     }
@@ -103,6 +107,7 @@ public final class InventoryPacketHandlers {
                     }
                     CombineService.gI().showInfoCombine(player, indexItem);
                 } catch (IOException ignored) {
+                    log.warn("InventoryPacketHandler error showing combine info for player {}", player.id, ignored);
                 }
             }
         });

@@ -8,6 +8,8 @@ import nro.network.MySession;
 import nro.protocol.router.PacketRouter;
 import nro.server.MenuController;
 import nro.services.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import nro.services.map.NpcManager;
 
 /**
@@ -21,6 +23,8 @@ import nro.services.map.NpcManager;
  */
 public final class NpcPacketHandlers {
 
+    private static final Logger log = LoggerFactory.getLogger(NpcPacketHandlers.class);
+
     private NpcPacketHandlers() {
     }
 
@@ -33,6 +37,7 @@ public final class NpcPacketHandlers {
                 int select = msg.reader().readByte();
                 MenuController.gI().doSelectMenu(player, npcId, select);
             } catch (IOException e) {
+                log.warn("NpcPacketHandler cmd 32 parse error: {}", e.getMessage());
             }
         });
 
@@ -43,6 +48,7 @@ public final class NpcPacketHandlers {
                 int npcId = msg.reader().readShort();
                 MenuController.gI().openMenuNPC(session, npcId, player);
             } catch (IOException e) {
+                log.warn("NpcPacketHandler cmd 33 parse error: {}", e.getMessage());
             }
         });
 
@@ -53,6 +59,7 @@ public final class NpcPacketHandlers {
                 msg.reader().readByte();
                 NpcManager.getNpc(ConstNpc.DAU_THAN).confirmMenu(player, msg.reader().readByte());
             } catch (IOException e) {
+                log.warn("NpcPacketHandler cmd 22 parse error: {}", e.getMessage());
             }
         });
 
@@ -62,6 +69,7 @@ public final class NpcPacketHandlers {
             try {
                 Service.gI().getPlayerMenu(player, msg.reader().readInt());
             } catch (IOException e) {
+                log.warn("NpcPacketHandler cmd -79 parse error: {}", e.getMessage());
             }
         });
     }

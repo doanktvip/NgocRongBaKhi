@@ -19,6 +19,7 @@ import nro.models.skill.SkillUtil;
 import nro.utils.Util;
 import nro.models.skill.Skill;
 import nro.models.map.MaBuHold;
+import nro.utils.Logger;
 
 public abstract class SuperRank extends Boss {
 
@@ -96,7 +97,7 @@ public abstract class SuperRank extends Boss {
                 this.leaveMap();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            Logger.logException(SuperRank.class, ex);
         }
     }
 
@@ -170,7 +171,7 @@ public abstract class SuperRank extends Boss {
                     break;
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(SuperRank.class, e);
         }
     }
 

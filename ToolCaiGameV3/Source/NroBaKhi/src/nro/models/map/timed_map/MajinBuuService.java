@@ -20,13 +20,15 @@ public class MajinBuuService {
     public static byte HOUR_OPEN_MAP_MABU = 12;
     public static final int AVAILABLE = 13;
 
-    private static MajinBuuService instance;
+    private MajinBuuService() {
+    }
+
+    private static class Holder {
+        private static final MajinBuuService INSTANCE = new MajinBuuService();
+    }
 
     public static MajinBuuService gI() {
-        if (instance == null) {
-            instance = new MajinBuuService();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public Npc getNpcOsin(Player player) {

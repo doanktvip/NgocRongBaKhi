@@ -422,6 +422,7 @@ public class Util {
                 Thread.sleep(delay);
                 runnable.run();
             } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
             }
         });
     }
@@ -517,7 +518,7 @@ public class Util {
             Date date2 = Util.dateFormatDay.parse(Util.dateFormatDay.format(when));
             return !date1.equals(date2) && !date1.before(date2);
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Util.class, e);
             return false;
         }
     }
@@ -532,7 +533,7 @@ public class Util {
             String a = Util.dateFormat.format(date);
             return a;
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Util.class, e);
             Date now = new Date();
             return dateFormat.format(now);
         }

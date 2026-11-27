@@ -13,13 +13,12 @@ import nro.services.map.ChangeMapService;
  */
 public class MajinBuu14HService {
 
-    private static MajinBuu14HService instance;
+    private static class Holder {
+        private static final MajinBuu14HService INSTANCE = new MajinBuu14HService();
+    }
 
     public static MajinBuu14HService gI() {
-        if (instance == null) {
-            instance = new MajinBuu14HService();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public List<MajinBuu14H> maBu2Hs;

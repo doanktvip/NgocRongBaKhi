@@ -17,13 +17,15 @@ import static nro.utils.Util.setTimeout;
 
 public class DeathOrAliveArenaService {
 
-    private static DeathOrAliveArenaService i;
+    private DeathOrAliveArenaService() {
+    }
+
+    private static final class Holder {
+        private static final DeathOrAliveArenaService INSTANCE = new DeathOrAliveArenaService();
+    }
 
     public static DeathOrAliveArenaService gI() {
-        if (i == null) {
-            i = new DeathOrAliveArenaService();
-        }
-        return i;
+        return Holder.INSTANCE;
     }
 
     public void startChallenge(Player player) {

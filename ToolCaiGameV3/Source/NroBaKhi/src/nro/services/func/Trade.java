@@ -220,6 +220,7 @@ public class Trade {
             pl.sendMessage(msg);
             Service.gI().sendThongBao(pl, "Không thể giao dịch vật phẩm này");
         } catch (Exception e) {
+            Logger.logException(Trade.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -235,6 +236,7 @@ public class Trade {
             msg.writer().write(index);
             pl.sendMessage(msg);
         } catch (Exception e) {
+            Logger.logException(Trade.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -306,6 +308,7 @@ public class Trade {
                 player2.sendMessage(msg);
             }
         } catch (Exception e) {
+            Logger.logException(Trade.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();

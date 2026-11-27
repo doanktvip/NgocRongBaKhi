@@ -16,7 +16,7 @@ import nro.utils.Logger;
 
 public class Network implements INetwork, Runnable {
 
-    private static Network instance;
+
     private int port = -1;
     private ServerSocketChannel serverSocketChannel;
     private Class sessionClone = Session.class;
@@ -27,11 +27,12 @@ public class Network implements INetwork, Runnable {
     private Thread loopServer;
     private Selector selector;
 
+    private static final class Holder {
+        private static final Network INSTANCE = new Network();
+    }
+
     public static Network gI() {
-        if (instance == null) {
-            instance = new Network();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     private Network() {

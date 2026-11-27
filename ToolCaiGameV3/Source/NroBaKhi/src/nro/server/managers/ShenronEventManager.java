@@ -7,20 +7,21 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import nro.server.Maintenance;
+import nro.utils.Logger;
 
 public class ShenronEventManager implements Runnable {
 
-    private static ShenronEventManager instance;
     private long lastUpdate;
     private static final List<ShenronEvent> list = new ArrayList<>();
     private boolean isRunning;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
+    private static final class Holder {
+        private static final ShenronEventManager INSTANCE = new ShenronEventManager();
+    }
+
     public static ShenronEventManager gI() {
-        if (instance == null) {
-            instance = new ShenronEventManager();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     private ShenronEventManager() {
@@ -37,7 +38,7 @@ public class ShenronEventManager implements Runnable {
                 long timeUpdate = System.currentTimeMillis() - start;
                 Functions.sleep(Math.max(1000 - timeUpdate, 10));
             } catch (Exception ex) {
-                ex.printStackTrace();
+                Logger.logException(ShenronEventManager.class, ex);
             }
         }
     }
@@ -50,7 +51,7 @@ public class ShenronEventManager implements Runnable {
                 try {
                     se.update();
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    Logger.logException(ShenronEventManager.class, e);
                 }
             }
             listCopy.clear();

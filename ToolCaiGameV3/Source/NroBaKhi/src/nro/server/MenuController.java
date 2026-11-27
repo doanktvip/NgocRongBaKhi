@@ -18,13 +18,15 @@ import nro.services.func.TransactionService;
 
 public class MenuController {
 
-    private static MenuController instance;
+    private MenuController() {
+    }
+
+    private static class Holder {
+        private static final MenuController INSTANCE = new MenuController();
+    }
 
     public static MenuController gI() {
-        if (instance == null) {
-            instance = new MenuController();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void openMenuNPC(MySession session, int idnpc, Player player) {

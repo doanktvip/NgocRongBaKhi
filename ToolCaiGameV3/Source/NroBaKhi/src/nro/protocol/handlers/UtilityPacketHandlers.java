@@ -17,6 +17,7 @@ import nro.services.Service;
 import nro.services.map.ChangeMapService;
 import nro.systems.matches.dai_hoi_vo_thuat.SuperRankService;
 import nro.utils.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Handles utility and secondary system packets:
@@ -36,6 +37,8 @@ import nro.utils.Logger;
  * @author By Antigravity
  */
 public final class UtilityPacketHandlers {
+
+    private static final org.slf4j.Logger log = LoggerFactory.getLogger(UtilityPacketHandlers.class);
 
     private UtilityPacketHandlers() {
     }
@@ -72,6 +75,7 @@ public final class UtilityPacketHandlers {
                         break;
                 }
             } catch (IOException e) {
+                log.warn("UtilityPacketHandler cmd -103 parse error: {}", e.getMessage());
             }
         });
 
@@ -88,6 +92,7 @@ public final class UtilityPacketHandlers {
                 try {
                     player.pet.changeStatus(msg.reader().readByte());
                 } catch (IOException e) {
+                    log.warn("UtilityPacketHandler cmd -108 parse error: {}", e.getMessage());
                 }
             }
         });
@@ -102,6 +107,7 @@ public final class UtilityPacketHandlers {
                     case 1 -> Service.gI().chooseFlag(player, msg.reader().readByte());
                 }
             } catch (IOException e) {
+                log.warn("UtilityPacketHandler cmd -103 parse error: {}", e.getMessage());
             }
         });
 
@@ -111,6 +117,7 @@ public final class UtilityPacketHandlers {
             try {
                 FlagBagService.gI().sendIconFlagChoose(player, msg.reader().readByte());
             } catch (IOException e) {
+                log.warn("UtilityPacketHandler cmd -62 parse error: {}", e.getMessage());
             }
         });
 
@@ -122,6 +129,7 @@ public final class UtilityPacketHandlers {
                 int fbidz = fbid & 0xFF;
                 FlagBagService.gI().sendIconEffectFlag(player, fbidz);
             } catch (IOException e) {
+                log.warn("UtilityPacketHandler cmd -63 parse error: {}", e.getMessage());
             }
         });
 
@@ -140,6 +148,7 @@ public final class UtilityPacketHandlers {
                 }
                 DataGame.sendEffectTemplate(session, effId, idT);
             } catch (IOException e) {
+                log.warn("UtilityPacketHandler cmd -66 parse error: {}", e.getMessage());
             }
         });
 
@@ -155,6 +164,7 @@ public final class UtilityPacketHandlers {
                     DataGame.sendRes(session);
                 }
             } catch (IOException e) {
+                log.warn("UtilityPacketHandler cmd -103 parse error: {}", e.getMessage());
             }
         });
 
@@ -164,6 +174,7 @@ public final class UtilityPacketHandlers {
             try {
                 AchievementService.gI().confirmAchievement(player, msg.reader().readByte());
             } catch (IOException e) {
+                log.warn("UtilityPacketHandler cmd -76 parse error: {}", e.getMessage());
             }
         });
 
@@ -173,6 +184,7 @@ public final class UtilityPacketHandlers {
             try {
                 Service.gI().mabaove(player, msg.reader().readInt());
             } catch (IOException e) {
+                log.warn("UtilityPacketHandler cmd -104 parse error: {}", e.getMessage());
             }
         });
 
@@ -196,6 +208,7 @@ public final class UtilityPacketHandlers {
                     }
                 }
             } catch (IOException e) {
+                log.warn("UtilityPacketHandler cmd -103 parse error: {}", e.getMessage());
             }
         });
 

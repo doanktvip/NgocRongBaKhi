@@ -7,7 +7,7 @@ import nro.models.boss.BossData;
 import nro.models.boss.Boss_Manager.OtherBossManager;
 import nro.consts.BossStatus;
 import nro.consts.BossType;
-import nro.network.Message;
+import nro.protocol.presenter.ZonePresenter;
 import nro.consts.ConstPlayer;
 import java.io.IOException;
 import nro.services.dungeon.TrainingService;
@@ -201,16 +201,8 @@ public abstract class TrainingBoss extends Boss {
             Service.gI().Send_Info_NV(this);
             this.goToPlayer(npc, false);
         } else {
-            Message msg;
-            try {
-                msg = new Message(-6);
-                msg.writer().writeInt((int) this.id);
-                playerAtt.sendMessage(msg);
-                msg.cleanup();
-                this.zone = null;
-            } catch (IOException e) {
-                Logger.logException(MapService.class, e);
-            }
+            ZonePresenter.exitMap(playerAtt, this.id);
+            this.zone = null;
             TrainingService.gI().luyenTapEnd(playerAtt, (int) this.id);
         }
 

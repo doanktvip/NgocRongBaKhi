@@ -25,16 +25,15 @@ public class SubMenuService {
     public static final int MENU = 504;
     public static final int BUY_BACK = 505;
 
-    private static SubMenuService i;
-
     private SubMenuService() {
     }
 
+    private static final class Holder {
+        private static final SubMenuService INSTANCE = new SubMenuService();
+    }
+
     public static SubMenuService gI() {
-        if (i == null) {
-            i = new SubMenuService();
-        }
-        return i;
+        return Holder.INSTANCE;
     }
 
     public void controller(Player player, int playerTarget, int menuId) {

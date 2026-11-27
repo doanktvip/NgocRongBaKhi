@@ -31,17 +31,17 @@ public class ConSoMayManGold implements Runnable {
     public List<ConSoMayManData> players = new ArrayList<>();
     public List<Long> dataKQ_CSMM = new ArrayList<>();
 
-    private static ConSoMayManGold instance;
     private boolean inBettingPhase = true;
 
     private ConSoMayManGold() {
     }
 
+    private static class Holder {
+        private static final ConSoMayManGold INSTANCE = new ConSoMayManGold();
+    }
+
     public static ConSoMayManGold gI() {
-        if (instance == null) {
-            instance = new ConSoMayManGold();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     @Override

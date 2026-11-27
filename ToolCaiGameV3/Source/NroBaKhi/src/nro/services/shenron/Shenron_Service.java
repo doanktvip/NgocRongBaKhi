@@ -20,8 +20,6 @@ import nro.utils.Util;
 
 public class Shenron_Service {
 
-    private static Shenron_Service instance;
-
     public static final short NGOC_RONG_1_SAO = 925;
     public static final short NGOC_RONG_2_SAO = 926;
     public static final short NGOC_RONG_3_SAO = 927;
@@ -30,11 +28,15 @@ public class Shenron_Service {
     public static final short NGOC_RONG_6_SAO = 930;
     public static final short NGOC_RONG_7_SAO = 931;
 
+    private Shenron_Service() {
+    }
+
+    private static class Holder {
+        private static final Shenron_Service INSTANCE = new Shenron_Service();
+    }
+
     public static Shenron_Service gI() {
-        if (instance == null) {
-            instance = new Shenron_Service();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void openMenuSummonShenron(Player pl, int type) {

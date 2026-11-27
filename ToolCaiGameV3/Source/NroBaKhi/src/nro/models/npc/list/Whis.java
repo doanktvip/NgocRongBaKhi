@@ -4,9 +4,8 @@ import nro.models.boss.BossID;
 import nro.systems.combine.CombineService;
 import nro.consts.ConstNpc;
 import nro.models.item.Item;
-import java.io.IOException;
 import nro.services.map.ChangeMapService;
-import nro.network.Message;
+import nro.protocol.presenter.NpcPresenter;
 import nro.models.npc.Npc;
 import nro.models.player.Player;
 import nro.services.InventoryService;
@@ -18,6 +17,7 @@ import nro.services.ShopService;
 import nro.models.skill.Skill;
 import nro.models.skill.SkillUtil;
 import nro.utils.Util;
+import nro.utils.Logger;
 
 public class Whis extends Npc {
 
@@ -208,8 +208,8 @@ public class Whis extends Npc {
             player.inventory.gem -= 99;
             InventoryService.gI().sendItemBags(player);
 
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch (Exception e) {
+            Logger.logException(Whis.class, e);
         }
     }
 
@@ -232,31 +232,12 @@ public class Whis extends Npc {
             player.inventory.gem -= 99;
             InventoryService.gI().sendItemBags(player);
 
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch (Exception e) {
+            Logger.logException(Whis.class, e);
         }
     }
 
-    private void sendLearnSkillEffect(Player player, int iconSkill, int usedBk) throws IOException {
-        Message msg = new Message(-81);
-        msg.writer().writeByte(0);
-        msg.writer().writeUTF("Skill 9");
-        msg.writer().writeUTF("null");
-        msg.writer().writeShort(tempId);
-        player.sendMessage(msg);
-        msg.cleanup();
-
-        msg = new Message(-81);
-        msg.writer().writeByte(1);
-        msg.writer().writeByte(1);
-        msg.writer().writeByte(InventoryService.gI().getIndexItemBag(player, InventoryService.gI().findItemBag(player, 1229)));
-        player.sendMessage(msg);
-        msg.cleanup();
-
-        msg = new Message(-81);
-        msg.writer().writeByte(usedBk == 99 ? 8 : 7);
-        msg.writer().writeShort(iconSkill);
-        player.sendMessage(msg);
-        msg.cleanup();
+    private void sendLearnSkillEffect(Player player, int iconSkill, int usedBk) {
+        NpcPresenter.gI().sendLearnSkill9(player, (short) tempId, iconSkill, usedBk);
     }
 }

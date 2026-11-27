@@ -15,13 +15,15 @@ import nro.utils.Logger;
  */
 public class ItemMapPacket {
 
-    private static ItemMapPacket instance;
+    private ItemMapPacket() {
+    }
+
+    private static final class Holder {
+        private static final ItemMapPacket INSTANCE = new ItemMapPacket();
+    }
 
     public static ItemMapPacket gI() {
-        if (instance == null) {
-            instance = new ItemMapPacket();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     /**

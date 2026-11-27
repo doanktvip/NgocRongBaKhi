@@ -59,16 +59,12 @@ public class ClanService {
     private static final byte SEND_INVITE_CLAN = 0;
     private static final byte ACCEPT_JOIN_CLAN = 1;
 
-    private static ClanService instance;
-
-    private ClanService() {
+    private static final class Holder {
+        private static final ClanService INSTANCE = new ClanService();
     }
 
     public static ClanService gI() {
-        if (instance == null) {
-            instance = new ClanService();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public Clan getClanById(int id) throws Exception {
@@ -163,6 +159,7 @@ public class ClanService {
                     break;
             }
         } catch (Exception e) {
+            Logger.logException(ClanService.class, e);
         }
 
     }
@@ -227,6 +224,7 @@ public class ClanService {
                     break;
             }
         } catch (Exception e) {
+            Logger.logException(ClanService.class, e);
         }
 
     }
@@ -251,6 +249,7 @@ public class ClanService {
             }
 
         } catch (Exception e) {
+            Logger.logException(ClanService.class, e);
         }
     }
 
@@ -266,6 +265,7 @@ public class ClanService {
                     break;
             }
         } catch (Exception e) {
+            Logger.logException(ClanService.class, e);
         }
 
     }
@@ -718,6 +718,7 @@ public class ClanService {
             Service.gI().sendMessAllPlayerInMap(player, msg);
             msg.cleanup();
         } catch (Exception e) {
+            Logger.logException(ClanService.class, e);
         }
     }
 

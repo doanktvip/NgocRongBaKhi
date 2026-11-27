@@ -1,8 +1,8 @@
 package nro.models.npc;
 
 import nro.models.item.Item;
-import nro.network.Message;
 import nro.models.player.Player;
+import nro.protocol.presenter.NpcPresenter;
 import nro.services.InventoryService;
 import nro.services.ItemService;
 import nro.services.Service;
@@ -29,33 +29,20 @@ public class DuaHauEgg {
     }
 
     public void sendDuaHauEgg() {
-        Message msg;
-        try {
-            msg = new Message(-122);
-            msg.writer().writeShort(this.id);
-            msg.writer().writeByte(1);
+        short iconId;
+        int secondsLeft = getSecondDone();
 
-            short iconId;
-            int secondsLeft = getSecondDone();
-
-            if (secondsLeft <= 6 * 60 * 60) {
-                iconId = 4672;
-            } else if (secondsLeft <= 12 * 60 * 60) {
-                iconId = 4671;
-            } else if (secondsLeft <= 18 * 60 * 60) {
-                iconId = 4670;
-            } else {
-                iconId = 4669;
-            }
-
-            msg.writer().writeShort(iconId);
-            msg.writer().writeByte(0);
-            msg.writer().writeInt(secondsLeft);
-            Service.gI().sendMessAllPlayerInMap(player, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(DuaHauEgg.class, e);
+        if (secondsLeft <= 6 * 60 * 60) {
+            iconId = 4672;
+        } else if (secondsLeft <= 12 * 60 * 60) {
+            iconId = 4671;
+        } else if (secondsLeft <= 18 * 60 * 60) {
+            iconId = 4670;
+        } else {
+            iconId = 4669;
         }
+
+        NpcPresenter.gI().sendEggInfo(player, this.id, iconId, secondsLeft, true);
     }
 
     public int getSecondDone() {

@@ -12,15 +12,15 @@ import nro.server.Maintenance;
 
 public class The23rdMartialArtCongressManager implements Runnable {
 
-    private static The23rdMartialArtCongressManager instance;
     private long lastUpdate;
     private static final List<The23rdMartialArtCongress> list = new ArrayList<>();
 
+    private static final class Holder {
+        private static final The23rdMartialArtCongressManager INSTANCE = new The23rdMartialArtCongressManager();
+    }
+
     public static The23rdMartialArtCongressManager gI() {
-        if (instance == null) {
-            instance = new The23rdMartialArtCongressManager();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     @Override

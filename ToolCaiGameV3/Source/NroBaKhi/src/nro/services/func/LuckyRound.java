@@ -30,13 +30,15 @@ public class LuckyRound {
     private static final int PRICE_TICKET = 1;
     private static final int TICKET = 821;
 
-    private static LuckyRound instance;
+    private LuckyRound() {
+    }
+
+    private static class Holder {
+        private static final LuckyRound INSTANCE = new LuckyRound();
+    }
 
     public static LuckyRound gI() {
-        if (instance == null) {
-            instance = new LuckyRound();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void openCrackBallUI(Player pl, byte type) {

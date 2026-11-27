@@ -61,17 +61,12 @@ import nro.services.func.TransactionService;
  */
 public class SkillAndPetHandler {
 
-    private static SkillAndPetHandler instance;
-    private static final Random rand = new Random();
-
-    private SkillAndPetHandler() {
+    private static final class Holder {
+        private static final SkillAndPetHandler INSTANCE = new SkillAndPetHandler();
     }
 
     public static SkillAndPetHandler gI() {
-        if (instance == null) {
-            instance = new SkillAndPetHandler();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void changePet(Player player, Item item) {
@@ -105,7 +100,7 @@ public class SkillAndPetHandler {
         }
 
         int[] petTypes = {2, 3, 4};
-        int randomType = petTypes[rand.nextInt(petTypes.length)];
+        int randomType = petTypes[Util.nextInt(petTypes.length)];
         switch (randomType) {
             case 2:
                 PetService.gI().createUubPet(player);

@@ -23,14 +23,17 @@ import nro.utils.Util;
 
 public class SuperDivineWaterService {
 
-    private static SuperDivineWaterService instance;
     private final List<Zone> zones = new ArrayList<>();
 
+    private SuperDivineWaterService() {
+    }
+
+    private static class Holder {
+        private static final SuperDivineWaterService INSTANCE = new SuperDivineWaterService();
+    }
+
     public static SuperDivineWaterService gI() {
-        if (instance == null) {
-            instance = new SuperDivineWaterService();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void addZone(Zone zone) {

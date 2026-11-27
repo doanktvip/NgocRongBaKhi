@@ -5,8 +5,10 @@ import nro.models.radar.OptionCard;
 import nro.models.radar.RadarCard;
 import nro.models.player.Player;
 import nro.network.Message;
+import nro.repositories.SkillAndClassRepository;
 import java.util.ArrayList;
 import java.util.List;
+import nro.utils.Logger;
 
 /**
  *
@@ -16,15 +18,17 @@ import java.util.List;
 
 public class RadarService {
 
-    public List<RadarCard> RADAR_TEMPLATE = new ArrayList<>();
+    public List<RadarCard> RADAR_TEMPLATE = SkillAndClassRepository.RADAR_TEMPLATE;
 
-    private static RadarService instance;
+    private RadarService() {
+    }
+
+    private static final class Holder {
+        private static final RadarService INSTANCE = new RadarService();
+    }
 
     public static RadarService gI() {
-        if (instance == null) {
-            instance = new RadarService();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void sendRadar(Player pl, List<Card> cards) {
@@ -69,6 +73,7 @@ public class RadarService {
             pl.sendMessage(m);
             m.cleanup();
         } catch (Exception e) {
+            Logger.logException(RadarService.class, e);
         }
     }
 
@@ -82,6 +87,7 @@ public class RadarService {
             pl.sendMessage(message);
             message.cleanup();
         } catch (Exception e) {
+            Logger.logException(RadarService.class, e);
         }
     }
 
@@ -95,6 +101,7 @@ public class RadarService {
             pl.sendMessage(message);
             message.cleanup();
         } catch (Exception e) {
+            Logger.logException(RadarService.class, e);
         }
     }
 
@@ -109,6 +116,7 @@ public class RadarService {
             pl.sendMessage(message);
             message.cleanup();
         } catch (Exception e) {
+            Logger.logException(RadarService.class, e);
         }
     }
 
@@ -122,6 +130,7 @@ public class RadarService {
             Service.gI().sendMessAllPlayer(message);
             message.cleanup();
         } catch (Exception e) {
+            Logger.logException(RadarService.class, e);
         }
     }
 }

@@ -20,13 +20,15 @@ public class ChonAiDay_Gold implements Runnable {
     public static final int TIME_CHONAIDAY = 300000;
     public List<Player> PlayersNormar = new ArrayList<>();
     public List<Player> PlayersVIP = new ArrayList<>();
-    private static ChonAiDay_Gold instance;
+    private ChonAiDay_Gold() {
+    }
+
+    private static class Holder {
+        private static final ChonAiDay_Gold INSTANCE = new ChonAiDay_Gold();
+    }
 
     public static ChonAiDay_Gold gI() {
-        if (instance == null) {
-            instance = new ChonAiDay_Gold();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void addPlayerVIP(Player pl) {

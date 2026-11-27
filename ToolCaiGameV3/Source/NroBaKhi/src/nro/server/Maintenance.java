@@ -11,7 +11,6 @@ import nro.utils.Logger;
  */
 public class Maintenance extends Thread {
 
-    private static Maintenance instance;
     private int timeInSeconds;
     public static volatile boolean isRunning = false;
     private final AtomicBoolean isStarted = new AtomicBoolean(false);
@@ -19,11 +18,12 @@ public class Maintenance extends Thread {
     private Maintenance() {
     }
 
+    private static class Holder {
+        private static final Maintenance INSTANCE = new Maintenance();
+    }
+
     public static Maintenance gI() {
-        if (instance == null) {
-            instance = new Maintenance();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void startCountdown() {

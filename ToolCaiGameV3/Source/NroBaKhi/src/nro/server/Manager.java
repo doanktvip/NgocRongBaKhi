@@ -42,10 +42,6 @@ import java.io.DataOutputStream;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletionService;
@@ -92,36 +88,36 @@ public final class Manager {
     public static final List<nro.models.map.Map> MAPS = new ArrayList<>();
     private static final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(Runtime.getRuntime().availableProcessors());
     private static final ExecutorService executor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
-    public static final List<ItemOptionTemplate> ITEM_OPTION_TEMPLATES = new ArrayList<>();
-    public static final List<RewardBlackBallTemplate> REWARD_BLACK_BALLS = new ArrayList<>();
-    public static final Map<Short, List<ItemOption>> ITEM_TEMPLATE_OPTIONS = new HashMap<>();
-    public static final List<ArrHead2Frames> ARR_HEAD_2_FRAMES = new ArrayList<>();
-    public static final Map<String, Byte> IMAGES_BY_NAME = new HashMap<>();
-    public static final List<ItemTemplate> ITEM_TEMPLATES = new ArrayList<>();
-    public static final List<MobTemplate> MOB_TEMPLATES = new ArrayList<>();
-    public static final List<NpcTemplate> NPC_TEMPLATES = new ArrayList<>();
-    public static final List<TaskMain> TASKS = new ArrayList<>();
-    public static final List<SideTaskTemplate> SIDE_TASKS_TEMPLATE = new ArrayList<>();
-    public static final List<ClanTaskTemplate> CLAN_TASKS_TEMPLATE = new ArrayList<>();
-    public static final List<AchievementTemplate> ACHIEVEMENT_TEMPLATE = new ArrayList<>();
-    public static final List<Intrinsic> INTRINSICS = new ArrayList<>();
-    public static final List<Intrinsic> INTRINSIC_TD = new ArrayList<>();
-    public static final List<Intrinsic> INTRINSIC_NM = new ArrayList<>();
-    public static final List<Intrinsic> INTRINSIC_XD = new ArrayList<>();
-    public static final List<HeadAvatar> HEAD_AVATARS = new ArrayList<>();
-    public static final List<BgItem> BG_ITEMS = new ArrayList<>();
-    public static final List<FlagBag> FLAGS_BAGS = new ArrayList<>();
-    public static final List<NClass> NCLASS = new ArrayList<>();
-    public static final Map<Byte, String> NCLASS_NAMES = new HashMap<>();
-    public static final Map<Integer, Template.PowerLimit> POWER_LIMITS = new HashMap<>();
-    public static final List<Template.CaptionTemplate> CAPTIONS = new ArrayList<>();
-    public static final Map<Integer, Template.TaskKOLTemplate> TASK_KOL_TEMPLATES = new HashMap<>();
+    public static final List<ItemOptionTemplate> ITEM_OPTION_TEMPLATES = ItemRepository.ITEM_OPTION_TEMPLATES;
+    public static final List<RewardBlackBallTemplate> REWARD_BLACK_BALLS = ItemRepository.REWARD_BLACK_BALLS;
+    public static final Map<Short, List<ItemOption>> ITEM_TEMPLATE_OPTIONS = ItemRepository.ITEM_TEMPLATE_OPTIONS;
+    public static final List<ArrHead2Frames> ARR_HEAD_2_FRAMES = SkillAndClassRepository.ARR_HEAD_2_FRAMES;
+    public static final Map<String, Byte> IMAGES_BY_NAME = SkillAndClassRepository.IMAGES_BY_NAME;
+    public static final List<ItemTemplate> ITEM_TEMPLATES = ItemRepository.ITEM_TEMPLATES;
+    public static final List<MobTemplate> MOB_TEMPLATES = MapRepository.MOB_TEMPLATES;
+    public static final List<NpcTemplate> NPC_TEMPLATES = MapRepository.NPC_TEMPLATES;
+    public static final List<TaskMain> TASKS = TaskRepository.TASKS;
+    public static final List<SideTaskTemplate> SIDE_TASKS_TEMPLATE = TaskRepository.SIDE_TASKS_TEMPLATE;
+    public static final List<ClanTaskTemplate> CLAN_TASKS_TEMPLATE = TaskRepository.CLAN_TASKS_TEMPLATE;
+    public static final List<AchievementTemplate> ACHIEVEMENT_TEMPLATE = TaskRepository.ACHIEVEMENT_TEMPLATE;
+    public static final List<Intrinsic> INTRINSICS = SkillAndClassRepository.INTRINSICS;
+    public static final List<Intrinsic> INTRINSIC_TD = SkillAndClassRepository.INTRINSIC_TD;
+    public static final List<Intrinsic> INTRINSIC_NM = SkillAndClassRepository.INTRINSIC_NM;
+    public static final List<Intrinsic> INTRINSIC_XD = SkillAndClassRepository.INTRINSIC_XD;
+    public static final List<HeadAvatar> HEAD_AVATARS = ItemRepository.HEAD_AVATARS;
+    public static final List<BgItem> BG_ITEMS = ItemRepository.BG_ITEMS;
+    public static final List<FlagBag> FLAGS_BAGS = ItemRepository.FLAGS_BAGS;
+    public static final List<NClass> NCLASS = SkillAndClassRepository.NCLASS;
+    public static final Map<Byte, String> NCLASS_NAMES = SkillAndClassRepository.NCLASS_NAMES;
+    public static final Map<Integer, Template.PowerLimit> POWER_LIMITS = SkillAndClassRepository.POWER_LIMITS;
+    public static final List<Template.CaptionTemplate> CAPTIONS = SkillAndClassRepository.CAPTIONS;
+    public static final Map<Integer, Template.TaskKOLTemplate> TASK_KOL_TEMPLATES = TaskRepository.TASK_KOL_TEMPLATES;
     public static final List<Npc> NPCS = new ArrayList<>();
-    public static volatile List<Shop> SHOPS = new ArrayList<>();
-    public static final List<Clan> CLANS = new ArrayList<>();
-    public static final List<String> NOTIFY = new ArrayList<>();
-    public static final List<BadgesTaskTemplate> TASKS_BADGES_TEMPLATE = new ArrayList<>();
-    public static final List<BagesTemplate> BAGES_TEMPLATES = new ArrayList<>();
+    public static volatile List<Shop> SHOPS = ShopRepository.SHOPS;
+    public static final List<Clan> CLANS = ClanRepository.CLANS;
+    public static final List<String> NOTIFY = SkillAndClassRepository.NOTIFY;
+    public static final List<BadgesTaskTemplate> TASKS_BADGES_TEMPLATE = TaskRepository.TASKS_BADGES_TEMPLATE;
+    public static final List<BagesTemplate> BAGES_TEMPLATES = TaskRepository.BAGES_TEMPLATES;
     public static final short[][] trangBiKichHoat = {{0, 6, 21, 27}, {1, 7, 22, 28}, {2, 8, 23, 29}};
     public static List<TOP> Topsukien;
     public static List<TOP> Topsukien1;
@@ -273,96 +269,20 @@ public final class Manager {
     }
 
     public static void loadPart() {
-        JSONValue jv = new JSONValue();
-        JSONArray dataArray = null;
-        JSONObject dataObject = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-        try (Connection con = LocalManager.getConnection();) {
-            //load part
-            ps = con.prepareStatement("select * from part order by id");
-            rs = ps.executeQuery();
-            List<Part> parts = new ArrayList<>();
-            while (rs.next()) {
-                Part part = new Part();
-                part.id = rs.getShort("id");
-                part.type = rs.getByte("type");
-                dataArray = (JSONArray) jv.parse(rs.getString("data").replaceAll("\\\"", ""));
-                for (int j = 0; j < dataArray.size(); j++) {
-                    JSONArray pd = (JSONArray) jv.parse(String.valueOf(dataArray.get(j)));
-                    part.partDetails.add(new PartDetail(Short.parseShort(String.valueOf(pd.get(0))),
-                            Byte.parseByte(String.valueOf(pd.get(1))),
-                            Byte.parseByte(String.valueOf(pd.get(2)))));
-                    pd.clear();
-                }
-                parts.add(part);
-                dataArray.clear();
-            }
-            try (DataOutputStream dos = new DataOutputStream(new FileOutputStream("data/update_data/part"))) {
-                dos.writeShort(parts.size());
-                for (Part part : parts) {
-                    dos.writeByte(part.type);
-                    for (PartDetail partDetail : part.partDetails) {
-                        dos.writeShort(partDetail.iconId);
-                        dos.writeByte(partDetail.dx);
-                        dos.writeByte(partDetail.dy);
-                    }
-                }
-                dos.flush();
-            }
-        } catch (Exception e) {
-            System.err.print("\nError at 299\n");
-            e.printStackTrace();
-        }
+        DatabaseLoader.gI().loadPart();
     }
 
     private void loadDatabase() {
-        long st = System.currentTimeMillis();
-        try (Connection con = LocalManager.getConnection()) {
-            // 1. Nạp kỹ năng, lớp nhân vật & hệ thống (10 bảng: part, array_head_2_frames, nclass, skill_template, power_limit, caption, intrinsic, notify, img_by_name, radar)
-            SkillAndClassRepository.gI().loadAll(con);
-
-            // 2. Nạp bang hội (bảng clan)
-            ClanRepository.gI().loadAll(con);
-
-            // 3. Nạp nhiệm vụ & danh hiệu (8 bảng: task_main, task_sub, side_task, clan_task, badges, data_badges, kol, achievement)
-            TaskRepository.gI().loadAll(con);
-
-            // 4. Nạp kho vật phẩm & trang bị (6 bảng: item_template, options, bg_item, head_avatar, flag_bag, mount)
-            ItemRepository.gI().loadAll(con);
-
-            // 5. Nạp shop NPC & ký gửi (bảng shop, tab_shop, item_shop, item_shop_option, shop_ky_gui)
-            SHOPS = ShopRepository.gI().loadShops(con);
-            Logger.success(Logger.RED + "Successfully loaded shop (" + SHOPS.size() + ")\n");
-            ShopRepository.gI().loadConsignItems(con);
-
-            // 6. Nạp bản đồ, quái vật, NPC (3 bảng: map_template, mob_template, npc_template)
-            MapRepository.gI().loadAll(con);
-
-            // 7. Nạp mã quà tặng giftcode (bảng giftcode)
-            ShopRepository.gI().loadGiftCodes(con);
-
-            // 8. Khởi tạo danh sách BXH Top an toàn (tránh lỗi truy vấn các cột đã xóa)
-            initRankings();
-
-            Logger.log(Logger.PURPLE, "Total database loading time: " + (System.currentTimeMillis() - st) + " (ms)\n");
-        } catch (Exception e) {
-            Logger.logException(Manager.class, e, "Database loading error");
-            System.exit(0);
-        }
+        DatabaseLoader.gI().loadDatabase();
     }
 
-    private void initRankings() {
+    public static void initRankings() {
         Topsukien = new ArrayList<>();
         Topsukien1 = new ArrayList<>();
         Topsukien2 = new ArrayList<>();
         Topwhis = new ArrayList<>();
         Topmaydam = new ArrayList<>();
         Manager.timeRealTop = System.currentTimeMillis();
-    }
-
-    public static List<TOP> realTop(String query, Connection con) {
-        return LeaderboardRepository.gI().getRealTop(query);
     }
 
     public static List<TOP> realTop(String query) {
@@ -517,12 +437,7 @@ public final class Manager {
     }
 
     public static byte getNFrameImageByName(String name) {
-        Object n = IMAGES_BY_NAME.get(name);
-        if (n != null) {
-            return Byte.parseByte(String.valueOf(n));
-        } else {
-            return 0;
-        }
+        return SkillAndClassRepository.getNFrameImageByName(name);
     }
 
 }

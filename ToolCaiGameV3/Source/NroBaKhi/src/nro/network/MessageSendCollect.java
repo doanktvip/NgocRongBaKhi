@@ -87,6 +87,7 @@ public class MessageSendCollect implements IMessageSendCollect {
             dos.flush();
             msg.cleanup();
         } catch (IOException iOException) {
+            nro.utils.Logger.error("MessageSendCollect error sending msg cmd=" + msg.command + ": " + iOException.getMessage());
         }
     }
 

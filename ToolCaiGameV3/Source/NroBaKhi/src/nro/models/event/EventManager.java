@@ -11,8 +11,6 @@ import nro.models.event.list.InternationalWomensDay;
 
 public class EventManager {
 
-    private static EventManager instance;
-
     public static boolean LUNNAR_NEW_YEAR = true;
 
     public static boolean INTERNATIONAL_WOMANS_DAY = true;
@@ -27,11 +25,15 @@ public class EventManager {
 
     public static boolean TOP_UP = true;
 
+    private EventManager() {
+    }
+
+    private static class Holder {
+        private static final EventManager INSTANCE = new EventManager();
+    }
+
     public static EventManager gI() {
-        if (instance == null) {
-            instance = new EventManager();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void init() {

@@ -7,9 +7,9 @@ import java.util.Date;
 import java.util.List;
 import nro.data.LocalResultSet;
 import nro.models.item.Item;
+import nro.models.item.ItemFactory;
 import nro.models.player.Inventory;
 import nro.models.player.Player;
-import nro.services.ItemService;
 import nro.utils.Logger;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONValue;
@@ -116,7 +116,7 @@ public class PlayerInventoryDAO {
                     JSONArray dataItem = (JSONArray) JSONValue.parse(dataArray.get(i).toString());
                     short tempId = Short.parseShort(String.valueOf(dataItem.get(0)));
                     if (tempId != -1) {
-                        item = ItemService.gI().createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
+                        item = ItemFactory.createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
                         JSONArray options = (JSONArray) JSONValue.parse(String.valueOf(dataItem.get(2)).replaceAll("\"", ""));
                         for (int j = 0; j < options.size(); j++) {
                             JSONArray opt = (JSONArray) JSONValue.parse(String.valueOf(options.get(j)));
@@ -124,17 +124,17 @@ public class PlayerInventoryDAO {
                                     Integer.parseInt(String.valueOf(opt.get(1)))));
                         }
                         item.createTime = Long.parseLong(String.valueOf(dataItem.get(3)));
-                        if (ItemService.gI().isOutOfDateTime(item)) {
-                            item = ItemService.gI().createItemNull();
+                        if (ItemFactory.isOutOfDateTime(item)) {
+                            item = ItemFactory.createItemNull();
                         }
                     } else {
-                        item = ItemService.gI().createItemNull();
+                        item = ItemFactory.createItemNull();
                     }
                     player.inventory.itemsBody.add(item);
                 }
             }
             while (player.inventory.itemsBody.size() < 15) {
-                player.inventory.itemsBody.add(ItemService.gI().createItemNull());
+                player.inventory.itemsBody.add(ItemFactory.createItemNull());
             }
         } catch (Exception e) {
             Logger.logException(PlayerInventoryDAO.class, e, "Lỗi nạp items_body player=" + player.name);
@@ -153,7 +153,7 @@ public class PlayerInventoryDAO {
                     JSONArray dataItem = (JSONArray) JSONValue.parse(dataArray.get(i).toString());
                     short tempId = Short.parseShort(String.valueOf(dataItem.get(0)));
                     if (tempId != -1) {
-                        item = ItemService.gI().createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
+                        item = ItemFactory.createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
                         JSONArray options = (JSONArray) JSONValue.parse(String.valueOf(dataItem.get(2)).replaceAll("\"", ""));
                         for (int j = 0; j < options.size(); j++) {
                             JSONArray opt = (JSONArray) JSONValue.parse(String.valueOf(options.get(j)));
@@ -161,11 +161,11 @@ public class PlayerInventoryDAO {
                                     Integer.parseInt(String.valueOf(opt.get(1)))));
                         }
                         item.createTime = Long.parseLong(String.valueOf(dataItem.get(3)));
-                        if (ItemService.gI().isOutOfDateTime(item)) {
-                            item = ItemService.gI().createItemNull();
+                        if (ItemFactory.isOutOfDateTime(item)) {
+                            item = ItemFactory.createItemNull();
                         }
                     } else {
-                        item = ItemService.gI().createItemNull();
+                        item = ItemFactory.createItemNull();
                     }
                     player.inventory.itemsBag.add(item);
                 }
@@ -187,7 +187,7 @@ public class PlayerInventoryDAO {
                     JSONArray dataItem = (JSONArray) JSONValue.parse(dataArray.get(i).toString());
                     short tempId = Short.parseShort(String.valueOf(dataItem.get(0)));
                     if (tempId != -1) {
-                        item = ItemService.gI().createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
+                        item = ItemFactory.createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
                         JSONArray options = (JSONArray) JSONValue.parse(String.valueOf(dataItem.get(2)).replaceAll("\"", ""));
                         for (int j = 0; j < options.size(); j++) {
                             JSONArray opt = (JSONArray) JSONValue.parse(String.valueOf(options.get(j)));
@@ -203,17 +203,17 @@ public class PlayerInventoryDAO {
                                 Date endDate = formatter.parse("28/03/2024");
                                 if (currentDate.compareTo(startDate) >= 0 && currentDate.compareTo(endDate) <= 0) {
                                     Logger.warning("Thu hồi cải trang rồng lộn bug player=" + player.name);
-                                    item = ItemService.gI().createItemNull();
+                                    item = ItemFactory.createItemNull();
                                 }
                             } catch (ParseException e) {
                                 Logger.logException(PlayerInventoryDAO.class, e, "Lỗi parse HSD item box player=" + player.name);
                             }
                         }
-                        if (ItemService.gI().isOutOfDateTime(item)) {
-                            item = ItemService.gI().createItemNull();
+                        if (ItemFactory.isOutOfDateTime(item)) {
+                            item = ItemFactory.createItemNull();
                         }
                     } else {
-                        item = ItemService.gI().createItemNull();
+                        item = ItemFactory.createItemNull();
                     }
                     player.inventory.itemsBox.add(item);
                 }
@@ -226,7 +226,7 @@ public class PlayerInventoryDAO {
     public static void loadItemsBoxCaiTrang(Player player, String strBoxCaiTrang) {
         if (strBoxCaiTrang == null || strBoxCaiTrang.isEmpty()) {
             while (player.inventory.itemsBoxCaiTrang.size() < Inventory.MIN_ITEMS_BOX_CAI_TRANG) {
-                player.inventory.itemsBoxCaiTrang.add(ItemService.gI().createItemNull());
+                player.inventory.itemsBoxCaiTrang.add(ItemFactory.createItemNull());
             }
             if (player.inventory.wardrobe != null) {
                 player.inventory.wardrobe.syncFromFlatList(player.inventory.itemsBoxCaiTrang);
@@ -251,7 +251,7 @@ public class PlayerInventoryDAO {
                                 JSONArray dataItem = (JSONArray) JSONValue.parse(String.valueOf(tabArr.get(slot)));
                                 short tempId = Short.parseShort(String.valueOf(dataItem.get(0)));
                                 if (tempId != -1) {
-                                    item = ItemService.gI().createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
+                                    item = ItemFactory.createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
                                     JSONArray options = (JSONArray) JSONValue.parse(String.valueOf(dataItem.get(2)).replaceAll("\"", ""));
                                     for (int j = 0; j < options.size(); j++) {
                                         JSONArray opt = (JSONArray) JSONValue.parse(String.valueOf(options.get(j)));
@@ -259,11 +259,11 @@ public class PlayerInventoryDAO {
                                                 Integer.parseInt(String.valueOf(opt.get(1)))));
                                     }
                                     item.createTime = Long.parseLong(String.valueOf(dataItem.get(3)));
-                                    if (ItemService.gI().isOutOfDateTime(item)) {
-                                        item = ItemService.gI().createItemNull();
+                                    if (ItemFactory.isOutOfDateTime(item)) {
+                                        item = ItemFactory.createItemNull();
                                     }
                                 } else {
-                                    item = ItemService.gI().createItemNull();
+                                    item = ItemFactory.createItemNull();
                                 }
                                 player.inventory.itemsBoxCaiTrang.add(item);
                             }
@@ -272,7 +272,7 @@ public class PlayerInventoryDAO {
                             Item item;
                             short tempId = Short.parseShort(String.valueOf(tabArr.get(0)));
                             if (tempId != -1) {
-                                item = ItemService.gI().createNewItem(tempId, Integer.parseInt(String.valueOf(tabArr.get(1))));
+                                item = ItemFactory.createNewItem(tempId, Integer.parseInt(String.valueOf(tabArr.get(1))));
                                 JSONArray options = (JSONArray) JSONValue.parse(String.valueOf(tabArr.get(2)).replaceAll("\"", ""));
                                 for (int j = 0; j < options.size(); j++) {
                                     JSONArray opt = (JSONArray) JSONValue.parse(String.valueOf(options.get(j)));
@@ -280,11 +280,11 @@ public class PlayerInventoryDAO {
                                             Integer.parseInt(String.valueOf(opt.get(1)))));
                                 }
                                 item.createTime = Long.parseLong(String.valueOf(tabArr.get(3)));
-                                if (ItemService.gI().isOutOfDateTime(item)) {
-                                    item = ItemService.gI().createItemNull();
+                                if (ItemFactory.isOutOfDateTime(item)) {
+                                    item = ItemFactory.createItemNull();
                                 }
                             } else {
-                                item = ItemService.gI().createItemNull();
+                                item = ItemFactory.createItemNull();
                             }
                             player.inventory.itemsBoxCaiTrang.add(item);
                         }
@@ -292,7 +292,7 @@ public class PlayerInventoryDAO {
                 }
             }
             while (player.inventory.itemsBoxCaiTrang.size() < Inventory.MIN_ITEMS_BOX_CAI_TRANG) {
-                player.inventory.itemsBoxCaiTrang.add(ItemService.gI().createItemNull());
+                player.inventory.itemsBoxCaiTrang.add(ItemFactory.createItemNull());
             }
             if (player.inventory.wardrobe != null) {
                 player.inventory.wardrobe.syncFromFlatList(player.inventory.itemsBoxCaiTrang);
@@ -314,7 +314,7 @@ public class PlayerInventoryDAO {
                     JSONArray dataItem = (JSONArray) JSONValue.parse(dataArray.get(i).toString());
                     short tempId = Short.parseShort(String.valueOf(dataItem.get(0)));
                     if (tempId != -1) {
-                        item = ItemService.gI().createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
+                        item = ItemFactory.createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
                         JSONArray options = (JSONArray) JSONValue.parse(String.valueOf(dataItem.get(2)).replaceAll("\"", ""));
                         for (int j = 0; j < options.size(); j++) {
                             JSONArray opt = (JSONArray) JSONValue.parse(String.valueOf(options.get(j)));
@@ -342,7 +342,7 @@ public class PlayerInventoryDAO {
                     JSONArray dataItem = (JSONArray) JSONValue.parse(dataArray.get(i).toString());
                     short tempId = Short.parseShort(String.valueOf(dataItem.get(0)));
                     if (tempId != -1) {
-                        item = ItemService.gI().createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
+                        item = ItemFactory.createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
                         JSONArray options = (JSONArray) JSONValue.parse(String.valueOf(dataItem.get(2)).replaceAll("\"", ""));
                         for (int j = 0; j < options.size(); j++) {
                             JSONArray opt = (JSONArray) JSONValue.parse(String.valueOf(options.get(j)));
@@ -358,13 +358,13 @@ public class PlayerInventoryDAO {
                                 Date endDate = formatter.parse("28/06/2025");
                                 if (currentDate.compareTo(startDate) >= 0 && currentDate.compareTo(endDate) <= 0) {
                                     Logger.warning("Thu hồi đệ tử dám mặc ván bay player=" + player.name);
-                                    item = ItemService.gI().createItemNull();
+                                    item = ItemFactory.createItemNull();
                                 }
                             } catch (ParseException e) {
                                 Logger.logException(PlayerInventoryDAO.class, e, "Lỗi parse HSD item daban player=" + player.name);
                             }
                         }
-                        if (!ItemService.gI().isOutOfDateTime(item)) {
+                        if (!ItemFactory.isOutOfDateTime(item)) {
                             player.inventory.itemsDaBan.add(item);
                         }
                     }

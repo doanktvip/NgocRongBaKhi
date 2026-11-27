@@ -32,13 +32,15 @@ public class FriendAndEnemyService {
     private static final byte REVENGE = 1;
     private static final byte REMOVE_ENEMY = 2;
 
-    private static FriendAndEnemyService i;
+    private FriendAndEnemyService() {
+    }
+
+    private static final class Holder {
+        private static final FriendAndEnemyService INSTANCE = new FriendAndEnemyService();
+    }
 
     public static FriendAndEnemyService gI() {
-        if (i == null) {
-            i = new FriendAndEnemyService();
-        }
-        return i;
+        return Holder.INSTANCE;
     }
 
     public void controllerFriend(Player player, Message msg) {
@@ -106,6 +108,7 @@ public class FriendAndEnemyService {
                     f.leg = pl.getLeg();
                     f.bag = (byte) pl.getFlagBag();
                 } catch (Exception e) {
+                    Logger.logException(FriendAndEnemyService.class, e);
                 }
                 f.online = true;
             } else {
@@ -125,6 +128,7 @@ public class FriendAndEnemyService {
                     e.leg = pl.getLeg();
                     e.bag = (byte) pl.getFlagBag();
                 } catch (Exception ex) {
+                    Logger.logException(FriendAndEnemyService.class, ex);
                 }
                 e.online = true;
             } else {
@@ -219,6 +223,7 @@ public class FriendAndEnemyService {
                     player.sendMessage(msg);
                     msg.cleanup();
                 } catch (Exception e) {
+                    Logger.logException(FriendAndEnemyService.class, e);
                 }
                 player.friends.remove(i);
                 break;
@@ -247,6 +252,7 @@ public class FriendAndEnemyService {
                     Service.gI().chatPrivate(player, pl, text);
                 }
             } catch (Exception e) {
+                Logger.logException(FriendAndEnemyService.class, e);
             }
         }
     }

@@ -116,7 +116,7 @@ public class SummonDragonNamek {
             }
             Service.gI().sendMessAllPlayer(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(SummonDragonNamek.class, e);
         }
     }
 
@@ -128,7 +128,7 @@ public class SummonDragonNamek {
                     + playerSummonShenron.zone.map.mapName + " khu vực " + playerSummonShenron.zone.zoneId);
             Service.gI().sendMessAllPlayerIgnoreMe(playerSummonShenron, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(SummonDragonNamek.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -265,7 +265,7 @@ public class SummonDragonNamek {
                         break;
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                Logger.logException(SummonDragonNamek.class, e);
             }
             break;
         }

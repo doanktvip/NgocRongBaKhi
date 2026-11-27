@@ -1,16 +1,18 @@
 package nro.models.npc;
 
+import java.util.ArrayList;
+import java.util.List;
 import nro.consts.ConstNpc;
 import nro.models.item.Item;
-import nro.services.map.NpcManager;
 import nro.models.player.Player;
-import nro.services.Service;
-import nro.utils.Util;
-import nro.network.Message;
+import nro.protocol.presenter.NpcPresenter;
+import nro.services.InventoryService;
 import nro.services.ItemService;
 import nro.services.PlayerService;
-import nro.services.InventoryService;
+import nro.services.Service;
+import nro.services.map.NpcManager;
 import nro.utils.Logger;
+import nro.utils.Util;
 
 public class MagicTree {
 
@@ -95,63 +97,37 @@ public class MagicTree {
     }
 
     public void loadMagicTree() {
-        Message msg;
-        try {
-            msg = new Message(-34);
-            msg.writer().writeByte(0);
-
-            msg.writer().writeShort(ID_MAGIC_TREE[player.gender][level - 1]);
-
-            msg.writer().writeUTF("Đậu thần cấp " + level);
-            msg.writer().writeShort(POS_MAGIC_TREE[player.gender][0]);
-            msg.writer().writeShort(POS_MAGIC_TREE[player.gender][1]);
-            msg.writer().writeByte(level);
-            msg.writer().writeShort(this.currPeas);
-            msg.writer().writeShort(getMaxPea());
-            msg.writer().writeUTF("Đang kết hạt\nCây lớn sinh nhiều hạt hơn");
-            msg.writer().writeInt(this.isUpgrade ? getSecondUpgrade() : getSecondPea()); //seconds
-            msg.writer().writeByte(POS_PEAS[this.level - 1].length); //pos pea
-            for (int i = 0; i < POS_PEAS[this.level - 1].length; i++) {
-                msg.writer().writeByte(POS_PEAS[this.level - 1][i][0]);
-                msg.writer().writeByte(POS_PEAS[this.level - 1][i][1]);
-            }
-            msg.writer().writeBoolean(this.isUpgrade);
-            player.sendMessage(msg);
-            msg.cleanup();
-            if (!loadedMagicTreeToPlayer) {
-                loadedMagicTreeToPlayer = true;
-            }
-        } catch (Exception e) {
-            Logger.logException(MagicTree.class, e);
+        short treeIcon = ID_MAGIC_TREE[player.gender][level - 1];
+        String name = "Đậu thần cấp " + level;
+        short posX = POS_MAGIC_TREE[player.gender][0];
+        short posY = POS_MAGIC_TREE[player.gender][1];
+        String text = "Đang kết hạt\nCây lớn sinh nhiều hạt hơn";
+        int seconds = this.isUpgrade ? getSecondUpgrade() : getSecondPea();
+        NpcPresenter.gI().sendMagicTree(player, treeIcon, name, posX, posY, (byte) level, (short) this.currPeas, (short) getMaxPea(), text, seconds, POS_PEAS[this.level - 1], this.isUpgrade);
+        if (!loadedMagicTreeToPlayer) {
+            loadedMagicTreeToPlayer = true;
         }
     }
 
     public void openMenuTree() {
-        Message msg;
-        try {
-            msg = new Message(-34);
-            msg.writer().writeByte(1);
-            if (!isUpgrade) {
-                msg.writer().writeUTF("Thu\nhoạch");
-                if (this.level < MAX_LEVEL) {
-                    msg.writer().writeUTF(getTextMenuUpgrade());
-                }
-                if (this.currPeas < this.getMaxPea()) {
-                    msg.writer().writeUTF("Kết hạt\nnhanh\n" + HARVEST_GEM[this.level - 1] + " ngọc");
-                    this.player.idMark.setIndexMenu(ConstNpc.MAGIC_TREE_NON_UPGRADE_LEFT_PEA);
-                } else {
-                    this.player.idMark.setIndexMenu(ConstNpc.MAGIC_TREE_NON_UPGRADE_FULL_PEA);
-                }
-            } else {
-                msg.writer().writeUTF("Nâng cấp\nnhanh\n" + UPGRADE_GEM[this.level - 1] + " ngọc");
-                msg.writer().writeUTF("Hủy\nnâng cấp\nhồi " + (PEA_UPGRADE[this.level - 1][3] / 2 + (this.level <= 3 ? " k" : " Tr")) + "\nvàng");
-                this.player.idMark.setIndexMenu(ConstNpc.MAGIC_TREE_UPGRADE);
+        List<String> options = new ArrayList<>();
+        if (!isUpgrade) {
+            options.add("Thu\nhoạch");
+            if (this.level < MAX_LEVEL) {
+                options.add(getTextMenuUpgrade());
             }
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(MagicTree.class, e);
+            if (this.currPeas < this.getMaxPea()) {
+                options.add("Kết hạt\nnhanh\n" + HARVEST_GEM[this.level - 1] + " ngọc");
+                this.player.idMark.setIndexMenu(ConstNpc.MAGIC_TREE_NON_UPGRADE_LEFT_PEA);
+            } else {
+                this.player.idMark.setIndexMenu(ConstNpc.MAGIC_TREE_NON_UPGRADE_FULL_PEA);
+            }
+        } else {
+            options.add("Nâng cấp\nnhanh\n" + UPGRADE_GEM[this.level - 1] + " ngọc");
+            options.add("Hủy\nnâng cấp\nhồi " + (PEA_UPGRADE[this.level - 1][3] / 2 + (this.level <= 3 ? " k" : " Tr")) + "\nvàng");
+            this.player.idMark.setIndexMenu(ConstNpc.MAGIC_TREE_UPGRADE);
         }
+        NpcPresenter.gI().openMenuTree(player, options);
     }
 
     public void harvestPea() {
@@ -163,17 +139,7 @@ public class MagicTree {
             }
             this.lastTimeHarvest = System.currentTimeMillis();
             InventoryService.gI().sendItemBags(player);
-            Message msg;
-            try {
-                msg = new Message(-34);
-                msg.writer().writeByte(2);
-                msg.writer().writeShort(this.currPeas);
-                msg.writer().writeInt(getSecondPea());
-                player.sendMessage(msg);
-                msg.cleanup();
-            } catch (Exception e) {
-                Logger.logException(MagicTree.class, e);
-            }
+            NpcPresenter.gI().sendHarvestPea(player, (short) this.currPeas, getSecondPea());
         }
     }
 

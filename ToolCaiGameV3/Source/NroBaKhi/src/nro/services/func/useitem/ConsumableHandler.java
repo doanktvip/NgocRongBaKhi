@@ -61,17 +61,12 @@ import nro.services.func.TransactionService;
  */
 public class ConsumableHandler {
 
-    private static ConsumableHandler instance;
-    private static final Random rand = new Random();
-
-    private ConsumableHandler() {
+    private static final class Holder {
+        private static final ConsumableHandler INSTANCE = new ConsumableHandler();
     }
 
     public static ConsumableHandler gI() {
-        if (instance == null) {
-            instance = new ConsumableHandler();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public int randomInRange(int min, int max) {

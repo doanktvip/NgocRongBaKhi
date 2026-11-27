@@ -89,6 +89,21 @@
 
 ## 4. Lịch Sử Thực Thi Gần Nhất (Completed Tasks Log)
 
+* **[2026-11-27] Hoàn Thành Triệt Để Đợt 2 (P1 Kiến Trúc) & Đợt 3 (P2 Dọn Dẹp) — Final Audit & Polish**:
+  * **Yêu cầu người dùng**: Giải quyết triệt để các tồn đọng về kiến trúc phân lớp 1 chiều, an toàn đa luồng Holder Singleton, EventBus cho Task/Achievement, và dọn sạch catch nuốt lỗi / printStackTrace theo [final_audit_and_polish.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/final_audit_and_polish.md).
+  * **Các kết quả xuất sắc đã đạt được**:
+    1. **Triệt tiêu 100% Reverse Dependency ở Tầng Repositories**: Cắt sạch toàn bộ import ngược từ `nro/repositories/` lên `Manager` và `Service`. Khởi tạo các First-Class Data Collections trên các Repository (`ItemRepository`, `MapRepository`, `SkillAndClassRepository`, `TaskRepository`, `ClanRepository`, `ShopRepository`) và để `Manager` trỏ về đảm bảo 100% tương thích ngược.
+    2. **Xóa Sạch Network Imports Khỏi Models**: Tạo các Presenter chuyên trách (`BossPresenter`, `BigBossPresenter`, `ClanPresenter`, `NpcPresenter`, `ItemMapPresenter`, `PlayerAppearancePresenter`) và gỡ toàn bộ `Message` ra khỏi các entity `Boss`, `Mob`, `Npc`, `Clan`, `Egg`, `Pet`.
+    3. **Chuyển Đổi 100% Lazy Singleton Sang Holder Pattern**: Chuyển đổi thành công toàn bộ 23 Singleton còn lại (`Maintenance`, `MenuController`, `ServerNotify`, `BotManager`, `NewBot`, `EventManager`, `MajinBuu14HService`, `MajinBuuService`, `IntrinsicService`, `SuperDivineWaterService`, `TrainingService`, `BuyBackService`, `LuckyRound`, `MiniGame`, `EffectMapService`, `Shenron_Manager`, `Shenron_Service`, `SummonDragon`, `PVPService`, `ChonAiDay_Gem/Gold`, `ConSoMayManGem/Gold`). Toàn bộ codebase hiện đạt **0 file Singleton không an toàn đa luồng**.
+    4. **Mở Rộng Hệ Thống Domain Event (InMemoryEventBus)**:
+       - Tạo [TaskCompletedEvent.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/shared/event/TaskCompletedEvent.java) và tích hợp vào luồng `TaskService.sendNextTaskMain(...)`.
+       - Tạo [MobKilledEvent.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/shared/event/MobKilledEvent.java) và tích hợp vào luồng tử nạn quái vật `Mob.isDie()`.
+       - Đăng ký bộ lắng nghe sự kiện phản ứng (Reactive Event Handlers) tại `ServerManager.init()` và ủy quyền cho `AchievementService.onMobKilled` & `AchievementService.onTradeCompleted`.
+    5. **Dọn Sạch Khối Catch Nuốt Lỗi & Chuẩn Hóa Logging**:
+       - Thay thế hàng loạt khối catch nuốt ngoại lệ rỗng bằng SLF4J / `Logger.logException` tại `MySession`, `Session`, `KeyHandler`, `MessageSendCollect`, `DataGame`, `Logger`, `PlayerSaveQueue`, `Trade`, `TaskService`, `ClanService`, `FriendAndEnemyService`, `FlagBagService`, `RadarService`, `ItemTimeService`, `InventoryService`, `PlayerService`, `NpcService`, `AuthPacketHandlers`, `InventoryPacketHandlers`, `NpcPacketHandlers`, `UtilityPacketHandlers`.
+       - Thay thế hàng chục lời gọi `printStackTrace()` thô bằng `Logger.logException` tại `SummonDragonNamek`, `EffectSkin`, `ItemService`, `FlagService`, `ShenronEvent`, `ShenronEventManager`, `Whis`, `Util`, `Mob`, `Pet`, và `SuperRank`.
+    6. **Biên Dịch Xác Thực Chuẩn Mực**: Chạy `compile_check.bat` đạt chuẩn tuyệt đối `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+
 * **[2026-11-27] Hoàn Thành Đợt 1 (Toàn Bộ Lỗi P0 Chí Mạng) & Các Hạng Mục Trọng Tâm Đợt 2 (Final Audit & Polish)**:
   * **Yêu cầu người dùng**: Triển khai sửa lỗi theo [final_audit_and_polish.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/final_audit_and_polish.md).
   * **Các bước đã thực hiện**:

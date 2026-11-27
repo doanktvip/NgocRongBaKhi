@@ -31,16 +31,15 @@ import nro.utils.Util;
  */
 public class PlayerService {
 
-    private static PlayerService i;
-
     public PlayerService() {
     }
 
+    private static final class Holder {
+        private static final PlayerService INSTANCE = new PlayerService();
+    }
+
     public static PlayerService gI() {
-        if (i == null) {
-            i = new PlayerService();
-        }
-        return i;
+        return Holder.INSTANCE;
     }
 
     public void sendTNSM(Player player, byte type, long param) {
@@ -53,6 +52,7 @@ public class PlayerService {
                 player.sendMessage(msg);
                 msg.cleanup();
             } catch (Exception e) {
+                Logger.logException(PlayerService.class, e);
             }
         }
     }
@@ -192,6 +192,7 @@ public class PlayerService {
                     int type = player.zone.map.tileMap[player.location.y / 24][player.location.x / 24];
                     player.isFly = type == 0;
                 } catch (Exception e) {
+                    Logger.logException(PlayerService.class, e);
                 }
                 if (player.isFly && player.getMount() == -1) {
                     if (player.nPoint != null && player.nPoint.isBayPhucHoiHpKi) {
@@ -251,6 +252,7 @@ public class PlayerService {
             Service.gI().sendMessAllPlayerInMap(player, msg);
             msg.cleanup();
         } catch (Exception e) {
+            Logger.logException(PlayerService.class, e);
         }
     }
 

@@ -8,7 +8,7 @@ import nro.consts.BossStatus;
 import nro.consts.ConstPlayer;
 import static nro.consts.BossType.PHOBAN;
 import nro.models.boss.Boss_Manager.OtherBossManager;
-import nro.network.Message;
+import nro.protocol.presenter.BossPresenter;
 import java.io.IOException;
 import nro.services.dungeon.SuperDivineWaterService;
 import nro.models.map.Zone;
@@ -119,17 +119,7 @@ public class Pocolo extends Boss {
             this.effectSkill.isCharging = false;
             ChangeMapService.gI().changeMap(this, this.zone, this.location.x, this.location.y);
             this.chat("Xem đây");
-            Message msg;
-            try {
-                msg = new Message(-45);
-                msg.writer().writeByte(4);
-                msg.writer().writeInt((int) this.id);
-                msg.writer().writeShort(83);
-                msg.writer().writeShort(3000);
-                Service.gI().sendMessAllPlayerInMap(this, msg);
-                msg.cleanup();
-            } catch (Exception e) {
-            }
+            BossPresenter.gI().sendPrepareSkill(this, (byte) 4, (short) 83, (short) 3000);
             this.isLaze = true;
             this.lastTimeLaze = System.currentTimeMillis();
         }
@@ -146,22 +136,7 @@ public class Pocolo extends Boss {
         if (this.isLaze && !playerCall.winSTT && Util.canDoWithTime(lastTimeLaze, 3000)) {
             playerCall.winSTT = true;
             playerCall.lastTimeWinSTT = System.currentTimeMillis();
-            Message msg;
-            try {
-                msg = new Message(-60);
-                msg.writer().writeInt((int) this.id); //id pem
-                msg.writer().writeByte(83); //skill pem
-                msg.writer().writeByte(1); //số người pem
-                msg.writer().writeInt((int) playerCall.id); //id ăn pem
-                msg.writer().writeByte(1); //read continue
-                msg.writer().writeByte(1); //type skill
-                msg.writer().writeInt(1_000_000_000); //dame ăn
-                msg.writer().writeBoolean(true); //is die
-                msg.writer().writeBoolean(this.nPoint.isCrit); //crit
-                Service.gI().sendMessAllPlayerInMap(this, msg);
-                msg.cleanup();
-            } catch (IOException e) {
-            }
+            BossPresenter.gI().sendSpecialLaser(this, playerCall, (byte) 83, 1_000_000_000, true, this.nPoint.isCrit);
             playerCall.setDie();
             EffectSkillService.gI().setPKSTT(playerCall, 60000);
             this.chat("Hâyaaaa");

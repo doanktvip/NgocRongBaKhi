@@ -28,17 +28,17 @@ public class ConSoMayManGem implements Runnable {
     public List<ConSoMayManData> players = new ArrayList<>();
     public List<Long> dataKQ_CSMM = new ArrayList<>();
 
-    private static ConSoMayManGem instance;
     private boolean inBettingPhase = true;
 
     private ConSoMayManGem() {
     }
 
+    private static class Holder {
+        private static final ConSoMayManGem INSTANCE = new ConSoMayManGem();
+    }
+
     public static ConSoMayManGem gI() {
-        if (instance == null) {
-            instance = new ConSoMayManGem();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     @Override

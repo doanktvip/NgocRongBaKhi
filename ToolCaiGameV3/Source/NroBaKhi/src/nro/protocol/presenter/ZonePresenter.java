@@ -2,15 +2,22 @@ package nro.protocol.presenter;
 
 import java.util.ArrayList;
 import java.util.List;
+import nro.consts.ConstAchievement;
 import nro.consts.ConstMob;
 import nro.models.boss.BossID;
+import nro.models.bot.BotAttackplayer;
 import nro.models.map.ItemMap;
 import nro.models.map.WayPoint;
 import nro.models.map.Zone;
 import nro.models.mob.Mob;
+import nro.models.mob.bigboss.GauTuongCuop;
 import nro.models.npc.Npc;
+import nro.models.player.Pet;
 import nro.models.player.Player;
 import nro.network.Message;
+import nro.network.MySession;
+import nro.services.AchievementService;
+import nro.services.PlayerService;
 import nro.services.Service;
 import nro.services.map.NpcManager;
 import org.slf4j.Logger;
@@ -228,6 +235,398 @@ public final class ZonePresenter {
             pl.sendMessage(msg);
         } catch (Exception e) {
             log.error("Loi gui mapInfo map {} zone {} cho player {}", zone.map != null ? zone.map.mapId : -1, zone.zoneId, pl.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public static void exitMap(Player player, long playerExitMapId) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-6);
+            msg.writer().writeInt((int) playerExitMapId);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui exitMap (-6) cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public static void sendDisappear(BotAttackplayer bot, Player player) {
+        if (player == null || player.session == null || bot == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-6);
+            msg.writer().writeInt((int) bot.id);
+            player.session.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendDisappear (-6) bot {} cho player {}", bot.id, player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public static void clearMap(Player player) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-22);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui clearMap (-22) cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public static void setPos(Player player, int x, int y) {
+        if (player == null || player.location == null) {
+            return;
+        }
+        player.location.x = x;
+        player.location.y = y;
+        Message msg = null;
+        try {
+            msg = new Message(123);
+            msg.writer().writeInt((int) player.id);
+            msg.writer().writeShort(x);
+            msg.writer().writeShort(y);
+            msg.writer().writeByte(1);
+            Service.gI().sendMessAllPlayerInMap(player, msg);
+        } catch (Exception e) {
+            log.warn("Loi gui setPos (123) cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public static void setPos2(Player player, int x, int y) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(123);
+            msg.writer().writeInt((int) player.id);
+            msg.writer().writeShort(x);
+            msg.writer().writeShort(y);
+            msg.writer().writeByte(1);
+            Service.gI().sendMessAnotherNotMeInMap(player, msg);
+        } catch (Exception e) {
+            log.warn("Loi gui setPos2 (123) cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public static void setPos0(Player player, int x, int y) {
+        if (player == null || player.location == null) {
+            return;
+        }
+        player.location.x = x;
+        player.location.y = y;
+        Message msg = null;
+        try {
+            msg = new Message(123);
+            msg.writer().writeInt((int) player.id);
+            msg.writer().writeShort(x);
+            msg.writer().writeShort(y);
+            msg.writer().writeByte(0);
+            Service.gI().sendMessAllPlayerInMap(player, msg);
+        } catch (Exception e) {
+            log.warn("Loi gui setPos0 (123) cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public static void moveFast(Player pl, int x, int y) {
+        if (pl == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(58);
+            msg.writer().writeInt((int) pl.id);
+            msg.writer().writeShort(x);
+            msg.writer().writeShort(y);
+            msg.writer().writeInt((int) pl.id);
+            pl.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui moveFast (58) cho player {}", pl.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public static void loadMob(Player p, GauTuongCuop gauTuong) {
+        if (p == null || p.session == null || gauTuong == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-13);
+            msg.writer().writeByte(5);
+            msg.writer().writeByte(1);
+            msg.writer().writeShort(gauTuong.id);
+            msg.writer().writeByte(gauTuong.tempId);
+            msg.writer().writeByte(gauTuong.status);
+            msg.writer().writeShort(gauTuong.location.x);
+            msg.writer().writeShort(gauTuong.location.y);
+            msg.writer().writeInt(gauTuong.point.gethp());
+            msg.writer().writeInt(gauTuong.point.getHpFull());
+            msg.writer().writeByte(0);
+            msg.writer().writeInt(gauTuong.level);
+            msg.writer().writeBoolean(true);
+            msg.writer().writeByte(gauTuong.type);
+            p.session.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui loadMob (-13) cho player {}", p.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public static void sendInfoCharMoiToMe(Player plReceive, BotAttackplayer bot) {
+        if (plReceive == null || bot == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-5);
+            msg.writer().writeInt((int) bot.id);
+            msg.writer().writeInt(-1);
+            msg.writer().writeByte(Service.gI().getCurrLevel(bot));
+            msg.writer().writeBoolean(false);
+            msg.writer().writeByte(bot.typePk);
+            msg.writer().writeByte(bot.gender);
+            msg.writer().writeByte(bot.gender);
+            msg.writer().writeShort(bot.head);
+            msg.writer().writeUTF(bot.name);
+            msg.writer().writeInt(bot.nPoint.hp);
+            msg.writer().writeInt(bot.nPoint.hpMax);
+            msg.writer().writeShort(bot.body);
+            msg.writer().writeShort(bot.leg);
+            msg.writer().writeByte(bot.getFlagBag());
+            msg.writer().writeByte(-1);
+            msg.writer().writeShort(bot.location.x);
+            msg.writer().writeShort(bot.location.y);
+            msg.writer().writeShort(0);
+            msg.writer().writeShort(0);
+            msg.writer().writeByte(0);
+            msg.writer().writeByte(0);
+            msg.writer().writeByte(bot.effectSkill != null && bot.effectSkill.isMonkey ? 1 : 0);
+            msg.writer().writeShort(0);
+            msg.writer().writeByte(bot.cFlag);
+            msg.writer().writeByte(0);
+            msg.writer().writeShort(bot.getAura());
+            msg.writer().writeByte(bot.getEffFront());
+            msg.writer().writeShort(bot.getHat());
+            plReceive.sendMessage(msg);
+
+            if (bot.isDie()) {
+                Message dieMsg = new Message(-8);
+                dieMsg.writer().writeInt((int) bot.id);
+                dieMsg.writer().writeByte(0);
+                dieMsg.writer().writeShort(bot.location.x);
+                dieMsg.writer().writeShort(bot.location.y);
+                plReceive.sendMessage(dieMsg);
+                dieMsg.cleanup();
+            }
+        } catch (Exception e) {
+            log.warn("Loi gui sendInfoCharMoiToMe (-5) cho player {}", plReceive.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public static void charDie(Player pl) {
+        if (pl == null || pl.location == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            if (!pl.isPet && !pl.isBot && !pl.isNewPet && pl.isPl()) {
+                msg = new Message(-17);
+                msg.writer().writeByte((int) pl.id);
+                msg.writer().writeShort(pl.location.x);
+                msg.writer().writeShort(pl.location.y);
+                pl.sendMessage(msg);
+                msg.cleanup();
+                msg = null;
+            } else if (pl.isPet) {
+                ((Pet) pl).lastTimeDie = System.currentTimeMillis();
+            }
+            msg = new Message(-8);
+            msg.writer().writeShort((int) pl.id);
+            msg.writer().writeByte(0); // cPk
+            msg.writer().writeShort(pl.location.x);
+            msg.writer().writeShort(pl.location.y);
+            Service.gI().sendMessAnotherNotMeInMap(pl, msg);
+            Service.gI().Send_Info_NV(pl);
+        } catch (Exception e) {
+            log.warn("Loi gui charDie (-17, -8) cho player {}", pl.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public static void hsChar(Player pl, int hp, int mp) {
+        if (pl == null || pl.nPoint == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            pl.setJustRevivaled();
+            pl.nPoint.setHp(hp);
+            pl.nPoint.setMp(mp);
+            if (pl.isPl()) {
+                msg = new Message(-16);
+                pl.sendMessage(msg);
+                msg.cleanup();
+                msg = null;
+                PlayerService.gI().sendInfoHpMpMoney(pl);
+            }
+
+            msg = Service.gI().messageSubCommand((byte) 15);
+            msg.writer().writeInt((int) pl.id);
+            msg.writer().writeInt(hp);
+            msg.writer().writeInt(mp);
+            msg.writer().writeShort(pl.location.x);
+            msg.writer().writeShort(pl.location.y);
+            Service.gI().sendMessAllPlayerInMap(pl, msg);
+
+            Service.gI().Send_Info_NV(pl);
+            PlayerService.gI().sendInfoHpMp(pl);
+            AchievementService.gI().checkDoneTask(pl, ConstAchievement.THANH_HOI_SINH);
+        } catch (Exception e) {
+            log.warn("Loi gui hsChar (-16) cho player {}", pl.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public static void transport(Player pl) {
+        if (pl == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-105);
+            msg.writer().writeShort(pl.maxTime);
+            msg.writer().writeByte(pl.type);
+            pl.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui Transport (-105) cho player {}", pl.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public static void transport(Player pl, int type) {
+        if (pl == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-105);
+            msg.writer().writeShort(pl.maxTime);
+            msg.writer().writeByte(type);
+            pl.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui Transport type (-105) cho player {}", pl.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public static void getPlayerMenu(Player player, int playerId) {
+        if (player == null || player.zone == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-79);
+            Player pl = player.zone.getPlayerInMap(playerId);
+            if (pl != null && (pl.nPoint != null)) {
+                msg.writer().writeInt(playerId);
+                msg.writer().writeLong(pl.nPoint.power);
+                msg.writer().writeUTF(Service.gI().getCurrStrLevel(pl));
+                player.sendMessage(msg);
+            }
+        } catch (Exception e) {
+            log.warn("Loi gui getPlayerMenu (-79) cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public static void switchToCreateChar(MySession session) {
+        if (session == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(2);
+            session.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui switchToCreateChar (2) cho session {}", session.getIP(), e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public static void sendMessage(MySession session, int cmd, String path) {
+        if (session == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(cmd);
+            msg.writer().write(nro.utils.FileIO.readFile(path));
+            session.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendMessage cmd {} tu file {} cho session {}", cmd, path, session.getIP(), e);
         } finally {
             if (msg != null) {
                 msg.cleanup();

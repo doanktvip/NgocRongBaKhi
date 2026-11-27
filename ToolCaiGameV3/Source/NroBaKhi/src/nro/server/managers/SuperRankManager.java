@@ -18,13 +18,12 @@ public class SuperRankManager implements Runnable {
 
     private final List<SuperRank> list;
 
-    private static SuperRankManager instance;
+    private static final class Holder {
+        private static final SuperRankManager INSTANCE = new SuperRankManager();
+    }
 
     public static SuperRankManager gI() {
-        if (instance == null) {
-            instance = new SuperRankManager();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public SuperRankManager() {

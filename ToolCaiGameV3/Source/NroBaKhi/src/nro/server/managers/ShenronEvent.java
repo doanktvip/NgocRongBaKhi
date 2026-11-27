@@ -14,6 +14,7 @@ import nro.services.ItemTimeService;
 import nro.services.Service;
 import nro.models.skill.SkillUtil;
 import nro.utils.Util;
+import nro.utils.Logger;
 
 public class ShenronEvent {
 
@@ -72,7 +73,7 @@ public class ShenronEvent {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(ShenronEvent.class, e);
         }
     }
 
@@ -118,7 +119,7 @@ public class ShenronEvent {
             }
             Service.gI().sendMessAllPlayerInMap(player, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(ShenronEvent.class, e);
         }
     }
 

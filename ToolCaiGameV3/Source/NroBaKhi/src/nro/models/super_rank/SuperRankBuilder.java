@@ -1,8 +1,12 @@
-package nro.systems.matches.dai_hoi_vo_thuat;
+package nro.models.super_rank;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * Domain entity / DTO đại diện cho dữ liệu xếp hạng Siêu Hạng (Super Rank).
+ * Đặt trong tầng models để tầng Repositories có thể sử dụng mà không vi phạm quy tắc phân lớp 1 chiều.
+ */
 @Data
 @NoArgsConstructor
 public class SuperRankBuilder {

@@ -6,6 +6,7 @@ import nro.models.player.Player;
 import nro.server.Manager;
 import nro.network.Message;
 import java.util.ArrayList;
+import nro.utils.Logger;
 
 /**
  *
@@ -16,13 +17,15 @@ import java.util.ArrayList;
 public class FlagBagService {
 
     private final List<FlagBag> flagClan = new ArrayList<>();
-    private static FlagBagService i;
+    private FlagBagService() {
+    }
+
+    private static final class Holder {
+        private static final FlagBagService INSTANCE = new FlagBagService();
+    }
 
     public static FlagBagService gI() {
-        if (i == null) {
-            i = new FlagBagService();
-        }
-        return i;
+        return Holder.INSTANCE;
     }
 
     public void sendIconFlagChoose(Player player, int id) {
@@ -40,6 +43,7 @@ public class FlagBagService {
                 player.sendMessage(msg);
                 msg.cleanup();
             } catch (Exception e) {
+                Logger.logException(FlagBagService.class, e);
             }
         }
     }
@@ -58,6 +62,7 @@ public class FlagBagService {
                 player.sendMessage(msg);
                 msg.cleanup();
             } catch (Exception e) {
+                Logger.logException(FlagBagService.class, e);
             }
         }
     }
@@ -78,6 +83,7 @@ public class FlagBagService {
             pl.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
+            Logger.logException(FlagBagService.class, e);
         }
     }
 

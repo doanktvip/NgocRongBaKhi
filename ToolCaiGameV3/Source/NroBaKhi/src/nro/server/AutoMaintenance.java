@@ -15,16 +15,16 @@ public class AutoMaintenance extends Thread {
     public static volatile boolean AutoMaintenance = false;
     public static final int hours = 4;
     public static final int mins = 30;
-    private static AutoMaintenance instance;
     public static volatile boolean isRunning;
     private long lastAnnouncementTime = 0;
     private boolean hasResetAfterMaintenance = false;
 
+    private static final class Holder {
+        private static final AutoMaintenance INSTANCE = new AutoMaintenance();
+    }
+
     public static AutoMaintenance gI() {
-        if (instance == null) {
-            instance = new AutoMaintenance();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     @Override

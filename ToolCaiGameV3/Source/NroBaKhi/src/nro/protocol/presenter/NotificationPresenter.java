@@ -174,4 +174,151 @@ public final class NotificationPresenter {
             log.warn("Loi gui thong bao cho dang nhap (122) cho session {}", session.getIP(), e);
         }
     }
+
+    public void showYourNumber(Player player, String number, String result, String finish, int type) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-126);
+            msg.writer().writeByte(type);
+            if (type == 0) {
+                msg.writer().writeUTF(number);
+            } else if (type == 1) {
+                msg.writer().writeByte(type);
+                msg.writer().writeUTF(result);
+                msg.writer().writeUTF(finish);
+            }
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui showYourNumber (-126) cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void closePanel(Player pl) {
+        if (pl == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-86);
+            msg.writer().writeByte(7);
+            pl.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui ClosePanel (-86) cho player {}", pl.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void hideWaitDialog(Player pl) {
+        if (pl == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-99);
+            msg.writer().writeByte(-1);
+            pl.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui hideWaitDialog (-99) cho player {}", pl.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public Message showInputText(String title, int maxLength) throws IOException {
+        Message msg = new Message(-71);
+        msg.writer().writeUTF(title);
+        msg.writer().writeShort(maxLength);
+        return msg;
+    }
+
+    public void sendHideNpc(Player player, int npcId, boolean isHide) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-73);
+            msg.writer().writeByte(npcId);
+            msg.writer().writeByte(isHide ? 0 : 1);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendHideNpc (-73) cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendLoginFail(MySession session, boolean isLoggingIn) {
+        if (session == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-102);
+            msg.writer().writeByte(isLoggingIn ? 1 : 0);
+            session.doSendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendLoginFail (-102) cho session {}", session.getIP(), e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendServerAlert(Player player, String text) {
+        if (player == null || text == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(94);
+            msg.writer().writeUTF(text);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendServerAlert (94) cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public Message messageNotLogin(byte command) throws IOException {
+        Message ms = new Message(-29);
+        ms.writer().writeByte(command);
+        return ms;
+    }
+
+    public Message messageNotMap(byte command) throws IOException {
+        Message ms = new Message(-28);
+        ms.writer().writeByte(command);
+        return ms;
+    }
+
+    public Message messageSubCommand(byte command) throws IOException {
+        Message ms = new Message(-30);
+        ms.writer().writeByte(command);
+        return ms;
+    }
+
+    public Message messageReadOpt(byte command) throws IOException {
+        Message ms = new Message(24);
+        ms.writer().writeByte(command);
+        return ms;
+    }
 }

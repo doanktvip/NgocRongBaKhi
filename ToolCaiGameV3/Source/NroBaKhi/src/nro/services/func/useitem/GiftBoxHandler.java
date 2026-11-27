@@ -61,17 +61,12 @@ import nro.services.func.TransactionService;
  */
 public class GiftBoxHandler {
 
-    private static GiftBoxHandler instance;
-    private static final Random rand = new Random();
-
-    private GiftBoxHandler() {
+    private static final class Holder {
+        private static final GiftBoxHandler INSTANCE = new GiftBoxHandler();
     }
 
     public static GiftBoxHandler gI() {
-        if (instance == null) {
-            instance = new GiftBoxHandler();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void openRuongGo(Player player) {
