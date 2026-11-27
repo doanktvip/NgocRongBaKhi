@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Timestamp;
 import nro.data.LocalManager;
+import nro.data.LocalResultSet;
 import nro.models.player.Player;
 import nro.repositories.interfaces.IAccountRepository;
 import nro.utils.Logger;
@@ -17,10 +18,60 @@ import nro.utils.Logger;
  */
 public class AccountRepository implements IAccountRepository {
 
+    public record AccountRecord(
+            int id,
+            boolean isAdmin,
+            long lastTimeLogout,
+            boolean active,
+            int thoiVang,
+            int vnd,
+            int tongnap,
+            long lastTimeLogin,
+            long createTime,
+            boolean banned
+    ) {}
+
     private static final AccountRepository INSTANCE = new AccountRepository();
 
     public static AccountRepository gI() {
         return INSTANCE;
+    }
+
+    /**
+     * Truy vấn thông tin tài khoản theo username & password
+     */
+    public AccountRecord findByCredentials(String username, String password) {
+        LocalResultSet rs = null;
+        try {
+            String sql = "SELECT id, is_admin, last_time_logout, active, thoi_vang, vnd, tongnap, "
+                    + "last_time_login, create_time, ban FROM account WHERE username = ? AND password = ?";
+            rs = LocalManager.executeQuery(sql, username, password);
+            if (!rs.first()) {
+                return null;
+            }
+            Timestamp logoutTs = rs.getTimestamp("last_time_logout");
+            Timestamp loginTs = rs.getTimestamp("last_time_login");
+            Timestamp createTs = rs.getTimestamp("create_time");
+            return new AccountRecord(
+                    rs.getInt("id"),
+                    rs.getBoolean("is_admin"),
+                    logoutTs != null ? logoutTs.getTime() : 0L,
+                    rs.getBoolean("active"),
+                    rs.getInt("thoi_vang"),
+                    rs.getInt("vnd"),
+                    rs.getInt("tongnap"),
+                    loginTs != null ? loginTs.getTime() : 0L,
+                    createTs != null ? createTs.getTime() : System.currentTimeMillis(),
+                    rs.getBoolean("ban")
+            );
+        } catch (Exception e) {
+            Logger.logException(AccountRepository.class, e, "Lỗi findByCredentials username=" + username);
+            return null;
+        } finally {
+            if (rs != null) {
+                rs.dispose();
+            }
+        }
     }
 
     /**

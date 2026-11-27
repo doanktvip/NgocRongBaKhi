@@ -153,8 +153,10 @@ public class ConstMap {
     public static final int HOANG_MAC = 144;
     public static final int VO_DAI_SIEU_CAP = 145;
     public static final int TAY_KARIN = 146;
+    public static final int KHI_GAS_HUY_DIET_149 = 149;
     public static final int HANH_TINH_BILL = 154;
     public static final int HANH_TINH_NGUC_TU = 155;
+    public static final int MAP_UP_PORATA_156 = 156;
     public static final int KHU_HANG_DONG = 160;
     public static final int BIA_RUNG_NGUYEN_THUY = 161;
     public static final int RUNG_NGUYEN_THUY = 162;

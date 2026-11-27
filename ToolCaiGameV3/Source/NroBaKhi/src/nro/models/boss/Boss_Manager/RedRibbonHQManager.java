@@ -1,43 +1,17 @@
 package nro.models.boss.Boss_Manager;
 
-import nro.models.boss.Boss;
-import nro.server.Maintenance;
-import nro.utils.Functions;
-
 public class RedRibbonHQManager extends BossManager {
 
-    private static RedRibbonHQManager instance;
+    private static final class Holder {
+        private static final RedRibbonHQManager INSTANCE = new RedRibbonHQManager();
+    }
 
     public static RedRibbonHQManager gI() {
-        if (instance == null) {
-            instance = new RedRibbonHQManager();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     @Override
     public void run() {
-        while (!Maintenance.isRunning) {
-            try {
-                long st = System.currentTimeMillis();
-                for (int i = this.bosses.size() - 1; i >= 0; i--) {
-                    if (i < this.bosses.size()) {
-                        Boss boss = this.bosses.get(i);
-                        try {
-                            boss.update();
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                            try {
-                                removeBoss(boss);
-                            } catch (Exception ex) {
-                            }
-                        }
-                    }
-                }
-                Functions.sleep(Math.max(150 - (System.currentTimeMillis() - st), 10));
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
+        runManagedLoop(150);
     }
 }

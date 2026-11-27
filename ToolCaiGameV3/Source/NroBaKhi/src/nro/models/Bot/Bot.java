@@ -15,6 +15,7 @@ import nro.services.Service;
 import nro.services.SkillService;
 import nro.models.skill.NClass;
 import nro.models.skill.Skill;
+import nro.shared.concurrency.GameScheduler;
 import nro.utils.Util;
 
 public class Bot extends Player {
@@ -230,7 +231,7 @@ public class Bot extends Player {
     }
 
     public void useSkill(int skillId) {
-        new Thread(() -> {
+        GameScheduler.gI().execute(() -> {
             switch (skillId) {
                 case Skill.BIEN_KHI:
                     EffectSkillService.gI().sendEffectMonkey(this);
@@ -256,7 +257,7 @@ public class Bot extends Player {
                     SkillService.gI().sendPlayerPrepareSkill(this, 3000);
                     break;
             }
-        }).start();
+        });
     }
 
     public String getChat() {

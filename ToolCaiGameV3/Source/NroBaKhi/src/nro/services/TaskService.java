@@ -12,11 +12,14 @@ import nro.consts.ConstAchievement;
 import nro.consts.ConstTaskBadges;
 import nro.models.item.Item;
 import java.io.IOException;
-import java.net.InetAddress;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Consumer;
 import nro.models.map.ItemMap;
 import nro.models.map.Zone;
 import nro.models.mob.Mob;
 import nro.models.npc.Npc;
+import nro.models.player.Inventory;
 import nro.models.task.SideTaskTemplate;
 import nro.models.task.SubTaskMain;
 import nro.models.task.TaskMain;
@@ -43,13 +46,136 @@ public class TaskService {
     private static final byte NMEMBER_DO_TASK_TOGETHER = 2;
     private boolean canNhanCayThong = true;
 
-    private static nro.services.TaskService i;
+    private static final long[] REWARD_SMTN_BY_TASK = {500L, 1000L, 1200L, 3000L, 7000L, 20000L};
+    private final Map<Integer, Consumer<Player>> taskCompletionHandlers = buildTaskCompletionHandlers();
 
-    public static nro.services.TaskService gI() {
-        if (i == null) {
-            i = new nro.services.TaskService();
+    private TaskService() {
+    }
+
+    private static final class Holder {
+        private static final TaskService INSTANCE = new TaskService();
+    }
+
+    public static TaskService gI() {
+        return Holder.INSTANCE;
+    }
+
+    private void sendSubTaskProgress(Player player, String targetName) {
+        if (player == null || player.playerTask == null || player.playerTask.taskMain == null) {
+            return;
         }
-        return i;
+        SubTaskMain sub = player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index);
+        Service.gI().sendThongBao(player, "Bạn đánh được " + sub.count + "/" + sub.maxCount + " " + targetName);
+    }
+
+    private void registerTaskHandlers(Map<Integer, Consumer<Player>> map, Consumer<Player> action, int... taskIds) {
+        for (int id : taskIds) {
+            map.put(id, action);
+        }
+    }
+
+    private Map<Integer, Consumer<Player>> buildTaskCompletionHandlers() {
+        Map<Integer, Consumer<Player>> map = new HashMap<>();
+        map.put(ConstTask.TASK_0_0, pl -> NpcService.gI().createTutorial(pl, -1, transformName(pl,
+                "Làm tốt lắm..\nBây giờ bạn hãy vào nhà ông %2 bên phải để nhận nhiệm vụ mới nhé")));
+        map.put(ConstTask.TASK_0_1, pl -> NpcService.gI().createTutorial(pl, -1, transformName(pl,
+                "Ông %2 đang đứng đợi kìa\nHãy nhấn 2 lần vào để nói chuyện")));
+        map.put(ConstTask.TASK_0_2, pl -> npcSay(pl, ConstTask.NPC_NHA,
+                "Con vừa đi đâu về đó?\nCon hãy đến rương đồ để lấy rađa..\n..sau đó thu hoạch hết đậu trên cây đậu thần đằng kia!"));
+        map.put(ConstTask.TASK_0_5, pl -> npcSay(pl, ConstTask.NPC_NHA,
+                "Tốt lắm, rađa sẽ giúp con thấy được lượng máu và thể lực ở bên góc trái\nBây giờ con hãy đi luyện tập\nCon hãy ra %1, ở đó có những con mộc nhân cho con luyện tập dó\nHãy đốn ngã 5 con mộc nhân cho ông"));
+        map.put(ConstTask.TASK_1_0, pl -> {
+            if (isCurrentTask(pl, ConstTask.TASK_1_0)) {
+                sendSubTaskProgress(pl, "mộc nhân");
+            }
+        });
+        map.put(ConstTask.TASK_1_1, pl -> npcSay(pl, ConstTask.NPC_NHA,
+                "Thể lực của con cũng khá tốt\nCon à, dạo gần đây dân làng của chúng ta gặp phải vài chuyện\nBên cạnh làng ta đột nhiên xuất hiện lũ quái vật\nNó tàn sát dân làng và phá hoại nông sản làng ta\nCon hãy tìm đánh chúng và đem về đây 10 cái đùi gà, 2 ông cháu mình sẽ để dành ăn dần\nĐây là tấm bản đồ của vùng này, con hãy xem để tìm đến %3\nCon có thể sử dụng đậu thần khi hết HP hoặc KI, bằng cách nhấn vào nút có hình trái tim bên góc phải dưới màn hình\nNhanh lên, ông đói lắm rồi"));
+        map.put(ConstTask.TASK_2_1, pl -> {
+            try {
+                InventoryService.gI().subQuantityItemsBag(pl, InventoryService.gI().findItemBag(pl, 73), 10);
+            } catch (Exception ex) {
+                Logger.logException(TaskService.class, ex, "Loi tru dui ga TASK_2_1 cho player " + pl.id);
+            }
+            InventoryService.gI().sendItemBags(pl);
+            Service.gI().dropItemMapForMe(pl, pl.zone.getItemMapByTempId(74));
+            npcSay(pl, ConstTask.NPC_NHA,
+                    "Tốt lắm, đùi gà đây rồi, haha. Ông sẽ nướng tại đống lửa gần kia con có thể ăn bất cứ lúc nào nếu muốn\nÀ cháu này, vừa nãy ông có nghe thấy 1 tiếng động lớn, hình như có 1 vật thể rơi tại %5, con hãy đến kiểm tra xem\nCon cũng có thể dùng tiềm năng bản thân để nâng HP, KI hoặc sức đánh");
+        });
+        map.put(ConstTask.TASK_3_2, pl -> {
+            try {
+                InventoryService.gI().subQuantityItemsBag(pl, InventoryService.gI().findItemBag(pl, 78), 1);
+            } catch (Exception ex) {
+                Logger.logException(TaskService.class, ex, "Loi tru dua be TASK_3_2 cho player " + pl.id);
+            }
+            InventoryService.gI().sendItemBags(pl);
+            Service.gI().sendFlagBag(pl);
+            npcSay(pl, ConstTask.NPC_NHA,
+                    "Có em bé trong phi thuyền rơi xuống à, ông cứ tưởng là sao băng chứ\nÔng sẽ đặt tên cho em nó là Goku, từ giờ nó sẽ là thành viên trong gia đình ta\nNãy ông mới nhận được tin có bầy mãnh thú xuất hiện tại Trạm phi thuyền\nBọn chúng vừa đổ bộ xuống trái đất để trả thù việc con sát hại con chúng\nCon hãy đi tiêu diệt chúng để giúp dân làng tại đó luôn nhé");
+        });
+        registerTaskHandlers(map, pl -> sendSubTaskProgress(pl, "khủng long mẹ"),
+                ConstTask.TASK_4_0, ConstTask.TASK_5_1, ConstTask.TASK_6_1);
+        registerTaskHandlers(map, pl -> sendSubTaskProgress(pl, "lợn lòi mẹ"),
+                ConstTask.TASK_4_1, ConstTask.TASK_5_0, ConstTask.TASK_6_2);
+        registerTaskHandlers(map, pl -> sendSubTaskProgress(pl, "quỷ đất mẹ"),
+                ConstTask.TASK_4_2, ConstTask.TASK_5_2, ConstTask.TASK_6_0);
+        registerTaskHandlers(map, pl -> npcSay(pl, ConstTask.NPC_NHA,
+                "Ông rất tự hào về con\nÔng cho con cuốn bí kíp này để nâng cao võ học\nHãy dùng sức mạnh của mình trừ gian diệt ác bảo vệ dân lành con nhé\nBây giờ con hãy đi tập luyện đi, khi nào mạnh hơn thì quay về đây ông giao cho nhiệm vụ mới\nĐi đi.."),
+                ConstTask.TASK_4_3, ConstTask.TASK_5_3, ConstTask.TASK_6_3);
+        map.put(ConstTask.TASK_7_2, pl -> {
+            Item capsule = ItemService.gI().createNewItem((short) 193, 75);
+            InventoryService.gI().addItemBag(pl, capsule);
+            npcSay(pl, ConstTask.NPC_SHOP_LANG,
+                    "Hiện tại em vẫn khỏe anh ạ, hơi bị trầy xước tí thôi nhưng không sao\nEm thực sự cảm ơn anh đã cứu em, nếu không có anh thì giờ này cũng không biết em sẽ thế nào nữa\nÀ em có cái món này, tuy nó không quá giá trị nhưng em mong anh nhận cho em vui");
+        });
+        map.put(ConstTask.TASK_7_3, pl -> npcSay(pl, ConstTask.NPC_NHA,
+                "Ôi bạn ơi, sức đề kháng bạn yếu là do bạn chưa chơi đồ đấy bạn ạ"));
+        map.put(ConstTask.TASK_8_2, pl -> npcSay(pl, ConstTask.NPC_NHA,
+                "Cháu trai của ông, con làm ông tự hào lắm. Con đã biết dùng sức mạnh của mình để giúp kẻ yếu\nBây giờ con đã trưởng thành thực sự rồi, ông sẽ bàn giao con lại cho %10 - người bạn lâu ngày không gặp của ông\nCon hãy tìm đường tới %11 và gửi lời chào của ông tới lão ấy nhé\nĐi đi con..."));
+        map.put(ConstTask.TASK_9_1, pl -> npcSay(pl, ConstTask.NPC_QUY_LAO,
+                "Chào cậu bé, cháu có phải cháu nội ông %2 phải không?\nTa cũng đã gặp cháu 1 lần hồi cháu còn bé xíu à\nBây giờ cháu muốn ta nhận cháu làm đệ tử à? Ta cũng không biết thực lực của cháu hiện tại như nào nữa\nCháu bé hãy đi đánh mấy con %12 ở quanh đây thể hiện tài năng và ta sẽ coi như đó là học phí nhé"));
+        map.put(ConstTask.TASK_10_2, pl -> {
+            Item skill2 = ItemService.gI().createNewItem((short) (pl.gender == 0 ? 94 : pl.gender == 1 ? 101 : 108), 1);
+            InventoryService.gI().addItemBag(pl, skill2);
+            npcSay(pl, ConstTask.NPC_QUY_LAO,
+                    "Tốt lắm, bây giờ con đã chính thức trở thành đệ tử của ta\nTa sẽ dạy con 1 tuyệt chiêu đặc biệt của ta\nBây giờ con hãy đi kết bạn với những người xung quanh đây đi, thêm 1 người bạn bớt 1 kẻ thù mà con\nMà lưu ý là tránh kết bạn với những người có bang hội nhé, họ không là kẻ thù cũng không nên là bạn");
+        });
+        map.put(ConstTask.TASK_11_3, pl -> npcSay(pl, ConstTask.NPC_QUY_LAO,
+                "Giờ đây xã giao của con đã tiến bộ hơn rất nhiều rồi\nBây giờ con hãy về nhà xin ông %2 rằng con sẽ vào bang hội nhé\nTa sợ lão ấy không đồng ý lại quay sang trách móc cái thân già này..\nĐi đi con, nói khéo lão ấy nhé."));
+        map.put(ConstTask.TASK_12_1, pl -> npcSay(pl, ConstTask.NPC_NHA,
+                "Con muốn tham gia vào bang hội á? Haizz, cái lão già này lại dạy hư cháu ông rồi\nCon muốn thì cũng được thôi, nhưng con phải biết lựa chọn được bang hội nào tốt đấy nhé..\n..xã hội này có nhiều thành phần lắm, cũng chỉ vì an nguy của con nên ông chỉ biết dặn dò vậy\nChúc con may mắn trên con đường con chọn, mà luôn nhớ rằng con phải là 1 công dân tốt đấy nhé.."));
+        map.put(ConstTask.TASK_12_2, pl -> npcSay(pl, ConstTask.NPC_QUY_LAO,
+                "Cuối cùng lão ấy cũng đồng ý rồi à? Tốt lắm\nBây giờ con hãy cùng những người bạn con vừa kết bạn tạo thành 1 bang àội đi nhé\nKhi nào đủ 5 thành viên bang hãy tới đây ta s   iao nhiệm vụ cho tất cả các con"));
+        map.put(ConstTask.TASK_13_1, pl -> npcSay(pl, ConstTask.NPC_QUY_LAO,
+                "Tốt lắm, con đã có những người đồng đội kề vai sát cánh rồi\nBây giờ con và 3 người họ hãy thể hiện tinh thần đoàn kết đi nào\nCách phối hợp nhau làm nhiệm vụ, cách cư xử với nhau đó là hiện thân của tâm tính mỗi người\nCác con hãy đối nhân xử thế với nhau, hãy cùng hợp sức tiêu diệt lũ quái vật nhé"));
+        map.put(ConstTask.TASK_14_3, pl -> npcSay(pl, ConstTask.NPC_QUY_LAO,
+                "Giỏi lắm các con!\n...Hiện tại có vài chủng quái vật mới đổ bộ lên hành tinh chúng ta\nCon hãy cùng 3 người trong bang lên đường tiêu diệt chúng nhé\nDân chúng đặt niềm tin vào các con hết đấy..\nĐi đi..."));
+        map.put(ConstTask.TASK_15_3, pl -> npcSay(pl, ConstTask.NPC_QUY_LAO,
+                "Giỏi lắm các con\nCòn 1 vài con quái vật đầu sỏ nữa\nCon hãy tiêu diệt nốt chúng đi nhé.."));
+        map.put(ConstTask.TASK_16_3, pl -> npcSay(pl, ConstTask.NPC_QUY_LAO,
+                "Con thực sự làm ta ngạc nhiên đấy, không uổng công ta truyền dạy võ công\nBên ngoài còn rất nhiều kẻ thù nguy hiểm, nên con phải không ngừng luyện tập nhé\nLại có chuyện xảy ra rồi, Cui - một người họ hàng xa của họ hàng ta - đang gặp chuyện\nCon hãy tới thành phố Vegeta hỏi thăm tình hình cậu ta nhé! Đi đi con.."));
+        map.put(ConstTask.TASK_17_1, pl -> npcSay(pl, ConstNpc.CUI,
+                "Chào cậu, cậu là đệ tử của %10 phải không\nBọn người ngoài hành tinh cầm đầu bởi tên Fide đã và đang đổ bộ vào quê hương của tôi..\n..chúng tàn sát hết dân lành và hủy hoại quê hương chúng tôi\nCậu hãy giúp tôi 1 tay tiêu diệt bọn chúng nhé"));
+        map.put(ConstTask.TASK_18_5, pl -> npcSay(pl, ConstTask.NPC_QUY_LAO,
+                "Cảm ơn cậu đã hỗ trợ tôi tiêu diệt bọn lính tay sai Fide\n3 tên cầm đầu chúng đang tức giận lắm, tôi thì không đủ mạnh để chống lại bọn chúng\n..."));
+        map.put(ConstTask.TASK_19_3, pl -> npcSay(pl, ConstTask.NPC_QUY_LAO,
+                "Cảm ơn cậu đã tiêu diệt giúp tôi lũ đệ tử của Fide\nDưới trướng Fide còn có 1 đội gồm 5 thành viên được chúng gọi là Tiều Đội Sát Thủ\nChúng rất mạnh và rất trung thành với tên Fide\nBọn chúng vừa được cử tới đi trả thù cho 3 tên đệ tử cậu vừa tiêu diệt\nHãy chống lại bọn chúng giúp tôi nhé...."));
+        map.put(ConstTask.TASK_20_6, pl -> npcSay(pl, ConstTask.NPC_QUY_LAO, "NgocRongOnline"));
+        map.put(ConstTask.TASK_21_4, pl -> npcSay(pl, ConstTask.NPC_QUY_LAO, "null\nnull\nnull"));
+        map.put(ConstTask.TASK_22_0, pl -> npcSay(pl, ConstTask.NPC_NHA, "Ngon"));
+        map.put(ConstTask.TASK_22_1, pl -> npcSay(pl, ConstNpc.CALICK, ConstNpc.CALICK_KE_CHUYEN));
+        map.put(ConstTask.TASK_22_2, pl -> npcSay(pl, ConstNpc.QUY_LAO_KAME, "I a cờ bú"));
+        map.put(ConstTask.TASK_22_3, pl -> npcSay(pl, ConstNpc.BUNMA_TL, "Mau đi tiêu diệt 1000 xên cấp 1 đi em"));
+        map.put(ConstTask.TASK_22_5, pl -> npcSay(pl, ConstNpc.BUNMA_TL, "Đến Thành Phố Phía Đông tiêu diệt Tokuda à nhầm Dr.Kore và đàn em của hắn."));
+        map.put(ConstTask.TASK_23_4, pl -> npcSay(pl, ConstNpc.BUNMA_TL, "Bọn Android đã xuất hiện tại sân sau siêu thị mau đi trừ khử chúng"));
+        map.put(ConstTask.TASK_24_4, pl -> npcSay(pl, ConstNpc.BUNMA_TL, "Quá ghê gớm =))"));
+        map.put(ConstTask.TASK_25_5, pl -> npcSay(pl, ConstNpc.BUNMA_TL, "Cũng ra gì đấy! Khét đấy nhề!"));
+        map.put(ConstTask.TASK_26_5, pl -> npcSay(pl, ConstNpc.BUNMA_TL, "Hãy đến võ đài xên bọ hung và tiêu diệt 7 đứa con của nó"));
+        map.put(ConstTask.TASK_27_0, pl -> npcSay(pl, ConstNpc.THAN_MEO_KARIN, "Tốt lắm! Bây giờ con hãy tìm cho ta 500 viên capsulue kì bí"));
+        map.put(ConstTask.TASK_27_6, pl -> npcSay(pl, ConstNpc.BUNMA_TL,
+                "Vào lúc 12h trưa các ngày, bạn đến gặp NPC Ô sin tại map Đại hội võ thuật. sau đó bạn đến các tầng của map để tiêu diệt các mục tiêu:\n"
+                + "Hạ 25 Drabura\nHạ 25 Bui Bui\nHạ 25 Bui Bui lần 2\nHạ 25 Yacon\nHạ 25 Drabura lần 2\nHạ 50 Mabư"));
+        return Map.copyOf(map);
     }
 
     public TaskMain getTaskMainById(Player player, int id) {
@@ -618,446 +744,9 @@ public class TaskService {
     private boolean doneTask(Player player, int idTaskCustom) {
         if (TaskService.gI().isCurrentTask(player, idTaskCustom)) {
             this.addDoneSubTask(player, 1);
-            switch (idTaskCustom) {
-                case ConstTask.TASK_0_0:
-                    NpcService.gI().createTutorial(player, -1, transformName(player, "Làm tốt lắm..\n"
-                            + "Bây giờ bạn hãy vào nhà ông %2 bên phải để nhận nhiệm vụ mới nhé"));
-                    break;
-                case ConstTask.TASK_0_1:
-                    NpcService.gI().createTutorial(player, -1, transformName(player, "Ông %2 đang đứng đợi kìa\n"
-                            + "Hãy nhấn 2 lần vào để nói chuyện"));
-                    break;
-                case ConstTask.TASK_0_2:
-                    npcSay(player, ConstTask.NPC_NHA,
-                            "Con vừa đi đâu về đó?\n"
-                            + "Con hãy đến rương đồ để lấy rađa..\n"
-                            + "..sau đó thu hoạch hết đậu trên cây đậu thần đằng kia!");
-                    break;
-                case ConstTask.TASK_0_3:
-                    break;
-                case ConstTask.TASK_0_4:
-                    break;
-                case ConstTask.TASK_0_5:
-                    npcSay(player, ConstTask.NPC_NHA,
-                            "Tốt lắm, rađa sẽ giúp con thấy được lượng máu và thể lực ở bên góc trái\n"
-                            + "Bây giờ con hãy đi luyện tập\n"
-                            + "Con hãy ra %1, ở đó có những con mộc nhân cho con luyện tập dó\n"
-                            + "Hãy đốn ngã 5 con mộc nhân cho ông");
-                    break;
-                //--------------------------------------------------------------
-                case ConstTask.TASK_1_0:
-                    if (isCurrentTask(player, idTaskCustom)) {
-                        Service.gI().sendThongBao(player, "Bạn đánh được "
-                                + player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).count + "/"
-                                + player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).maxCount + " mộc nhân");
-                    }
-                    break;
-                case ConstTask.TASK_1_1:
-                    npcSay(player, ConstTask.NPC_NHA,
-                            "Thể lực của con cũng khá tốt\n"
-                            + "Con à, dạo gần đây dân làng của chúng ta gặp phải vài chuyện\n"
-                            + "Bên cạnh làng ta đột nhiên xuất hiện lũ quái vật\n"
-                            + "Nó tàn sát dân làng và phá hoại nông sản làng ta\n"
-                            + "Con hãy tìm đánh chúng và đem về đây 10 cái đùi gà, 2 ông cháu mình sẽ để dành ăn dần\n"
-                            + "Đây là tấm bản đồ của vùng này, con hãy xem để tìm đến %3\n"
-                            + "Con có thể sử dụng đậu thần khi hết HP hoặc KI, bằng cách nhấn vào nút có hình trái tim "
-                            + "bên góc phải dưới màn hình\n"
-                            + "Nhanh lên, ông đói lắm rồi");
-                    break;
-                //--------------------------------------------------------------
-                case ConstTask.TASK_2_0:
-                    break;
-                case ConstTask.TASK_2_1:
-                    try {
-                    InventoryService.gI().subQuantityItemsBag(player, InventoryService.gI().findItemBag(player, 73), 10);
-                } catch (Exception ex) {
-                }
-                InventoryService.gI().sendItemBags(player);
-                Service.gI().dropItemMapForMe(player, player.zone.getItemMapByTempId(74));
-                npcSay(player, ConstTask.NPC_NHA,
-                        "Tốt lắm, đùi gà đây rồi, haha. Ông sẽ nướng tại đống lửa gần kia con có thể ăn bất cứ lúc nào nếu muốn\n"
-                        + "À cháu này, vừa nãy ông có nghe thấy 1 tiếng động lớn, hình như có 1 vật thể rơi tại %5, con hãy đến kiểm tra xem\n"
-                        + "Con cũng có thể dùng tiềm năng bản thân để nâng HP, KI hoặc sức đánh");
-                break;
-                case ConstTask.TASK_3_0:
-                    break;
-                case ConstTask.TASK_3_1:
-                    break;
-                case ConstTask.TASK_3_2:
-                    try {
-                    InventoryService.gI().subQuantityItemsBag(player, InventoryService.gI().findItemBag(player, 78), 1);
-                } catch (Exception ex) {
-                }
-                InventoryService.gI().sendItemBags(player);
-                Service.gI().sendFlagBag(player);
-                npcSay(player, ConstTask.NPC_NHA,
-                        "Có em bé trong phi thuyền rơi xuống à, ông cứ tưởng là sao băng chứ\n"
-                        + "Ông sẽ đặt tên cho em nó là Goku, từ giờ nó sẽ là thành viên trong gia đình ta\n"
-                        + "Nãy ông mới nhận được tin có bầy mãnh thú xuất hiện tại Trạm phi thuyền\n"
-                        + "Bọn chúng vừa đổ bộ xuống trái đất để trả thù việc con sát hại con chúng\n"
-                        + "Con hãy đi tiêu diệt chúng để giúp dân làng tại đó luôn nhé");
-                break;
-                //--------------------------------------------------------------
-                case ConstTask.TASK_4_0:
-                case ConstTask.TASK_5_1:
-                case ConstTask.TASK_6_1:
-                    if (isCurrentTask(player, idTaskCustom)) {
-                        Service.gI().sendThongBao(player, "Bạn đánh được "
-                                + player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).count + "/"
-                                + player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).maxCount
-                                + " khủng long mẹ");
-                    }
-                    break;
-                case ConstTask.TASK_4_1:
-                case ConstTask.TASK_5_0:
-                case ConstTask.TASK_6_2:
-                    if (isCurrentTask(player, idTaskCustom)) {
-                        Service.gI().sendThongBao(player, "Bạn đánh được "
-                                + player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).count + "/"
-                                + player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).maxCount
-                                + " lợn lòi mẹ");
-                    }
-                    break;
-                case ConstTask.TASK_4_2:
-                case ConstTask.TASK_5_2:
-                case ConstTask.TASK_6_0:
-                    if (isCurrentTask(player, idTaskCustom)) {
-                        Service.gI().sendThongBao(player, "Bạn đánh được "
-                                + player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).count + "/"
-                                + player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).maxCount
-                                + " quỷ đất mẹ");
-                    }
-                    break;
-                case ConstTask.TASK_4_3:
-                case ConstTask.TASK_5_3:
-                case ConstTask.TASK_6_3:
-                    npcSay(player, ConstTask.NPC_NHA,
-                            "Ông rất tự hào về con\n"
-                            + "Ông cho con cuốn bí kíp này để nâng cao võ học\n"
-                            + "Hãy dùng sức mạnh của mình trừ gian diệt ác bảo vệ dân lành con nhé\n"
-                            + "Bây giờ con hãy đi tập luyện đi, khi nào mạnh hơn thì quay về đây ông giao cho nhiệm vụ mới\n"
-                            + "Đi đi..");
-                    break;
-                //--------------------------------------------------------------
-                case ConstTask.TASK_7_0:
-                    break;
-                case ConstTask.TASK_7_1:
-                    break;
-                case ConstTask.TASK_7_2:
-                    Item capsule = ItemService.gI().createNewItem((short) 193, 75);
-                    InventoryService.gI().addItemBag(player, capsule);
-                    npcSay(player, ConstTask.NPC_SHOP_LANG,
-                            "Hiện tại em vẫn khỏe anh ạ, hơi bị trầy xước tí thôi nhưng không sao\n"
-                            + "Em thực sự cảm ơn anh đã cứu em, nếu không có anh thì giờ này cũng không biết em sẽ thế nào nữa\n"
-                            + "À em có cái món này, tuy nó không quá giá trị nhưng em mong anh nhận cho em vui");
-                    break;
-                case ConstTask.TASK_7_3:
-                    npcSay(player, ConstTask.NPC_NHA,
-                            "Ôi bạn ơi, sức đề kháng bạn yếu là do bạn chưa chơi đồ đấy bạn ạ");
-                //--------------------------------------------------------------
-                case ConstTask.TASK_8_0:
-                    break;
-                case ConstTask.TASK_8_1:
-                    break;
-                case ConstTask.TASK_8_2:
-                    npcSay(player, ConstTask.NPC_NHA,
-                            "Cháu trai của ông, con làm ông tự hào lắm. Con đã biết dùng sức mạnh của mình để giúp kẻ yếu\n"
-                            + "Bây giờ con đã trưởng thành thực sự rồi, ông sẽ bàn giao con lại cho %10 - người "
-                            + "bạn lâu ngày không gặp của ông\n"
-                            + "Con hãy tìm đường tới %11 và gửi lời chào của ông tới lão ấy nhé\n"
-                            + "Đi đi con...");
-                //--------------------------------------------------------------
-                case ConstTask.TASK_9_0:
-                    break;
-                case ConstTask.TASK_9_1:
-                    npcSay(player, ConstTask.NPC_QUY_LAO,
-                            "Chào cậu bé, cháu có phải cháu nội ông %2 phải không?\n"
-                            + "Ta cũng đã gặp cháu 1 lần hồi cháu còn bé xíu à\n"
-                            + "Bây giờ cháu muốn ta nhận cháu làm đệ tử à? Ta cũng không biết thực lực của cháu hiện tại như nào nữa\n"
-                            + "Cháu bé hãy đi đánh mấy con %12 ở quanh đây thể hiện tài năng và ta sẽ coi như đó là học phí nhé");
-                    break;
-                //--------------------------------------------------------------
-                case ConstTask.TASK_10_0:
-                    break;
-                case ConstTask.TASK_10_1:
-                    break;
-                case ConstTask.TASK_10_2:
-                    Item skill2 = ItemService.gI().createNewItem((short) (player.gender == 0 ? 94 : player.gender == 1 ? 101 : 108), 1);
-                    InventoryService.gI().addItemBag(player, skill2);
-                    npcSay(player, ConstTask.NPC_QUY_LAO,
-                            "Tốt lắm, bây giờ con đã chính thức trở thành đệ tử của ta\n"
-                            + "Ta sẽ dạy con 1 tuyệt chiêu đặc biệt của ta\n"
-                            + "Bây giờ con hãy đi kết bạn với những người xung quanh đây đi, thêm 1 người bạn bớt 1 kẻ thù mà con\n"
-                            + "Mà lưu ý là tránh kết bạn với những người có bang hội nhé, họ không là kẻ thù cũng không nên là bạn");
-                    break;
-                //--------------------------------------------------------------
-                case ConstTask.TASK_11_0:
-                    break;
-                case ConstTask.TASK_11_1:
-                    break;
-                case ConstTask.TASK_11_2:
-                    break;
-                case ConstTask.TASK_11_3:
-                    npcSay(player, ConstTask.NPC_QUY_LAO,
-                            "Giờ đây xã giao của con đã tiến bộ hơn rất nhiều rồi\n"
-                            + "Bây giờ con hãy về nhà xin ông %2 rằng con sẽ vào bang hội nhé\n"
-                            + "Ta sợ lão ấy không đồng ý lại quay sang trách móc cái thân già này..\n"
-                            + "Đi đi con, nói khéo lão ấy nhé.");
-                    break;
-                case ConstTask.TASK_12_0:
-                    break;
-                case ConstTask.TASK_12_1:
-                    npcSay(player, ConstTask.NPC_NHA,
-                            "Con muốn tham gia vào bang hội á? Haizz, cái lão già này lại dạy hư cháu ông rồi\n"
-                            + "Con muốn thì cũng được thôi, nhưng con phải biết lựa chọn được bang hội nào tốt đấy nhé..\n"
-                            + "..xã hội này có nhiều thành phần lắm, cũng chỉ vì an nguy của con nên ông chỉ biết dặn dò vậy\n"
-                            + "Chúc con may mắn trên con đường con chọn, mà luôn nhớ rằng con phải là 1 công dân tốt đấy nhé..");
-                    break;
-                case ConstTask.TASK_12_2:
-                    npcSay(player, ConstTask.NPC_QUY_LAO,
-                            "Cuối cùng lão ấy cũng đồng ý rồi à? Tốt lắm\n"
-                            + "Bây giờ con hãy cùng những người bạn con vừa kết bạn tạo thành 1 bang àội đi nhé\n"
-                            + "Khi nào đủ 5 thành viên bang hãy tới đây ta s   iao nhiệm vụ cho tất cả các con");
-                    break;
-                case ConstTask.TASK_13_0:
-                    break;
-                case ConstTask.TASK_13_1:
-                    npcSay(player, ConstTask.NPC_QUY_LAO,
-                            "Tốt lắm, con đã có những người đồng đội kề vai sát cánh rồi\n"
-                            + "Bây giờ con và 3 người họ hãy thể hiện tinh thần đoàn kết đi nào\n"
-                            + "Cách phối hợp nhau làm nhiệm vụ, cách cư xử với nhau đó là hiện thân của tâm tính mỗi người\n"
-                            + "Các con hãy đối nhân xử thế với nhau, hãy cùng hợp sức tiêu diệt lũ quái vật nhé");
-                    break;
-                //--------------------------------------------------------------
-                case ConstTask.TASK_14_0:
-                    break;
-                case ConstTask.TASK_14_1:
-                    break;
-                case ConstTask.TASK_14_2: //heo rừng
-                    break;
-                case ConstTask.TASK_14_3:
-                    npcSay(player, ConstTask.NPC_QUY_LAO,
-                            "Giỏi lắm các con!\n"
-                            + "...Hiện tại có vài chủng quái vật mới đổ bộ lên hành tinh chúng ta\n"
-                            + "Con hãy cùng 3 người trong bang lên đường tiêu diệt chúng nhé\n"
-                            + "Dân chúng đặt niềm tin vào các con hết đấy..\n"
-                            + "Đi đi...");
-                    break;
-                //--------------------------------------------------------------
-                case ConstTask.TASK_15_0:
-                    break;
-                case ConstTask.TASK_15_1: //bulon
-                    break;
-                case ConstTask.TASK_15_2:
-                    break;
-                case ConstTask.TASK_15_3:
-                    npcSay(player, ConstTask.NPC_QUY_LAO,
-                            "Giỏi lắm các con\n"
-                            + "Còn 1 vài con quái vật đầu sỏ nữa\n"
-                            + "Con hãy tiêu diệt nốt chúng đi nhé..");
-                    break;
-                //--------------------------------------------------------------
-                case ConstTask.TASK_16_0:
-                    break;
-                case ConstTask.TASK_16_1:
-                    break;
-                case ConstTask.TASK_16_2:
-                    break;
-                case ConstTask.TASK_16_3:
-                    npcSay(player, ConstTask.NPC_QUY_LAO,
-                            "Con thực sự làm ta ngạc nhiên đấy, không uổng công ta truyền dạy võ công\n"
-                            + "Bên ngoài còn rất nhiều kẻ thù nguy hiểm, nên con phải không ngừng luyện tập nhé\n"
-                            + "Lại có chuyện xảy ra rồi, Cui - một người họ hàng xa của họ hàng ta - đang gặp chuyện\n"
-                            + "Con hãy tới thành phố Vegeta hỏi thăm tình hình cậu ta nhé! Đi đi con..");
-                    break;
-                //--------------------------------------------------------------
-                case ConstTask.TASK_17_0:
-                    break;
-                case ConstTask.TASK_17_1:
-                    npcSay(player, ConstNpc.CUI,
-                            "Chào cậu, cậu là đệ tử của %10 phải không\n"
-                            + "Bọn người ngoài hành tinh cầm đầu bởi tên Fide đã và đang đổ bộ vào quê hương của tôi..\n"
-                            + "..chúng tàn sát hết dân lành và hủy hoại quê hương chúng tôi\n"
-                            + "Cậu hãy giúp tôi 1 tay tiêu diệt bọn chúng nhé"); //need retext
-                    break;
-                //--------------------------------------------------------------
-                case ConstTask.TASK_18_0:
-                    break;
-                case ConstTask.TASK_18_1:
-                    break;
-                case ConstTask.TASK_18_2:
-                    break;
-                case ConstTask.TASK_18_3:
-                    break;
-                case ConstTask.TASK_18_4:
-                    break;
-                case ConstTask.TASK_18_5:
-                    npcSay(player, ConstTask.NPC_QUY_LAO,
-                            "Cảm ơn cậu đã hỗ trợ tôi tiêu diệt bọn lính tay sai Fide\n"
-                            + "3 tên cầm đầu chúng đang tức giận lắm, tôi thì không đủ mạnh để chống lại bọn chúng\n"
-                            + "...");
-                    break;
-                //--------------------------------------------------------------
-                case ConstTask.TASK_19_0:
-                    break;
-                case ConstTask.TASK_19_1:
-                    break;
-                case ConstTask.TASK_19_2:
-                    break;
-                case ConstTask.TASK_19_3:
-                    npcSay(player, ConstTask.NPC_QUY_LAO,
-                            "Cảm ơn cậu đã tiêu diệt giúp tôi lũ đệ tử của Fide\n"
-                            + "Dưới trướng Fide còn có 1 đội gồm 5 thành viên được chúng gọi là Tiều Đội Sát Thủ\n"
-                            + "Chúng rất mạnh và rất trung thành với tên Fide\n"
-                            + "Bọn chúng vừa được cử tới đi trả thù cho 3 tên đệ tử cậu vừa tiêu diệt\n"
-                            + "Hãy chống lại bọn chúng giúp tôi nhé....");
-                    break;
-                //--------------------------------------------------------------
-                case ConstTask.TASK_20_0:
-                    break;
-                case ConstTask.TASK_20_1:
-                    break;
-                case ConstTask.TASK_20_2:
-                    break;
-                case ConstTask.TASK_20_3:
-                    break;
-                case ConstTask.TASK_20_4:
-                    break;
-                case ConstTask.TASK_20_5:
-                    break;
-                case ConstTask.TASK_20_6:
-                    npcSay(player, ConstTask.NPC_QUY_LAO,
-                            "NgocRongOnline");
-                    break;
-                //--------------------------------------------------------------
-                case ConstTask.TASK_21_0:
-                    break;
-                case ConstTask.TASK_21_1:
-                    break;
-                case ConstTask.TASK_21_2:
-                    break;
-                case ConstTask.TASK_21_3:
-                    break;
-                case ConstTask.TASK_21_4:
-                    npcSay(player, ConstTask.NPC_QUY_LAO,
-                            "null\n"
-                            + "null\n"
-                            + "null");
-                    break;
-                //--------------------------------------------------------------
-                case ConstTask.TASK_22_0:
-                    npcSay(player, ConstTask.NPC_NHA, "Ngon");
-                    break;
-                case ConstTask.TASK_22_1:
-                    npcSay(player, ConstNpc.CALICK, ConstNpc.CALICK_KE_CHUYEN);
-                    break;
-                case ConstTask.TASK_22_2:
-                    npcSay(player, ConstNpc.QUY_LAO_KAME, "I a cờ bú");
-                    break;
-                case ConstTask.TASK_22_3:
-                    npcSay(player, ConstNpc.BUNMA_TL, "Mau đi tiêu diệt 1000 xên cấp 1 đi em");
-                    break;
-                case ConstTask.TASK_22_4:
-                    break;
-                case ConstTask.TASK_22_5:
-                    npcSay(player, ConstNpc.BUNMA_TL, "Đến Thành Phố Phía Đông tiêu diệt Tokuda à nhầm Dr.Kore và đàn em của hắn.");
-                //--------------------------------------------------------------
-                case ConstTask.TASK_23_0:
-                    break;
-                case ConstTask.TASK_23_1:
-                    break;
-                case ConstTask.TASK_23_2:
-                    break;
-                case ConstTask.TASK_23_3:
-                    break;
-                case ConstTask.TASK_23_4:
-                    npcSay(player, ConstNpc.BUNMA_TL, "Bọn Android đã xuất hiện tại sân sau siêu thị mau đi trừ khử chúng");
-                    break;
-                //--------------------------------------------------------------
-                case ConstTask.TASK_24_0:
-                    break;
-                case ConstTask.TASK_24_1:
-                    break;
-                case ConstTask.TASK_24_2:
-                    break;
-                case ConstTask.TASK_24_3:
-                    break;
-                case ConstTask.TASK_24_4:
-                    npcSay(player, ConstNpc.BUNMA_TL,
-                            "Quá ghê gớm =))");
-                    break;
-                //---------------------------   
-                case ConstTask.TASK_25_0:
-                    break;
-                case ConstTask.TASK_25_1:
-                    break;
-                case ConstTask.TASK_25_2:
-                    break;
-                case ConstTask.TASK_25_3:
-                    break;
-                case ConstTask.TASK_25_4:
-                    break;
-                case ConstTask.TASK_25_5:
-                    npcSay(player, ConstNpc.BUNMA_TL,
-                            "Cũng ra gì đấy! Khét đấy nhề!");
-                    break;
-                //-----------------
-                case ConstTask.TASK_26_0:
-                    break;
-                case ConstTask.TASK_26_1:
-                    break;
-                case ConstTask.TASK_26_2:
-                    break;
-                case ConstTask.TASK_26_3:
-                    break;
-                case ConstTask.TASK_26_4:
-                    break;
-                case ConstTask.TASK_26_5:
-                    npcSay(player, ConstNpc.BUNMA_TL,
-                            "Hãy đến võ đài xên bọ hung và tiêu diệt 7 đứa con của nó");
-                    break;
-                //---------------------------------
-                case ConstTask.TASK_27_0:
-                    npcSay(player, ConstNpc.THAN_MEO_KARIN,
-                            "Tốt lắm! Bây giờ con hãy tìm cho ta 500 viên capsulue kì bí");
-                    break;
-                case ConstTask.TASK_27_1:
-                    break;
-                case ConstTask.TASK_27_2:
-                    break;
-                case ConstTask.TASK_27_3:
-                    break;
-                case ConstTask.TASK_27_4:
-                    break;
-                case ConstTask.TASK_27_5:
-                    break;
-                case ConstTask.TASK_27_6:
-                    npcSay(player, ConstNpc.BUNMA_TL,
-                            "Vào lúc 12h trưa các ngày, bạn đến gặp NPC Ô sin tại map Đại hội võ thuật. sau đó bạn đến các tầng của map để tiêu diệt các mục tiêu:\n"
-                            + "Hạ 25 Drabura\n"
-                            + "Hạ 25 Bui Bui\n"
-                            + "Hạ 25 Bui Bui lần 2\n"
-                            + "Hạ 25 Yacon\n"
-                            + "Hạ 25 Drabura lần 2\n"
-                            + "Hạ 50 Mabư");
-                    break;
-                //----
-                case ConstTask.TASK_28_0:
-                    break;
-                case ConstTask.TASK_28_1:
-                    break;
-                case ConstTask.TASK_28_2:
-                    break;
-                case ConstTask.TASK_28_3:
-                    break;
-                case ConstTask.TASK_28_4:
-                    break;
-                case ConstTask.TASK_28_5:
-                    break;
-                case ConstTask.TASK_28_6:
-                    break;
-                case ConstTask.TASK_28_7:
-                    break;
+            Consumer<Player> handler = taskCompletionHandlers.get(idTaskCustom);
+            if (handler != null) {
+                handler.accept(player);
             }
             InventoryService.gI().sendItemBags(player);
             return true;
@@ -1072,50 +761,17 @@ public class TaskService {
         NpcService.gI().createTutorial(player, avatar, text);
     }
 
-    public void loadTask() {
-        try {
-            String correctIP = "36.50.135.149";
-            InetAddress localhost = InetAddress.getLocalHost();
-            String hostAddress = localhost.getHostAddress();
-
-            if (!hostAddress.equals(correctIP)) {
-                System.exit(1);
-            }
-        } catch (Exception e) {
-            System.exit(1);
-        }
-    }
-
     private void rewardDoneTask(Player player) {
-        switch (player.playerTask.taskMain.id) {
-            case 0:
-                Service.gI().addSMTN(player, (byte) 0, 500, false);
-                Service.gI().addSMTN(player, (byte) 1, 500, false);
-                break;
-            case 1:
-                Service.gI().addSMTN(player, (byte) 0, 1000, false);
-                Service.gI().addSMTN(player, (byte) 1, 1000, false);
-                break;
-            case 2:
-                Service.gI().addSMTN(player, (byte) 0, 1200, false);
-                Service.gI().addSMTN(player, (byte) 1, 1200, false);
-                break;
-            case 3:
-                Service.gI().addSMTN(player, (byte) 0, 3000, false);
-                Service.gI().addSMTN(player, (byte) 1, 3000, false);
-                break;
-            case 4:
-                Service.gI().addSMTN(player, (byte) 0, 7000, false);
-                Service.gI().addSMTN(player, (byte) 1, 7000, false);
-                break;
-            case 5:
-                Service.gI().addSMTN(player, (byte) 0, 20000, false);
-                Service.gI().addSMTN(player, (byte) 1, 20000, false);
-                break;
+        int taskId = player.playerTask.taskMain.id;
+        if (taskId >= 0 && taskId < REWARD_SMTN_BY_TASK.length) {
+            long smtn = REWARD_SMTN_BY_TASK[taskId];
+            Service.gI().addSMTN(player, (byte) 0, smtn, false);
+            Service.gI().addSMTN(player, (byte) 1, smtn, false);
         }
-        if (player.playerTask.taskMain.id > 0 && player.playerTask.taskMain.id < 25) {
-            Service.gI().addSMTN(player, (byte) 2, 500L * (player.playerTask.taskMain.id + 1), false);
-            player.inventory.gold += (player.playerTask.taskMain.id < 5 && player.playerTask.taskMain.id >= 0) ? 100000 * (player.playerTask.taskMain.id + 1) : 500000;
+        if (taskId > 0 && taskId < 25) {
+            Service.gI().addSMTN(player, (byte) 2, 500L * (taskId + 1), false);
+            long goldReward = (taskId < 5) ? 100_000L * (taskId + 1) : 500_000L;
+            player.inventory.gold = Math.min(Inventory.LIMIT_GOLD, player.inventory.gold + goldReward);
             Service.gI().sendMoney(player);
         }
     }

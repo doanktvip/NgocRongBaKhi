@@ -7,7 +7,8 @@ import nro.network.Message;
 import nro.network.MySession;
 import nro.server.Client;
 import nro.services.PlayerService;
-import nro.utils.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Presenter responsible for serializing and dispatching system notifications,
@@ -17,6 +18,7 @@ import nro.utils.Logger;
  */
 public final class NotificationPresenter {
 
+    private static final Logger log = LoggerFactory.getLogger(NotificationPresenter.class);
     private static final NotificationPresenter INSTANCE = new NotificationPresenter();
 
     private NotificationPresenter() {
@@ -40,7 +42,7 @@ public final class NotificationPresenter {
             pl.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi gui thong bao (-25) cho player {}", pl.id, e);
         }
     }
 
@@ -73,7 +75,7 @@ public final class NotificationPresenter {
             PlayerService.gI().sendMessageAllPlayer(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi gui thong bao toan server (-25)", e);
         }
     }
 
@@ -107,7 +109,7 @@ public final class NotificationPresenter {
             pl.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            Logger.logException(NotificationPresenter.class, e);
+            log.warn("Loi gui hop thoai (-26) cho player {}", pl.id, e);
         }
     }
 
@@ -125,7 +127,7 @@ public final class NotificationPresenter {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi gui hop thoai (-26) cho session {}", session.getIP(), e);
         }
     }
 
@@ -144,6 +146,7 @@ public final class NotificationPresenter {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (IOException e) {
+            log.warn("Loi gui bang thong bao (-70) cho player {}", player.id, e);
         }
     }
 
@@ -168,7 +171,7 @@ public final class NotificationPresenter {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            Logger.logException(NotificationPresenter.class, e);
+            log.warn("Loi gui thong bao cho dang nhap (122) cho session {}", session.getIP(), e);
         }
     }
 }

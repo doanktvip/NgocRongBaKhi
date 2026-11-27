@@ -2,7 +2,6 @@ package nro.utils;
 
 import java.util.Random;
 import java.util.regex.Pattern;
-import nro.models.player.Player;
 
 /**
  *
@@ -34,8 +33,8 @@ public class Functions {
             + ")\\b";
     private static final Pattern pattern = Pattern.compile(REGEX);
 
-    public static boolean isSpam(Player player, String text) {
-        return pattern.matcher(text).find() && !"spamcc".equals(player.name);
+    public static boolean isSpam(String playerName, String text) {
+        return text != null && pattern.matcher(text).find() && !"spamcc".equals(playerName);
     }
 
     public static int maxint(long n) {

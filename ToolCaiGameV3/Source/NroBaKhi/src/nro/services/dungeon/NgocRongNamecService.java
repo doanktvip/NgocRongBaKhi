@@ -18,6 +18,8 @@ import nro.utils.Util;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  *
@@ -27,14 +29,23 @@ import java.util.List;
 
 public class NgocRongNamecService implements Runnable {
 
-    private static NgocRongNamecService instance;
+    private static final Logger log = LoggerFactory.getLogger(NgocRongNamecService.class);
+
+    private NgocRongNamecService() {
+    }
+
+    private static final class Holder {
+        private static final NgocRongNamecService INSTANCE = createInitialized();
+
+        private static NgocRongNamecService createInitialized() {
+            NgocRongNamecService svc = new NgocRongNamecService();
+            svc.initNgocRongNamec((byte) 0);
+            return svc;
+        }
+    }
 
     public static NgocRongNamecService gI() {
-        if (instance == null) {
-            instance = new NgocRongNamecService();
-            instance.initNgocRongNamec((byte) 0);
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public int mapNrNamec[] = {-1, -1, -1, -1, -1, -1, -1};
@@ -246,7 +257,7 @@ public class NgocRongNamecService implements Runnable {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi xu ly NgocRongNamecService", e);
         }
         return getDisPlayer(pl, id, temp);
     }
@@ -286,7 +297,7 @@ public class NgocRongNamecService implements Runnable {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi xu ly NgocRongNamecService", e);
         }
         if (isReinit) {
             return getDisStone(pl, id, (short) 362);
@@ -332,7 +343,7 @@ public class NgocRongNamecService implements Runnable {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi xu ly NgocRongNamecService", e);
         }
         return "Hóa thạch Ngọc Rồng:Namếc ( ? m)";
     }
@@ -401,7 +412,7 @@ public class NgocRongNamecService implements Runnable {
             }
             return false;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi kiem tra dieu kien NgocRongNamecService", e);
             return false;
         }
     }
@@ -422,8 +433,11 @@ public class NgocRongNamecService implements Runnable {
                 }
 
                 Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
             } catch (Exception e) {
-            e.printStackTrace();
+                log.error("Loi vong lap NgocRongNamecService", e);
             }
         }
     }

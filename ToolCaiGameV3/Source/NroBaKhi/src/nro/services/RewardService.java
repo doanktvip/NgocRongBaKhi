@@ -6,7 +6,9 @@ import nro.models.item.Item.ItemOption;
 import nro.models.player.Player;
 import nro.utils.Util;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  *
@@ -21,17 +23,15 @@ public class RewardService {
         // picolo
         {{135, 138, 1, 1000}, {133, 136, 1, 1000}, {134, 137, 1, 1000}} // kakarot - cadic - nappa
     };
-    private static RewardService I;
-
     private RewardService() {
+    }
 
+    private static final class Holder {
+        private static final RewardService INSTANCE = new RewardService();
     }
 
     public static RewardService gI() {
-        if (RewardService.I == null) {
-            RewardService.I = new RewardService();
-        }
-        return RewardService.I;
+        return Holder.INSTANCE;
     }
 
     //========================LUCKY ROUND========================
@@ -221,1451 +221,249 @@ public class RewardService {
         SetClothes(item.template.id, item.template.type, item.itemOptions, minPercent, maxPercent);
     }
 
+    private static final Map<Integer, int[][]> CLOTHES_BASE_OPTIONS = buildClothesBaseOptions();
+    private static final Map<Integer, int[][]> DESTROY_CLOTHES_OPTIONS = buildDestroyClothesOptions();
+
+    private static Map<Integer, int[][]> buildClothesBaseOptions() {
+        Map<Integer, int[][]> m = new HashMap<>();
+        // Áo (option 47: Giáp)
+        putOpts(m, 0, new int[]{47, 2});
+        putOpts(m, 33, new int[]{47, 4});
+        putOpts(m, 3, new int[]{47, 8});
+        putOpts(m, 34, new int[]{47, 16});
+        putOpts(m, 136, new int[]{47, 24});
+        putOpts(m, 137, new int[]{47, 40});
+        putOpts(m, 138, new int[]{47, 60});
+        putOpts(m, 139, new int[]{47, 90});
+        putOpts(m, 230, new int[]{47, 200});
+        putOpts(m, 231, new int[]{47, 250});
+        putOpts(m, 232, new int[]{47, 300});
+        putOpts(m, 233, new int[]{47, 400});
+        putOpts(m, 1, new int[]{47, 2});
+        putOpts(m, 41, new int[]{47, 4});
+        putOpts(m, 4, new int[]{47, 8});
+        putOpts(m, 42, new int[]{47, 16});
+        putOpts(m, 152, new int[]{47, 24});
+        putOpts(m, 153, new int[]{47, 40});
+        putOpts(m, 154, new int[]{47, 60});
+        putOpts(m, 155, new int[]{47, 90});
+        putOpts(m, 234, new int[]{47, 200});
+        putOpts(m, 235, new int[]{47, 250});
+        putOpts(m, 236, new int[]{47, 300});
+        putOpts(m, 237, new int[]{47, 400});
+        putOpts(m, 2, new int[]{47, 3});
+        putOpts(m, 49, new int[]{47, 5});
+        putOpts(m, 5, new int[]{47, 10});
+        putOpts(m, 50, new int[]{47, 20});
+        putOpts(m, 168, new int[]{47, 30});
+        putOpts(m, 169, new int[]{47, 50});
+        putOpts(m, 170, new int[]{47, 70});
+        putOpts(m, 171, new int[]{47, 100});
+        putOpts(m, 238, new int[]{47, 230});
+        putOpts(m, 239, new int[]{47, 280});
+        putOpts(m, 240, new int[]{47, 330});
+        putOpts(m, 241, new int[]{47, 450});
+        putOpts(m, 555, new int[]{47, 600}, new int[]{21, 15});
+        putOpts(m, 557, new int[]{47, 600}, new int[]{21, 15});
+        putOpts(m, 559, new int[]{47, 700}, new int[]{21, 15});
+
+        // Quần (option 6: HP, option 27: HP hồi/30s)
+        putOpts(m, 6, new int[]{6, 30});
+        putOpts(m, 35, new int[]{6, 150}, new int[]{27, 12});
+        putOpts(m, 9, new int[]{6, 300}, new int[]{27, 40});
+        putOpts(m, 36, new int[]{6, 600}, new int[]{27, 120});
+        putOpts(m, 140, new int[]{6, 1400}, new int[]{27, 280});
+        putOpts(m, 141, new int[]{6, 3000}, new int[]{27, 600});
+        putOpts(m, 142, new int[]{6, 6000}, new int[]{27, 1200});
+        putOpts(m, 143, new int[]{6, 10000}, new int[]{27, 2000});
+        putOpts(m, 242, new int[]{6, 14000}, new int[]{27, 2500});
+        putOpts(m, 243, new int[]{6, 18000}, new int[]{27, 3000});
+        putOpts(m, 244, new int[]{6, 22000}, new int[]{27, 3500});
+        putOpts(m, 245, new int[]{6, 26000}, new int[]{27, 4000});
+        putOpts(m, 7, new int[]{6, 20});
+        putOpts(m, 43, new int[]{6, 25}, new int[]{27, 10});
+        putOpts(m, 10, new int[]{6, 120}, new int[]{27, 28});
+        putOpts(m, 44, new int[]{6, 250}, new int[]{27, 100});
+        putOpts(m, 156, new int[]{6, 600}, new int[]{27, 240});
+        putOpts(m, 157, new int[]{6, 1200}, new int[]{27, 480});
+        putOpts(m, 158, new int[]{6, 2400}, new int[]{27, 960});
+        putOpts(m, 159, new int[]{6, 4800}, new int[]{27, 1800});
+        putOpts(m, 246, new int[]{6, 13000}, new int[]{27, 2200});
+        putOpts(m, 247, new int[]{6, 17000}, new int[]{27, 2700});
+        putOpts(m, 248, new int[]{6, 21000}, new int[]{27, 3200});
+        putOpts(m, 249, new int[]{6, 25000}, new int[]{27, 3700});
+        putOpts(m, 8, new int[]{6, 20});
+        putOpts(m, 51, new int[]{6, 20}, new int[]{27, 8});
+        putOpts(m, 11, new int[]{6, 100}, new int[]{27, 20});
+        putOpts(m, 52, new int[]{6, 200}, new int[]{27, 80});
+        putOpts(m, 172, new int[]{6, 500}, new int[]{27, 200});
+        putOpts(m, 173, new int[]{6, 1000}, new int[]{27, 400});
+        putOpts(m, 174, new int[]{6, 2000}, new int[]{27, 800});
+        putOpts(m, 175, new int[]{6, 4000}, new int[]{27, 1600});
+        putOpts(m, 250, new int[]{6, 12000}, new int[]{27, 2100});
+        putOpts(m, 251, new int[]{6, 16000}, new int[]{27, 2600});
+        putOpts(m, 252, new int[]{6, 20000}, new int[]{27, 3100});
+        putOpts(m, 253, new int[]{6, 24000}, new int[]{27, 3600});
+        putOpts(m, 556, new int[]{6, 39000}, new int[]{27, 6000}, new int[]{21, 15});
+        putOpts(m, 558, new int[]{6, 37500}, new int[]{27, 5600}, new int[]{21, 15});
+        putOpts(m, 560, new int[]{6, 36000}, new int[]{27, 5400}, new int[]{21, 15});
+
+        // Găng (option 0: SĐ)
+        putOpts(m, 21, new int[]{0, 4});
+        putOpts(m, 24, new int[]{0, 7});
+        putOpts(m, 37, new int[]{0, 14});
+        putOpts(m, 38, new int[]{0, 28});
+        putOpts(m, 144, new int[]{0, 55});
+        putOpts(m, 145, new int[]{0, 110});
+        putOpts(m, 146, new int[]{0, 220});
+        putOpts(m, 147, new int[]{0, 530});
+        putOpts(m, 254, new int[]{0, 680});
+        putOpts(m, 255, new int[]{0, 1000});
+        putOpts(m, 256, new int[]{0, 1500});
+        putOpts(m, 257, new int[]{0, 2200});
+        putOpts(m, 22, new int[]{0, 3});
+        putOpts(m, 46, new int[]{0, 6});
+        putOpts(m, 25, new int[]{0, 12});
+        putOpts(m, 45, new int[]{0, 24});
+        putOpts(m, 160, new int[]{0, 50});
+        putOpts(m, 161, new int[]{0, 100});
+        putOpts(m, 162, new int[]{0, 200});
+        putOpts(m, 163, new int[]{0, 500});
+        putOpts(m, 258, new int[]{0, 630});
+        putOpts(m, 259, new int[]{0, 950});
+        putOpts(m, 260, new int[]{0, 1450});
+        putOpts(m, 261, new int[]{0, 2150});
+        putOpts(m, 23, new int[]{0, 5});
+        putOpts(m, 53, new int[]{0, 8});
+        putOpts(m, 26, new int[]{0, 16});
+        putOpts(m, 54, new int[]{0, 32});
+        putOpts(m, 176, new int[]{0, 60});
+        putOpts(m, 177, new int[]{0, 120});
+        putOpts(m, 178, new int[]{0, 240});
+        putOpts(m, 179, new int[]{0, 560});
+        putOpts(m, 262, new int[]{0, 700});
+        putOpts(m, 263, new int[]{0, 1050});
+        putOpts(m, 264, new int[]{0, 1550});
+        putOpts(m, 265, new int[]{0, 2250});
+        putOpts(m, 562, new int[]{0, 3300}, new int[]{21, 17});
+        putOpts(m, 564, new int[]{0, 3200}, new int[]{21, 17});
+        putOpts(m, 566, new int[]{0, 3400}, new int[]{21, 17});
+
+        // Giày (option 7: KI, option 28: KI hồi/30s)
+        putOpts(m, 27, new int[]{7, 10});
+        putOpts(m, 30, new int[]{7, 25}, new int[]{28, 5});
+        putOpts(m, 39, new int[]{7, 120}, new int[]{28, 24});
+        putOpts(m, 40, new int[]{7, 250}, new int[]{28, 50});
+        putOpts(m, 148, new int[]{7, 500}, new int[]{28, 100});
+        putOpts(m, 149, new int[]{7, 1200}, new int[]{28, 240});
+        putOpts(m, 150, new int[]{7, 2400}, new int[]{28, 480});
+        putOpts(m, 151, new int[]{7, 5000}, new int[]{28, 1000});
+        putOpts(m, 266, new int[]{7, 9000}, new int[]{28, 1500});
+        putOpts(m, 267, new int[]{7, 14000}, new int[]{28, 2000});
+        putOpts(m, 268, new int[]{7, 19000}, new int[]{28, 2500});
+        putOpts(m, 269, new int[]{7, 24000}, new int[]{28, 3000});
+        putOpts(m, 28, new int[]{7, 15});
+        putOpts(m, 47, new int[]{7, 30}, new int[]{28, 6});
+        putOpts(m, 31, new int[]{7, 150}, new int[]{28, 30});
+        putOpts(m, 48, new int[]{7, 300}, new int[]{28, 60});
+        putOpts(m, 164, new int[]{7, 600}, new int[]{28, 120});
+        putOpts(m, 165, new int[]{7, 1500}, new int[]{28, 300});
+        putOpts(m, 166, new int[]{7, 3000}, new int[]{28, 600});
+        putOpts(m, 167, new int[]{7, 6000}, new int[]{28, 1200});
+        putOpts(m, 270, new int[]{7, 10000}, new int[]{28, 1700});
+        putOpts(m, 271, new int[]{7, 15000}, new int[]{28, 2200});
+        putOpts(m, 272, new int[]{7, 20000}, new int[]{28, 2700});
+        putOpts(m, 273, new int[]{7, 25000}, new int[]{28, 3200});
+        putOpts(m, 29, new int[]{7, 10});
+        putOpts(m, 55, new int[]{7, 20}, new int[]{28, 4});
+        putOpts(m, 32, new int[]{7, 100}, new int[]{28, 20});
+        putOpts(m, 56, new int[]{7, 200}, new int[]{28, 40});
+        putOpts(m, 180, new int[]{7, 400}, new int[]{28, 80});
+        putOpts(m, 181, new int[]{7, 1000}, new int[]{28, 200});
+        putOpts(m, 182, new int[]{7, 2000}, new int[]{28, 400});
+        putOpts(m, 183, new int[]{7, 4000}, new int[]{28, 800});
+        putOpts(m, 274, new int[]{7, 8000}, new int[]{28, 1300});
+        putOpts(m, 275, new int[]{7, 13000}, new int[]{28, 1800});
+        putOpts(m, 276, new int[]{7, 18000}, new int[]{28, 2300});
+        putOpts(m, 277, new int[]{7, 23000}, new int[]{28, 2800});
+        putOpts(m, 563, new int[]{7, 36000}, new int[]{28, 4500}, new int[]{21, 14});
+        putOpts(m, 565, new int[]{7, 37500}, new int[]{28, 4800}, new int[]{21, 14});
+        putOpts(m, 567, new int[]{7, 34500}, new int[]{28, 4200}, new int[]{21, 14});
+
+        // Rada (option 14: Crit)
+        putOpts(m, 12, new int[]{14, 1});
+        putOpts(m, 57, new int[]{14, 2});
+        putOpts(m, 58, new int[]{14, 3});
+        putOpts(m, 59, new int[]{14, 4});
+        putOpts(m, 184, new int[]{14, 5});
+        putOpts(m, 185, new int[]{14, 6});
+        putOpts(m, 186, new int[]{14, 7});
+        putOpts(m, 187, new int[]{14, 8});
+        putOpts(m, 278, new int[]{14, 9});
+        putOpts(m, 279, new int[]{14, 10});
+        putOpts(m, 280, new int[]{14, 11});
+        putOpts(m, 281, new int[]{14, 12});
+        putOpts(m, 561, new int[]{14, 15}, new int[]{21, 18});
+        return Map.copyOf(m);
+    }
+
+    private static Map<Integer, int[][]> buildDestroyClothesOptions() {
+        Map<Integer, int[][]> m = new HashMap<>();
+        putOpts(m, 561, new int[]{14, 16}, new int[]{21, 18});
+        putOpts(m, 650, new int[]{47, 1100}, new int[]{21, 5}, new int[]{30, 1});
+        putOpts(m, 652, new int[]{47, 1000}, new int[]{21, 5}, new int[]{30, 1});
+        putOpts(m, 654, new int[]{47, 1300}, new int[]{21, 5}, new int[]{30, 1});
+        putOpts(m, 651, new int[]{22, 100}, new int[]{27, 25000}, new int[]{21, 5}, new int[]{30, 1});
+        putOpts(m, 653, new int[]{22, 90}, new int[]{27, 22000}, new int[]{21, 5}, new int[]{30, 1});
+        putOpts(m, 655, new int[]{22, 80}, new int[]{27, 24000}, new int[]{21, 5}, new int[]{30, 1});
+        putOpts(m, 657, new int[]{0, 7000}, new int[]{21, 5}, new int[]{30, 1});
+        putOpts(m, 659, new int[]{0, 6500}, new int[]{21, 5}, new int[]{30, 1});
+        putOpts(m, 661, new int[]{0, 7500}, new int[]{21, 5}, new int[]{30, 1});
+        putOpts(m, 658, new int[]{23, 80}, new int[]{28, 22000}, new int[]{21, 5}, new int[]{30, 1});
+        putOpts(m, 660, new int[]{23, 90}, new int[]{28, 25000}, new int[]{21, 5}, new int[]{30, 1});
+        putOpts(m, 662, new int[]{23, 85}, new int[]{28, 20000}, new int[]{21, 5}, new int[]{30, 1});
+        putOpts(m, 656, new int[]{14, 18}, new int[]{21, 5}, new int[]{30, 1});
+        return Map.copyOf(m);
+    }
+
+    private static void putOpts(Map<Integer, int[][]> map, int tempId, int[]... opts) {
+        map.put(tempId, opts);
+    }
+
     // chỉ số cơ bản: hp, ki, hồi phục, sđ, crit
     private static void SetClothes(int tempId, int type, List<ItemOption> list,
             int minPercent, int maxPercent) {
-        int[][] option_param = {{-1, -1}, {-1, -1}, {-1, -1}, {-1, -1}, {-1, -1}};
-        switch (type) {
-            case 0: // áo
-                option_param[0][0] = 47; // giáp
-                switch (tempId) {
-                    case 0:
-                        option_param[0][1] = 2;
-                        break;
-                    case 33:
-                        option_param[0][1] = 4;
-                        break;
-                    case 3:
-                        option_param[0][1] = 8;
-                        break;
-                    case 34:
-                        option_param[0][1] = 16;
-                        break;
-                    case 136:
-                        option_param[0][1] = 24;
-                        break;
-                    case 137:
-                        option_param[0][1] = 40;
-                        break;
-                    case 138:
-                        option_param[0][1] = 60;
-                        break;
-                    case 139:
-                        option_param[0][1] = 90;
-                        break;
-                    case 230:
-                        option_param[0][1] = 200;
-                        break;
-                    case 231:
-                        option_param[0][1] = 250;
-                        break;
-                    case 232:
-                        option_param[0][1] = 300;
-                        break;
-                    case 233:
-                        option_param[0][1] = 400;
-                        break;
-                    case 1:
-                        option_param[0][1] = 2;
-                        break;
-                    case 41:
-                        option_param[0][1] = 4;
-                        break;
-                    case 4:
-                        option_param[0][1] = 8;
-                        break;
-                    case 42:
-                        option_param[0][1] = 16;
-                        break;
-                    case 152:
-                        option_param[0][1] = 24;
-                        break;
-                    case 153:
-                        option_param[0][1] = 40;
-                        break;
-                    case 154:
-                        option_param[0][1] = 60;
-                        break;
-                    case 155:
-                        option_param[0][1] = 90;
-                        break;
-                    case 234:
-                        option_param[0][1] = 200;
-                        break;
-                    case 235:
-                        option_param[0][1] = 250;
-                        break;
-                    case 236:
-                        option_param[0][1] = 300;
-                        break;
-                    case 237:
-                        option_param[0][1] = 400;
-                        break;
-                    case 2:
-                        option_param[0][1] = 3;
-                        break;
-                    case 49:
-                        option_param[0][1] = 5;
-                        break;
-                    case 5:
-                        option_param[0][1] = 10;
-                        break;
-                    case 50:
-                        option_param[0][1] = 20;
-                        break;
-                    case 168:
-                        option_param[0][1] = 30;
-                        break;
-                    case 169:
-                        option_param[0][1] = 50;
-                        break;
-                    case 170:
-                        option_param[0][1] = 70;
-                        break;
-                    case 171:
-                        option_param[0][1] = 100;
-                        break;
-                    case 238:
-                        option_param[0][1] = 230;
-                        break;
-                    case 239:
-                        option_param[0][1] = 280;
-                        break;
-                    case 240:
-                        option_param[0][1] = 330;
-                        break;
-                    case 241:
-                        option_param[0][1] = 450;
-                        break;
-                    case 555: // áo thần trái đất
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-
-                        option_param[0][1] = 600;
-                        option_param[2][1] = 15;
-                        break;
-                    case 557: // áo thần namếc
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-
-                        option_param[0][1] = 600;
-                        option_param[2][1] = 15;
-                        break;
-                    case 559: // áo thần xayda
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-
-                        option_param[0][1] = 700;
-                        option_param[2][1] = 15;
-                        break;
-                    case 650: // áo huỷ diệt trái đất
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-                        option_param[3][0] = 30; // Không thể giao dịch
-
-                        option_param[0][1] = 1100;
-                        option_param[2][1] = 5;
-                        option_param[3][1] = 1;
-                        break;
-                    case 652: // áo huỷ diệt namếc
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-                        option_param[3][0] = 30; // Không thể giao dịch
-
-                        option_param[0][1] = 1000;
-                        option_param[2][1] = 5;
-                        option_param[3][1] = 1;
-                        break;
-                    case 654: // áo huỷ diệt xayda
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-                        option_param[3][0] = 30; // Không thể giao dịch
-
-                        option_param[0][1] = 1300;
-                        option_param[2][1] = 5;
-                        option_param[3][1] = 1;
-                        break;
-                }
-                break;
-            case 1: // quần
-                option_param[0][0] = 6; // hp
-                option_param[1][0] = 27; // hp hồi/30s
-                switch (tempId) {
-                    case 6:
-                        option_param[0][1] = 30;
-                        break;
-                    case 35:
-                        option_param[0][1] = 150;
-                        option_param[1][1] = 12;
-                        break;
-                    case 9:
-                        option_param[0][1] = 300;
-                        option_param[1][1] = 40;
-                        break;
-                    case 36:
-                        option_param[0][1] = 600;
-                        option_param[1][1] = 120;
-                        break;
-                    case 140:
-                        option_param[0][1] = 1400;
-                        option_param[1][1] = 280;
-                        break;
-                    case 141:
-                        option_param[0][1] = 3000;
-                        option_param[1][1] = 600;
-                        break;
-                    case 142:
-                        option_param[0][1] = 6000;
-                        option_param[1][1] = 1200;
-                        break;
-                    case 143:
-                        option_param[0][1] = 10000;
-                        option_param[1][1] = 2000;
-                        break;
-                    case 242:
-                        option_param[0][1] = 14000;
-                        option_param[1][1] = 2500;
-                        break;
-                    case 243:
-                        option_param[0][1] = 18000;
-                        option_param[1][1] = 3000;
-                        break;
-                    case 244:
-                        option_param[0][1] = 22000;
-                        option_param[1][1] = 3500;
-                        break;
-                    case 245:
-                        option_param[0][1] = 26000;
-                        option_param[1][1] = 4000;
-                        break;
-                    case 7:
-                        option_param[0][1] = 20;
-                        break;
-                    case 43:
-                        option_param[0][1] = 25;
-                        option_param[1][1] = 10;
-                        break;
-                    case 10:
-                        option_param[0][1] = 120;
-                        option_param[1][1] = 28;
-                        break;
-                    case 44:
-                        option_param[0][1] = 250;
-                        option_param[1][1] = 100;
-                        break;
-                    case 156:
-                        option_param[0][1] = 600;
-                        option_param[1][1] = 240;
-                        break;
-                    case 157:
-                        option_param[0][1] = 1200;
-                        option_param[1][1] = 480;
-                        break;
-                    case 158:
-                        option_param[0][1] = 2400;
-                        option_param[1][1] = 960;
-                        break;
-                    case 159:
-                        option_param[0][1] = 4800;
-                        option_param[1][1] = 1800;
-                        break;
-                    case 246:
-                        option_param[0][1] = 13000;
-                        option_param[1][1] = 2200;
-                        break;
-                    case 247:
-                        option_param[0][1] = 17000;
-                        option_param[1][1] = 2700;
-                        break;
-                    case 248:
-                        option_param[0][1] = 21000;
-                        option_param[1][1] = 3200;
-                        break;
-                    case 249:
-                        option_param[0][1] = 25000;
-                        option_param[1][1] = 3700;
-                        break;
-                    case 8:
-                        option_param[0][1] = 20;
-                        break;
-                    case 51:
-                        option_param[0][1] = 20;
-                        option_param[1][1] = 8;
-                        break;
-                    case 11:
-                        option_param[0][1] = 100;
-                        option_param[1][1] = 20;
-                        break;
-                    case 52:
-                        option_param[0][1] = 200;
-                        option_param[1][1] = 80;
-                        break;
-                    case 172:
-                        option_param[0][1] = 500;
-                        option_param[1][1] = 200;
-                        break;
-                    case 173:
-                        option_param[0][1] = 1000;
-                        option_param[1][1] = 400;
-                        break;
-                    case 174:
-                        option_param[0][1] = 2000;
-                        option_param[1][1] = 800;
-                        break;
-                    case 175:
-                        option_param[0][1] = 4000;
-                        option_param[1][1] = 1600;
-                        break;
-                    case 250:
-                        option_param[0][1] = 12000;
-                        option_param[1][1] = 2100;
-                        break;
-                    case 251:
-                        option_param[0][1] = 16000;
-                        option_param[1][1] = 2600;
-                        break;
-                    case 252:
-                        option_param[0][1] = 20000;
-                        option_param[1][1] = 3100;
-                        break;
-                    case 253:
-                        option_param[0][1] = 24000;
-                        option_param[1][1] = 3600;
-                        break;
-                    case 556: // quần thần trái đất
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-
-                        option_param[0][1] = 39000;
-                        option_param[1][1] = 6000;
-                        option_param[2][1] = 15;
-                        break;
-                    case 558: // quần thần namếc
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-
-                        option_param[0][1] = 37500;
-                        option_param[1][1] = 5600;
-                        option_param[2][1] = 15;
-                        break;
-                    case 560: // quần thần xayda
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-
-                        option_param[0][1] = 36000;
-                        option_param[1][1] = 5400;
-                        option_param[2][1] = 15;
-                        break;
-                    case 651: // quần huỷ diệt trái đất
-                        option_param[0][0] = 22; // hp
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-                        option_param[3][0] = 30; // không thể gd
-
-                        option_param[0][1] = 100;
-                        option_param[1][1] = 25000;
-                        option_param[2][1] = 5;
-                        option_param[3][1] = 1;
-                        break;
-                    case 653: // quần huỷ diệt namếc
-                        option_param[0][0] = 22; // hp
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-                        option_param[3][0] = 30; // không thể gd
-
-                        option_param[0][1] = 90;
-                        option_param[1][1] = 22000;
-                        option_param[2][1] = 5;
-                        option_param[3][1] = 1;
-                        break;
-                    case 655: // quần huỷ diệt xayda
-                        option_param[0][0] = 22; // hp
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-                        option_param[3][0] = 30; // không thể gd
-
-                        option_param[0][1] = 80;
-                        option_param[1][1] = 24000;
-                        option_param[2][1] = 5;
-                        option_param[3][1] = 1;
-                        break;
-                }
-                break;
-            case 2: // găng
-                option_param[0][0] = 0; // sđ
-                switch (tempId) {
-                    case 21:
-                        option_param[0][1] = 4;
-                        break;
-                    case 24:
-                        option_param[0][1] = 7;
-                        break;
-                    case 37:
-                        option_param[0][1] = 14;
-                        break;
-                    case 38:
-                        option_param[0][1] = 28;
-                        break;
-                    case 144:
-                        option_param[0][1] = 55;
-                        break;
-                    case 145:
-                        option_param[0][1] = 110;
-                        break;
-                    case 146:
-                        option_param[0][1] = 220;
-                        break;
-                    case 147:
-                        option_param[0][1] = 530;
-                        break;
-                    case 254:
-                        option_param[0][1] = 680;
-                        break;
-                    case 255:
-                        option_param[0][1] = 1000;
-                        break;
-                    case 256:
-                        option_param[0][1] = 1500;
-                        break;
-                    case 257:
-                        option_param[0][1] = 2200;
-                        break;
-                    case 22:
-                        option_param[0][1] = 3;
-                        break;
-                    case 46:
-                        option_param[0][1] = 6;
-                        break;
-                    case 25:
-                        option_param[0][1] = 12;
-                        break;
-                    case 45:
-                        option_param[0][1] = 24;
-                        break;
-                    case 160:
-                        option_param[0][1] = 50;
-                        break;
-                    case 161:
-                        option_param[0][1] = 100;
-                        break;
-                    case 162:
-                        option_param[0][1] = 200;
-                        break;
-                    case 163:
-                        option_param[0][1] = 500;
-                        break;
-                    case 258:
-                        option_param[0][1] = 630;
-                        break;
-                    case 259:
-                        option_param[0][1] = 950;
-                        break;
-                    case 260:
-                        option_param[0][1] = 1450;
-                        break;
-                    case 261:
-                        option_param[0][1] = 2150;
-                        break;
-                    case 23:
-                        option_param[0][1] = 5;
-                        break;
-                    case 53:
-                        option_param[0][1] = 8;
-                        break;
-                    case 26:
-                        option_param[0][1] = 16;
-                        break;
-                    case 54:
-                        option_param[0][1] = 32;
-                        break;
-                    case 176:
-                        option_param[0][1] = 60;
-                        break;
-                    case 177:
-                        option_param[0][1] = 120;
-                        break;
-                    case 178:
-                        option_param[0][1] = 240;
-                        break;
-                    case 179:
-                        option_param[0][1] = 560;
-                        break;
-                    case 262:
-                        option_param[0][1] = 700;
-                        break;
-                    case 263:
-                        option_param[0][1] = 1050;
-                        break;
-                    case 264:
-                        option_param[0][1] = 1550;
-                        break;
-                    case 265:
-                        option_param[0][1] = 2250;
-                        break;
-                    case 562: // găng thần trái đất
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-
-                        option_param[0][1] = 3300;
-                        option_param[2][1] = 17;
-                        break;
-                    case 564: // găng thần namếc
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-
-                        option_param[0][1] = 3200;
-                        option_param[2][1] = 17;
-                        break;
-                    case 566: // găng thần xayda
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-
-                        option_param[0][1] = 3400;
-                        option_param[2][1] = 17;
-                        break;
-                    case 657: // găng huỷ diệt trái đất
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-                        option_param[3][0] = 30; // không thể gd
-
-                        option_param[0][1] = 7000;
-                        option_param[2][1] = 5;
-                        option_param[3][1] = 1;
-                        break;
-                    case 659: // găng huỷ diệt namếc
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-                        option_param[3][0] = 30; // không thể gd
-
-                        option_param[0][1] = 6500;
-                        option_param[2][1] = 5;
-                        option_param[3][1] = 1;
-                        break;
-                    case 661: // găng huỷ diệt xayda
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-                        option_param[3][0] = 30; // không thể gd
-
-                        option_param[0][1] = 7500;
-                        option_param[2][1] = 5;
-                        option_param[3][1] = 1;
-                        break;
-                }
-                break;
-            case 3: // giày
-                option_param[0][0] = 7; // ki
-                option_param[1][0] = 28; // ki hồi /30s
-                switch (tempId) {
-                    case 27:
-                        option_param[0][1] = 10;
-                        break;
-                    case 30:
-                        option_param[0][1] = 25;
-                        option_param[1][1] = 5;
-                        break;
-                    case 39:
-                        option_param[0][1] = 120;
-                        option_param[1][1] = 24;
-                        break;
-                    case 40:
-                        option_param[0][1] = 250;
-                        option_param[1][1] = 50;
-                        break;
-                    case 148:
-                        option_param[0][1] = 500;
-                        option_param[1][1] = 100;
-                        break;
-                    case 149:
-                        option_param[0][1] = 1200;
-                        option_param[1][1] = 240;
-                        break;
-                    case 150:
-                        option_param[0][1] = 2400;
-                        option_param[1][1] = 480;
-                        break;
-                    case 151:
-                        option_param[0][1] = 5000;
-                        option_param[1][1] = 1000;
-                        break;
-                    case 266:
-                        option_param[0][1] = 9000;
-                        option_param[1][1] = 1500;
-                        break;
-                    case 267:
-                        option_param[0][1] = 14000;
-                        option_param[1][1] = 2000;
-                        break;
-                    case 268:
-                        option_param[0][1] = 19000;
-                        option_param[1][1] = 2500;
-                        break;
-                    case 269:
-                        option_param[0][1] = 24000;
-                        option_param[1][1] = 3000;
-                        break;
-                    case 28:
-                        option_param[0][1] = 15;
-                        break;
-                    case 47:
-                        option_param[0][1] = 30;
-                        option_param[1][1] = 6;
-                        break;
-                    case 31:
-                        option_param[0][1] = 150;
-                        option_param[1][1] = 30;
-                        break;
-                    case 48:
-                        option_param[0][1] = 300;
-                        option_param[1][1] = 60;
-                        break;
-                    case 164:
-                        option_param[0][1] = 600;
-                        option_param[1][1] = 120;
-                        break;
-                    case 165:
-                        option_param[0][1] = 1500;
-                        option_param[1][1] = 300;
-                        break;
-                    case 166:
-                        option_param[0][1] = 3000;
-                        option_param[1][1] = 600;
-                        break;
-                    case 167:
-                        option_param[0][1] = 6000;
-                        option_param[1][1] = 1200;
-                        break;
-                    case 270:
-                        option_param[0][1] = 10000;
-                        option_param[1][1] = 1700;
-                        break;
-                    case 271:
-                        option_param[0][1] = 15000;
-                        option_param[1][1] = 2200;
-                        break;
-                    case 272:
-                        option_param[0][1] = 20000;
-                        option_param[1][1] = 2700;
-                        break;
-                    case 273:
-                        option_param[0][1] = 25000;
-                        option_param[1][1] = 3200;
-                        break;
-                    case 29:
-                        option_param[0][1] = 10;
-                        break;
-                    case 55:
-                        option_param[0][1] = 20;
-                        option_param[1][1] = 4;
-                        break;
-                    case 32:
-                        option_param[0][1] = 100;
-                        option_param[1][1] = 20;
-                        break;
-                    case 56:
-                        option_param[0][1] = 200;
-                        option_param[1][1] = 40;
-                        break;
-                    case 180:
-                        option_param[0][1] = 400;
-                        option_param[1][1] = 80;
-                        break;
-                    case 181:
-                        option_param[0][1] = 1000;
-                        option_param[1][1] = 200;
-                        break;
-                    case 182:
-                        option_param[0][1] = 2000;
-                        option_param[1][1] = 400;
-                        break;
-                    case 183:
-                        option_param[0][1] = 4000;
-                        option_param[1][1] = 800;
-                        break;
-                    case 274:
-                        option_param[0][1] = 8000;
-                        option_param[1][1] = 1300;
-                        break;
-                    case 275:
-                        option_param[0][1] = 13000;
-                        option_param[1][1] = 1800;
-                        break;
-                    case 276:
-                        option_param[0][1] = 18000;
-                        option_param[1][1] = 2300;
-                        break;
-                    case 277:
-                        option_param[0][1] = 23000;
-                        option_param[1][1] = 2800;
-                        break;
-                    case 563: // giày thần trái đất
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-
-                        option_param[0][1] = 36000;
-                        option_param[1][1] = 4500;
-                        option_param[2][1] = 14;
-                        break;
-                    case 565: // giày thần namếc
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-
-                        option_param[0][1] = 37500;
-                        option_param[1][1] = 4800;
-                        option_param[2][1] = 14;
-                        break;
-                    case 567: // giày thần xayda
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-
-                        option_param[0][1] = 34500;
-                        option_param[1][1] = 4200;
-                        option_param[2][1] = 14;
-                        break;
-                    case 658: // giày huỷ diệt trái đất
-                        option_param[0][0] = 23;
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-                        option_param[3][0] = 30; // không thể gd
-
-                        option_param[0][1] = 80;
-                        option_param[1][1] = 22000;
-                        option_param[2][1] = 5;
-                        option_param[3][1] = 1;
-                        break;
-                    case 660: // giày huỷ diệt namếc
-                        option_param[0][0] = 23;
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-                        option_param[3][0] = 30; // không thể gd
-
-                        option_param[0][1] = 90;
-                        option_param[1][1] = 25000;
-                        option_param[2][1] = 5;
-                        option_param[3][1] = 1;
-                        break;
-                    case 662: // giày huỷ diệt xayda
-                        option_param[0][0] = 23;
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-                        option_param[3][0] = 30; // không thể gd
-
-                        option_param[0][1] = 85;
-                        option_param[1][1] = 20000;
-                        option_param[2][1] = 5;
-                        option_param[3][1] = 1;
-                        break;
-                }
-                break;
-            case 4: // rada
-                option_param[0][0] = 14; // crit
-                switch (tempId) {
-                    case 12:
-                        option_param[0][1] = 1;
-                        break;
-                    case 57:
-                        option_param[0][1] = 2;
-                        break;
-                    case 58:
-                        option_param[0][1] = 3;
-                        break;
-                    case 59:
-                        option_param[0][1] = 4;
-                        break;
-                    case 184:
-                        option_param[0][1] = 5;
-                        break;
-                    case 185:
-                        option_param[0][1] = 6;
-                        break;
-                    case 186:
-                        option_param[0][1] = 7;
-                        break;
-                    case 187:
-                        option_param[0][1] = 8;
-                        break;
-                    case 278:
-                        option_param[0][1] = 9;
-                        break;
-                    case 279:
-                        option_param[0][1] = 10;
-                        break;
-                    case 280:
-                        option_param[0][1] = 11;
-                        break;
-                    case 281:
-                        option_param[0][1] = 12;
-                        break;
-                    case 561: // nhẫn thần linh
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-
-                        option_param[0][1] = 16;
-                        option_param[2][1] = 18;
-
-                        break;
-                    case 656: // nhẫn huỷ diệt
-                        option_param[2][0] = 21; // yêu cầu sức mạnh
-                        option_param[3][0] = 30; // không thể gd
-
-                        option_param[0][1] = 18;
-                        option_param[2][1] = 5;
-                        option_param[3][1] = 1; // không thể gd
-                        break;
-                }
-                break;
+        int[][] opts = DESTROY_CLOTHES_OPTIONS.getOrDefault(tempId, CLOTHES_BASE_OPTIONS.get(tempId));
+        if (opts == null) {
+            return;
         }
-
-        for (int i = 0; i < option_param.length; i++) {
-            if (option_param[i][0] != -1 && option_param[i][1] != -1) {
-                if (option_param[i][0] == 21) {
-                    list.add(new ItemOption(option_param[i][0],
-                            (option_param[i][1])));
-                } else if (minPercent == 90 && maxPercent == 110) {
-                    // Giữ nguyên cách random cũ cho các nguồn trang bị hiện có.
-                    list.add(new ItemOption(option_param[i][0],
-                            option_param[i][1] + Util.nextInt(-(option_param[i][1] * 10 / 100),
-                                    option_param[i][1] * 10 / 100)));
-                } else {
-                    int randomPercent = Util.nextInt(minPercent, maxPercent);
-                    int value = (int) Math.round((double) option_param[i][1] * randomPercent / 100.0);
-                    list.add(new ItemOption(option_param[i][0], value));
-                }
-
+        for (int[] pair : opts) {
+            int optId = pair[0];
+            int baseVal = pair[1];
+            if (optId == 21) {
+                list.add(new ItemOption(optId, baseVal));
+            } else if (minPercent == 90 && maxPercent == 110) {
+                list.add(new ItemOption(optId,
+                        baseVal + Util.nextInt(-(baseVal * 10 / 100), baseVal * 10 / 100)));
+            } else {
+                int randomPercent = Util.nextInt(minPercent, maxPercent);
+                int value = (int) Math.round((double) baseVal * randomPercent / 100.0);
+                list.add(new ItemOption(optId, value));
             }
         }
-
     }
 
-    //chỉ số cơ bản: hp, ki, hồi phục, sđ, crit
+    // chỉ số cơ bản: hp, ki, hồi phục, sđ, crit
     public void initBaseOptionClothes(Item itemid, int tempId, int type, List<ItemOption> list) {
-        int[][] option_param = {{-1, -1}, {-1, -1}, {-1, -1}, {-1, -1}, {-1, -1}};
-        switch (type) {
-            case 0: //áo
-                option_param[0][0] = 47; //giáp
-                switch (tempId) {
-                    case 0:
-                        option_param[0][1] = 2;
-                        break;
-                    case 33:
-                        option_param[0][1] = 4;
-                        break;
-                    case 3:
-                        option_param[0][1] = 8;
-                        break;
-                    case 34:
-                        option_param[0][1] = 16;
-                        break;
-                    case 136:
-                        option_param[0][1] = 24;
-                        break;
-                    case 137:
-                        option_param[0][1] = 40;
-                        break;
-                    case 138:
-                        option_param[0][1] = 60;
-                        break;
-                    case 139:
-                        option_param[0][1] = 90;
-                        break;
-                    case 230:
-                        option_param[0][1] = 200;
-                        break;
-                    case 231:
-                        option_param[0][1] = 250;
-                        break;
-                    case 232:
-                        option_param[0][1] = 300;
-                        break;
-                    case 233:
-                        option_param[0][1] = 400;
-                        break;
-                    case 1:
-                        option_param[0][1] = 2;
-                        break;
-                    case 41:
-                        option_param[0][1] = 4;
-                        break;
-                    case 4:
-                        option_param[0][1] = 8;
-                        break;
-                    case 42:
-                        option_param[0][1] = 16;
-                        break;
-                    case 152:
-                        option_param[0][1] = 24;
-                        break;
-                    case 153:
-                        option_param[0][1] = 40;
-                        break;
-                    case 154:
-                        option_param[0][1] = 60;
-                        break;
-                    case 155:
-                        option_param[0][1] = 90;
-                        break;
-                    case 234:
-                        option_param[0][1] = 200;
-                        break;
-                    case 235:
-                        option_param[0][1] = 250;
-                        break;
-                    case 236:
-                        option_param[0][1] = 300;
-                        break;
-                    case 237:
-                        option_param[0][1] = 400;
-                        break;
-                    case 2:
-                        option_param[0][1] = 3;
-                        break;
-                    case 49:
-                        option_param[0][1] = 5;
-                        break;
-                    case 5:
-                        option_param[0][1] = 10;
-                        break;
-                    case 50:
-                        option_param[0][1] = 20;
-                        break;
-                    case 168:
-                        option_param[0][1] = 30;
-                        break;
-                    case 169:
-                        option_param[0][1] = 50;
-                        break;
-                    case 170:
-                        option_param[0][1] = 70;
-                        break;
-                    case 171:
-                        option_param[0][1] = 100;
-                        break;
-                    case 238:
-                        option_param[0][1] = 230;
-                        break;
-                    case 239:
-                        option_param[0][1] = 280;
-                        break;
-                    case 240:
-                        option_param[0][1] = 330;
-                        break;
-                    case 241:
-                        option_param[0][1] = 450;
-                        break;
-                    case 555: //áo thần trái đất
-                        option_param[2][0] = 21; //yêu cầu sức mạnh
-                        option_param[0][1] = 600;
-                        option_param[2][1] = 15;
-                        break;
-                    case 557: //áo thần namếc
-                        option_param[2][0] = 21; //yêu cầu sức mạnh
-                        option_param[0][1] = 600;
-                        option_param[2][1] = 15;
-                        break;
-                    case 559: //áo thần xayda
-                        option_param[2][0] = 21; //yêu cầu sức mạnh
-                        option_param[0][1] = 700;
-                        option_param[2][1] = 15;
-                        break;
-                }
-                break;
-            case 1: //quần
-                option_param[0][0] = 6; //hp
-                option_param[1][0] = 27; //hp hồi/30s
-                switch (tempId) {
-                    case 6:
-                        option_param[0][1] = 30;
-                        break;
-                    case 35:
-                        option_param[0][1] = 150;
-                        option_param[1][1] = 12;
-                        break;
-                    case 9:
-                        option_param[0][1] = 300;
-                        option_param[1][1] = 40;
-                        break;
-                    case 36:
-                        option_param[0][1] = 600;
-                        option_param[1][1] = 120;
-                        break;
-                    case 140:
-                        option_param[0][1] = 1400;
-                        option_param[1][1] = 280;
-                        break;
-                    case 141:
-                        option_param[0][1] = 3000;
-                        option_param[1][1] = 600;
-                        break;
-                    case 142:
-                        option_param[0][1] = 6000;
-                        option_param[1][1] = 1200;
-                        break;
-                    case 143:
-                        option_param[0][1] = 10000;
-                        option_param[1][1] = 2000;
-                        break;
-                    case 242:
-                        option_param[0][1] = 14000;
-                        option_param[1][1] = 2500;
-                        break;
-                    case 243:
-                        option_param[0][1] = 18000;
-                        option_param[1][1] = 3000;
-                        break;
-                    case 244:
-                        option_param[0][1] = 22000;
-                        option_param[1][1] = 3500;
-                        break;
-                    case 245:
-                        option_param[0][1] = 26000;
-                        option_param[1][1] = 4000;
-                        break;
-                    case 7:
-                        option_param[0][1] = 20;
-                        break;
-                    case 43:
-                        option_param[0][1] = 25;
-                        option_param[1][1] = 10;
-                        break;
-                    case 10:
-                        option_param[0][1] = 120;
-                        option_param[1][1] = 28;
-                        break;
-                    case 44:
-                        option_param[0][1] = 250;
-                        option_param[1][1] = 100;
-                        break;
-                    case 156:
-                        option_param[0][1] = 600;
-                        option_param[1][1] = 240;
-                        break;
-                    case 157:
-                        option_param[0][1] = 1200;
-                        option_param[1][1] = 480;
-                        break;
-                    case 158:
-                        option_param[0][1] = 2400;
-                        option_param[1][1] = 960;
-                        break;
-                    case 159:
-                        option_param[0][1] = 4800;
-                        option_param[1][1] = 1800;
-                        break;
-                    case 246:
-                        option_param[0][1] = 13000;
-                        option_param[1][1] = 2200;
-                        break;
-                    case 247:
-                        option_param[0][1] = 17000;
-                        option_param[1][1] = 2700;
-                        break;
-                    case 248:
-                        option_param[0][1] = 21000;
-                        option_param[1][1] = 3200;
-                        break;
-                    case 249:
-                        option_param[0][1] = 25000;
-                        option_param[1][1] = 3700;
-                        break;
-                    case 8:
-                        option_param[0][1] = 20;
-                        break;
-                    case 51:
-                        option_param[0][1] = 20;
-                        option_param[1][1] = 8;
-                        break;
-                    case 11:
-                        option_param[0][1] = 100;
-                        option_param[1][1] = 20;
-                        break;
-                    case 52:
-                        option_param[0][1] = 200;
-                        option_param[1][1] = 80;
-                        break;
-                    case 172:
-                        option_param[0][1] = 500;
-                        option_param[1][1] = 200;
-                        break;
-                    case 173:
-                        option_param[0][1] = 1000;
-                        option_param[1][1] = 400;
-                        break;
-                    case 174:
-                        option_param[0][1] = 2000;
-                        option_param[1][1] = 800;
-                        break;
-                    case 175:
-                        option_param[0][1] = 4000;
-                        option_param[1][1] = 1600;
-                        break;
-                    case 250:
-                        option_param[0][1] = 12000;
-                        option_param[1][1] = 2100;
-                        break;
-                    case 251:
-                        option_param[0][1] = 16000;
-                        option_param[1][1] = 2600;
-                        break;
-                    case 252:
-                        option_param[0][1] = 20000;
-                        option_param[1][1] = 3100;
-                        break;
-                    case 253:
-                        option_param[0][1] = 24000;
-                        option_param[1][1] = 3600;
-                        break;
-                    case 556: //quần thần trái đất
-                        option_param[2][0] = 21; //yêu cầu sức mạnh
-
-                        option_param[0][1] = 39000;
-                        option_param[1][1] = 6000;
-                        option_param[2][1] = 15;
-                        break;
-                    case 558: //quần thần namếc
-                        option_param[2][0] = 21; //yêu cầu sức mạnh
-
-                        option_param[0][1] = 37500;
-                        option_param[1][1] = 5600;
-                        option_param[2][1] = 15;
-                        break;
-                    case 560: //quần thần xayda
-                        option_param[2][0] = 21; //yêu cầu sức mạnh
-
-                        option_param[0][1] = 36000;
-                        option_param[1][1] = 5400;
-                        option_param[2][1] = 15;
-                        break;
-                }
-                break;
-            case 2: //găng
-                option_param[0][0] = 0; //sđ
-                switch (tempId) {
-                    case 21:
-                        option_param[0][1] = 4;
-                        break;
-                    case 24:
-                        option_param[0][1] = 7;
-                        break;
-                    case 37:
-                        option_param[0][1] = 14;
-                        break;
-                    case 38:
-                        option_param[0][1] = 28;
-                        break;
-                    case 144:
-                        option_param[0][1] = 55;
-                        break;
-                    case 145:
-                        option_param[0][1] = 110;
-                        break;
-                    case 146:
-                        option_param[0][1] = 220;
-                        break;
-                    case 147:
-                        option_param[0][1] = 530;
-                        break;
-                    case 254:
-                        option_param[0][1] = 680;
-                        break;
-                    case 255:
-                        option_param[0][1] = 1000;
-                        break;
-                    case 256:
-                        option_param[0][1] = 1500;
-                        break;
-                    case 257:
-                        option_param[0][1] = 2200;
-                        break;
-                    case 22:
-                        option_param[0][1] = 3;
-                        break;
-                    case 46:
-                        option_param[0][1] = 6;
-                        break;
-                    case 25:
-                        option_param[0][1] = 12;
-                        break;
-                    case 45:
-                        option_param[0][1] = 24;
-                        break;
-                    case 160:
-                        option_param[0][1] = 50;
-                        break;
-                    case 161:
-                        option_param[0][1] = 100;
-                        break;
-                    case 162:
-                        option_param[0][1] = 200;
-                        break;
-                    case 163:
-                        option_param[0][1] = 500;
-                        break;
-                    case 258:
-                        option_param[0][1] = 630;
-                        break;
-                    case 259:
-                        option_param[0][1] = 950;
-                        break;
-                    case 260:
-                        option_param[0][1] = 1450;
-                        break;
-                    case 261:
-                        option_param[0][1] = 2150;
-                        break;
-                    case 23:
-                        option_param[0][1] = 5;
-                        break;
-                    case 53:
-                        option_param[0][1] = 8;
-                        break;
-                    case 26:
-                        option_param[0][1] = 16;
-                        break;
-                    case 54:
-                        option_param[0][1] = 32;
-                        break;
-                    case 176:
-                        option_param[0][1] = 60;
-                        break;
-                    case 177:
-                        option_param[0][1] = 120;
-                        break;
-                    case 178:
-                        option_param[0][1] = 240;
-                        break;
-                    case 179:
-                        option_param[0][1] = 560;
-                        break;
-                    case 262:
-                        option_param[0][1] = 700;
-                        break;
-                    case 263:
-                        option_param[0][1] = 1050;
-                        break;
-                    case 264:
-                        option_param[0][1] = 1550;
-                        break;
-                    case 265:
-                        option_param[0][1] = 2250;
-                        break;
-                    case 562: //găng thần trái đất
-                        option_param[2][0] = 21; //yêu cầu sức mạnh
-
-                        option_param[0][1] = 3300;
-                        option_param[2][1] = 17;
-                        break;
-                    case 564: //găng thần namếc
-                        option_param[2][0] = 21; //yêu cầu sức mạnh
-
-                        option_param[0][1] = 3200;
-                        option_param[2][1] = 17;
-                        break;
-                    case 566: //găng thần xayda
-                        option_param[2][0] = 21; //yêu cầu sức mạnh
-
-                        option_param[0][1] = 3400;
-                        option_param[2][1] = 17;
-                        break;
-                }
-                break;
-            case 3: //giày
-                option_param[0][0] = 7; //ki
-                option_param[1][0] = 28; //ki hồi /30s
-                switch (tempId) {
-                    case 27:
-                        option_param[0][1] = 10;
-                        break;
-                    case 30:
-                        option_param[0][1] = 25;
-                        option_param[1][1] = 5;
-                        break;
-                    case 39:
-                        option_param[0][1] = 120;
-                        option_param[1][1] = 24;
-                        break;
-                    case 40:
-                        option_param[0][1] = 250;
-                        option_param[1][1] = 50;
-                        break;
-                    case 148:
-                        option_param[0][1] = 500;
-                        option_param[1][1] = 100;
-                        break;
-                    case 149:
-                        option_param[0][1] = 1200;
-                        option_param[1][1] = 240;
-                        break;
-                    case 150:
-                        option_param[0][1] = 2400;
-                        option_param[1][1] = 480;
-                        break;
-                    case 151:
-                        option_param[0][1] = 5000;
-                        option_param[1][1] = 1000;
-                        break;
-                    case 266:
-                        option_param[0][1] = 9000;
-                        option_param[1][1] = 1500;
-                        break;
-                    case 267:
-                        option_param[0][1] = 14000;
-                        option_param[1][1] = 2000;
-                        break;
-                    case 268:
-                        option_param[0][1] = 19000;
-                        option_param[1][1] = 2500;
-                        break;
-                    case 269:
-                        option_param[0][1] = 24000;
-                        option_param[1][1] = 3000;
-                        break;
-                    case 28:
-                        option_param[0][1] = 15;
-                        break;
-                    case 47:
-                        option_param[0][1] = 30;
-                        option_param[1][1] = 6;
-                        break;
-                    case 31:
-                        option_param[0][1] = 150;
-                        option_param[1][1] = 30;
-                        break;
-                    case 48:
-                        option_param[0][1] = 300;
-                        option_param[1][1] = 60;
-                        break;
-                    case 164:
-                        option_param[0][1] = 600;
-                        option_param[1][1] = 120;
-                        break;
-                    case 165:
-                        option_param[0][1] = 1500;
-                        option_param[1][1] = 300;
-                        break;
-                    case 166:
-                        option_param[0][1] = 3000;
-                        option_param[1][1] = 600;
-                        break;
-                    case 167:
-                        option_param[0][1] = 6000;
-                        option_param[1][1] = 1200;
-                        break;
-                    case 270:
-                        option_param[0][1] = 10000;
-                        option_param[1][1] = 1700;
-                        break;
-                    case 271:
-                        option_param[0][1] = 15000;
-                        option_param[1][1] = 2200;
-                        break;
-                    case 272:
-                        option_param[0][1] = 20000;
-                        option_param[1][1] = 2700;
-                        break;
-                    case 273:
-                        option_param[0][1] = 25000;
-                        option_param[1][1] = 3200;
-                        break;
-                    case 29:
-                        option_param[0][1] = 10;
-                        break;
-                    case 55:
-                        option_param[0][1] = 20;
-                        option_param[1][1] = 4;
-                        break;
-                    case 32:
-                        option_param[0][1] = 100;
-                        option_param[1][1] = 20;
-                        break;
-                    case 56:
-                        option_param[0][1] = 200;
-                        option_param[1][1] = 40;
-                        break;
-                    case 180:
-                        option_param[0][1] = 400;
-                        option_param[1][1] = 80;
-                        break;
-                    case 181:
-                        option_param[0][1] = 1000;
-                        option_param[1][1] = 200;
-                        break;
-                    case 182:
-                        option_param[0][1] = 2000;
-                        option_param[1][1] = 400;
-                        break;
-                    case 183:
-                        option_param[0][1] = 4000;
-                        option_param[1][1] = 800;
-                        break;
-                    case 274:
-                        option_param[0][1] = 8000;
-                        option_param[1][1] = 1300;
-                        break;
-                    case 275:
-                        option_param[0][1] = 13000;
-                        option_param[1][1] = 1800;
-                        break;
-                    case 276:
-                        option_param[0][1] = 18000;
-                        option_param[1][1] = 2300;
-                        break;
-                    case 277:
-                        option_param[0][1] = 23000;
-                        option_param[1][1] = 2800;
-                        break;
-                    case 563: //giày thần trái đất
-                        option_param[2][0] = 21; //yêu cầu sức mạnh
-
-                        option_param[0][1] = 36000;
-                        option_param[1][1] = 4500;
-                        option_param[2][1] = 14;
-                        break;
-                    case 565: //giày thần namếc
-                        option_param[2][0] = 21; //yêu cầu sức mạnh
-
-                        option_param[0][1] = 37500;
-                        option_param[1][1] = 4800;
-                        option_param[2][1] = 14;
-                        break;
-                    case 567: //giày thần xayda
-                        option_param[2][0] = 21; //yêu cầu sức mạnh
-
-                        option_param[0][1] = 34500;
-                        option_param[1][1] = 4200;
-                        option_param[2][1] = 14;
-                        break;
-                }
-                break;
-            case 4: //rada
-                option_param[0][0] = 14; //crit
-                switch (tempId) {
-                    case 12:
-                        option_param[0][1] = 1;
-                        break;
-                    case 57:
-                        option_param[0][1] = 2;
-                        break;
-                    case 58:
-                        option_param[0][1] = 3;
-                        break;
-                    case 59:
-                        option_param[0][1] = 4;
-                        break;
-                    case 184:
-                        option_param[0][1] = 5;
-                        break;
-                    case 185:
-                        option_param[0][1] = 6;
-                        break;
-                    case 186:
-                        option_param[0][1] = 7;
-                        break;
-                    case 187:
-                        option_param[0][1] = 8;
-                        break;
-                    case 278:
-                        option_param[0][1] = 9;
-                        break;
-                    case 279:
-                        option_param[0][1] = 10;
-                        break;
-                    case 280:
-                        option_param[0][1] = 11;
-                        break;
-                    case 281:
-                        option_param[0][1] = 12;
-                        break;
-                    case 561: //nhẫn thần linh
-                        option_param[2][0] = 21; //yêu cầu sức mạnh
-                        option_param[0][1] = 15;
-                        option_param[2][1] = 18;
-                        break;
-                }
-                break;
+        int[][] opts = CLOTHES_BASE_OPTIONS.get(tempId);
+        if (opts == null) {
+            return;
         }
-        for (int i = 0; i < option_param.length; i++) {
-            if (option_param[i][0] != -1 && option_param[i][1] != -1) {
-
-                int randomPercent = Util.nextInt(101, 110);
-                int value = (int) (option_param[i][1] * (randomPercent / 100.0));
-                list.add(new ItemOption(option_param[i][0], value));
-            }
+        for (int[] pair : opts) {
+            int randomPercent = Util.nextInt(101, 110);
+            int value = (int) (pair[1] * (randomPercent / 100.0));
+            list.add(new ItemOption(pair[0], value));
         }
-
     }
 
     public void initActivationOption(int gender, int type, List<ItemOption> list) {

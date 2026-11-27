@@ -6,6 +6,7 @@ import nro.models.player.minigame.VdstData;
 import nro.models.player.minigame.WoodChestData;
 import nro.models.player.security.AccountProtection;
 import nro.models.player.training.OfflineTrainingData;
+import nro.models.player.vip.PlayerVipState;
 import nro.services.PlayerAppearanceService;
 import java.time.LocalDateTime;
 import nro.utils.Functions;
@@ -72,7 +73,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.concurrent.Executors;
 import nro.systems.minigame.ChonAiDay_Gem;
 import nro.systems.minigame.ChonAiDay_Gold;
 import nro.models.npc.DuaHauEgg;
@@ -87,7 +87,7 @@ import nro.services.BadgesTaskService;
  * @author By Mr Blue
  *
  */
-public class Player implements Runnable {
+public class Player {
 
     // =========================================================================
     // PHẦN 1: THÔNG TIN CƠ BẢN NHÂN VẬT (ÁNH XẠ 1:1 VỚI BẢNG PLAYER CSDL MYSQL)
@@ -220,14 +220,7 @@ public class Player implements Runnable {
     // =========================================================================
     // PHẦN 4: HỆ THỐNG VIP & LUYỆN TẬP TỰ ĐỘNG (AUTO TRAINING & OFFLINE)
     // =========================================================================
-    public byte vip;                        // Cấp độ VIP (0: thường, 1-3: VIP)
-    public long timevip;                    // Thời hạn VIP
-    public int vipPurchaseCount;            // Số lần gia hạn VIP
-    public boolean nhanVangNangVIP;         // Đã nhận vàng thưởng nâng cấp VIP chưa
-    public boolean nhanDeTuNangVIP;         // Đã nhận đệ tử nâng cấp VIP chưa
-    public boolean nhanSKHVIP;              // Đã nhận set kích hoạt VIP chưa
-    public int timesPerDayCuuSat;           // Số lần cừu sát trong ngày
-    public long lastTimeCuuSat;             // Thời điểm cừu sát gần nhất
+    public PlayerVipState vipState;         // [REFACTOR OOP] Trạng thái VIP & hạn mức cừu sát
 
     // --- Luyện tập Offline & Tự động (Runtime Animation / State) ---
     public Traning traning;                 // Bộ điều phối luyện tập
@@ -422,6 +415,7 @@ public class Player implements Runnable {
         vdst = new VdstData();
         woodChest = new WoodChestData();
         offlineTraining = new OfflineTrainingData();
+        vipState = new PlayerVipState();
     }
 
     // =========================================================================
@@ -499,20 +493,6 @@ public class Player implements Runnable {
 
     public boolean isPl() {
         return isPlayer && !isBot && !isPet && !isBoss && !isNewPet && !isNewPet1 && !(this instanceof NonInteractiveNPC);
-    }
-
-    @Override
-    public void run() {
-        Functions.sleep(500);
-        while (!Maintenance.isRunning && session != null && session.isConnected() && this.name != null) {
-            long st = System.currentTimeMillis();
-            update();
-            Functions.sleep(Math.max(1000 - (System.currentTimeMillis() - st), 10));
-        }
-    }
-
-    public void start() {
-        Thread.ofVirtual().name("Update player " + this.name).start(this);
     }
 
     public void update() {
@@ -1292,6 +1272,7 @@ public class Player implements Runnable {
         vdst = null;
         woodChest = null;
         offlineTraining = null;
+        vipState = null;
         if (setClothes != null) {
             setClothes.dispose();
             setClothes = null;

@@ -28,19 +28,22 @@ public class LocalManager {
     public static boolean LOG_QUERY;
     private static HikariConfig config;
     private static HikariDataSource ds;
-    private static LocalManager i;
 
     static {
         loadProperties();
         config = createConfig("User Management", DB_NAME);
         ds = new HikariDataSource(config);
     }
-    
+
+    private LocalManager() {
+    }
+
+    private static final class Holder {
+        private static final LocalManager INSTANCE = new LocalManager();
+    }
+
     public static LocalManager gI() {
-        if (i == null) {
-            i = new LocalManager();
-        }
-        return i;
+        return Holder.INSTANCE;
     }
 
     public static Connection getConnection() throws SQLException {
@@ -124,10 +127,12 @@ public class LocalManager {
             for (int i = 0; i < objs.length; ++i) {
                 ps.setObject(i + 1, objs[i]);
             }
-            if (LocalManager.LOG_QUERY) {
-                Logger.log(Logger.GREEN, "Thực thi thành công câu lệnh: " + ps.toString() + "\n");
+            try (ResultSet rs = ps.executeQuery()) {
+                if (LocalManager.LOG_QUERY) {
+                    Logger.log(Logger.GREEN, "Thực thi thành công câu lệnh: " + ps.toString() + "\n");
+                }
+                return new ResultSetImpl(rs);
             }
-            return new ResultSetImpl(ps.executeQuery());
         } catch (final Exception ex) {
             Logger.log(Logger.RED, "Có lỗi xảy ra khi thực thi câu lệnh: " + query + "\n");
             throw ex;

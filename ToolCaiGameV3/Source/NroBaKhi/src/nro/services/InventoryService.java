@@ -30,13 +30,15 @@ import nro.services.BadgesTaskService;
  */
 public class InventoryService {
 
-    private static InventoryService I;
+    private InventoryService() {
+    }
+
+    private static final class Holder {
+        private static final InventoryService INSTANCE = new InventoryService();
+    }
 
     public static InventoryService gI() {
-        if (InventoryService.I == null) {
-            InventoryService.I = new InventoryService();
-        }
-        return InventoryService.I;
+        return Holder.INSTANCE;
     }
 
     private void __________________Tìm_kiếm_item_____________________________() {

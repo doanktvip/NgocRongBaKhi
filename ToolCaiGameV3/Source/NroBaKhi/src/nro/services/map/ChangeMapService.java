@@ -31,6 +31,7 @@ import nro.services.ItemService;
 import nro.services.ItemTimeService;
 import nro.services.dungeon.NgocRongNamecService;
 import nro.models.map.timed_map.TimedMapManager;
+import nro.shared.concurrency.PlayerLockManager;
 
 public class ChangeMapService {
 
@@ -763,15 +764,24 @@ public class ChangeMapService {
     }
 
     public void goToMap(Player player, Zone zoneJoin) {
-        Zone oldZone = player.zone;
-        if (oldZone != null) {
-            this.exitMap(player);
-            if (player.mobMe != null) {
-                player.mobMe.goToMap(zoneJoin);
-            }
+        if (player == null) {
+            return;
         }
-        player.zone = zoneJoin;
-        player.zone.addPlayer(player);
+        PlayerLockManager.gI().withPlayerLock(player.id, () -> {
+            Zone oldZone = player.zone;
+            PlayerLockManager.gI().withOrderedZoneLocks(oldZone, zoneJoin, () -> {
+                if (oldZone != null) {
+                    this.exitMap(player);
+                    if (player.mobMe != null) {
+                        player.mobMe.goToMap(zoneJoin);
+                    }
+                }
+                player.zone = zoneJoin;
+                if (player.zone != null) {
+                    player.zone.addPlayer(player);
+                }
+            });
+        });
     }
 
     public void exitMap(Player player) {

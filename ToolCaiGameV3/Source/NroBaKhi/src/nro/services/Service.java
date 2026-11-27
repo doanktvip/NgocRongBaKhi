@@ -2,6 +2,7 @@ package nro.services;
 
 import nro.services.map.MapService;
 import nro.protocol.presenter.ChatPresenter;
+import nro.protocol.presenter.CombatPresenter;
 import nro.protocol.presenter.NotificationPresenter;
 import nro.protocol.presenter.PlayerStatsPresenter;
 import nro.services.map.NpcService;
@@ -25,15 +26,10 @@ import nro.models.mob.Mob;
 import nro.models.player.Pet;
 import nro.models.item.Item.ItemOption;
 import java.io.DataOutputStream;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import nro.models.bot.BotAttackplayer;
 import nro.repositories.AccountRepository;
-import nro.server.managers.MyClanTopBanDoKhoBau;
-import nro.server.managers.TopBanDoKhoBau;
-import nro.server.managers.TopConDuongRanDoc;
-import nro.server.managers.TopKhiGasHuyDiet;
+import nro.shared.concurrency.GameScheduler;
 import nro.models.map.Zone;
 import nro.models.player.Player;
 import nro.network.MySession;
@@ -64,13 +60,15 @@ public class Service {
     public static final int[] flagTempId = FlagService.flagTempId;
     public static final int[] flagIconId = FlagService.flagIconId;
 
-    private static Service instance;
+    private Service() {
+    }
+
+    private static final class Holder {
+        private static final Service INSTANCE = new Service();
+    }
 
     public static Service gI() {
-        if (instance == null) {
-            instance = new Service();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void showYourNumber(Player player, String Number, String result, String finish, int type) {
@@ -87,7 +85,7 @@ public class Service {
             }
             player.sendMessage(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -133,7 +131,7 @@ public class Service {
             msg.writer().writeByte(7);
             pl.sendMessage(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -277,68 +275,19 @@ public class Service {
     }
 
     public void Send_Info_NV(Player pl) {
-        Message msg;
-        try {
-            msg = Service.gI().messageSubCommand((byte) 14);//Cập nhật máu
-            msg.writer().writeInt((int) pl.id);
-            msg.writer().writeInt(pl.nPoint.hp);
-            msg.writer().writeByte(0);//Hiệu ứng Ăn Đậu
-            msg.writer().writeInt(pl.nPoint.hpMax);
-            sendMessAnotherNotMeInMap(pl, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            e.printStackTrace();
-
-        }
+        CombatPresenter.gI().sendInfoNV(pl);
     }
 
     public void Send_Info_NV_do_Injure(Player pl) {
-        Message msg;
-        try {
-            msg = Service.gI().messageSubCommand((byte) 14);//Cập nhật máu
-            msg.writer().writeInt((int) pl.id);
-            msg.writer().writeInt(pl.nPoint.hp);
-            msg.writer().writeByte(2);
-            msg.writer().writeInt(pl.nPoint.hpMax);
-            sendMessAnotherNotMeInMap(pl, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            e.printStackTrace();
-
-        }
+        CombatPresenter.gI().sendInfoNVDoInjure(pl);
     }
 
     public void sendInfoPlayerEatPea(Player pl) {
-        Message msg;
-        try {
-            msg = Service.gI().messageSubCommand((byte) 14);
-            msg.writer().writeInt((int) pl.id);
-            msg.writer().writeInt(pl.nPoint.hp);
-            msg.writer().writeByte(1);
-            msg.writer().writeInt(pl.nPoint.hpMax);
-            sendMessAnotherNotMeInMap(pl, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            e.printStackTrace();
-
-        }
+        CombatPresenter.gI().sendInfoPlayerEatPea(pl);
     }
 
     public void reload_HP_NV(Player pl) {
-        Message msg = null;
-        try {
-            msg = messageSubCommand((byte) 9);
-            msg.writer().writeInt((int) pl.id);
-            msg.writer().writeInt(pl.nPoint.hp);
-            msg.writer().writeInt(pl.nPoint.hpMax);
-            sendMessAnotherNotMeInMap(pl, msg);
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombatPresenter.gI().reloadHpNV(pl);
     }
 
     public void resetPoint(Player player, int x, int y) {
@@ -353,7 +302,7 @@ public class Service {
             msg.cleanup();
 
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -364,7 +313,7 @@ public class Service {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -401,7 +350,7 @@ public class Service {
             msg.writer().writeByte(pl.type);
             pl.sendMessage(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -417,7 +366,7 @@ public class Service {
             msg.writer().writeByte(type);
             pl.sendMessage(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -440,7 +389,7 @@ public class Service {
                     return "[" + player.clan.name + "] " + player.name;
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                Logger.logException(Service.class, e);
             }
         } else if (player.name == null) {
             return "";
@@ -793,7 +742,7 @@ public class Service {
                 sendMessAllPlayerInMap(player, msg);
                 msg.cleanup();
             } catch (Exception e) {
-                e.printStackTrace();
+                Logger.logException(Service.class, e);
             }
         }
     }
@@ -820,7 +769,7 @@ public class Service {
             sendMessAllPlayerInMap(pl, msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -869,7 +818,7 @@ public class Service {
             sendMessAnotherNotMeInMap(player, msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
 
         }
     }
@@ -916,7 +865,7 @@ public class Service {
             msg.cleanup();
 
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -935,7 +884,7 @@ public class Service {
             pl.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -952,7 +901,7 @@ public class Service {
             pl.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -969,7 +918,7 @@ public class Service {
             PlayerService.gI().sendInfoHpMpMoney(pl);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -990,7 +939,7 @@ public class Service {
             }
             sendMessAllPlayerInMap(zone, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -1124,7 +1073,7 @@ public class Service {
             sendMessAllPlayerInMap(player, msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1139,7 +1088,7 @@ public class Service {
             sendMessAnotherNotMeInMap(player, msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1156,7 +1105,7 @@ public class Service {
             sendMessAllPlayerInMap(player, msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1191,7 +1140,7 @@ public class Service {
             pl.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1228,7 +1177,7 @@ public class Service {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1244,7 +1193,7 @@ public class Service {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1256,7 +1205,7 @@ public class Service {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1272,7 +1221,7 @@ public class Service {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1284,7 +1233,7 @@ public class Service {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1301,7 +1250,7 @@ public class Service {
             String[] arrPlatform = platform.split("\\|");
             session.version = Integer.parseInt(arrPlatform[1].replaceAll("\\.", ""));
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         } finally {
             msg.cleanup();
         }
@@ -1326,7 +1275,7 @@ public class Service {
             msg.writer().writeShort(200);
             sendMessAllPlayerInMap(map, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -1392,7 +1341,7 @@ public class Service {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1407,7 +1356,7 @@ public class Service {
             }
             sendMessAllPlayerInMap(mob.zone, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -1417,62 +1366,15 @@ public class Service {
     }
 
     public void sendPlayerVS(Player pVS1, Player pVS2, byte type) {
-        Message msg = null;
-        try {
-            pVS1.typePk = type;
-            msg = new Message(-30);
-            msg.writer().writeByte((byte) 35);
-            msg.writer().writeInt((int) pVS1.id); //ID PLAYER
-            msg.writer().writeByte(type); //TYPE PK
-            pVS1.sendMessage(msg);
-            if (pVS2.isPl()) {
-                pVS2.sendMessage(msg);
-            }
-        } catch (Exception e) {
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombatPresenter.gI().sendPlayerVS(pVS1, pVS2, type);
     }
 
     public void sendPVB(Player pVS1, Player pVS2, byte type) {
-        Message msg = null;
-        try {
-            pVS1.typePk = type;
-            msg = new Message(-30);
-            msg.writer().writeByte((byte) 35);
-            msg.writer().writeInt((int) pVS1.id); // ID PLAYER
-            msg.writer().writeByte(type); // TYPE PK
-            pVS1.sendMessage(msg);
-
-            if (pVS2 != null) {
-                msg = new Message(-30);
-                msg.writer().writeByte((byte) 35);
-                msg.writer().writeInt((int) pVS2.id); // ID PLAYER
-                msg.writer().writeByte(type); // TYPE PK
-                pVS1.sendMessage(msg);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombatPresenter.gI().sendPVB(pVS1, pVS2, type);
     }
 
     public void sendPVP(Player p1, Player p2) {
-        Message msg;
-        try {
-            msg = Service.gI().messageSubCommand((byte) 35);
-            msg.writer().writeInt((int) p2.id);
-            msg.writer().writeByte(3);
-            p1.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        CombatPresenter.gI().sendPVP(p1, p2);
     }
 
     public void exitMap(Player player, long playerExitMapId) {
@@ -1488,54 +1390,15 @@ public class Service {
     }
 
     public void SendPowerInfo(Player player) {
-        Message msg = null;
-        try {
-            msg = new Message(-115);
-            msg.writer().writeUTF("TL");
-            msg.writer().writeShort(player.fightMabu.pointMabu);
-            msg.writer().writeShort(player.fightMabu.POINT_MAX);
-            msg.writer().writeShort(3);
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombatPresenter.gI().sendPowerInfo(player);
     }
 
     public void SendPercentPowerInfo(Player player) {
-        Message msg = null;
-        try {
-            msg = new Message(-115);
-            msg.writer().writeUTF("%");
-            msg.writer().writeShort(player.fightMabu.pointPercent);
-            msg.writer().writeShort(player.fightMabu.POINT_MAX * 2);
-            msg.writer().writeShort(3);
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombatPresenter.gI().sendPercentPowerInfo(player);
     }
 
     public void SendMabu(Zone zone, int percent) {
-        Message msg = null;
-        try {
-            msg = new Message(-117);
-            msg.writer().writeByte(percent);
-            sendMessAllPlayerInMap(zone, msg);
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombatPresenter.gI().sendMabu(zone, percent);
     }
 
     public void callNhanBan(Player player) {
@@ -1574,62 +1437,20 @@ public class Service {
             EffectSkillService.gI().setPKCommeson(player, 300000);
             player.lastPkCommesonTime = System.currentTimeMillis();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
     public void sendBigBoss(Zone zone, int action, int size, int id, int dame) {
-        Message msg = null;
-        try {
-            msg = new Message(102);
-            msg.writer().writeByte(action);
-            if (action != 6 && action != 7) {
-                msg.writer().writeByte(size); // SIZE PLAYER ATTACK
-                msg.writer().writeInt(id); // PLAYER ID
-                msg.writer().writeInt(dame); // DAME
-            }
-            sendMessAllPlayerInMap(zone, msg);
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombatPresenter.gI().sendBigBoss(zone, action, size, id, dame);
     }
 
     public void sendBigBoss2(Zone zone, int action, Mob bigboss) {
-        Message msg = null;
-        try {
-            msg = new Message(101);
-            msg.writer().writeByte(action);
-            msg.writer().writeShort(bigboss.location.x);
-            msg.writer().writeShort(bigboss.location.y);
-            sendMessAllPlayerInMap(zone, msg);
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombatPresenter.gI().sendBigBoss2(zone, action, bigboss);
     }
 
     public void sendBigBoss2(Player player, int action, Mob bigboss) {
-        Message msg = null;
-        try {
-            msg = new Message(101);
-            msg.writer().writeByte(action);
-            msg.writer().writeShort(bigboss.location.x);
-            msg.writer().writeShort(bigboss.location.y);
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombatPresenter.gI().sendBigBoss2(player, action, bigboss);
     }
 
     public void sendMabuHold(Player player, int action, short x, short y) {
@@ -1648,7 +1469,7 @@ public class Service {
             sendMessAllPlayerInMap(player, msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1663,7 +1484,7 @@ public class Service {
             plReceive.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1690,7 +1511,7 @@ public class Service {
             sendMessAllPlayerInMap(player, msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1743,7 +1564,7 @@ public class Service {
                             }
                         }
                     } catch (Exception e) {
-                        e.printStackTrace();
+                        Logger.logException(Service.class, e);
                     }
                 });
             }
@@ -1751,33 +1572,7 @@ public class Service {
     }
 
     public void sendMabuAttackSkill(Player player) {
-        Message msg;
-        try {
-            int skill = 0; // 0 = hoạt ảnh Độn Thổ chui xuống đất rồi đá chân hất tung lên!
-            msg = new Message(51);
-            msg.writer().writeInt((int) player.id); // charid Boss
-            msg.writer().writeByte(skill); // skill id 0
-            msg.writer().writeShort(player.location.x); // x
-            msg.writer().writeShort(player.location.y); // y
-            msg.writer().writeByte(player.zone.getNotBosses().size()); // số player
-            for (Player plM : player.zone.getNotBosses()) {
-                if (plM == null || plM.isDie()) {
-                    continue;
-                }
-                msg.writer().writeInt((int) plM.id);
-                // Sát thương chuẩn: 200% sức đánh Boss + 15% HP mục tiêu
-                long rawDame = (long) player.nPoint.dame * 2 + ((long) plM.nPoint.hpMax * 15 / 100);
-                int damage = plM.injured(player, rawDame, false, false);
-                // Với Message 51, gửi số âm để Client hiển thị trừ máu (-HP) màu đỏ thay vì xanh lá
-                int dameDisplay = damage > 0 ? -damage : 0;
-                msg.writer().writeInt(dameDisplay);
-                PlayerService.gI().sendInfoHpMp(plM);
-            }
-            sendMessAllPlayerInMap(player, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        CombatPresenter.gI().sendMabuAttackSkill(player);
     }
 
     //========================READ OPT========================
@@ -1794,7 +1589,7 @@ public class Service {
             msg.writer().writeUTF(data);
             sendMessAllPlayer(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1807,7 +1602,7 @@ public class Service {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1818,7 +1613,7 @@ public class Service {
             msg.writer().writeInt(pl.superRank.rank);
             pl.sendMessage(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -1838,7 +1633,7 @@ public class Service {
             pl.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1856,16 +1651,7 @@ public class Service {
     }
 
     public void sendTypePK(Player player, Player boss) {
-        Message msg;
-        try {
-            msg = Service.gI().messageSubCommand((byte) 35);
-            msg.writer().writeInt((int) boss.id);
-            msg.writer().writeByte(3);
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        CombatPresenter.gI().sendTypePK(player, boss);
     }
 
     // Get Top
@@ -1930,7 +1716,7 @@ public class Service {
             session.doSendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1942,7 +1728,7 @@ public class Service {
             pl.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1959,12 +1745,9 @@ public class Service {
             msg.writer().writeByte(stand);
 
             sendMessAllPlayerInMap(pl.zone, msg);
-            Thread.ofVirtual().name("LogicEffect-" + id).start(() -> {
-                nro.utils.Functions.sleep(times);
-                removeEffectChar(pl, id);
-            });
+            GameScheduler.gI().schedule(() -> removeEffectChar(pl, id), times, TimeUnit.MILLISECONDS);
         } catch (IOException e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -1978,7 +1761,7 @@ public class Service {
 
             sendMessAllPlayerInMap(pl.zone, msg);
         } catch (IOException e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 
@@ -2234,7 +2017,7 @@ public class Service {
             p.session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(Service.class, e);
         }
     }
 

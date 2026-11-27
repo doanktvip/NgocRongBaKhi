@@ -12,7 +12,10 @@ import nro.server.Client;
 import nro.services.InventoryService;
 import nro.services.ItemService;
 import nro.services.map.NpcService;
+import java.util.concurrent.TimeUnit;
 import nro.services.Service;
+import nro.shared.concurrency.GameScheduler;
+import nro.utils.Logger;
 import nro.utils.Util;
 
 /**
@@ -23,7 +26,6 @@ import nro.utils.Util;
 public class SummonDragonNamek {
 
     public static final byte DRAGON_PORUNGA = 1;
-    private static SummonDragonNamek instance;
 
     public static final byte WISHED = 0;
     public static final byte TIME_UP = 1;
@@ -33,53 +35,47 @@ public class SummonDragonNamek {
     private Zone mapShenronAppear;
     private int menuShenron;
     private byte select;
-    private final Thread update;
     private boolean active;
     public boolean isPlayerDisconnect;
     private long lastTimeShenronWait;
     private final int timeShenronWait = 300000;
 
+    private static final class Holder {
+        private static final SummonDragonNamek INSTANCE = new SummonDragonNamek();
+    }
+
     public static SummonDragonNamek gI() {
-        if (instance == null) {
-            instance = new SummonDragonNamek();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     private SummonDragonNamek() {
-        this.update = new Thread(() -> {
-            while (active) {
-                try {
-                    if (isShenronAppear) {
-                        if (isPlayerDisconnect) {
-                            List<Player> players = mapShenronAppear.getPlayers();
-                            for (Player plMap : players) {
-                                if (plMap.isPl() && plMap.id == playerSummonShenronId) {
-                                    playerSummonShenron = plMap;
-                                    reSummonShenron();
-                                    isPlayerDisconnect = false;
-                                    break;
-                                }
-                            }
-
-                        }
-                        if (Util.canDoWithTime(lastTimeShenronWait, timeShenronWait)) {
-                            shenronLeave(playerSummonShenron, TIME_UP);
-                        }
-                    }
-                    Thread.sleep(1000);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-        });
         this.active();
     }
 
     private void active() {
         if (!active) {
             active = true;
-            this.update.start();
+            GameScheduler.gI().scheduleWithFixedDelay(() -> {
+                if (!active) {
+                    return;
+                }
+                if (isShenronAppear) {
+                    if (isPlayerDisconnect && mapShenronAppear != null) {
+                        List<Player> players = mapShenronAppear.getPlayers();
+                        for (Player plMap : players) {
+                            if (plMap.isPl() && plMap.id == playerSummonShenronId) {
+                                playerSummonShenron = plMap;
+                                reSummonShenron();
+                                isPlayerDisconnect = false;
+                                break;
+                            }
+                        }
+                    }
+                    if (Util.canDoWithTime(lastTimeShenronWait, timeShenronWait)) {
+                        shenronLeave(playerSummonShenron, TIME_UP);
+                    }
+                }
+            }, 1, 1, TimeUnit.SECONDS);
         }
     }
 

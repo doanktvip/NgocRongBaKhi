@@ -6,17 +6,18 @@ import nro.systems.matches.dai_hoi_vo_thuat.The23rdMartialArtCongress;
 import nro.network.Message;
 import nro.services.map.MapService;
 import nro.services.Service;
+import java.util.concurrent.TimeUnit;
 import nro.services.map.ChangeMapService;
+import nro.shared.concurrency.GameScheduler;
 
 public class The23rdMartialArtCongressService {
 
-    private static The23rdMartialArtCongressService i;
+    private static final class Holder {
+        private static final The23rdMartialArtCongressService INSTANCE = new The23rdMartialArtCongressService();
+    }
 
     public static The23rdMartialArtCongressService gI() {
-        if (i == null) {
-            i = new The23rdMartialArtCongressService();
-        }
-        return i;
+        return Holder.INSTANCE;
     }
 
     public void startChallenge(Player player) {
@@ -47,13 +48,7 @@ public class The23rdMartialArtCongressService {
     }
 
     public static void setTimeout(Runnable runnable, int delay) {
-        new Thread(() -> {
-            try {
-                Thread.sleep(delay);
-                runnable.run();
-            } catch (Exception e) {
-            }
-        }).start();
+        GameScheduler.gI().schedule(runnable, delay, TimeUnit.MILLISECONDS);
     }
 
     public void sendTypePK(Player player, Player boss) {

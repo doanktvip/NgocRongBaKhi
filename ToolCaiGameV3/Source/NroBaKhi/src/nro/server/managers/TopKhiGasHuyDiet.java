@@ -1,25 +1,21 @@
 package nro.server.managers;
 
-import java.util.ArrayList;
-import java.util.List;
-import lombok.Getter;
-import nro.models.player.Player;
-
 /**
  * @author By Mr Blue
  */
-public class TopKhiGasHuyDiet {
+public class TopKhiGasHuyDiet extends AbstractClanTopManager {
 
-    @Getter
-    private List<Player> list = new ArrayList<>();
-    private static final TopKhiGasHuyDiet INSTANCE = new TopKhiGasHuyDiet();
-
-    public static TopKhiGasHuyDiet getInstance() {
-        return INSTANCE;
+    private static final class Holder {
+        private static final TopKhiGasHuyDiet INSTANCE = new TopKhiGasHuyDiet();
     }
 
+    public static TopKhiGasHuyDiet getInstance() {
+        return Holder.INSTANCE;
+    }
+
+    @Override
     public void load() {
-        list.clear();
+        setList(null);
         // Cột thanhTichKhiGas đã được loại bỏ khỏi bảng player trong CSDL chuẩn 46 cột
     }
 }

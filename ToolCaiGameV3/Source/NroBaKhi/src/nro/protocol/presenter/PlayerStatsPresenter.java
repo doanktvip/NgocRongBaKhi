@@ -3,6 +3,8 @@ package nro.protocol.presenter;
 import nro.models.player.Player;
 import nro.network.Message;
 import nro.services.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Presenter responsible for serializing player stats, currency, and speed packets:
@@ -14,6 +16,7 @@ import nro.services.Service;
  */
 public final class PlayerStatsPresenter {
 
+    private static final Logger log = LoggerFactory.getLogger(PlayerStatsPresenter.class);
     private static final PlayerStatsPresenter INSTANCE = new PlayerStatsPresenter();
 
     private PlayerStatsPresenter() {
@@ -57,7 +60,7 @@ public final class PlayerStatsPresenter {
                 player.sendMessage(msg);
                 msg.cleanup();
             } catch (Exception e) {
-                e.printStackTrace();
+                log.warn("Loi gui chi so nhan vat (-42) cho player {}", player.id, e);
             }
         }
     }
@@ -82,7 +85,7 @@ public final class PlayerStatsPresenter {
             pl.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi gui tien te (6) cho player {}", pl.id, e);
         }
     }
 
@@ -101,7 +104,7 @@ public final class PlayerStatsPresenter {
             pl.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi gui toc do di chuyen (-8) cho player {}", pl.id, e);
         }
     }
 }

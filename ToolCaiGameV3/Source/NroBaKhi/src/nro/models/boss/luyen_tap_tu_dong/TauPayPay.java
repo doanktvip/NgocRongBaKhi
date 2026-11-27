@@ -34,21 +34,6 @@ public class TauPayPay extends TrainingBoss {
         }
     }
 
-//    @Override
-//    public void checkPlayerDie(Player pl) {
-//        Service.gI().sendPVB(playerAtt, this, ConstPlayer.PK_PVP);
-//        TaskService.gI().doneTask(pl, ConstTask.TASK_31_1);
-//    }
-//
-//    @Override
-//    public void die(Player plKill) {
-//        this.changeStatus(BossStatus.LEAVE_MAP);
-//        this.chatE();
-//        this.lastTimeAFK = 0;
-//        Service.gI().sendPlayerVS(playerAtt, null, (byte) 0);
-//        boolean doneTask = TaskService.gI().doneTask(plKill, ConstTask.TASK_31_1);
-//    }
-
     @Override
     public boolean chatS() {
         if (Util.canDoWithTime(lastTimeChatS, timeChatS)) {

@@ -9,14 +9,13 @@ import nro.shared.concurrency.GameScheduler;
 import nro.utils.Logger;
 
 /**
- * Hàng đợi lưu trữ nhân vật bất đồng bộ (Asynchronous Player Save Queue).
- * Tách biệt I/O ghi CSDL ra khỏi khối synchronized của Client.remove(player),
- * có cơ chế flush an toàn chống race condition khi tái đăng nhập nhanh.
+ * Asynchronous player save queue backed by immutable PlayerSaveSnapshot
+ * and bounded DB I/O pool, keyed by accountId for accurate login-flush synchronization.
  */
 public final class PlayerSaveQueue {
 
     private static final PlayerSaveQueue INSTANCE = new PlayerSaveQueue();
-    private final Map<Long, CompletableFuture<Void>> pendingSaves = new ConcurrentHashMap<>();
+    private final Map<Integer, CompletableFuture<Void>> pendingSaves = new ConcurrentHashMap<>();
 
     private PlayerSaveQueue() {
     }
@@ -26,44 +25,63 @@ public final class PlayerSaveQueue {
     }
 
     /**
-     * Đưa nhân vật vào hàng đợi lưu trữ bất đồng bộ.
+     * Captures an immutable snapshot synchronously before Player.dispose(),
+     * then dispatches the DB write to the bounded DB pool.
      */
-    public void enqueue(Player player) {
+    public void enqueue(int accountId, Player player) {
         if (player == null) {
             return;
         }
-        long playerId = player.id;
+        PlayerSaveSnapshot snapshot = PlayerRepository.captureSnapshot(accountId, player);
+        if (snapshot == null) {
+            return;
+        }
+        CompletableFuture<Void> prev = pendingSaves.get(accountId);
         CompletableFuture<Void> future = new CompletableFuture<>();
-        pendingSaves.put(playerId, future);
+        pendingSaves.put(accountId, future);
 
-        GameScheduler.gI().execute(() -> {
+        GameScheduler.gI().executeDb(() -> {
             try {
-                PlayerRepository.updatePlayer(player);
+                if (prev != null && !prev.isDone()) {
+                    try {
+                        prev.get(5, TimeUnit.SECONDS);
+                    } catch (Exception ignored) {
+                    }
+                }
+                PlayerRepository.saveSnapshot(snapshot);
             } catch (Exception e) {
-                Logger.logException(PlayerSaveQueue.class, e, "Lỗi async save player id=" + playerId);
+                Logger.logException(PlayerSaveQueue.class, e, "Lỗi async save accountId=" + accountId);
             } finally {
                 future.complete(null);
-                pendingSaves.remove(playerId);
+                pendingSaves.remove(accountId, future);
             }
         });
     }
 
+    public void enqueue(Player player) {
+        if (player == null) {
+            return;
+        }
+        int accountId = (player.getSession() != null) ? player.getSession().userId : (int) player.id;
+        enqueue(accountId, player);
+    }
+
     /**
-     * Đồng bộ chờ lưu xong nhân vật cụ thể (chống race condition khi vừa logout xong tái login ngay).
+     * Blocks until any pending async save for this accountId finishes writing to MySQL.
      */
-    public void flush(long playerId) {
-        CompletableFuture<Void> future = pendingSaves.get(playerId);
+    public void flush(int accountId) {
+        CompletableFuture<Void> future = pendingSaves.get(accountId);
         if (future != null) {
             try {
-                future.get(3, TimeUnit.SECONDS);
+                future.get(5, TimeUnit.SECONDS);
             } catch (Exception e) {
-                Logger.warning("Timeout cho flush player id=" + playerId);
+                Logger.warning("Timeout cho flush accountId=" + accountId);
             }
         }
     }
 
     /**
-     * Đồng bộ chờ lưu xong toàn bộ nhân vật đang chờ (gọi khi bảo trì hoặc tắt server).
+     * Flushes all pending saves before server shutdown/maintenance.
      */
     public void flushAll() {
         if (pendingSaves.isEmpty()) {
@@ -71,7 +89,7 @@ public final class PlayerSaveQueue {
         }
         try {
             CompletableFuture.allOf(pendingSaves.values().toArray(new CompletableFuture[0]))
-                    .get(10, TimeUnit.SECONDS);
+                    .get(15, TimeUnit.SECONDS);
         } catch (Exception e) {
             Logger.warning("Timeout cho flushAll PlayerSaveQueue.");
         }

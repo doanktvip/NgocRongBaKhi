@@ -93,5 +93,20 @@ public final class AuthPacketHandlers {
         // Cmd 27: Ping client
         router.register((byte) 27, false, (session, msg) -> {
         });
+
+        // Cmd -28: NotMap subcommands
+        router.register((byte) -28, false, (session, msg) -> {
+            Controller.gI().messageNotMap(session, msg);
+        });
+
+        // Cmd -29: NotLogin subcommands (login / setClientType)
+        router.register((byte) -29, false, (session, msg) -> {
+            Controller.gI().messageNotLogin(session, msg);
+        });
+
+        // Cmd -30: SubCommands
+        router.register((byte) -30, false, (session, msg) -> {
+            Controller.gI().messageSubCommand(session, msg);
+        });
     }
 }

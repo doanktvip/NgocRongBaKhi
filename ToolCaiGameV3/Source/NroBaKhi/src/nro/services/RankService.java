@@ -12,6 +12,8 @@ import nro.utils.Util;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Service chuyên trách Bảng Xếp Hạng (Leaderboards)
@@ -19,13 +21,17 @@ import java.util.List;
  */
 public class RankService {
 
-    private static RankService instance;
+    private static final Logger log = LoggerFactory.getLogger(RankService.class);
+
+    private RankService() {
+    }
+
+    private static final class Holder {
+        private static final RankService INSTANCE = new RankService();
+    }
 
     public static RankService gI() {
-        if (instance == null) {
-            instance = new RankService();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     private void writeTopPlayerRecord(Message msg, Player viewer, int rank, Player pl, String info1, String info2) throws Exception {
@@ -60,7 +66,7 @@ public class RankService {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi gui BXH cho player {}", player.id, e);
         }
     }
 
@@ -90,7 +96,7 @@ public class RankService {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi gui BXH cho player {}", player.id, e);
         }
     }
 
@@ -149,7 +155,7 @@ public class RankService {
             player.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi gui BXH cho player {}", player.id, e);
         }
     }
 

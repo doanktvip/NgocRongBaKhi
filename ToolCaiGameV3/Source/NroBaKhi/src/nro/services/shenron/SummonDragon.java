@@ -18,9 +18,11 @@ import nro.services.PlayerService;
 import nro.services.InventoryService;
 import nro.utils.Logger;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import nro.consts.ConstTaskBadges;
 import nro.server.Maintenance;
 import nro.services.BadgesTaskService;
+import nro.shared.concurrency.GameScheduler;
 
 /**
  *
@@ -80,7 +82,6 @@ public class SummonDragon {
     private boolean isShenronAppear;
     private final int timeShenronWait = 300000;
 
-    private final Thread update;
     private boolean active;
 
     public boolean isPlayerDisconnect;
@@ -93,39 +94,33 @@ public class SummonDragon {
 
     private SummonDragon() {
         this.pl_dragonStar = new HashMap<>();
-        this.update = new Thread(() -> {
-            while (active && !Maintenance.isRunning) {
-                try {
-                    if (isShenronAppear) {
-                        if (isPlayerDisconnect) {
-                            List<Player> players = mapShenronAppear.getPlayers();
-                            for (Player plMap : players) {
-                                if (plMap.isPl() && plMap.id == playerSummonShenronId) {
-                                    playerSummonShenron = plMap;
-                                    reSummonShenron();
-                                    isPlayerDisconnect = false;
-                                    break;
-                                }
-                            }
-
-                        }
-                        if (Util.canDoWithTime(lastTimeShenronWait, timeShenronWait)) {
-                            shenronLeave(playerSummonShenron, TIME_UP);
-                        }
-                    }
-                    Thread.sleep(1000);
-                } catch (Exception e) {
-                    Logger.logException(SummonDragon.class, e);
-                }
-            }
-        });
         this.active();
     }
 
     private void active() {
         if (!active) {
             active = true;
-            this.update.start();
+            GameScheduler.gI().scheduleWithFixedDelay(() -> {
+                if (Maintenance.isRunning || !active) {
+                    return;
+                }
+                if (isShenronAppear) {
+                    if (isPlayerDisconnect && mapShenronAppear != null) {
+                        List<Player> players = mapShenronAppear.getPlayers();
+                        for (Player plMap : players) {
+                            if (plMap.isPl() && plMap.id == playerSummonShenronId) {
+                                playerSummonShenron = plMap;
+                                reSummonShenron();
+                                isPlayerDisconnect = false;
+                                break;
+                            }
+                        }
+                    }
+                    if (Util.canDoWithTime(lastTimeShenronWait, timeShenronWait)) {
+                        shenronLeave(playerSummonShenron, TIME_UP);
+                    }
+                }
+            }, 1, 1, TimeUnit.SECONDS);
         }
     }
 

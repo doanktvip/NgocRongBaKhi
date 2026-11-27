@@ -1,21 +1,24 @@
 package nro.network;
 
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
 import nro.interfaces.ISession;
+import nro.shared.concurrency.GameScheduler;
 
 public class SessionManager {
 
-    private static SessionManager instance;
     private final List<ISession> sessions = new CopyOnWriteArrayList<>();
 
+    private SessionManager() {
+    }
+
+    private static final class Holder {
+        private static final SessionManager INSTANCE = new SessionManager();
+    }
+
     public static SessionManager gI() {
-        if (instance == null) {
-            instance = new SessionManager();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void putSession(ISession session) {
@@ -40,19 +43,7 @@ public class SessionManager {
     }
 
     public void startCleanupThread() {
-        Thread cleanupThread = new Thread(() -> {
-            while (true) {
-                cleanupSessions();
-                try {
-                    Thread.sleep(10000);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    break;
-                }
-            }
-        }, "SessionCleanup");
-        cleanupThread.setDaemon(true);
-        cleanupThread.start();
+        GameScheduler.gI().scheduleWithFixedDelay(this::cleanupSessions, 10, 10, TimeUnit.SECONDS);
     }
 
     public ISession findByID(long id) throws Exception {

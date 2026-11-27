@@ -89,18 +89,18 @@ public class SubMenuService {
                 }
                 break;
             case CUU_SAT:
-                if (Util.isAfterMidnight(player.lastTimeCuuSat)) {
+                if (Util.isAfterMidnight(player.vipState.lastTimeCuuSat)) {
                     switch (player.getSession().vip) {
                         case 1:
-                            player.timesPerDayCuuSat = 15;
+                            player.vipState.timesPerDayCuuSat = 15;
                             break;
                         case 2:
-                            player.timesPerDayCuuSat = 30;
+                            player.vipState.timesPerDayCuuSat = 30;
                             break;
                     }
-                    player.lastTimeCuuSat = System.currentTimeMillis();
+                    player.vipState.lastTimeCuuSat = System.currentTimeMillis();
                 }
-                if (!player.isAdmin() && !(player.getSession().vip > 0 && player.timesPerDayCuuSat > 0)) {
+                if (!player.isAdmin() && !(player.getSession().vip > 0 && player.vipState.timesPerDayCuuSat > 0)) {
                     Service.gI().hideWaitDialog(player);
                     Service.gI().sendThongBao(player, "Không thể thực hiện");
                     return;
@@ -111,7 +111,7 @@ public class SubMenuService {
                         Service.gI().sendThongBao(player, "Không thể thực hiện");
                         return;
                     }
-                    player.timesPerDayCuuSat--;
+                    player.vipState.timesPerDayCuuSat--;
 //                    new CuuSat(player, plTarget);
                 }
                 break;

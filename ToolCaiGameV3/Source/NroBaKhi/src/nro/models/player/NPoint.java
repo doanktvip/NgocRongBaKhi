@@ -20,8 +20,11 @@ import nro.utils.Logger;
 import nro.models.skill.SkillUtil;
 import nro.utils.Util;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
 import lombok.Setter;
 import nro.models.mob.Mob;
 import nro.models.player.badges.BagesTemplate;
@@ -190,57 +193,165 @@ public class NPoint {
         return Math.min(this.tlNeDon, 90);
     }
 
-    private void setPointWhenWearClothes() {
-        resetPoint();
-        if (this.player.rewardBlackBall != null) {
-            this.player.rewardBlackBall.applyRewardStats(this);
-        }
-        // Danh hiệu & Thẻ Card tự nạp chỉ số
-        BagesTemplate.applyBadgeWearStats(this.player, this);
+    @FunctionalInterface
+    private interface OptionStatApplier {
+        void apply(NPoint np, int param);
+    }
 
+    private static final Map<Integer, OptionStatApplier> OPTION_APPLIERS = createOptionAppliers();
+
+    private static final List<Consumer<NPoint>> STAT_MODIFIER_PIPELINE = List.of(
+            NPoint::resetPoint,
+            np -> {
+                if (np.player.rewardBlackBall != null) {
+                    np.player.rewardBlackBall.applyRewardStats(np);
+                }
+            },
+            np -> BagesTemplate.applyBadgeWearStats(np.player, np),
+            NPoint::applyEquippedCardStats,
+            np -> {
+                if (np.player.fusion != null) {
+                    np.player.fusion.applyPorataOptions(np);
+                }
+            },
+            np -> {
+                if (np.player.setClothes != null) {
+                    np.player.setClothes.applySpecialSets(np);
+                }
+            },
+            NPoint::applyEquippedBodyItemOptions,
+            NPoint::setDameTrainArmor,
+            NPoint::setBasePoint
+    );
+
+    private static Map<Integer, OptionStatApplier> createOptionAppliers() {
+        Map<Integer, OptionStatApplier> m = new HashMap<>();
+        m.put(ConstOption.SUC_DANH, (np, p) -> np.dameAdd += p);
+        m.put(ConstOption.SUC_DANH_PERCENT, (np, p) -> np.tlDame += p);
+        m.put(ConstOption.CHI_MANG_PERCENT, (np, p) -> np.critAdd += p);
+        m.put(ConstOption.SUC_DANH_CHI_MANG_PERCENT, (np, p) -> np.tlSucDanhChiMang += p);
+        m.put(ConstOption.CHINH_XAC_PERCENT, (np, p) -> np.tlChinhXac += p);
+        m.put(ConstOption.XUYEN_GIAP_PERCENT, (np, p) -> np.tlXuyenGiap += p);
+        m.put(ConstOption.SUC_DANH_DANH_QUAI_PERCENT, (np, p) -> np.tlDameAttMob += p);
+        m.put(ConstOption.HP, (np, p) -> np.hpAdd += p);
+        m.put(ConstOption.HP_PERCENT, (np, p) -> np.tlHp += p);
+        m.put(ConstOption.KI, (np, p) -> np.mpAdd += p);
+        m.put(ConstOption.KI_PERCENT, (np, p) -> np.tlMp += p);
+        m.put(ConstOption.HP_KI, (np, p) -> {
+            np.hpAdd += p;
+            np.mpAdd += p;
+        });
+        m.put(ConstOption.HP_KI_PERCENT, (np, p) -> {
+            np.tlHp += p;
+            np.tlMp += p;
+        });
+        m.put(ConstOption.GIAP, (np, p) -> np.defAdd += p);
+        m.put(ConstOption.GIAP_PERCENT, (np, p) -> np.tlGiap += p);
+        m.put(ConstOption.NE_DON_PERCENT, (np, p) -> np.tlNeDon += p);
+        m.put(ConstOption.NE_CHI_MANG_PERCENT, (np, p) -> np.tlNeChiMang += p);
+        m.put(ConstOption.HOI_PHUC_HP_30S, (np, p) -> np.hpHoiAdd += p);
+        m.put(ConstOption.HOI_PHUC_KI_30S, (np, p) -> np.mpHoiAdd += p);
+        m.put(ConstOption.HOI_PHUC_HP_PERCENT_30S, (np, p) -> np.tlHpHoi += p);
+        m.put(ConstOption.HOI_PHUC_KI_PERCENT_30S, (np, p) -> np.tlMpHoi += p);
+
+        m.put(ConstOption.HUT_HP, (np, p) -> np.tlHutHp += p);
+        m.put(ConstOption.HUT_KI, (np, p) -> np.tlHutMp += p);
+        m.put(ConstOption.VO_HIEU_CHUONG, (np, p) -> np.voHieuChuong += p);
+        m.put(ConstOption.HUT_HP_KI_XQ_5S, (np, p) -> np.tlHutHpMpXQ += p);
+        m.put(ConstOption.PHAN_SAT_THUONG, (np, p) -> np.tlPhanSatThuong += p);
+        m.put(ConstOption.GIAM_SAT_THUONG, (np, p) -> np.tlGiamSatThuong += p);
+        m.put(ConstOption.SAT_THUONG_CHUAN_PERCENT, (np, p) -> np.tlSatThuongChuan += p);
+        m.put(ConstOption.TAN_CONG_BOSS_PERCENT, (np, p) -> np.tlDameAttBoss += p);
+        m.put(ConstOption.SAT_THUONG_CAN_CHIEN_PERCENT, (np, p) -> np.tlDameCanChien += p);
+        m.put(ConstOption.SAT_THUONG_CHUONG_PERCENT, (np, p) -> np.tlDameChuong += p);
+        m.put(ConstOption.SAT_THUONG_CHIEU_CUOI_PERCENT, (np, p) -> np.tlDameChieuCuoi += p);
+        m.put(ConstOption.SAT_THUONG_DE_DE_TRUNG_PERCENT, (np, p) -> np.tlDameDeTrung += p);
+        m.put(ConstOption.TI_LE_NO_BOM_SAU_KHI_CHET, (np, p) -> np.tlBom += p);
+        m.put(ConstOption.HOA_DA_XQ_30S, (np, p) -> np.isHoaDa = true);
+        m.put(ConstOption.GIAM_THOI_GIAN_KHONG_CHE, (np, p) -> np.tlGiamKhongChe += p);
+        m.put(ConstOption.BIEN_CARROT_XQ_30S, (np, p) -> np.isCarrot = true);
+
+        m.put(ConstOption.TNSM_PERCENT, (np, p) -> np.tlTNSM += p);
+        m.put(ConstOption.TNSM_PET_PERCENT, (np, p) -> np.tlTNSMPet += p);
+        m.put(ConstOption.GIAM_50_TNSM_VANG_QUAI, (np, p) -> {
+            np.tlGiamSatThuong += 50;
+            np.tlTNSM += p;
+            np.tlVangRoiQuai += p;
+        });
+        m.put(ConstOption.TRIEU_TNSM, (np, p) -> np.tnsmAdd += (long) p * 1_000_000L);
+        m.put(ConstOption.VANG_ROI_QUAI_PERCENT, (np, p) -> np.tlVangRoiQuai += p);
+        m.put(ConstOption.TI_LE_ROI_VAT_PHAM_PERCENT, (np, p) -> np.tlRoiDo += p);
+
+        m.put(ConstOption.KHONG_LANH, (np, p) -> np.isKhongLanh = true);
+        m.put(ConstOption.KHONG_NONG, (np, p) -> np.isKhongNong = true);
+        m.put(ConstOption.KHONG_BI_QUAI_TAN_CONG, (np, p) -> np.isQuaiKhongDanh = true);
+        m.put(ConstOption.VO_HINH, (np, p) -> np.isVoHinh = true);
+        m.put(ConstOption.DO_SAO_PHA_LE, (np, p) -> np.isDoPhaLe = true);
+        m.put(ConstOption.BAY_KHONG_TON_KI, (np, p) -> np.isBayKhongTonKI = true);
+        m.put(ConstOption.BAY_PHUC_HOI_KI, (np, p) -> np.isBayPhucHoiKI = true);
+        m.put(ConstOption.BAY_PHUC_HOI_HP_KI, (np, p) -> np.isBayPhucHoiHpKi = true);
+        m.put(ConstOption.AURA_SUC_DANH_PERCENT, (np, p) -> {
+            if (p > np.tlAuraDame) {
+                np.tlAuraDame = p;
+            }
+        });
+        m.put(ConstOption.AURA_HP_KI_PERCENT, (np, p) -> {
+            if (p > np.tlAuraHpKi) {
+                np.tlAuraHpKi = p;
+            }
+        });
+        m.put(ConstOption.DICH_CHUYEN_TUC_THOI, (np, p) -> np.teleport = true);
+        m.put(ConstOption.SAT_THUONG_CAN_CHIEN_PET_PERCENT, (np, p) -> np.tlDameCanChienPet += p);
+        m.put(ConstOption.SAT_THUONG_CHUONG_PET_PERCENT, (np, p) -> np.tlDameChuongPet += p);
+        m.put(ConstOption.KHANG_TDHS, (np, p) -> np.isKhangTDHS = true);
+        m.put(ConstOption.CUTE_HOI_HP_KI_PERCENT, (np, p) -> np.tlCuteHoiHpKi += p);
+        m.put(ConstOption.BIEN_SOCOLA_XQ_30S, (np, p) -> np.isSocola = true);
+        m.put(ConstOption.HOI_GIAM_HP_PERCENT, (np, p) -> np.tlHoiGiamHp += p);
+        m.put(ConstOption.XINBATO_BUFF_NE_DON_PERCENT, (np, p) -> np.tlBuffNeDonXinbato += p);
+
+        m.put(ConstOption.TINH_AN, (np, p) -> np.setTinhAn += 1);
+        m.put(ConstOption.NGUYET_AN, (np, p) -> np.setNguyetAn += 1);
+        m.put(ConstOption.NHAT_AN, (np, p) -> np.setNhatAn += 1);
+        return Map.copyOf(m);
+    }
+
+    private void setPointWhenWearClothes() {
+        for (Consumer<NPoint> stage : STAT_MODIFIER_PIPELINE) {
+            stage.accept(this);
+        }
+    }
+
+    private void applyEquippedCardStats() {
         Card card = this.player.Cards.stream().filter(r -> r != null && r.Used == 1).findFirst().orElse(null);
         if (card != null) {
             card.applyCardStats(this);
         }
+    }
 
-        // Bông tai Porata tự nạp chỉ số
-        if (this.player.fusion != null) {
-            this.player.fusion.applyPorataOptions(this);
+    private void applyEquippedBodyItemOptions() {
+        if (this.player.inventory == null || this.player.inventory.itemsBody == null) {
+            return;
         }
-
-        // Thiết lập các set trang bị đặc biệt (World Cup, Cải trang 1999, Set 200...)
-        if (this.player.setClothes != null) {
-            this.player.setClothes.applySpecialSets(this);
-        }
-
-        // Quét option các món trang bị trên người
-        if (this.player.inventory != null && this.player.inventory.itemsBody != null) {
-            for (Item item : this.player.inventory.itemsBody) {
-                if (item != null && item.isNotNullItem() && item.itemOptions != null) {
-                    if (item.template != null && item.template.id >= 592 && item.template.id <= 594) {
-                        this.teleport = true;
-                    }
-                    boolean hasOption200 = item.itemOptions.stream()
-                            .anyMatch(option -> option != null && option.optionTemplate != null && option.optionTemplate.id == 200);
-                    boolean hasOption64 = item.itemOptions.stream()
-                            .anyMatch(option -> option != null && option.optionTemplate != null && option.optionTemplate.id == 64);
-                    // Option 64: Chỉ có tác dụng khi hợp thể
-                    if (hasOption64 && (this.player.fusion == null || this.player.fusion.typeFusion == ConstPlayer.NON_FUSION)) {
-                        continue;
-                    }
-                    for (ItemOption io : item.itemOptions) {
-                        // Option 5 trên đồ set 200 chỉ để client hiển thị ST CRIT.
-                        if (io != null && io.optionTemplate != null) {
-                            if (!hasOption200 || io.optionTemplate.id != 5) {
-                                addOption(io);
-                            }
-                        }
-                    }
+        for (Item item : this.player.inventory.itemsBody) {
+            if (item == null || !item.isNotNullItem() || item.itemOptions == null) {
+                continue;
+            }
+            if (item.template != null && item.template.id >= 592 && item.template.id <= 594) {
+                this.teleport = true;
+            }
+            boolean hasOption200 = item.itemOptions.stream()
+                    .anyMatch(option -> option != null && option.optionTemplate != null && option.optionTemplate.id == 200);
+            boolean hasOption64 = item.itemOptions.stream()
+                    .anyMatch(option -> option != null && option.optionTemplate != null && option.optionTemplate.id == 64);
+            if (hasOption64 && (this.player.fusion == null || this.player.fusion.typeFusion == ConstPlayer.NON_FUSION)) {
+                continue;
+            }
+            for (ItemOption io : item.itemOptions) {
+                if (io != null && io.optionTemplate != null && (!hasOption200 || io.optionTemplate.id != 5)) {
+                    addOption(io);
                 }
             }
         }
-        setDameTrainArmor();
-        setBasePoint();
     }
 
     public void addOption(ItemOption io) {
@@ -250,99 +361,9 @@ public class NPoint {
     }
 
     public void applyOption(int optionId, int param) {
-        switch (optionId) {
-            // TYPE 0: CHỈ SỐ CƠ BẢN & HỒI PHỤC (ConstOption 0 .. 20)
-            case ConstOption.SUC_DANH -> this.dameAdd += param;                               // 0: Sức đánh +#
-            case ConstOption.SUC_DANH_PERCENT -> this.tlDame += param;                        // 1: Sức đánh +#%
-            case ConstOption.CHI_MANG_PERCENT -> this.critAdd += param;                       // 2: Chí mạng +#%
-            case ConstOption.SUC_DANH_CHI_MANG_PERCENT -> this.tlSucDanhChiMang += param;     // 3: Sức đánh chí mạng +#%
-            case ConstOption.CHINH_XAC_PERCENT -> this.tlChinhXac += param;                   // 4: Chính xác +#%
-            case ConstOption.XUYEN_GIAP_PERCENT -> this.tlXuyenGiap += param;                 // 5: Xuyên giáp +#%
-            case ConstOption.SUC_DANH_DANH_QUAI_PERCENT -> this.tlDameAttMob += param;        // 6: Sức đánh khi đánh quái +#%
-            case ConstOption.HP -> this.hpAdd += param;                                        // 7: HP +#
-            case ConstOption.HP_PERCENT -> this.tlHp += param;                                // 8: HP +#%
-            case ConstOption.KI -> this.mpAdd += param;                                        // 9: KI +#
-            case ConstOption.KI_PERCENT -> this.tlMp += param;                                // 10: KI +#%
-            case ConstOption.HP_KI -> {                                                       // 11: HP, KI +#
-                this.hpAdd += param;
-                this.mpAdd += param;
-            }
-            case ConstOption.HP_KI_PERCENT -> {                                               // 12: HP, KI +#%
-                this.tlHp += param;
-                this.tlMp += param;
-            }
-            case ConstOption.GIAP -> this.defAdd += param;                                    // 13: Giáp +#
-            case ConstOption.GIAP_PERCENT -> this.tlGiap += param;                            // 14: Giáp +#%
-            case ConstOption.NE_DON_PERCENT -> this.tlNeDon += param;                         // 15: Né đòn +#%
-            case ConstOption.NE_CHI_MANG_PERCENT -> this.tlNeChiMang += param;                // 16: Né chí mạng +#%
-            case ConstOption.HOI_PHUC_HP_30S -> this.hpHoiAdd += param;                       // 17: Hồi phục +# HP/30s
-            case ConstOption.HOI_PHUC_KI_30S -> this.mpHoiAdd += param;                       // 18: Hồi phục +# KI/30s
-            case ConstOption.HOI_PHUC_HP_PERCENT_30S -> this.tlHpHoi += param;               // 19: Hồi phục +#% HP/30s
-            case ConstOption.HOI_PHUC_KI_PERCENT_30S -> this.tlMpHoi += param;               // 20: Hồi phục +#% KI/30s
-
-            // TYPE 1: KỸ NĂNG CHIẾN ĐẤU & KHỐNG CHẾ (ConstOption 21 .. 35 & 93)
-            case ConstOption.HUT_HP -> this.tlHutHp += param;                                 // 21: Biến #% tấn công thành HP
-            case ConstOption.HUT_KI -> this.tlHutMp += param;                                 // 22: Biến #% tấn công thành KI
-            case ConstOption.VO_HIEU_CHUONG -> this.voHieuChuong += param;                    // 23: Vô hiệu chưởng
-            case ConstOption.HUT_HP_KI_XQ_5S -> this.tlHutHpMpXQ += param;                     // 24: Hút #% HP, KI xung quanh mỗi 5s
-            case ConstOption.PHAN_SAT_THUONG -> this.tlPhanSatThuong += param;                // 25: Phản #% sát thương
-            case ConstOption.GIAM_SAT_THUONG -> this.tlGiamSatThuong += param;                // 26: Giảm #% sát thương
-            case ConstOption.SAT_THUONG_CHUAN_PERCENT -> this.tlSatThuongChuan += param;       // 27: Sát thương chuẩn +#%
-            case ConstOption.TAN_CONG_BOSS_PERCENT -> this.tlDameAttBoss += param;            // 28: Tấn công +#% lên Boss
-            case ConstOption.SAT_THUONG_CAN_CHIEN_PERCENT -> this.tlDameCanChien += param;    // 29: +#% sát thương cận chiến
-            case ConstOption.SAT_THUONG_CHUONG_PERCENT -> this.tlDameChuong += param;         // 30: +#% sát thương chưởng
-            case ConstOption.SAT_THUONG_CHIEU_CUOI_PERCENT -> this.tlDameChieuCuoi += param;  // 31: +#% sát thương chiêu cuối
-            case ConstOption.SAT_THUONG_DE_DE_TRUNG_PERCENT -> this.tlDameDeTrung += param;   // 32: +#% sát thương đệ từ Đẻ Trứng
-            case ConstOption.TI_LE_NO_BOM_SAU_KHI_CHET -> this.tlBom += param;               // 33: Phát nổ sau khi chết
-            case ConstOption.HOA_DA_XQ_30S -> this.isHoaDa = true;                            // 34: Hóa đá xung quanh
-            case ConstOption.GIAM_THOI_GIAN_KHONG_CHE -> this.tlGiamKhongChe += param;        // 35: Giảm #% thời gian bị khống chế
-            case ConstOption.BIEN_CARROT_XQ_30S -> this.isCarrot = true;                    // 93: Biến Cà rốt xung quanh
-
-            // TYPE 4: TIỀM NĂNG, SỨC MẠNH & TIỀN TỆ (ConstOption 50 .. 55)
-            case ConstOption.TNSM_PERCENT -> this.tlTNSM += param;                            // 50: +#% TN, SM
-            case ConstOption.TNSM_PET_PERCENT -> this.tlTNSMPet += param;                    // 51: +#% TN, SM đệ tử
-            case ConstOption.GIAM_50_TNSM_VANG_QUAI -> {                                     // 52: Giảm 50% chỉ số, tăng TN, SM, vàng
-                this.tlGiamSatThuong += 50;
-                this.tlTNSM += param;
-                this.tlVangRoiQuai += param;
-            }
-            case ConstOption.TRIEU_TNSM -> this.tnsmAdd += (long) param * 1_000_000L;        // 53: +# triệu tiềm năng, sức mạnh
-            case ConstOption.VANG_ROI_QUAI_PERCENT -> this.tlVangRoiQuai += param;            // 54: +#% vàng từ quái
-            case ConstOption.TI_LE_ROI_VAT_PHAM_PERCENT -> this.tlRoiDo += param;             // 55: +#% tỉ lệ rơi vật phẩm từ quái
-
-            // TYPE 5: NỘI TẠI & EFFECT SKIN / CẢI TRANG (ConstOption 56 .. 69 & 94 .. 97)
-            case ConstOption.KHONG_LANH -> this.isKhongLanh = true;                          // 56: Không lạnh
-            case ConstOption.KHONG_NONG -> this.isKhongNong = true;                           // 57: Không ảnh hưởng bởi cái nóng
-            case ConstOption.KHONG_BI_QUAI_TAN_CONG -> this.isQuaiKhongDanh = true;           // 58: Không bị quái chủ động tấn công
-            case ConstOption.VO_HINH -> this.isVoHinh = true;                                // 59: Vô hình
-            case ConstOption.DO_SAO_PHA_LE -> this.isDoPhaLe = true;                          // 60: Dò sao pha lê
-            case ConstOption.BAY_KHONG_TON_KI -> this.isBayKhongTonKI = true;                 // 61: Bay không tốn KI
-            case ConstOption.BAY_PHUC_HOI_KI -> this.isBayPhucHoiKI = true;                   // 62: Bay và phục hồi KI
-            case ConstOption.BAY_PHUC_HOI_HP_KI -> this.isBayPhucHoiHpKi = true;              // 63: Bay và phục hồi HP, KI
-            case ConstOption.AURA_SUC_DANH_PERCENT -> {                                       // 65: Aura +#% SĐ xung quanh
-                if (param > this.tlAuraDame) {
-                    this.tlAuraDame = param;
-                }
-            }
-            case ConstOption.AURA_HP_KI_PERCENT -> {                                          // 66: Aura +#% HP, KI xung quanh
-                if (param > this.tlAuraHpKi) {
-                    this.tlAuraHpKi = param;
-                }
-            }
-            case ConstOption.DICH_CHUYEN_TUC_THOI -> this.teleport = true;                    // 67: Dịch chuyển tức thời
-            case ConstOption.SAT_THUONG_CAN_CHIEN_PET_PERCENT -> this.tlDameCanChienPet += param; // 68: +#% ST cận chiến cho đệ tử
-            case ConstOption.SAT_THUONG_CHUONG_PET_PERCENT -> this.tlDameChuongPet += param;       // 69: +#% ST chưởng cho đệ tử
-            case ConstOption.KHANG_TDHS -> this.isKhangTDHS = true;                          // 94: Kháng TDHS
-            case ConstOption.CUTE_HOI_HP_KI_PERCENT -> this.tlCuteHoiHpKi += param;          // 95: Cute hồi HP/KI
-            case ConstOption.BIEN_SOCOLA_XQ_30S -> this.isSocola = true;                     // 96: Biến Sôcôla xung quanh
-            case ConstOption.HOI_GIAM_HP_PERCENT -> this.tlHoiGiamHp += param;               // 97: Hôi giảm HP xung quanh
-            case ConstOption.XINBATO_BUFF_NE_DON_PERCENT -> this.tlBuffNeDonXinbato += param;// 101: Xinbato buff né đòn xung quanh
-
-            // TYPE 3: SET KÍCH HOẠT & SET ẤN (ConstOption 70 .. 91 & 98 .. 100)
-            case ConstOption.TINH_AN -> this.setTinhAn += 1;                                 // 98: Tinh Ấn
-            case ConstOption.NGUYET_AN -> this.setNguyetAn += 1;                             // 99: Nguyệt Ấn
-            case ConstOption.NHAT_AN -> this.setNhatAn += 1;                                 // 100: Nhật Ấn
-
+        OptionStatApplier applier = OPTION_APPLIERS.get(optionId);
+        if (applier != null) {
+            applier.apply(this, param);
         }
     }
 
@@ -1252,7 +1273,7 @@ public class NPoint {
             if (this.player.charms.tdTriTue4 > System.currentTimeMillis()) {
                 tiemNang += tn * 4;
             }
-            if (this.player.timevip > System.currentTimeMillis()) {
+            if (this.player.vipState != null && this.player.vipState.isVipActive()) {
                 tiemNang += tn * 3;
             }
             if (this.player.effectSkill.isChibi && this.player.typeChibi == 2) {

@@ -30,7 +30,7 @@ public class ToriBot extends Npc {
         if (currentDateTime.isAfter(VIP_SEASON_END_DATE)) {
             this.createOtherMenu(player, 0, "Ngươi tìm ta có việc gì?", "Đóng");
         } else {
-            int currentPurchases = player.vipPurchaseCount;
+            int currentPurchases = player.vipState.vipPurchaseCount;
             String vipInfoMessage = "Lưu ý: nâng cấp VIP chỉ được tối đa 4 lần mỗi mùa (Bạn đã mua: " + currentPurchases + "/4 lần)";
             String startDateStr = VIP_SEASON_START_DATE.format(DATE_TIME_FORMATTER);
             String endDateStr = VIP_SEASON_END_DATE.format(DATE_TIME_FORMATTER);
@@ -114,12 +114,12 @@ public class ToriBot extends Npc {
             return;
         }
 
-        if (pl.vipPurchaseCount >= 4) {
+        if (pl.vipState.vipPurchaseCount >= 4) {
             Service.gI().sendThongBao(pl, "Bạn đã mua tối đa 4 lượt VIP mùa này rồi!");
             return;
         }
-        if (pl.vip >= vipLevel) {
-            Service.gI().sendThongBao(pl, "Bạn đã có VIP cấp " + pl.vip + ". Bạn vẫn có thể mua gói này để nhận lại phần thưởng.");
+        if (pl.vipState.vip >= vipLevel) {
+            Service.gI().sendThongBao(pl, "Bạn đã có VIP cấp " + pl.vipState.vip + ". Bạn vẫn có thể mua gói này để nhận lại phần thưởng.");
         }
 
         if (pl.getSession().vnd < cost) {
@@ -128,10 +128,10 @@ public class ToriBot extends Npc {
         }
 
         pl.getSession().vnd -= cost;
-        if (vipLevel > pl.vip) {
-            pl.vip = (byte) vipLevel;
+        if (vipLevel > pl.vipState.vip) {
+            pl.vipState.vip = (byte) vipLevel;
         }
-        pl.vipPurchaseCount++;
+        pl.vipState.vipPurchaseCount++;
         switch (vipLevel) {
             case 1 ->
                 VIP1(pl);
@@ -143,7 +143,7 @@ public class ToriBot extends Npc {
                 VIP4(pl);
         }
 
-        Service.gI().sendThongBao(pl, "Mua VIP " + vipLevel + " thành công! Bạn đã mua " + pl.vipPurchaseCount + "/4 lượt VIP mùa này.");
+        Service.gI().sendThongBao(pl, "Mua VIP " + vipLevel + " thành công! Bạn đã mua " + pl.vipState.vipPurchaseCount + "/4 lượt VIP mùa này.");
         openBaseMenu(pl);
     }
 
@@ -151,10 +151,10 @@ public class ToriBot extends Npc {
         long currentTime = System.currentTimeMillis();
         long time = 30L * 24 * 60 * 60 * 1000;
 
-        if (pl.timevip < currentTime) {
-            pl.timevip = currentTime + time;
+        if (pl.vipState.timevip < currentTime) {
+            pl.vipState.timevip = currentTime + time;
         } else {
-            pl.timevip += time;
+            pl.vipState.timevip += time;
         }
 
         Item gold = ItemService.gI().createNewItem((short) 457, 200);
@@ -200,10 +200,10 @@ public class ToriBot extends Npc {
         long currentTime = System.currentTimeMillis();
         long time = 30L * 24 * 60 * 60 * 1000;
 
-        if (pl.timevip < currentTime) {
-            pl.timevip = currentTime + time;
+        if (pl.vipState.timevip < currentTime) {
+            pl.vipState.timevip = currentTime + time;
         } else {
-            pl.timevip += time;
+            pl.vipState.timevip += time;
         }
 
         Item gold = ItemService.gI().createNewItem((short) 457, 500);
@@ -254,10 +254,10 @@ public class ToriBot extends Npc {
         long currentTime = System.currentTimeMillis();
         long time = 30L * 24 * 60 * 60 * 1000;
 
-        if (pl.timevip < currentTime) {
-            pl.timevip = currentTime + time;
+        if (pl.vipState.timevip < currentTime) {
+            pl.vipState.timevip = currentTime + time;
         } else {
-            pl.timevip += time;
+            pl.vipState.timevip += time;
         }
 
         Item gold = ItemService.gI().createNewItem((short) 457, 700);
@@ -311,10 +311,10 @@ public class ToriBot extends Npc {
         long currentTime = System.currentTimeMillis();
         long time = 30L * 24 * 60 * 60 * 1000;
 
-        if (pl.timevip < currentTime) {
-            pl.timevip = currentTime + time;
+        if (pl.vipState.timevip < currentTime) {
+            pl.vipState.timevip = currentTime + time;
         } else {
-            pl.timevip += time;
+            pl.vipState.timevip += time;
         }
 
         Item gold = ItemService.gI().createNewItem((short) 457, 1000);

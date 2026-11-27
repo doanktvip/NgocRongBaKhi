@@ -1,5 +1,8 @@
 package nro.services.func;
 
+import java.util.HashMap;
+import java.util.Map;
+import nro.consts.ConstItem;
 import nro.consts.ConstNpc;
 import nro.models.item.Item;
 import nro.services.map.NpcService;
@@ -17,6 +20,7 @@ import nro.services.func.useitem.GiftBoxHandler;
 import nro.services.func.useitem.MiniPetHandler;
 import nro.services.func.useitem.SkillAndPetHandler;
 import nro.services.func.useitem.TeleportAndRadarHandler;
+import nro.shared.concurrency.PlayerLockManager;
 import nro.utils.Logger;
 import nro.utils.Util;
 
@@ -41,16 +45,15 @@ public class UseItem {
     private static final byte ACCEPT_THROW_ITEM = 2;
     private static final byte ACCEPT_USE_ITEM = 3;
 
-    private static UseItem instance;
-
     private UseItem() {
     }
 
+    private static final class Holder {
+        private static final UseItem INSTANCE = new UseItem();
+    }
+
     public static UseItem gI() {
-        if (instance == null) {
-            instance = new UseItem();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void getItem(MySession session, Message msg) {
@@ -65,40 +68,42 @@ public class UseItem {
             if (index == -1) {
                 return;
             }
-            switch (type) {
-                case ITEM_BOX_TO_BODY_OR_BAG:
-                    InventoryService.gI().itemBoxToBodyOrBag(player, index);
-                    TaskService.gI().checkDoneTaskGetItemBox(player);
-                    break;
-                case ITEM_BAG_TO_BOX:
-                    InventoryService.gI().itemBagToBox(player, index);
-                    break;
-                case ITEM_BODY_TO_BOX:
-                    InventoryService.gI().itemBodyToBox(player, index);
-                    break;
-                case ITEM_BAG_TO_BODY:
-                    InventoryService.gI().itemBagToBody(player, index);
-                    break;
-                case ITEM_BODY_TO_BAG:
-                    InventoryService.gI().itemBodyToBag(player, index);
-                    break;
-                case ITEM_BAG_TO_PET_BODY:
-                    InventoryService.gI().itemBagToPetBody(player, index);
-                    break;
-                case ITEM_BODY_PET_TO_BAG:
-                    InventoryService.gI().itemPetBodyToBag(player, index);
-                    break;
-            }
-            if (player.setClothes != null) {
-                player.setClothes.setup();
-            }
-            if (player.pet != null) {
-                player.pet.setClothes.setup();
-            }
-            player.setClanMember();
-            Service.gI().sendFlagBag(player);
-            Service.gI().point(player);
-            Service.gI().sendSpeedPlayer(player, -1);
+            PlayerLockManager.gI().withPlayerLock(player.id, () -> {
+                switch (type) {
+                    case ITEM_BOX_TO_BODY_OR_BAG:
+                        InventoryService.gI().itemBoxToBodyOrBag(player, index);
+                        TaskService.gI().checkDoneTaskGetItemBox(player);
+                        break;
+                    case ITEM_BAG_TO_BOX:
+                        InventoryService.gI().itemBagToBox(player, index);
+                        break;
+                    case ITEM_BODY_TO_BOX:
+                        InventoryService.gI().itemBodyToBox(player, index);
+                        break;
+                    case ITEM_BAG_TO_BODY:
+                        InventoryService.gI().itemBagToBody(player, index);
+                        break;
+                    case ITEM_BODY_TO_BAG:
+                        InventoryService.gI().itemBodyToBag(player, index);
+                        break;
+                    case ITEM_BAG_TO_PET_BODY:
+                        InventoryService.gI().itemBagToPetBody(player, index);
+                        break;
+                    case ITEM_BODY_PET_TO_BAG:
+                        InventoryService.gI().itemPetBodyToBag(player, index);
+                        break;
+                }
+                if (player.setClothes != null) {
+                    player.setClothes.setup();
+                }
+                if (player.pet != null) {
+                    player.pet.setClothes.setup();
+                }
+                player.setClanMember();
+                Service.gI().sendFlagBag(player);
+                Service.gI().point(player);
+                Service.gI().sendSpeedPlayer(player, -1);
+            });
         } catch (Exception e) {
             Logger.logException(UseItem.class, e);
         }
@@ -137,7 +142,7 @@ public class UseItem {
                                     msg.writer().writeByte(index);
                                     msg.writer().writeUTF("Bạn chắc chắn học " + item.template.name + "?");
                                     player.sendMessage(msg);
-                                } else if (item.template.id == 570) {
+                                } else if (item.template.id == ConstItem.RUONG_GO) {
                                     long lastReward = player.woodChest != null ? player.woodChest.lastTimeReward : 0L;
                                     if (!Util.isAfterMidnight(lastReward)) {
                                         Service.gI().sendThongBao(player, "Hãy chờ đến ngày mai");
@@ -150,7 +155,7 @@ public class UseItem {
                                     msg.writer().writeUTF("Bạn chắc muốn mở\n" + item.template.name + " ?");
                                     player.sendMessage(msg);
                                 } else if (item.template.type == 22) {
-                                    if (player.zone.items.stream().filter(it -> it != null && it.itemTemplate.type == 22).count() > 2) {
+                                    if (!canPlaceSatellite(player)) {
                                         Service.gI().sendThongBaoOK(player, "Mỗi map chỉ đặt được 3 Vệ Tinh");
                                         return;
                                     }
@@ -179,7 +184,7 @@ public class UseItem {
                         Item item = (where == 0)
                                 ? player.inventory.body.get(index)
                                 : player.inventory.itemsBag.get(index);
-                        if (item.isNotNullItem() && item.template.id == 570) {
+                        if (item.isNotNullItem() && item.template.id == ConstItem.RUONG_GO) {
                             Service.gI().sendThongBao(player, "Không thể bỏ vật phẩm này.");
                             return;
                         }
@@ -220,7 +225,7 @@ public class UseItem {
         if (pl == null || item == null || !item.isNotNullItem()) {
             return;
         }
-        if (item.template.id == 570) {
+        if (item.template.id == ConstItem.RUONG_GO) {
             long lastReward = pl.woodChest != null ? pl.woodChest.lastTimeReward : 0L;
             if (!Util.isAfterMidnight(lastReward)) {
                 Service.gI().sendThongBao(pl, "Hãy chờ đến ngày mai");
@@ -255,131 +260,154 @@ public class UseItem {
         InventoryService.gI().sendItemBags(pl);
     }
 
+    @FunctionalInterface
+    private interface TemplateItemHandler {
+        void handle(Player pl, Item item, int indexBag);
+    }
+
+    private static final Map<Integer, TemplateItemHandler> TEMPLATE_HANDLERS = buildTemplateHandlers();
+
+    private static void registerTemplateHandler(Map<Integer, TemplateItemHandler> map, TemplateItemHandler handler, int... templateIds) {
+        for (int id : templateIds) {
+            map.put(id, handler);
+        }
+    }
+
+    private static boolean canPlaceSatellite(Player pl) {
+        return pl != null && pl.zone != null
+                && pl.zone.items.stream().filter(it -> it != null && it.itemTemplate.type == 22).count() < 3;
+    }
+
+    private static void placeSatellite(Player pl, Item item) {
+        if (canPlaceSatellite(pl)) {
+            Service.gI().dropSatellite(pl, item, pl.zone, pl.location.x, pl.location.y);
+            InventoryService.gI().subQuantityItemsBag(pl, item, 1);
+        } else {
+            Service.gI().sendThongBaoOK(pl, "Mỗi map chỉ đặt được 3 Vệ Tinh");
+        }
+    }
+
+    private static Map<Integer, TemplateItemHandler> buildTemplateHandlers() {
+        Map<Integer, TemplateItemHandler> map = new HashMap<>();
+        map.put(992, (pl, item, bag) -> {
+            pl.type = 2;
+            pl.maxTime = 5;
+            Service.gI().Transport(pl);
+        });
+        map.put(361, (pl, item, bag) -> {
+            pl.idGo = (short) Util.nextInt(0, 6);
+            NgocRongNamecService.gI().menuCheckTeleNamekBall(pl);
+            InventoryService.gI().subQuantityItemsBag(pl, item, 1);
+            InventoryService.gI().sendItemBags(pl);
+        });
+        map.put(1655, (pl, item, bag) -> GiftBoxHandler.gI().CapsuleKichHoat(pl, item));
+        map.put(1998, (pl, item, bag) -> GiftBoxHandler.gI().openLevel12EquipmentBox(pl));
+        map.put(1787, (pl, item, bag) -> TeleportAndRadarHandler.gI().MapRiengTu(pl, item));
+        map.put(718, (pl, item, bag) -> ConsumableHandler.gI().VeTangNgoc(pl, item));
+        map.put(1575, (pl, item, bag) -> ConsumableHandler.gI().PhaoBong(pl, item));
+        map.put(1576, (pl, item, bag) -> ConsumableHandler.gI().PhaoBongVip(pl, item));
+        map.put(1609, (pl, item, bag) -> ConsumableHandler.gI().KemTraiCay(pl, item));
+        map.put(1608, (pl, item, bag) -> ConsumableHandler.gI().QuaThieuNhi(pl, item));
+        map.put(1822, (pl, item, bag) -> TeleportAndRadarHandler.gI().RadaNgocRong(pl, item.template.id));
+        map.put(1823, (pl, item, bag) -> TeleportAndRadarHandler.gI().RadaNgocRongVip(pl, item.template.id));
+        map.put(1569, (pl, item, bag) -> TeleportAndRadarHandler.gI().KhoBauHaiTac(pl, item.template.id));
+        registerTemplateHandler(map, (pl, item, bag) -> ConsumableHandler.gI().ThucAnChoThan(pl, item),
+                1798, 1799, 1800, 1801, 1802);
+        map.put(1652, (pl, item, bag) -> {
+            try {
+                ConsumableHandler.gI().LoaTheGioi(pl, item);
+            } catch (Exception e) {
+                Logger.logException(UseItem.class, e);
+            }
+        });
+        map.put(1776, (pl, item, bag) -> GiftBoxHandler.gI().OpenHopQuaThuong(pl, item.template.id));
+        map.put(1777, (pl, item, bag) -> GiftBoxHandler.gI().OpenHopQuaVip(pl, item.template.id));
+        map.put(1592, (pl, item, bag) -> GiftBoxHandler.gI().OpenHopQuaGokuDay(pl, item.template.id));
+        registerTemplateHandler(map, (pl, item, bag) -> GiftBoxHandler.gI().OpenHopQuaGokuDayVangNgoc(pl, item.template.id),
+                1591, 1594);
+        map.put(1840, (pl, item, bag) -> GiftBoxHandler.gI().OpenHopQuaGokuDayVip(pl, item.template.id));
+        map.put(1757, (pl, item, bag) -> GiftBoxHandler.gI().OpenHopQuaCadic(pl, item.template.id));
+        map.put(1821, (pl, item, bag) -> GiftBoxHandler.gI().OpenTrungRongNhi(pl, item.template.id));
+        registerTemplateHandler(map, (pl, item, bag) -> ConsumableHandler.gI().useItemTime(pl, item),
+                1635, 1614, 1615, 1616, 381, 382, 383, 384, 385, 379, 638, 579,
+                1045, 663, 664, 665, 666, 667, 764, 1150, 1151, 1152, 1153, 1154,
+                1233, 1532, 1628);
+        registerTemplateHandler(map, (pl, item, bag) -> {
+            if (pl.itemTime.isEatMeal2) {
+                Service.gI().sendThongBao(pl, "Chỉ được sử dụng 1 cái");
+            } else {
+                ConsumableHandler.gI().useItemTime(pl, item);
+            }
+        }, 880, 881, 882);
+        map.put(1505, (pl, item, bag) -> {
+            int qty = (item.isNotNullItem() && item.isGiayMau()) ? item.quantity : 0;
+            NpcService.gI().createMenuConMeo(pl, ConstNpc.event3, -1,
+                    "|1|Gói Hộp đựng quà\n"
+                    + "|2|Giấy màu " + qty + "/99\n"
+                    + "|2|Giá vàng 2.000.000",
+                    "Đồng ý", "Đóng");
+        });
+        registerTemplateHandler(map, (pl, item, bag) -> NpcService.gI().createMenuConMeo(pl, ConstNpc.event3_1, -1,
+                "Bạn muốn gói loại nào",
+                "Gói Hộp quà nhẹ nhàng", "Gói Hộp quà chỉnh chu", "Từ chối"),
+                1506, 1507, 1508, 1509);
+        registerTemplateHandler(map, (pl, item, bag) -> ConsumableHandler.gI().eatGrapes(pl, item), 211, 212);
+        map.put(460, (pl, item, bag) -> ConsumableHandler.gI().XuongCho(pl, item));
+        map.put(962, (pl, item, bag) -> GiftBoxHandler.gI().C5(pl, item));
+        map.put(963, (pl, item, bag) -> GiftBoxHandler.gI().C7(pl, item));
+        registerTemplateHandler(map, (pl, item, bag) -> placeSatellite(pl, item), 342, 343, 344, 345);
+        map.put(380, (pl, item, bag) -> GiftBoxHandler.gI().openCSKB(pl, item));
+        map.put(521, (pl, item, bag) -> ConsumableHandler.gI().useTDLT(pl, item));
+        map.put(454, (pl, item, bag) -> SkillAndPetHandler.gI().usePorata(pl));
+        map.put(921, (pl, item, bag) -> SkillAndPetHandler.gI().usePorata2(pl));
+        map.put(1819, (pl, item, bag) -> SkillAndPetHandler.gI().usePorata3(pl));
+        map.put(193, (pl, item, bag) -> {
+            TeleportAndRadarHandler.gI().openCapsuleUI(pl);
+            InventoryService.gI().subQuantityItemsBag(pl, item, 1);
+        });
+        map.put(194, (pl, item, bag) -> TeleportAndRadarHandler.gI().openCapsuleUI(pl));
+        map.put(401, (pl, item, bag) -> SkillAndPetHandler.gI().changePet(pl, item));
+        map.put(1795, (pl, item, bag) -> SkillAndPetHandler.gI().changePetRamdom(pl, item));
+        registerTemplateHandler(map, (pl, item, bag) -> SkillAndPetHandler.gI().upSkillPet(pl, item), 402, 403, 404, 759);
+        map.put(726, (pl, item, bag) -> ConsumableHandler.gI().ItemManhGiay(pl, item));
+        registerTemplateHandler(map, (pl, item, bag) -> ConsumableHandler.gI().ItemSieuThanThuy(pl, item), 727, 728);
+        map.put(1775, (pl, item, bag) -> GiftBoxHandler.gI().OpenHopThanlinh(pl, item.template.id));
+        map.put(648, (pl, item, bag) -> GiftBoxHandler.gI().NoelItemBox(pl, item));
+        map.put(1171, (pl, item, bag) -> GiftBoxHandler.gI().ChuLunBox(pl, item));
+        map.put(1170, (pl, item, bag) -> GiftBoxHandler.gI().BlackGokuItemBoxEventNoel(pl, item));
+        map.put(1560, (pl, item, bag) -> {
+            if (InventoryService.gI().findItem(pl.inventory.itemsBag, 1561) != null) {
+                GiftBoxHandler.gI().RuongNgocRong(pl, item);
+            } else {
+                Service.gI().sendThongBao(pl, "Bạn không có chìa khoá vàng!");
+            }
+        });
+        map.put(736, (pl, item, bag) -> ItemService.gI().OpenItem736(pl, item));
+        map.put(987, (pl, item, bag) -> Service.gI().sendThongBao(pl, "Bảo vệ trang bị không bị rớt cấp"));
+        map.put(568, (pl, item, bag) -> {
+            if (pl.mabuEgg == null) {
+                MabuEgg.createMabuEgg(pl);
+                InventoryService.gI().subQuantityItemsBag(pl, item, 1);
+                if (pl.zone.map.mapId == (21 + pl.gender) && pl.mabuEgg != null) {
+                    pl.mabuEgg.sendMabuEgg();
+                }
+            } else {
+                Service.gI().sendThongBao(pl, "Bạn đã có quả trứng nên không thể sử dụng");
+            }
+        });
+        map.put(2006, (pl, item, bag) -> Input.gI().createFormChangeNameByItem(pl));
+        map.put(1758, (pl, item, bag) -> SkillAndPetHandler.gI().unlockPetSkill(pl, item, 1, "chiêu 2"));
+        map.put(1759, (pl, item, bag) -> SkillAndPetHandler.gI().unlockPetSkill(pl, item, 2, "chiêu 3"));
+        map.put(1760, (pl, item, bag) -> SkillAndPetHandler.gI().unlockPetSkill(pl, item, 3, "chiêu 4"));
+        return Map.copyOf(map);
+    }
+
     private void handleItemByTemplateId(Player pl, Item item, int indexBag) {
-        switch (item.template.id) {
-            case 992 -> {
-                pl.type = 2;
-                pl.maxTime = 5;
-                Service.gI().Transport(pl);
-            }
-            case 361 -> {
-                pl.idGo = (short) Util.nextInt(0, 6);
-                NgocRongNamecService.gI().menuCheckTeleNamekBall(pl);
-                InventoryService.gI().subQuantityItemsBag(pl, item, 1);
-                InventoryService.gI().sendItemBags(pl);
-            }
-            case 1655 -> GiftBoxHandler.gI().CapsuleKichHoat(pl, item);
-            case 1998 -> GiftBoxHandler.gI().openLevel12EquipmentBox(pl);
-            case 1787 -> TeleportAndRadarHandler.gI().MapRiengTu(pl, item);
-            case 718 -> ConsumableHandler.gI().VeTangNgoc(pl, item);
-            case 1575 -> ConsumableHandler.gI().PhaoBong(pl, item);
-            case 1576 -> ConsumableHandler.gI().PhaoBongVip(pl, item);
-            case 1609 -> ConsumableHandler.gI().KemTraiCay(pl, item);
-            case 1608 -> ConsumableHandler.gI().QuaThieuNhi(pl, item);
-            case 1822 -> TeleportAndRadarHandler.gI().RadaNgocRong(pl, item.template.id);
-            case 1823 -> TeleportAndRadarHandler.gI().RadaNgocRongVip(pl, item.template.id);
-            case 1569 -> TeleportAndRadarHandler.gI().KhoBauHaiTac(pl, item.template.id);
-            case 1798, 1799, 1800, 1801, 1802 -> ConsumableHandler.gI().ThucAnChoThan(pl, item);
-            case 1652 -> {
-                try {
-                    ConsumableHandler.gI().LoaTheGioi(pl, item);
-                } catch (Exception e) {
-                    Logger.logException(UseItem.class, e);
-                }
-            }
-            case 1776 -> GiftBoxHandler.gI().OpenHopQuaThuong(pl, item.template.id);
-            case 1777 -> GiftBoxHandler.gI().OpenHopQuaVip(pl, item.template.id);
-            case 1592 -> GiftBoxHandler.gI().OpenHopQuaGokuDay(pl, item.template.id);
-            case 1591, 1594 -> GiftBoxHandler.gI().OpenHopQuaGokuDayVangNgoc(pl, item.template.id);
-            case 1840 -> GiftBoxHandler.gI().OpenHopQuaGokuDayVip(pl, item.template.id);
-            case 1757 -> GiftBoxHandler.gI().OpenHopQuaCadic(pl, item.template.id);
-            case 1821 -> GiftBoxHandler.gI().OpenTrungRongNhi(pl, item.template.id);
-            case 1635, 1614, 1615, 1616, 381, 382, 383, 384, 385, 379, 638, 579,
-                 1045, 663, 664, 665, 666, 667, 764, 1150, 1151, 1152, 1153, 1154,
-                 1233, 1532, 1628 -> ConsumableHandler.gI().useItemTime(pl, item);
-            case 880, 881, 882 -> {
-                if (pl.itemTime.isEatMeal2) {
-                    Service.gI().sendThongBao(pl, "Chỉ được sử dụng 1 cái");
-                } else {
-                    ConsumableHandler.gI().useItemTime(pl, item);
-                }
-            }
-            case 1505 -> {
-                int qty = (item.isNotNullItem() && item.isGiayMau()) ? item.quantity : 0;
-                NpcService.gI().createMenuConMeo(pl, ConstNpc.event3, -1,
-                        "|1|Gói Hộp đựng quà\n"
-                        + "|2|Giấy màu " + qty + "/99\n"
-                        + "|2|Giá vàng 2.000.000",
-                        "Đồng ý", "Đóng");
-            }
-            case 1506, 1507, 1508, 1509 -> NpcService.gI().createMenuConMeo(pl, ConstNpc.event3_1, -1,
-                    "Bạn muốn gói loại nào",
-                    "Gói Hộp quà nhẹ nhàng", "Gói Hộp quà chỉnh chu", "Từ chối");
-            case 211, 212 -> ConsumableHandler.gI().eatGrapes(pl, item);
-            case 460 -> ConsumableHandler.gI().XuongCho(pl, item);
-            case 962 -> GiftBoxHandler.gI().C5(pl, item);
-            case 963 -> GiftBoxHandler.gI().C7(pl, item);
-            case 342, 343, 344, 345 -> {
-                if (pl.zone.items.stream().filter(it -> it != null && it.itemTemplate.type == 22).count() < 3) {
-                    Service.gI().dropSatellite(pl, item, pl.zone, pl.location.x, pl.location.y);
-                    InventoryService.gI().subQuantityItemsBag(pl, item, 1);
-                } else {
-                    Service.gI().sendThongBaoOK(pl, "Mỗi map chỉ đặt được 3 Vệ Tinh");
-                }
-            }
-            case 380 -> GiftBoxHandler.gI().openCSKB(pl, item);
-            case 521 -> ConsumableHandler.gI().useTDLT(pl, item);
-            case 454 -> SkillAndPetHandler.gI().usePorata(pl);
-            case 921 -> SkillAndPetHandler.gI().usePorata2(pl);
-            case 1819 -> SkillAndPetHandler.gI().usePorata3(pl);
-            case 193 -> {
-                TeleportAndRadarHandler.gI().openCapsuleUI(pl);
-                InventoryService.gI().subQuantityItemsBag(pl, item, 1);
-            }
-            case 194 -> TeleportAndRadarHandler.gI().openCapsuleUI(pl);
-            case 401 -> SkillAndPetHandler.gI().changePet(pl, item);
-            case 1795 -> SkillAndPetHandler.gI().changePetRamdom(pl, item);
-            case 402, 403, 404, 759 -> SkillAndPetHandler.gI().upSkillPet(pl, item);
-            case 726 -> ConsumableHandler.gI().ItemManhGiay(pl, item);
-            case 727, 728 -> ConsumableHandler.gI().ItemSieuThanThuy(pl, item);
-            case 1775 -> GiftBoxHandler.gI().OpenHopThanlinh(pl, item.template.id);
-            case 648 -> GiftBoxHandler.gI().NoelItemBox(pl, item);
-            case 1171 -> GiftBoxHandler.gI().ChuLunBox(pl, item);
-            case 1170 -> GiftBoxHandler.gI().BlackGokuItemBoxEventNoel(pl, item);
-            case 1560 -> {
-                if (InventoryService.gI().findItem(pl.inventory.itemsBag, 1561) != null) {
-                    GiftBoxHandler.gI().RuongNgocRong(pl, item);
-                } else {
-                    Service.gI().sendThongBao(pl, "Bạn không có chìa khoá vàng!");
-                }
-            }
-            case 736 -> ItemService.gI().OpenItem736(pl, item);
-            case 987 -> Service.gI().sendThongBao(pl, "Bảo vệ trang bị không bị rớt cấp");
-            case 568 -> {
-                if (pl.mabuEgg == null) {
-                    MabuEgg.createMabuEgg(pl);
-                    InventoryService.gI().subQuantityItemsBag(pl, item, 1);
-                    if (pl.zone.map.mapId == (21 + pl.gender) && pl.mabuEgg != null) {
-                        pl.mabuEgg.sendMabuEgg();
-                    }
-                } else {
-                    Service.gI().sendThongBao(pl, "Bạn đã có quả trứng nên không thể sử dụng");
-                }
-            }
-            case 2006 -> Input.gI().createFormChangeNameByItem(pl);
-            case 1758 -> SkillAndPetHandler.gI().unlockPetSkill(pl, item, 1, "chiêu 2");
-            case 1759 -> SkillAndPetHandler.gI().unlockPetSkill(pl, item, 2, "chiêu 3");
-            case 1760 -> SkillAndPetHandler.gI().unlockPetSkill(pl, item, 3, "chiêu 4");
-            default -> {
-                if (item.template.type == 22) {
-                    if (pl.zone.items.stream().filter(it -> it != null && it.itemTemplate.type == 22).count() < 3) {
-                        Service.gI().dropSatellite(pl, item, pl.zone, pl.location.x, pl.location.y);
-                        InventoryService.gI().subQuantityItemsBag(pl, item, 1);
-                    } else {
-                        Service.gI().sendThongBaoOK(pl, "Mỗi map chỉ đặt được 3 Vệ Tinh");
-                    }
-                }
-            }
+        TemplateItemHandler handler = TEMPLATE_HANDLERS.get(item.template.id);
+        if (handler != null) {
+            handler.handle(pl, item, indexBag);
+        } else if (item.template.type == 22) {
+            placeSatellite(pl, item);
         }
     }
 

@@ -41,15 +41,7 @@ public final class SocialPacketHandlers {
         // Cmd -100: Ký gửi
         router.register((byte) -100, true, (session, msg) -> {
             Player player = session.player;
-            if (player == null) {
-                return;
-            }
-            if (TransactionService.gI().check(player)) {
-                Service.gI().sendThongBao(player, "Không thể thực hiện");
-                return;
-            }
-            if (player.protection != null && player.protection.isLocked()) {
-                Service.gI().sendThongBao(player, "Chức năng bảo vệ đã được bật. Bạn vui lòng kiểm tra lại");
+            if (!PacketValidation.requireNotTrading(player) || !PacketValidation.requireUnlocked(player)) {
                 return;
             }
             byte action = msg.reader().readByte();
@@ -64,7 +56,7 @@ public final class SocialPacketHandlers {
                     } else {
                         quantity = msg.reader().readByte();
                     }
-                    if (quantity > 0) {
+                    if (PacketValidation.requireRange(quantity, 1, 99) && money > 0) {
                         ConsignShopService.gI().KiGui(player, idItem, money, moneyType, quantity);
                     }
                     break;
@@ -97,11 +89,7 @@ public final class SocialPacketHandlers {
         // Cmd -71: Chat thế giới
         router.register((byte) -71, true, (session, msg) -> {
             Player player = session.player;
-            if (player == null) {
-                return;
-            }
-            if (TransactionService.gI().check(player)) {
-                Service.gI().sendThongBao(player, "Không thể thực hiện");
+            if (!PacketValidation.requireNotTrading(player)) {
                 return;
             }
             ChatGlobalService.gI().chat(player, msg.reader().readUTF());

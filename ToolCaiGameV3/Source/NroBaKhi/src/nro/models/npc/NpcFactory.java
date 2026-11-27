@@ -103,153 +103,101 @@ public class NpcFactory {
 
     public static final java.util.Map<Long, Object> PLAYERID_OBJECT = new HashMap<>();
 
+    @FunctionalInterface
+    private interface NpcCreator {
+        Npc create(int mapId, int status, int cx, int cy, int tempId, int avatar);
+    }
+
+    private static final java.util.Map<Integer, NpcCreator> NPC_REGISTRY = new HashMap<>();
+
+    static {
+        NPC_REGISTRY.put((int) ConstNpc.GHI_DANH, GhiDanh::new);
+        NPC_REGISTRY.put((int) ConstNpc.TRONG_TAI, TrongTai::new);
+        NPC_REGISTRY.put((int) ConstNpc.POTAGE, Potage::new);
+        NPC_REGISTRY.put((int) ConstNpc.MR_POPO, MrPoPo::new);
+        NPC_REGISTRY.put((int) ConstNpc.QUY_LAO_KAME, QuyLaoKame::new);
+        NPC_REGISTRY.put((int) ConstNpc.TRUONG_LAO_GURU, TruongLaoGuru::new);
+        NPC_REGISTRY.put((int) ConstNpc.VUA_VEGETA, VuaVegeta::new);
+        NPC_REGISTRY.put((int) ConstNpc.CUA_HANG_KY_GUI, KyGui::new);
+        NPC_REGISTRY.put((int) ConstNpc.ONG_GOHAN, OngGohan::new);
+        NPC_REGISTRY.put((int) ConstNpc.ONG_MOORI, OngMoori::new);
+        NPC_REGISTRY.put((int) ConstNpc.ONG_PARAGUS, OngParagus::new);
+        NPC_REGISTRY.put((int) ConstNpc.BUNMA, Bulma::new);
+        NPC_REGISTRY.put((int) ConstNpc.DENDE, Dende::new);
+        NPC_REGISTRY.put((int) ConstNpc.APPULE, Appule::new);
+        NPC_REGISTRY.put((int) ConstNpc.DR_DRIEF, DrDrief::new);
+        NPC_REGISTRY.put((int) ConstNpc.CARGO, Cargo::new);
+        NPC_REGISTRY.put((int) ConstNpc.CUI, Cui::new);
+        NPC_REGISTRY.put((int) ConstNpc.SANTA, Santa::new);
+        NPC_REGISTRY.put((int) ConstNpc.URON, Uron::new);
+        NPC_REGISTRY.put((int) ConstNpc.BA_HAT_MIT, BaHatMit::new);
+        NPC_REGISTRY.put((int) ConstNpc.RUONG_DO, RuongDo::new);
+        NPC_REGISTRY.put((int) ConstNpc.DR_MYUU, DrMyuu::new);
+        NPC_REGISTRY.put((int) ConstNpc.DAU_THAN, DauThan::new);
+        NPC_REGISTRY.put((int) ConstNpc.CALICK, Calick::new);
+        NPC_REGISTRY.put((int) ConstNpc.JACO, Jaco::new);
+        NPC_REGISTRY.put((int) ConstNpc.THUONG_DE, ThuongDe::new);
+        NPC_REGISTRY.put((int) ConstNpc.VADOS, Vados::new);
+        NPC_REGISTRY.put((int) ConstNpc.THAN_VU_TRU, ThanVuTru::new);
+        NPC_REGISTRY.put((int) ConstNpc.KIBIT, Kibit::new);
+        NPC_REGISTRY.put((int) ConstNpc.OSIN, Osin::new);
+        NPC_REGISTRY.put((int) ConstNpc.TORIBOT, ToriBot::new);
+        NPC_REGISTRY.put((int) ConstNpc.BABIDAY, Babiday::new);
+        NPC_REGISTRY.put((int) ConstNpc.LY_TIEU_NUONG, LyTieuNuong::new);
+        NPC_REGISTRY.put((int) ConstNpc.LINH_CANH, LinhCanh::new);
+        NPC_REGISTRY.put((int) ConstNpc.QUA_TRUNG, QuaTrung::new);
+        NPC_REGISTRY.put((int) ConstNpc.QUOC_VUONG, QuocVuong::new);
+        NPC_REGISTRY.put((int) ConstNpc.BUNMA_TL, BulmaTuongLai::new);
+        NPC_REGISTRY.put((int) ConstNpc.RONG_OMEGA, RongOmega::new);
+        NPC_REGISTRY.put((int) ConstNpc.RONG_1S, Rong1Sao::new);
+        NPC_REGISTRY.put((int) ConstNpc.RONG_2S, Rong2Sao::new);
+        NPC_REGISTRY.put((int) ConstNpc.RONG_3S, Rong3Sao::new);
+        NPC_REGISTRY.put((int) ConstNpc.RONG_4S, Rong4Sao::new);
+        NPC_REGISTRY.put((int) ConstNpc.RONG_5S, Rong5Sao::new);
+        NPC_REGISTRY.put((int) ConstNpc.RONG_6S, Rong6Sao::new);
+        NPC_REGISTRY.put((int) ConstNpc.RONG_7S, Rong7Sao::new);
+        NPC_REGISTRY.put((int) ConstNpc.DAI_THIEN_SU, DaiThienSu::new);
+        NPC_REGISTRY.put((int) ConstNpc.WHIS, Whis::new);
+        NPC_REGISTRY.put((int) ConstNpc.BILL, Bill::new);
+        NPC_REGISTRY.put((int) ConstNpc.BO_MONG, BoMong::new);
+        NPC_REGISTRY.put((int) ConstNpc.THAN_MEO_KARIN, Karin::new);
+        NPC_REGISTRY.put((int) ConstNpc.GOKU_SSJ, GokuSSJ::new);
+        NPC_REGISTRY.put((int) ConstNpc.GOKU_SSJ_2, GokuSSJ2::new);
+        NPC_REGISTRY.put((int) ConstNpc.TAPION, Tapion::new);
+        NPC_REGISTRY.put((int) ConstNpc.DOC_NHAN, DocNhan::new);
+        NPC_REGISTRY.put((int) ConstNpc.GIUMA_DAU_BO, GiuMaDauBo::new);
+        NPC_REGISTRY.put((int) ConstNpc.TO_SU_KAIO, ToSuKaio::new);
+        NPC_REGISTRY.put((int) ConstNpc.CHI_CHI, ChiChi::new);
+        NPC_REGISTRY.put((int) ConstNpc.HUNG_VUONG, VuaHung::new);
+        NPC_REGISTRY.put((int) ConstNpc.DUA_HAU, DuaHau::new);
+        NPC_REGISTRY.put((int) ConstNpc.NOI_BANH, NoiBanh::new);
+        NPC_REGISTRY.put((int) ConstNpc.XE_NUOC_MIA, XeNuocMia::new);
+        NPC_REGISTRY.put((int) ConstNpc.BARDOCK, Bardock::new);
+    }
+
     public static Npc createNPC(int mapId, int status, int cx, int cy, int tempId) {
         int avatar = Manager.NPC_TEMPLATES.get(tempId).avatar;
         try {
-            return switch (tempId) {
-                case ConstNpc.GHI_DANH ->
-                    new GhiDanh(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.TRONG_TAI ->
-                    new TrongTai(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.POTAGE ->
-                    new Potage(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.MR_POPO ->
-                    new MrPoPo(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.QUY_LAO_KAME ->
-                    new QuyLaoKame(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.TRUONG_LAO_GURU ->
-                    new TruongLaoGuru(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.VUA_VEGETA ->
-                    new VuaVegeta(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.CUA_HANG_KY_GUI ->
-                    new KyGui(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.ONG_GOHAN ->
-                    new OngGohan(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.ONG_MOORI ->
-                    new OngMoori(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.ONG_PARAGUS ->
-                    new OngParagus(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.BUNMA ->
-                    new Bulma(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.DENDE ->
-                    new Dende(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.APPULE ->
-                    new Appule(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.DR_DRIEF ->
-                    new DrDrief(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.CARGO ->
-                    new Cargo(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.CUI ->
-                    new Cui(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.SANTA ->
-                    new Santa(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.URON ->
-                    new Uron(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.BA_HAT_MIT ->
-                    new BaHatMit(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.RUONG_DO ->
-                    new RuongDo(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.DR_MYUU ->
-                    new DrMyuu(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.DAU_THAN ->
-                    new DauThan(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.CALICK ->
-                    new Calick(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.JACO ->
-                    new Jaco(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.THUONG_DE ->
-                    new ThuongDe(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.VADOS ->
-                    new Vados(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.THAN_VU_TRU ->
-                    new ThanVuTru(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.KIBIT ->
-                    new Kibit(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.OSIN ->
-                    new Osin(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.TORIBOT ->
-                    new ToriBot(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.BABIDAY ->
-                    new Babiday(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.LY_TIEU_NUONG ->
-                    new LyTieuNuong(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.LINH_CANH ->
-                    new LinhCanh(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.QUA_TRUNG ->
-                    new QuaTrung(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.QUOC_VUONG ->
-                    new QuocVuong(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.BUNMA_TL ->
-                    new BulmaTuongLai(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.RONG_OMEGA ->
-                    new RongOmega(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.RONG_1S ->
-                    new Rong1Sao(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.RONG_2S ->
-                    new Rong2Sao(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.RONG_3S ->
-                    new Rong3Sao(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.RONG_4S ->
-                    new Rong4Sao(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.RONG_5S ->
-                    new Rong5Sao(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.RONG_6S ->
-                    new Rong6Sao(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.RONG_7S ->
-                    new Rong7Sao(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.DAI_THIEN_SU ->
-                    new DaiThienSu(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.WHIS ->
-                    new Whis(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.BILL ->
-                    new Bill(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.BO_MONG ->
-                    new BoMong(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.THAN_MEO_KARIN ->
-                    new Karin(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.GOKU_SSJ ->
-                    new GokuSSJ(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.GOKU_SSJ_2 ->
-                    new GokuSSJ2(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.TAPION ->
-                    new Tapion(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.DOC_NHAN ->
-                    new DocNhan(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.GIUMA_DAU_BO ->
-                    new GiuMaDauBo(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.TO_SU_KAIO ->
-                    new ToSuKaio(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.CHI_CHI ->
-                    new ChiChi(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.HUNG_VUONG ->
-                    new VuaHung(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.DUA_HAU ->
-                    new DuaHau(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.NOI_BANH ->
-                    new NoiBanh(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.XE_NUOC_MIA ->
-                    new XeNuocMia(mapId, status, cx, cy, tempId, avatar);
-                case ConstNpc.BARDOCK ->
-                    new Bardock(mapId, status, cx, cy, tempId, avatar);
-                default ->
-                    new Npc(mapId, status, cx, cy, tempId, avatar) {
-                        @Override
-                        public void openBaseMenu(Player player) {
-                            if (canOpenNpc(player)) {
-                                super.openBaseMenu(player);
-                            }
-                        }
+            NpcCreator creator = NPC_REGISTRY.get(tempId);
+            if (creator != null) {
+                return creator.create(mapId, status, cx, cy, tempId, avatar);
+            }
+            return new Npc(mapId, status, cx, cy, tempId, avatar) {
+                @Override
+                public void openBaseMenu(Player player) {
+                    if (canOpenNpc(player)) {
+                        super.openBaseMenu(player);
+                    }
+                }
 
-                        @Override
-                        public void confirmMenu(Player player, int select) {
-                            if (canOpenNpc(player)) {
-                            }
-                        }
-                    };
+                @Override
+                public void confirmMenu(Player player, int select) {
+                    if (canOpenNpc(player)) {
+                    }
+                }
             };
         } catch (Exception e) {
-            Logger.logException(NpcFactory.class,
-                    e, "Lỗi load npc");
+            Logger.logException(NpcFactory.class, e, "Lỗi load npc");
             return null;
         }
     }

@@ -27,6 +27,26 @@ public final class LeaderboardRepository {
         return new ArrayList<>();
     }
 
+    public List<TOP> loadTopMayDam() {
+        return getRealTop("point_maydam");
+    }
+
+    public List<TOP> loadTopSuKien() {
+        return getRealTop("point_sukien");
+    }
+
+    public List<TOP> loadTopSuKien1() {
+        return getRealTop("point_sukien1");
+    }
+
+    public List<TOP> loadTopSuKien2() {
+        return getRealTop("point_sukien2");
+    }
+
+    public List<TOP> loadTopWhis() {
+        return getRealTop("thachdauwhis");
+    }
+
     /**
      * Nạp bảng xếp hạng Bản Đồ Kho Báu.
      */

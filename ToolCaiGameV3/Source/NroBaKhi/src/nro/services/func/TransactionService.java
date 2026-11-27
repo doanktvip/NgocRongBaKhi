@@ -9,12 +9,14 @@ import nro.utils.Functions;
 import nro.utils.Logger;
 import nro.utils.TimeUtil;
 import nro.utils.Util;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.Executors;
 import nro.models.bot.Bot;
+import nro.server.Manager;
 import nro.server.ServerManager;
+import nro.shared.concurrency.GameScheduler;
 
 /**
  *
@@ -35,17 +37,16 @@ public class TransactionService implements Runnable {
     private static final byte LOCK_TRADE = 5;
     private static final byte ACCEPT = 7;
 
-    private static TransactionService i;
-
     private TransactionService() {
+        GameScheduler.gI().execute(this);
+    }
+
+    private static final class Holder {
+        private static final TransactionService INSTANCE = new TransactionService();
     }
 
     public static TransactionService gI() {
-        if (i == null) {
-            i = new TransactionService();
-            Executors.newSingleThreadExecutor().submit(i);
-        }
-        return i;
+        return Holder.INSTANCE;
     }
 
     public void controller(Player pl, Message msg) {
@@ -82,8 +83,9 @@ public class TransactionService implements Runnable {
                         }
                         if (trade == null) {
                             if (action == SEND_INVITE_TRADE) {
-                                if (Util.canDoWithTime(pl.idMark.getLastTimeTrade(), TIME_DELAY_TRADE)
-                                        && Util.canDoWithTime(plMap.idMark.getLastTimeTrade(), TIME_DELAY_TRADE)) {
+                                int tradeDelayMs = Manager.TRADE_DELAY_MS;
+                                if (Util.canDoWithTime(pl.idMark.getLastTimeTrade(), tradeDelayMs)
+                                        && Util.canDoWithTime(plMap.idMark.getLastTimeTrade(), tradeDelayMs)) {
                                     boolean checkLogout1 = AccountRepository.gI().checkLogout(pl);
                                     boolean checkLogout2 = AccountRepository.gI().checkLogout(plMap);
                                     if (checkLogout1) {
@@ -99,7 +101,7 @@ public class TransactionService implements Runnable {
                                     sendInviteTrade(pl, plMap);
                                 } else {
                                     Service.gI().sendThongBao(pl, "Thử lại sau "
-                                            + TimeUtil.getTimeLeft(Math.max(pl.idMark.getLastTimeTrade(), plMap.idMark.getLastTimeTrade()), TIME_DELAY_TRADE / 1000));
+                                            + TimeUtil.getTimeLeft(Math.max(pl.idMark.getLastTimeTrade(), plMap.idMark.getLastTimeTrade()), tradeDelayMs / 1000));
                                 }
                             } else {
                                 if (plMap.idMark.getPlayerTradeId() == pl.id) {
@@ -115,50 +117,60 @@ public class TransactionService implements Runnable {
                     break;
                 case ADD_ITEM_TRADE:
                     if (trade != null) {
-                        byte index = msg.reader().readByte();
-                        int quantity = msg.reader().readInt();
-                        if (quantity < 0) {
-                            Service.gI().sendThongBao(pl, "Không thể thực hiện");
-                            trade.cancelTrade();
-                            break;
+                        synchronized (trade) {
+                            byte index = msg.reader().readByte();
+                            int quantity = msg.reader().readInt();
+                            if (quantity < 0) {
+                                Service.gI().sendThongBao(pl, "Không thể thực hiện");
+                                trade.cancelTrade();
+                                break;
+                            }
+                            if (quantity == 0) {//do
+                                quantity = 1;
+                            }
+                            if (index != -1 && quantity > Trade.QUANLITY_MAX) {
+                                Service.gI().sendThongBao(pl, "Đã quá giới hạn giao dịch...");
+                                trade.cancelTrade();
+                                break;
+                            }
+                            trade.addItemTrade(pl, index, quantity);
                         }
-                        if (quantity == 0) {//do
-                            quantity = 1;
-                        }
-                        if (index != -1 && quantity > Trade.QUANLITY_MAX) {
-                            Service.gI().sendThongBao(pl, "Đã quá giới hạn giao dịch...");
-                            trade.cancelTrade();
-                            break;
-                        }
-                        trade.addItemTrade(pl, index, quantity);
                     }
                     break;
                 case CANCEL_TRADE:
                     if (trade != null) {
-                        trade.cancelTrade();
+                        synchronized (trade) {
+                            trade.cancelTrade();
+                        }
                     }
                     break;
                 case LOCK_TRADE:
                     if (Maintenance.isRunning) {
                         if (trade != null) {
-                            trade.cancelTrade();
-                        }
-                        break;
-                    }
-                    if (trade != null) {
-                        trade.lockTran(pl);
-                    }
-                    break;
-                case ACCEPT:
-                    if (Maintenance.isRunning) {
-                        if (trade != null) {
-                            trade.cancelTrade();
+                            synchronized (trade) {
+                                trade.cancelTrade();
+                            }
                         }
                         break;
                     }
                     if (trade != null) {
                         synchronized (trade) {
-                            trade.acceptTrade();
+                            trade.lockTran(pl);
+                        }
+                    }
+                    break;
+                case ACCEPT:
+                    if (Maintenance.isRunning) {
+                        if (trade != null) {
+                            synchronized (trade) {
+                                trade.cancelTrade();
+                            }
+                        }
+                        break;
+                    }
+                    if (trade != null) {
+                        synchronized (trade) {
+                            trade.acceptTrade(pl);
                             if (trade.accept == 1) {
                                 Service.gI().sendThongBao(pl, "Xin chờ đối phương đồng ý");
                             } else if (trade.accept == 2) {
@@ -214,15 +226,18 @@ public class TransactionService implements Runnable {
     @Override
     public void run() {
         while (!Maintenance.isRunning) {
+            long st = System.currentTimeMillis();
             try {
-                long st = System.currentTimeMillis();
-                Set<Map.Entry<Player, Trade>> entrySet = PLAYER_TRADE.entrySet();
-                for (Map.Entry entry : entrySet) {
-                    ((Trade) entry.getValue()).update();
+                Set<Trade> activeTrades = new HashSet<>(PLAYER_TRADE.values());
+                for (Trade trade : activeTrades) {
+                    if (trade != null) {
+                        trade.update();
+                    }
                 }
-                Functions.sleep(Math.max(300 - (System.currentTimeMillis() - st), 10));
             } catch (Exception e) {
+                Logger.logException(TransactionService.class, e);
             }
+            Functions.sleep(Math.max(300 - (System.currentTimeMillis() - st), 10));
         }
     }
 }

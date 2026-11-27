@@ -16,8 +16,7 @@ import nro.models.player.Location;
 import nro.models.player.Pet;
 import nro.models.player.Player;
 import nro.models.player.DropItem;
-import nro.network.Message;
-import java.io.IOException;
+import nro.protocol.presenter.MobPresenter;
 import nro.server.Maintenance;
 import nro.utils.Util;
 import java.util.ArrayList;
@@ -435,32 +434,11 @@ public class Mob {
     }
 
     private void sendMobAttackMe(Player player, int dame) {
-        if (!player.isPet && !player.isBot && !player.isNewPet) {
-            Message msg;
-            try {
-                msg = new Message(-11);
-                msg.writer().writeByte(this.id);
-                msg.writer().writeInt(dame); //dame
-                player.sendMessage(msg);
-                msg.cleanup();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
+        MobPresenter.gI().sendMobAttackMe(this, player, dame);
     }
 
     private void sendMobAttackPlayer(Player player) {
-        Message msg;
-        try {
-            msg = new Message(-10);
-            msg.writer().writeByte(this.id);
-            msg.writer().writeInt((int) player.id);
-            msg.writer().writeInt(player.nPoint.hp);
-            Service.gI().sendMessAnotherNotMeInMap(player, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        MobPresenter.gI().sendMobAttackPlayer(this, player);
     }
 
     public void hoiSinh() {
@@ -481,80 +459,23 @@ public class Mob {
     }
 
     public void sendMobHoiSinh() {
-        Message msg = null;
-        try {
-            msg = new Message(-13);
-            msg.writer().writeByte(this.id);
-            msg.writer().writeByte(this.tempId);
-            msg.writer().writeByte(lvMob());
-            msg.writer().writeInt(this.point.hp);
-            Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-            this.sendMobMaxHp(this.point.hp);
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        MobPresenter.gI().sendMobRespawn(this, lvMob(), true);
     }
 
     public void hoi_hp(int hp) {
-        Message msg = null;
-        try {
-            this.point.sethp(this.point.gethp() + hp);
-            int HP = hp > 0 ? 1 : Math.abs(hp);
-            msg = new Message(-9);
-            msg.writer().writeByte(this.id);
-            msg.writer().writeInt(this.point.gethp());
-            msg.writer().writeInt(HP);
-            msg.writer().writeBoolean(false);
-            msg.writer().writeByte(-1);
-            Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-                msg = null;
-            }
-        }
+        this.point.sethp(this.point.gethp() + hp);
+        int delta = hp > 0 ? 1 : Math.abs(hp);
+        MobPresenter.gI().sendMobHpDelta(this, this.point.gethp(), delta, false, -1);
     }
 
     public void sendEffect(int Effect) {
-        Message msg = null;
-        try {
-            msg = new Message(-9);
-            msg.writer().writeByte(this.id);
-            msg.writer().writeInt(this.point.gethp());
-            msg.writer().writeInt(this.point.gethp());
-            msg.writer().writeBoolean(false);
-            msg.writer().writeByte(Effect);
-            Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-                msg = null;
-            }
-        }
+        MobPresenter.gI().sendMobHpDelta(this, this.point.gethp(), this.point.gethp(), false, Effect);
     }
 
     private void sendMobDieAffterAttacked(Player plKill, int dameHit) {
-        Message msg;
-        try {
-            msg = new Message(-12);
-            msg.writer().writeByte(this.id);
-            msg.writer().writeInt(dameHit);
-            msg.writer().writeBoolean(plKill.nPoint.isCrit); // crit
-            List<ItemMap> items = mobReward(plKill, this.dropItemTask(plKill), msg);
-            Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-            msg.cleanup();
-            hutItem(plKill, items);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        List<ItemMap> items = mobReward(plKill, this.dropItemTask(plKill));
+        MobPresenter.gI().sendMobDieAfterAttacked(this, plKill, dameHit, items);
+        hutItem(plKill, items);
     }
 
     private void hutItem(Player player, List<ItemMap> items) {
@@ -581,21 +502,13 @@ public class Mob {
         }
     }
 
-    private List<ItemMap> mobReward(Player player, ItemMap itemTask, Message msg) {
+    private List<ItemMap> mobReward(Player player, ItemMap itemTask) {
         List<ItemMap> itemReward = new ArrayList<>();
         try {
             itemReward = this.getItemMobReward(player, this.location.x + Util.nextInt(-10, 10),
                     this.zone.map.yPhysicInTop(this.location.x, this.location.y));
             if (itemTask != null) {
                 itemReward.add(itemTask);
-            }
-            msg.writer().writeByte(itemReward.size());
-            for (ItemMap itemMap : itemReward) {
-                msg.writer().writeShort(itemMap.itemMapId);
-                msg.writer().writeShort(itemMap.itemTemplate.id);
-                msg.writer().writeShort(itemMap.x);
-                msg.writer().writeShort(itemMap.y);
-                msg.writer().writeInt((int) itemMap.playerId);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -1182,181 +1095,71 @@ public class Mob {
     }
 
     private void sendMobStillAliveAffterAttacked(int dameHit, boolean crit) {
-        Message msg;
-        try {
-            msg = new Message(-9);
-            msg.writer().writeByte(this.id);
-            msg.writer().writeInt(this.point.gethp());
-            msg.writer().writeInt(dameHit);
-            msg.writer().writeBoolean(crit); // chí mạng
-            msg.writer().writeInt(-1);
-            Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        MobPresenter.gI().sendMobStillAliveAfterAttacked(this, dameHit, crit);
     }
 
     public void hoiSinhMobPhoBan() {
         this.point.hp = this.point.maxHp;
         this.setTiemNang();
-        Message msg;
-        try {
-            msg = new Message(-13);
-            msg.writer().writeByte(this.id);
-            msg.writer().writeByte(this.tempId);
-            msg.writer().writeByte(this.lvMob); //level mob
-            msg.writer().writeInt(this.point.hp);
-            Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        MobPresenter.gI().sendMobRespawn(this, this.lvMob, false);
     }
 
     public void hoiSinhMobTayKarin() {
         this.point.hp = this.point.maxHp;
         this.maxTiemNang = 1;
-        Message msg;
-        try {
-            msg = new Message(-13);
-            msg.writer().writeByte(this.id);
-            msg.writer().writeByte(this.tempId);
-            msg.writer().writeByte(this.lvMob); //level mob
-            msg.writer().writeInt(this.point.hp);
-            Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-            msg.cleanup();
-        } catch (IOException e) {
-        }
+        MobPresenter.gI().sendMobRespawn(this, this.lvMob, false);
     }
 
     public void sendSieuQuai(int type) {
-        Message msg;
-        try {
-            msg = new Message(-75);
-            msg.writer().writeByte(this.id);
-            msg.writer().writeByte(type);
-            Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-            msg.cleanup();
-        } catch (IOException e) {
-        }
+        MobPresenter.gI().sendMobSpecialType(this, type);
     }
 
     public void sendDisable(boolean bool) {
-        Message msg;
-        try {
-            msg = new Message(81);
-            msg.writer().writeByte(this.id);
-            msg.writer().writeBoolean(bool);
-            Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-            msg.cleanup();
-        } catch (IOException e) {
-        }
+        MobPresenter.gI().sendMobStatusFlag(this, 81, bool);
     }
 
     public void sendDoneMove(boolean bool) {
-        Message msg;
-        try {
-            msg = new Message(82);
-            msg.writer().writeByte(this.id);
-            msg.writer().writeBoolean(bool);
-            Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-            msg.cleanup();
-        } catch (IOException e) {
-        }
+        MobPresenter.gI().sendMobStatusFlag(this, 82, bool);
     }
 
     public void sendFire(boolean bool) {
-        Message msg;
-        try {
-            msg = new Message(85);
-            msg.writer().writeByte(this.id);
-            msg.writer().writeBoolean(bool);
-            Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-            msg.cleanup();
-        } catch (IOException e) {
-        }
+        MobPresenter.gI().sendMobStatusFlag(this, 85, bool);
     }
 
     public void sendIce(boolean bool) {
-        Message msg;
-        try {
-            msg = new Message(86);
-            msg.writer().writeByte(this.id);
-            msg.writer().writeBoolean(bool);
-            Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-            msg.cleanup();
-        } catch (IOException e) {
-        }
+        MobPresenter.gI().sendMobStatusFlag(this, 86, bool);
     }
 
     public void sendWind(boolean bool) {
-        Message msg;
-        try {
-            msg = new Message(87);
-            msg.writer().writeByte(this.id);
-            msg.writer().writeBoolean(bool);
-            Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-            msg.cleanup();
-        } catch (IOException e) {
-        }
+        MobPresenter.gI().sendMobStatusFlag(this, 87, bool);
     }
 
     public void sendMobMaxHp(int maxHp) {
-        Message msg;
-        try {
-            msg = new Message(87);
-            msg.writer().writeByte(this.id);
-            msg.writer().writeInt(maxHp);
-            Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-            msg.cleanup();
-        } catch (IOException e) {
-        }
+        MobPresenter.gI().sendMobMaxHp(this, maxHp);
     }
 
     private void phanSatThuong(Player plTarget, long dame) {
-        if (plTarget.nPoint == null) {
-            return;
-        }
-        if (plTarget == null || plTarget.inventory == null) {
+        if (plTarget == null || plTarget.nPoint == null || plTarget.inventory == null) {
             return;
         }
         int percentPST = plTarget.nPoint.tlPhanSatThuong;
         if (percentPST != 0) {
-            int damePST = (int) (long) (dame * percentPST / 100L);
-            Message msg;
-            try {
-                msg = new Message(-9);
-                msg.writer().writeByte(this.id);
-                if (damePST >= this.point.hp) {
-                    damePST = this.point.hp - 1;
-                }
-                int hpMob = this.point.hp;
-                injured(null, damePST, true);
-                damePST = hpMob - this.point.hp;
-                msg.writer().writeInt(this.point.hp);
-                msg.writer().writeInt(damePST);
-                msg.writer().writeBoolean(false);
-                msg.writer().writeByte(36);
-                Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-                msg.cleanup();
-            } catch (IOException e) {
+            int damePST = (int) (dame * percentPST / 100L);
+            if (damePST >= this.point.hp) {
+                damePST = this.point.hp - 1;
             }
+            int hpMob = this.point.hp;
+            injured(null, damePST, true);
+            damePST = hpMob - this.point.hp;
+            MobPresenter.gI().sendMobHpDelta(this, this.point.hp, damePST, false, 36);
         }
     }
 
     public void startDie() {
-        Message msg;
-        try {
-            setDie();
-            this.point.hp = -1;
-            this.status = 0;
-            msg = new Message(-12);
-            msg.writer().writeByte(this.id);
-            Service.gI().sendMessAllPlayerInMap(this.zone, msg);
-            msg.cleanup();
-        } catch (IOException e) {
-        }
+        setDie();
+        this.point.hp = -1;
+        this.status = 0;
+        MobPresenter.gI().sendMobDieSimple(this);
     }
 
 }

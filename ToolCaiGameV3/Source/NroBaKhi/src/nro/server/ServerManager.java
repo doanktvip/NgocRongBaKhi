@@ -2,6 +2,10 @@ package nro.server;
 
 import java.io.IOException;
 import nro.shared.concurrency.GameScheduler;
+import nro.shared.event.InMemoryEventBus;
+import nro.shared.event.ServerLifecycleEvent;
+import nro.shared.event.TradeCompletedEvent;
+import nro.repositories.LeaderboardRepository;
 import nro.repositories.PlayerRepository;
 import nro.repositories.PlayerSaveQueue;
 import nro.repositories.ShopRepository;
@@ -45,6 +49,8 @@ import nro.services.ClanService;
 import nro.services.TaskService;
 import nro.models.shop.ShopTab;
 import nro.models.shop.ky_gui.ConsignShopManager;
+import java.util.concurrent.ConcurrentHashMap;
+import org.slf4j.LoggerFactory;
 
 /**
  *
@@ -53,43 +59,54 @@ import nro.models.shop.ky_gui.ConsignShopManager;
  */
 public class ServerManager {
 
+    private static final org.slf4j.Logger log = LoggerFactory.getLogger(ServerManager.class);
     public static String timeStart;
-    public static final Map<String, Integer> CLIENTS = new java.util.concurrent.ConcurrentHashMap<>();
-    public static String NAME_SERVER = "NroBaKhi";
-    public static String DOMAIN = "Server 1";
-    public static String NAME = "NroBaKhi";
-    public static String IP = "36.50.135.149";
+    public static final Map<String, Integer> CLIENTS = new ConcurrentHashMap<>();
+    public static String NAME_SERVER = "Local";
+    public static String DOMAIN = "Local";
+    public static String NAME = "Local";
+    public static String IP = "127.0.0.1";
     public static int PORT = 14445;
     public static int EVENT_SEVER = 0;
-    private static ServerManager instance;
     public static boolean isRunning;
     private ScheduledFuture<?> topUpdater;
 
+    private static final class Holder {
+        private static final ServerManager INSTANCE = createInitialized();
+
+        private static ServerManager createInitialized() {
+            ServerManager manager = new ServerManager();
+            manager.init();
+            return manager;
+        }
+    }
+
     public void init() {
+        InMemoryEventBus.gI().subscribe(TradeCompletedEvent.class, evt ->
+                log.info("TradeCompleted: {} ({}) <-> {} ({}), gold1={}, gold2={}, items={}/{}",
+                        evt.player1Name(), evt.player1Id(), evt.player2Name(), evt.player2Id(),
+                        evt.goldTrade1(), evt.goldTrade2(), evt.itemCount1(), evt.itemCount2()));
+        InMemoryEventBus.gI().subscribe(ServerLifecycleEvent.class, evt ->
+                log.info("ServerLifecycle phase={} at={}", evt.phase(), evt.occurredAt()));
         Manager.gI();
-        //TaskService.gI().loadTask();
         PlayerRepository.gI().deleteTransactionHistory();
+        InMemoryEventBus.gI().publishAsync(new ServerLifecycleEvent("INITIALIZED", System.currentTimeMillis()));
     }
 
     public static ServerManager gI() {
-        if (instance == null) {
-            instance = new ServerManager();
-            instance.init();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public static void main(String[] args) {
         try {
             timeStart = TimeUtil.getTimeNow("dd/MM/yyyy HH:mm:ss");
-            //ShopTab.loadItem();
-            new Thread(() -> {
+            GameScheduler.gI().execute(() -> {
                 try {
                     ServerManager.gI().run();
                 } catch (Exception e) {
                     Logger.logException(ServerManager.class, e);
                 }
-            }, "ServerMain").start();
+            });
 
             activeCommandLine();
         } catch (Exception e) {
@@ -177,24 +194,24 @@ public class ServerManager {
     private void updateTop() {
         try {
             if (Manager.isTopMaydamChanged) {
-                Manager.Topmaydam = Manager.realTop(Manager.queryTopmaydam);
+                Manager.Topmaydam = LeaderboardRepository.gI().loadTopMayDam();
             }
             if (Manager.isTopSukienChanged) {
-                Manager.Topsukien = Manager.realTop(Manager.queryTopsukien);
+                Manager.Topsukien = LeaderboardRepository.gI().loadTopSuKien();
             }
             if (Manager.isTopSukien1Changed) {
-                Manager.Topsukien1 = Manager.realTop(Manager.queryTopsukien1);
+                Manager.Topsukien1 = LeaderboardRepository.gI().loadTopSuKien1();
             }
             if (Manager.isTopSukien2Changed) {
-                Manager.Topsukien2 = Manager.realTop(Manager.queryTopsukien2);
+                Manager.Topsukien2 = LeaderboardRepository.gI().loadTopSuKien2();
             }
             if (Manager.isTopWhisChanged) {
-                Manager.Topwhis = Manager.realTop(Manager.queryTopwhis);
+                Manager.Topwhis = LeaderboardRepository.gI().loadTopWhis();
             }
 
             Manager.resetTopFlags();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Loi cap nhat BXH dinh ky", e);
         }
     }
 
@@ -247,13 +264,9 @@ public class ServerManager {
         }
     }
 
-    public void resetNhanQuaHangNgay() {
-        // Cột checkNhanQua đã được loại bỏ khỏi bảng player trong CSDL chuẩn nrobakhi
-        Logger.log(Logger.YELLOW, "Bỏ qua reset nhận quà hằng ngày: Cột checkNhanQua đã được loại bỏ khỏi bảng player.\n");
-    }
-
     public void close() {
         isRunning = false;
+        InMemoryEventBus.gI().publishSync(new ServerLifecycleEvent("SHUTTING_DOWN", System.currentTimeMillis()));
         try {
             ClanService.gI().close();
         } catch (Exception e) {
@@ -270,9 +283,12 @@ public class ServerManager {
         Logger.success("SUCCESSFULLY MAINTENANCE!\n");
 
         try {
-            Runtime.getRuntime().exec("cmd /c start restart_server.bat");
+            String[] cmdParts = Manager.RESTART_COMMAND.split("\\s+");
+            ProcessBuilder restartPb = new ProcessBuilder(cmdParts);
+            restartPb.inheritIO();
+            restartPb.start();
         } catch (IOException e) {
-            e.printStackTrace();
+            log.error("Khong the khoi chay lenh restart: {}", Manager.RESTART_COMMAND, e);
         }
         System.exit(0);
     }

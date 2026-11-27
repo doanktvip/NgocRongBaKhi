@@ -6,8 +6,12 @@ import nro.server.Manager;
 import nro.network.Message;
 import nro.network.MySession;
 import nro.models.player.system.Template;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ItemData {
+
+    private static final Logger log = LoggerFactory.getLogger(ItemData.class);
 
     public static void updateItem(MySession session) {
         updateItemOptionItemplate(session);
@@ -31,7 +35,7 @@ public class ItemData {
             session.doSendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi cap nhat du lieu ItemData cho session {}", session != null ? session.getIP() : "unknown", e);
         }
     }
 
@@ -59,7 +63,7 @@ public class ItemData {
             session.doSendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi cap nhat du lieu ItemData cho session {}", session != null ? session.getIP() : "unknown", e);
         }
     }
 
@@ -88,7 +92,7 @@ public class ItemData {
             session.doSendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi cap nhat du lieu ItemData cho session {}", session != null ? session.getIP() : "unknown", e);
         }
     }
 
@@ -109,7 +113,7 @@ public class ItemData {
             session.doSendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi cap nhat du lieu ItemData cho session {}", session != null ? session.getIP() : "unknown", e);
         }
     }
 }

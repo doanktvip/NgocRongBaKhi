@@ -9,8 +9,12 @@ import java.util.concurrent.TimeUnit;
 import lombok.NonNull;
 import nro.interfaces.IMessageSendCollect;
 import nro.interfaces.ISession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class Sender implements Runnable {
+
+    private static final Logger log = LoggerFactory.getLogger(Sender.class);
 
     @NonNull
     private ISession session;
@@ -31,6 +35,7 @@ public final class Sender implements Runnable {
             this.messages = new LinkedBlockingDeque<>(2000);
             this.setSocket(socket);
         } catch (Exception exception) {
+            log.error("Loi khoi tao Sender cho IP {}", session.getIP(), exception);
         }
     }
 
@@ -41,6 +46,7 @@ public final class Sender implements Runnable {
         try {
             this.dos = new DataOutputStream(socket.getOutputStream());
         } catch (IOException iOException) {
+            log.warn("Khong the lay OutputStream tu socket {}", session != null ? session.getIP() : "unknown", iOException);
         }
         return this;
     }
@@ -55,7 +61,8 @@ public final class Sender implements Runnable {
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            log.debug("Luong gui Sender ket thuc cho IP {}", session != null ? session.getIP() : "unknown", e);
         }
     }
 
@@ -69,6 +76,7 @@ public final class Sender implements Runnable {
                 this.messages.offer(msg);
             }
         } catch (Exception exception) {
+            log.warn("Loi dua goi tin {} vao hang doi gui", msg != null ? msg.command : "null", exception);
         }
     }
 
@@ -86,6 +94,7 @@ public final class Sender implements Runnable {
             try {
                 this.dos.close();
             } catch (IOException iOException) {
+                log.debug("Loi dong DataOutputStream cua Sender", iOException);
             }
         }
     }

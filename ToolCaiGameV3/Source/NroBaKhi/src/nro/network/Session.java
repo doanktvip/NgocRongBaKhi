@@ -13,7 +13,6 @@ import nro.utils.StringUtil;
 
 public class Session implements ISession {
 
-    private static ISession instance;
     private static final AtomicInteger ID_INIT = new AtomicInteger(0);
 
     private final int id = ID_INIT.incrementAndGet();
@@ -29,13 +28,6 @@ public class Session implements ISession {
     private final Thread tCollector;
 
     private IKeySessionHandler keyHandler;
-
-    public static ISession gI() throws Exception {
-        if (instance == null) {
-            throw new Exception("Instance has not been initialized!");
-        }
-        return instance;
-    }
 
     public Session(Socket socket) {
         this.socket = socket;

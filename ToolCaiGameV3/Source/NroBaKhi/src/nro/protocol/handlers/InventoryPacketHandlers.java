@@ -30,15 +30,9 @@ public final class InventoryPacketHandlers {
         // Cmd 6: Mua item Shop
         router.register((byte) 6, true, (session, msg) -> {
             Player player = session.player;
-            if (player == null || Maintenance.isRunning) {
-                return;
-            }
-            if (TransactionService.gI().check(player)) {
-                Service.gI().sendThongBao(player, "Không thể thực hiện");
-                return;
-            }
-            if (player.protection != null && player.protection.isLocked()) {
-                Service.gI().sendThongBao(player, "Chức năng bảo vệ đã được bật. Bạn vui lòng kiểm tra lại");
+            if (player == null || Maintenance.isRunning
+                    || !PacketValidation.requireNotTrading(player)
+                    || !PacketValidation.requireUnlocked(player)) {
                 return;
             }
             byte typeBuy = msg.reader().readByte();
@@ -49,15 +43,9 @@ public final class InventoryPacketHandlers {
         // Cmd 7: Bán item Shop
         router.register((byte) 7, true, (session, msg) -> {
             Player player = session.player;
-            if (player == null || Maintenance.isRunning) {
-                return;
-            }
-            if (TransactionService.gI().check(player)) {
-                Service.gI().sendThongBao(player, "Không thể thực hiện");
-                return;
-            }
-            if (player.protection != null && player.protection.isLocked()) {
-                Service.gI().sendThongBao(player, "Chức năng bảo vệ đã được bật. Bạn vui lòng kiểm tra lại");
+            if (player == null || Maintenance.isRunning
+                    || !PacketValidation.requireNotTrading(player)
+                    || !PacketValidation.requireUnlocked(player)) {
                 return;
             }
             byte action = msg.reader().readByte();
@@ -71,7 +59,7 @@ public final class InventoryPacketHandlers {
         // Cmd -20: Nhặt đồ rơi trên bản đồ
         router.register((byte) -20, true, (session, msg) -> {
             Player player = session.player;
-            if (player != null && !player.isDie()) {
+            if (PacketValidation.requireAlive(player)) {
                 int itemMapId = msg.reader().readShort();
                 ItemMapService.gI().pickItem(player, itemMapId, false);
             }
@@ -80,14 +68,9 @@ public final class InventoryPacketHandlers {
         // Cmd -40: Tháo mặc trang bị
         router.register((byte) -40, true, (session, msg) -> {
             Player player = session.player;
-            if (player == null) {
-                return;
+            if (PacketValidation.requireNotTrading(player)) {
+                UseItem.gI().getItem(session, msg);
             }
-            if (TransactionService.gI().check(player)) {
-                Service.gI().sendThongBao(player, "Không thể thực hiện");
-                return;
-            }
-            UseItem.gI().getItem(session, msg);
         });
 
         // Cmd -41: Đọc caption vật phẩm
@@ -98,15 +81,7 @@ public final class InventoryPacketHandlers {
         // Cmd -43: Sử dụng vật phẩm / vứt vật phẩm
         router.register((byte) -43, true, (session, msg) -> {
             Player player = session.player;
-            if (player == null) {
-                return;
-            }
-            if (TransactionService.gI().check(player)) {
-                Service.gI().sendThongBao(player, "Không thể thực hiện");
-                return;
-            }
-            if (player.protection != null && player.protection.isLocked()) {
-                Service.gI().sendThongBao(player, "Chức năng bảo vệ đã được bật. Bạn vui lòng kiểm tra lại");
+            if (!PacketValidation.requireNotTrading(player) || !PacketValidation.requireUnlocked(player)) {
                 return;
             }
             UseItem.gI().doItem(player, msg);
@@ -119,6 +94,9 @@ public final class InventoryPacketHandlers {
                 try {
                     msg.reader().readByte();
                     int count = msg.reader().readByte();
+                    if (!PacketValidation.requireRange(count, 0, 20)) {
+                        return;
+                    }
                     int[] indexItem = new int[count];
                     for (int i = 0; i < count; i++) {
                         indexItem[i] = msg.reader().readByte();

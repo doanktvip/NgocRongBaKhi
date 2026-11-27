@@ -87,7 +87,7 @@ public class ChatService {
 
     public void chatPrivate(Player plChat, Player plReceive, String text) {
         if (plChat == null || plReceive == null || text == null) return;
-        if (Functions.isSpam(plChat, text)) {
+        if (Functions.isSpam(plChat.name, text)) {
             return;
         }
         try {

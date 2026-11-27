@@ -324,244 +324,221 @@ public class PlayerRepository implements IPlayerRepository {
         }
     }
 
-    public static void updatePlayer(Player player) {
-        if (player != null && player.idMark.isLoadedAllDataPlayer()) {
-            long st = System.currentTimeMillis();
-            try {
-                // Serializers từ các Sub-DAOs chuyên biệt
-                String inventory = PlayerInventoryDAO.serializeInventory(player.inventory);
-                String location = PlayerPointDAO.serializeLocation(player);
-                String point = PlayerPointDAO.serializePoint(player);
-                String magicTree = PlayerPointDAO.serializeMagicTree(player.magicTree);
-
-                String itemsBody = PlayerInventoryDAO.serializeItems(player.inventory.itemsBody);
-                String itemsBag = PlayerInventoryDAO.serializeItems(player.inventory.itemsBag);
-                String itemsBox = PlayerInventoryDAO.serializeItems(player.inventory.itemsBox);
-                String itemsBoxCaiTrang = PlayerInventoryDAO.serializeItemsBoxCaiTrang(player.inventory.itemsBoxCaiTrang);
-                String itemsBoxLuckyRound = PlayerInventoryDAO.serializeItems(player.inventory.itemsBoxLuckyRound);
-                String itemsDaBan = PlayerInventoryDAO.serializeItems(player.inventory.itemsDaBan);
-
-                //data bạn bè & kẻ thù
-                String friend = serializeFriends(player.friends);
-                String enemy = serializeEnemies(player.enemies);
-
-                //data nội tại, item time, bùa ngải
-                String intrinsic = PlayerItemTimeDAO.serializeIntrinsic(player.playerIntrinsic);
-                String itemTime = PlayerItemTimeDAO.serializeItemTime(player.itemTime);
-                String charm = PlayerItemTimeDAO.serializeCharms(player.charms);
-
-                //data nhiệm vụ
-                String task = PlayerTaskDAO.serializeTask(player.playerTask);
-                String sideTask = PlayerTaskDAO.serializeSideTask(player.playerTask.sideTask);
-
-                //data trứng bư, dưa hấu, đệ tử
-                String mabuEgg = PlayerPetDAO.serializeMabuEgg(player.mabuEgg);
-                String DuaHauEgg = PlayerPetDAO.serializeDuaHauEgg(player.DuaHauEgg);
-                String pet = PlayerPetDAO.serializePet(player);
-
-                //data kỹ năng
-                String skills = serializeSkills(player.playerSkill);
-                String skillShortcut = serializeSkillShortcut(player.playerSkill.skillShortCut);
-
-                JSONArray dataArray = new JSONArray();
-
-                //data thưởng ngọc rồng đen: chuẩn mới [timeExpire, s1, s2, s3, s4, s5, s6, s7]
-                String dataBlackBall = serializeBlackBall(player.rewardBlackBall);
-
-                //Ma Bao Ve [REFACTOR OOP]
-                String dataBVTK = (player.protection != null) ? player.protection.toJson() : "[]";
-
-                //Card
-                String dataCard = JSONValue.toJSONString(player.Cards);
-
-                //BDKB
-                dataArray.add(player.timesPerDayBDKB);
-                dataArray.add(player.lastTimeJoinBDKB);
-                String dataBDKB = dataArray.toJSONString();
-                dataArray.clear();
-
-                //CDRD
-                dataArray.add(player.joinCDRD);
-                dataArray.add(player.lastTimeJoinCDRD);
-                dataArray.add(player.talkToThuongDe);
-                dataArray.add(player.talkToThanMeo);
-                String dataCDRD = dataArray.toJSONString();
-                dataArray.clear();
-
-                //Nhận Thỏi Vàng
-                dataArray.add(player.danhanthoivang);
-                dataArray.add(player.lastRewardGoldBarTime);
-                String dataNhanThoiVang = dataArray.toJSONString();
-                dataArray.clear();
-
-                //Rương Gỗ [REFACTOR OOP]
-                String dataRuongGo = (player.woodChest != null) ? player.woodChest.toJson() : "[]";
-
-                //Siêu thần thủy
-                dataArray.add(player.winSTT);
-                dataArray.add(player.lastTimeWinSTT);
-                dataArray.add(player.callBossPocolo);
-                String dataSieuThanThuy = dataArray.toJSONString();
-                dataArray.clear();
-
-                //Võ đài sinh tử [REFACTOR OOP]
-                String dataVoDaiSinhTu = (player.vdst != null) ? player.vdst.toJson() : "[]";
-
-                //Data item event
-                dataArray.add(player.itemEvent.remainingTVGSCount);
-                dataArray.add(player.itemEvent.lastTVGSTime);
-                dataArray.add(player.itemEvent.remainingHHCount);
-                dataArray.add(player.itemEvent.lastHHTime);
-                dataArray.add(player.itemEvent.remainingBNCount);
-                dataArray.add(player.itemEvent.lastBNTime);
-                String dataItemEvent = dataArray.toJSONString();
-                dataArray.clear();
-
-                //Data Luyện Tập [REFACTOR OOP]
-                if (player.offlineTraining != null) {
-                    if (!player.isOffline) {
-                        player.offlineTraining.lastTimeOffline = System.currentTimeMillis();
-                    }
-                    if (player.traning != null) {
-                        player.offlineTraining.top = player.traning.getTop();
-                        player.offlineTraining.time = player.traning.getTime();
-                        player.offlineTraining.lastTime = player.traning.getLastTime();
-                        player.offlineTraining.lastTop = player.traning.getLastTop();
-                        player.offlineTraining.lastRewardTime = player.traning.getLastRewardTime();
-                    }
-                }
-                String dataLuyenTap = (player.offlineTraining != null) ? player.offlineTraining.toJson() : "[]";
-
-                //data nhiệm vụ bang hàng ngày
-                String clanTask = PlayerTaskDAO.serializeClanTask(player.playerTask.clanTask);
-
-                // Tạo dữ liệu KOL
-                KOLProgressData kolData = new KOLProgressData();
-                kolData.kolQuestStage = player.kolQuestStage;
-                kolData.kolVIPQuestStage = player.kolVIPQuestStage;
-                kolData.destronGas70CompletionCount = (int) player.destronGas70CompletionCount;
-                kolData.martialArtsTournamentWins = (int) player.martialArtsTournamentWins;
-                kolData.dailySuperHardQuestCompletionCount = (int) player.dailySuperHardQuestCompletionCount;
-                kolData.bossBabyDefeatParticipationCount = (int) player.bossBabyDefeatParticipationCount;
-                kolData.monsterKillCountAutoTrain = player.monsterKillCountAutoTrain;
-
-                Gson gson = new Gson();
-                String dataKol = gson.toJson(kolData);
-                dataArray.clear();
-
-                // data vip
-                dataArray.add(player.timesPerDayCuuSat);
-                dataArray.add(player.lastTimeCuuSat);
-                dataArray.add(player.nhanDeTuNangVIP);
-                dataArray.add(player.nhanVangNangVIP);
-                dataArray.add(player.nhanSKHVIP);
-                dataArray.add(player.vip);
-                dataArray.add(player.timevip);
-                dataArray.add(player.vipPurchaseCount);
-                String dataVip = dataArray.toJSONString();
-                dataArray.clear();
-
-                dataArray.add(player.LearnSkill.Time);
-                dataArray.add(player.LearnSkill.ItemTemplateSkillId);
-                dataArray.add(player.LearnSkill.Potential);
-
-                String LearnSkill = dataArray.toJSONString();
-                dataArray.clear();
-                //data achievement
-                String achievement = PlayerTaskDAO.serializeAchievements(player);
-
-                //gift code
-                for (String code : player.giftCode.rewards) {
-                    dataArray.add(code);
-                }
-                String giftCode = dataArray.toJSONString();
-                dataArray.clear();
-
-                for (int idSkill : player.BoughtSkill) {
-                    dataArray.add(idSkill);
-                }
-                String BoughtSkill = dataArray.toJSONString();
-                dataArray.clear();
-
-                // data event
-                dataArray.add(player.eventPointType1);
-                dataArray.add(player.eventPointType2);
-                dataArray.add(player.eventPointType3);
-                dataArray.add(player.eventPointType4);
-                dataArray.add(player.eventPointType5);
-                dataArray.add(player.eventPointType6);
-                dataArray.add(player.checkDailyReward);
-                dataArray.add(player.checkTopReward1);
-                dataArray.add(player.checkTopReward2);
-                dataArray.add(player.checkTopReward3);
-                String dataEvent = dataArray.toJSONString();
-                dataArray.clear();
-
-                // dataTaskBadges lưu JSON tiến độ nhiệm vụ danh hiệu
-                String dataTaskBadges = PlayerTaskDAO.serializeBadges(player);
-
-                String query = "update player set head = ?, have_tennis_space_ship = ?, "
-                        + "clan_id = ?, data_inventory = ?, data_location = ?, data_point = ?, data_magic_tree = ?, "
-                        + "items_body = ?, items_bag = ?, items_box = ?, items_box_caitrang = ?, items_box_lucky_round = ?, items_daban = ?, friends = ?, "
-                        + "enemies = ?, data_intrinsic = ?, data_item_time = ?, data_task = ?, data_mabu_egg = ?, pet = ?, "
-                        + "data_black_ball = ?, data_side_task = ?, data_charm = ?, skills = ?, skills_shortcut = ?, notify = ?, "
-                        + "baovetaikhoan = ?, data_card = ?, ruonggo = ?, vodaisinhtu = ?, data_luyentap = ?, data_clan_task = ?, "
-                        + "rank = ?, data_achievement = ?, giftcode = ?, dataTaskBadges = ?, firstTimeLogin = ?, "
-                        + "data_duahau_egg = ?, nhiem_vu_kol = ? where id = ?";
-                LocalManager.executeUpdate(query,
-                        player.head,
-                        player.haveTennisSpaceShip,
-                        (player.clan != null ? player.clan.id : -1),
-                        inventory,
-                        location,
-                        point,
-                        magicTree,
-                        itemsBody,
-                        itemsBag,
-                        itemsBox,
-                        itemsBoxCaiTrang,
-                        itemsBoxLuckyRound,
-                        itemsDaBan,
-                        friend,
-                        enemy,
-                        intrinsic,
-                        itemTime,
-                        task,
-                        mabuEgg,
-                        pet,
-                        dataBlackBall,
-                        sideTask,
-                        charm,
-                        skills,
-                        skillShortcut,
-                        player.notify,
-                        dataBVTK,
-                        dataCard,
-                        dataRuongGo,
-                        dataVoDaiSinhTu,
-                        dataLuyenTap,
-                        clanTask,
-                        player.superRank.rank,
-                        achievement,
-                        giftCode,
-                        dataTaskBadges,
-                        Util.toDateString(player.firstTimeLogin),
-                        DuaHauEgg,
-                        dataKol,
-                        player.id);
-                SuperRankRepository.updateData(player);
-                if (player.isOffline) {
-                    Logger.log(Logger.PURPLE, TimeUtil.getCurrHour() + "h" + TimeUtil.getCurrMin() + "m: Player " + player.name + " updated successfully! " + (System.currentTimeMillis() - st) + "ms\n");
-                    player.dispose();
-                } else {
-                    Logger.success(Logger.PURPLE + TimeUtil.getCurrHour() + "h" + TimeUtil.getCurrMin() + "m: Player " + player.name + " save successfully! " + (System.currentTimeMillis() - st) + "ms\n");
-                }
-            } catch (Exception e) {
-                Logger.logException(PlayerRepository.class, e, "Lỗi save player " + player.name);
-            }
-
+    public static PlayerSaveSnapshot captureSnapshot(int accountId, Player player) {
+        if (player == null || player.idMark == null || !player.idMark.isLoadedAllDataPlayer()) {
+            return null;
         }
+        String inventory = PlayerInventoryDAO.serializeInventory(player.inventory);
+        String location = PlayerPointDAO.serializeLocation(player);
+        String point = PlayerPointDAO.serializePoint(player);
+        String magicTree = PlayerPointDAO.serializeMagicTree(player.magicTree);
 
+        String itemsBody = PlayerInventoryDAO.serializeItems(player.inventory.itemsBody);
+        String itemsBag = PlayerInventoryDAO.serializeItems(player.inventory.itemsBag);
+        String itemsBox = PlayerInventoryDAO.serializeItems(player.inventory.itemsBox);
+        String itemsBoxCaiTrang = PlayerInventoryDAO.serializeItemsBoxCaiTrang(player.inventory.itemsBoxCaiTrang);
+        String itemsBoxLuckyRound = PlayerInventoryDAO.serializeItems(player.inventory.itemsBoxLuckyRound);
+        String itemsDaBan = PlayerInventoryDAO.serializeItems(player.inventory.itemsDaBan);
+
+        String friend = serializeFriends(player.friends);
+        String enemy = serializeEnemies(player.enemies);
+
+        String intrinsic = PlayerItemTimeDAO.serializeIntrinsic(player.playerIntrinsic);
+        String itemTime = PlayerItemTimeDAO.serializeItemTime(player.itemTime);
+        String charm = PlayerItemTimeDAO.serializeCharms(player.charms);
+
+        String task = PlayerTaskDAO.serializeTask(player.playerTask);
+        String sideTask = PlayerTaskDAO.serializeSideTask(player.playerTask != null ? player.playerTask.sideTask : null);
+
+        String mabuEgg = PlayerPetDAO.serializeMabuEgg(player.mabuEgg);
+        String duaHauEgg = PlayerPetDAO.serializeDuaHauEgg(player.DuaHauEgg);
+        String pet = PlayerPetDAO.serializePet(player);
+
+        String skills = serializeSkills(player.playerSkill);
+        String skillShortcut = serializeSkillShortcut(player.playerSkill != null ? player.playerSkill.skillShortCut : null);
+
+        String dataBlackBall = serializeBlackBall(player.rewardBlackBall);
+        String dataBVTK = (player.protection != null) ? player.protection.toJson() : "[]";
+        String dataCard = JSONValue.toJSONString(player.Cards);
+        String dataRuongGo = (player.woodChest != null) ? player.woodChest.toJson() : "[]";
+        String dataVoDaiSinhTu = (player.vdst != null) ? player.vdst.toJson() : "[]";
+
+        if (player.offlineTraining != null) {
+            if (!player.isOffline) {
+                player.offlineTraining.lastTimeOffline = System.currentTimeMillis();
+            }
+            if (player.traning != null) {
+                player.offlineTraining.top = player.traning.getTop();
+                player.offlineTraining.time = player.traning.getTime();
+                player.offlineTraining.lastTime = player.traning.getLastTime();
+                player.offlineTraining.lastTop = player.traning.getLastTop();
+                player.offlineTraining.lastRewardTime = player.traning.getLastRewardTime();
+            }
+        }
+        String dataLuyenTap = (player.offlineTraining != null) ? player.offlineTraining.toJson() : "[]";
+        String clanTask = PlayerTaskDAO.serializeClanTask(player.playerTask != null ? player.playerTask.clanTask : null);
+        String dataKol = serializeKol(player);
+        String achievement = PlayerTaskDAO.serializeAchievements(player);
+
+        JSONArray giftArray = new JSONArray();
+        if (player.giftCode != null && player.giftCode.rewards != null) {
+            giftArray.addAll(player.giftCode.rewards);
+        }
+        String giftCode = giftArray.toJSONString();
+        String dataTaskBadges = PlayerTaskDAO.serializeBadges(player);
+
+        int srRank = player.superRank != null ? player.superRank.rank : 0;
+        long srLastPk = player.superRank != null ? player.superRank.lastPKTime : 0L;
+        long srLastReward = player.superRank != null ? player.superRank.lastRewardTime : 0L;
+        int srTicket = player.superRank != null ? player.superRank.ticket : 0;
+        int srWinStreak = player.superRank != null ? player.superRank.winStreak : 0;
+        int srWin = player.superRank != null ? player.superRank.win : 0;
+        int srLose = player.superRank != null ? player.superRank.lose : 0;
+        String srInfo = SuperRankRepository.buildInfoJson(player);
+        String srHistory = SuperRankRepository.buildHistoryJson(player);
+
+        return new PlayerSaveSnapshot(
+                accountId,
+                player.id,
+                player.name,
+                player.isOffline,
+                player.head,
+                player.haveTennisSpaceShip,
+                player.clan != null ? player.clan.id : -1,
+                inventory,
+                location,
+                point,
+                magicTree,
+                itemsBody,
+                itemsBag,
+                itemsBox,
+                itemsBoxCaiTrang,
+                itemsBoxLuckyRound,
+                itemsDaBan,
+                friend,
+                enemy,
+                intrinsic,
+                itemTime,
+                task,
+                mabuEgg,
+                pet,
+                dataBlackBall,
+                sideTask,
+                charm,
+                skills,
+                skillShortcut,
+                player.notify,
+                dataBVTK,
+                dataCard,
+                dataRuongGo,
+                dataVoDaiSinhTu,
+                dataLuyenTap,
+                clanTask,
+                srRank,
+                achievement,
+                giftCode,
+                dataTaskBadges,
+                Util.toDateString(player.firstTimeLogin),
+                duaHauEgg,
+                dataKol,
+                srInfo,
+                srLastPk,
+                srLastReward,
+                srTicket,
+                srWinStreak,
+                srWin,
+                srLose,
+                srHistory
+        );
+    }
+
+    public static void saveSnapshot(PlayerSaveSnapshot s) {
+        if (s == null) {
+            return;
+        }
+        long st = System.currentTimeMillis();
+        try {
+            String query = "update player set head = ?, have_tennis_space_ship = ?, "
+                    + "clan_id = ?, data_inventory = ?, data_location = ?, data_point = ?, data_magic_tree = ?, "
+                    + "items_body = ?, items_bag = ?, items_box = ?, items_box_caitrang = ?, items_box_lucky_round = ?, items_daban = ?, friends = ?, "
+                    + "enemies = ?, data_intrinsic = ?, data_item_time = ?, data_task = ?, data_mabu_egg = ?, pet = ?, "
+                    + "data_black_ball = ?, data_side_task = ?, data_charm = ?, skills = ?, skills_shortcut = ?, notify = ?, "
+                    + "baovetaikhoan = ?, data_card = ?, ruonggo = ?, vodaisinhtu = ?, data_luyentap = ?, data_clan_task = ?, "
+                    + "rank = ?, data_achievement = ?, giftcode = ?, dataTaskBadges = ?, firstTimeLogin = ?, "
+                    + "data_duahau_egg = ?, nhiem_vu_kol = ? where id = ?";
+            LocalManager.executeUpdate(query,
+                    s.head(),
+                    s.haveTennisSpaceShip(),
+                    s.clanId(),
+                    s.inventory(),
+                    s.location(),
+                    s.point(),
+                    s.magicTree(),
+                    s.itemsBody(),
+                    s.itemsBag(),
+                    s.itemsBox(),
+                    s.itemsBoxCaiTrang(),
+                    s.itemsBoxLuckyRound(),
+                    s.itemsDaBan(),
+                    s.friends(),
+                    s.enemies(),
+                    s.intrinsic(),
+                    s.itemTime(),
+                    s.task(),
+                    s.mabuEgg(),
+                    s.pet(),
+                    s.dataBlackBall(),
+                    s.sideTask(),
+                    s.charm(),
+                    s.skills(),
+                    s.skillShortcut(),
+                    s.notifyMessage(),
+                    s.dataBVTK(),
+                    s.dataCard(),
+                    s.dataRuongGo(),
+                    s.dataVoDaiSinhTu(),
+                    s.dataLuyenTap(),
+                    s.clanTask(),
+                    s.superRankRank(),
+                    s.achievement(),
+                    s.giftCode(),
+                    s.dataTaskBadges(),
+                    s.firstTimeLogin(),
+                    s.duaHauEgg(),
+                    s.dataKol(),
+                    s.playerId());
+            SuperRankRepository.updateDataSnapshot(
+                    s.playerId(),
+                    s.playerName(),
+                    s.superRankRank(),
+                    s.superRankInfoJson(),
+                    s.superRankLastPKTime(),
+                    s.superRankLastRewardTime(),
+                    s.superRankTicket(),
+                    s.superRankWinStreak(),
+                    s.superRankWin(),
+                    s.superRankLose(),
+                    s.superRankHistoryJson());
+            if (s.isOffline()) {
+                Logger.log(Logger.PURPLE, TimeUtil.getCurrHour() + "h" + TimeUtil.getCurrMin() + "m: Player " + s.playerName() + " updated successfully! " + (System.currentTimeMillis() - st) + "ms\n");
+            } else {
+                Logger.success(Logger.PURPLE + TimeUtil.getCurrHour() + "h" + TimeUtil.getCurrMin() + "m: Player " + s.playerName() + " save successfully! " + (System.currentTimeMillis() - st) + "ms\n");
+            }
+        } catch (Exception e) {
+            Logger.logException(PlayerRepository.class, e, "Lỗi save player " + s.playerName());
+        }
+    }
+
+    public static void updatePlayer(Player player) {
+        if (player == null || player.idMark == null || !player.idMark.isLoadedAllDataPlayer()) {
+            return;
+        }
+        int accountId = (player.getSession() != null) ? player.getSession().userId : (int) player.id;
+        PlayerSaveSnapshot snapshot = captureSnapshot(accountId, player);
+        saveSnapshot(snapshot);
+        if (player.isOffline) {
+            player.dispose();
+        }
     }
 
     /**
@@ -961,14 +938,9 @@ public class PlayerRepository implements IPlayerRepository {
             PlayerTaskDAO.loadClanTask(player, rs.getString("data_clan_task"));
 
             // data vip
-            player.timesPerDayCuuSat = 0;
-            player.lastTimeCuuSat = 0L;
-            player.nhanDeTuNangVIP = false;
-            player.nhanVangNangVIP = false;
-            player.nhanSKHVIP = false;
-            player.vip = 0;
-            player.timevip = 0L;
-            player.vipPurchaseCount = 0;
+            if (player.vipState != null) {
+                player.vipState.resetAll();
+            }
 
             // data event
             player.eventPointType1 = 0;

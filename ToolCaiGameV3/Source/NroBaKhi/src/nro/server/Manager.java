@@ -13,6 +13,7 @@ import nro.models.radar.RadarCard;
 import nro.data.LocalManager;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstMap;
+import nro.consts.ConstTrade;
 import nro.data.DataGame;
 import nro.repositories.ShopRepository;
 import nro.models.player.RewardBlackBallTemplate;
@@ -78,7 +79,6 @@ import nro.utils.Util;
  */
 public final class Manager {
 
-    private static Manager instance;
     public static long timeRealTop = 0;
     public static byte SERVER = 1;
     public static byte SECOND_WAIT_LOGIN = 5;
@@ -90,7 +90,6 @@ public final class Manager {
     public static boolean DAO_AUTO_UPDATER = false;
     public static MapTemplate[] MAP_TEMPLATES;
     public static final List<nro.models.map.Map> MAPS = new ArrayList<>();
-    private final ScheduledExecutorService mapUpdater = Executors.newSingleThreadScheduledExecutor();
     private static final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(Runtime.getRuntime().availableProcessors());
     private static final ExecutorService executor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
     public static final List<ItemOptionTemplate> ITEM_OPTION_TEMPLATES = new ArrayList<>();
@@ -129,22 +128,23 @@ public final class Manager {
     public static List<TOP> Topsukien2 = new ArrayList<>();
     public static List<TOP> Topwhis;
     public static List<TOP> Topmaydam;
-    public static final String queryTopmaydam = "SELECT id, point_maydam, total_damage_maydam FROM player ORDER BY point_maydam DESC LIMIT 100";
-    public static final String queryTopsukien1 = "SELECT id, point_sukien1 FROM player ORDER BY point_sukien1 DESC LIMIT 100";
-    public static final String queryTopsukien2 = "SELECT id, point_sukien2 FROM player ORDER BY point_sukien2 DESC LIMIT 100";
-    public static final String queryTopwhis = "SELECT id, thachdauwhis FROM player ORDER BY thachdauwhis DESC LIMIT 100";
-    public static final String queryTopsukien = "SELECT id, point_sukien FROM player ORDER BY point_sukien DESC LIMIT 100";
     public static boolean isTopMaydamChanged = false;
     public static boolean isTopSukienChanged = false;
     public static boolean isTopSukien1Changed = false;
     public static boolean isTopSukien2Changed = false;
     public static boolean isTopWhisChanged = false;
 
+    public static volatile int TRADE_TIME_MS = ConstTrade.DEFAULT_TIME_TRADE_MS;
+    public static volatile int TRADE_MAX_GOLD_PER_TIME = ConstTrade.DEFAULT_MAX_GOLD_PER_TRADE;
+    public static volatile int TRADE_DELAY_MS = ConstTrade.DEFAULT_TIME_DELAY_TRADE_MS;
+    public static volatile String RESTART_COMMAND = "cmd /c start restart_server.bat";
+
+    private static final class Holder {
+        private static final Manager INSTANCE = new Manager();
+    }
+
     public static Manager gI() {
-        if (instance == null) {
-            instance = new Manager();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public static boolean hasNewTopScores() {
@@ -199,13 +199,6 @@ public final class Manager {
         }
     }
 
-    public static boolean isExactly11AM() {
-        Calendar calendar = Calendar.getInstance();
-        int hour = calendar.get(Calendar.HOUR_OF_DAY);
-        int minute = calendar.get(Calendar.MINUTE);
-        return hour == 8 && minute == 13;
-    }
-
     private Manager() {
         try {
             loadProperties();
@@ -237,45 +230,42 @@ public final class Manager {
         }
         new NonInteractiveNPC().initNonInteractiveNPC();
 
+        // Pre-compute static zone batch tasks once at startup to eliminate per-second GC pressure
+        final List<Callable<Void>> zoneBatchTasks = new ArrayList<>();
+        for (nro.models.map.Map map : MAPS) {
+            List<Zone> batch = new ArrayList<>(10);
+            for (Zone zone : map.zones) {
+                batch.add(zone);
+                if (batch.size() >= 10) {
+                    final List<Zone> finalBatch = List.copyOf(batch);
+                    zoneBatchTasks.add(() -> {
+                        for (Zone z : finalBatch) {
+                            z.update();
+                        }
+                        return null;
+                    });
+                    batch.clear();
+                }
+            }
+            if (!batch.isEmpty()) {
+                final List<Zone> finalBatch = List.copyOf(batch);
+                zoneBatchTasks.add(() -> {
+                    for (Zone z : finalBatch) {
+                        z.update();
+                    }
+                    return null;
+                });
+            }
+        }
+        final List<Callable<Void>> immutableZoneTasks = List.copyOf(zoneBatchTasks);
+
         scheduler.scheduleAtFixedRate(() -> {
             try {
-                List<Callable<Void>> tasks = new ArrayList<>();
-                for (nro.models.map.Map map : MAPS) {
-                    List<Zone> batch = new ArrayList<>();
-                    for (Zone zone : map.zones) {
-                        batch.add(zone);
-                        if (batch.size() >= 10) {
-                            List<Zone> finalBatch = new ArrayList<>(batch);
-                            tasks.add(() -> {
-                                for (Zone z : finalBatch) {
-                                    z.update();
-                                }
-                                return null;
-                            });
-                            batch.clear();
-                        }
-                    }
-                    if (!batch.isEmpty()) {
-                        List<Zone> finalBatch = new ArrayList<>(batch);
-                        tasks.add(() -> {
-                            for (Zone z : finalBatch) {
-                                z.update();
-                            }
-                            return null;
-                        });
-                    }
-                }
-
-                CompletionService<Void> completionService = new ExecutorCompletionService<>(executor);
-                for (Callable<Void> task : tasks) {
-                    completionService.submit(task);
-                }
-                for (int i = 0; i < tasks.size(); i++) {
-                    completionService.take();
-                }
-
+                executor.invokeAll(immutableZoneTasks);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
             } catch (Exception e) {
-                e.printStackTrace();
+                Logger.logException(Manager.class, e, "Lỗi tick Zone update");
             }
         }, 0, 1, TimeUnit.SECONDS);
 
@@ -308,18 +298,18 @@ public final class Manager {
                 parts.add(part);
                 dataArray.clear();
             }
-            DataOutputStream dos = new DataOutputStream(new FileOutputStream("data/update_data/part"));
-            dos.writeShort(parts.size());
-            for (Part part : parts) {
-                dos.writeByte(part.type);
-                for (PartDetail partDetail : part.partDetails) {
-                    dos.writeShort(partDetail.iconId);
-                    dos.writeByte(partDetail.dx);
-                    dos.writeByte(partDetail.dy);
+            try (DataOutputStream dos = new DataOutputStream(new FileOutputStream("data/update_data/part"))) {
+                dos.writeShort(parts.size());
+                for (Part part : parts) {
+                    dos.writeByte(part.type);
+                    for (PartDetail partDetail : part.partDetails) {
+                        dos.writeShort(partDetail.iconId);
+                        dos.writeByte(partDetail.dx);
+                        dos.writeByte(partDetail.dy);
+                    }
                 }
+                dos.flush();
             }
-            dos.flush();
-            dos.close();
         } catch (Exception e) {
             System.err.print("\nError at 299\n");
             e.printStackTrace();
@@ -427,6 +417,18 @@ public final class Manager {
         }
         if ((value = properties.get("server.daoautoupdater")) != null) {
             DAO_AUTO_UPDATER = String.valueOf(value).equalsIgnoreCase("true");
+        }
+        if ((value = properties.get("trade.timems")) != null) {
+            TRADE_TIME_MS = Integer.parseInt(String.valueOf(value));
+        }
+        if ((value = properties.get("trade.maxgold")) != null) {
+            TRADE_MAX_GOLD_PER_TIME = Integer.parseInt(String.valueOf(value));
+        }
+        if ((value = properties.get("trade.delayms")) != null) {
+            TRADE_DELAY_MS = Integer.parseInt(String.valueOf(value));
+        }
+        if ((value = properties.get("server.restartcmd")) != null && !String.valueOf(value).trim().isEmpty()) {
+            RESTART_COMMAND = String.valueOf(value).trim();
         }
     }
 

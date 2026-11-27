@@ -12,6 +12,7 @@ import nro.services.PlayerService;
 import nro.services.Service;
 import nro.services.TaskService;
 import nro.services.map.ChangeMapService;
+import nro.shared.concurrency.GameScheduler;
 import nro.utils.Util;
 
 public final class WorldMartialArtsTournament implements Runnable {
@@ -44,7 +45,7 @@ public final class WorldMartialArtsTournament implements Runnable {
         ChangeMapService.gI().changeMap(player_2, zone, 443, 262);
         npc = zone.getNpc();
         Service.gI().setPos(npc, npc.location.x, 312);
-        new Thread(this).start();
+        GameScheduler.gI().execute(this);
     }
 
     @Override

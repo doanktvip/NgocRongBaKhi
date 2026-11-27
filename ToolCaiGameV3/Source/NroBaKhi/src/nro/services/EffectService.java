@@ -2,6 +2,8 @@ package nro.services;
 
 import nro.models.player.Player;
 import nro.network.Message;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Service chuyên trách gửi các Gói tin Hiệu ứng, Pet theo sau, Cải trang, Chibi và Huy hiệu
@@ -9,13 +11,17 @@ import nro.network.Message;
  */
 public class EffectService {
 
-    private static EffectService instance;
+    private static final Logger log = LoggerFactory.getLogger(EffectService.class);
+
+    private EffectService() {
+    }
+
+    private static final class Holder {
+        private static final EffectService INSTANCE = new EffectService();
+    }
 
     public static EffectService gI() {
-        if (instance == null) {
-            instance = new EffectService();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public void sendPetFollow(Player player, short smallId) {
@@ -40,7 +46,7 @@ public class EffectService {
             }
             Service.gI().sendMessAllPlayerInMap(player, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi gui goi tin EffectService cho player {}", player.id, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -59,7 +65,7 @@ public class EffectService {
             msg.writer().writeShort(idImg);
             Service.gI().sendMessAllPlayerInMap(player, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi gui goi tin EffectService cho player {}", player.id, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -94,7 +100,7 @@ public class EffectService {
             }
             Service.gI().sendMessAllPlayerInMap(player, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi gui goi tin EffectService cho player {}", player.id, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -121,7 +127,7 @@ public class EffectService {
             msg.writer().writeShort(32);
             me.sendMessage(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi gui hieu ung chibi cho player {}", me.id, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -153,7 +159,7 @@ public class EffectService {
             msg.writer().writeByte(0);
             plReceive.sendMessage(msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi gui hieu ung nhan vat cho player {}", plReceive.id, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -175,7 +181,7 @@ public class EffectService {
             msg.writer().writeByte(0);
             Service.gI().sendMessAllPlayerInMap(pl.zone, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi gui hieu ung trong zone cho player {}", pl.id, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -230,7 +236,7 @@ public class EffectService {
             msg.writer().writeInt((int) pl.id);
             Service.gI().sendMessAllPlayerInMap(pl.zone, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi gui hieu ung trong zone cho player {}", pl.id, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -248,7 +254,7 @@ public class EffectService {
             msg.writer().writeShort(idEff);
             Service.gI().sendMessAllPlayerInMap(pl.zone, msg);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Loi gui hieu ung trong zone cho player {}", pl.id, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();

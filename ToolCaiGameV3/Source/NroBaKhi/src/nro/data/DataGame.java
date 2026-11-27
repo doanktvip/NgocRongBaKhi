@@ -38,7 +38,7 @@ public class DataGame {
     public static int vsRes = 1;
     public static short maxSmallVersion = 32767;
 
-    public static String LINK_IP_PORT = "Ngọc Rồng Online:36.50.134.190:14445:0";
+    public static String LINK_IP_PORT = "NroBaKhi:127.0.0.1:14445:0";
     public static Map<Object, Object> MAP_MOUNT_NUM = new HashMap<>();
 
     public static void sendVersionGame(MySession session) {
@@ -61,6 +61,7 @@ public class DataGame {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (IOException e) {
+            Logger.logException(DataGame.class, e, "Loi gui version game");
         }
     }
 
@@ -93,7 +94,7 @@ public class DataGame {
             session.doSendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(DataGame.class, e);
         }
     }
 
@@ -241,7 +242,7 @@ public class DataGame {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(DataGame.class, e);
         }
     }
 
@@ -292,7 +293,7 @@ public class DataGame {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(DataGame.class, e);
         }
     }
 
@@ -312,7 +313,7 @@ public class DataGame {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(DataGame.class, e);
         }
     }
 
@@ -327,7 +328,7 @@ public class DataGame {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(DataGame.class, e);
         }
     }
 
@@ -362,7 +363,7 @@ public class DataGame {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(DataGame.class, e);
         }
     }
 
@@ -393,7 +394,7 @@ public class DataGame {
                 msg.writer().writeShort(ha.avatarId);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(DataGame.class, e);
         }
     }
 
@@ -416,7 +417,7 @@ public class DataGame {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(DataGame.class, e);
         }
     }
 
@@ -429,7 +430,7 @@ public class DataGame {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(DataGame.class, e);
         }
     }
 
@@ -447,7 +448,7 @@ public class DataGame {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(DataGame.class, e);
         }
     }
 
@@ -501,7 +502,7 @@ public class DataGame {
             session.sendMessage(msg);
             msg.cleanup();
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.logException(DataGame.class, e);
         }
     }
 }

@@ -14,14 +14,13 @@ import nro.services.map.ChangeMapService;
 import nro.services.shenron.SummonDragon;
 import nro.services.func.TransactionService;
 import nro.services.dungeon.NgocRongNamecService;
+import nro.shared.concurrency.GameScheduler;
 import nro.utils.Functions;
 import nro.utils.Logger;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.Executors;
 import nro.services.shenron.SummonDragonNamek;
 
 /**
@@ -32,8 +31,6 @@ import nro.services.shenron.SummonDragonNamek;
 
 public class Client implements Runnable {
 
-    private static Client instance;
-
     private final Map<Long, Player> players_id = new ConcurrentHashMap<>();
     private final Map<Integer, Player> players_userId = new ConcurrentHashMap<>();
     private final Map<String, Player> players_name = new ConcurrentHashMap<>();
@@ -41,14 +38,15 @@ public class Client implements Runnable {
     private final List<Player> players = new CopyOnWriteArrayList<>();
 
     private Client() {
-        Executors.newSingleThreadExecutor().submit(this, "Update Client");
+        GameScheduler.gI().execute(this);
+    }
+
+    private static final class Holder {
+        private static final Client INSTANCE = new Client();
     }
 
     public static Client gI() {
-        if (instance == null) {
-            instance = new Client();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     public synchronized void put(Player player) {
@@ -83,23 +81,26 @@ public class Client implements Runnable {
         if (player == null) {
             return;
         }
+        int accountId = (player.getSession() != null) ? player.getSession().userId : (int) player.id;
         this.players_id.remove(player.id);
         if (player.name != null) {
             this.players_name.remove(player.name);
         }
         if (player.getSession() != null) {
-            this.players_userId.remove(player.getSession().userId);
+            this.players_userId.remove(accountId);
         }
         this.players.remove(player);
         if (!player.beforeDispose) {
             player.beforeDispose = true;
-            player.mapIdBeforeLogout = player.zone.map.mapId;
-            if (player.idNRNM != -1) {
-                ItemMap itemMap = new ItemMap(player.zone, player.idNRNM, 1, player.location.x, player.location.y, -1);
-                Service.gI().dropItemMap(player.zone, itemMap);
-                NgocRongNamecService.gI().pNrNamec[player.idNRNM - 353] = "";
-                NgocRongNamecService.gI().idpNrNamec[player.idNRNM - 353] = -1;
-                player.idNRNM = -1;
+            if (player.zone != null) {
+                player.mapIdBeforeLogout = player.zone.map.mapId;
+                if (player.idNRNM != -1) {
+                    ItemMap itemMap = new ItemMap(player.zone, player.idNRNM, 1, player.location.x, player.location.y, -1);
+                    Service.gI().dropItemMap(player.zone, itemMap);
+                    NgocRongNamecService.gI().pNrNamec[player.idNRNM - 353] = "";
+                    NgocRongNamecService.gI().idpNrNamec[player.idNRNM - 353] = -1;
+                    player.idNRNM = -1;
+                }
             }
             ChangeMapService.gI().exitMap(player);
             TransactionService.gI().cancelTrade(player);
@@ -127,7 +128,8 @@ public class Client implements Runnable {
                 ChangeMapService.gI().exitMap(player.pet);
             }
         }
-        PlayerSaveQueue.gI().enqueue(player);
+        // Snapshot được chụp đồng bộ trước khi remove(MySession) gọi player.dispose()
+        PlayerSaveQueue.gI().enqueue(accountId, player);
     }
 
     public void kickSession(MySession session) {
@@ -160,13 +162,12 @@ public class Client implements Runnable {
     }
 
     private void update() {
-        for (int i = SessionManager.gI().getSessions().size() - 1; i >= 0; i--) {
-            ISession s = SessionManager.gI().getSessions().get(i);
-            MySession session = (MySession) s;
-            if (session == null) {
-                SessionManager.gI().getSessions().remove(i);
+        for (ISession s : SessionManager.gI().getSessions()) {
+            if (s == null) {
+                SessionManager.gI().removeSession(null);
                 continue;
             }
+            MySession session = (MySession) s;
             if (session.timeWait > 0) {
                 session.timeWait--;
                 if (session.timeWait == 0) {

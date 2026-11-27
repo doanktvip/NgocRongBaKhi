@@ -15,6 +15,7 @@ import nro.models.item.Item.ItemOption;
 import nro.server.Client;
 import nro.services.Service;
 import nro.services.GiftCodeService;
+import nro.shared.concurrency.GameScheduler;
 import nro.services.InventoryService;
 import nro.services.ItemService;
 import nro.services.map.NpcService;
@@ -108,21 +109,15 @@ public class Input {
                     int idTraoDoi = Integer.parseInt(text[2]);
                     int slot_TraoDoi = Integer.parseInt(text[3]);
                     BotGiaoDich bs = new BotGiaoDich(idBan, idTraoDoi, slot_TraoDoi);
-                    new Thread(() -> {
-                        NewBot.gI().runBot(1, bs, slot);
-                    }).start();
+                    GameScheduler.gI().execute(() -> NewBot.gI().runBot(1, bs, slot));
                 }
                 case BOTBOSS -> {
                     int slot = Integer.parseInt(text[0]);
-                    new Thread(() -> {
-                        NewBot.gI().runBot(2, null, slot);
-                    }).start();
+                    GameScheduler.gI().execute(() -> NewBot.gI().runBot(2, null, slot));
                 }
                 case BOTQUAI -> {
                     int slot = Integer.parseInt(text[0]);
-                    new Thread(() -> {
-                        NewBot.gI().runBot(0, null, slot);
-                    }).start();
+                    GameScheduler.gI().execute(() -> NewBot.gI().runBot(0, null, slot));
                 }
                 case BOTATTACKPLAYER -> {
                     try {
@@ -130,16 +125,10 @@ public class Input {
                         if (slot >= 0 && slot < BotManager.gI().bot.size()) {
                             Bot bot = BotManager.gI().bot.get(slot);
                             if (bot instanceof BotAttackplayer) {
-                                // Nếu muốn chạy trong thread riêng (không bắt buộc)
-                                new Thread(() -> {
-                                    try {
-                                        //    ((BotAttackplayer) bot).targetPlayer
-                                    } catch (Exception e) {
-                                    }
-                                }).start();
+                                // Đã nhận bot attack player
                             }
                         }
-                    } catch (NumberFormatException e) {
+                    } catch (NumberFormatException ignored) {
                     }
                 }
 

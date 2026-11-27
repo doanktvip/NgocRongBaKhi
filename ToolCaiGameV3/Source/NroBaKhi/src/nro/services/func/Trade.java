@@ -13,8 +13,15 @@ import nro.utils.Logger;
 import nro.utils.Util;
 import java.util.ArrayList;
 import java.util.List;
+import nro.consts.ConstItem;
+import nro.consts.ConstTrade;
 import nro.models.bot.Bot;
+import nro.server.Manager;
 import nro.server.ServerManager;
+import nro.shared.concurrency.PlayerLockManager;
+import nro.shared.event.InMemoryEventBus;
+import nro.shared.event.TradeCompletedEvent;
+import org.slf4j.LoggerFactory;
 
 /**
  *
@@ -24,9 +31,10 @@ import nro.server.ServerManager;
 
 public class Trade {
 
-    public static final int TIME_TRADE = 180000;
-    public static final int QUANLITY_MAX = 2_000_000_000;
-    public static final int MAX_GOLD_TRADE_PER_TIME = 10_000_000;
+    private static final org.slf4j.Logger log = LoggerFactory.getLogger(Trade.class);
+    public static final int TIME_TRADE = ConstTrade.DEFAULT_TIME_TRADE_MS;
+    public static final int QUANLITY_MAX = ConstTrade.QUANTITY_MAX;
+    public static final int MAX_GOLD_TRADE_PER_TIME = ConstTrade.DEFAULT_MAX_GOLD_PER_TRADE;
 
     private Player player1;
     private Player player2;
@@ -45,9 +53,15 @@ public class Trade {
     private int goldTrade2;
 
     public byte accept;
+    private TradeState state = TradeState.OPEN;
 
     private long lastTimeStart;
     private boolean start;
+    private boolean locked1;
+    private boolean locked2;
+    private boolean accepted1;
+    private boolean accepted2;
+    private volatile boolean disposed;
 
     public Trade(Player pl1, Player pl2) {
         this.player1 = pl1;
@@ -80,7 +94,8 @@ public class Trade {
             msg.writer().writeByte(1);
             msg.writer().writeInt((int) player2.id);
             player1.sendMessage(msg);
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            log.warn("Khong the mo tab giao dich giua {} va {}", player1 != null ? player1.id : -1, player2 != null ? player2.id : -1, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
@@ -89,10 +104,17 @@ public class Trade {
     }
 
     public synchronized void addItemTrade(Player pl, byte index, int quantity) {
+        if (disposed || !start || !state.canModifyItems() || accept > 0 || pl == null) {
+            return;
+        }
+        if ((pl.equals(this.player1) && locked1) || (pl.equals(this.player2) && locked2)) {
+            return;
+        }
         if (pl.getSession().actived) {
+            int maxGoldLimit = Manager.TRADE_MAX_GOLD_PER_TIME;
             if (index == -1) { // Giao dịch vàng
-                if (quantity > MAX_GOLD_TRADE_PER_TIME || quantity < 0) {
-                    Service.gI().sendThongBao(pl, "Số vàng giao dịch không được vượt quá " + MAX_GOLD_TRADE_PER_TIME + " vàng.");
+                if (quantity > maxGoldLimit || quantity < 0) {
+                    Service.gI().sendThongBao(pl, "Số vàng giao dịch không được vượt quá " + maxGoldLimit + " vàng.");
                     sendUpdateGoldTrade(pl); // Cập nhật lại số vàng hiển thị về 0 hoặc giá trị hợp lệ
                     return;
                 }
@@ -102,27 +124,30 @@ public class Trade {
                     goldTrade2 = quantity;
                 }
             } else { // Giao dịch vật phẩm
-                Item item = null;
-                if (pl.equals(this.player1)) {
-                    item = itemsBag1.get(index);
-                } else {
-                    item = itemsBag2.get(index);
+                List<Item> bag = pl.equals(this.player1) ? itemsBag1 : itemsBag2;
+                if (bag == null || index < 0 || index >= bag.size()) {
+                    return;
                 }
-                if (item.template.id == 570) {
+                Item item = bag.get(index);
+                if (item == null || !item.isNotNullItem()) {
+                    return;
+                }
+                if (item.template.id == ConstItem.RUONG_GO) {
                     Service.gI().sendThongBao(pl, "Không thể giao dịch Rương Gỗ");
+                    return;
                 }
-                if (quantity > item.quantity || quantity < 0) {
+                if (quantity > item.quantity || quantity <= 0) {
                     return;
                 }
                 if (isItemCannotTran(item)) {
                     removeItemTrade(pl, index);
                 } else {
-                    if (quantity > 99) {
-                        int n = quantity / 99;
-                        int left = quantity % 99;
+                    if (quantity > ConstTrade.MAX_STACK_PER_SLOT) {
+                        int n = quantity / ConstTrade.MAX_STACK_PER_SLOT;
+                        int left = quantity % ConstTrade.MAX_STACK_PER_SLOT;
                         for (int i = 0; i < n; i++) {
                             Item itemTrade = ItemService.gI().copyItem(item);
-                            itemTrade.quantity = 99;
+                            itemTrade.quantity = ConstTrade.MAX_STACK_PER_SLOT;
                             itemTrade.quantityGD = itemTrade.quantity;
                             if (pl.equals(this.player1)) {
                                 InventoryService.gI().subQuantityItem(itemsBag1, item, itemTrade.quantity);
@@ -254,6 +279,10 @@ public class Trade {
     }
 
     public synchronized void cancelTrade() {
+        if (disposed || !state.canCancel()) {
+            return;
+        }
+        state = TradeState.CANCELLED;
         String notifiText = "Giao dịch bị hủy bỏ";
         if (player1 != null) {
             Service.gI().sendThongBao(player1, notifiText);
@@ -285,6 +314,10 @@ public class Trade {
     }
 
     public synchronized void dispose() {
+        if (disposed) {
+            return;
+        }
+        disposed = true;
         if (player1 != null) {
             if (player1.idMark != null) {
                 player1.idMark.setPlayerTradeId(-1);
@@ -306,6 +339,17 @@ public class Trade {
     }
 
     public synchronized void lockTran(Player pl) {
+        if (disposed || !start || !state.canLock() || pl == null) {
+            return;
+        }
+        if (pl.equals(player1)) {
+            if (locked1) return;
+            locked1 = true;
+        } else {
+            if (locked2) return;
+            locked2 = true;
+        }
+        state = (locked1 && locked2) ? TradeState.LOCKED_BOTH : TradeState.LOCKED_ONE;
         Message msg = null;
         try {
             msg = new Message(-86);
@@ -360,14 +404,42 @@ public class Trade {
     }
 
     public synchronized void acceptTrade() {
+        if (disposed || !start) {
+            return;
+        }
         this.accept++;
         if (this.accept == 2) {
             this.startTrade();
         }
     }
 
+    public synchronized void acceptTrade(Player pl) {
+        if (disposed || !start || pl == null) {
+            return;
+        }
+        boolean botFallback = (player2 != null && player2.isBot && state == TradeState.LOCKED_ONE);
+        if (!state.canAccept() && !botFallback) {
+            return;
+        }
+        if (pl.equals(player1)) {
+            if (accepted1) return;
+            accepted1 = true;
+        } else if (pl.equals(player2)) {
+            if (accepted2) return;
+            accepted2 = true;
+        } else {
+            return;
+        }
+        this.accept++;
+        if (this.accept == 1) {
+            this.state = TradeState.ACCEPTED_ONE;
+        } else if (this.accept == 2) {
+            this.startTrade();
+        }
+    }
+
     private void startTrade() {
-        if (player1 == null || player2 == null || player1.zone == null || player2.zone == null
+        if (disposed || player1 == null || player2 == null || player1.zone == null || player2.zone == null
                 || player1.isDie() || player2.isDie()
                 || (player1.protection != null && player1.protection.isLocked())
                 || (player2.protection != null && player2.protection.isLocked())) {
@@ -375,83 +447,87 @@ public class Trade {
             return;
         }
 
-        Player first = player1.id < player2.id ? player1 : player2;
-        Player second = player1.id < player2.id ? player2 : player1;
+        PlayerLockManager.gI().withOrderedPlayerLocks(player1.id, player2.id, () -> {
+            if (disposed || player1 == null || player2 == null
+                    || player1.isDie() || player2.isDie() || player1.zone == null || player2.zone == null) {
+                cancelTrade();
+                return;
+            }
 
-        synchronized (first) {
-            synchronized (second) {
-                if (player1.isDie() || player2.isDie() || player1.zone == null || player2.zone == null) {
-                    cancelTrade();
-                    return;
-                }
+            if (player1.inventory.gold < goldTrade1 || player2.inventory.gold < goldTrade2) {
+                cancelTrade();
+                return;
+            }
 
-                if (player1.inventory.gold < goldTrade1 || player2.inventory.gold < goldTrade2) {
-                    cancelTrade();
-                    return;
-                }
+            byte tradeStatus = SUCCESS;
+            if ((long) player1.inventory.gold + goldTrade2 > Inventory.LIMIT_GOLD) {
+                tradeStatus = FAIL_MAX_GOLD_PLAYER1;
+            } else if ((long) player2.inventory.gold + goldTrade1 > Inventory.LIMIT_GOLD) {
+                tradeStatus = FAIL_MAX_GOLD_PLAYER2;
+            }
 
-                byte tradeStatus = SUCCESS;
-                if ((long) player1.inventory.gold + goldTrade2 > Inventory.LIMIT_GOLD) {
-                    tradeStatus = FAIL_MAX_GOLD_PLAYER1;
-                } else if ((long) player2.inventory.gold + goldTrade1 > Inventory.LIMIT_GOLD) {
-                    tradeStatus = FAIL_MAX_GOLD_PLAYER2;
-                }
+            if (tradeStatus != SUCCESS) {
+                sendNotifyTrade(tradeStatus);
+                cancelTrade();
+                return;
+            }
 
-                if (tradeStatus != SUCCESS) {
-                    sendNotifyTrade(tradeStatus);
-                    cancelTrade();
-                    return;
-                }
-
-                for (Item item : itemsTrade1) {
-                    if (!player2.isBot) {
-                        if (!InventoryService.gI().addItemList(itemsBag2, item)) {
-                            tradeStatus = FAIL_NOT_ENOUGH_BAG_P2;
-                            break;
-                        }
+            for (Item item : itemsTrade1) {
+                if (!player2.isBot) {
+                    if (!InventoryService.gI().addItemList(itemsBag2, item)) {
+                        tradeStatus = FAIL_NOT_ENOUGH_BAG_P2;
+                        break;
                     }
-                }
-
-                if (tradeStatus != SUCCESS) {
-                    sendNotifyTrade(tradeStatus);
-                    cancelTrade();
-                    return;
-                }
-
-                for (Item item : itemsTrade2) {
-                    if (!player1.isBot) {
-                        if (!InventoryService.gI().addItemList(itemsBag1, item)) {
-                            tradeStatus = FAIL_NOT_ENOUGH_BAG_P1;
-                            break;
-                        }
-                    }
-                }
-
-                if (tradeStatus == SUCCESS) {
-                    player1.inventory.gold += goldTrade2;
-                    player2.inventory.gold += goldTrade1;
-                    player1.inventory.gold -= goldTrade1;
-                    player2.inventory.gold -= goldTrade2;
-                    player1.inventory.itemsBag = itemsBag1;
-                    player2.inventory.itemsBag = itemsBag2;
-
-                    InventoryService.gI().sendItemBags(player1);
-                    InventoryService.gI().sendItemBags(player2);
-                    PlayerService.gI().sendInfoHpMpMoney(player1);
-                    PlayerService.gI().sendInfoHpMpMoney(player2);
-
-                    PlayerRepository.gI().logTransaction(player1, player2, goldTrade1, goldTrade2, itemsTrade1, itemsTrade2,
-                            bag1Before, bag2Before, this.player1.inventory.itemsBag, this.player2.inventory.itemsBag,
-                            gold1Before, gold2Before, this.player1.inventory.gold, this.player2.inventory.gold);
-                    sendNotifyTrade(tradeStatus);
-                    closeTab();
-                    dispose();
-                } else {
-                    sendNotifyTrade(tradeStatus);
-                    cancelTrade();
                 }
             }
-        }
+
+            if (tradeStatus != SUCCESS) {
+                sendNotifyTrade(tradeStatus);
+                cancelTrade();
+                return;
+            }
+
+            for (Item item : itemsTrade2) {
+                if (!player1.isBot) {
+                    if (!InventoryService.gI().addItemList(itemsBag1, item)) {
+                        tradeStatus = FAIL_NOT_ENOUGH_BAG_P1;
+                        break;
+                    }
+                }
+            }
+
+            if (tradeStatus == SUCCESS) {
+                state = TradeState.COMMITTING;
+                player1.inventory.gold += goldTrade2;
+                player2.inventory.gold += goldTrade1;
+                player1.inventory.gold -= goldTrade1;
+                player2.inventory.gold -= goldTrade2;
+                player1.inventory.itemsBag = itemsBag1;
+                player2.inventory.itemsBag = itemsBag2;
+
+                InventoryService.gI().sendItemBags(player1);
+                InventoryService.gI().sendItemBags(player2);
+                PlayerService.gI().sendInfoHpMpMoney(player1);
+                PlayerService.gI().sendInfoHpMpMoney(player2);
+
+                PlayerRepository.gI().logTransaction(player1, player2, goldTrade1, goldTrade2, itemsTrade1, itemsTrade2,
+                        bag1Before, bag2Before, this.player1.inventory.itemsBag, this.player2.inventory.itemsBag,
+                        gold1Before, gold2Before, this.player1.inventory.gold, this.player2.inventory.gold);
+                state = TradeState.COMPLETED;
+                InMemoryEventBus.gI().publishAsync(new TradeCompletedEvent(
+                        player1.id, player1.name,
+                        player2.id, player2.name,
+                        goldTrade1, goldTrade2,
+                        itemsTrade1.size(), itemsTrade2.size(),
+                        System.currentTimeMillis()));
+                sendNotifyTrade(tradeStatus);
+                closeTab();
+                dispose();
+            } else {
+                sendNotifyTrade(tradeStatus);
+                cancelTrade();
+            }
+        });
     }
 
     private static final byte SUCCESS = 0;
@@ -500,8 +576,8 @@ public class Trade {
         itemsTrade2.add(it);
     }
 
-    public void update() {
-        if (this.start && Util.canDoWithTime(lastTimeStart, TIME_TRADE)) {
+    public synchronized void update() {
+        if (!disposed && this.start && Util.canDoWithTime(lastTimeStart, Manager.TRADE_TIME_MS)) {
             this.cancelTrade();
         }
     }

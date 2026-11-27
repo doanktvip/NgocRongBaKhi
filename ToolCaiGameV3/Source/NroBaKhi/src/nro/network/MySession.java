@@ -17,14 +17,23 @@ import nro.models.player.system.AntiLogin;
 import nro.services.Service;
 import nro.utils.Logger;
 import nro.utils.TimeUtil;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import nro.shared.concurrency.GameScheduler;
 
 public class MySession extends Session {
 
+    private static final long ANTILOGIN_TTL_MS = 30 * 60_000L;
     private static final Map<String, AntiLogin> ANTILOGIN = new ConcurrentHashMap<>();
+
+    static {
+        GameScheduler.gI().scheduleAtFixedRate(() -> {
+            long now = System.currentTimeMillis();
+            ANTILOGIN.entrySet().removeIf(entry -> (now - entry.getValue().lastAccessTime) > ANTILOGIN_TTL_MS);
+        }, 10, 10, TimeUnit.MINUTES);
+    }
     public Player player;
 
     public byte timeWait = 100;

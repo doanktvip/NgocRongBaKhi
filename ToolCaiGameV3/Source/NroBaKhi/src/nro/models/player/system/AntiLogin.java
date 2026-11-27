@@ -9,26 +9,30 @@ package nro.models.player.system;
 import nro.utils.Util;public class AntiLogin {
 
     private static final byte MAX_WRONG = 5;
-    private static final int TIME_ANTI = 60000;   
-    private long lastTimeLogin = -1;  
+    private static final int TIME_ANTI = 60000;
+    private long lastTimeLogin = -1;
     private int timeCanLogin;
-    public byte wrongLogin;    
-    public boolean canLogin() {        
+    public byte wrongLogin;
+    public volatile long lastAccessTime = System.currentTimeMillis();
+
+    public boolean canLogin() {
+        this.lastAccessTime = System.currentTimeMillis();
         if (lastTimeLogin != -1) {
             if (Util.canDoWithTime(lastTimeLogin, timeCanLogin)) {
-                this.reset();  
-                return true; 
+                this.reset();
+                return true;
             }
-        }        
+        }
         return wrongLogin < MAX_WRONG;
     }
-  
+
     public void wrong() {
+        this.lastAccessTime = System.currentTimeMillis();
         wrongLogin++;
-      
+
         if (wrongLogin >= MAX_WRONG) {
-            this.lastTimeLogin = System.currentTimeMillis();  
-            this.timeCanLogin = TIME_ANTI;  
+            this.lastTimeLogin = System.currentTimeMillis();
+            this.timeCanLogin = TIME_ANTI;
         }
     }
 
@@ -36,9 +40,10 @@ import nro.utils.Util;public class AntiLogin {
      * Reset lại số lần đăng nhập sai và các thông số liên quan
      */
     public void reset() {
-        this.wrongLogin = 0; 
-        this.lastTimeLogin = -1; 
-        this.timeCanLogin = 0;  
+        this.lastAccessTime = System.currentTimeMillis();
+        this.wrongLogin = 0;
+        this.lastTimeLogin = -1;
+        this.timeCanLogin = 0;
     }
 
     

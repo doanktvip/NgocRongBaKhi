@@ -1,5 +1,6 @@
 package nro.systems.combine;
 
+import java.util.Map;
 import nro.models.item.Item;
 import nro.models.player.Player;
 import nro.utils.Util;
@@ -10,12 +11,62 @@ import nro.utils.Util;
  */
 public class CombineSystem {
 
+    private static final Map<Integer, Integer> DA_PHA_LE_OPTIONS = Map.ofEntries(
+            Map.entry(20, 77),
+            Map.entry(19, 103),
+            Map.entry(18, 80),
+            Map.entry(17, 81),
+            Map.entry(16, 50),
+            Map.entry(15, 94),
+            Map.entry(14, 108),
+            Map.entry(441, 95),
+            Map.entry(442, 96),
+            Map.entry(443, 97),
+            Map.entry(444, 98),
+            Map.entry(445, 99),
+            Map.entry(446, 100),
+            Map.entry(447, 101)
+    );
+
+    private static final Map<Integer, Integer> DA_PHA_LE_PARAMS = Map.ofEntries(
+            Map.entry(20, 5),
+            Map.entry(19, 5),
+            Map.entry(18, 5),
+            Map.entry(17, 5),
+            Map.entry(16, 3),
+            Map.entry(15, 2),
+            Map.entry(14, 2),
+            Map.entry(441, 5),
+            Map.entry(442, 5),
+            Map.entry(443, 5),
+            Map.entry(444, 3),
+            Map.entry(445, 3),
+            Map.entry(446, 5),
+            Map.entry(447, 5)
+    );
+
+    private static final int[] GOLD_PHA_LE_HOA = {
+        5_000_000, 10_000_000, 20_000_000, 40_000_000, 60_000_000, 90_000_000, 120_000_000, 200_000_000, 300_000_000
+    };
+    private static final float[] RATIO_PHA_LE_HOA = {
+        50f, 20f, 10f, 5f, 2f, 1f, 1f, 0.5f, 0.3f, 0.5f, 0.2f, 0.1f, 0.1f
+    };
+    private static final int[] GEM_PHA_LE_HOA = {
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 280, 560, 1120, 2240
+    };
+    private static final Map<Integer, Integer> ITEM_TYPE_TO_UPGRADE_STONE = Map.of(
+            0, 223,
+            1, 222,
+            2, 224,
+            3, 221,
+            4, 220
+    );
+    private static final int[] COUNT_DA_NANG_CAP = {3, 7, 11, 17, 23, 35, 50, 70};
+    private static final int[] GOLD_NANG_CAP = {10_000, 70_000, 300_000, 1_500_000, 7_000_000, 23_000_000, 100_000_000, 250_000_000};
+    private static final double[] RATIO_NANG_CAP = {80, 50, 20, 10, 7, 5, 1, 0.3, 5, 1, 0.3, 0.3, 0.3};
+
     public static boolean isTrangBiPhaLeHoa(Item item) {
-        if (item != null && item.isNotNullItem()) {
-            return item.template.type < 5 || item.template.type == 32;
-        } else {
-            return false;
-        }
+        return item != null && item.isNotNullItem() && (item.template.type < 5 || item.template.type == 32);
     }
 
     public static boolean isDaPhaLe(Item item) {
@@ -23,245 +74,45 @@ public class CombineSystem {
     }
 
     public static int getGemEpSao(int star) {
-        switch (star) {
-            case 0 -> {
-                return 10;
-            }
-            case 1 -> {
-                return 10;
-            }
-            case 2 -> {
-                return 10;
-            }
-            case 3 -> {
-                return 10;
-            }
-            case 4 -> {
-                return 10;
-            }
-            case 5 -> {
-                return 10;
-            }
-            case 6 -> {
-                return 10;
-
-            }
-            case 7 -> {
-                return 10;
-
-            }
-            case 8 -> {
-                return 10;
-
-            }
-        }
-        return 0;
+        return (star >= 0 && star <= 8) ? 10 : 0;
     }
 
     public static int getOptionDaPhaLe(Item daPhaLe) {
         if (daPhaLe.template.type == 30) {
             return daPhaLe.itemOptions.get(0).optionTemplate.id;
         }
-        return switch (daPhaLe.template.id) {
-            case 20 ->
-                77;
-            case 19 ->
-                103;
-            case 18 ->
-                80;
-            case 17 ->
-                81;
-            case 16 ->
-                50;
-            case 15 ->
-                94;
-            case 14 ->
-                108;
-            case 441 ->
-                95;
-            case 442 ->
-                96;
-            case 443 ->
-                97;
-            case 444 ->
-                98;
-            case 445 ->
-                99;
-            case 446 ->
-                100;
-            case 447 ->
-                101;
-            default ->
-                -1;
-        };
+        return DA_PHA_LE_OPTIONS.getOrDefault(daPhaLe.template.id, -1);
     }
 
     public static int getParamDaPhaLe(Item daPhaLe) {
         if (daPhaLe.template.type == 30) {
             return daPhaLe.itemOptions.get(0).param;
         }
-        return switch (daPhaLe.template.id) {
-            case 20 ->
-                5;
-            case 19 ->
-                5;
-            case 18 ->
-                5;
-            case 17 ->
-                5;
-            case 16 ->
-                3;
-            case 15 ->
-                2;
-            case 14 ->
-                2;
-            case 441 ->
-                5;
-            case 442 ->
-                5;
-            case 443 ->
-                5;
-            case 444 ->
-                3;
-            case 445 ->
-                3;
-            case 446 ->
-                5;
-            case 447 ->
-                5;
-            default ->
-                -1;
-        };
+        return DA_PHA_LE_PARAMS.getOrDefault(daPhaLe.template.id, -1);
     }
 
     public static int getGoldPhaLeHoa(int star) {
-        switch (star) {
-            case 0:
-                return 5000000;
-            case 1:
-                return 10000000;
-            case 2:
-                return 20000000;
-            case 3:
-                return 40000000;
-            case 4:
-                return 60000000;
-            case 5:
-                return 90000000;
-            case 6:
-                return 120000000;
-            case 7:
-                return 200000000;
-            case 8:
-                return 300000000;
-
-        }
-        return 0;
+        return (star >= 0 && star < GOLD_PHA_LE_HOA.length) ? GOLD_PHA_LE_HOA[star] : 0;
     }
 
     public static float getRatioPhaLeHoa(int star) {
-        switch (star) {
-            case 0:
-                return 50f;
-            case 1:
-                return 20f;
-            case 2:
-                return 10f;
-            case 3:
-                return 5f;
-            case 4:
-                return 2f;
-            case 5:
-                return 1f;
-            case 6:
-                return 1f;
-            case 7:
-                return 0.5f;
-            case 8:
-                return 0.3f;
-            case 9:
-                return 0.5f;
-            case 10:
-                return 0.2f;
-            case 11:
-                return 0.1f;
-            case 12:
-                return 0.1f;
-        }
-
-        return 0;
+        return (star >= 0 && star < RATIO_PHA_LE_HOA.length) ? RATIO_PHA_LE_HOA[star] : 0;
     }
 
     public static int getGemPhaLeHoa(int star) {
-        switch (star) {
-            case 0:
-                return 1;
-            case 1:
-                return 2;
-            case 2:
-                return 3;
-            case 3:
-                return 4;
-            case 4:
-                return 5;
-            case 5:
-                return 6;
-            case 6:
-                return 7;
-            case 7:
-                return 8;
-            case 8:
-                return 9;
-            case 9:
-                return 280;
-            case 10:
-                return 560;
-            case 11:
-                return 1120;
-            case 12:
-                return 2240;
-        }
-        return 0;
+        return (star >= 0 && star < GEM_PHA_LE_HOA.length) ? GEM_PHA_LE_HOA[star] : 0;
     }
 
     public static boolean isCoupleItemNangCapCheck(Item trangBi, Item daNangCap) {
-        if (trangBi != null && daNangCap != null) {
-            if (trangBi.template.type == 0 && daNangCap.template.id == 223) {
-                return true;
-            } else if (trangBi.template.type == 1 && daNangCap.template.id == 222) {
-                return true;
-            } else if (trangBi.template.type == 2 && daNangCap.template.id == 224) {
-                return true;
-            } else if (trangBi.template.type == 3 && daNangCap.template.id == 221) {
-                return true;
-            } else {
-                return trangBi.template.type == 4 && daNangCap.template.id == 220;
-            }
-        } else {
+        if (trangBi == null || daNangCap == null) {
             return false;
         }
+        Integer expectedStoneId = ITEM_TYPE_TO_UPGRADE_STONE.get(trangBi.template.type);
+        return expectedStoneId != null && expectedStoneId == daNangCap.template.id;
     }
 
     public static int getCountDaNangCapDo(int level) {
-        switch (level) {
-            case 0:
-                return 3;
-            case 1:
-                return 7;
-            case 2:
-                return 11;
-            case 3:
-                return 17;
-            case 4:
-                return 23;
-            case 5:
-                return 35;
-            case 6:
-                return 50;
-            case 7:
-                return 70;
-        }
-        return 0;
+        return (level >= 0 && level < COUNT_DA_NANG_CAP.length) ? COUNT_DA_NANG_CAP[level] : 0;
     }
 
     public static int getCountDaBaoVe(int level) {
@@ -269,86 +120,15 @@ public class CombineSystem {
     }
 
     public static int getGoldNangCapDo(int level) {
-        switch (level) {
-            case 0:
-                return 10000;
-            case 1:
-                return 70000;
-            case 2:
-                return 300000;
-            case 3:
-                return 1500000;
-            case 4:
-                return 7000000;
-            case 5:
-                return 23000000;
-            case 6:
-                return 100000000;
-            case 7:
-                return 250000000;
-        }
-        return 0;
+        return (level >= 0 && level < GOLD_NANG_CAP.length) ? GOLD_NANG_CAP[level] : 0;
     }
 
     public static double getTileNangCapDo(int level) {
-        switch (level) {
-            case 0:
-                return 80;
-            case 1:
-                return 50;
-            case 2:
-                return 20;
-            case 3:
-                return 10;
-            case 4:
-                return 7;
-            case 5:
-                return 5;
-            case 6:
-                return 1;
-            case 7: // 7 sao
-                return 0.3;
-            case 8:
-                return 5;
-            case 9:
-                return 1;
-            case 10: // 7 sao
-                return 0.3;
-            case 11: // 7 sao
-                return 0.3;
-            case 12: // 7 sao
-                return 0.3;
-        }
-        return 0;
+        return (level >= 0 && level < RATIO_NANG_CAP.length) ? RATIO_NANG_CAP[level] : 0;
     }
 
     private static boolean rollSuccess(Player player, Item.ItemOption optionStar) {
-        int ratio = 1;
-        boolean successCondition = true;
-
-        if (optionStar != null) {
-            switch (optionStar.param) {
-                case 6 ->
-                    ratio *= 1;
-                case 7 ->
-                    ratio *= 1;
-                case 8 ->
-                    ratio *= 1;
-                case 9 ->
-                    ratio *= 1;
-                case 10 ->
-                    ratio *= 1;
-                case 11 ->
-                    ratio *= 1;
-                case 12 ->
-                    ratio *= 1;
-            }
-            if (optionStar.param > 10) {
-                successCondition = Util.isTrue(1, 100000000);
-            }
-        }
-
-        return Util.isTrue(player.combineNew.ratioCombine, 100 * ratio) && successCondition;
+        boolean successCondition = optionStar == null || optionStar.param <= 10 || Util.isTrue(1, 100_000_000);
+        return Util.isTrue(player.combineNew.ratioCombine, 100) && successCondition;
     }
-
 }

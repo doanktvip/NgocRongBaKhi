@@ -336,39 +336,69 @@ public class SuperRankRepository implements ISuperRankRepository {
         }
     }
 
-    public static void updateData(Player player) {
-        JSONArray historyList = new JSONArray();
-        for (int i = 0; i < player.superRank.history.size(); i++) {
-            JSONObject history = new JSONObject();
-            history.put("event", player.superRank.history.get(i));
-            long ts = (i < player.superRank.lastTime.size()) ? player.superRank.lastTime.get(i) : player.superRank.lastPKTime;
-            history.put("timestamp", ts);
-            historyList.add(history);
-        }
+    public static String buildInfoJson(Player player) {
         JSONObject info = new JSONObject();
         info.put("head", player.getHead());
         info.put("body", player.getBody());
         info.put("leg", player.getLeg());
-        info.put("hp", player.nPoint.hpMax);
-        info.put("dame", player.nPoint.dame);
-        info.put("def", player.nPoint.def);
+        info.put("hp", player.nPoint != null ? player.nPoint.hpMax : 0);
+        info.put("dame", player.nPoint != null ? player.nPoint.dame : 0);
+        info.put("def", player.nPoint != null ? player.nPoint.def : 0);
+        return info.toString();
+    }
+
+    public static String buildHistoryJson(Player player) {
+        JSONArray historyList = new JSONArray();
+        if (player.superRank != null) {
+            for (int i = 0; i < player.superRank.history.size(); i++) {
+                JSONObject history = new JSONObject();
+                history.put("event", player.superRank.history.get(i));
+                long ts = (i < player.superRank.lastTime.size()) ? player.superRank.lastTime.get(i) : player.superRank.lastPKTime;
+                history.put("timestamp", ts);
+                historyList.add(history);
+            }
+        }
+        return historyList.toString();
+    }
+
+    public static void updateData(Player player) {
+        if (player == null || player.superRank == null) {
+            return;
+        }
+        updateDataSnapshot(
+                player.id,
+                player.name,
+                player.superRank.rank,
+                buildInfoJson(player),
+                player.superRank.lastPKTime,
+                player.superRank.lastRewardTime,
+                player.superRank.ticket,
+                player.superRank.winStreak,
+                player.superRank.win,
+                player.superRank.lose,
+                buildHistoryJson(player)
+        );
+    }
+
+    public static void updateDataSnapshot(long playerId, String playerName, int rank, String infoJson,
+            long lastPKTime, long lastRewardTime, int ticket, int winStreak, int win, int lose, String historyJson) {
         try {
             LocalManager.executeUpdate("UPDATE `super_rank` SET `rank` = ?, `name` = ?, `info` = ?,"
                     + " last_pk_time = ?, last_reward_time = ?, `ticket` = ?, `win_streak` = ?, `win` = ?, `lose` = ?, `history` = ? WHERE `player_id` = ?",
-                    player.superRank.rank,
-                    player.name,
-                    info.toString(),
-                    player.superRank.lastPKTime,
-                    player.superRank.lastRewardTime,
-                    player.superRank.ticket,
-                    player.superRank.winStreak,
-                    player.superRank.win,
-                    player.superRank.lose,
-                    historyList.toString(),
-                    player.id);
-            Logger.success(Logger.PURPLE + player.name + ": Data update successfully....\n");
+                    rank,
+                    playerName,
+                    infoJson,
+                    lastPKTime,
+                    lastRewardTime,
+                    ticket,
+                    winStreak,
+                    win,
+                    lose,
+                    historyJson,
+                    playerId);
+            Logger.success(Logger.PURPLE + playerName + ": Data update successfully....\n");
         } catch (Exception e) {
-            Logger.logException(SuperRankRepository.class, e, "Lỗi update super rank player=" + player.name);
+            Logger.logException(SuperRankRepository.class, e, "Lỗi update super rank player=" + playerName);
         }
     }
 }
