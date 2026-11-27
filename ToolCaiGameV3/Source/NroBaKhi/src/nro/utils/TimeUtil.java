@@ -15,7 +15,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
-import nro.models.map.timed_map.BlackBallWar;
+import nro.models.map.timed_map.BlackBallWarEvent;
 import nro.models.map.timed_map.MajinBuuService;
 
 /**
@@ -229,7 +229,7 @@ public class TimeUtil {
     }
 
     public static long getStartTimeBlackBallWar() {
-        LocalTime startTime = LocalTime.of(BlackBallWar.HOUR_OPEN, BlackBallWar.MIN_OPEN, BlackBallWar.SECOND_OPEN);
+        LocalTime startTime = LocalTime.of(BlackBallWarEvent.HOUR_OPEN, BlackBallWarEvent.MIN_OPEN, BlackBallWarEvent.SECOND_OPEN);
         LocalDateTime startDateTime = LocalDateTime.of(LocalDate.now(VIETNAM_ZONE), startTime);
         ZonedDateTime zonedStartTime = startDateTime.atZone(VIETNAM_ZONE);
         return zonedStartTime.toInstant().toEpochMilli();
@@ -237,22 +237,22 @@ public class TimeUtil {
 
     public static boolean isBlackBallWarOpen() {
         LocalTime currentTime = LocalTime.now(VIETNAM_ZONE);
-        LocalTime startTime = LocalTime.of(BlackBallWar.HOUR_OPEN, BlackBallWar.MIN_OPEN, BlackBallWar.SECOND_OPEN);
-        LocalTime endTime = LocalTime.of(BlackBallWar.HOUR_CLOSE, BlackBallWar.MIN_CLOSE, BlackBallWar.SECOND_CLOSE);
+        LocalTime startTime = LocalTime.of(BlackBallWarEvent.HOUR_OPEN, BlackBallWarEvent.MIN_OPEN, BlackBallWarEvent.SECOND_OPEN);
+        LocalTime endTime = LocalTime.of(BlackBallWarEvent.HOUR_CLOSE, BlackBallWarEvent.MIN_CLOSE, BlackBallWarEvent.SECOND_CLOSE);
 
-        return currentTime.isAfter(startTime) && currentTime.isBefore(endTime);
+        return !currentTime.isBefore(startTime) && currentTime.isBefore(endTime);
     }
 
     public static boolean isBlackBallWarCanPick() {
         LocalTime currentTime = LocalTime.now(VIETNAM_ZONE);
-        LocalTime startTime = LocalTime.of(BlackBallWar.HOUR_CAN_PICK_DB, BlackBallWar.MIN_CAN_PICK_DB, BlackBallWar.SECOND_CAN_PICK_DB);
+        LocalTime startTime = LocalTime.of(BlackBallWarEvent.HOUR_CAN_PICK_DB, BlackBallWarEvent.MIN_CAN_PICK_DB, BlackBallWarEvent.SECOND_CAN_PICK_DB);
 
-        return currentTime.isAfter(startTime) && isBlackBallWarOpen();
+        return !currentTime.isBefore(startTime) && isBlackBallWarOpen();
     }
 
     public static long getSecondsUntilCanPick() {
         LocalTime currentTime = LocalTime.now(VIETNAM_ZONE);
-        LocalTime startTime = LocalTime.of(BlackBallWar.HOUR_CAN_PICK_DB, BlackBallWar.MIN_CAN_PICK_DB, BlackBallWar.SECOND_CAN_PICK_DB);
+        LocalTime startTime = LocalTime.of(BlackBallWarEvent.HOUR_CAN_PICK_DB, BlackBallWarEvent.MIN_CAN_PICK_DB, BlackBallWarEvent.SECOND_CAN_PICK_DB);
 
         if (currentTime.isBefore(startTime)) {
             Duration duration = Duration.between(currentTime, startTime);
@@ -260,6 +260,23 @@ public class TimeUtil {
         } else {
             return 0;
         }
+    }
+
+    /**
+     * Lấy thời gian còn lại (ms) đến 20h00 tối (thời điểm bắt đầu Đại Chiến Sao Đen mới)
+     */
+    public static long getRemainingTimeUntilBlackBallWar() {
+        LocalTime currentTime = LocalTime.now(VIETNAM_ZONE);
+        LocalTime startTime = LocalTime.of(BlackBallWarEvent.HOUR_OPEN, BlackBallWarEvent.MIN_OPEN, BlackBallWarEvent.SECOND_OPEN);
+        LocalDate today = LocalDate.now(VIETNAM_ZONE);
+        LocalDateTime nextReset;
+        if (currentTime.isBefore(startTime)) {
+            nextReset = LocalDateTime.of(today, startTime);
+        } else {
+            nextReset = LocalDateTime.of(today.plusDays(1), startTime);
+        }
+        long diff = Duration.between(LocalDateTime.now(VIETNAM_ZONE), nextReset).toMillis();
+        return Math.max(0, diff);
     }
 
     public static boolean checkTime(long time) {

@@ -172,8 +172,8 @@ public class Pet extends Player {
             master.nPoint.setFullHpMp();
             Service.gI().point(master);
             if (master.fusion.typeFusion != ConstPlayer.NON_FUSION) {
-                Item item = master.inventory.itemsBody.get(5);
-                Item petItem = this.inventory.itemsBody.get(5);
+                Item item = master.inventory.body.getCaiTrang();
+                Item petItem = this.inventory.body.getCaiTrang();
                 boolean hasItem = item.isNotNullItem() && (item.template.id == 1693 || item.template.id == 1553);
                 boolean sameItem = item.isNotNullItem() && petItem.isNotNullItem() && item.template.id == petItem.template.id;
                 if (hasItem && !sameItem) {
@@ -832,8 +832,8 @@ public class Pet extends Player {
             return 1422;
         } else if (this.typePet == 4) {
             return 876;
-        } else if (inventory.itemsBody.get(5).isNotNullItem()) {
-            int part = inventory.itemsBody.get(5).template.head;
+        } else if (inventory.body.getCaiTrang().isNotNullItem()) {
+            int part = inventory.body.getCaiTrang().template.head;
             if (part != -1) {
                 return (short) part;
             }
@@ -868,14 +868,14 @@ public class Pet extends Player {
             return 1423;
         } else if (this.typePet == 4) {
             return 877;
-        } else if (inventory.itemsBody.get(5).isNotNullItem()) {
-            int body = inventory.itemsBody.get(5).template.body;
+        } else if (inventory.body.getCaiTrang().isNotNullItem()) {
+            int body = inventory.body.getCaiTrang().template.body;
             if (body != -1) {
                 return (short) body;
             }
         }
-        if (inventory.itemsBody.get(0).isNotNullItem()) {
-            return inventory.itemsBody.get(0).template.part;
+        if (inventory.body.getAo().isNotNullItem()) {
+            return inventory.body.getAo().template.part;
         }
         if (this.nPoint.power < 1500000) {
             return PET_ID[this.gender][1];
@@ -907,14 +907,14 @@ public class Pet extends Player {
             return 1424;
         } else if (this.typePet == 4) {
             return 878;
-        } else if (inventory.itemsBody.get(5).isNotNullItem()) {
-            int leg = inventory.itemsBody.get(5).template.leg;
+        } else if (inventory.body.getCaiTrang().isNotNullItem()) {
+            int leg = inventory.body.getCaiTrang().template.leg;
             if (leg != -1) {
                 return (short) leg;
             }
         }
-        if (inventory.itemsBody.get(1).isNotNullItem()) {
-            return inventory.itemsBody.get(1).template.part;
+        if (inventory.body.getQuan().isNotNullItem()) {
+            return inventory.body.getQuan().template.part;
         }
 
         if (this.nPoint.power < 1500000) {

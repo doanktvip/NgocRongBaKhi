@@ -1,51 +1,47 @@
 package nro.models.player;
 
+import java.util.Arrays;
 import nro.server.Manager;
 import nro.services.Service;
 import nro.utils.Logger;
 import nro.utils.TimeUtil;
-import nro.utils.Util;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONValue;
 
 /**
- *
- * @author By Mr Blue
- * 
+ * Quản lý phần thưởng Ngọc Rồng Sao Đen của người chơi.
+ * Lưu trữ trạng thái 7 viên sao đen (1..7 sao) đoạt được trong ngày.
+ * Chu kỳ reset tự động vào 20h00 hàng ngày (khi sự kiện Đại Chiến Sao Đen bắt đầu).
  */
-
 public class RewardBlackBall {
 
-    private static final int TIME_REWARD = 79200000;
-
-    public static final int TIME_WAIT = 3600000;
-    public static long time8h;
     private Player player;
-
-    public long timeOutOfDateReward; // Mốc timestamp hết hạn chung của bộ ngọc rồng đen (ms)
-    public int[] quantilyBlackBall;  // 7 viên sao đen (index 0..6: 0 = chưa có, 1 = đã đoạt được)
+    public int[] quantilyBlackBall; // 7 viên sao đen (index 0..6: 0 = chưa có, 1 = đã đoạt được)
 
     public RewardBlackBall(Player player) {
         this.player = player;
-        this.timeOutOfDateReward = 0;
         this.quantilyBlackBall = new int[7];
-        time8h = TimeUtil.getStartTimeBlackBallWar();
     }
 
     /**
-     * Lấy mốc thời gian hết hạn chung của bộ ngọc rồng đen (79.200.000 ms = 22 tiếng)
+     * Reset toàn bộ 7 viên sao đen về 0
      */
-    public long getCommonExpiryTime() {
-        return this.timeOutOfDateReward;
+    public void reset() {
+        if (this.quantilyBlackBall != null) {
+            Arrays.fill(this.quantilyBlackBall, 0);
+        }
     }
 
     /**
-     * Lấy thời gian còn lại (ms) của bộ ngọc rồng đen
+     * Lấy thời gian còn lại (ms) của phần thưởng sao đen trong ngày (đến 20h00 tối)
      */
     public long getRemainingTime() {
-        return Math.max(0, this.timeOutOfDateReward - System.currentTimeMillis());
+        return TimeUtil.getRemainingTimeUntilBlackBallWar();
     }
 
+    /**
+     * Trao thưởng sao đen (star: 1..7)
+     */
     public void reward(byte star) {
         if (star < 1 || star > 7) {
             return;
@@ -54,11 +50,7 @@ public class RewardBlackBall {
             this.quantilyBlackBall = new int[7];
         }
         this.quantilyBlackBall[star - 1] = 1;
-        // Đồng bộ duy nhất 1 mốc thời gian hết hạn chung (22 tiếng) cho tất cả các sao đạt được
-        if (this.timeOutOfDateReward <= System.currentTimeMillis()) {
-            this.timeOutOfDateReward = System.currentTimeMillis() + TIME_REWARD;
-        }
-        // Chỉ cập nhật chỉ số nếu sự kiện đã kết thúc (sau 21h00)
+        // Cập nhật chỉ số nếu ngoài giờ đại chiến (sau 21h00)
         if (player != null && !TimeUtil.isBlackBallWarOpen()) {
             player.nPoint.calPoint();
             Service.gI().point(player);
@@ -102,8 +94,8 @@ public class RewardBlackBall {
 
     /**
      * Kiểm tra thưởng ngọc rồng đen (từ 1 đến 7 sao) còn hiệu lực hay không.
-     * Quy tắc: Chỉ có hiệu lực sau khi sự kiện Đại Chiến Sao Đen kết thúc (sau 21h00)
-     * và thời gian hiện tại chưa vượt quá mốc hết hạn chung timeOutOfDateReward.
+     * Quy tắc: Có hiệu lực ngoài khung giờ đại chiến (sau 21h00 đến trước 20h00 hôm sau)
+     * và người chơi/bang hội đã đoạt được viên sao tương ứng.
      * @param star Số sao từ 1 đến 7
      * @return true nếu còn thời hạn và sự kiện đã kết thúc
      */
@@ -115,18 +107,11 @@ public class RewardBlackBall {
         if (TimeUtil.isBlackBallWarOpen()) {
             return false;
         }
-        // Kiểm tra hết hạn chung
-        if (this.timeOutOfDateReward <= System.currentTimeMillis()) {
-            this.timeOutOfDateReward = 0;
-            this.quantilyBlackBall[star - 1] = 0;
-            return false;
-        }
         return this.quantilyBlackBall[star - 1] > 0;
     }
 
     /**
      * Tự động cộng các chỉ số thưởng của Ngọc Rồng Đen vào NPoint khi mặc đồ
-     * Lấy động từ bảng reward_black_ball đã nạp vào Manager.REWARD_BLACK_BALLS
      */
     public void applyRewardStats(NPoint point) {
         if (point == null || Manager.REWARD_BLACK_BALLS == null) {
@@ -141,7 +126,10 @@ public class RewardBlackBall {
 
     /**
      * Nạp dữ liệu từ chuỗi JSON cột data_black_ball
-     * Tự động nhận diện định dạng mới [timeExpire, s1..s7] lẫn định dạng cũ và kiểm tra hết hạn.
+     * Hỗ trợ:
+     * - Chuẩn mới: Mảng 7 số nguyên [s1, s2, s3, s4, s5, s6, s7]
+     * - Tương thích ngược: Mảng 8 phần tử [timeExpire, s1..s7]
+     * - Tương thích ngược: Mảng 7 chuỗi JSON lồng nhau cũ
      */
     public void loadData(String jsonString) {
         if (jsonString == null || jsonString.isEmpty()) {
@@ -153,70 +141,47 @@ public class RewardBlackBall {
                 return;
             }
             Object firstObj = dataArray.get(0);
-            boolean isNewFormat = (dataArray.size() >= 8 && !(firstObj instanceof String && ((String) firstObj).startsWith("[")));
-            if (isNewFormat) {
-                this.timeOutOfDateReward = Long.parseLong(String.valueOf(dataArray.get(0)));
-                for (int i = 0; i < 7; i++) {
-                    if (i + 1 < dataArray.size()) {
-                        this.quantilyBlackBall[i] = Integer.parseInt(String.valueOf(dataArray.get(i + 1)));
-                    } else {
-                        this.quantilyBlackBall[i] = 0;
-                    }
-                }
-            } else {
+            boolean isLegacyNested = (firstObj instanceof String && ((String) firstObj).startsWith("["));
+
+            if (isLegacyNested) {
                 // Tương thích ngược: Định dạng cũ (7 chuỗi JSON con lồng nhau)
-                long maxExpire = 0;
                 for (int i = 0; i < dataArray.size() && i < 7; i++) {
                     String subStr = String.valueOf(dataArray.get(i));
                     JSONArray dataBlackBall = (JSONArray) JSONValue.parse(subStr);
                     if (dataBlackBall != null) {
-                        long expire = Long.parseLong(String.valueOf(dataBlackBall.get(0)));
-                        if (expire > maxExpire) {
-                            maxExpire = expire;
-                        }
                         int qty = 0;
                         if (dataBlackBall.size() > 2 && dataBlackBall.get(2) != null) {
                             try {
                                 qty = Integer.parseInt(String.valueOf(dataBlackBall.get(2)));
                             } catch (Exception e) {
-                                qty = expire > 0 ? 1 : 0;
+                                qty = 0;
                             }
-                        } else {
-                            qty = expire > 0 ? 1 : 0;
                         }
                         this.quantilyBlackBall[i] = qty;
                         dataBlackBall.clear();
                     }
                 }
-                this.timeOutOfDateReward = maxExpire;
-            }
-
-            // Tự động dọn sạch nếu đã hết hạn
-            if (this.timeOutOfDateReward <= System.currentTimeMillis()) {
-                this.timeOutOfDateReward = 0;
+            } else if (dataArray.size() >= 8) {
+                // Tương thích ngược: Định dạng 8 phần tử (index 0 là timestamp cũ, 1..7 là sao)
                 for (int i = 0; i < 7; i++) {
-                    this.quantilyBlackBall[i] = 0;
+                    this.quantilyBlackBall[i] = Integer.parseInt(String.valueOf(dataArray.get(i + 1)));
+                }
+            } else {
+                // Chuẩn mới: Đúng 7 số nguyên [s1, s2, s3, s4, s5, s6, s7]
+                for (int i = 0; i < 7 && i < dataArray.size(); i++) {
+                    this.quantilyBlackBall[i] = Integer.parseInt(String.valueOf(dataArray.get(i)));
                 }
             }
         } catch (Exception e) {
-            Logger.logException(RewardBlackBall.class, e, "Lỗi nạp dữ liệu data_black_ball");
+            Logger.logException(RewardBlackBall.class, e, "Lỗi nạp dữ liệu data_black_ball: " + jsonString);
         }
     }
 
     /**
-     * Đóng gói dữ liệu thành chuỗi JSON chuẩn mới: [timeExpire, s1, s2, s3, s4, s5, s6, s7]
+     * Đóng gói dữ liệu thành chuỗi JSON chuẩn mới: [s1, s2, s3, s4, s5, s6, s7]
      */
     public String toJSONString() {
         JSONArray arr = new JSONArray();
-        if (this.timeOutOfDateReward > 0 && this.timeOutOfDateReward <= System.currentTimeMillis()) {
-            this.timeOutOfDateReward = 0;
-            if (this.quantilyBlackBall != null) {
-                for (int i = 0; i < this.quantilyBlackBall.length; i++) {
-                    this.quantilyBlackBall[i] = 0;
-                }
-            }
-        }
-        arr.add(this.timeOutOfDateReward);
         for (int i = 0; i < 7; i++) {
             int val = (this.quantilyBlackBall != null && i < this.quantilyBlackBall.length) ? this.quantilyBlackBall[i] : 0;
             arr.add(val);

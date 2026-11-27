@@ -348,11 +348,8 @@ public class NPoint {
 
     private void setDameTrainArmor() {
         if (!this.player.isPet && !this.player.isBot && !this.player.isBoss) {
-            if (this.player.inventory.itemsBody.size() < 7) {
-                return;
-            }
             try {
-                Item gtl = this.player.inventory.itemsBody.get(6);
+                Item gtl = this.player.inventory.body.getGiapTapLuyen();
                 if (gtl.isNotNullItem()) {
                     this.wearingTrainArmor = true;
                     this.player.inventory.trainArmor = gtl;

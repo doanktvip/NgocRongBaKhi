@@ -1,17 +1,12 @@
 package nro.models.map.timed_map;
 
-import nro.models.item.Item;
 import java.util.ArrayList;
 import java.util.List;
-import static nro.models.map.timed_map.BlackBallWar.COST_X3;
-import static nro.models.map.timed_map.BlackBallWar.COST_X5;
-import static nro.models.map.timed_map.BlackBallWar.COST_X7;
-import static nro.models.map.timed_map.BlackBallWar.X3;
-import static nro.models.map.timed_map.BlackBallWar.X5;
-import static nro.models.map.timed_map.BlackBallWar.X7;
+import nro.models.item.Item;
 import nro.models.map.ItemMap;
 import nro.models.map.Zone;
 import nro.models.player.Player;
+import nro.models.player.RewardBlackBall;
 import nro.repositories.PlayerRepository;
 import nro.server.Client;
 import nro.services.PlayerService;
@@ -26,23 +21,15 @@ import nro.utils.Util;
  */
 public class BlackBallWarService {
 
-    private static BlackBallWarService instance;
-
-    public List<BlackBallWar> blackBallWars;
+    private static final class Holder {
+        private static final BlackBallWarService INSTANCE = new BlackBallWarService();
+    }
 
     public static BlackBallWarService gI() {
-        if (instance == null) {
-            instance = new BlackBallWarService();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
     private BlackBallWarService() {
-        this.blackBallWars = new ArrayList<>();
-    }
-
-    public void addMapBlackBallWar(int id, Zone zone) {
-        this.blackBallWars.add(new BlackBallWar(zone));
     }
 
     public void dropBlackBall(Player player) {
@@ -97,7 +84,7 @@ public class BlackBallWarService {
                 Service.gI().sendThongBao(player, "Trò chơi tìm ngọc hôm nay đã kết thúc, hẹn gặp lại vào 20h ngày mai");
                 return false;
             } else {
-                if (Util.canDoWithTime(player.zone.lastTimeDropBlackBall, BlackBallWar.TIME_CAN_PICK_BLACK_BALL_AFTER_DROP)) {
+                if (Util.canDoWithTime(player.zone.lastTimeDropBlackBall, BlackBallWarEvent.TIME_CAN_PICK_BLACK_BALL_AFTER_DROP)) {
                     player.idMark.setHoldBlackBall(true);
                     player.idMark.setTempIdBlackBallHold(item.template.id);
                     player.idMark.setLastTimeHoldBlackBall(System.currentTimeMillis());
@@ -115,7 +102,7 @@ public class BlackBallWarService {
                     return true;
                 } else {
                     Service.gI().sendThongBao(player, "Chưa thể nhặt lúc này, hãy đợi "
-                            + TimeUtil.getTimeLeft(player.zone.lastTimeDropBlackBall, BlackBallWar.TIME_CAN_PICK_BLACK_BALL_AFTER_DROP / 1000) + " nữa");
+                            + TimeUtil.getTimeLeft(player.zone.lastTimeDropBlackBall, BlackBallWarEvent.TIME_CAN_PICK_BLACK_BALL_AFTER_DROP / 1000) + " nữa");
                     return false;
                 }
             }
@@ -124,21 +111,22 @@ public class BlackBallWarService {
         }
     }
 
+    public static int getBlessCost(byte x) {
+        return switch (x) {
+            case BlackBallWarEvent.X3 -> BlackBallWarEvent.COST_X3;
+            case BlackBallWarEvent.X5 -> BlackBallWarEvent.COST_X5;
+            case BlackBallWarEvent.X7 -> BlackBallWarEvent.COST_X7;
+            default -> -1;
+        };
+    }
+
     public void xHPKI(Player player, byte x) {
-        int cost = 0;
-        switch (x) {
-            case X3:
-                cost = COST_X3;
-                break;
-            case X5:
-                cost = COST_X5;
-                break;
-            case X7:
-                cost = COST_X7;
-                break;
+        int cost = getBlessCost(x);
+        if (cost == -1) {
+            return;
         }
         if (player.inventory.gold >= cost) {
-            player.inventory.gold -= cost;
+            player.inventory.subGold(cost);
             Service.gI().sendMoney(player);
             player.effectSkin.lastTimeXHPKI = System.currentTimeMillis();
             player.effectSkin.xHPKI = x;
@@ -154,20 +142,12 @@ public class BlackBallWarService {
     }
 
     public void xDame(Player player, byte x) {
-        int cost = 0;
-        switch (x) {
-            case X3:
-                cost = COST_X3;
-                break;
-            case X5:
-                cost = COST_X5;
-                break;
-            case X7:
-                cost = COST_X7;
-                break;
+        int cost = getBlessCost(x);
+        if (cost == -1) {
+            return;
         }
         if (player.inventory.gold >= cost) {
-            player.inventory.gold -= cost;
+            player.inventory.subGold(cost);
             Service.gI().sendMoney(player);
             player.effectSkin.lastTimeXDame = System.currentTimeMillis();
             player.effectSkin.xDame = x;
@@ -193,19 +173,31 @@ public class BlackBallWarService {
     }
 
     /**
-     * Xử lý trao giải tập trung khi một người chơi giữ ngọc sao đen thành công
-     * Trao cho người chơi và toàn bộ thành viên trong bang (kể cả offline)
-     * Trục xuất toàn bộ người chơi trong khu vực thắng
+     * Xử lý trao giải tập trung khi một người chơi giữ ngọc sao đen thành công (300 giây).
+     * - Chặn re-entrancy / vòng lặp bằng finishBlackBallWar.
+     * - Reset trạng thái cầm ngọc và tháo balo ngọc ngay lập tức.
+     * - Trao thưởng cho người thắng và các thành viên online khác trong bang.
+     * - Trao thưởng cho thành viên offline bằng cách update trực tiếp cột data_black_ball (an toàn 100%).
+     * - Trục xuất toàn bộ người chơi trong khu vực thắng bằng forceKickFromTimedMap.
      */
     public synchronized void winWar(Player player) {
-        if (player == null || player.zone == null) {
+        if (player == null || player.zone == null || player.zone.finishBlackBallWar) {
             return;
         }
         player.zone.finishBlackBallWar = true;
+
         int star = player.idMark != null ? player.idMark.getTempIdBlackBallHold() - 371 : 0;
         if (star < 1 || star > 7) {
             return;
         }
+
+        // Reset ngay trạng thái cầm ngọc và tháo balo ngọc
+        if (player.idMark != null) {
+            player.idMark.setHoldBlackBall(false);
+            player.idMark.setTempIdBlackBallHold(-1);
+        }
+        Service.gI().sendFlagBag(player);
+
         if (player.rewardBlackBall != null) {
             player.rewardBlackBall.reward((byte) star);
         }
@@ -216,8 +208,9 @@ public class BlackBallWarService {
             for (var m : player.clan.members) {
                 Player p = Client.gI().getPlayer(m.id);
                 if (p != null) {
-                    if (p.rewardBlackBall != null) {
+                    if (!p.equals(player) && p.rewardBlackBall != null) {
                         p.rewardBlackBall.reward((byte) star);
+                        Service.gI().sendThongBao(p, "Bang của bạn đã đoạt được Ngọc rồng " + star + " sao đen!");
                     }
                 } else {
                     offlineMemberIds.add(m.id);
@@ -227,13 +220,18 @@ public class BlackBallWarService {
                 Thread.ofVirtual().name("BlackBall-OfflineReward-Clan-" + player.clan.id).start(() -> {
                     for (int memberId : offlineMemberIds) {
                         try {
-                            Player pFromDb = PlayerRepository.loadById(memberId);
-                            if (pFromDb != null) {
-                                if (pFromDb.rewardBlackBall != null) {
-                                    pFromDb.rewardBlackBall.reward((byte) star);
+                            Player onlinePlayer = Client.gI().getPlayer(memberId);
+                            if (onlinePlayer != null) {
+                                if (onlinePlayer.rewardBlackBall != null) {
+                                    onlinePlayer.rewardBlackBall.reward((byte) star);
                                 }
-                                PlayerRepository.updatePlayer(pFromDb);
+                                continue;
                             }
+                            RewardBlackBall tempReward = new RewardBlackBall(null);
+                            String rawJson = PlayerRepository.getBlackBallData(memberId);
+                            tempReward.loadData(rawJson);
+                            tempReward.reward((byte) star);
+                            PlayerRepository.updateBlackBallReward(memberId, tempReward.toJSONString());
                         } catch (Exception e) {
                             Logger.logException(BlackBallWarService.class, e, "Lỗi trao thưởng NRĐ offline ID: " + memberId);
                         }
@@ -242,13 +240,13 @@ public class BlackBallWarService {
             }
         }
 
-        // Trục xuất toàn bộ người chơi trong khu vực thắng
+        // Trục xuất toàn bộ người chơi trong khu vực thắng bằng forceKickFromTimedMap
         List<Player> players = player.zone.getPlayers();
         for (int i = players.size() - 1; i >= 0; i--) {
             if (i < players.size()) {
                 Player pl = players.get(i);
                 if (pl != null) {
-                    TimedMapManager.gI().checkAndKickIfClosed(pl);
+                    TimedMapManager.gI().forceKickFromTimedMap(pl, "Trò chơi tìm ngọc tại khu vực này hôm nay đã kết thúc!");
                 }
             }
         }

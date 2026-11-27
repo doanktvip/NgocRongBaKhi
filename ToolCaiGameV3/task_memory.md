@@ -43,11 +43,241 @@
 
 ## 3. Task Đang Thực Hiện (Current Active Task)
 
-* **Trạng thái**: Đã tối ưu và tinh chỉnh toàn diện file [.gitignore](file:///d:/NgocRongBaKhi/.gitignore) theo đúng yêu cầu: (1) Chỉ lấy thư mục `ToolCaiGameV3` và các file quản lý gốc (`.gitignore`, `GEMINI.md`, `README.md`), bỏ qua toàn bộ client/tool/mod ngoài gốc, (2) Loại bỏ toàn bộ thư mục dữ liệu nặng `data/` (1.13GB), `data.rar` (1.18GB), `Eff/` (330MB), `WebBaKhi/download` (140MB), `icon` (52MB), `images` (74MB), (3) Bảo toàn nguyên vẹn package Java `src/nro/data/`, (4) Tổng dung lượng code theo dõi chỉ còn ~27MB (cực kỳ nhẹ, <100MB). Đã kiểm tra biên dịch Java `[COMPILE_SUCCESS]`.
+* **Trạng thái**: Hoàn tất 100% dọn dẹp và xóa bỏ triệt để toàn bộ 17 biến nguyên thủy rời rạc cũ trên `Player.java` và các lớp liên quan:
+  - `mbv`, `baovetaikhoan`, `mbvtime` -> Chuyển hoàn toàn sang `AccountProtection` (`player.protection`).
+  - `haveRewardVDST`, `thoiVangVoDaiSinhTu`, `lastTimePKVoDaiSinhTu`, `timePKVDST` -> Chuyển hoàn toàn sang `VdstData` (`player.vdst`).
+  - `levelWoodChest`, `goldChallenge`, `rubyChallenge`, `lastTimeRewardWoodChest`, `lastTimePKDHVT23` -> Chuyển hoàn toàn sang `WoodChestData` (`player.woodChest`).
+  - `levelLuyenTap`, `tnsmLuyenTap`, `dangKyTapTuDong`, `lastTimeOffline`, `mapIdDangTapTuDong` -> Chuyển hoàn toàn sang `OfflineTrainingData` (`player.offlineTraining`).
+  - Đã chạy kiểm tra biên dịch đạt `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
 
 ---
 
 ## 4. Lịch Sử Thực Thi Gần Nhất (Completed Tasks Log)
+
+* **[2026-11-27] Dọn Dẹp Triệt Để & Xóa Bỏ Toàn Bộ Biến Rời Rạc Cũ Sau Khi Tái Cấu Trúc Đối Tượng Miền**:
+  * **Yêu cầu người dùng**: `"rồi cái cũ cái nào không cần thiết thì xóa luôn cũng được"`.
+  * **Các bước đã thực hiện**:
+    1. **Xóa hoàn toàn 17 biến nguyên thủy rời rạc trên `Player.java`**:
+       - Nhóm Bảo vệ tài khoản: `mbv`, `baovetaikhoan`, `mbvtime`.
+       - Nhóm Võ đài sinh tử: `haveRewardVDST`, `thoiVangVoDaiSinhTu`, `lastTimePKVoDaiSinhTu`, `timePKVDST`.
+       - Nhóm Rương gỗ & ĐHVT23: `levelWoodChest`, `goldChallenge`, `rubyChallenge`, `lastTimeRewardWoodChest`, `lastTimePKDHVT23`.
+       - Nhóm Luyện tập offline: `levelLuyenTap`, `tnsmLuyenTap`, `dangKyTapTuDong`, `lastTimeOffline`, `mapIdDangTapTuDong`.
+    2. **Đồng bộ toàn diện các lời gọi trực tiếp sang các đối tượng miền**:
+       - [Controller.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/server/Controller.java): Thay toàn bộ `player.baovetaikhoan` bằng `player.protection.isLocked()`.
+       - [Trade.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/func/Trade.java) & [TransactionService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/func/TransactionService.java): Thay `player.baovetaikhoan` bằng `player.protection.isLocked()`.
+       - [NpcFactory.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/npc/NpcFactory.java), [Input.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/func/Input.java), [Service.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/Service.java): Thay đổi đọc/ghi mã bảo vệ và trạng thái trực tiếp qua `player.protection`.
+       - [BaHatMit.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/npc/list/BaHatMit.java): Chuyển logic reset ngày và nhận thưởng sang `player.vdst.resetDaily()`, `player.vdst.haveReward`, `player.vdst.thoiVang`.
+       - [DeathOrAliveArena.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/systems/matches/dai_hoi_vo_thuat/DeathOrAliveArena.java) & [DeathOrAliveArenaService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/systems/matches/dai_hoi_vo_thuat/DeathOrAliveArenaService.java): Đồng bộ sang `player.vdst.*` và `player.woodChest.lastTimePKDHVT23`.
+       - [The23rdMartialArtCongress.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/systems/matches/dai_hoi_vo_thuat/The23rdMartialArtCongress.java) & [The23rdMartialArtCongressService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/systems/matches/dai_hoi_vo_thuat/The23rdMartialArtCongressService.java): Đồng bộ sang `player.woodChest.level`, `player.woodChest.lastTimePKDHVT23`.
+       - [GhiDanh.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/npc/list/GhiDanh.java): Đồng bộ sang `player.woodChest.*`, dùng `trySubGem((int) rubychallenge)` và `trySubGold(goldchallenge)`.
+       - [UseItem.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/func/UseItem.java): Dùng `player.woodChest.lastTimeReward`.
+       - [Karin.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/npc/list/Karin.java), [ThanVuTru.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/npc/list/ThanVuTru.java), [ThuongDe.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/npc/list/ThuongDe.java), [ToSuKaio.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/npc/list/ToSuKaio.java), [TrainingBoss.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/luyen_tap_tu_dong/TrainingBoss.java): Đồng bộ sang `player.offlineTraining.*`.
+       - [TrainingService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/TrainingService.java) & `dungeon/TrainingService.java`: Quản lý tăng TNSM, auto-train, nạp/lưu qua `player.offlineTraining.*`.
+       - [PlayerRepository.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/PlayerRepository.java): Xóa sạch toàn bộ các dòng gán bắc cầu (bridge sync), serialize và deserialize trực tiếp qua `protection.toJson()`, `woodChest.toJson()`, `vdst.toJson()`, `offlineTraining.toJson()`.
+    3. **Kiểm tra biên dịch**: Chạy `compile_check.bat` đạt `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`. Quét lại toàn bộ codebase xác nhận không còn bất kỳ biến cũ nào tồn đọng.
+
+* **[2026-11-27] Tái Cấu Trúc Toàn Diện 8/8 Cột Thành Đối Tượng Miền Chuẩn OOP**:
+  * **Yêu cầu người dùng**: Tái cấu trúc toàn bộ 8 cột trong bảng danh mục thành các đối tượng chuyên trách, thay thế cách cũ và cập nhật toàn bộ các file liên quan.
+  * **Chi tiết 8/8 Đối tượng miền đã hoàn thành**:
+    1. **`data_inventory` -> [PlayerWallet.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/wallet/PlayerWallet.java)**: Đóng gói vàng (gold), ngọc (gem), ruby, coupon, pointBoss, event. Kiểm soát trần 2 tỷ vàng (`LIMIT_GOLD`), bọc `synchronized` toàn bộ hàm nạp/trừ tiền chống bug dup, parse/toJson an toàn.
+    2. **`baovetaikhoan` -> [AccountProtection.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/security/AccountProtection.java)**: Đóng gói mã PIN, cờ bật/tắt bảo vệ, thời gian mở khóa. Có các hàm nghiệp vụ `isLocked()`, `verify(pin)`, `unlock()`, `lock()`.
+    3. **`vodaisinhtu` -> [VdstData.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/minigame/VdstData.java)**: Đóng gói `haveReward`, `thoiVang`, `lastTimePK`, `timePK`. Triệt tiêu hoàn toàn lỗi `IndexOutOfBoundsException`.
+    4. **`ruonggo` -> [WoodChestData.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/minigame/WoodChestData.java)**: Đóng gói `level`, `goldChallenge`, `rubyChallenge`, `lastTimeReward`, `lastTimePKDHVT23`. Có hàm `resetDaily()`.
+    5. **`data_luyentap` -> [OfflineTrainingData.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/training/OfflineTrainingData.java)**: Đóng gói toàn bộ 10 thông số ủy thác offline: level, autoTrain, mapId, tnsm, lastTimeOffline, top, time, lastTime, lastTop, lastRewardTime.
+    6. **`items_box_caitrang` -> [WardrobeBox.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/inventory/WardrobeBox.java) & [WardrobeTab.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/inventory/WardrobeTab.java)**: First-Class Collection quản lý 7 Tab x 10 ô = 70 ô thời trang: Cải trang, Avatar, Đeo lưng, Thú cưỡi, Linh thú, Pet theo sau, Danh hiệu.
+    7. **`data_item_time` -> Vá triệt để lỗi lệch Index tại [PlayerItemTimeDAO.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/PlayerItemTimeDAO.java)**: Đã khớp chuẩn 100% toàn bộ 29 index giữa `serializeItemTime` và `loadItemTime`, khôi phục Cỏ 4 lá (`[12]`) và Bùa Santa (`[14]`), chấm dứt lỗi lệch TDLT sang `iconMeal`.
+    8. **`data_location` -> [PlayerLocation.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/location/PlayerLocation.java) & [Location.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/Location.java)**: Chuẩn hóa `mapId`, tọa độ x, y, hàm kiểm tra `isHomeMap(gender)`, `resetHome(gender)`, `parse()`, `toJson()`.
+  * **Biên dịch**: Đã chạy `compile_check.bat` trả về `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+  * **Yêu cầu người dùng**: Tái cấu trúc toàn bộ các cột/cấu trúc dữ liệu rời rạc trong `player` thành đối tượng, thay thế cách làm cũ và chỉnh sửa đồng bộ toàn bộ các file liên quan.
+  * **Các bước đã thực hiện**:
+    - **Tạo 3 Domain Class mới**:
+      + `nro.models.player.minigame.VdstData.java`: Đóng gói `haveReward`, `thoiVang`, `lastTimePK`, `timePK`, phương thức `parse(json)`, `toJson()`, `reset()`. Loại bỏ vĩnh viễn lỗi `IndexOutOfBoundsException` trên `vodaisinhtu`.
+      + `nro.models.player.minigame.WoodChestData.java`: Đóng gói `level`, `goldChallenge`, `rubyChallenge`, `lastTimeReward`, `lastTimePKDHVT23`, phương thức `parse(json)`, `toJson()`, `resetDaily()`.
+      + `nro.models.player.security.AccountProtection.java`: Đóng gói `pin`, `active`, `unlockTime`, phương thức `isLocked()`, `verify(pin)`, `unlock()`, `lock()`, `parse(json)`, `toJson()`.
+    - **Nâng cấp `Location.java`**:
+      + Bổ sung trường `mapId`, hàm khởi tạo `Location(mapId, x, y)` và các phương thức `set(mapId, x, y)`, `setPosition(x, y)`.
+      + Cập nhật `PlayerPointDAO.java` nạp `player.location.mapId` nhất quán.
+    - **Nâng cấp Ví Tiền Tệ `Inventory.java`**:
+      + Thêm khóa `synchronized` cho tất cả các phương thức cộng/trừ tiền (`addGold`, `addGem`, `addRuby`, `addCoupon`, `addPointBoss`, `trySubGold`, `trySubGem`, `trySubRuby`, `trySubCoupon`, `trySubPointBoss`, `subGold`...).
+      + Thêm các phương thức kiểm tra số dư an toàn: `hasGold(amount)`, `hasGem(amount)`, `hasRuby(amount)`, `hasCoupon(amount)`, `hasPointBoss(amount)`.
+      + Cập nhật `PlayerInventoryDAO.java` kiểm soát biên chặt chẽ, chống tràn số âm và chống vượt trần `getLimitGold()`.
+    - **Đồng bộ toàn bộ các Service & NPC liên quan**:
+      + `Player.java`: Tích hợp các Domain Objects `protection`, `vdst`, `woodChest` vào constructor và `dispose()`.
+      + `PlayerRepository.java`: Nạp/Lưu chuẩn hóa qua `protection.toJson()`, `woodChest.toJson()`, `vdst.toJson()`, nạp an toàn bằng `protection.parse()`, `woodChest.parse()`, `vdst.parse()`.
+      + `DeathOrAliveArenaService.java`: Dùng `player.inventory.trySubGold(cost)` và cập nhật qua `player.vdst`.
+      + `BaHatMit.java`: Cập nhật logic nhận thưởng và menu VDST qua `player.vdst`.
+      + `GhiDanh.java`: Đồng bộ logic Rương Gỗ ĐHVT23.
+      + `NpcFactory.java`: Đồng bộ menu bật/tắt và tạo mã bảo vệ qua `player.protection`.
+      + `Input.java`: Đồng bộ đổi mã bảo vệ qua `player.protection`.
+      + `Service.java`: Đồng bộ kiểm tra mã bảo vệ qua `player.protection`.
+    - **Biên dịch**: Đã chạy `compile_check.bat` trả về `[COMPILE_SUCCESS] Da bien dich va dong goi thanh cong NroBaKhi.jar!`.
+
+* **[2026-11-27] Xóa Bỏ Toàn Bộ Cột dailyGift Và Logic Nhận Quà Bùa Hàng Ngày**:
+  * **Yêu cầu người dùng**: Xóa sạch cột `dailyGift` và toàn bộ những gì liên quan đến cột đó.
+  * **Các bước đã thực hiện**:
+    - **Database MySQL**: Đã chạy `ALTER TABLE player DROP COLUMN dailyGift;`.
+    - **File CSDL [nrobakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql)**: Xóa định nghĩa cột `dailyGift` trong `CREATE TABLE player`.
+    - **Tài liệu [DB_JSON_SCHEMA.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/DB_JSON_SCHEMA.md)**: Xóa đặc tả cột `dailyGift`.
+    - **Xóa 3 file nguồn**: `ConstDailyGift.java`, `DailyGiftData.java`, `DailyGiftService.java`.
+    - **Dọn dẹp code Java**:
+      + [Player.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/Player.java): Xóa `dailyGiftData`, hàm và lệnh gọi `sendTextTimeDaiLyGift()`.
+      + [BaHatMit.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/npc/list/BaHatMit.java): Xóa menu và case nhận bùa 1h miễn phí, chuẩn hóa mapping select index các chức năng khác (0: Sách Tuyệt Kỹ, 1: Cửa hàng Bùa, 2: Nâng cấp, 3: BT Porata, 4: Làm phép, 5: Nhập NR, 6: BT cấp 3).
+      + [PlayerService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/PlayerService.java): Xóa gọi `DailyGiftService.addAndReset` trong `dailyLogin`.
+      + [PlayerRepository.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/PlayerRepository.java): Xóa `dailyGift` khỏi `PLAYER_SELECT_COLUMNS`, `createNewPlayer`, `updatePlayer`, và `loadPlayer`.
+  * **Kiểm tra**: Chạy `compile_check.bat` thành công $\rightarrow$ `[COMPILE_SUCCESS]`.
+
+* **[2026-11-27] Khắc Phục Lỗi Parse JSON vodaisinhtu & giftcode Khi Tạo / Đăng Nhập Nhân Vật**:
+  * **Hiện tượng**: Khi tạo nhân vật mới (ví dụ `admin`), console server ném 2 lỗi đỏ:
+    1. `java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0` tại `PlayerRepository.java:1044` (do `vodaisinhtu` mặc định trong DB là `'[]'`, không có phần tử nào).
+    2. `java.lang.NullPointerException: Cannot invoke "org.json.simple.JSONArray.iterator()" because "<local5>" is null` tại `PlayerRepository.java:1145` (do `giftcode` khi `createNewPlayer` bị gán chuỗi rỗng `""` thay vì mảng JSON `"[]"`).
+  * **Giải pháp khắc phục toàn diện**:
+    - [PlayerRepository.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/PlayerRepository.java):
+      + `loadPlayer`: Bổ sung kiểm tra an toàn theo Quy tắc 4 (`size >= 4` cho `vodaisinhtu`, `size >= 5` cho `ruonggo` & `data_luyentap`, check null & empty cho `giftcode`). Tự động gán default sạch sẽ nếu mảng chưa khởi tạo, không ném ngoại lệ hay log lỗi đỏ.
+      + `createNewPlayer`: Đổi `giftCode = "[]"`, bổ sung khởi tạo `vodaisinhtu` (`"[false,0,0,0]"`) và `ruonggo` (`"[0,50000000,100,0,0]"`) vào câu lệnh `INSERT INTO player`.
+    - CSDL MySQL & [nrobakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql): Cập nhật `DEFAULT '[false,0,0,0]'` cho `vodaisinhtu` và `DEFAULT '[0,50000000,100,0,0]'` cho `ruonggo`.
+  * **Kiểm tra**: Chạy `compile_check.bat` thành công $\rightarrow$ `[COMPILE_SUCCESS]`.
+
+* **[2026-11-27] Khởi Tạo Lại Toàn Bộ CSDL nrobakhi Master & Đồng Bộ 251 Item Options**:
+  * **Yêu cầu người dùng**: Xóa sạch toàn bộ các bảng trong CSDL `nrobakhi` và import lại từ [nrobakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql).
+  * **Cải tiến & Bổ sung**:
+    - Thêm 149 Options còn thiếu (ID 102..250) trực tiếp vào [nrobakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql) (tổng cộng đủ 251 options).
+    - Tạo file vá [patch_item_option_template_102_250.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/patch_item_option_template_102_250.sql) lưu trong thư mục `scratch/SQL/`.
+    - Drop CSDL `nrobakhi` cũ và import toàn bộ 46 bảng từ [nrobakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql) với charset `utf8mb4_unicode_ci`.
+    - Kiểm tra CSDL sau khi nạp: đủ 46 bảng, 251 options (min: 0, max: 250), 21 radars.
+  * **Lớp bảo vệ Server Java**:
+    - [ItemService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/ItemService.java): kiểm tra biên `0 <= id < size` và fallback dummy `ItemOptionTemplate` chống crash server.
+    - [ItemRepository.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/ItemRepository.java): sort `ORDER BY id ASC` và bù mảng lấp đầy các khoảng trống ID.
+    - Biên dịch tự động kiểm tra `compile_check.bat` thành công $\rightarrow$ `[COMPILE_SUCCESS]`.
+
+* **[2026-11-27] Sửa Lỗi Cú Pháp MySQL Reserved Keyword `require` Trong Bảng radar**:
+  * **Nguyên nhân**: Trong MariaDB / MySQL, `require` là từ khóa dành riêng (reserved keyword). Câu lệnh `SELECT ..., require, ... FROM radar` tại [SkillAndClassRepository.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/SkillAndClassRepository.java#L322) không bọc backtick dẫn đến lỗi `com.mysql.jdbc.exceptions.jdbc4.MySQLSyntaxErrorException: near 'require, require_level, aura_id FROM radar'`.
+  * **Khắc phục**: Đã bọc thành `` `require` `` trong câu lệnh SELECT của `loadRadars(con)`.
+  * **Kiểm tra**: Chạy `compile_check.bat` thành công $\rightarrow$ `[COMPILE_SUCCESS]`.
+
+* **[2026-11-27] Đồng Bộ Hệ Thống Type Mới [A.Mặc] 0..14 Vào BodySlot & InventoryService**:
+  * **Mục đích & Kiến trúc triển khai**:
+    - Đồng bộ chuẩn hóa giữa CSDL MySQL (`item_template.type` trong `nrobakhi.sql` L1760) và Java Server:
+      + `case 0` $\rightarrow$ `AO` (Slot 0)
+      + `case 1` $\rightarrow$ `QUAN` (Slot 1)
+      + `case 2` $\rightarrow$ `GANG` (Slot 2)
+      + `case 3` $\rightarrow$ `GIAY` (Slot 3)
+      + `case 4` $\rightarrow$ `RADA` (Slot 4)
+      + `case 5` $\rightarrow$ `CAI_TRANG` (Slot 5)
+      + `case 6` $\rightarrow$ `AVATAR` (Slot 6)
+      + `case 7` $\rightarrow$ `GIAP_TAP_LUYEN` (Slot 7)
+      + `case 8` $\rightarrow$ `DEO_LUNG` (Slot 8)
+      + `case 9` $\rightarrow$ `THU_CUOI` (Slot 9)
+      + `case 10` $\rightarrow$ `LINH_THU` (Slot 10)
+      + `case 11` $\rightarrow$ `PET_THEO_SAU` (Slot 11)
+      + `case 12` $\rightarrow$ `DANH_HIEU` (Slot 12)
+      + `case 13` $\rightarrow$ `NGOC_BOI` (Slot 13)
+      + `case 14` $\rightarrow$ `CHAN_THIEN_TU` (Slot 14)
+    - Loại bỏ triệt để các mã type cũ (23, 24, 25, 27, 32) khỏi logic trang bị để các type này thực hiện đúng vai trò mới trong nhóm `[B.Túi]`: 23 (Thẻ sưu tập), 24 (Tiền tệ tích lũy), 25 (Vé & Thẻ dịch vụ), 27 (Nhiệm vụ).
+    - Tối ưu hóa [InventoryService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/InventoryService.java): Thay thế 2 khối switch-case cũ dài hơn 30 dòng bằng hàm tra cứu tập trung `BodySlot.getSlotByItemType`.
+    - Kiểm tra biên dịch ngầm `compile_check.bat` thành công $\rightarrow$ `[COMPILE_SUCCESS]`.
+
+* **[2026-11-27] Triển Khai Zero-Breaking Refactor Toàn Diện Hệ Thống BodySlot & BodyEquipment**:
+
+* **[2026-11-27] Triển Khai Zero-Breaking Refactor Toàn Diện Hệ Thống BodySlot & BodyEquipment**:
+  * **Mục đích & Kiến trúc triển khai**:
+    - Thay thế toàn diện các lệnh truy cập chỉ số ma rải rác (`itemsBody.get(index)`) dễ gây crash `IndexOutOfBoundsException` khi packet mạng hoặc data JSON bị lệch độ dài.
+    - Cập nhật đồng bộ các file sau:
+      + [BodySlot.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/equipment/BodySlot.java): Bổ sung `getSlotByItemType(int itemType, boolean isPet)` tự động map loại template sang BodySlot chuẩn.
+      + [BodyEquipment.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/equipment/BodyEquipment.java): Bổ sung `hasAnyEquipment()` kiểm tra người chơi có đang mặc đồ gì không.
+      + [Controller.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/server/Controller.java): Thay `itemsBody.get(10)` bằng `body.getLinhThu().isNotNullItem()`.
+      + [EffectSkin.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/EffectSkin.java): Thay `itemsBody.get(5)` bằng `body.getCaiTrang()`.
+      + [Player.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/Player.java): Thay `itemsBody.get(7)` bằng `body.has(BodySlot.GIAP_TAP_LUYEN)` và `body.getGiapTapLuyen()`.
+      + [SetClothes.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/SetClothes.java): Thay `itemsBody.get(5)` bằng `body.getCaiTrang()`.
+      + [PlayerAppearanceService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/PlayerAppearanceService.java): Chuyển đổi toàn bộ `getAo()`, `getQuan()`, `getGang()`, `getGiay()`, `getRada()`, `getCaiTrang()`, `getDeoLung()`, `getGiapTapLuyen()`, `getThuCuoi()` cho cả Player và Pet. Loại bỏ check `itemsBody.size() < 10`.
+      + [Pet.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/Pet.java): Thay các điểm lấy đầu, mình, chân bằng `inventory.body.getCaiTrang()`, `getAo()`, `getQuan()`.
+      + [ShopService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/ShopService.java): Thay chuỗi `get(0) != null || ... || get(5) != null` bằng `body.hasAnyEquipment()`.
+      + [ShenronEvent.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/server/managers/ShenronEvent.java), [Shenron_Event.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/shenron/Shenron_Event.java), [SummonDragon.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/shenron/SummonDragon.java): Dùng `body.getQuan()`, `body.getGang()` cho cả sư phụ và đệ tử.
+      + [InventoryService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/InventoryService.java): Dùng `body.has(BodySlot.AO) && body.has(BodySlot.CAI_TRANG)` và `BodySlot.getSlotByItemType`.
+      + [NPoint.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NPoint.java), [NewSkill.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/NewSkill.java), [UseItem.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/func/UseItem.java): Dùng `body.get(index)` bounds-safe.
+    - Đã kiểm tra biên dịch độc lập `compile_check.bat` thành công $\rightarrow$ `[COMPILE_SUCCESS]`.
+
+* **[2026-11-27] Mô Hình Hóa Trang Bị items_body Thành Đối Tượng BodyEquipment & Enum BodySlot**:
+  * **Mục đích & Kiến trúc triển khai**:
+    - Chuẩn hóa 15 vị trí trang bị trên cơ thể nhân vật theo danh mục:
+      + `0: Áo` (`BodySlot.AO`)
+      + `1: Quần` (`BodySlot.QUAN`)
+      + `2: Găng` (`BodySlot.GANG`)
+      + `3: Giày` (`BodySlot.GIAY`)
+      + `4: Rada` (`BodySlot.RADA`)
+      + `5: Cải trang` (`BodySlot.CAI_TRANG`)
+      + `6: Avatar` (`BodySlot.AVATAR`)
+      + `7: Giáp tập luyện` (`BodySlot.GIAP_TAP_LUYEN`)
+      + `8: Đeo lưng` (`BodySlot.DEO_LUNG`)
+      + `9: Thú cưỡi` (`BodySlot.THU_CUOI`)
+      + `10: Linh thú` (`BodySlot.LINH_THU`)
+      + `11: Pet theo sau` (`BodySlot.PET_THEO_SAU`)
+      + `12: Danh hiệu` (`BodySlot.DANH_HIEU`)
+      + `13: Ngọc bội` (`BodySlot.NGOC_BOI`)
+      + `14: Chân thiên tử` (`BodySlot.CHAN_THIEN_TU`)
+    - Tạo mới 2 class trong package `nro.models.player.equipment`:
+      + [BodySlot.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/equipment/BodySlot.java): Enum định danh 15 slot với tên tiếng Việt và hàm tra cứu an toàn `fromSlot(int)`.
+      + [BodyEquipment.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/equipment/BodyEquipment.java): First-Class Collection bọc danh sách 15 trang bị, cung cấp các hàm getter/setter tường minh theo từng món (`getAo()`, `getCaiTrang()`, `getLinhThu()`,...), cơ chế truy xuất an toàn (không bao giờ văng `IndexOutOfBoundsException` hay `NullPointerException`), các helper kiểm tra đang mặc (`isWearing`).
+    - Nâng cấp [Inventory.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/player/Inventory.java): Khai báo `public BodyEquipment body`, liên kết hai chiều với `public List<Item> itemsBody` (trỏ trực tiếp vào `body.getItems()`), đảm bảo mọi code cũ đang dùng `itemsBody` vẫn hoạt động bình thường 100%.
+    - Cập nhật [PlayerInventoryDAO.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/PlayerInventoryDAO.java): Làm sạch và bảo vệ danh sách trước khi nạp (`clear()` trước vòng lặp nạp).
+    - Kiểm tra biên dịch ngầm `compile_check.bat` thành công $\rightarrow$ `[COMPILE_SUCCESS]`.
+
+* **[2026-11-26] Tái Cấu Trúc Bóc Tách God Class PlayerRepository Thành 5 Sub-DAO Chuyên Biệt (Approach 2 - Sub-DAOs in nro.repositories)**:
+  * **Mục đích & Kiến trúc triển khai**:
+    - Phá vỡ class khổng lồ "God Class" [PlayerRepository.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/PlayerRepository.java) (2.800 dòng) chứa quá nhiều trách nhiệm lưu trữ JSON mảng phức tạp.
+    - Tạo mới 5 Sub-DAO độc lập, chuyên biệt theo từng miền nghiệp vụ trong package `nro.repositories`:
+      + [PlayerInventoryDAO.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/PlayerInventoryDAO.java): Quản lý `data_inventory` (vàng, ngọc, ruby, coupon, boss point) và toàn bộ 6 ngăn đồ: `items_body`, `items_bag`, `items_box`, `items_box_caitrang`, `items_box_lucky_round`, `items_daban`. Có sẵn `updateInventory(Player)` độc lập chống lỗi ghi đè toàn bộ record.
+      + [PlayerTaskDAO.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/PlayerTaskDAO.java): Quản lý 5 miền nhiệm vụ: `data_task` (chính tuyến), `data_side_task` (hàng ngày), `data_clan_task` (bang hội), `data_achievement` (thành tựu), `dataTaskBadges` (danh hiệu). Hỗ trợ cả `ResultSet` và `LocalResultSet`.
+      + [PlayerItemTimeDAO.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/PlayerItemTimeDAO.java): Quản lý `data_intrinsic` (nội tại), `data_item_time` (32 mốc thời gian bùa/vật phẩm ăn), `data_charm` (10 bùa chú Bà Hạt Mít).
+      + [PlayerPetDAO.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/PlayerPetDAO.java): Quản lý `pet` (chỉ số, kỹ năng, trang bị đệ tử), `data_mabu_egg`, `data_duahau_egg` (thời gian ấp trứng).
+      + [PlayerPointDAO.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/PlayerPointDAO.java): Quản lý `data_location` (tọa độ map, x, y kèm kiểm tra an toàn map sự kiện), `data_point` (14 chỉ số tiềm năng/sức mạnh/hp/mp/dame), `data_magic_tree` (đậu thần).
+    - Tái cấu trúc [PlayerRepository.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/PlayerRepository.java):
+      + Các hàm tuần tự hóa tĩnh `serialize*` đóng vai trò Facade mỏng chuyển tiếp lời gọi sang các Sub-DAO, đảm bảo 100% tương thích ngược nếu có bất kỳ nơi nào tham chiếu.
+      + `updatePlayer`: Tinh gọn từ hơn 600 dòng code thủ công xuống còn ~25 dòng gọi serializers tập trung từ các Sub-DAO.
+      + `loadPlayer`: Thay thế hơn 1.000 dòng code inline parsing bằng các lời gọi nạp chuyên biệt `PlayerPointDAO.loadAll`, `PlayerInventoryDAO.loadInventory`, `PlayerItemTimeDAO.loadAll`, `PlayerPetDAO.loadAll`, `PlayerTaskDAO.loadTasks`.
+      + `updateInventory(player)`: Chuyển tiếp trực tiếp sang `PlayerInventoryDAO.updateInventory(player)`.
+    - Bảo toàn 100% CSDL MySQL và thứ tự index của 39 cột JSON, giữ tương thích hoàn hảo với Web Teamobi / Admin PHP.
+    - Kiểm tra biên dịch ngầm `compile_check.bat` thành công rực rỡ $\rightarrow$ `[COMPILE_SUCCESS]`.
+
+* **[2026-11-26] Chuyển Đổi Hệ Thống Phần Thưởng Sao Đen Sang Kiến Trúc Daily Reset Chuẩn Teamobi**:
+  * **Mục đích**:
+    - Triệt tiêu biến timestamp cá nhân `timeOutOfDateReward` và hằng số tĩnh `TIME_REWARD = 79200000` (22 tiếng).
+    - Chuẩn hóa cột CSDL `data_black_ball` thành mảng 7 số nguyên: `[s1, s2, s3, s4, s5, s6, s7]` tương ứng trạng thái đoạt được từ 1..7 Sao Đen (1: có, 0: chưa có).
+    - Triển khai cơ chế reset tập trung vào đúng **20h00 hàng ngày** khi sự kiện bắt đầu:
+      + `BlackBallWarEvent.onEventStart()`: Reset trên RAM cho toàn bộ người chơi đang online (`rewardBlackBall.reset()`).
+      + Chạy ngầm Virtual Thread gọi `PlayerRepository.resetAllBlackBallRewards()` để cập nhật toàn bộ database về `[0,0,0,0,0,0,0]`.
+    - `RewardBlackBall.getRemainingTime()`: Sử dụng `TimeUtil.getRemainingTimeUntilBlackBallWar()` tính chuẩn xác số mili-giây còn lại đến 20h00 ngày hôm sau.
+    - Duy trì khả năng tương thích ngược hoàn hảo trong `loadData`: Đọc được cả mảng 7 phần tử mới, mảng 8 phần tử trung gian, và mảng 7 chuỗi JSON cũ.
+    - Cập nhật tài liệu cấu trúc cột JSON tại [DB_JSON_SCHEMA.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/DB_JSON_SCHEMA.md#L170-L177).
+    - Biên dịch kiểm tra ngầm đạt `[COMPILE_SUCCESS]`.
+
+* **[2026-11-26] Khắc Phục Lỗi Nghiêm Trọng & Tái Cấu Trúc Toàn Diện Hệ Thống Sao Đen (Black Ball War Overhaul)**:
+  * **Mục đích**:
+    - **Sửa lỗi vòng lặp vô hạn spam Virtual Thread & DB**:
+      + Thêm hàm [forceKickFromTimedMap](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/map/timed_map/TimedMapManager.java) vào `TimedMapManager` (trục xuất ngay lập tức mà không kiểm tra cờ `isTimedMapOpen`).
+      + Trong `winWar()`: kiểm tra chặn đầu `if (player == null || player.zone == null || player.zone.finishBlackBallWar) return;`.
+      + Tắt ngay trạng thái cầm ngọc `setHoldBlackBall(false)`, `setTempIdBlackBallHold(-1)`, và gọi `sendFlagBag(player)`.
+      + Gọi `forceKickFromTimedMap` đá toàn bộ người chơi trong khu vực thắng về làng, chấm dứt hoàn toàn tình trạng kích hoạt lặp lại mỗi giây.
+    - **Chặn đứng lỗ hổng hack buff xHP/xDame**:
+      + Thêm hàm `getBlessCost(byte x)`: chỉ chấp nhận x = 3, 5, 7 tương ứng với `COST_X3`, `COST_X5`, `COST_X7`; nếu client gửi x khác sẽ trả về `-1` và thoát ngay lập tức.
+      + Thay thế trừ vàng trực tiếp bằng phương thức chuẩn `player.inventory.subGold(cost)`.
+    - **Triệt tiêu nguy cơ ghi đè dữ liệu nhân vật offline**:
+      + Thêm `PlayerRepository.getBlackBallData(int playerId)` và `PlayerRepository.updateBlackBallReward(int playerId, String json)`.
+      + Khi trao thưởng cho thành viên bang offline, luồng Virtual Thread chỉ cập nhật duy nhất cột `data_black_ball`, tuyệt đối không load và ghi đè toàn bộ đối tượng `Player`.
+      + Kiểm tra lại `Client.gI().getPlayer(memberId)` ngay trước khi xử lý, nếu người chơi vừa online thì cập nhật trực tiếp trên RAM.
+    - **Sửa các lỗi logic biên**:
+      + `TimeUtil.isBlackBallWarOpen()`: sửa thành `!currentTime.isBefore(startTime) && currentTime.isBefore(endTime)` để tính đúng từ giây 20:00:00.
+      + `winWar()`: thêm điều kiện `!p.equals(player)` trong vòng lặp bang để người thắng không bị cộng đúp 2 lần.
+      + `RewardBlackBall.isRewardActive()`: khi mốc hết hạn chung kết thúc, dùng `Arrays.fill(this.quantilyBlackBall, 0)` để reset toàn bộ 7 sao.
+    - **Dọn sạch mã nguồn rác & Xóa hẳn file BlackBallWar.java**:
+      + Chuyển toàn bộ 15 hằng số từ `BlackBallWar` sang [BlackBallWarEvent.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/map/timed_map/BlackBallWarEvent.java).
+      + Xóa bỏ danh sách `blackBallWars` và hàm `addMapBlackBallWar` trong `BlackBallWarService.java` và [Map.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/map/Map.java) (loại bỏ 35 đối tượng rác chiếm dụng RAM).
+      + Chuyển Singleton của `BlackBallWarService` sang `static Holder` idiom đồng bộ với kiến trúc dự án.
+      + Cập nhật các điểm gọi trong `Rong1Sao.java`, `TimeUtil.java` sang `BlackBallWarEvent.*`.
+      + Xóa vĩnh viễn file `BlackBallWar.java`.
+    - **Tối ưu hiệu năng bộ nhớ & GC**:
+      + Xóa biến tĩnh chết `TIME_WAIT`, `time8h` và cuộc gọi `TimeUtil.getStartTimeBlackBallWar()` trong constructor `RewardBlackBall`.
+      + Đổi `replaceAll("#", ...)` sang `replace("#", ...)` trong `RewardBlackBallTemplate.java`.
+    - **Biên dịch**: `compile_check.bat` thành công rực rỡ $\rightarrow$ `[COMPILE_SUCCESS]`.
 
 * **[2026-11-26] Tinh Chỉnh .gitignore Độc Quyền ToolCaiGameV3 & Bỏ Qua Toàn Bộ Data Nặng (src < 100MB)**:
   * **Mục đích**:

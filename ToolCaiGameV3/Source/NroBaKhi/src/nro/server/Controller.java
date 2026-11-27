@@ -89,7 +89,7 @@ public class Controller implements IMessageHandler {
                         Service.gI().sendThongBao(player, "Không thể thực hiện");
                         return;
                     }
-                    if (player.baovetaikhoan) {
+                    if (player.protection != null && player.protection.isLocked()) {
                         Service.gI().sendThongBao(player, "Chức năng bảo vệ đã được bật. Bạn vui lòng kiểm tra lại");
                         return;
                     }
@@ -251,7 +251,7 @@ public class Controller implements IMessageHandler {
                     break;
                 case -59:
                     if (player != null) {
-                        if (player.baovetaikhoan) {
+                        if (player.protection != null && player.protection.isLocked()) {
                             Service.gI().sendThongBao(player, "Chức năng bảo vệ đã được bật. Bạn vui lòng kiểm tra lại");
                             return;
                         }
@@ -279,7 +279,7 @@ public class Controller implements IMessageHandler {
                             Service.gI().sendThongBao(player, "Không thể thực hiện");
                             return;
                         }
-                        if (player.baovetaikhoan) {
+                        if (player.protection != null && player.protection.isLocked()) {
                             Service.gI().sendThongBao(player, "Chức năng bảo vệ đã được bật. Bạn vui lòng kiểm tra lại");
                             return;
                         }
@@ -299,7 +299,7 @@ public class Controller implements IMessageHandler {
                             Service.gI().sendThongBao(player, "Không thể thực hiện");
                             return;
                         }
-                        if (player.baovetaikhoan) {
+                        if (player.protection != null && player.protection.isLocked()) {
                             Service.gI().sendThongBao(player, "Chức năng bảo vệ đã được bật. Bạn vui lòng kiểm tra lại");
                             return;
                         }
@@ -543,7 +543,7 @@ public class Controller implements IMessageHandler {
                             Service.gI().sendThongBao(player, "Không thể thực hiện");
                             return;
                         }
-                        if (player.baovetaikhoan) {
+                        if (player.protection != null && player.protection.isLocked()) {
                             Service.gI().sendThongBao(player, "Chức năng bảo vệ đã được bật. Bạn vui lòng kiểm tra lại");
                             return;
                         }
@@ -794,7 +794,7 @@ public class Controller implements IMessageHandler {
                                 //sendThongBaoServer(player);
                             }
 
-                            if (player.inventory.itemsBody.get(10).isNotNullItem()) {
+                            if (player.inventory.body.getLinhThu().isNotNullItem()) {
                                 Service.gI().sendChibi(player);
                             }
                             player.zone.mapInfo(player);

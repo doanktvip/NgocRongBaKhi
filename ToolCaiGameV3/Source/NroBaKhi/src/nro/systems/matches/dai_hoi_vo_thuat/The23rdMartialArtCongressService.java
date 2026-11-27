@@ -31,13 +31,15 @@ public class The23rdMartialArtCongressService {
                 mc.setZone(zone);
                 mc.setPlayer(player);
                 mc.setNpc(zone.getNpc());
-                mc.setRound(player.levelWoodChest);
+                mc.setRound(player.woodChest != null ? player.woodChest.level : 0);
                 mc.toTheNextRound();
                 The23rdMartialArtCongressManager.gI().add(mc);
                 Service.gI().sendThongBao(player, "Số thứ tự của ngươi là 1 chuẩn bị thi đấu nhé.");
                 Service.gI().releaseCooldownSkill(player);
                 player.isPKDHVT = true;
-                player.lastTimePKDHVT23 = System.currentTimeMillis();
+                if (player.woodChest != null) {
+                    player.woodChest.lastTimePKDHVT23 = System.currentTimeMillis();
+                }
                 mc.endChallenge = false;
             }, 500);
         } else {

@@ -61,7 +61,7 @@ public class SetClothes {
                 this.godClothes = false;
             }
         }
-        Item ct = this.player.inventory.itemsBody.get(5);
+        Item ct = this.player.inventory.body.getCaiTrang();
         if (ct.isNotNullItem()) {
             switch (ct.template.id) {
                 case 618:

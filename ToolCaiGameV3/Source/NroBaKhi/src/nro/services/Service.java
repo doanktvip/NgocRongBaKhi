@@ -1453,15 +1453,17 @@ public class Service {
     }
 
     public void mabaove(Player player, int mbv) {
+        int curPin = player.protection != null ? player.protection.pin : 0;
+        boolean isProtected = player.protection != null && player.protection.active;
         if (Integer.toString(mbv).length() != 6) {
             Service.gI().sendThongBaoOK(player, "Mã bảo vệ phải có độ dài là 6 số.");
-        } else if (player.mbv == 0) {
+        } else if (curPin == 0) {
             player.idMark.setMbv(mbv);
             NpcService.gI().createMenuConMeo(player, ConstNpc.MA_BAO_VE, -1, "Bạn chưa từng kích hoạt chức năng mã bảo vệ để kích hoạt bạn cần có 30K vàng, mật khẩu của bạn là: " + mbv, "Đồng ý", "Từ chối");
-        } else if (player.mbv != mbv) {
+        } else if (curPin != mbv) {
             Service.gI().sendThongBao(player, "Mật khẩu không đúng. Vui lòng kiểm tra lại");
         } else {
-            if (player.baovetaikhoan) {
+            if (isProtected) {
                 NpcService.gI().createMenuConMeo(player, ConstNpc.MA_BAO_VE, -1, "Tài khoản đang được bảo vệ\nBạn có muốn tắt bảo vệ không?", "Đồng ý", "Từ chối");
             } else {
                 NpcService.gI().createMenuConMeo(player, ConstNpc.MA_BAO_VE, -1, "Tài khoản không được bảo vệ\nBạn muốn bật chứ năng bảo vệ tài khoản?", "Đồng ý", "Từ chối");

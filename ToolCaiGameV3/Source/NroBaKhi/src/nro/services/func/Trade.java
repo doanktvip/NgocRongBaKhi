@@ -368,7 +368,9 @@ public class Trade {
 
     private void startTrade() {
         if (player1 == null || player2 == null || player1.zone == null || player2.zone == null
-                || player1.isDie() || player2.isDie() || player1.baovetaikhoan || player2.baovetaikhoan) {
+                || player1.isDie() || player2.isDie()
+                || (player1.protection != null && player1.protection.isLocked())
+                || (player2.protection != null && player2.protection.isLocked())) {
             cancelTrade();
             return;
         }

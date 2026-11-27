@@ -43,18 +43,16 @@ public class GhiDanh extends Npc {
                 case 52 ->
                     WorldMartialArtsTournamentService.menu(this, pl);
                 case 129 -> {
-                    if (Util.isAfterMidnight(pl.lastTimePKDHVT23)) {
-                        pl.goldChallenge = 50_000;
-                        pl.rubyChallenge = 2;
-                        pl.levelWoodChest = 0;
+                    if (Util.isAfterMidnight(pl.woodChest.lastTimePKDHVT23)) {
+                        pl.woodChest.resetDaily();
                     }
-                    long goldchallenge = pl.goldChallenge;
-                    long rubychallenge = pl.rubyChallenge;
+                    long goldchallenge = pl.woodChest.goldChallenge;
+                    long rubychallenge = pl.woodChest.rubyChallenge;
                     // Hướng dẫn thêm - Hủy\nđăng kí - về dhvt
-                    if (pl.levelWoodChest == 0) {
+                    if (pl.woodChest.level == 0) {
                         menuselect = new String[]{"Hướng\ndẫn\nthêm", "Thi đấu\n" + Util.numberToMoney(rubychallenge) + " ngọc", "Thi đấu\n" + Util.numberToMoney(goldchallenge) + " vàng", "Về\nĐại Hội\nVõ Thuật"};
                     } else {
-                        menuselect = new String[]{"Hướng\ndẫn\nthêm", "Thi đấu\n" + Util.numberToMoney(rubychallenge) + " ngọc", "Thi đấu\n" + Util.numberToMoney(goldchallenge) + " vàng", "Nhận\nthưởng\nRương Cấp\n" + pl.levelWoodChest, "Về\nĐại Hội\nVõ Thuật"};
+                        menuselect = new String[]{"Hướng\ndẫn\nthêm", "Thi đấu\n" + Util.numberToMoney(rubychallenge) + " ngọc", "Thi đấu\n" + Util.numberToMoney(goldchallenge) + " vàng", "Nhận\nthưởng\nRương Cấp\n" + pl.woodChest.level, "Về\nĐại Hội\nVõ Thuật"};
                     }
                     this.createOtherMenu(pl, ConstNpc.BASE_MENU, "Đại hội võ thuật lần thứ 23\nDiễn ra bất kể ngày đêm, ngày nghỉ, ngày lễ\nPhần thưởng vô cùng quý giá\nNhanh chóng tham gia nào", menuselect, "Từ chối");
                 }
@@ -72,32 +70,30 @@ public class GhiDanh extends Npc {
             } else if (this.mapId == 129) {
                 switch (player.idMark.getIndexMenu()) {
                     case ConstNpc.BASE_MENU -> {
-                        long goldchallenge = player.goldChallenge;
-                        long rubychallenge = player.rubyChallenge;
-                        if (player.levelWoodChest == 0) {
+                        long goldchallenge = player.woodChest.goldChallenge;
+                        long rubychallenge = player.woodChest.rubyChallenge;
+                        if (player.woodChest.level == 0) {
                             switch (select) {
                                 case 0 ->
                                     NpcService.gI().createTutorial(player, tempId, this.avartar, ConstNpc.NPC_DHVT23);
                                 case 1, 2 -> {
-                                    if (player.levelWoodChest != 12) {
+                                    if (player.woodChest.level != 12) {
                                         if (InventoryService.gI().finditemWoodChest(player)) {
                                             if (select == 1) {
-                                                if (player.inventory.gem >= rubychallenge) {
+                                                if (player.inventory.trySubGem((int) rubychallenge)) {
                                                     The23rdMartialArtCongressService.gI().startChallenge(player);
-                                                    player.inventory.gem -= (rubychallenge);
                                                     PlayerService.gI().sendInfoHpMpMoney(player);
-                                                    player.goldChallenge *= 2;
-                                                    player.rubyChallenge += 2;
+                                                    player.woodChest.goldChallenge *= 2;
+                                                    player.woodChest.rubyChallenge += 2;
                                                 } else {
                                                     Service.gI().sendThongBao(player, "Bạn không đủ ngọc, còn thiếu " + Util.numberToMoney(rubychallenge - player.inventory.ruby) + " ngọc nữa");
                                                 }
                                             } else {
-                                                if (player.inventory.gold >= goldchallenge) {
+                                                if (player.inventory.trySubGold(goldchallenge)) {
                                                     The23rdMartialArtCongressService.gI().startChallenge(player);
-                                                    player.inventory.gold -= (goldchallenge);
                                                     PlayerService.gI().sendInfoHpMpMoney(player);
-                                                    player.goldChallenge *= 2;
-                                                    player.rubyChallenge += 2;
+                                                    player.woodChest.goldChallenge *= 2;
+                                                    player.woodChest.rubyChallenge += 2;
                                                 } else {
                                                     Service.gI().sendThongBao(player, "Bạn không đủ vàng, còn thiếu " + Util.numberToMoney(goldchallenge - player.inventory.gold) + " vàng nữa");
                                                 }
@@ -117,25 +113,23 @@ public class GhiDanh extends Npc {
                                 case 0 ->
                                     NpcService.gI().createTutorial(player, tempId, this.avartar, ConstNpc.NPC_DHVT23);
                                 case 1, 2 -> {
-                                    if (player.levelWoodChest != 12) {
+                                    if (player.woodChest.level != 12) {
                                         if (InventoryService.gI().finditemWoodChest(player)) {
                                             if (select == 1) {
-                                                if (player.inventory.gem >= rubychallenge) {
+                                                if (player.inventory.trySubGem((int) rubychallenge)) {
                                                     The23rdMartialArtCongressService.gI().startChallenge(player);
-                                                    player.inventory.gem -= (rubychallenge);
                                                     PlayerService.gI().sendInfoHpMpMoney(player);
-                                                    player.goldChallenge *= 2;
-                                                    player.rubyChallenge += 2;
+                                                    player.woodChest.goldChallenge *= 2;
+                                                    player.woodChest.rubyChallenge += 2;
                                                 } else {
                                                     Service.gI().sendThongBao(player, "Bạn không đủ ngọc, còn thiếu " + Util.numberToMoney(rubychallenge - player.inventory.gem) + " ngọc nữa");
                                                 }
                                             } else {
-                                                if (player.inventory.gold >= goldchallenge) {
+                                                if (player.inventory.trySubGold(goldchallenge)) {
                                                     The23rdMartialArtCongressService.gI().startChallenge(player);
-                                                    player.inventory.gold -= (goldchallenge);
                                                     PlayerService.gI().sendInfoHpMpMoney(player);
-                                                    player.goldChallenge *= 2;
-                                                    player.rubyChallenge += 2;
+                                                    player.woodChest.goldChallenge *= 2;
+                                                    player.woodChest.rubyChallenge += 2;
                                                 } else {
                                                     Service.gI().sendThongBao(player, "Bạn không đủ vàng, còn thiếu " + Util.numberToMoney(goldchallenge - player.inventory.gold) + " vàng nữa");
                                                 }
@@ -148,7 +142,7 @@ public class GhiDanh extends Npc {
                                     }
                                 }
                                 case 3 ->
-                                    this.createOtherMenu(player, 1, "Phần thưởng của bạn đang ở cấp " + player.levelWoodChest + " / 12\n"
+                                    this.createOtherMenu(player, 1, "Phần thưởng của bạn đang ở cấp " + player.woodChest.level + " / 12\n"
                                             + "Mỗi ngày chỉ được nhận được nhận thưởng 1 lần\n"
                                             + "bạn có chắc sẽ nhận phần thưởng ngay bây giờ?", "OK", "Từ chối");
                                 case 4 ->
@@ -161,13 +155,13 @@ public class GhiDanh extends Npc {
                             if (InventoryService.gI().finditemWoodChest(player)) {
                                 if (InventoryService.gI().getCountEmptyBag(player) > 0) {
                                     Item it = ItemService.gI().createNewItem((short) 570);
-                                    it.itemOptions.add(new Item.ItemOption(72, player.levelWoodChest));
+                                    it.itemOptions.add(new Item.ItemOption(72, player.woodChest.level));
                                     it.itemOptions.add(new Item.ItemOption(30, 0));
                                     it.createTime = System.currentTimeMillis();
                                     InventoryService.gI().addItemBag(player, it);
                                     InventoryService.gI().sendItemBags(player);
-                                    player.levelWoodChest = 0;
-                                    player.lastTimeRewardWoodChest = System.currentTimeMillis();
+                                    player.woodChest.level = 0;
+                                    player.woodChest.lastTimeReward = System.currentTimeMillis();
                                     NpcService.gI().createMenuConMeo(player, -1, -1, "Bạn nhận được\n|1|Rương Gỗ\n|2|Giấu bên trong nhiều vật phẩm quý giá", "OK");
                                 } else {
                                     this.npcChat(player, "Hành trang đã đầy, cần một ô trống trong hành trang để nhận vật phẩm");

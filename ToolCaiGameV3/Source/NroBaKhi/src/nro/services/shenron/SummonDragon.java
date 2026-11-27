@@ -295,7 +295,7 @@ public class SummonDragon {
                         PlayerService.gI().sendInfoHpMpMoney(this.playerSummonShenron);
                         break;
                     case 1: //găng tay đang đeo lên 1 cấp
-                        Item item = this.playerSummonShenron.inventory.itemsBody.get(2);
+                        Item item = this.playerSummonShenron.inventory.body.getGang();
                         if (item.isNotNullItem()) {
                             int level = 0;
                             for (ItemOption io : item.itemOptions) {
@@ -384,7 +384,7 @@ public class SummonDragon {
                         break;
                     case 3: //găng tay đệ lên 1 cấp
                         if (this.playerSummonShenron.pet != null) {
-                            Item item = this.playerSummonShenron.pet.inventory.itemsBody.get(2);
+                            Item item = this.playerSummonShenron.pet.inventory.body.getGang();
                             if (item.isNotNullItem()) {
                                 int level = 0;
                                 for (ItemOption io : item.itemOptions) {

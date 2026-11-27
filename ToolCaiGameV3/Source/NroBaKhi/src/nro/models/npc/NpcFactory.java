@@ -672,22 +672,26 @@ public class NpcFactory {
                     }
                     case ConstNpc.MA_BAO_VE -> {
                         if (select == 0) {
-                            if (player.mbv == 0) {
-                                if (player.inventory.gold >= 500_000) {
-                                    player.inventory.gold -= 500_000;
+                            int pin = player.protection != null ? player.protection.pin : 0;
+                            if (pin == 0) {
+                                if (player.inventory.trySubGold(500_000)) {
                                     Service.gI().sendMoney(player);
-                                    player.mbv = player.idMark.getMbv();
-                                    player.baovetaikhoan = true;
+                                    int newPin = player.idMark.getMbv();
+                                    if (player.protection != null) {
+                                        player.protection.pin = newPin;
+                                        player.protection.active = true;
+                                        player.protection.unlockTime = 0L;
+                                    }
                                     Service.gI().sendThongBao(player, "Kích hoạt thành công, tài khoản đang được bảo vệ");
                                 } else {
                                     Service.gI().sendThongBao(player, "Bạn không đủ tiền để kích hoạt bảo vệ tài khoản");
                                 }
                             } else {
-                                if (player.baovetaikhoan) {
-                                    player.baovetaikhoan = false;
+                                if (player.protection != null && player.protection.active) {
+                                    player.protection.active = false;
                                     Service.gI().sendThongBao(player, "Chức năng bảo vệ tài khoản đang tắt");
-                                } else {
-                                    player.baovetaikhoan = true;
+                                } else if (player.protection != null) {
+                                    player.protection.active = true;
                                     Service.gI().sendThongBao(player, "Tài khoản đang được bảo vệ");
                                 }
                             }

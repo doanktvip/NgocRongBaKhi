@@ -373,7 +373,22 @@ public class ItemService {
     }
 
     public ItemOptionTemplate getItemOptionTemplate(int id) {
-        return Manager.ITEM_OPTION_TEMPLATES.get(id);
+        if (id >= 0 && id < Manager.ITEM_OPTION_TEMPLATES.size()) {
+            ItemOptionTemplate iot = Manager.ITEM_OPTION_TEMPLATES.get(id);
+            if (iot != null && iot.id == id) {
+                return iot;
+            }
+        }
+        for (ItemOptionTemplate iot : Manager.ITEM_OPTION_TEMPLATES) {
+            if (iot != null && iot.id == id) {
+                return iot;
+            }
+        }
+        ItemOptionTemplate fallback = new ItemOptionTemplate();
+        fallback.id = id;
+        fallback.name = "Option #" + id;
+        fallback.type = 0;
+        return fallback;
     }
 
     public Template.ItemTemplate getTemplate(int id) {

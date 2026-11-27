@@ -5,6 +5,7 @@ import nro.consts.ConstTask;
 import nro.data.DataGame;
 import nro.models.item.Item;
 import nro.models.player.Player;
+import nro.models.player.equipment.BodySlot;
 import nro.models.radar.Card;
 import nro.models.radar.RadarCard;
 
@@ -98,11 +99,11 @@ public class PlayerAppearanceService {
         int levelNhan = 0;
         Item.ItemOption optionLevelNhan = null;
 
-        Item itemAo = player.inventory.itemsBody.get(0);
-        Item itemQuan = player.inventory.itemsBody.get(1);
-        Item itemGang = player.inventory.itemsBody.get(2);
-        Item itemGiay = player.inventory.itemsBody.get(3);
-        Item itemNhan = player.inventory.itemsBody.get(4);
+        Item itemAo = player.inventory.body.getAo();
+        Item itemQuan = player.inventory.body.getQuan();
+        Item itemGang = player.inventory.body.getGang();
+        Item itemGiay = player.inventory.body.getGiay();
+        Item itemNhan = player.inventory.body.getRada();
 
         if (itemAo != null && itemAo.itemOptions != null) {
             for (Item.ItemOption io : itemAo.itemOptions) {
@@ -173,8 +174,8 @@ public class PlayerAppearanceService {
     public short getHead(Player player) {
         if (player == null) return -1;
         if (player.isPl() && player.pet != null && (player.fusion.typeFusion == ConstPlayer.HOP_THE_GOGETA || player.fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE || player.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || player.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || player.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
-            Item item = player.inventory.itemsBody.get(5);
-            Item petItem = player.pet.inventory.itemsBody.get(5);
+            Item item = player.inventory.body.getCaiTrang();
+            Item petItem = player.pet.inventory.body.getCaiTrang();
             boolean hasItem1 = item.isNotNullItem() && (item.template.id == 1693 || item.template.id == 1553);
             boolean hasItem2 = petItem.isNotNullItem() && (petItem.template.id == 1693 || petItem.template.id == 1553);
             boolean sameItem = item.isNotNullItem() && petItem.isNotNullItem() && item.template.id == petItem.template.id;
@@ -211,8 +212,8 @@ public class PlayerAppearanceService {
                 }
                 return idOutfitFusion[6 + player.gender][0];
             }
-        } else if (player.inventory != null && player.inventory.itemsBody.get(5).isNotNullItem()) {
-            int headId = player.inventory.itemsBody.get(5).template.head;
+        } else if (player.inventory != null && player.inventory.body.getCaiTrang().isNotNullItem()) {
+            int headId = player.inventory.body.getCaiTrang().template.head;
             if (headId != -1) {
                 return (short) headId;
             }
@@ -223,8 +224,8 @@ public class PlayerAppearanceService {
     public short getBody(Player player) {
         if (player == null) return -1;
         if (player.isPl() && player.pet != null && (player.fusion.typeFusion == ConstPlayer.HOP_THE_GOGETA || player.fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE || player.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || player.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || player.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
-            Item item = player.inventory.itemsBody.get(5);
-            Item petItem = player.pet.inventory.itemsBody.get(5);
+            Item item = player.inventory.body.getCaiTrang();
+            Item petItem = player.pet.inventory.body.getCaiTrang();
             boolean hasItem1 = item.isNotNullItem() && (item.template.id == 1693 || item.template.id == 1553);
             boolean hasItem2 = petItem.isNotNullItem() && (petItem.template.id == 1693 || petItem.template.id == 1553);
             boolean sameItem = item.isNotNullItem() && petItem.isNotNullItem() && item.template.id == petItem.template.id;
@@ -263,14 +264,14 @@ public class PlayerAppearanceService {
                 }
                 return idOutfitFusion[6 + player.gender][1];
             }
-        } else if (player.inventory != null && player.inventory.itemsBody.get(5).isNotNullItem()) {
-            int body = player.inventory.itemsBody.get(5).template.body;
+        } else if (player.inventory != null && player.inventory.body.getCaiTrang().isNotNullItem()) {
+            int body = player.inventory.body.getCaiTrang().template.body;
             if (body != -1) {
                 return (short) body;
             }
         }
-        if (player.inventory != null && player.inventory.itemsBody.get(0).isNotNullItem()) {
-            return player.inventory.itemsBody.get(0).template.part;
+        if (player.inventory != null && player.inventory.body.getAo().isNotNullItem()) {
+            return player.inventory.body.getAo().template.part;
         }
         return (short) (player.gender == ConstPlayer.NAMEC ? 59 : 57);
     }
@@ -278,8 +279,8 @@ public class PlayerAppearanceService {
     public short getLeg(Player player) {
         if (player == null) return -1;
         if (player.isPl() && player.pet != null && (player.fusion.typeFusion == ConstPlayer.HOP_THE_GOGETA || player.fusion.typeFusion == ConstPlayer.LUONG_LONG_NHAT_THE || player.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA || player.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA2 || player.fusion.typeFusion == ConstPlayer.HOP_THE_PORATA3)) {
-            Item item = player.inventory.itemsBody.get(5);
-            Item petItem = player.pet.inventory.itemsBody.get(5);
+            Item item = player.inventory.body.getCaiTrang();
+            Item petItem = player.pet.inventory.body.getCaiTrang();
             boolean hasItem1 = item.isNotNullItem() && (item.template.id == 1693 || item.template.id == 1553);
             boolean hasItem2 = petItem.isNotNullItem() && (petItem.template.id == 1693 || petItem.template.id == 1553);
             boolean sameItem = item.isNotNullItem() && petItem.isNotNullItem() && item.template.id == petItem.template.id;
@@ -318,14 +319,14 @@ public class PlayerAppearanceService {
                 }
                 return idOutfitFusion[6 + player.gender][2];
             }
-        } else if (player.inventory != null && player.inventory.itemsBody.get(5).isNotNullItem()) {
-            int leg = player.inventory.itemsBody.get(5).template.leg;
+        } else if (player.inventory != null && player.inventory.body.getCaiTrang().isNotNullItem()) {
+            int leg = player.inventory.body.getCaiTrang().template.leg;
             if (leg != -1) {
                 return (short) leg;
             }
         }
-        if (player.inventory != null && player.inventory.itemsBody.get(1).isNotNullItem()) {
-            return player.inventory.itemsBody.get(1).template.part;
+        if (player.inventory != null && player.inventory.body.getQuan().isNotNullItem()) {
+            return player.inventory.body.getQuan().template.part;
         }
         return (short) (player.gender == 1 ? 60 : 58);
     }
@@ -340,15 +341,11 @@ public class PlayerAppearanceService {
         if (TaskService.gI().getIdTask(player) == ConstTask.TASK_3_2) {
             return 28;
         }
-        if (player.inventory.itemsBody.size() >= 11) {
-            if (player.inventory.itemsBody.get(8).isNotNullItem()) {
-                return player.inventory.itemsBody.get(8).template.part;
-            }
+        if (player.inventory.body != null && player.inventory.body.has(BodySlot.DEO_LUNG)) {
+            return player.inventory.body.getDeoLung().template.part;
         }
-        if (player.isPet && player.inventory.itemsBody.size() >= 8) {
-            if (player.inventory.itemsBody.get(7).isNotNullItem()) {
-                return player.inventory.itemsBody.get(7).template.part;
-            }
+        if (player.isPet && player.inventory.body != null && player.inventory.body.has(BodySlot.GIAP_TAP_LUYEN)) {
+            return player.inventory.body.getGiapTapLuyen().template.part;
         }
         if (player.clan != null) {
             return (short) player.clan.imgId;
@@ -358,10 +355,7 @@ public class PlayerAppearanceService {
 
     public short getMount(Player player) {
         if (player == null || player.inventory == null) return -1;
-        if (player.inventory.itemsBody.isEmpty() || player.inventory.itemsBody.size() < 10) {
-            return -1;
-        }
-        Item item = player.inventory.itemsBody.get(9);
+        Item item = player.inventory.body.getThuCuoi();
         if (!item.isNotNullItem()) {
             return -1;
         }

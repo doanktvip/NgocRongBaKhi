@@ -3,6 +3,11 @@ package nro.models.player;
 import java.util.ArrayList;
 import java.util.List;
 import nro.models.item.Item;
+import nro.models.player.equipment.BodyEquipment;
+import nro.models.player.equipment.BodySlot;
+import nro.models.player.inventory.WardrobeBox;
+import nro.models.player.inventory.WardrobeTab;
+import nro.models.player.wallet.PlayerWallet;
 
 /**
  *
@@ -37,31 +42,37 @@ public class Inventory {
     // DANH SÁCH CÁC NGĂN CHỨA VẬT PHẨM
     // =========================================================================
     public Item trainArmor;                                           // Áo giáp luyện tập đang mặc
-    public List<Item> itemsBody;                                      // 15 ô trang bị trên người
+    public BodyEquipment body;                                        // [REFACTOR OOP] Đối tượng quản lý 15 ô trang bị trên người
+    public WardrobeBox wardrobe;                                      // [REFACTOR OOP] Tủ đồ thời trang 7 Tab x 10 ô
+    public List<Item> itemsBody;                                      // Danh sách 15 ô trang bị trên người (trỏ trực tiếp vào body)
     public List<Item> itemsBag;                                       // Hành trang cá nhân
     public List<Item> itemsBox;                                       // Rương đồ tĩnh tại nhà
-    public List<Item> itemsBoxCaiTrang;                               // Rương thời trang 1 ngăn phẳng (chứa 7 loại phụ kiện)
+    public List<Item> itemsBoxCaiTrang;                               // Rương thời trang (đồng bộ trực tiếp với wardrobe)
     public List<Item> itemsBoxLuckyRound;                             // Rương phụ nhận thưởng vòng quay may mắn
     public List<Item> itemsDaBan;                                     // Danh sách vật phẩm đã bán để chuộc lại
 
     // =========================================================================
     // TIỀN TỆ & GIỚI HẠN TÀI NGUYÊN NHÂN VẬT
     // =========================================================================
-    public long gold;                                                 // Vàng hiện có
+    public PlayerWallet wallet;                                       // [REFACTOR OOP] Ví tiền tệ quản lý vàng, ngọc, ruby
+    public long gold;                                                 // Vàng hiện có (sync với wallet.gold)
     public long limitGold = LIMIT_GOLD_DEFAULT;                       // Giới hạn vàng cá nhân của người chơi (mặc định 2 tỷ)
 
-    public int gem;                                                   // Ngọc xanh hiện có
-    public int ruby;                                                  // Hồng ngọc hiện có
+    public int gem;                                                   // Ngọc xanh hiện có (sync với wallet.gem)
+    public int ruby;                                                  // Hồng ngọc hiện có (sync với wallet.ruby)
     public int coupon;                                                // Điểm vé/coupon quay thưởng
     public int pointBoss;                                             // Điểm săn Boss
     public int event;                                                 // Điểm sự kiện (săn boss, đổi quà)
 
     public Inventory() {
         // Cấp phát initialCapacity chính xác để tránh mảng bị resize liên tục
-        this.itemsBody = new ArrayList<>(MAX_ITEMS_BODY);
+        this.wallet = new PlayerWallet();
+        this.body = new BodyEquipment();
+        this.wardrobe = new WardrobeBox();
+        this.itemsBody = this.body.getItems();
+        this.itemsBoxCaiTrang = this.wardrobe.getFlatItems();
         this.itemsBag = new ArrayList<>(MIN_ITEMS_BAG);
         this.itemsBox = new ArrayList<>(MIN_ITEMS_BOX);
-        this.itemsBoxCaiTrang = new ArrayList<>(MIN_ITEMS_BOX_CAI_TRANG);
         this.itemsBoxLuckyRound = new ArrayList<>(MAX_ITEMS_BOX_LUCKY_ROUND); // Danh sách rỗng, add khi quay thưởng
         this.itemsDaBan = new ArrayList<>(MAX_ITEMS_DA_BAN);                  // Danh sách rỗng, add khi bán đồ
     }
@@ -84,7 +95,7 @@ public class Inventory {
     // KHỞI TẠO CÁC Ô TRANG BỊ & HÀNH TRANG BAN ĐẦU
     // =========================================================================
     private void initDefaultSlots() {
-        initSlotList(this.itemsBody, MAX_ITEMS_BODY);
+        this.body.clear();
         initSlotList(this.itemsBag, MIN_ITEMS_BAG);
         initSlotList(this.itemsBox, MIN_ITEMS_BOX);
         initSlotList(this.itemsBoxCaiTrang, MIN_ITEMS_BOX_CAI_TRANG);
@@ -131,10 +142,10 @@ public class Inventory {
     }
 
     // =========================================================================
-    // CÁC HÀM CỘNG AN TOÀN (CHỐNG TRÀN SỐ NGUYÊN int / long)
+    // CÁC HÀM CỘNG AN TOÀN (CHỐNG TRÀN SỐ NGUYÊN int / long, THREAD-SAFE)
     // Sử dụng thuật toán: if (amount >= max - current) => current = max
     // =========================================================================
-    public void addGold(long amount) {
+    public synchronized void addGold(long amount) {
         if (amount <= 0) return;
         long max = getLimitGold();
         if (amount >= max - this.gold) {
@@ -144,7 +155,7 @@ public class Inventory {
         }
     }
 
-    public void addGem(int amount) {
+    public synchronized void addGem(int amount) {
         if (amount <= 0) return;
         if (amount >= LIMIT_RESOURCE_MAX - this.gem) {
             this.gem = LIMIT_RESOURCE_MAX;
@@ -153,7 +164,7 @@ public class Inventory {
         }
     }
 
-    public void addRuby(int amount) {
+    public synchronized void addRuby(int amount) {
         if (amount <= 0) return;
         if (amount >= LIMIT_RESOURCE_MAX - this.ruby) {
             this.ruby = LIMIT_RESOURCE_MAX;
@@ -162,7 +173,7 @@ public class Inventory {
         }
     }
 
-    public void addCoupon(int amount) {
+    public synchronized void addCoupon(int amount) {
         if (amount <= 0) return;
         if (amount >= LIMIT_RESOURCE_MAX - this.coupon) {
             this.coupon = LIMIT_RESOURCE_MAX;
@@ -171,7 +182,7 @@ public class Inventory {
         }
     }
 
-    public void addPointBoss(int amount) {
+    public synchronized void addPointBoss(int amount) {
         if (amount <= 0) return;
         if (amount >= LIMIT_RESOURCE_MAX - this.pointBoss) {
             this.pointBoss = LIMIT_RESOURCE_MAX;
@@ -181,9 +192,32 @@ public class Inventory {
     }
 
     // =========================================================================
-    // CÁC HÀM TRỪ TIỀN NGUYÊN TỬ (ATOMIC SUB - CHỐNG BUG KINH TẾ)
+    // CÁC HÀM KIỂM TRA SỐ DƯ TÀI NGUYÊN (BOUNDARY CHECK)
     // =========================================================================
-    public boolean trySubGold(long amount) {
+    public synchronized boolean hasGold(long amount) {
+        return amount >= 0 && this.gold >= amount;
+    }
+
+    public synchronized boolean hasGem(int amount) {
+        return amount >= 0 && this.gem >= amount;
+    }
+
+    public synchronized boolean hasRuby(int amount) {
+        return amount >= 0 && this.ruby >= amount;
+    }
+
+    public synchronized boolean hasCoupon(int amount) {
+        return amount >= 0 && this.coupon >= amount;
+    }
+
+    public synchronized boolean hasPointBoss(int amount) {
+        return amount >= 0 && this.pointBoss >= amount;
+    }
+
+    // =========================================================================
+    // CÁC HÀM TRỪ TIỀN NGUYÊN TỬ (ATOMIC SUB - CHỐNG BUG KINH TẾ, THREAD-SAFE)
+    // =========================================================================
+    public synchronized boolean trySubGold(long amount) {
         if (amount <= 0) return true;
         if (this.gold >= amount) {
             this.gold -= amount;
@@ -192,7 +226,7 @@ public class Inventory {
         return false;
     }
 
-    public boolean trySubGem(int amount) {
+    public synchronized boolean trySubGem(int amount) {
         if (amount <= 0) return true;
         if (this.gem >= amount) {
             this.gem -= amount;
@@ -201,7 +235,7 @@ public class Inventory {
         return false;
     }
 
-    public boolean trySubRuby(int amount) {
+    public synchronized boolean trySubRuby(int amount) {
         if (amount <= 0) return true;
         if (this.ruby >= amount) {
             this.ruby -= amount;
@@ -210,7 +244,7 @@ public class Inventory {
         return false;
     }
 
-    public boolean trySubCoupon(int amount) {
+    public synchronized boolean trySubCoupon(int amount) {
         if (amount <= 0) return true;
         if (this.coupon >= amount) {
             this.coupon -= amount;
@@ -219,7 +253,7 @@ public class Inventory {
         return false;
     }
 
-    public boolean trySubPointBoss(int amount) {
+    public synchronized boolean trySubPointBoss(int amount) {
         if (amount <= 0) return true;
         if (this.pointBoss >= amount) {
             this.pointBoss -= amount;
@@ -228,23 +262,23 @@ public class Inventory {
         return false;
     }
 
-    public void subGold(long amount) {
+    public synchronized void subGold(long amount) {
         trySubGold(amount);
     }
 
-    public void subGem(int amount) {
+    public synchronized void subGem(int amount) {
         trySubGem(amount);
     }
 
-    public void subRuby(int amount) {
+    public synchronized void subRuby(int amount) {
         trySubRuby(amount);
     }
 
-    public void subCoupon(int amount) {
+    public synchronized void subCoupon(int amount) {
         trySubCoupon(amount);
     }
 
-    public void subPointBoss(int amount) {
+    public synchronized void subPointBoss(int amount) {
         trySubPointBoss(amount);
     }
 
@@ -256,7 +290,15 @@ public class Inventory {
             this.trainArmor.dispose();
             this.trainArmor = null;
         }
-        disposeList(this.itemsBody);
+        if (this.body != null) {
+            this.body.dispose();
+            this.body = null;
+        }
+        if (this.wardrobe != null) {
+            this.wardrobe.dispose();
+            this.wardrobe = null;
+        }
+        this.wallet = null;
         disposeList(this.itemsBag);
         disposeList(this.itemsBox);
         disposeList(this.itemsBoxCaiTrang);

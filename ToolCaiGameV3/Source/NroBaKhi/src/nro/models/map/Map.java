@@ -11,7 +11,7 @@ import java.io.DataInputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
 import nro.models.map.timed_map.MajinBuuService;
-import nro.models.map.timed_map.BlackBallWar;
+import nro.models.map.timed_map.BlackBallWarEvent;
 import nro.models.map.phoban.RedRibbonHQ;
 import nro.models.map.phoban.RedRibbonHQService;
 import nro.models.mob.Mob;
@@ -134,7 +134,7 @@ public class Map implements Runnable {
             case ConstMap.MAP_OFFLINE ->
                 nZone = 1;
             case ConstMap.MAP_BLACK_BALL_WAR ->
-                nZone = BlackBallWar.AVAILABLE;
+                nZone = BlackBallWarEvent.AVAILABLE;
             case ConstMap.MAP_MA_BU ->
                 nZone = MajinBuuService.AVAILABLE;
             case ConstMap.MAP_MABU_14H ->
@@ -153,8 +153,6 @@ public class Map implements Runnable {
             Zone zone = new Zone(this, i, maxPlayer);
             this.zones.add(zone);
             switch (this.type) {
-                case ConstMap.MAP_BLACK_BALL_WAR ->
-                    BlackBallWarService.gI().addMapBlackBallWar(i, zone);
                 case ConstMap.MAP_DOANH_TRAI ->
                     RedRibbonHQService.gI().addMapDoanhTrai(i, zone);
                 case ConstMap.MAP_BAN_DO_KHO_BAU ->

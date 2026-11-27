@@ -27,7 +27,7 @@ public class RewardBlackBallTemplate {
      */
     public String getOptionText() {
         ItemOptionTemplate opt = ItemService.gI().getItemOptionTemplate(this.reward);
-        return opt != null ? opt.name.replaceAll("#", String.valueOf(this.param)) : (this.reward + " (+" + this.param + ")");
+        return opt != null ? opt.name.replace("#", String.valueOf(this.param)) : (this.reward + " (+" + this.param + ")");
     }
 
     /**

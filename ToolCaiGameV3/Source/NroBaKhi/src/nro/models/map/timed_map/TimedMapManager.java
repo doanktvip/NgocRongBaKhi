@@ -173,6 +173,40 @@ public final class TimedMapManager implements Runnable {
     }
 
     /**
+     * Trục xuất người chơi ra khỏi Timed Map ngay lập tức mà không kiểm tra khung giờ mở/đóng.
+     * Sử dụng cho các trường hợp kết thúc sớm (ví dụ: đã có người đoạt ngọc sao đen).
+     */
+    public boolean forceKickFromTimedMap(Player player, String customMsg) {
+        if (player == null || player.zone == null) {
+            return false;
+        }
+        int currentMapId = player.zone.map.mapId;
+        if (!isTimedMap(currentMapId)) {
+            return false;
+        }
+        if (ALLOW_ADMIN_STAY && player.isAdmin()) {
+            return false;
+        }
+
+        // Dọn dẹp cờ hiệu sự kiện nếu có
+        if (player.cFlag == 8) {
+            Service.gI().changeFlag(player, Util.nextInt(1, 7));
+        } else if (player.cFlag == 9 || player.cFlag == 10) {
+            Service.gI().changeFlag(player, 0);
+        }
+
+        player.goHome = false;
+        player.timeGohome = 0;
+
+        String msg = (customMsg != null && !customMsg.isEmpty()) ? customMsg : getClosedMessage(currentMapId);
+        Service.gI().sendThongBao(player, msg);
+
+        int targetMap = getKickDestinationMapId(player, currentMapId);
+        ChangeMapService.gI().changeMapBySpaceShip(player, targetMap, -1, 250);
+        return true;
+    }
+
+    /**
      * Quét và trục xuất toàn bộ người chơi trong một Zone nếu Zone đó thuộc map đang đóng cửa.
      */
     public void checkAndKickAllIfClosed(Zone zone) {

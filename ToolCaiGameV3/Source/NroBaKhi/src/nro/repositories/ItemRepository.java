@@ -51,7 +51,7 @@ public class ItemRepository implements IItemRepository {
      * Nạp bảng item_option_template (3 cột: id, name, type)
      */
     public void loadItemOptionTemplates(Connection con) throws SQLException {
-        String sql = "SELECT id, name, type FROM item_option_template";
+        String sql = "SELECT id, name, type FROM item_option_template ORDER BY id ASC";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             Manager.ITEM_OPTION_TEMPLATES.clear();
@@ -60,6 +60,13 @@ public class ItemRepository implements IItemRepository {
                 optionTemp.id = rs.getInt("id");
                 optionTemp.name = rs.getString("name");
                 optionTemp.type = rs.getInt("type");
+                while (Manager.ITEM_OPTION_TEMPLATES.size() < optionTemp.id) {
+                    ItemOptionTemplate dummy = new ItemOptionTemplate();
+                    dummy.id = Manager.ITEM_OPTION_TEMPLATES.size();
+                    dummy.name = "Option #" + dummy.id;
+                    dummy.type = 0;
+                    Manager.ITEM_OPTION_TEMPLATES.add(dummy);
+                }
                 Manager.ITEM_OPTION_TEMPLATES.add(optionTemp);
             }
             Logger.success(Logger.PURPLE + "Successfully loaded item option template (" + Manager.ITEM_OPTION_TEMPLATES.size() + ")\n");

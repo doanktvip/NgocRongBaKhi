@@ -114,7 +114,9 @@ public class TrainingService {
     }
 
     public int getTnsmMoiPhut(Player player) {
-        return switch (player.levelLuyenTap) {
+        int level = player.offlineTraining != null ? player.offlineTraining.level : 0;
+        int tnsm = player.offlineTraining != null ? player.offlineTraining.tnsm : 0;
+        return switch (level) {
             case 0 ->
                 20;
             case 1 ->
@@ -128,28 +130,31 @@ public class TrainingService {
             case 5 ->
                 640;
             default ->
-                player.tnsmLuyenTap > 1280 ? player.tnsmLuyenTap : 1280;
+                tnsm > 1280 ? tnsm : 1280;
         };
     }
 
     public void tangTnsmLuyenTap(Player player, long tnsm) {
-        if (player.isPl()) {
-            player.tnsmLuyenTap += Math.max(100, tnsm / (100 * (Service.gI().getCurrLevel(player) + 1)));
-            if (player.tnsmLuyenTap > 10_000_000) {
-                player.tnsmLuyenTap = 10_000_000;
+        if (player.isPl() && player.offlineTraining != null) {
+            player.offlineTraining.tnsm += Math.max(100, tnsm / (100 * (Service.gI().getCurrLevel(player) + 1)));
+            if (player.offlineTraining.tnsm > 10_000_000) {
+                player.offlineTraining.tnsm = 10_000_000;
             }
         }
     }
 
     public void tnsmLuyenTapUp(Player player) {
+        if (player.offlineTraining == null) {
+            return;
+        }
         long tnsm;
-        int time = (int) ((System.currentTimeMillis() - player.lastTimeOffline) / 1000);
+        int time = (int) ((System.currentTimeMillis() - player.offlineTraining.lastTimeOffline) / 1000);
         if (time > 60) {
             tnsm = ((long) getTnsmMoiPhut(player) * (long) ((time > 86400 ? 86400 : time)) / 60);
             if (MapService.gI().isMapLuyenTap(player.zone.map.mapId)) {
                 NpcService.gI().createTutorial(player, -1, "Bạn tăng được " + Util.numberToMoney(tnsm) + " sức mạnh trong thời gian " + (time / 60) + " phút tập luyện Offline");
                 Service.gI().addSMTN(player, (byte) 2, tnsm, false);
-            } else if (player.dangKyTapTuDong && time > 1800) {
+            } else if (player.offlineTraining.autoTrain && time > 1800) {
                 if (player.inventory.getGem() > 1) {
                     Thread.ofVirtual().name("AutoTraining-" + player.name).start(() -> {
                         try {
@@ -164,22 +169,22 @@ public class TrainingService {
                             Service.gI().addSMTN(player, (byte) 2, tnsm, false);
                             player.teleTapTuDong = true;
                             player.thongBaoTapTuDong = "Bạn tăng được " + Util.numberToMoney(tnsm) + " sức mạnh trong thời gian " + (time / 60) + " phút tập luyện Offline, -1 ngọc (phí đăng ký tập tự động)";
-                            ChangeMapService.gI().changeMapBySpaceShip(player, player.mapIdDangTapTuDong, 0, Util.nextInt(200, 400));
+                            ChangeMapService.gI().changeMapBySpaceShip(player, player.offlineTraining.mapId, 0, Util.nextInt(200, 400));
                             Service.gI().sendMoney(player);
                         } catch (InterruptedException e) {
                         }
                     });
                 } else {
-                    player.dangKyTapTuDong = false;
+                    player.offlineTraining.autoTrain = false;
                     Service.gI().sendThongBao(player, "Bạn không đủ ngọc, đăng ký luyện tập tự động đã bị hủy");
                 }
             }
         }
-        if (Util.isAfterMidnight(player.lastTimeOffline)) {
-            if (player.tnsmLuyenTap > 1) {
-                player.tnsmLuyenTap -= player.tnsmLuyenTap / 3;
+        if (Util.isAfterMidnight(player.offlineTraining.lastTimeOffline)) {
+            if (player.offlineTraining.tnsm > 1) {
+                player.offlineTraining.tnsm -= player.offlineTraining.tnsm / 3;
             }
-            player.lastTimeOffline = System.currentTimeMillis();
+            player.offlineTraining.lastTimeOffline = System.currentTimeMillis();
         }
     }
 }

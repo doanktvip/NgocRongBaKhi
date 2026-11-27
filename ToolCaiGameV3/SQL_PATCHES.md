@@ -1052,3 +1052,61 @@ ON DUPLICATE KEY UPDATE `star`=VALUES(`star`), `name`=VALUES(`name`), `reward`=V
 DROP TABLE IF EXISTS `reward_black_ball`;
 ```
 
+---
+
+### [2026-11-27] Đồng Bộ Toàn Bộ 251 Chỉ Số item_option_template & Khởi Tạo Lại CSDL nrobakhi Master
+* **Thời gian thực hiện**: 2026-11-27 12:15:00
+* **Tác giả**: AI Agent & User Request
+* **Mục đích**:
+  - Bổ sung toàn bộ 149 Options còn thiếu từ ID 102 đến 250 vào bảng `item_option_template` (tổng cộng đủ 251 options từ 0 đến 250 theo GAME_CONSTANTS_INDEX.md và AWN).
+  - Khắc phục triệt để lỗi `IndexOutOfBoundsException: Index 119 out of bounds for length 101` khi khởi động server.
+  - Reset và nạp toàn bộ cơ sở dữ liệu `nrobakhi.sql` (46 bảng sạch) vào CSDL `nrobakhi` trên MySQL theo lệnh trực tiếp của User.
+* **File liên quan**:
+  - [patch_item_option_template_102_250.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/patch_item_option_template_102_250.sql)
+  - [nrobakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql)
+* **Lệnh hoàn tác (Rollback nếu có)**:
+```sql
+DELETE FROM `item_option_template` WHERE `id` >= 102;
+```
+
+---
+
+### [2026-11-27] Cập Nhật Giá Trị Khởi Tạo Mặc Định Cho Bảng player (vodaisinhtu, ruonggo, giftcode)
+* **Thời gian thực hiện**: 2026-11-27 12:24:00
+* **Tác giả**: AI Agent
+* **Mục đích**:
+  - Khắc phục lỗi `IndexOutOfBoundsException` khi parse `vodaisinhtu` (mảng rỗng `[]` không có đủ 4 phần tử `[false,0,0,0]`).
+  - Khắc phục lỗi `NullPointerException` khi parse `giftcode` (chuỗi rỗng `""` khiến `JSONValue.parse` trả về `null`).
+  - Cập nhật DEFAULT chuẩn cho các cột mảng JSON trong bảng `player`.
+* **Câu lệnh SQL áp dụng**:
+```sql
+ALTER TABLE `player` ALTER COLUMN `vodaisinhtu` SET DEFAULT '[false,0,0,0]';
+ALTER TABLE `player` ALTER COLUMN `ruonggo` SET DEFAULT '[0,50000000,100,0,0]';
+```
+* **Lệnh hoàn tác (Rollback nếu có)**:
+```sql
+ALTER TABLE `player` ALTER COLUMN `vodaisinhtu` SET DEFAULT '[]';
+ALTER TABLE `player` ALTER COLUMN `ruonggo` SET DEFAULT '[]';
+```
+
+---
+
+### [2026-11-27] Xóa Bỏ Hoàn Toàn Cột dailyGift Và Tính Năng Quà Hàng Ngày
+* **Thời gian thực hiện**: 2026-11-27 13:52:00
+* **Tác giả**: AI Agent & User Request
+* **Mục đích**:
+  - Xóa bỏ cột `dailyGift` trong bảng `player` và file `nrobakhi.sql` để tối ưu kích thước CSDL và I/O lưu trữ.
+  - Loại bỏ hoàn toàn tính năng nhận bùa 1h ngẫu nhiên tại Bà Hạt Mít và thông báo chạy ngầm `sendTextTimeDaiLyGift()`.
+  - Xóa 3 file: `ConstDailyGift.java`, `DailyGiftData.java`, `DailyGiftService.java`.
+* **Câu lệnh SQL áp dụng**:
+```sql
+ALTER TABLE `player` DROP COLUMN `dailyGift`;
+```
+* **Lệnh hoàn tác (Rollback nếu có)**:
+```sql
+ALTER TABLE `player` ADD COLUMN `dailyGift` text NOT NULL COMMENT 'Quà điểm danh & quà mốc hàng ngày';
+```
+
+
+
+

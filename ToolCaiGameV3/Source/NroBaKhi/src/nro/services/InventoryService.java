@@ -1,5 +1,6 @@
 package nro.services;
 
+import nro.models.player.equipment.BodySlot;
 import nro.models.item.Item;
 import nro.models.item.Item.ItemOption;
 import nro.models.npc.MabuEgg;
@@ -293,14 +294,11 @@ public class InventoryService {
             return sItem;
         }
 
-        // Kiểm tra các loại item hợp lệ
-        switch (item.template.type) {
-            case 0, 1, 2, 3, 4, 5, 32, 23, 24, 11, 27, 25 -> {
-            }
-            default -> {
-                Service.gI().sendThongBaoOK(player.isPet ? ((Pet) player).master : player, "Trang bị không phù hợp!1");
-                return sItem;
-            }
+        // Kiểm tra loại item hợp lệ theo chuẩn BodySlot mới (0..14)
+        BodySlot slot = BodySlot.getSlotByItemType(item.template.type, player.isPet);
+        if (slot == null) {
+            Service.gI().sendThongBaoOK(player.isPet ? ((Pet) player).master : player, "Trang bị không phù hợp!");
+            return sItem;
         }
 
         // Kiểm tra giới tính của vật phẩm
@@ -311,8 +309,7 @@ public class InventoryService {
 
         // Kiểm tra các vật phẩm có ID đặc biệt
         if (item.getId() == 691 || item.getId() == 692 || item.getId() == 693) {
-            List<Item> itemsBody = player.inventory.itemsBody;
-            if (itemsBody.get(0).isNotNullItem() && itemsBody.get(5).isNotNullItem()) {
+            if (player.inventory.body.has(BodySlot.AO) && player.inventory.body.has(BodySlot.CAI_TRANG)) {
                 Service.gI().sendThongBaoOK(player.isPet ? ((Pet) player).master : player, "Vui lòng cởi áo để có thể sử dụng!");
                 return sItem;
             }
@@ -332,34 +329,8 @@ public class InventoryService {
         }
         handleOption210(item);
         checkOption231(item);
-        int index = -1;
-        switch (item.template.type) {
-            case 0:
-            case 1:
-            case 2:
-            case 3:
-            case 4:
-            case 5:
-                index = item.template.type;
-                break;
-            case 32:
-                index = 6;
-                break;
-            case 23:
-            case 24:
-                index = 9;
-                break;
-            case 11:
-                index = 8;
-                break;
-            case 27:
-                index = 7;
-                break;
-            case 25:
-                index = player.isPet ? 8 : 10;
-                break;
-        }
-        if (player.isPet && (item.template.type == 11 || item.template.type == 25)) {
+        int index = slot.slot;
+        if (player.isPet && (slot == BodySlot.DEO_LUNG || slot == BodySlot.LINH_THU || slot == BodySlot.PET_THEO_SAU)) {
             Pet pet = (Pet) player;
             if (pet.type != 2 && pet.type != 3 && pet.type != 4) {
                 Player recipient = pet.master != null ? pet.master : player;
@@ -368,7 +339,7 @@ public class InventoryService {
             }
         }
 
-        if (player.isPet && (item.template.type == 23 || item.template.type == 24 || item.template.type == 27)) {
+        if (player.isPet && (slot == BodySlot.THU_CUOI || slot == BodySlot.GIAP_TAP_LUYEN)) {
             Player recipient = ((Pet) player).master;
             if (recipient == null) {
                 recipient = player;
@@ -479,8 +450,9 @@ public class InventoryService {
         Item item = player.inventory.itemsBox.get(index);
         if (item.isNotNullItem()) {
             boolean done = false;
-            if (item.template.type >= 0 && item.template.type <= 5 || item.template.type == 32) {
-                Item itemBody = player.inventory.itemsBody.get(item.template.type == 32 ? 6 : item.template.type);
+            BodySlot slot = BodySlot.getSlotByItemType(item.template.type, false);
+            if (slot != null && slot.slot <= 6) {
+                Item itemBody = player.inventory.body.get(slot);
                 if (!itemBody.isNotNullItem()) {
                     if (item.template.gender == player.gender || item.template.gender == 3) {
                         long powerRequire = item.template.strRequire;
@@ -491,7 +463,7 @@ public class InventoryService {
                             }
                         }
                         if (powerRequire <= player.nPoint.power) {
-                            player.inventory.itemsBody.set(item.template.type == 32 ? 6 : item.template.type, item);
+                            player.inventory.body.set(slot, item);
                             player.inventory.itemsBox.set(index, itemBody);
                             done = true;
 

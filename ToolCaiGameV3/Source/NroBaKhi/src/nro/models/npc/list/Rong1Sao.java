@@ -1,6 +1,6 @@
 package nro.models.npc.list;
 import nro.consts.ConstNpc;
-import nro.models.map.timed_map.BlackBallWar;
+import nro.models.map.timed_map.BlackBallWarEvent;
 import nro.models.map.timed_map.BlackBallWarService;
 import nro.models.npc.Npc;
 import nro.models.player.Player;
@@ -33,11 +33,11 @@ public class Rong1Sao extends Npc {
                     if (select == 0) {
                         this.createOtherMenu(player, ConstNpc.MENU_OPTION_PHU_HP,
                                 "Ta sẽ giúp ngươi tăng HP lên mức kinh hoàng, ngươi chọn đi",
-                                "x3 HP\n" + Util.numberToMoney(BlackBallWar.COST_X3) + " vàng",
-                                "x5 HP\n" + Util.numberToMoney(BlackBallWar.COST_X5) + " vàng",
-                                "x7 HP\n" + Util.numberToMoney(BlackBallWar.COST_X7) + " vàng",
-                                "x3 SD\n" + Util.numberToMoney(BlackBallWar.COST_X3) + " vàng",
-                                "x5 SD\n" + Util.numberToMoney(BlackBallWar.COST_X5) + " vàng",
+                                "x3 HP\n" + Util.numberToMoney(BlackBallWarEvent.COST_X3) + " vàng",
+                                "x5 HP\n" + Util.numberToMoney(BlackBallWarEvent.COST_X5) + " vàng",
+                                "x7 HP\n" + Util.numberToMoney(BlackBallWarEvent.COST_X7) + " vàng",
+                                "x3 SD\n" + Util.numberToMoney(BlackBallWarEvent.COST_X3) + " vàng",
+                                "x5 SD\n" + Util.numberToMoney(BlackBallWarEvent.COST_X5) + " vàng",
                                 "Từ chối"
                         );
                     }
@@ -60,15 +60,15 @@ public class Rong1Sao extends Npc {
                     }
                     switch (select) {
                         case 0 ->
-                            BlackBallWarService.gI().xHPKI(player, BlackBallWar.X3);
+                            BlackBallWarService.gI().xHPKI(player, BlackBallWarEvent.X3);
                         case 1 ->
-                            BlackBallWarService.gI().xHPKI(player, BlackBallWar.X5);
+                            BlackBallWarService.gI().xHPKI(player, BlackBallWarEvent.X5);
                         case 2 ->
-                            BlackBallWarService.gI().xHPKI(player, BlackBallWar.X7);
+                            BlackBallWarService.gI().xHPKI(player, BlackBallWarEvent.X7);
                         case 3 ->
-                            BlackBallWarService.gI().xDame(player, BlackBallWar.X3);
+                            BlackBallWarService.gI().xDame(player, BlackBallWarEvent.X3);
                         case 4 ->
-                            BlackBallWarService.gI().xDame(player, BlackBallWar.X5);
+                            BlackBallWarService.gI().xDame(player, BlackBallWarEvent.X5);
                         case 5 ->
                             this.npcChat(player, "Để ta xem ngươi trụ được bao lâu");
                     }

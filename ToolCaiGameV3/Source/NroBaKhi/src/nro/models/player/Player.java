@@ -1,5 +1,11 @@
 package nro.models.player;
 
+import nro.models.player.equipment.BodySlot;
+import nro.models.player.location.PlayerLocation;
+import nro.models.player.minigame.VdstData;
+import nro.models.player.minigame.WoodChestData;
+import nro.models.player.security.AccountProtection;
+import nro.models.player.training.OfflineTrainingData;
 import nro.services.PlayerAppearanceService;
 import java.time.LocalDateTime;
 import nro.utils.Functions;
@@ -45,7 +51,6 @@ import nro.services.PlayerService;
 import nro.services.TaskService;
 import nro.services.map.ChangeMapService;
 import nro.systems.combine.Combine;
-import nro.consts.ConstDailyGift;
 import nro.utils.Logger;
 import nro.utils.Util;
 import java.util.ArrayList;
@@ -58,8 +63,6 @@ import nro.models.map.MaBuHold;
 import nro.models.map.timed_map.MajinBuu14H;
 import nro.services.dungeon.SuperDivineWaterService;
 import nro.systems.matches.dai_hoi_vo_thuat.The23rdMartialArtCongress;
-import nro.services.daily_giftcode.DailyGiftData;
-import nro.services.daily_giftcode.DailyGiftService;
 import nro.services.InventoryService;
 import nro.services.dungeon.NgocRongNamecService;
 import nro.server.Maintenance;
@@ -110,10 +113,11 @@ public class Player implements Runnable {
     public long lastClanCheckIn = 0;        // Thời gian điểm danh bang hội gần nhất
     public LocalDateTime lastCheckIn;       // Mốc điểm danh
 
-    // --- Bảo mật tài khoản & Mã bảo vệ ---
-    public int mbv = 0;                     // Mã bảo vệ (0 là chưa đặt)
-    public boolean baovetaikhoan;           // Trạng thái kích hoạt khóa bảo vệ tài khoản
-    public long mbvtime;                    // Thời gian hiệu lực / mở khóa mã bảo vệ
+    // --- Bảo mật tài khoản & Mini Games (Đối tượng miền OOP) ---
+    public AccountProtection protection;    // [REFACTOR OOP] Quản lý mã PIN bảo vệ tài khoản - baovetaikhoan
+    public VdstData vdst;                   // [REFACTOR OOP] Quản lý Võ Đài Sinh Tử cá nhân - vodaisinhtu
+    public WoodChestData woodChest;         // [REFACTOR OOP] Quản lý Rương Gỗ ĐHVT 23 - ruonggo
+    public OfflineTrainingData offlineTraining; // [REFACTOR OOP] Quản lý ủy thác luyện tập - data_luyentap
 
     // =========================================================================
     // PHẦN 2: CÁC ĐỐI TƯỢNG MIỀN / CẤU TRÚC JSON (DOMAIN AGGREGATES & ENTITIES)
@@ -142,7 +146,6 @@ public class Player implements Runnable {
     public Badges badges;                   // Danh hiệu nhân vật
     public List<BadgesData> dataBadges = new ArrayList<>(); // Dữ liệu danh hiệu đã mở
     public List<BadgesTask> dataTaskBadges = new ArrayList<>(); // Dữ liệu tiến độ nhiệm vụ danh hiệu - dataTaskBadges
-    public List<DailyGiftData> dailyGiftData = new ArrayList<>(); // Dữ liệu điểm danh nhận quà hàng ngày - dailyGift
     public ItemEvent itemEvent;             // Dữ liệu sự kiện vật phẩm (TVGS, Hoa Hồng, Bánh)
 
     // =========================================================================
@@ -226,14 +229,9 @@ public class Player implements Runnable {
     public int timesPerDayCuuSat;           // Số lần cừu sát trong ngày
     public long lastTimeCuuSat;             // Thời điểm cừu sát gần nhất
 
-    // --- Luyện tập Offline & Tự động ---
+    // --- Luyện tập Offline & Tự động (Runtime Animation / State) ---
     public Traning traning;                 // Bộ điều phối luyện tập
-    public int levelLuyenTap;               // Cấp độ luyện tập
     public boolean isThachDau;              // Đang trong trạng thái thách đấu luyện tập
-    public int tnsmLuyenTap;                // Tiềm năng sức mạnh tích lũy khi luyện tập
-    public boolean dangKyTapTuDong;         // Cờ đăng ký tập tự động (Auto Train)
-    public long lastTimeOffline;            // Mốc thời gian bắt đầu offline
-    public int mapIdDangTapTuDong;          // Map đăng ký tập tự động
     public int lastMapOffline;              // Map trước khi offline
     public int lastZoneOffline;             // Khu vực trước khi offline
     public int lastXOffline;                // Tọa độ X trước khi offline
@@ -270,23 +268,12 @@ public class Player implements Runnable {
     // --- Doanh Trại Độc Nhãn ---
     public long lastTimeJoinDT;             // Thời điểm tham gia Doanh Trại gần nhất
 
-    // --- Rương Gỗ & Đại Hội Võ Thuật 23 ---
-    public int levelWoodChest;              // Cấp độ mở rương gỗ
-    public long goldChallenge;              // Vàng đặt cược thách đấu
-    public long rubyChallenge;              // Hồng ngọc đặt cược
-    public long lastTimeRewardWoodChest;    // Thời điểm nhận thưởng rương gỗ gần nhất
+    // --- Rương Gỗ & Đại Hội Võ Thuật 23 (Runtime / Inventory) ---
     public List<Item> itemsWoodChest = new ArrayList<>(); // Danh sách vật phẩm trong rương gỗ
     public int indexWoodChest;              // Chỉ mục ô rương gỗ đang mở
     public List<String> textRuongGo = new ArrayList<>(); // Nội dung ghi chú rương gỗ
-    public long lastTimePKDHVT23;           // Thời điểm PK tại ĐHVT 23 gần nhất
     public boolean isPKDHVT;                // Cờ đang trong trận ĐHVT
     public long martialArtsTournamentWins;  // Số lần vô địch ĐHVT (KOL)
-
-    // --- Võ Đài Sinh Tử (VDST) ---
-    public long lastTimePKVoDaiSinhTu;      // Thời điểm PK Võ Đài Sinh Tử gần nhất
-    public boolean haveRewardVDST;          // Có phần thưởng VDST đang chờ nhận
-    public int thoiVangVoDaiSinhTu;         // Số thỏi vàng thưởng VDST
-    public long timePKVDST;                 // Thời gian trận đấu VDST
 
     // --- Siêu Thần Thủy (STT) & Pocolo ---
     public boolean callBossPocolo;          // Cờ gọi Boss Piccolo
@@ -402,7 +389,7 @@ public class Player implements Runnable {
     public Player() {
         LearnSkill = new LearnSkill();
         lastUseOptionTime = System.currentTimeMillis();
-        location = new Location();
+        location = new PlayerLocation();
         nPoint = new NPoint(this);
         inventory = new Inventory();
         playerSkill = new PlayerSkill(this);
@@ -431,6 +418,10 @@ public class Player implements Runnable {
         dropItem = new DropItem(this);
         event = new PlayerEvent(this);
         badges = new Badges();
+        protection = new AccountProtection();
+        vdst = new VdstData();
+        woodChest = new WoodChestData();
+        offlineTraining = new OfflineTrainingData();
     }
 
     // =========================================================================
@@ -447,6 +438,7 @@ public class Player implements Runnable {
         player.haveTennisSpaceShip = false;         // Cờ sở hữu tàu Tennis (mặc định false)
 
         // Vị trí xuất hiện mặc định theo hành tinh (Trái đất: 39, Namếc: 40, Xayda: 41)
+        player.location.mapId = 39 + gender;        // Map ID xuất hiện ban đầu theo tộc
         player.location.x = 100;                    // Tọa độ x ban đầu tại map nhà
         player.location.y = 384;                    // Tọa độ y ban đầu tại map nhà
         player.mapIdBeforeLogout = 39 + gender;     // Map ID nhà gốc để load khi vào game (39: Trái Đất, 40: Namếc, 41: Xayda)
@@ -612,7 +604,6 @@ public class Player implements Runnable {
                         TaskService.gI().sendUpdateCountSubTask(this);
                         autoSendBadges();
                         BadgesTaskService.updateDoneTask(this);
-                        sendTextTimeDaiLyGift();
                     }
                     if (this.isPl() && this.effectSkill != null && this.effectSkill.isMabuHold) {
                         this.nPoint.subHP(this.nPoint.hpMax / 100);
@@ -922,8 +913,8 @@ public class Player implements Runnable {
     }
 
     public void sendNewPet() {
-        if (isPl() && inventory != null && inventory.itemsBody.get(7) != null) {
-            Item it = inventory.itemsBody.get(7);
+        if (isPl() && inventory != null && inventory.body.has(BodySlot.GIAP_TAP_LUYEN)) {
+            Item it = inventory.body.getGiapTapLuyen();
             if (it != null && it.isNotNullItem() && newPet == null) {
                 if (it.template.head > 0 && it.template.body > 0 && it.template.leg > 0) {
                     PetService.Pet2(this, it.template.head, it.template.body, it.template.leg);
@@ -1297,6 +1288,10 @@ public class Player implements Runnable {
             mobMe = null;
         }
         location = null;
+        protection = null;
+        vdst = null;
+        woodChest = null;
+        offlineTraining = null;
         if (setClothes != null) {
             setClothes.dispose();
             setClothes = null;
@@ -1469,17 +1464,6 @@ public class Player implements Runnable {
             }
         } else {
             System.out.println("[DEBUG] Không có hiệu ứng 7143, không lan ra cho người chơi khác.");
-        }
-    }
-
-    public long lastTimeSendTextTime;
-
-    public void sendTextTimeDaiLyGift() {
-        if (Util.canDoWithTime(lastTimeSendTextTime, 300000)) {
-            if (DailyGiftService.checkDailyGift(this, ConstDailyGift.NHAN_BUA_MIEN_PHI)) {
-                ItemTimeService.gI().sendTextTime(this, itemTime.TEXT_NHAN_BUA_MIEN_PHI, "Nhận ngẫu nhiên bùa 1h mỗi ngày tại Bà Hạt Mít ở vách núi", 30);
-            }
-            lastTimeSendTextTime = System.currentTimeMillis();
         }
     }
 

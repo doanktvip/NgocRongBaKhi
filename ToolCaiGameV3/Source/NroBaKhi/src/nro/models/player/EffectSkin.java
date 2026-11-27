@@ -115,7 +115,7 @@ public class EffectSkin {
                 }
             }
             for (Player pl : players) {
-                Item ct = pl.inventory.itemsBody.get(5);
+                Item ct = pl.inventory.body.getCaiTrang();
                 if (ct.isNotNullItem() && ct.template.id >= 618 && ct.template.id <= 626) {
                     for (Item.ItemOption io : ct.itemOptions) {
                         if (io.optionTemplate.id == 147

@@ -210,7 +210,7 @@ public class The23rdMartialArtCongress {
     }
 
     public void leave() {
-        if (player.levelWoodChest != 12) {
+        if (player.woodChest != null && player.woodChest.level != 12) {
             setTime(0);
             EffectSkillService.gI().removeStun(player);
             Service.gI().sendThongBao(player, "Thua rồi");
@@ -221,8 +221,8 @@ public class The23rdMartialArtCongress {
     }
 
     private void reward() {
-        if (player.levelWoodChest < round) {
-            player.levelWoodChest = round;
+        if (player.woodChest != null && player.woodChest.level < round) {
+            player.woodChest.level = round;
         }
     }
 

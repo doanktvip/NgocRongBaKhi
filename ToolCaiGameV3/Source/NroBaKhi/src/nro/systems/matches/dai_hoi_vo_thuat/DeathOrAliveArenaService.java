@@ -29,13 +29,13 @@ public class DeathOrAliveArenaService {
     public void startChallenge(Player player) {
         Zone zone = getMapChallenge(112);
         if (zone != null) {
-            if (player.inventory.gold >= player.thoiVangVoDaiSinhTu) {
-                player.inventory.gold -= player.thoiVangVoDaiSinhTu;
+            int cost = player.vdst.thoiVang;
+            if (player.inventory.trySubGold(cost)) {
                 InventoryService.gI().sendItemBags(player);
-                player.thoiVangVoDaiSinhTu += 10;
-                player.lastTimePKVoDaiSinhTu = System.currentTimeMillis();
+                player.vdst.thoiVang += 10;
+                player.vdst.lastTimePK = System.currentTimeMillis();
             } else {
-                Service.gI().sendThongBao(player, "Bạn không có đủ ngọc !");
+                Service.gI().sendThongBao(player, "Bạn không có đủ vàng !");
                 return;
             }
             if (!zone.equals(player.zone)) {
@@ -54,7 +54,9 @@ public class DeathOrAliveArenaService {
                 baHatMit.npcChat(player, "Số thứ tự của ngươi là 1 chuẩn bị thi đấu nhé.");
                 Service.gI().releaseCooldownSkill(player);
                 player.isPKDHVT = true;
-                player.lastTimePKDHVT23 = System.currentTimeMillis();
+                if (player.woodChest != null) {
+                    player.woodChest.lastTimePKDHVT23 = System.currentTimeMillis();
+                }
                 vdst.endChallenge = false;
             }, 500);
         } else {

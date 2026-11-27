@@ -22,19 +22,21 @@ public class ThanVuTru extends Npc {
     public void openBaseMenu(Player player) {
         if (canOpenNpc(player)) {
             if (this.mapId == 48) {
-                switch (player.levelLuyenTap) {
+                int level = player.offlineTraining != null ? player.offlineTraining.level : 0;
+                boolean autoTrain = player.offlineTraining != null && player.offlineTraining.autoTrain;
+                switch (level) {
                     case 4 ->
                         this.createOtherMenu(player, ConstNpc.BASE_MENU,
                                 "Thượng đế đưa ngươi đến đây, chắc muốn ta dạy võ chứ gì\nBắt được con khỉ Bubbles rồi hãy tính",
-                                player.dangKyTapTuDong ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động", "Tập luyện\nvới\nBubbles", "Thách đấu\nBubbles", "Di chuyển");
+                                autoTrain ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động", "Tập luyện\nvới\nBubbles", "Thách đấu\nBubbles", "Di chuyển");
                     case 5 ->
                         this.createOtherMenu(player, ConstNpc.BASE_MENU,
                                 "Ta là Thần Vũ Trụ Phương Bắc cai quản khu vực bắc vũ trụ\nnếu thắng được ta, ngươi sẽ được đến\nLãnh Địa Kaio, nơi ở của Thần Linh",
-                                player.dangKyTapTuDong ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động", "Tập luyện\nvới\nThần Vũ Trụ", "Thách đấu\nThần Vũ Trụ", "Di chuyển");
+                                autoTrain ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động", "Tập luyện\nvới\nThần Vũ Trụ", "Thách đấu\nThần Vũ Trụ", "Di chuyển");
                     default ->
                         this.createOtherMenu(player, ConstNpc.BASE_MENU,
                                 "Con mạnh nhất phía bắc vũ trụ này rồi đấy\nnhưng ngoài vũ trụ bao la kia vẫn có những kẻ mạnh hơn nhìu\ncon cần phải tập luyện để mạnh hơn nữa",
-                                player.dangKyTapTuDong ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động", "Tập luyện\nvới\nBubbles", "Tập luyện\nvới\nThần Vũ Trụ", "Di chuyển");
+                                autoTrain ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động", "Tập luyện\nvới\nBubbles", "Tập luyện\nvới\nThần Vũ Trụ", "Di chuyển");
                 }
             }
         }
@@ -45,10 +47,11 @@ public class ThanVuTru extends Npc {
         if (canOpenNpc(player)) {
             if (this.mapId == 48) {
                 if (player.idMark.isBaseMenu()) {
+                    int level = player.offlineTraining != null ? player.offlineTraining.level : 0;
                     switch (select) {
                         case 0 -> {
-                            if (player.dangKyTapTuDong) {
-                                player.dangKyTapTuDong = false;
+                            if (player.offlineTraining != null && player.offlineTraining.autoTrain) {
+                                player.offlineTraining.autoTrain = false;
                                 NpcService.gI().createTutorial(player, tempId, avartar, "Con đã hủy thành công đăng ký tập tự động\ntừ giờ con muốn tập Offline hãy tự đến đây trước");
                                 return;
                             }
@@ -56,7 +59,7 @@ public class ThanVuTru extends Npc {
                                     "Hướng\ndẫn\nthêm", "Đồng ý\n1 ngọc\nmỗi lần", "Không\nđồng ý");
                         }
                         case 1 -> {
-                            switch (player.levelLuyenTap) {
+                            switch (level) {
                                 case 5 ->
                                     this.createOtherMenu(player, 2002, "Con có chắc muốn tập luyện ?\nTập luyện với ta sẽ tăng 640 sức mạnh mỗi phút",
                                             "Đồng ý\nluyện tập", "Không\nđồng ý");
@@ -66,7 +69,7 @@ public class ThanVuTru extends Npc {
                             }
                         }
                         case 2 -> {
-                            switch (player.levelLuyenTap) {
+                            switch (level) {
                                 case 4 ->
                                     this.createOtherMenu(player, 2003, "Con có chắc muốn thách đấu ?\nNếu thắng Khỉ Bubbles sẽ được tập với ta, tăng 640 sức mạnh mỗi phút",
                                             "Đồng ý\ngiao đấu", "Không\nđồng ý");
@@ -88,21 +91,25 @@ public class ThanVuTru extends Npc {
                         case 0 ->
                             NpcService.gI().createTutorial(player, tempId, avartar, ConstNpc.TAP_TU_DONG);
                         case 1 -> {
-                            player.mapIdDangTapTuDong = mapId;
-                            player.dangKyTapTuDong = true;
+                            if (player.offlineTraining != null) {
+                                player.offlineTraining.mapId = mapId;
+                                player.offlineTraining.autoTrain = true;
+                            }
                             NpcService.gI().createTutorial(player, tempId, avartar, "Từ giờ, quá 30 phút Offline con sẽ được tự động luyện tập");
                         }
                     }
 
                 } else if (player.idMark.getIndexMenu() == 2002) {
-                    switch (player.levelLuyenTap) {
+                    int level = player.offlineTraining != null ? player.offlineTraining.level : 0;
+                    switch (level) {
                         case 5 ->
                             TrainingService.gI().callBoss(player, BossID.THAN_VU_TRU, false);
                         default ->
                             TrainingService.gI().callBoss(player, BossID.KHI_BUBBLES, false);
                     }
                 } else if (player.idMark.getIndexMenu() == 2003) {
-                    switch (player.levelLuyenTap) {
+                    int level = player.offlineTraining != null ? player.offlineTraining.level : 0;
+                    switch (level) {
                         case 4 ->
                             TrainingService.gI().callBoss(player, BossID.KHI_BUBBLES, true);
                         case 5 ->

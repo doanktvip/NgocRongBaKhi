@@ -22,8 +22,9 @@ public class ToSuKaio extends Npc {
         if (canOpenNpc(player)) {
             String message = String.format("Tập luyện với Tổ sư Kaio sẽ tăng %s sức mạnh mỗi phút, có thể tăng giảm tùy vào khả năng đánh quái của con",
                     Util.formatNumber(TrainingService.gI().getTnsmMoiPhut(player)));
-            String autoTrainingOption = player.dangKyTapTuDong ? "Hủy đăng ký tập tự động" : "Đăng ký tập tự động";
-            String autoTrainingMessage = player.dangKyTapTuDong ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động";
+            boolean autoTrain = player.offlineTraining != null && player.offlineTraining.autoTrain;
+            String autoTrainingOption = autoTrain ? "Hủy đăng ký tập tự động" : "Đăng ký tập tự động";
+            String autoTrainingMessage = autoTrain ? "Hủy đăng\nký tập\ntự động" : "Đăng ký\ntập\ntự động";
 
             this.createOtherMenu(player, ConstNpc.BASE_MENU, message,
                     autoTrainingMessage, "Đồng ý\nluyện tập", "Nâng\nGiới hạn\nSức mạnh", "Không\nđồng ý");
@@ -142,8 +143,8 @@ public class ToSuKaio extends Npc {
     }
 
     private void handleAutoTrainingMenu(Player player) {
-        if (player.dangKyTapTuDong) {
-            player.dangKyTapTuDong = false;
+        if (player.offlineTraining != null && player.offlineTraining.autoTrain) {
+            player.offlineTraining.autoTrain = false;
             NpcService.gI().createTutorial(player, tempId, avartar, "Con đã hủy thành công đăng ký tập tự động\nTừ giờ con muốn tập Offline hãy tự đến đây trước");
         } else {
             showAutoTrainingRegistrationMenu(player);
@@ -161,8 +162,10 @@ public class ToSuKaio extends Npc {
             case 0 ->
                 NpcService.gI().createTutorial(player, tempId, avartar, ConstNpc.TAP_TU_DONG);
             case 1 -> {
-                player.mapIdDangTapTuDong = mapId;
-                player.dangKyTapTuDong = true;
+                if (player.offlineTraining != null) {
+                    player.offlineTraining.mapId = mapId;
+                    player.offlineTraining.autoTrain = true;
+                }
                 NpcService.gI().createTutorial(player, tempId, avartar, "Từ giờ, quá 30 phút Offline con sẽ được tự động luyện tập");
             }
         }

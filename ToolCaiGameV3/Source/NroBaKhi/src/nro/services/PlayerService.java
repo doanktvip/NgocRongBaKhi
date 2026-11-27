@@ -1,6 +1,5 @@
 package nro.services;
 
-import nro.services.daily_giftcode.DailyGiftService;
 import nro.repositories.AccountRepository;
 import nro.data.LocalManager;
 import java.time.Instant;
@@ -335,7 +334,6 @@ public class PlayerService {
         if (Util.compareDay(Date.from(Instant.now()), player.firstTimeLogin)) {
             player.firstTimeLogin = Date.from(Instant.now());
             BadgesTaskService.createAndResetTask(player);
-            DailyGiftService.addAndReset(player);
             player.event.luotNhanNgocMienPhi = 1;
             player.event.luotNhanCapsuleBang = 1;
             player.lastCheckIn = null;

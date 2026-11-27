@@ -15,8 +15,6 @@ import nro.systems.combine.CombineService;
 import nro.systems.combine.CheTaoCuonSachCu;
 import nro.systems.combine.DoiSachTuyetKy;
 import nro.systems.combine.NangCapVatPham;
-import nro.consts.ConstDailyGift;
-import nro.services.daily_giftcode.DailyGiftService;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -49,31 +47,31 @@ public class BaHatMit extends Npc {
                     );
 
                 case 112 -> {
-                    if (Util.isAfterMidnight(player.lastTimePKVoDaiSinhTu)) {
-                        player.haveRewardVDST = false;
-                        player.thoiVangVoDaiSinhTu = 0;
+                    if (Util.isAfterMidnight(player.vdst.lastTimePK)) {
+                        player.vdst.resetDaily();
                     }
-                    if (player.haveRewardVDST) {
+                    if (player.vdst.haveReward) {
                         this.createOtherMenu(player, ConstNpc.BASE_MENU,
                                 "Đây là phần thưởng cho con.",
                                 "1 vệ tinh\nngẫu nhiên");
                         return;
                     }
+                    int thoiVang = player.vdst.thoiVang;
                     if (DeathOrAliveArenaManager.gI().getVDST(player.zone) != null) {
                         if (DeathOrAliveArenaManager.gI().getVDST(player.zone).getPlayer().equals(player)) {
                             this.createOtherMenu(player, ConstNpc.BASE_MENU,
                                     "Ngươi muốn hủy đăng ký thi đấu võ đài?",
-                                    "Top 100", "Đồng ý\n" + player.thoiVangVoDaiSinhTu + " thỏi vàng", "Từ chối", "Về\nđảo rùa");
+                                    "Top 100", "Đồng ý\n" + thoiVang + " thỏi vàng", "Từ chối", "Về\nđảo rùa");
                             return;
                         }
                         this.createOtherMenu(player, ConstNpc.BASE_MENU,
                                 "Ngươi muốn đăng ký thi đấu võ đài?\nnhiều phần thưởng giá trị đang đợi ngươi đó",
-                                "Top 100", "Bình chọn", "Đồng ý\n" + player.thoiVangVoDaiSinhTu + " thỏi vàng", "Từ chối", "Về\nđảo rùa");
+                                "Top 100", "Bình chọn", "Đồng ý\n" + thoiVang + " thỏi vàng", "Từ chối", "Về\nđảo rùa");
                         return;
                     }
                     this.createOtherMenu(player, ConstNpc.BASE_MENU,
                             "Ngươi muốn đăng ký thi đấu võ đài?\nnhiều phần thưởng giá trị đang đợi ngươi đó",
-                            "Top 100", "Đồng ý\n" + player.thoiVangVoDaiSinhTu + " thỏi vàng", "Từ chối", "Về\nđảo rùa");
+                            "Top 100", "Đồng ý\n" + thoiVang + " thỏi vàng", "Từ chối", "Về\nđảo rùa");
                 }
                 case 174 ->
                     this.createOtherMenu(player, ConstNpc.BASE_MENU,
@@ -110,16 +108,11 @@ public class BaHatMit extends Npc {
                         ));
                     }
 
-                    // Thêm mục BT3 ở CUỐI danh sách (case 7 trong handler)
+                    // Thêm mục BT3 ở CUỐI danh sách (case 6 trong handler)
                     if (hasBt2 || hasBt3) {
                         menu.add(hasBt3
                                 ? "Mở chỉ số\nBông tai\nPorata cấp\n3"
                                 : "Nâng cấp\nBông tai\nPorata cấp\n3");
-                    }
-
-                    // Thêm thưởng bùa nếu còn lượt hôm nay (đặt lên đầu để case 0 vẫn là thưởng bùa)
-                    if (DailyGiftService.checkDailyGift(player, ConstDailyGift.NHAN_BUA_MIEN_PHI)) {
-                        menu.add(0, "Thưởng\nBùa 1h\nngẫu nhiên");
                     }
 
                     this.createOtherMenu(player, ConstNpc.BASE_MENU, "Ngươi tìm ta có việc gì?", menu.toArray(new String[0]));
@@ -204,7 +197,7 @@ public class BaHatMit extends Npc {
                 }
                 case 112 -> {
                     if (player.idMark.isBaseMenu()) {
-                        if (player.haveRewardVDST) {
+                        if (player.vdst.haveReward) {
                             switch (select) {
                                 case 0 -> {
                                     if (InventoryService.gI().getCountEmptyBag(player) > 0) {
@@ -213,7 +206,7 @@ public class BaHatMit extends Npc {
                                         InventoryService.gI().addItemBag(player, item);
                                         InventoryService.gI().sendItemBags(player);
                                         Service.gI().sendThongBao(player, "Bạn nhận được " + item.template.name);
-                                        player.haveRewardVDST = false;
+                                        player.vdst.haveReward = false;
                                     } else {
                                         Service.gI().sendThongBao(player, "Hành trang không còn chỗ trống, không thể nhặt thêm");
                                     }
@@ -313,27 +306,13 @@ public class BaHatMit extends Npc {
                 }
                 case 42, 43, 44, 84 -> {
                     if (player.idMark.isBaseMenu()) {
-                        if (!DailyGiftService.checkDailyGift(player, ConstDailyGift.NHAN_BUA_MIEN_PHI)) {
-                            select++;
-                        }
                         if (!InventoryService.gI().findItem(player, 454) && !InventoryService.gI().findItem(player, 921)) {
-                            if (select >= 4) {
+                            if (select >= 3) {
                                 select++;
                             }
                         }
                         switch (select) {
                             case 0:
-                                if (DailyGiftService.checkDailyGift(player, ConstDailyGift.NHAN_BUA_MIEN_PHI)) {
-                                    int idItem = Util.nextInt(213, 219);
-                                    player.charms.addTimeCharms(idItem, 60);
-                                    Item bua = ItemService.gI().createNewItem((short) idItem);
-                                    Service.gI().sendThongBao(player, "Bạn vừa nhận thưởng " + bua.template.name);
-                                    DailyGiftService.updateDailyGift(player, ConstDailyGift.NHAN_BUA_MIEN_PHI);
-                                } else {
-                                    Service.gI().sendThongBao(player, "Hôm nay bạn đã nhận bùa miễn phí rồi!!!");
-                                }
-                                break;
-                            case 1:
                                 createOtherMenu(player, ConstNpc.MENU_SACH_TUYET_KY, "Ta có thể giúp gì cho ngươi ?",
                                         "Đóng thành\nSách cũ",
                                         "Đổi Sách\nTuyệt kỹ",
@@ -343,29 +322,29 @@ public class BaHatMit extends Npc {
                                         "Hồi phục\nSách",
                                         "Phân rã\nSách");
                                 break;
-                            case 2:
+                            case 1:
                                 createOtherMenu(player, ConstNpc.MENU_OPTION_SHOP_BUA, "Bùa của ta rất lợi hại, nhìn ngươi yếu đuối thế này, chắc muốn mua bùa để " + "mạnh mẽ à, mua không ta bán cho, xài rồi lại thích cho mà xem.",
                                         "Bùa\n1 giờ",
                                         "Bùa\n8 giờ",
                                         "Bùa\n1 tháng", "Đóng");
                                 break;
-                            case 3:
+                            case 2:
                                 CombineService.gI().openTabCombine(player, CombineService.NANG_CAP_VAT_PHAM);
                                 break;
-                            case 4:
+                            case 3:
                                 if (InventoryService.gI().findItemBongTaiCap2(player)) {
                                     CombineService.gI().openTabCombine(player, CombineService.NANG_CHI_SO_BONG_TAI);
                                 } else {
                                     CombineService.gI().openTabCombine(player, CombineService.NANG_CAP_BONG_TAI);
                                 }
                                 break;
-                            case 5:
+                            case 4:
                                 CombineService.gI().openTabCombine(player, CombineService.LAM_PHEP_NHAP_DA);
                                 break;
-                            case 6:
+                            case 5:
                                 CombineService.gI().openTabCombine(player, CombineService.NHAP_NGOC_RONG);
                                 break;
-                            case 7: {
+                            case 6: {
                                 boolean hasBt3 = InventoryService.gI().findItem(player, 1819);
                                 boolean hasBt2 = InventoryService.gI().findItemBongTaiCap2(player) || InventoryService.gI().findItem(player, 921);
                                 if (hasBt3) {

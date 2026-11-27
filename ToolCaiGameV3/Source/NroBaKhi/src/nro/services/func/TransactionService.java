@@ -56,7 +56,7 @@ public class TransactionService implements Runnable {
             int playerId = -1;
             Player plMap = null;
             Trade trade = PLAYER_TRADE.get(pl);
-            if (pl.baovetaikhoan) {
+            if (pl.protection != null && pl.protection.isLocked()) {
                 Service.gI().sendThongBao(pl, "Chức năng bảo vệ đã được bật. Bạn vui lòng kiểm tra lại");
                 return;
             }

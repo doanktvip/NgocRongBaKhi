@@ -182,8 +182,8 @@ public class DeathOrAliveArena {
     }
 
     private void champion() {
-        if (player.timePKVDST == 0 || player.timePKVDST > timeTotal) {
-            player.timePKVDST = timeTotal;
+        if (player.vdst != null && (player.vdst.timePK == 0 || player.vdst.timePK > timeTotal)) {
+            player.vdst.timePK = timeTotal;
         }
         endChallenge();
         npc.npcChat(player, "Đây là phần thưởng cho con.");
@@ -201,7 +201,9 @@ public class DeathOrAliveArena {
     }
 
     private void reward() {
-        player.haveRewardVDST = true;
+        if (player.vdst != null) {
+            player.vdst.haveReward = true;
+        }
     }
 
     private void traThuongHatMit(boolean playerWin) {

@@ -167,12 +167,12 @@ Mặc định khi tạo mới là `[0, 0, 0]`.
 #### (11) `data_charm` — Bùa Hạt Mít (10 phần tử Timestamp hết hạn ms)
 Định dạng: `[tdTriTue, tdManhMe, tdDaTrau, tdOaiHung, tdBatTu, tdDeoDai, tdThuHut, tdDeTu, tdTriTue3, tdTriTue4]`
 
-#### (12) `data_black_ball` — Phần thưởng Ngọc Rồng Sao Đen (Mảng 8 phần tử chuẩn mới)
-Định dạng chuẩn mới: `[timeExpire, s1, s2, s3, s4, s5, s6, s7]`
-* **`[0]` (`long`)**: `player.rewardBlackBall.timeOutOfDateReward` — Mốc timestamp hết hạn chung (ms) của bộ ngọc rồng sao đen (22 tiếng = 79.200.000 ms, kết thúc vào 19h00 hôm sau). Nếu bằng `0` hoặc nhỏ hơn thời gian hiện tại thì toàn bộ sao hết hạn.
-* **`[1..7]` (`int`)**: Trạng thái đoạt được từ 1 Sao Đen đến 7 Sao Đen (`1` = đã đoạt được trong sự kiện, `0` = chưa đoạt được).
-* Mặc định khi tạo mới hoặc hết hạn: `[0, 0, 0, 0, 0, 0, 0, 0]`.
-* **Tương thích ngược**: Code nạp trong `PlayerRepository.java` tự động nhận diện cả định dạng cũ (mảng 7 chuỗi JSON con `"[time, lastTime, quantily]"`) và định dạng mới 8 phần tử số. Khi người chơi thoát game, dữ liệu sẽ được lưu tự động theo chuẩn mới 8 phần tử.
+#### (12) `data_black_ball` — Phần thưởng Ngọc Rồng Sao Đen (Mảng 7 phần tử chuẩn Daily Reset)
+Định dạng chuẩn mới: `[s1, s2, s3, s4, s5, s6, s7]`
+* **`[0..6]` (`int`)**: Trạng thái đoạt được từ 1 Sao Đen đến 7 Sao Đen (`1` = đã đoạt được trong sự kiện, `0` = chưa đoạt được).
+* **Cơ chế thời hạn (Daily Reset)**: Không lưu timestamp hết hạn trong DB. Toàn bộ phần thưởng ngọc sao đen có hiệu lực từ 21h00 tối nay đến trước 20h00 tối mai. Đúng **20h00 hàng ngày** (`BlackBallWarEvent.onEventStart()`), toàn bộ ngọc của người chơi trên RAM và dưới DB tự động reset về `[0,0,0,0,0,0,0]` để chuẩn bị cho đợt đại chiến mới.
+* Mặc định khi tạo mới hoặc reset: `[0, 0, 0, 0, 0, 0, 0]`.
+* **Tương thích ngược**: Code nạp trong `RewardBlackBall.java` tự động nhận diện cả định dạng 7 chuỗi JSON con cũ và định dạng 8 phần tử trung gian. Khi người chơi thoát game, dữ liệu sẽ được lưu tự động theo chuẩn mới 7 phần tử số nguyên.
 
 #### (13) Các Cột JSON Tính Năng Phụ & Sự Kiện Khác
 * **`checkNhanQua` (3 phần tử)**: `[luotNhanNgocMienPhi, luotNhanCapsuleBang, lastCheckInIsoString]` (Mặc định: `[1,1,"1970-01-01T00:00:00"]`).
@@ -194,7 +194,6 @@ Mặc định khi tạo mới là `[0, 0, 0]`.
 * **`data_card` (Sách sưu tầm Radar)**: Mảng các JSON Object `{"id":short, "amount":byte, "max":byte, "level":byte, "option":[{"id":int, "param":int, "active":byte}], "used":byte}`.
 * **`dataBadges`**: Mảng các JSON Object `{"idBadGes":int, "timeofUseBadges":long, "isUse":boolean}`.
 * **`dataTaskBadges`**: Mảng các JSON Object `{"id":int, "count":int, "countMax":int, "idBadgesReward":int}`.
-* **`dailyGift`**: Mảng các JSON Object `{"id":byte, "daNhan":boolean}`.
 * **`nhiem_vu_kol` (Chuẩn Gson POJO `KOLProgressData`)**: JSON Object `{"kolQuestStage":int, "kolVIPQuestStage":int, "destronGas70CompletionCount":int, "martialArtsTournamentWins":int, "dailySuperHardQuestCompletionCount":int, "bossBabyDefeatParticipationCount":int, "monsterKillCountAutoTrain":long}`.
 
 ---

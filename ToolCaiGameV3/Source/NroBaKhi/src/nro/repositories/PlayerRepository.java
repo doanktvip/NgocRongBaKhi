@@ -38,6 +38,13 @@ import nro.models.player.NPoint;
 import nro.models.player.Pet;
 import nro.models.player.Player;
 import nro.models.player.RewardBlackBall;
+import nro.models.player.inventory.WardrobeBox;
+import nro.models.player.inventory.WardrobeTab;
+import nro.models.player.minigame.VdstData;
+import nro.models.player.minigame.WoodChestData;
+import nro.models.player.security.AccountProtection;
+import nro.models.player.training.OfflineTrainingData;
+import nro.models.player.wallet.PlayerWallet;
 import nro.models.player.badges.BadgesData;
 import nro.models.player.system.AntiLogin;
 import nro.models.player.system.Template.AchievementQuest;
@@ -62,8 +69,6 @@ import nro.services.ItemService;
 import nro.services.PlayerService;
 import nro.services.Service;
 import nro.services.TaskService;
-import nro.services.daily_giftcode.DailyGiftData;
-import nro.services.daily_giftcode.DailyGiftService;
 import nro.services.map.ChangeMapService;
 import nro.services.map.MapService;
 import nro.repositories.interfaces.IPlayerRepository;
@@ -95,7 +100,7 @@ public class PlayerRepository implements IPlayerRepository {
             + "items_box_lucky_round, items_daban, skills, skills_shortcut, data_intrinsic, data_charm, "
             + "data_item_time, pet, data_magic_tree, data_mabu_egg, data_duahau_egg, data_black_ball, "
             + "data_task, data_side_task, data_clan_task, data_achievement, dataTaskBadges, nhiem_vu_kol, "
-            + "data_card, data_luyentap, dailyGift, vodaisinhtu, ruonggo, friends, enemies, baovetaikhoan, "
+            + "data_card, data_luyentap, vodaisinhtu, ruonggo, friends, enemies, baovetaikhoan, "
             + "captcha, giftcode, notify, have_tennis_space_ship";
 
     public static PlayerRepository gI() {
@@ -124,104 +129,35 @@ public class PlayerRepository implements IPlayerRepository {
     // =========================================================================
 
     public static String serializeInventory(Inventory inv) {
-        JSONArray arr = new JSONArray();
-        long maxGold = inv.getLimitGold();
-        long gold = inv.gold > maxGold ? maxGold : inv.gold;
-        arr.add(gold);
-        arr.add(inv.gem);
-        arr.add(inv.ruby);
-        arr.add(inv.coupon);
-        arr.add(inv.pointBoss > 0 ? inv.pointBoss : inv.event);
-        return arr.toJSONString();
+        return PlayerInventoryDAO.serializeInventory(inv);
     }
 
     public static String serializeLocation(Location loc, int mapId) {
-        return serializeLocation(loc, mapId, loc.x, loc.y);
+        return PlayerPointDAO.serializeLocation(loc, mapId);
     }
 
     public static String serializeLocation(Location loc, int mapId, int x, int y) {
-        JSONArray arr = new JSONArray();
-        arr.add(mapId);
-        arr.add(x);
-        arr.add(y);
-        return arr.toJSONString();
+        return PlayerPointDAO.serializeLocation(loc, mapId, x, y);
     }
 
     public static String serializePoint(NPoint np) {
-        return serializePoint(np, np.hp, np.mp);
+        return PlayerPointDAO.serializePoint(np);
     }
 
     public static String serializePoint(NPoint np, long hp, long mp) {
-        JSONArray arr = new JSONArray();
-        arr.add(np.limitPower);
-        arr.add(np.power);
-        arr.add(np.tiemNang);
-        arr.add(np.stamina);
-        arr.add(np.maxStamina);
-        arr.add(np.hpg);
-        arr.add(np.mpg);
-        arr.add(np.dameg);
-        arr.add(np.defg);
-        arr.add(np.critg);
-        arr.add(np.critdragon);
-        arr.add(0);
-        arr.add(hp);
-        arr.add(mp);
-        return arr.toJSONString();
+        return PlayerPointDAO.serializePoint(np, hp, mp);
     }
 
     public static String serializeMagicTree(MagicTree mt) {
-        JSONArray arr = new JSONArray();
-        if (mt != null) {
-            arr.add(mt.level);
-            arr.add(mt.currPeas);
-            arr.add(mt.isUpgrade ? 1 : 0);
-            arr.add(mt.lastTimeHarvest);
-            arr.add(mt.lastTimeUpgrade);
-        } else {
-            long now = System.currentTimeMillis();
-            arr.add(1);
-            arr.add(5);
-            arr.add(0);
-            arr.add(now);
-            arr.add(now);
-        }
-        return arr.toJSONString();
+        return PlayerPointDAO.serializeMagicTree(mt);
     }
 
     public static String serializeItems(List<Item> items) {
-        JSONArray arr = new JSONArray();
-        if (items != null) {
-            for (Item item : items) {
-                JSONArray dataItem = new JSONArray();
-                JSONArray opt = new JSONArray();
-                if (item != null && item.isNotNullItem()) {
-                    dataItem.add(item.template.id);
-                    dataItem.add(item.quantity);
-                    JSONArray options = new JSONArray();
-                    if (item.itemOptions != null) {
-                        for (Item.ItemOption io : item.itemOptions) {
-                            opt.add(io.optionTemplate.id);
-                            opt.add(io.param);
-                            options.add(opt.toJSONString());
-                            opt.clear();
-                        }
-                    }
-                    dataItem.add(options.toJSONString());
-                } else {
-                    dataItem.add(-1);
-                    dataItem.add(0);
-                    dataItem.add(opt.toJSONString());
-                }
-                dataItem.add(item != null ? item.createTime : System.currentTimeMillis());
-                arr.add(dataItem.toJSONString());
-            }
-        }
-        return arr.toJSONString();
+        return PlayerInventoryDAO.serializeItems(items);
     }
 
     public static String serializeItemsBoxCaiTrang(List<Item> items) {
-        return serializeItems(items);
+        return PlayerInventoryDAO.serializeItemsBoxCaiTrang(items);
     }
 
     public static String serializeFriends(List<Friend> friends) {
@@ -261,140 +197,27 @@ public class PlayerRepository implements IPlayerRepository {
     }
 
     public static String serializeIntrinsic(IntrinsicPlayer ip) {
-        JSONArray arr = new JSONArray();
-        if (ip != null && ip.intrinsic != null) {
-            arr.add(ip.intrinsic.id);
-            arr.add(ip.intrinsic.param1);
-            arr.add(ip.countOpen);
-        } else {
-            arr.add(0);
-            arr.add(0);
-            arr.add(0);
-        }
-        return arr.toJSONString();
+        return PlayerItemTimeDAO.serializeIntrinsic(ip);
     }
 
     public static String serializeItemTime(ItemTime it) {
-        JSONArray arr = new JSONArray();
-        if (it != null) {
-            arr.add((it.isUseBoHuyet ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - it.lastTimeBoHuyet)) : 0));
-            arr.add((it.isUseBoHuyet2 ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - it.lastTimeBoHuyet2)) : 0));
-            arr.add((it.isUseBoKhi ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - it.lastTimeBoKhi)) : 0));
-            arr.add((it.isUseBoKhi2 ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - it.lastTimeBoKhi2)) : 0));
-            arr.add((it.isUseGiapXen ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - it.lastTimeGiapXen)) : 0));
-            arr.add((it.isUseGiapXen2 ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - it.lastTimeGiapXen2)) : 0));
-            arr.add((it.isUseCuongNo ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - it.lastTimeCuongNo)) : 0));
-            arr.add((it.isUseCuongNo2 ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - it.lastTimeCuongNo2)) : 0));
-            arr.add((it.isUseAnDanh ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - it.lastTimeAnDanh)) : 0));
-            arr.add((it.isUseAnDanh2 ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - it.lastTimeAnDanh2)) : 0));
-            arr.add((it.isOpenPower ? (ItemTime.TIME_OPEN_POWER - (System.currentTimeMillis() - it.lastTimeOpenPower)) : 0));
-            arr.add((it.isUseMayDo ? (ItemTime.TIME_MAY_DO - (System.currentTimeMillis() - it.lastTimeUseMayDo)) : 0));
-            arr.add((it.isUseCoBonLa ? (ItemTime.TIME_CO_BON_LA - (System.currentTimeMillis() - it.lastTimeUseCoBonLa)) : 0));
-            arr.add((it.isUseKhoBauX2 ? (ItemTime.TIME_MAY_DO - (System.currentTimeMillis() - it.lastTimeUseKhoBauX2)) : 0));
-            arr.add((it.isUseBuaSanta ? (ItemTime.TIME_BUA_SANTA - (System.currentTimeMillis() - it.lastTimeBuaSanta)) : 0));
-            arr.add((it.isEatMeal ? (ItemTime.TIME_EAT_MEAL - (System.currentTimeMillis() - it.lastTimeEatMeal)) : 0));
-            arr.add(it.iconMeal);
-            arr.add((it.isUseTDLT ? ((it.timeTDLT - (System.currentTimeMillis() - it.lastTimeUseTDLT)) / 60 / 1000) : 0));
-            arr.add((it.isUseCMS ? (ItemTime.TIME_CMS - (System.currentTimeMillis() - it.lastTimeUseCMS)) : 0));
-            arr.add((it.isUseGTPT ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - it.lastTimeUseGTPT)) : 0));
-            arr.add((it.isUseDK ? (ItemTime.TIME_DK - (System.currentTimeMillis() - it.lastTimeUseDK)) : 0));
-            arr.add((it.isUseRX ? ((it.timeRX - (System.currentTimeMillis() - it.lastTimeUseRX)) / 60 / 1000) : 0));
-            arr.add((it.isEatMeal2 ? (ItemTime.TIME_EAT_MEAL - (System.currentTimeMillis() - it.lastTimeEatMeal2)) : 0));
-            arr.add(it.iconMeal2);
-            arr.add(0);
-            arr.add((it.isUseNCD ? (ItemTime.TIME_NCD - (System.currentTimeMillis() - it.lastTimeUseNCD)) : 0));
-            arr.add((it.isUseNuocMia1 ? (ItemTime.TIME_NUOC_MIA1 - (System.currentTimeMillis() - it.lastTimeUseNuocMia1)) : 0));
-            arr.add((it.isUseNuocMia2 ? (ItemTime.TIME_NUOC_MIA2 - (System.currentTimeMillis() - it.lastTimeUseNuocMia2)) : 0));
-            arr.add((it.isUseNuocMia3 ? (ItemTime.TIME_NUOC_MIA3 - (System.currentTimeMillis() - it.lastTimeUseNuocMia3)) : 0));
-            arr.add((it.isUseKilis ? (ItemTime.TIME_KILIS - (System.currentTimeMillis() - it.lastTimeUseKilis)) : 0));
-            arr.add(0);
-            arr.add(0);
-        } else {
-            for (int i = 0; i < 32; i++) {
-                arr.add(0);
-            }
-        }
-        return arr.toJSONString();
+        return PlayerItemTimeDAO.serializeItemTime(it);
     }
 
     public static String serializeTask(TaskPlayer tp) {
-        JSONArray arr = new JSONArray();
-        if (tp != null && tp.taskMain != null) {
-            arr.add(tp.taskMain.id);
-            arr.add(tp.taskMain.index);
-            int count = (tp.taskMain.subTasks != null && tp.taskMain.index < tp.taskMain.subTasks.size())
-                    ? tp.taskMain.subTasks.get(tp.taskMain.index).count : 0;
-            arr.add(count);
-            arr.add(tp.taskMain.lastTime);
-        } else {
-            arr.add((Manager.TEST) ? 28 : 0);
-            arr.add(0);
-            arr.add(0);
-            arr.add(0L);
-        }
-        return arr.toJSONString();
+        return PlayerTaskDAO.serializeTask(tp);
     }
 
     public static String serializeSideTask(SideTask st) {
-        JSONArray arr = new JSONArray();
-        if (st != null) {
-            arr.add(st.template != null ? st.template.id : -1);
-            arr.add(st.receivedTime);
-            arr.add(st.count);
-            arr.add(st.maxCount);
-            arr.add(st.leftTask);
-            arr.add(st.level);
-        } else {
-            arr.add(-1);
-            arr.add(0);
-            arr.add(0);
-            arr.add(0);
-            arr.add(20);
-            arr.add(0);
-        }
-        return arr.toJSONString();
+        return PlayerTaskDAO.serializeSideTask(st);
     }
 
     public static String serializeClanTask(ClanTask ct) {
-        JSONArray arr = new JSONArray();
-        if (ct != null) {
-            arr.add(ct.template != null ? ct.template.id : -1);
-            arr.add(ct.receivedTime);
-            arr.add(ct.count);
-            arr.add(ct.maxCount);
-            arr.add(ct.leftTask);
-            arr.add(ct.level);
-        } else {
-            arr.add(-1);
-            arr.add(0);
-            arr.add(0);
-            arr.add(0);
-            arr.add(0);
-            arr.add(0);
-        }
-        return arr.toJSONString();
+        return PlayerTaskDAO.serializeClanTask(ct);
     }
 
     public static String serializeCharms(Charms ch) {
-        JSONArray arr = new JSONArray();
-        if (ch != null) {
-            arr.add(ch.tdTriTue);
-            arr.add(ch.tdManhMe);
-            arr.add(ch.tdDaTrau);
-            arr.add(ch.tdOaiHung);
-            arr.add(ch.tdBatTu);
-            arr.add(ch.tdDeoDai);
-            arr.add(ch.tdThuHut);
-            arr.add(ch.tdDeTu);
-            arr.add(ch.tdTriTue3);
-            arr.add(ch.tdTriTue4);
-        } else {
-            long now = System.currentTimeMillis();
-            for (int i = 0; i < 10; i++) {
-                arr.add(now);
-            }
-        }
-        return arr.toJSONString();
+        return PlayerItemTimeDAO.serializeCharms(ch);
     }
 
     public static String serializeSkills(PlayerSkill ps) {
@@ -423,84 +246,15 @@ public class PlayerRepository implements IPlayerRepository {
     }
 
     public static String serializeMabuEgg(MabuEgg me) {
-        JSONArray arr = new JSONArray();
-        if (me != null) {
-            arr.add(me.lastTimeCreate);
-            arr.add(me.timeDone);
-        }
-        return arr.toJSONString();
+        return PlayerPetDAO.serializeMabuEgg(me);
     }
 
     public static String serializeDuaHauEgg(DuaHauEgg dhe) {
-        JSONArray arr = new JSONArray();
-        if (dhe != null) {
-            arr.add(dhe.lastTimeCreate);
-            arr.add(dhe.timeDone);
-        }
-        return arr.toJSONString();
+        return PlayerPetDAO.serializeDuaHauEgg(dhe);
     }
 
     public static String serializePet(Player pl) {
-        if (pl == null || pl.pet == null) {
-            return "[]";
-        }
-        JSONArray arr = new JSONArray();
-        // petInfo
-        JSONArray info = new JSONArray();
-        info.add(pl.pet.typePet);
-        info.add(pl.pet.gender);
-        info.add(pl.pet.name);
-        info.add(pl.fusion != null ? pl.fusion.typeFusion : 0);
-        int timeLeftFusion = (pl.fusion != null) ? (int) (Fusion.TIME_FUSION - (System.currentTimeMillis() - pl.fusion.lastTimeFusion)) : 0;
-        info.add(timeLeftFusion < 0 ? 0 : timeLeftFusion);
-        info.add(pl.pet.status);
-        String petInfo = info.toJSONString();
-
-        // petPoint
-        JSONArray point = new JSONArray();
-        point.add(pl.pet.nPoint.limitPower);
-        point.add(pl.pet.nPoint.power);
-        point.add(pl.pet.nPoint.tiemNang);
-        point.add(pl.pet.nPoint.stamina);
-        point.add(pl.pet.nPoint.maxStamina);
-        point.add(pl.pet.nPoint.hpg);
-        point.add(pl.pet.nPoint.mpg);
-        point.add(pl.pet.nPoint.dameg);
-        point.add(pl.pet.nPoint.defg);
-        point.add(pl.pet.nPoint.critg);
-        point.add(pl.pet.nPoint.hp);
-        point.add(pl.pet.nPoint.mp);
-        String petPoint = point.toJSONString();
-
-        // petBody
-        String petBody = serializeItems(pl.pet.inventory.itemsBody);
-
-        // petSkill
-        JSONArray petSkills = new JSONArray();
-        if (pl.pet.playerSkill != null && pl.pet.playerSkill.skills != null) {
-            for (Skill s : pl.pet.playerSkill.skills) {
-                JSONArray pskill = new JSONArray();
-                if (s.skillId != -1) {
-                    pskill.add(s.template.id);
-                    pskill.add(s.point);
-                    pskill.add(s.lastTimeUseThisSkill);
-                    pskill.add(s.currLevel);
-                } else {
-                    pskill.add(-1);
-                    pskill.add(0);
-                    pskill.add(0);
-                    pskill.add(0);
-                }
-                petSkills.add(pskill.toJSONString());
-            }
-        }
-        String petSkill = petSkills.toJSONString();
-
-        arr.add(petInfo);
-        arr.add(petPoint);
-        arr.add(petBody);
-        arr.add(petSkill);
-        return arr.toJSONString();
+        return PlayerPetDAO.serializePet(pl);
     }
 
     public static String serializeBlackBall(RewardBlackBall rbb) {
@@ -559,20 +313,21 @@ public class PlayerRepository implements IPlayerRepository {
             String dataBlackBall = serializeBlackBall(player.rewardBlackBall);      // 7 ô ngọc rồng sao đen (toàn bộ 0) -> data_black_ball
             String dataKol = serializeKol(player);                                  // Tiến độ nhiệm vụ KOL mặc định -> nhiem_vu_kol
 
-            String dailyGift = "[]";                                                // Điểm danh hàng ngày mặc định -> dailyGift
             String luyenTapData = "[]";                                             // Dữ liệu luyện tập tự động -> data_luyentap
             String achievementData = "[]";                                          // Dữ liệu thành tựu ban đầu -> data_achievement
-            String giftCode = "";                                                   // Giftcode rỗng -> giftcode
+            String giftCode = "[]";                                                 // Giftcode rỗng -> giftcode
+            String voDaiSinhTu = "[false,0,0,0]";                                   // Võ đài sinh tử mặc định -> vodaisinhtu
+            String ruongGo = "[0,50000000,100," + System.currentTimeMillis() + ",0]"; // Rương gỗ mặc định -> ruonggo
 
             LocalManager.executeUpdate("insert into player"
                     + "(account_id, name, head, gender, have_tennis_space_ship, clan_id, "
                     + "data_inventory, data_location, data_point, data_magic_tree, items_body, "
                     + "items_bag, items_box, items_box_caitrang, items_box_lucky_round, items_daban, friends, enemies, data_intrinsic, data_item_time,"
                     + "data_task, data_mabu_egg, data_charm, skills, skills_shortcut, pet,"
-                    + "data_black_ball, data_side_task, dailyGift, data_luyentap, data_achievement, giftcode, data_duahau_egg, nhiem_vu_kol, data_card) "
+                    + "data_black_ball, data_side_task, data_luyentap, data_achievement, giftcode, data_duahau_egg, nhiem_vu_kol, data_card, vodaisinhtu, ruonggo) "
                     + "values ()", userId, name, hair, gender, 0, -1, inventory, location, point, magicTree,
                     itemsBody, itemsBag, itemsBox, itemsBoxCaiTrang, itemsBoxLuckyRound, itemsDaBan, friends, enemies, intrinsic,
-                    itemTime, task, mabuEgg, charms, skills, skillsShortcut, petData, dataBlackBall, dataSideTask, dailyGift, luyenTapData, achievementData, giftCode, duaHauEgg, dataKol, "[]");
+                    itemTime, task, mabuEgg, charms, skills, skillsShortcut, petData, dataBlackBall, dataSideTask, luyenTapData, achievementData, giftCode, duaHauEgg, dataKol, "[]", voDaiSinhTu, ruongGo);
             Logger.success(Logger.PURPLE + "Tạo player mới thành công!\n");
             return true;
         } catch (Exception e) {
@@ -585,452 +340,48 @@ public class PlayerRepository implements IPlayerRepository {
         if (player != null && player.idMark.isLoadedAllDataPlayer()) {
             long st = System.currentTimeMillis();
             try {
-                JSONArray dataArray = new JSONArray();
+                // Serializers từ các Sub-DAOs chuyên biệt
+                String inventory = PlayerInventoryDAO.serializeInventory(player.inventory);
+                String location = PlayerPointDAO.serializeLocation(player);
+                String point = PlayerPointDAO.serializePoint(player);
+                String magicTree = PlayerPointDAO.serializeMagicTree(player.magicTree);
 
-                //data kim lượng
-                long maxGold = player.inventory.getLimitGold();
-                dataArray.add(player.inventory.gold > maxGold ? maxGold : player.inventory.gold);
-                dataArray.add(player.inventory.gem);
-                dataArray.add(player.inventory.ruby);
-                dataArray.add(player.inventory.coupon);
-                dataArray.add(player.inventory.pointBoss > 0 ? player.inventory.pointBoss : player.inventory.event); // [4] điểm săn boss
-                String inventory = dataArray.toJSONString();
-                dataArray.clear();
+                String itemsBody = PlayerInventoryDAO.serializeItems(player.inventory.itemsBody);
+                String itemsBag = PlayerInventoryDAO.serializeItems(player.inventory.itemsBag);
+                String itemsBox = PlayerInventoryDAO.serializeItems(player.inventory.itemsBox);
+                String itemsBoxCaiTrang = PlayerInventoryDAO.serializeItemsBoxCaiTrang(player.inventory.itemsBoxCaiTrang);
+                String itemsBoxLuckyRound = PlayerInventoryDAO.serializeItems(player.inventory.itemsBoxLuckyRound);
+                String itemsDaBan = PlayerInventoryDAO.serializeItems(player.inventory.itemsDaBan);
 
-                int mapId = player.mapIdBeforeLogout;
-                int x = player.location.x;
-                int y = player.location.y;
-                long hp = player.nPoint.hp;
-                long mp = player.nPoint.mp;
-                if (player.isDie()) {
-                    mapId = player.gender + 21;
-                    x = 300;
-                    y = 336;
-                    hp = 1;
-                    mp = 1;
-                } else {
-                    if (MapService.gI().isMapDoanhTrai(mapId) || MapService.gI().isMapBlackBallWar(mapId) || ChangeMapService.gI().checkMapCanJoin(player, MapService.gI().getMapCanJoin(player, mapId, 0)) == null) {
-                        mapId = player.gender + 21;
-                        x = 300;
-                        y = 336;
-                    }
-                }
+                //data bạn bè & kẻ thù
+                String friend = serializeFriends(player.friends);
+                String enemy = serializeEnemies(player.enemies);
 
-                //data vị trí
-                dataArray.add(mapId);
-                dataArray.add(x);
-                dataArray.add(y);
-                String location = dataArray.toJSONString();
-                dataArray.clear();
-                //data chỉ số
-                dataArray.add(player.nPoint.limitPower);
-                dataArray.add(player.nPoint.power);
-                dataArray.add(player.nPoint.tiemNang);
-                dataArray.add(player.nPoint.stamina);
-                dataArray.add(player.nPoint.maxStamina);
-                dataArray.add(player.nPoint.hpg);
-                dataArray.add(player.nPoint.mpg);
-                dataArray.add(player.nPoint.dameg);
-                dataArray.add(player.nPoint.defg);
-                dataArray.add(player.nPoint.critg);
-                dataArray.add(player.nPoint.critdragon);
-                dataArray.add(0);
-                dataArray.add(hp);
-                dataArray.add(mp);
-                String point = dataArray.toJSONString();
-                dataArray.clear();
-
-                //data đậu thần
-                dataArray.add(player.magicTree.level);
-                dataArray.add(player.magicTree.currPeas);
-                dataArray.add(player.magicTree.isUpgrade ? 1 : 0);
-                dataArray.add(player.magicTree.lastTimeHarvest);
-                dataArray.add(player.magicTree.lastTimeUpgrade);
-                String magicTree = dataArray.toJSONString();
-                dataArray.clear();
-
-                //data body
-                JSONArray dataItem = new JSONArray();
-                for (Item item : player.inventory.itemsBody) {
-                    JSONArray opt = new JSONArray();
-                    if (item.isNotNullItem()) {
-                        dataItem.add(item.template.id);
-                        dataItem.add(item.quantity);
-                        JSONArray options = new JSONArray();
-                        for (Item.ItemOption io : item.itemOptions) {
-                            opt.add(io.optionTemplate.id);
-                            opt.add(io.param);
-                            options.add(opt.toJSONString());
-                            opt.clear();
-                        }
-                        dataItem.add(options.toJSONString());
-                    } else {
-                        dataItem.add(-1);
-                        dataItem.add(0);
-                        dataItem.add(opt.toJSONString());
-                    }
-                    dataItem.add(item.createTime);
-                    dataArray.add(dataItem.toJSONString());
-                    dataItem.clear();
-                }
-                String itemsBody = dataArray.toJSONString();
-                dataArray.clear();
-
-                //data bag
-                for (Item item : player.inventory.itemsBag) {
-                    JSONArray opt = new JSONArray();
-                    if (item.isNotNullItem()) {
-                        dataItem.add(item.template.id);
-                        dataItem.add(item.quantity);
-                        JSONArray options = new JSONArray();
-                        for (Item.ItemOption io : item.itemOptions) {
-                            opt.add(io.optionTemplate.id);
-                            opt.add(io.param);
-                            options.add(opt.toJSONString());
-                            opt.clear();
-                        }
-                        dataItem.add(options.toJSONString());
-                    } else {
-                        dataItem.add(-1);
-                        dataItem.add(0);
-                        dataItem.add(opt.toJSONString());
-                    }
-                    dataItem.add(item.createTime);
-                    dataArray.add(dataItem.toJSONString());
-                    dataItem.clear();
-                }
-                String itemsBag = dataArray.toJSONString();
-                dataArray.clear();
-
-                //data box
-                for (Item item : player.inventory.itemsBox) {
-                    JSONArray opt = new JSONArray();
-                    if (item.isNotNullItem()) {
-                        dataItem.add(item.template.id);
-                        dataItem.add(item.quantity);
-                        JSONArray options = new JSONArray();
-                        for (Item.ItemOption io : item.itemOptions) {
-                            opt.add(io.optionTemplate.id);
-                            opt.add(io.param);
-                            options.add(opt.toJSONString());
-                            opt.clear();
-                        }
-                        dataItem.add(options.toJSONString());
-                    } else {
-                        dataItem.add(-1);
-                        dataItem.add(0);
-                        dataItem.add(opt.toJSONString());
-                    }
-                    dataItem.add(item.createTime);
-                    dataArray.add(dataItem.toJSONString());
-                    dataItem.clear();
-                }
-                String itemsBox = dataArray.toJSONString();
-                dataArray.clear();
-
-                //data box cai trang (Mảng phẳng 1 chiều)
-                String itemsBoxCaiTrang = serializeItems(player.inventory.itemsBoxCaiTrang);
-
-                //data box lucky round
-                for (Item item : player.inventory.itemsBoxLuckyRound) {
-                    JSONArray opt = new JSONArray();
-                    if (item.isNotNullItem()) {
-                        dataItem.add(item.template.id);
-                        dataItem.add(item.quantity);
-                        JSONArray options = new JSONArray();
-                        for (Item.ItemOption io : item.itemOptions) {
-                            opt.add(io.optionTemplate.id);
-                            opt.add(io.param);
-                            options.add(opt.toJSONString());
-                            opt.clear();
-                        }
-                        dataItem.add(options.toJSONString());
-                    } else {
-                        dataItem.add(-1);
-                        dataItem.add(0);
-                        dataItem.add(opt.toJSONString());
-                    }
-                    dataItem.add(item.createTime);
-                    dataArray.add(dataItem.toJSONString());
-                    dataItem.clear();
-                }
-                String itemsBoxLuckyRound = dataArray.toJSONString();
-                dataArray.clear();
-
-                //data item da ban
-                for (Item item : player.inventory.itemsDaBan) {
-                    JSONArray opt = new JSONArray();
-                    if (item.isNotNullItem()) {
-                        dataItem.add(item.template.id);
-                        dataItem.add(item.quantity);
-                        JSONArray options = new JSONArray();
-                        for (Item.ItemOption io : item.itemOptions) {
-                            opt.add(io.optionTemplate.id);
-                            opt.add(io.param);
-                            options.add(opt.toJSONString());
-                            opt.clear();
-                        }
-                        dataItem.add(options.toJSONString());
-                    } else {
-                        dataItem.add(-1);
-                        dataItem.add(0);
-                        dataItem.add(opt.toJSONString());
-                    }
-                    dataItem.add(item.createTime);
-                    dataArray.add(dataItem.toJSONString());
-                    dataItem.clear();
-                }
-                String itemsDaBan = dataArray.toJSONString();
-                dataArray.clear();
-
-                //data bạn bè (Mảng 2 chiều sạch)
-                for (Friend f : player.friends) {
-                    JSONArray fe = new JSONArray();
-                    fe.add(f.id);
-                    fe.add(f.name);
-                    fe.add(f.head);
-                    fe.add(f.body);
-                    fe.add(f.leg);
-                    fe.add(f.bag);
-                    fe.add(f.power);
-                    dataArray.add(fe);
-                }
-                String friend = dataArray.toJSONString();
-                dataArray.clear();
-
-                //data kẻ thù (Mảng 2 chiều sạch)
-                for (Enemy e : player.enemies) {
-                    JSONArray fe = new JSONArray();
-                    fe.add(e.id);
-                    fe.add(e.name);
-                    fe.add(e.head);
-                    fe.add(e.body);
-                    fe.add(e.leg);
-                    fe.add(e.bag);
-                    fe.add(e.power);
-                    dataArray.add(fe);
-                }
-                String enemy = dataArray.toJSONString();
-                dataArray.clear();
-
-                //data nội tại (3 phần tử: id, chỉ số, số lần mở)
-                dataArray.add(player.playerIntrinsic.intrinsic.id);
-                dataArray.add(player.playerIntrinsic.intrinsic.param1);
-                dataArray.add(player.playerIntrinsic.countOpen);
-                String intrinsic = dataArray.toJSONString();
-                dataArray.clear();
-
-                //data item time
-                dataArray.add((player.itemTime.isUseBoHuyet ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeBoHuyet)) : 0));
-                dataArray.add((player.itemTime.isUseBoHuyet2 ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeBoHuyet2)) : 0));
-                dataArray.add((player.itemTime.isUseBoKhi ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeBoKhi)) : 0));
-                dataArray.add((player.itemTime.isUseBoKhi2 ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeBoKhi2)) : 0));
-                dataArray.add((player.itemTime.isUseGiapXen ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeGiapXen)) : 0));
-                dataArray.add((player.itemTime.isUseGiapXen2 ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeGiapXen2)) : 0));
-                dataArray.add((player.itemTime.isUseCuongNo ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeCuongNo)) : 0));
-                dataArray.add((player.itemTime.isUseCuongNo2 ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeCuongNo2)) : 0));
-                dataArray.add((player.itemTime.isUseAnDanh ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeAnDanh)) : 0));
-                dataArray.add((player.itemTime.isUseAnDanh2 ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeAnDanh2)) : 0));
-                dataArray.add((player.itemTime.isOpenPower ? (ItemTime.TIME_OPEN_POWER - (System.currentTimeMillis() - player.itemTime.lastTimeOpenPower)) : 0));
-                dataArray.add((player.itemTime.isUseMayDo ? (ItemTime.TIME_MAY_DO - (System.currentTimeMillis() - player.itemTime.lastTimeUseMayDo)) : 0));
-                dataArray.add((player.itemTime.isUseCoBonLa ? (ItemTime.TIME_CO_BON_LA - (System.currentTimeMillis() - player.itemTime.lastTimeUseCoBonLa)) : 0));
-                dataArray.add((player.itemTime.isUseKhoBauX2 ? (ItemTime.TIME_MAY_DO - (System.currentTimeMillis() - player.itemTime.lastTimeUseKhoBauX2)) : 0));
-                dataArray.add((player.itemTime.isUseBuaSanta ? (ItemTime.TIME_BUA_SANTA - (System.currentTimeMillis() - player.itemTime.lastTimeBuaSanta)) : 0));
-
-                dataArray.add((player.itemTime.isEatMeal ? (ItemTime.TIME_EAT_MEAL - (System.currentTimeMillis() - player.itemTime.lastTimeEatMeal)) : 0));
-                dataArray.add(player.itemTime.iconMeal);
-                dataArray.add((player.itemTime.isUseTDLT ? ((player.itemTime.timeTDLT - (System.currentTimeMillis() - player.itemTime.lastTimeUseTDLT)) / 60 / 1000) : 0));
-                dataArray.add((player.itemTime.isUseCMS ? (ItemTime.TIME_CMS - (System.currentTimeMillis() - player.itemTime.lastTimeUseCMS)) : 0));
-                dataArray.add((player.itemTime.isUseGTPT ? (ItemTime.TIME_ITEM - (System.currentTimeMillis() - player.itemTime.lastTimeUseGTPT)) : 0));
-                dataArray.add((player.itemTime.isUseDK ? (ItemTime.TIME_DK - (System.currentTimeMillis() - player.itemTime.lastTimeUseDK)) : 0));
-                dataArray.add((player.itemTime.isUseRX ? ((player.itemTime.timeRX - (System.currentTimeMillis() - player.itemTime.lastTimeUseRX)) / 60 / 1000) : 0));
-                dataArray.add((player.itemTime.isEatMeal2 ? (ItemTime.TIME_EAT_MEAL - (System.currentTimeMillis() - player.itemTime.lastTimeEatMeal2)) : 0));
-                dataArray.add(player.itemTime.iconMeal2);
-                dataArray.add(0);
-                dataArray.add((player.itemTime.isUseNCD ? (ItemTime.TIME_NCD - (System.currentTimeMillis() - player.itemTime.lastTimeUseNCD)) : 0));
-                dataArray.add((player.itemTime.isUseNuocMia1 ? (ItemTime.TIME_NUOC_MIA1 - (System.currentTimeMillis() - player.itemTime.lastTimeUseNuocMia1)) : 0));
-                dataArray.add((player.itemTime.isUseNuocMia2 ? (ItemTime.TIME_NUOC_MIA2 - (System.currentTimeMillis() - player.itemTime.lastTimeUseNuocMia2)) : 0));
-                dataArray.add((player.itemTime.isUseNuocMia3 ? (ItemTime.TIME_NUOC_MIA3 - (System.currentTimeMillis() - player.itemTime.lastTimeUseNuocMia3)) : 0));
-                dataArray.add((player.itemTime.isUseKilis ? (ItemTime.TIME_KILIS - (System.currentTimeMillis() - player.itemTime.lastTimeUseKilis)) : 0));
-                dataArray.add(0);
-                dataArray.add(0);
-                String itemTime = dataArray.toJSONString();
-                dataArray.clear();
+                //data nội tại, item time, bùa ngải
+                String intrinsic = PlayerItemTimeDAO.serializeIntrinsic(player.playerIntrinsic);
+                String itemTime = PlayerItemTimeDAO.serializeItemTime(player.itemTime);
+                String charm = PlayerItemTimeDAO.serializeCharms(player.charms);
 
                 //data nhiệm vụ
-                dataArray.add(player.playerTask.taskMain.id);
-                dataArray.add(player.playerTask.taskMain.index);
-                dataArray.add(player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).count);
-                dataArray.add(player.playerTask.taskMain.lastTime);
-                String task = dataArray.toJSONString();
-                dataArray.clear();
+                String task = PlayerTaskDAO.serializeTask(player.playerTask);
+                String sideTask = PlayerTaskDAO.serializeSideTask(player.playerTask.sideTask);
 
-                //data nhiệm vụ hàng ngày
-                dataArray.add(player.playerTask.sideTask.template != null ? player.playerTask.sideTask.template.id : -1);
-                dataArray.add(player.playerTask.sideTask.receivedTime);
-                dataArray.add(player.playerTask.sideTask.count);
-                dataArray.add(player.playerTask.sideTask.maxCount);
-                dataArray.add(player.playerTask.sideTask.leftTask);
-                dataArray.add(player.playerTask.sideTask.level);
-                String sideTask = dataArray.toJSONString();
-                dataArray.clear();
+                //data trứng bư, dưa hấu, đệ tử
+                String mabuEgg = PlayerPetDAO.serializeMabuEgg(player.mabuEgg);
+                String DuaHauEgg = PlayerPetDAO.serializeDuaHauEgg(player.DuaHauEgg);
+                String pet = PlayerPetDAO.serializePet(player);
 
-                // data nhận ngọc hàng ngày
-                dataArray.add(player.event.luotNhanNgocMienPhi);
-                dataArray.add(player.event.luotNhanCapsuleBang);
-                dataArray.add(player.lastCheckIn != null ? player.lastCheckIn.toString() : null);
+                //data kỹ năng
+                String skills = serializeSkills(player.playerSkill);
+                String skillShortcut = serializeSkillShortcut(player.playerSkill.skillShortCut);
 
-                String checkNhanQua = dataArray.toJSONString();
-                dataArray.clear();
-
-                //data trứng bư
-                if (player.mabuEgg != null) {
-                    dataArray.add(player.mabuEgg.lastTimeCreate);
-                    dataArray.add(player.mabuEgg.timeDone);
-                }
-                String mabuEgg = dataArray.toJSONString();
-                dataArray.clear();
-
-                //data dưa hấu
-                if (player.DuaHauEgg != null) {
-                    dataArray.add(player.DuaHauEgg.lastTimeCreate);
-                    dataArray.add(player.DuaHauEgg.timeDone);
-                }
-                String DuaHauEgg = dataArray.toJSONString();
-                dataArray.clear();
-
-                //data bùa
-                dataArray.add(player.charms.tdTriTue);
-                dataArray.add(player.charms.tdManhMe);
-                dataArray.add(player.charms.tdDaTrau);
-                dataArray.add(player.charms.tdOaiHung);
-                dataArray.add(player.charms.tdBatTu);
-                dataArray.add(player.charms.tdDeoDai);
-                dataArray.add(player.charms.tdThuHut);
-                dataArray.add(player.charms.tdDeTu);
-                dataArray.add(player.charms.tdTriTue3);
-                dataArray.add(player.charms.tdTriTue4);
-                String charm = dataArray.toJSONString();
-                dataArray.clear();
-
-                //data skill
-                JSONArray dataSkill = new JSONArray();
-                for (Skill skill : player.playerSkill.skills) {
-                    dataSkill.add(skill.template.id);
-                    dataSkill.add(skill.point);
-                    dataSkill.add(skill.lastTimeUseThisSkill);
-                    dataSkill.add(skill.currLevel);
-                    dataArray.add(dataSkill.toJSONString());
-                    dataSkill.clear();
-                }
-                String skills = dataArray.toJSONString();
-                dataArray.clear();
-                dataArray.clear();
-
-                //data skill shortcut
-                for (int skillId : player.playerSkill.skillShortCut) {
-                    dataArray.add(skillId);
-                }
-                String skillShortcut = dataArray.toJSONString();
-                dataArray.clear();
-
-                String pet = dataArray.toJSONString();
-                String petInfo;
-                String petPoint;
-                String petBody;
-                String petSkill;
-
-                //data pet
-                if (player.pet != null) {
-                    dataArray.add(player.pet.typePet);
-                    dataArray.add(player.pet.gender);
-                    dataArray.add(player.pet.name);
-                    dataArray.add(player.fusion.typeFusion);
-                    int timeLeftFusion = (int) (Fusion.TIME_FUSION - (System.currentTimeMillis() - player.fusion.lastTimeFusion));
-                    dataArray.add(timeLeftFusion < 0 ? 0 : timeLeftFusion);
-                    dataArray.add(player.pet.status);
-                    petInfo = dataArray.toJSONString();
-                    dataArray.clear();
-
-                    dataArray.add(player.pet.nPoint.limitPower);
-                    dataArray.add(player.pet.nPoint.power);
-                    dataArray.add(player.pet.nPoint.tiemNang);
-                    dataArray.add(player.pet.nPoint.stamina);
-                    dataArray.add(player.pet.nPoint.maxStamina);
-                    dataArray.add(player.pet.nPoint.hpg);
-                    dataArray.add(player.pet.nPoint.mpg);
-                    dataArray.add(player.pet.nPoint.dameg);
-                    dataArray.add(player.pet.nPoint.defg);
-                    dataArray.add(player.pet.nPoint.critg);
-                    dataArray.add(player.pet.nPoint.hp);
-                    dataArray.add(player.pet.nPoint.mp);
-                    petPoint = dataArray.toJSONString();
-                    dataArray.clear();
-
-                    JSONArray items = new JSONArray();
-                    JSONArray options = new JSONArray();
-                    JSONArray opt = new JSONArray();
-                    for (Item item : player.pet.inventory.itemsBody) {
-                        if (item.isNotNullItem()) {
-                            dataItem.add(item.template.id);
-                            dataItem.add(item.quantity);
-                            for (Item.ItemOption io : item.itemOptions) {
-                                opt.add(io.optionTemplate.id);
-                                opt.add(io.param);
-                                options.add(opt.toJSONString());
-                                opt.clear();
-                            }
-                            dataItem.add(options.toJSONString());
-                        } else {
-                            dataItem.add(-1);
-                            dataItem.add(0);
-                            dataItem.add(options.toJSONString());
-                        }
-
-                        dataItem.add(item.createTime);
-
-                        items.add(dataItem.toJSONString());
-                        dataItem.clear();
-                        options.clear();
-                    }
-                    petBody = items.toJSONString();
-
-                    JSONArray petSkills = new JSONArray();
-                    for (Skill s : player.pet.playerSkill.skills) {
-                        JSONArray pskill = new JSONArray();
-                        if (s.skillId != -1) {
-                            pskill.add(s.template.id);
-                            pskill.add(s.point);
-                            pskill.add(s.lastTimeUseThisSkill);
-                            pskill.add(s.currLevel);
-                        } else {
-                            pskill.add(-1);
-                            pskill.add(0);
-                            pskill.add(0);
-                            pskill.add(0);
-                        }
-                        petSkills.add(pskill.toJSONString());
-                    }
-                    petSkill = petSkills.toJSONString();
-
-                    dataArray.add(petInfo);
-                    dataArray.add(petPoint);
-                    dataArray.add(petBody);
-                    dataArray.add(petSkill);
-
-                    pet = dataArray.toJSONString();
-                }
-                dataArray.clear();
+                JSONArray dataArray = new JSONArray();
 
                 //data thưởng ngọc rồng đen: chuẩn mới [timeExpire, s1, s2, s3, s4, s5, s6, s7]
                 String dataBlackBall = serializeBlackBall(player.rewardBlackBall);
 
-                //Ma Bao Ve
-                dataArray.add(player.mbv);
-                dataArray.add(player.baovetaikhoan);
-                dataArray.add(player.mbvtime);
-                String dataBVTK = dataArray.toJSONString();
-                dataArray.clear();
+                //Ma Bao Ve [REFACTOR OOP]
+                String dataBVTK = (player.protection != null) ? player.protection.toJson() : "[]";
 
                 //Card
                 String dataCard = JSONValue.toJSONString(player.Cards);
@@ -1055,14 +406,8 @@ public class PlayerRepository implements IPlayerRepository {
                 String dataNhanThoiVang = dataArray.toJSONString();
                 dataArray.clear();
 
-                //Rương Gỗ
-                dataArray.add(player.levelWoodChest);
-                dataArray.add(player.goldChallenge);
-                dataArray.add(player.rubyChallenge);
-                dataArray.add(player.lastTimeRewardWoodChest);
-                dataArray.add(player.lastTimePKDHVT23);
-                String dataRuongGo = dataArray.toJSONString();
-                dataArray.clear();
+                //Rương Gỗ [REFACTOR OOP]
+                String dataRuongGo = (player.woodChest != null) ? player.woodChest.toJson() : "[]";
 
                 //Siêu thần thủy
                 dataArray.add(player.winSTT);
@@ -1071,13 +416,8 @@ public class PlayerRepository implements IPlayerRepository {
                 String dataSieuThanThuy = dataArray.toJSONString();
                 dataArray.clear();
 
-                //Võ đài sinh tử
-                dataArray.add(player.haveRewardVDST);
-                dataArray.add(player.thoiVangVoDaiSinhTu);
-                dataArray.add(player.lastTimePKVoDaiSinhTu);
-                dataArray.add(player.timePKVDST);
-                String dataVoDaiSinhTu = dataArray.toJSONString();
-                dataArray.clear();
+                //Võ đài sinh tử [REFACTOR OOP]
+                String dataVoDaiSinhTu = (player.vdst != null) ? player.vdst.toJson() : "[]";
 
                 //Data item event
                 dataArray.add(player.itemEvent.remainingTVGSCount);
@@ -1089,34 +429,23 @@ public class PlayerRepository implements IPlayerRepository {
                 String dataItemEvent = dataArray.toJSONString();
                 dataArray.clear();
 
-                //Data Luyện Tập
-                dataArray.add(player.levelLuyenTap);
-                dataArray.add(player.dangKyTapTuDong);
-                dataArray.add(player.mapIdDangTapTuDong);
-                dataArray.add(player.tnsmLuyenTap);
-                if (player.isOffline) {
-                    dataArray.add(player.lastTimeOffline);
-                } else {
-                    dataArray.add(System.currentTimeMillis());
+                //Data Luyện Tập [REFACTOR OOP]
+                if (player.offlineTraining != null) {
+                    if (!player.isOffline) {
+                        player.offlineTraining.lastTimeOffline = System.currentTimeMillis();
+                    }
+                    if (player.traning != null) {
+                        player.offlineTraining.top = player.traning.getTop();
+                        player.offlineTraining.time = player.traning.getTime();
+                        player.offlineTraining.lastTime = player.traning.getLastTime();
+                        player.offlineTraining.lastTop = player.traning.getLastTop();
+                        player.offlineTraining.lastRewardTime = player.traning.getLastRewardTime();
+                    }
                 }
-                dataArray.add(player.traning.getTop());
-                dataArray.add(player.traning.getTime());
-                dataArray.add(player.traning.getLastTime());
-                dataArray.add(player.traning.getLastTop());
-                dataArray.add(player.traning.getLastRewardTime());
-
-                String dataLuyenTap = dataArray.toJSONString();
-                dataArray.clear();
+                String dataLuyenTap = (player.offlineTraining != null) ? player.offlineTraining.toJson() : "[]";
 
                 //data nhiệm vụ bang hàng ngày
-                dataArray.add(player.playerTask.clanTask.template != null ? player.playerTask.clanTask.template.id : -1);
-                dataArray.add(player.playerTask.clanTask.receivedTime);
-                dataArray.add(player.playerTask.clanTask.count);
-                dataArray.add(player.playerTask.clanTask.maxCount);
-                dataArray.add(player.playerTask.clanTask.leftTask);
-                dataArray.add(player.playerTask.clanTask.level);
-                String clanTask = dataArray.toJSONString();
-                dataArray.clear();
+                String clanTask = PlayerTaskDAO.serializeClanTask(player.playerTask.clanTask);
 
                 // Tạo dữ liệu KOL
                 KOLProgressData kolData = new KOLProgressData();
@@ -1151,17 +480,7 @@ public class PlayerRepository implements IPlayerRepository {
                 String LearnSkill = dataArray.toJSONString();
                 dataArray.clear();
                 //data achievement
-                if (player.achievement != null) {
-                    for (Template.AchievementQuest aq : player.achievement.getAchievementList()) {
-                        JSONArray a = new JSONArray();
-                        a.add(aq.completed);
-                        a.add(aq.isRecieve);
-                        dataArray.add(a.toJSONString());
-                        a.clear();
-                    }
-                }
-                String achievement = dataArray.toJSONString();
-                dataArray.clear();
+                String achievement = PlayerTaskDAO.serializeAchievements(player);
 
                 //gift code
                 for (String code : player.giftCode.rewards) {
@@ -1191,16 +510,15 @@ public class PlayerRepository implements IPlayerRepository {
                 dataArray.clear();
 
                 // dataTaskBadges lưu JSON tiến độ nhiệm vụ danh hiệu
-                String dataTaskBadges = JSONValue.toJSONString(player.dataTaskBadges);
+                String dataTaskBadges = PlayerTaskDAO.serializeBadges(player);
 
-                String dataDailyGift = JSONValue.toJSONString(player.dailyGiftData);
                 String query = "update player set head = ?, have_tennis_space_ship = ?, "
                         + "clan_id = ?, data_inventory = ?, data_location = ?, data_point = ?, data_magic_tree = ?, "
                         + "items_body = ?, items_bag = ?, items_box = ?, items_box_caitrang = ?, items_box_lucky_round = ?, items_daban = ?, friends = ?, "
                         + "enemies = ?, data_intrinsic = ?, data_item_time = ?, data_task = ?, data_mabu_egg = ?, pet = ?, "
                         + "data_black_ball = ?, data_side_task = ?, data_charm = ?, skills = ?, skills_shortcut = ?, notify = ?, "
                         + "baovetaikhoan = ?, data_card = ?, ruonggo = ?, vodaisinhtu = ?, data_luyentap = ?, data_clan_task = ?, "
-                        + "rank = ?, data_achievement = ?, giftcode = ?, dataTaskBadges = ?, firstTimeLogin = ?, dailyGift = ?, "
+                        + "rank = ?, data_achievement = ?, giftcode = ?, dataTaskBadges = ?, firstTimeLogin = ?, "
                         + "data_duahau_egg = ?, nhiem_vu_kol = ? where id = ?";
                 LocalManager.executeUpdate(query,
                         player.head,
@@ -1240,7 +558,6 @@ public class PlayerRepository implements IPlayerRepository {
                         giftCode,
                         dataTaskBadges,
                         Util.toDateString(player.firstTimeLogin),
-                        dataDailyGift,
                         DuaHauEgg,
                         dataKol,
                         player.id);
@@ -1263,21 +580,7 @@ public class PlayerRepository implements IPlayerRepository {
      * Cập nhật tiền tệ hành trang data_inventory chuẩn ranh giới dữ liệu và chống tràn vàng
      */
     public static void updateInventory(Player player) {
-        if (player != null && player.idMark != null && player.idMark.isLoadedAllDataPlayer()) {
-            try {
-                JSONArray dataArray = new JSONArray();
-                long maxGold = player.inventory.getLimitGold();
-                dataArray.add(player.inventory.gold > maxGold ? maxGold : player.inventory.gold);
-                dataArray.add(player.inventory.gem);
-                dataArray.add(player.inventory.ruby);
-                dataArray.add(player.inventory.coupon);
-                dataArray.add(player.inventory.pointBoss > 0 ? player.inventory.pointBoss : player.inventory.event); // [4] điểm săn boss
-                String inventory = dataArray.toJSONString();
-                LocalManager.executeUpdate("UPDATE player SET data_inventory = ? WHERE id = ?", inventory, player.id);
-            } catch (Exception e) {
-                Logger.logException(PlayerRepository.class, e, "Lỗi updateInventory player=" + player.name);
-            }
-        }
+        PlayerInventoryDAO.updateInventory(player);
     }
 
     public static boolean checkLogout(Connection con, Player player) {
@@ -1484,8 +787,6 @@ public class PlayerRepository implements IPlayerRepository {
         Player player = null;
         long playerId = 0;
         try {
-            int plHp;
-            int plMp;
             JSONArray dataArray;
 
             player = new Player();
@@ -1527,316 +828,21 @@ public class PlayerRepository implements IPlayerRepository {
                 }
             }
 
-            //data kim lượng
-            dataArray = (JSONArray) JSONValue.parse(rs.getString("data_inventory"));
-            player.inventory.gold = Long.parseLong(String.valueOf(dataArray.get(0)));
-            player.inventory.gem = Integer.parseInt(String.valueOf(dataArray.get(1)));
-            player.inventory.ruby = Integer.parseInt(String.valueOf(dataArray.get(2)));
-            player.inventory.coupon = Integer.parseInt(String.valueOf(dataArray.get(3)));
-            if (dataArray.size() >= 4) {
-                player.inventory.coupon = Integer.parseInt(String.valueOf(dataArray.get(3)));
-            } else {
-                player.inventory.coupon = 0;
-            }
-            if (dataArray.size() >= 5) {
-                int diemSanBoss = Integer.parseInt(String.valueOf(dataArray.get(4)));
-                player.inventory.pointBoss = diemSanBoss;
-                player.inventory.event = diemSanBoss;
-            } else {
-                player.inventory.pointBoss = 0;
-                player.inventory.event = 0;
-            }
-            dataArray.clear();
+            // 1. Tọa độ, chỉ số, cây đậu thần (Sub-DAO PlayerPointDAO)
+            PlayerPointDAO.loadAll(player, rs);
 
-            // data điểm danh
+            // 2. data điểm danh
             player.event.luotNhanNgocMienPhi = 1;
             player.event.luotNhanCapsuleBang = 1;
             player.lastCheckIn = null;
 
-            //data tọa độ
-            try {
-                dataArray = (JSONArray) JSONValue.parse(rs.getString("data_location"));
-                int mapId = Integer.parseInt(String.valueOf(dataArray.get(0)));
-                player.location.x = Integer.parseInt(String.valueOf(dataArray.get(1)));
-                player.location.y = Integer.parseInt(String.valueOf(dataArray.get(2)));
-                player.location.lastTimeplayerMove = System.currentTimeMillis();
-                if (mapId == 51 || MapService.gI().isMapDoanhTrai(mapId) || MapService.gI().isMapBlackBallWar(mapId) || MapService.gI().isMapSieuThanhThuy(mapId) || MapService.gI().isMapMabu2H(mapId)) {
-                    mapId = player.gender + 21;
-                    player.location.x = 300;
-                    player.location.y = 336;
-                }
-                if (MapService.gI().isMapMaBu(mapId)) {
-                    if (!TimeUtil.isMabuOpen()) {
-                        mapId = player.gender + 21;
-                        player.location.x = 300;
-                        player.location.y = 336;
-                    }
-                }
-                if (mapId == 112) {
-                    player.location.y = 408;
-                } else if (mapId == 129 || mapId == 113) {
-                    player.location.y = 360;
-                }
-                if (mapId == 49) {
-                    mapId = 45;
-                    player.location.x = 359;
-                    player.location.y = 408;
-                }
-
-                player.zone = MapService.gI().getMapCanJoin(player, mapId, -1);
-            } catch (Exception e) {
-                Logger.error(e + "\n");
-            }
-            dataArray.clear();
-
-            //data chỉ số
-            dataArray = (JSONArray) JSONValue.parse(rs.getString("data_point"));
-            player.nPoint.limitPower = Byte.parseByte(String.valueOf(dataArray.get(0)));
-            player.nPoint.power = Long.parseLong(String.valueOf(dataArray.get(1)));
-            player.nPoint.tiemNang = Long.parseLong(String.valueOf(dataArray.get(2)));
-            player.nPoint.stamina = Short.parseShort(String.valueOf(dataArray.get(3)));
-            player.nPoint.maxStamina = Short.parseShort(String.valueOf(dataArray.get(4)));
-            player.nPoint.hpg = Integer.parseInt(String.valueOf(dataArray.get(5)));
-            player.nPoint.mpg = Integer.parseInt(String.valueOf(dataArray.get(6)));
-            player.nPoint.dameg = Integer.parseInt(String.valueOf(dataArray.get(7)));
-            player.nPoint.defg = Integer.parseInt(String.valueOf(dataArray.get(8)));
-            player.nPoint.critg = Byte.parseByte(String.valueOf(dataArray.get(9)));
-            player.nPoint.critdragon = Byte.parseByte(String.valueOf(dataArray.get(10)));
-            dataArray.get(11); //** Năng động
-            plHp = Integer.parseInt(String.valueOf(dataArray.get(12)));
-            plMp = Integer.parseInt(String.valueOf(dataArray.get(13)));
-            dataArray.clear();
-
-            //data đậu thần
-            dataArray = (JSONArray) JSONValue.parse(rs.getString("data_magic_tree"));
-            byte level = Byte.parseByte(String.valueOf(dataArray.get(0)));
-            byte currPea = Byte.parseByte(String.valueOf(dataArray.get(1)));
-            boolean isUpgrade = Byte.parseByte(String.valueOf(dataArray.get(2))) == 1;
-            long lastTimeHarvest = Long.parseLong(String.valueOf(dataArray.get(3)));
-            long lastTimeUpgrade = Long.parseLong(String.valueOf(dataArray.get(4)));
-            player.magicTree = new MagicTree(player, level, currPea, lastTimeHarvest, isUpgrade, lastTimeUpgrade);
-            dataArray.clear();
-
-            //data phần thưởng sao đen
+            // 3. data phần thưởng sao đen
             if (player.rewardBlackBall != null) {
                 player.rewardBlackBall.loadData(rs.getString("data_black_ball"));
             }
 
-            //data body
-            dataArray = (JSONArray) JSONValue.parse(rs.getString("items_body"));
-            for (int i = 0; i < dataArray.size(); i++) {
-                Item item;
-                JSONArray dataItem = (JSONArray) JSONValue.parse(dataArray.get(i).toString());
-                short tempId = Short.parseShort(String.valueOf(dataItem.get(0)));
-                if (tempId != -1) {
-                    item = ItemService.gI().createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
-                    JSONArray options = (JSONArray) JSONValue.parse(String.valueOf(dataItem.get(2)).replaceAll("\"", ""));
-                    for (int j = 0; j < options.size(); j++) {
-                        JSONArray opt = (JSONArray) JSONValue.parse(String.valueOf(options.get(j)));
-                        item.itemOptions.add(new Item.ItemOption(Integer.parseInt(String.valueOf(opt.get(0))),
-                                Integer.parseInt(String.valueOf(opt.get(1)))));
-                    }
-                    item.createTime = Long.parseLong(String.valueOf(dataItem.get(3)));
-                    if (ItemService.gI().isOutOfDateTime(item)) {
-                        item = ItemService.gI().createItemNull();
-                    }
-                } else {
-                    item = ItemService.gI().createItemNull();
-                }
-                player.inventory.itemsBody.add(item);
-            }
-            while (player.inventory.itemsBody.size() < 15) {
-                player.inventory.itemsBody.add(ItemService.gI().createItemNull());
-            }
-            dataArray.clear();
-
-            //data bag
-            dataArray = (JSONArray) JSONValue.parse(rs.getString("items_bag"));
-            for (int i = 0; i < dataArray.size(); i++) {
-                Item item;
-                JSONArray dataItem = (JSONArray) JSONValue.parse(dataArray.get(i).toString());
-                short tempId = Short.parseShort(String.valueOf(dataItem.get(0)));
-                if (tempId != -1) {
-                    item = ItemService.gI().createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
-                    JSONArray options = (JSONArray) JSONValue.parse(String.valueOf(dataItem.get(2)).replaceAll("\"", ""));
-                    for (int j = 0; j < options.size(); j++) {
-                        JSONArray opt = (JSONArray) JSONValue.parse(String.valueOf(options.get(j)));
-                        item.itemOptions.add(new Item.ItemOption(Integer.parseInt(String.valueOf(opt.get(0))),
-                                Integer.parseInt(String.valueOf(opt.get(1)))));
-                    }
-                    item.createTime = Long.parseLong(String.valueOf(dataItem.get(3)));
-                    if (ItemService.gI().isOutOfDateTime(item)) {
-                        item = ItemService.gI().createItemNull();
-                    }
-                } else {
-                    item = ItemService.gI().createItemNull();
-                }
-                player.inventory.itemsBag.add(item);
-            }
-            dataArray.clear();
-
-            //data box
-            dataArray = (JSONArray) JSONValue.parse(rs.getString("items_box"));
-            for (int i = 0; i < dataArray.size(); i++) {
-                Item item;
-                JSONArray dataItem = (JSONArray) JSONValue.parse(dataArray.get(i).toString());
-                short tempId = Short.parseShort(String.valueOf(dataItem.get(0)));
-                if (tempId != -1) {
-                    item = ItemService.gI().createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
-                    JSONArray options = (JSONArray) JSONValue.parse(String.valueOf(dataItem.get(2)).replaceAll("\"", ""));
-                    for (int j = 0; j < options.size(); j++) {
-                        JSONArray opt = (JSONArray) JSONValue.parse(String.valueOf(options.get(j)));
-                        item.itemOptions.add(new Item.ItemOption(Integer.parseInt(String.valueOf(opt.get(0))),
-                                Integer.parseInt(String.valueOf(opt.get(1)))));
-                    }
-                    item.createTime = Long.parseLong(String.valueOf(dataItem.get(3)));
-                    if (item.template.id == 2132) {
-                        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
-
-                        try {
-                            Date currentDate = new Date(item.createTime);
-                            Date startDate = formatter.parse("15/03/2024");
-                            Date endDate = formatter.parse("28/03/2024");
-                            if (currentDate.compareTo(startDate) >= 0 && currentDate.compareTo(endDate) <= 0) {
-                                Logger.warning("Thu hồi cải trang rồng lộn bug player=" + player.name);
-                                item = ItemService.gI().createItemNull();
-                            }
-                        } catch (ParseException e) {
-                        Logger.logException(PlayerRepository.class, e, "Lỗi parse HSD item body player=" + player.name);
-                    }
-                    }
-                    if (ItemService.gI().isOutOfDateTime(item)) {
-                        item = ItemService.gI().createItemNull();
-                    }
-                } else {
-                    item = ItemService.gI().createItemNull();
-                }
-                player.inventory.itemsBox.add(item);
-            }
-            dataArray.clear();
-
-            //data box cai trang (Mảng 2 chiều 7 Tab x 10 ô)
-            String strBoxCaiTrang = rs.getString("items_box_caitrang");
-            if (strBoxCaiTrang != null && !strBoxCaiTrang.isEmpty()) {
-                dataArray = (JSONArray) JSONValue.parse(strBoxCaiTrang);
-                if (dataArray != null) {
-                    for (int i = 0; i < dataArray.size(); i++) {
-                        Object element = dataArray.get(i);
-                        if (element == null) {
-                            continue;
-                        }
-                        Object parsedElement = JSONValue.parse(element.toString());
-                        if (parsedElement instanceof JSONArray) {
-                            JSONArray tabArr = (JSONArray) parsedElement;
-                            if (!tabArr.isEmpty() && (tabArr.get(0) instanceof String)) {
-                                // Cấu trúc 2 chiều: tabArr là 1 Tab chứa danh sách các slot
-                                for (int slot = 0; slot < tabArr.size(); slot++) {
-                                    Item item;
-                                    JSONArray dataItem = (JSONArray) JSONValue.parse(String.valueOf(tabArr.get(slot)));
-                                    short tempId = Short.parseShort(String.valueOf(dataItem.get(0)));
-                                    if (tempId != -1) {
-                                        item = ItemService.gI().createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
-                                        JSONArray options = (JSONArray) JSONValue.parse(String.valueOf(dataItem.get(2)).replaceAll("\"", ""));
-                                        for (int j = 0; j < options.size(); j++) {
-                                            JSONArray opt = (JSONArray) JSONValue.parse(String.valueOf(options.get(j)));
-                                            item.itemOptions.add(new Item.ItemOption(Integer.parseInt(String.valueOf(opt.get(0))),
-                                                    Integer.parseInt(String.valueOf(opt.get(1)))));
-                                        }
-                                        item.createTime = Long.parseLong(String.valueOf(dataItem.get(3)));
-                                        if (ItemService.gI().isOutOfDateTime(item)) {
-                                            item = ItemService.gI().createItemNull();
-                                        }
-                                    } else {
-                                        item = ItemService.gI().createItemNull();
-                                    }
-                                    player.inventory.itemsBoxCaiTrang.add(item);
-                                }
-                            } else {
-                                // Fallback nếu dữ liệu cũ là mảng phẳng 1 chiều (tabArr chính là 1 item)
-                                Item item;
-                                short tempId = Short.parseShort(String.valueOf(tabArr.get(0)));
-                                if (tempId != -1) {
-                                    item = ItemService.gI().createNewItem(tempId, Integer.parseInt(String.valueOf(tabArr.get(1))));
-                                    JSONArray options = (JSONArray) JSONValue.parse(String.valueOf(tabArr.get(2)).replaceAll("\"", ""));
-                                    for (int j = 0; j < options.size(); j++) {
-                                        JSONArray opt = (JSONArray) JSONValue.parse(String.valueOf(options.get(j)));
-                                        item.itemOptions.add(new Item.ItemOption(Integer.parseInt(String.valueOf(opt.get(0))),
-                                                Integer.parseInt(String.valueOf(opt.get(1)))));
-                                    }
-                                    item.createTime = Long.parseLong(String.valueOf(tabArr.get(3)));
-                                    if (ItemService.gI().isOutOfDateTime(item)) {
-                                        item = ItemService.gI().createItemNull();
-                                    }
-                                } else {
-                                    item = ItemService.gI().createItemNull();
-                                }
-                                player.inventory.itemsBoxCaiTrang.add(item);
-                            }
-                        }
-                    }
-                }
-            }
-            while (player.inventory.itemsBoxCaiTrang.size() < Inventory.MIN_ITEMS_BOX_CAI_TRANG) {
-                player.inventory.itemsBoxCaiTrang.add(ItemService.gI().createItemNull());
-            }
-            dataArray.clear();
-
-            //data box lucky round
-            dataArray = (JSONArray) JSONValue.parse(rs.getString("items_box_lucky_round"));
-            for (int i = 0; i < dataArray.size(); i++) {
-                Item item;
-                JSONArray dataItem = (JSONArray) JSONValue.parse(dataArray.get(i).toString());
-                short tempId = Short.parseShort(String.valueOf(dataItem.get(0)));
-                if (tempId != -1) {
-                    item = ItemService.gI().createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
-                    JSONArray options = (JSONArray) JSONValue.parse(String.valueOf(dataItem.get(2)).replaceAll("\"", ""));
-                    for (int j = 0; j < options.size(); j++) {
-                        JSONArray opt = (JSONArray) JSONValue.parse(String.valueOf(options.get(j)));
-                        item.itemOptions.add(new Item.ItemOption(Integer.parseInt(String.valueOf(opt.get(0))),
-                                Integer.parseInt(String.valueOf(opt.get(1)))));
-                    }
-                    player.inventory.itemsBoxLuckyRound.add(item);
-                }
-            }
-            dataArray.clear();
-
-            //data item da ban
-            dataArray = (JSONArray) JSONValue.parse(rs.getString("items_daban"));
-            for (int i = 0; i < dataArray.size() && i < 20; i++) {
-                Item item;
-                JSONArray dataItem = (JSONArray) JSONValue.parse(dataArray.get(i).toString());
-                short tempId = Short.parseShort(String.valueOf(dataItem.get(0)));
-                if (tempId != -1) {
-                    item = ItemService.gI().createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
-                    JSONArray options = (JSONArray) JSONValue.parse(String.valueOf(dataItem.get(2)).replaceAll("\"", ""));
-                    for (int j = 0; j < options.size(); j++) {
-                        JSONArray opt = (JSONArray) JSONValue.parse(String.valueOf(options.get(j)));
-                        item.itemOptions.add(new Item.ItemOption(Integer.parseInt(String.valueOf(opt.get(0))),
-                                Integer.parseInt(String.valueOf(opt.get(1)))));
-                    }
-                    item.createTime = Long.parseLong(String.valueOf(dataItem.get(3)));
-                    if (item.template.id == 2322) {
-                        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
-
-                        try {
-                            Date currentDate = new Date(item.createTime);
-                            Date startDate = formatter.parse("06/02/2025");
-                            Date endDate = formatter.parse("28/06/2025");
-                            if (currentDate.compareTo(startDate) >= 0 && currentDate.compareTo(endDate) <= 0) {
-                                Logger.warning("Thu hồi đệ tử dám mặc ván bay player=" + player.name);
-                                item = ItemService.gI().createItemNull();
-                            }
-                        } catch (ParseException e) {
-                        Logger.logException(PlayerRepository.class, e, "Lỗi parse HSD item daban player=" + player.name);
-                    }
-                    }
-                    if (!ItemService.gI().isOutOfDateTime(item)) {
-                        player.inventory.itemsDaBan.add(item);
-                    }
-                    //player.inventory.itemsDaBan.add(item);
-                }
-            }
-            dataArray.clear();
+            // 4. Tiền tệ, hành trang, rương đồ, trang bị (Sub-DAO PlayerInventoryDAO)
+            PlayerInventoryDAO.loadInventory(player, rs);
 
             //data friends (Mảng 2 chiều sạch)
             dataArray = (JSONArray) JSONValue.parse(rs.getString("friends"));
@@ -1898,237 +904,16 @@ public class PlayerRepository implements IPlayerRepository {
                 dataArray.clear();
             }
 
-            //data nội tại (3 phần tử: id, chỉ số, số lần mở)
-            dataArray = (JSONArray) JSONValue.parse(rs.getString("data_intrinsic"));
-            if (dataArray != null && !dataArray.isEmpty()) {
-                byte intrinsicId = Byte.parseByte(String.valueOf(dataArray.get(0)));
-                player.playerIntrinsic.intrinsic = IntrinsicService.gI().getIntrinsicById(intrinsicId);
-                if (dataArray.size() > 1) {
-                    player.playerIntrinsic.intrinsic.param1 = Short.parseShort(String.valueOf(dataArray.get(1)));
-                }
-                if (dataArray.size() == 3) {
-                    // Chuẩn mới 3 phần tử: [id, param, countOpen]
-                    player.playerIntrinsic.countOpen = Byte.parseByte(String.valueOf(dataArray.get(2)));
-                } else if (dataArray.size() > 3) {
-                    // Fallback dữ liệu cũ: [id, param1, param2, countOpen, ...]
-                    player.playerIntrinsic.intrinsic.param2 = Short.parseShort(String.valueOf(dataArray.get(2)));
-                    player.playerIntrinsic.countOpen = Byte.parseByte(String.valueOf(dataArray.get(3)));
-                }
-            }
-            dataArray.clear();
+            // 5. Nội tại, hiệu ứng thời gian, bùa ngải (Sub-DAO PlayerItemTimeDAO)
+            PlayerItemTimeDAO.loadAll(player, rs);
 
-            //data item time
-            dataArray = (JSONArray) JSONValue.parse(rs.getString("data_item_time"));
-            int timeUseTDLT = 0;
-            int timeOpenPower = 0;
-            int timeMayDo = 0;
-            long timeCoBonLa= 0;
-            int timeKhoBauX2 = 0;
-            int timeBuaSanta = 0;
-            int timeMeal = 0;
-            int iconMeal = 0;
-            int timeUseCMS = 0;
-            int timeUseGTPT = 0;
-            int timeUseDK = 0;
-            int timeUseRX = 0;
-            int timeMeal2 = 0;
-            int iconMeal2 = 0;
-            int timeUseNCD = 0;
-            long timeKilis = 0;
-            long timeNuocMia1 = 0;
-            long timeNuocMia2 = 0;
-            long timeNuocMia3 = 0;
-            int timeBoHuyet = Integer.parseInt(String.valueOf(dataArray.get(0)));
-            int timeBoHuyet2 = Integer.parseInt(String.valueOf(dataArray.get(1)));
-            int timeBoKhi = Integer.parseInt(String.valueOf(dataArray.get(2)));
-            int timeBoKhi2 = Integer.parseInt(String.valueOf(dataArray.get(3)));
-            int timeGiapXen = Integer.parseInt(String.valueOf(dataArray.get(4)));
-            int timeGiapXen2 = Integer.parseInt(String.valueOf(dataArray.get(5)));
-            int timeCuongNo = Integer.parseInt(String.valueOf(dataArray.get(6)));
-            int timeCuongNo2 = Integer.parseInt(String.valueOf(dataArray.get(7)));
-            int timeAnDanh = Integer.parseInt(String.valueOf(dataArray.get(8)));
-            int timeAnDanh2 = Integer.parseInt(String.valueOf(dataArray.get(9)));
-            if (dataArray.size() > 10) {
-                timeOpenPower = Integer.parseInt(String.valueOf(dataArray.get(10)));
-            }
-            if (dataArray.size() > 11) {
-                timeMayDo = Integer.parseInt(String.valueOf(dataArray.get(11)));
-            }
-            if (dataArray.size() > 12) {
-                timeKhoBauX2 = Integer.parseInt(String.valueOf(dataArray.get(12)));
-            }
-            if (dataArray.size() > 13) {
-            }
-            if (dataArray.size() > 14) {
-                timeMeal = Integer.parseInt(String.valueOf(dataArray.get(14)));
-            }
-            if (dataArray.size() > 15) {
-                iconMeal = Integer.parseInt(String.valueOf(dataArray.get(15)));
-            }
-            if (dataArray.size() > 16) {
-                timeUseTDLT = Integer.parseInt(String.valueOf(dataArray.get(16)));
-            }
-            if (dataArray.size() > 17) {
-                timeUseCMS = Integer.parseInt(String.valueOf(dataArray.get(17)));
-            }
-            if (dataArray.size() > 18) {
-                timeUseGTPT = Integer.parseInt(String.valueOf(dataArray.get(18)));
-            }
-            if (dataArray.size() > 19) {
-                timeUseDK = Integer.parseInt(String.valueOf(dataArray.get(19)));
-            }
-            if (dataArray.size() > 20) {
-                timeUseRX = Integer.parseInt(String.valueOf(dataArray.get(20)));
-            }
-            if (dataArray.size() > 21) {
-                timeMeal2 = Integer.parseInt(String.valueOf(dataArray.get(21)));
-            }
-            if (dataArray.size() > 22) {
-                iconMeal2 = Integer.parseInt(String.valueOf(dataArray.get(22)));
-            }
-            if (dataArray.size() > 23) {
-            }
-            if (dataArray.size() > 24) {
-                timeUseNCD = Integer.parseInt(String.valueOf(dataArray.get(24)));
-            }
-            if (dataArray.size() > 25) {
-                timeBuaSanta = Integer.parseInt(String.valueOf(dataArray.get(25)));
-            }
-            if (dataArray.size() > 26) {
-                timeKilis = (int) Long.parseLong(String.valueOf(dataArray.get(26)));
-            }
-            if (dataArray.size() > 27) {
-                timeNuocMia1 = (int) Long.parseLong(String.valueOf(dataArray.get(27)));
-            }
-            if (dataArray.size() > 28) {
-                timeNuocMia2 = (int) Long.parseLong(String.valueOf(dataArray.get(28)));
-            }
-            if (dataArray.size() > 29) {
-                timeNuocMia3 = (int) Long.parseLong(String.valueOf(dataArray.get(28)));
-            }
-            if (dataArray.size() > 30) {
-            }
+            // 6. Nhiệm vụ chính & nhiệm vụ phụ hàng ngày (Sub-DAO PlayerTaskDAO)
+            PlayerTaskDAO.loadMainTask(player, rs.getString("data_task"));
+            PlayerTaskDAO.loadSideTask(player, rs.getString("data_side_task"));
 
-            player.itemTime.lastTimeBoHuyet = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeBoHuyet);
-            player.itemTime.lastTimeBoKhi = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeBoKhi);
-            player.itemTime.lastTimeGiapXen = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeGiapXen);
-            player.itemTime.lastTimeCuongNo = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeCuongNo);
-            player.itemTime.lastTimeAnDanh = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeAnDanh);
-            player.itemTime.lastTimeBoHuyet2 = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeBoHuyet2);
-            player.itemTime.lastTimeBoKhi2 = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeBoKhi2);
-            player.itemTime.lastTimeGiapXen2 = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeGiapXen2);
-            player.itemTime.lastTimeCuongNo2 = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeCuongNo2);
-            player.itemTime.lastTimeAnDanh2 = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeAnDanh2);
-            player.itemTime.lastTimeOpenPower = System.currentTimeMillis() - (ItemTime.TIME_OPEN_POWER - timeOpenPower);
-            player.itemTime.lastTimeUseMayDo = System.currentTimeMillis() - (ItemTime.TIME_MAY_DO - timeMayDo);
-            player.itemTime.lastTimeUseCoBonLa = System.currentTimeMillis() - (ItemTime.TIME_CO_BON_LA - timeCoBonLa);
-            player.itemTime.lastTimeUseKhoBauX2 = System.currentTimeMillis() - (ItemTime.TIME_MAY_DO2 - timeKhoBauX2);
-            player.itemTime.lastTimeBuaSanta = System.currentTimeMillis() - (ItemTime.TIME_BUA_SANTA - timeBuaSanta);
-            player.itemTime.lastTimeEatMeal = System.currentTimeMillis() - (ItemTime.TIME_EAT_MEAL - timeMeal);
-            player.itemTime.timeTDLT = timeUseTDLT * 60 * 1000;
-            player.itemTime.lastTimeUseTDLT = System.currentTimeMillis();
-            player.itemTime.lastTimeUseCMS = System.currentTimeMillis() - (ItemTime.TIME_CMS - timeUseCMS);
-            player.itemTime.lastTimeUseGTPT = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeUseGTPT);
-            player.itemTime.lastTimeUseDK = System.currentTimeMillis() - (ItemTime.TIME_DK - timeUseDK);
-            player.itemTime.timeRX = timeUseRX * 60 * 1000;
-            player.itemTime.lastTimeUseRX = System.currentTimeMillis();
-            player.itemTime.lastTimeEatMeal2 = System.currentTimeMillis() - (ItemTime.TIME_EAT_MEAL - timeMeal2);
-            player.itemTime.lastTimeUseNCD = System.currentTimeMillis() - (ItemTime.TIME_NCD - timeUseNCD);
-
-            player.itemTime.iconMeal = iconMeal;
-            player.itemTime.isEatMeal = timeMeal != 0;
-            player.itemTime.isUseBoHuyet = timeBoHuyet != 0;
-            player.itemTime.isUseBoKhi = timeBoKhi != 0;
-            player.itemTime.isUseGiapXen = timeGiapXen != 0;
-            player.itemTime.isUseCuongNo = timeCuongNo != 0;
-            player.itemTime.isUseAnDanh = timeAnDanh != 0;
-            player.itemTime.isUseBoHuyet2 = timeBoHuyet2 != 0;
-            player.itemTime.isUseBoKhi2 = timeBoKhi2 != 0;
-            player.itemTime.isUseGiapXen2 = timeGiapXen2 != 0;
-            player.itemTime.isUseCuongNo2 = timeCuongNo2 != 0;
-            player.itemTime.isUseAnDanh2 = timeAnDanh2 != 0;
-            player.itemTime.isOpenPower = timeOpenPower != 0;
-            player.itemTime.isUseMayDo = timeMayDo != 0;
-            player.itemTime.isUseKhoBauX2 = timeKhoBauX2 != 0;
-            player.itemTime.isUseBuaSanta = timeBuaSanta != 0;
-            player.itemTime.isUseTDLT = timeUseTDLT != 0;
-            player.itemTime.isUseCMS = timeUseCMS != 0;
-            player.itemTime.isUseGTPT = timeUseGTPT != 0;
-            player.itemTime.isUseDK = timeUseDK != 0;
-            player.itemTime.isUseRX = timeUseRX != 0;
-            player.itemTime.iconMeal2 = iconMeal2;
-            player.itemTime.isEatMeal2 = timeMeal2 != 0;
-            player.itemTime.isUseNCD = timeUseNCD != 0;
-            player.itemTime.isUseKilis = timeKilis != 0;
-            player.itemTime.isUseNuocMia1 = timeNuocMia1 != 0;
-            player.itemTime.isUseNuocMia2 = timeNuocMia2 != 0;
-            player.itemTime.isUseNuocMia3 = timeNuocMia3 != 0;
-            dataArray.clear();
-
-            //data nhiệm vụ
-            dataArray = (JSONArray) JSONValue.parse(rs.getString("data_task"));
-            TaskMain taskMain = TaskService.gI().getTaskMainById(player, Byte.parseByte(String.valueOf(dataArray.get(0))));
-            taskMain.index = Byte.parseByte(String.valueOf(dataArray.get(1)));
-            taskMain.subTasks.get(taskMain.index).count = Short.parseShort(String.valueOf(dataArray.get(2)));
-            if (dataArray.size() > 3) {
-                taskMain.lastTime = Long.parseLong(String.valueOf(dataArray.get(3)));
-            } else {
-                taskMain.lastTime = System.currentTimeMillis();
-            }
-            player.playerTask.taskMain = taskMain;
-            dataArray.clear();
-
-            //data nhiệm vụ hàng ngày
-            dataArray = (JSONArray) JSONValue.parse(rs.getString("data_side_task"));
-            String format = "dd-MM-yyyy";
-            long receivedTime = Long.parseLong(String.valueOf(dataArray.get(1)));
-            Date date = new Date(receivedTime);
-            if (TimeUtil.formatTime(date, format).equals(TimeUtil.formatTime(new Date(), format))) {
-                player.playerTask.sideTask.template = TaskService.gI().getSideTaskTemplateById(Integer.parseInt(String.valueOf(dataArray.get(0))));
-                player.playerTask.sideTask.count = Integer.parseInt(String.valueOf(dataArray.get(2)));
-                player.playerTask.sideTask.maxCount = Integer.parseInt(String.valueOf(dataArray.get(3)));
-                player.playerTask.sideTask.leftTask = Integer.parseInt(String.valueOf(dataArray.get(4)));
-                player.playerTask.sideTask.level = Integer.parseInt(String.valueOf(dataArray.get(5)));
-                player.playerTask.sideTask.receivedTime = receivedTime;
-            }
-
-            // data nhận ngọc hàng ngày
-            dataArray.add(player.event.luotNhanNgocMienPhi);
-            dataArray.add(player.event.luotNhanCapsuleBang);
-            dataArray.add(player.lastCheckIn != null ? player.lastCheckIn.toString() : null);
-
-            String checkNhanQua = dataArray.toJSONString();
-            dataArray.clear();
-
-            //data trứng bư
-            dataArray = (JSONArray) JSONValue.parse(rs.getString("data_mabu_egg"));
-            if (!dataArray.isEmpty()) {
-                player.mabuEgg = new MabuEgg(player, Long.parseLong(String.valueOf(dataArray.get(0))),
-                        Long.parseLong(String.valueOf(dataArray.get(1))));
-            }
-            dataArray.clear();
-
-            //data dua hau
-            dataArray = (JSONArray) JSONValue.parse(rs.getString("data_duahau_egg"));
-            if (!dataArray.isEmpty()) {
-                player.DuaHauEgg = new DuaHauEgg(player, Long.parseLong(String.valueOf(dataArray.get(0))),
-                        Long.parseLong(String.valueOf(dataArray.get(1))));
-            }
-            dataArray.clear();
-
-            //data bùa
-            dataArray = (JSONArray) JSONValue.parse(rs.getString("data_charm"));
-            player.charms.tdTriTue = Long.parseLong(String.valueOf(dataArray.get(0)));
-            player.charms.tdManhMe = Long.parseLong(String.valueOf(dataArray.get(1)));
-            player.charms.tdDaTrau = Long.parseLong(String.valueOf(dataArray.get(2)));
-            player.charms.tdOaiHung = Long.parseLong(String.valueOf(dataArray.get(3)));
-            player.charms.tdBatTu = Long.parseLong(String.valueOf(dataArray.get(4)));
-            player.charms.tdDeoDai = Long.parseLong(String.valueOf(dataArray.get(5)));
-            player.charms.tdThuHut = Long.parseLong(String.valueOf(dataArray.get(6)));
-            player.charms.tdDeTu = Long.parseLong(String.valueOf(dataArray.get(7)));
-            player.charms.tdTriTue3 = Long.parseLong(String.valueOf(dataArray.get(8)));
-            player.charms.tdTriTue4 = Long.parseLong(String.valueOf(dataArray.get(9)));
-            dataArray.clear();
+            // 7. Trứng Ma Bư & Trứng Dưa Hấu (Sub-DAO PlayerPetDAO)
+            PlayerPetDAO.loadMabuEgg(player, rs.getString("data_mabu_egg"));
+            PlayerPetDAO.loadDuaHauEgg(player, rs.getString("data_duahau_egg"));
 
             //data skill
             dataArray = (JSONArray) JSONValue.parse(rs.getString("skills"));
@@ -2170,136 +955,12 @@ public class PlayerRepository implements IPlayerRepository {
 
             //notify
             player.notify = rs.getString("notify");
-            // data pet
-            JSONArray petData = (JSONArray) JSONValue.parse(rs.getString("pet"));
-            if (!petData.isEmpty()) {
-                dataArray = (JSONArray) JSONValue.parse(String.valueOf(petData.get(0)));
-                Pet pet = new Pet(player);
-                pet.id = -player.id;
-                pet.typePet = Byte.parseByte(String.valueOf(dataArray.get(0)));
-                pet.type = (byte) Integer.parseInt(String.valueOf(dataArray.get(0)));
-                pet.gender = Byte.parseByte(String.valueOf(dataArray.get(1)));
-                pet.name = String.valueOf(dataArray.get(2));
-                player.fusion.typeFusion = Byte.parseByte(String.valueOf(dataArray.get(3)));
-                player.fusion.lastTimeFusion = System.currentTimeMillis()
-                        - (Fusion.TIME_FUSION - Integer.parseInt(String.valueOf(dataArray.get(4))));
-                pet.status = Byte.parseByte(String.valueOf(dataArray.get(5)));
+            // 8. Đệ tử (Sub-DAO PlayerPetDAO)
+            PlayerPetDAO.loadPet(player, rs.getString("pet"));
 
-                // data chỉ số
-                dataArray = (JSONArray) JSONValue.parse(String.valueOf(petData.get(1)));
-                pet.nPoint.limitPower = Byte.parseByte(String.valueOf(dataArray.get(0)));
-                pet.nPoint.power = Long.parseLong(String.valueOf(dataArray.get(1)));
-                pet.nPoint.tiemNang = Long.parseLong(String.valueOf(dataArray.get(2)));
-                pet.nPoint.stamina = Short.parseShort(String.valueOf(dataArray.get(3)));
-                pet.nPoint.maxStamina = Short.parseShort(String.valueOf(dataArray.get(4)));
-                pet.nPoint.hpg = Integer.parseInt(String.valueOf(dataArray.get(5)));
-                pet.nPoint.mpg = Integer.parseInt(String.valueOf(dataArray.get(6)));
-                pet.nPoint.dameg = Integer.parseInt(String.valueOf(dataArray.get(7)));
-                pet.nPoint.defg = Integer.parseInt(String.valueOf(dataArray.get(8)));
-                pet.nPoint.critg = Integer.parseInt(String.valueOf(dataArray.get(9)));
-                int hp = Integer.parseInt(String.valueOf(dataArray.get(10)));
-                int mp = Integer.parseInt(String.valueOf(dataArray.get(11)));
-
-                //data body
-                dataArray = (JSONArray) JSONValue.parse(String.valueOf(petData.get(2)));
-                for (int i = 0; i < dataArray.size(); i++) {
-                    Item item;
-                    JSONArray dataItem = (JSONArray) JSONValue.parse(String.valueOf(dataArray.get(i)));
-                    short tempId = Short.parseShort(String.valueOf(dataItem.get(0)));
-                    if (tempId != -1) {
-                        item = ItemService.gI().createNewItem(tempId, Integer.parseInt(String.valueOf(dataItem.get(1))));
-                        JSONArray options = (JSONArray) JSONValue.parse(String.valueOf(dataItem.get(2)).replaceAll("\"", ""));
-                        for (int j = 0; j < options.size(); j++) {
-                            JSONArray opt = (JSONArray) JSONValue.parse(String.valueOf(options.get(j)));
-                            item.itemOptions.add(new Item.ItemOption(Integer.parseInt(String.valueOf(opt.get(0))),
-                                    Integer.parseInt(String.valueOf(opt.get(1)))));
-                        }
-                        item.createTime = Long.parseLong(String.valueOf(dataItem.get(3)));
-                        if (item.template.id == 2132) {
-                            SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
-
-                            try {
-                                Date currentDate = new Date(item.createTime);
-                                Date startDate = formatter.parse("15/03/2024");
-                                Date endDate = formatter.parse("28/03/2024");
-                                if (currentDate.compareTo(startDate) >= 0 && currentDate.compareTo(endDate) <= 0) {
-                                    Logger.warning("Thu hồi cải trang rồng lộn bug player=" + player.name);
-                                    item = ItemService.gI().createItemNull();
-                                }
-                            } catch (ParseException e) {
-                            Logger.logException(PlayerRepository.class, e, "Lỗi parse HSD item pet player=" + player.name);
-                        }
-                        }
-                        if (ItemService.gI().isOutOfDateTime(item)) {
-                            item = ItemService.gI().createItemNull();
-                        }
-                    } else {
-                        item = ItemService.gI().createItemNull();
-                    }
-                    pet.inventory.itemsBody.add(item);
-                }
-                int requiredSize;
-                switch (pet.typePet) {
-                    case 2: // Uub
-                    case 3: // kid beer
-                    case 4: // kid jiren
-                        requiredSize = 9;
-                        break;
-                    default:
-                        requiredSize = 7;
-                        break;
-                }
-                while (pet.inventory.itemsBody.size() < requiredSize) {
-                    pet.inventory.itemsBody.add(ItemService.gI().createItemNull());
-                }
-                // data skills
-                dataArray = (JSONArray) JSONValue.parse(String.valueOf(petData.get(3)));
-                for (int i = 0; i < dataArray.size(); i++) {
-                    JSONArray skillTemp = (JSONArray) JSONValue.parse(String.valueOf(dataArray.get(i)));
-                    int tempId = Integer.parseInt(String.valueOf(skillTemp.get(0)));
-                    byte point = Byte.parseByte(String.valueOf(skillTemp.get(1)));
-                    Skill skill;
-                    if (point != 0) {
-                        skill = SkillUtil.createSkill(tempId, point);
-                    } else {
-                        skill = SkillUtil.createSkillLevel0(tempId);
-                    }
-                    if (skillTemp.size() > 3) {
-                        skill.lastTimeUseThisSkill = Long.parseLong(String.valueOf(skillTemp.get(2)));
-                    }
-                    if (skillTemp.size() > 3) {
-                        skill.currLevel = Short.parseShort(String.valueOf(skillTemp.get(3)));
-                    }
-                    switch (skill.template.id) {
-                        case Skill.KAMEJOKO, Skill.MASENKO, Skill.ANTOMIC ->
-                            skill.coolDown = 1000;
-                    }
-                    pet.playerSkill.skills.add(skill);
-                }
-
-                int maxSkillCount = 4;
-                if (pet.typePet == 3 || pet.typePet == 4) {
-                    maxSkillCount = 5;
-                }
-                while (pet.playerSkill.skills.size() < maxSkillCount) {
-                    pet.playerSkill.skills.add(SkillUtil.createSkillLevel0(-1));
-                }
-
-                pet.nPoint.hp = hp;
-                pet.nPoint.mp = mp;
-                player.pet = pet;
-            }
-
-            //Data bảo vệ tài khoản
-            try {
-                dataArray = (JSONArray) JSONValue.parse(rs.getString("baovetaikhoan"));
-                player.mbv = Integer.parseInt(dataArray.get(0).toString());
-                player.baovetaikhoan = Boolean.parseBoolean(dataArray.get(1).toString());
-                player.mbvtime = Long.parseLong(dataArray.get(2).toString());
-            } catch (Exception e) {
-                player.mbv = 0;
-                player.baovetaikhoan = false;
-                player.mbvtime = System.currentTimeMillis();
+            //Data bảo vệ tài khoản [REFACTOR OOP]
+            if (player.protection != null) {
+                player.protection.parse(rs.getString("baovetaikhoan"));
             }
 
             // data rada card
@@ -2334,20 +995,9 @@ public class PlayerRepository implements IPlayerRepository {
             player.danhanthoivang = false;
             player.lastRewardGoldBarTime = 0;
 
-            //data Rương gỗ
-            try {
-                dataArray = (JSONArray) JSONValue.parse(rs.getString("ruonggo"));
-                player.levelWoodChest = Integer.parseInt(dataArray.get(0).toString());
-                player.goldChallenge = Long.parseLong(dataArray.get(1).toString());
-                player.rubyChallenge = Long.parseLong(dataArray.get(2).toString());
-                player.lastTimeRewardWoodChest = Long.parseLong(dataArray.get(3).toString());
-                player.lastTimePKDHVT23 = Long.parseLong(dataArray.get(4).toString());
-            } catch (Exception e) {
-                player.levelWoodChest = 0;
-                player.goldChallenge = 50000000;
-                player.rubyChallenge = 100;
-                player.lastTimeRewardWoodChest = System.currentTimeMillis();
-                player.lastTimePKDHVT23 = 0;
+            //data Rương gỗ [REFACTOR OOP]
+            if (player.woodChest != null) {
+                player.woodChest.parse(rs.getString("ruonggo"));
             }
 
             //data Siêu Thần Thủy
@@ -2355,15 +1005,9 @@ public class PlayerRepository implements IPlayerRepository {
             player.lastTimeWinSTT = 0;
             player.callBossPocolo = false;
 
-            //data Võ đài sinh tử
-            try {
-                dataArray = (JSONArray) JSONValue.parse(rs.getString("vodaisinhtu"));
-                player.haveRewardVDST = Boolean.parseBoolean(dataArray.get(0).toString());
-                player.thoiVangVoDaiSinhTu = Integer.parseInt(dataArray.get(1).toString());
-                player.lastTimePKVoDaiSinhTu = Long.parseLong(dataArray.get(2).toString());
-                player.timePKVDST = Long.parseLong(dataArray.get(3).toString());
-            } catch (Exception e) {
-                Logger.logException(PlayerRepository.class, e, "Lỗi parse vodaisinhtu player=" + player.name);
+            //data Võ đài sinh tử [REFACTOR OOP]
+            if (player.vdst != null) {
+                player.vdst.parse(rs.getString("vodaisinhtu"));
             }
 
             //Thời gian gọi rồng
@@ -2390,46 +1034,20 @@ public class PlayerRepository implements IPlayerRepository {
                 player.itemEvent.remainingKeoNguoiTuyetCount = 0;
                 player.itemEvent.lastItemKeoNguoiTuyet = 0;
             }
-            //data luyện tập
-            try {
-                dataArray = (JSONArray) JSONValue.parse(rs.getString("data_luyentap"));
-                player.levelLuyenTap = Integer.parseInt(dataArray.get(0).toString());
-                player.dangKyTapTuDong = Boolean.parseBoolean(dataArray.get(1).toString());
-                player.mapIdDangTapTuDong = Integer.parseInt(dataArray.get(2).toString());
-                player.tnsmLuyenTap = Integer.parseInt(dataArray.get(3).toString());
-                player.lastTimeOffline = Long.parseLong(dataArray.get(4).toString());
-                if (dataArray.size() > 5) {
-                    player.traning.setTop(Integer.parseInt(dataArray.get(5).toString()));
-                    player.traning.setTime(Integer.parseInt(dataArray.get(6).toString()));
-                    player.traning.setLastTime(Long.parseLong(dataArray.get(7).toString()));
-                    player.traning.setLastTop(Integer.parseInt(dataArray.get(8).toString()));
-                    player.traning.setLastRewardTime(Long.parseLong(dataArray.get(9).toString()));
+            //data luyện tập [REFACTOR OOP]
+            if (player.offlineTraining != null) {
+                player.offlineTraining.parse(rs.getString("data_luyentap"));
+                if (player.traning != null) {
+                    player.traning.setTop(player.offlineTraining.top);
+                    player.traning.setTime(player.offlineTraining.time);
+                    player.traning.setLastTime(player.offlineTraining.lastTime);
+                    player.traning.setLastTop(player.offlineTraining.lastTop);
+                    player.traning.setLastRewardTime(player.offlineTraining.lastRewardTime);
                 }
-            } catch (Exception e) {
-                player.levelLuyenTap = 0;
-                player.dangKyTapTuDong = false;
-                player.mapIdDangTapTuDong = -1;
-                player.tnsmLuyenTap = 0;
-                player.lastTimeOffline = System.currentTimeMillis();
             }
 
             //data nhiệm vụ bang hàng ngày
-            try {
-                dataArray = (JSONArray) JSONValue.parse(rs.getString("data_clan_task"));
-                format = "dd-MM-yyyy";
-                receivedTime = Long.parseLong(String.valueOf(dataArray.get(1)));
-                date = new Date(receivedTime);
-                if (TimeUtil.formatTime(date, format).equals(TimeUtil.formatTime(new Date(), format))) {
-                    player.playerTask.clanTask.template = TaskService.gI().getClanTaskTemplateById(Integer.parseInt(String.valueOf(dataArray.get(0))));
-                    player.playerTask.clanTask.count = Integer.parseInt(String.valueOf(dataArray.get(2)));
-                    player.playerTask.clanTask.maxCount = Integer.parseInt(String.valueOf(dataArray.get(3)));
-                    player.playerTask.clanTask.leftTask = Integer.parseInt(String.valueOf(dataArray.get(4)));
-                    player.playerTask.clanTask.level = Integer.parseInt(String.valueOf(dataArray.get(5)));
-                    player.playerTask.clanTask.receivedTime = receivedTime;
-                }
-            } catch (Exception e) {
-                Logger.logException(PlayerRepository.class, e, "Lỗi parse data_luyentap player=" + player.name);
-            }
+            PlayerTaskDAO.loadClanTask(player, rs.getString("data_clan_task"));
 
             // data vip
             player.timesPerDayCuuSat = 0;
@@ -2469,30 +1087,20 @@ public class PlayerRepository implements IPlayerRepository {
             }
 
             //data achievement
-            try {
-                dataArray = (JSONArray) JSONValue.parse(rs.getString("data_achievement"));
-                for (int i = 0; i < Manager.ACHIEVEMENT_TEMPLATE.size(); i++) {
-                    AchievementQuest aq;
-                    if (i < dataArray.size()) {
-                        JSONArray data = (JSONArray) JSONValue.parse(dataArray.get(i).toString());
-                        aq = new AchievementQuest(Long.parseLong(data.get(0).toString()), Boolean.parseBoolean(data.get(1).toString()));
-                    } else {
-                        aq = new AchievementQuest(0, false);
-                    }
-                    player.achievement.add(aq);
-                }
-                dataArray.clear();
-            } catch (Exception e) {
-                Logger.logException(PlayerRepository.class, e, "Lỗi parse clan task player=" + player.name);
-            }
+            PlayerTaskDAO.loadAchievements(player, rs.getString("data_achievement"));
 
             //Giftcode
             try {
-                dataArray = (JSONArray) JSONValue.parse(rs.getString("giftcode"));
-                for (Object code : dataArray) {
-                    player.giftCode.add((String) code);
+                String giftcodeStr = rs.getString("giftcode");
+                if (giftcodeStr != null && !giftcodeStr.trim().isEmpty()) {
+                    dataArray = (JSONArray) JSONValue.parse(giftcodeStr);
+                    if (dataArray != null) {
+                        for (Object code : dataArray) {
+                            player.giftCode.add((String) code);
+                        }
+                        dataArray.clear();
+                    }
                 }
-                dataArray.clear();
             } catch (Exception e) {
                 Logger.logException(PlayerRepository.class, e, "Lỗi parse giftcode player=" + player.name);
             }
@@ -2504,40 +1112,8 @@ public class PlayerRepository implements IPlayerRepository {
             player.BoughtSkill.clear();
             player.dataBadges.clear();
 
-            try {
-                dataArray = (JSONArray) JSONValue.parse(rs.getString("dataTaskBadges"));
-
-                for (int i = 0; i < dataArray.size(); i++) {
-                    JSONObject obj = (JSONObject) dataArray.get(i);
-
-                    BadgesTask data = new BadgesTask();
-                    data.id = Integer.parseInt(obj.get("id").toString());
-                    data.count = Integer.parseInt(obj.get("count").toString());
-                    data.countMax = Integer.parseInt(obj.get("countMax").toString());
-                    data.idBadgesReward = Integer.parseInt(obj.get("idBadgesReward").toString());
-                    player.dataTaskBadges.add(data);
-                }
-                dataArray.clear();
-            } catch (Exception ex) {
-                BadgesTaskService.createAndResetTask(player);
-            }
-            try {
-                dataArray = (JSONArray) JSONValue.parse(rs.getString("dailyGift"));
-                if (dataArray.size() < 2) {
-                    DailyGiftService.addAndReset(player);
-                } else {
-                    for (int i = 0; i < dataArray.size(); i++) {
-                        JSONObject obj = (JSONObject) dataArray.get(i);
-                        DailyGiftData data = new DailyGiftData();
-                        data.id = Byte.parseByte(obj.get("id").toString());
-                        data.daNhan = Boolean.parseBoolean(obj.get("daNhan").toString());
-                        player.dailyGiftData.add(data);
-                    }
-                }
-                dataArray.clear();
-            } catch (Exception ex) {
-                DailyGiftService.addAndReset(player);
-            }
+            // dataTaskBadges
+            PlayerTaskDAO.loadBadgesTask(player, rs.getString("dataTaskBadges"));
             // Data KOL
             try {
                 String kolJson = rs.getString("nhiem_vu_kol");
@@ -2571,8 +1147,6 @@ public class PlayerRepository implements IPlayerRepository {
                 player.getSession().actived = false;
                 player.getSession().vnd = 0;
             }
-            player.nPoint.hp = plHp;
-            player.nPoint.mp = plMp;
             player.idMark.setLoadedAllDataPlayer(true);
         } catch (Exception e) {
             if (player != null) {
@@ -2610,24 +1184,19 @@ public class PlayerRepository implements IPlayerRepository {
     public void updateTraining(Player player) {
         if (player != null && player.idMark != null && player.idMark.isLoadedAllDataPlayer()) {
             try {
-                JSONArray dataArray = new JSONArray();
-                dataArray.add(player.levelLuyenTap);
-                dataArray.add(player.dangKyTapTuDong);
-                dataArray.add(player.mapIdDangTapTuDong);
-                dataArray.add(player.tnsmLuyenTap);
-                if (player.isOffline) {
-                    dataArray.add(player.lastTimeOffline);
-                } else {
-                    dataArray.add(System.currentTimeMillis());
+                if (player.offlineTraining != null) {
+                    if (!player.isOffline) {
+                        player.offlineTraining.lastTimeOffline = System.currentTimeMillis();
+                    }
+                    if (player.traning != null) {
+                        player.offlineTraining.top = player.traning.getTop();
+                        player.offlineTraining.time = player.traning.getTime();
+                        player.offlineTraining.lastTime = player.traning.getLastTime();
+                        player.offlineTraining.lastTop = player.traning.getLastTop();
+                        player.offlineTraining.lastRewardTime = player.traning.getLastRewardTime();
+                    }
                 }
-                dataArray.add(player.traning.getTop());
-                dataArray.add(player.traning.getTime());
-                dataArray.add(player.traning.getLastTime());
-                dataArray.add(player.traning.getLastTop());
-                dataArray.add(player.traning.getLastRewardTime());
-
-                String dataLuyenTap = dataArray.toJSONString();
-                dataArray.clear();
+                String dataLuyenTap = (player.offlineTraining != null) ? player.offlineTraining.toJson() : "[]";
 
                 String query = "UPDATE player SET data_luyentap = ? WHERE id = ?";
                 LocalManager.executeUpdate(query, dataLuyenTap, player.id);
@@ -2746,6 +1315,54 @@ public class PlayerRepository implements IPlayerRepository {
             ps.executeUpdate();
         } catch (Exception e) {
             Logger.logException(PlayerRepository.class, e, "Lỗi xóa lịch sử giao dịch cũ");
+        }
+    }
+
+    /**
+     * Đọc riêng cột data_black_ball từ DB cho nhân vật offline.
+     */
+    public static String getBlackBallData(int playerId) {
+        try (Connection con = LocalManager.getConnection();
+             PreparedStatement ps = con.prepareStatement("SELECT data_black_ball FROM player WHERE id = ?")) {
+            ps.setInt(1, playerId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("data_black_ball");
+                }
+            }
+        } catch (Exception e) {
+            Logger.logException(PlayerRepository.class, e, "Lỗi đọc data_black_ball cho player ID: " + playerId);
+        }
+        return null;
+    }
+
+    /**
+     * Cập nhật trực tiếp dữ liệu Ngọc Rồng Sao Đen (data_black_ball) cho nhân vật.
+     * Sử dụng cho luồng trao thưởng bang hội mà không cần load & update toàn bộ đối tượng Player.
+     * @param playerId ID người chơi
+     * @param json Chuỗi JSON của RewardBlackBall
+     */
+    public static void updateBlackBallReward(int playerId, String json) {
+        try (Connection con = LocalManager.getConnection();
+             PreparedStatement ps = con.prepareStatement("UPDATE player SET data_black_ball = ? WHERE id = ?")) {
+            ps.setString(1, json);
+            ps.setInt(2, playerId);
+            ps.executeUpdate();
+        } catch (Exception e) {
+            Logger.logException(PlayerRepository.class, e, "Lỗi cập nhật data_black_ball cho player ID: " + playerId);
+        }
+    }
+
+    /**
+     * Reset toàn bộ dữ liệu phần thưởng Ngọc Rồng Sao Đen về 0 lúc 20h00 hàng ngày.
+     */
+    public static void resetAllBlackBallRewards() {
+        try (Connection con = LocalManager.getConnection();
+            PreparedStatement ps = con.prepareStatement("UPDATE player SET data_black_ball = '[0,0,0,0,0,0,0]' WHERE data_black_ball != '[0,0,0,0,0,0,0]'")) {
+            int updatedRows = ps.executeUpdate();
+            Logger.log("Reset phần thưởng Ngọc Rồng Sao Đen hàng ngày: " + updatedRows + " nhân vật.");
+        } catch (Exception e) {
+            Logger.logException(PlayerRepository.class, e, "Lỗi reset phần thưởng Ngọc Rồng Sao Đen hàng ngày");
         }
     }
 

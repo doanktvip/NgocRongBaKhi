@@ -319,7 +319,7 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
      * Nạp bảng radar
      */
     public void loadRadars(Connection con) throws SQLException {
-        String sql = "SELECT id, iconId, rank, max, type, mob_id, name, info, body, options, require, require_level, aura_id FROM radar";
+        String sql = "SELECT id, iconId, rank, max, type, mob_id, name, info, body, options, `require`, require_level, aura_id FROM radar";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             RadarService.gI().RADAR_TEMPLATE.clear();

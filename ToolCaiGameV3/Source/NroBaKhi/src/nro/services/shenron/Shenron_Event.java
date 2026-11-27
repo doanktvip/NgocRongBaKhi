@@ -217,7 +217,7 @@ public class Shenron_Event {
                         Service.gI().Send_Info_NV(player);
                         break;
                     case 99: //quần đang đeo lên 1 cấp
-                        Item item = this.player.inventory.itemsBody.get(1);
+                        Item item = this.player.inventory.body.getQuan();
                         if (item.isNotNullItem()) {
                             int level = 0;
                             for (Item.ItemOption io : item.itemOptions) {

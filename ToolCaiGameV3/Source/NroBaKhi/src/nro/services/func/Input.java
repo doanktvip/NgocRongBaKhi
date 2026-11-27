@@ -483,16 +483,19 @@ public class Input {
                     int mbv = Integer.parseInt(text[0]);
                     int nmbv = Integer.parseInt(text[1]);
                     int rembv = Integer.parseInt(text[2]);
+                    int curPin = player.protection != null ? player.protection.pin : 0;
                     if ((mbv + "").length() != 6 || (nmbv + "").length() != 6 || (rembv + "").length() != 6) {
-                        Service.gI().sendThongBao(player, "Trêu bố mày à?");
-                    } else if (player.mbv == 0) {
+                        Service.gI().sendThongBao(player, "Mã bảo vệ phải có độ dài đúng 6 số!");
+                    } else if (curPin == 0) {
                         Service.gI().sendThongBao(player, "Bạn chưa cài mã bảo vệ!");
-                    } else if (player.mbv != mbv) {
+                    } else if (curPin != mbv) {
                         Service.gI().sendThongBao(player, "Mã bảo vệ không đúng");
                     } else if (nmbv != rembv) {
                         Service.gI().sendThongBao(player, "Mã bảo vệ không trùng khớp");
                     } else {
-                        player.mbv = nmbv;
+                        if (player.protection != null) {
+                            player.protection.pin = nmbv;
+                        }
                         Service.gI().sendThongBao(player, "Đổi mã bảo vệ thành công!");
                     }
                 }
