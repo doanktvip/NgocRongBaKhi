@@ -31,9 +31,33 @@ ToolCaiGameV3/scratch/
 # Luôn giữ toàn bộ mã nguồn Java trong src/ (kể cả package nro.data)
 !ToolCaiGameV3/Source/NroBaKhi/src/**
 
-# Bỏ qua toàn bộ mã nguồn & tài nguyên Web (WebBaKhi, WebTeamobi)
-ToolCaiGameV3/Source/WebBaKhi/
-ToolCaiGameV3/Source/WebTeamobi/
+# ==============================================================================
+# WEB: BỎ QUA DATA, FILE NẶNG & FILE CẤU HÌNH NHẠY CẢM (WebBaKhi, WebTeamobi)
+# ==============================================================================
+# 1. File cấu hình chứa mật khẩu database (dùng config.example.php để đẩy lên Git)
+ToolCaiGameV3/Source/WebBaKhi/config.php
+ToolCaiGameV3/Source/WebTeamobi/config.php
+
+# 2. Bộ cài đặt game và file nén tải về (>100MB, GitHub sẽ từ chối push)
+ToolCaiGameV3/Source/WebBaKhi/download/
+ToolCaiGameV3/Source/WebTeamobi/download/
+
+# 3. Toàn bộ kho icon game tĩnh (23.000+ files png, >300MB làm phình Git)
+ToolCaiGameV3/Source/WebBaKhi/icon/
+ToolCaiGameV3/Source/WebTeamobi/icon/
+
+# 4. Dữ liệu người dùng tải lên, diễn đàn, avatar, ảnh chụp màn hình
+ToolCaiGameV3/Source/WebBaKhi/images/avatar/
+ToolCaiGameV3/Source/WebBaKhi/images/screen/
+ToolCaiGameV3/Source/WebBaKhi/images/forum/
+ToolCaiGameV3/Source/WebBaKhi/uploads/
+ToolCaiGameV3/Source/WebTeamobi/uploads/
+
+# 5. Backup database, cache, session & log
+ToolCaiGameV3/Source/WebBaKhi/**/*.sql
+ToolCaiGameV3/Source/WebTeamobi/**/*.sql
+ToolCaiGameV3/Source/WebBaKhi/cache/
+ToolCaiGameV3/Source/WebBaKhi/sessions/
 
 # ==============================================================================
 # 3. BỎ QUA THƯ MỤC BUILD BIÊN DỊCH, LOG, CACHE & TRẠNG THÁI TẠM THỜI

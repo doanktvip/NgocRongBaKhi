@@ -89,6 +89,15 @@
 
 ## 4. Lịch Sử Thực Thi Gần Nhất (Completed Tasks Log)
 
+* **[2026-11-27] Tách Lọc Dữ Liệu & Chuẩn Hóa Git Tracking Cho Web (WebBaKhi)**:
+  * **Yêu cầu người dùng**: Đẩy mã nguồn Web lên Git nhưng tuyệt đối không đẩy data, database backups, file cài đặt và file nhạy cảm.
+  * **Các bước đã thực hiện**:
+    1. Kiểm toán toàn bộ thư mục Web: Thư mục chứa hơn 23.800 file (~530 MB), trong đó phần lớn là dữ liệu phát sinh gồm thư mục `download/` (NRO.apk 88MB, NRO.rar 60MB), `icon/` (23.316 file ảnh sprite game 314MB), `images/avatar/`, `images/screen/`, `images/forum/`.
+    2. Phát hiện và xóa sạch 2 file backdoor/webshell ẩn nguy hiểm: `images/bootstrap.php` và `images/css.php` (chứa lệnh `DELETE FROM player` và rò rỉ credential tài khoản).
+    3. Tạo file template an toàn [config.example.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/config.example.php) với placeholder credentials để đẩy lên Git thay vì file thật `config.php`.
+    4. Cập nhật [.gitignore](file:///d:/NgocRongBaKhi/.gitignore) áp dụng quy tắc lọc nghiêm ngặt: chỉ theo dõi mã nguồn thuần (PHP MVC `app/`, `view/`, `views/`, CSS/JS, fonts, assets giao diện) và bỏ qua 100% `config.php`, `*.sql`, `download/`, `icon/`, `avatar/`, `screen/`, `forum/`, `logs/`, `cache/`, `sessions/`.
+    5. Giảm kích thước theo dõi từ 24.000 file (530 MB) xuống còn 168 file mã nguồn gọn nhẹ (~30 MB).
+
 * **[2026-11-27] Hoàn Thành Triệt Để Đợt 2 (P1 Kiến Trúc) & Đợt 3 (P2 Dọn Dẹp) — Final Audit & Polish**:
   * **Yêu cầu người dùng**: Giải quyết triệt để các tồn đọng về kiến trúc phân lớp 1 chiều, an toàn đa luồng Holder Singleton, EventBus cho Task/Achievement, và dọn sạch catch nuốt lỗi / printStackTrace theo [final_audit_and_polish.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/final_audit_and_polish.md).
   * **Các kết quả xuất sắc đã đạt được**:
