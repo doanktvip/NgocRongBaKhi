@@ -1,0 +1,360 @@
+/* Theme Ngọc Rồng Online - Ba Khi */
+:root {
+    --bg-main: #f5eedb;
+    --panel-bg: #fffbf0;
+    --border-color: #6a3e1b;
+    --primary-color: #d35400;
+    --primary-hover: #e67e22;
+    --text-dark: #2c1a0e;
+    --text-muted: #7f6a5b;
+    --header-bg: #4a2810;
+    --gold: #f39c12;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: var(--bg-main) url('/assets/img/bakhi_meme.jpg') no-repeat center top fixed;
+    background-size: cover;
+    font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+    color: var(--text-dark);
+    line-height: 1.6;
+}
+
+.nro-container {
+    max-width: 960px;
+    margin: 20px auto;
+    background-color: rgba(255, 251, 240, 0.95);
+    border: 3px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+}
+
+/* Header */
+.nro-header {
+    background: linear-gradient(180deg, #6a3818 0%, #3e1e08 100%);
+    padding: 24px;
+    text-align: center;
+    border-bottom: 3px solid var(--border-color);
+}
+
+.logo-box a {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo-img {
+    height: 52px;
+    width: 52px;
+    object-fit: contain;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    background: radial-gradient(circle, rgba(255,215,0,0.2) 0%, rgba(66,40,23,0.8) 100%);
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.6);
+    transition: transform 0.2s ease, filter 0.3s ease;
+}
+
+.logo-box a:hover .logo-img {
+    transform: scale(1.1) rotate(15deg);
+    filter: drop-shadow(0 0 16px rgba(255, 215, 0, 0.9));
+}
+
+.site-title {
+    color: #ffd700;
+    text-shadow: 2px 2px 4px #000;
+    font-size: 28px;
+    letter-spacing: 1px;
+}
+
+.site-tagline {
+    color: #f7d794;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+/* Navbar */
+.nro-navbar {
+    background-color: #2b1507;
+    border-bottom: 2px solid var(--gold);
+    padding: 10px 20px;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 15px;
+}
+
+.nav-links a {
+    color: #fce4b8;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 6px 14px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.nav-links a:hover {
+    background-color: var(--primary-color);
+    color: #fff;
+}
+
+.nav-links .btn-admin {
+    background-color: #8e44ad;
+    color: #fff;
+}
+
+.nav-links .btn-login {
+    background-color: #27ae60;
+    color: #fff;
+}
+
+.nav-links .btn-register {
+    background-color: #d35400;
+    color: #fff;
+}
+
+.nav-links .btn-logout {
+    background-color: #c0392b;
+    color: #fff;
+}
+
+.nav-links .user-info {
+    color: #ffd700;
+    margin-left: auto;
+}
+
+/* Content */
+.nro-content {
+    padding: 24px;
+}
+
+.panel-box {
+    background: var(--panel-bg);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.panel-title {
+    color: var(--primary-color);
+    font-size: 20px;
+    border-bottom: 2px dashed var(--border-color);
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+    text-align: center;
+}
+
+/* Download Buttons */
+.download-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.download-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #fff;
+    font-weight: bold;
+    transition: transform 0.2s;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.download-btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn-apk { background: linear-gradient(135deg, #27ae60, #2ecc71); }
+.btn-pc { background: linear-gradient(135deg, #2980b9, #3498db); }
+.btn-ios { background: linear-gradient(135deg, #7f8c8d, #95a5a6); }
+
+.download-btn .icon { font-size: 32px; }
+.download-btn .text { display: flex; flex-direction: column; font-size: 16px; }
+.download-btn .text small { font-size: 12px; opacity: 0.9; font-weight: normal; }
+
+/* Features */
+.features-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.feature-item {
+    background: #fdf5e6;
+    padding: 16px;
+    border-radius: 6px;
+    border-left: 4px solid var(--primary-color);
+}
+
+.feature-item h3 {
+    font-size: 16px;
+    color: var(--primary-color);
+    margin-bottom: 6px;
+}
+
+/* Table */
+.table-responsive {
+    overflow-x: auto;
+}
+
+.nro-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.nro-table th, .nro-table td {
+    padding: 10px 14px;
+    border: 1px solid #dcd1be;
+    text-align: left;
+}
+
+.nro-table th {
+    background-color: #6a3e1b;
+    color: #fff;
+    font-weight: bold;
+}
+
+.nro-table tr:nth-child(even) {
+    background-color: #f7eee0;
+}
+
+.rank-badge { font-weight: bold; }
+.rank-1 { color: #f39c12; }
+.rank-2 { color: #bdc3c7; }
+.rank-3 { color: #d35400; }
+.player-power { color: #c0392b; font-weight: bold; }
+
+/* Forms */
+.form-panel {
+    max-width: 450px;
+    margin: 0 auto;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+    color: var(--text-dark);
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 15px;
+    background-color: #fff;
+}
+
+.btn-submit {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(180deg, #e67e22, #d35400);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.btn-submit:hover { opacity: 0.9; }
+
+.form-footer {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 14px;
+}
+
+.alert {
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-weight: bold;
+}
+
+.alert-danger { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+.alert-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+
+/* Admin */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: #faf0e6;
+    border: 2px solid var(--border-color);
+    padding: 16px;
+    text-align: center;
+    border-radius: 8px;
+}
+
+.stat-number {
+    font-size: 26px;
+    font-weight: bold;
+    color: var(--primary-color);
+    margin-top: 8px;
+}
+
+.text-online { color: #27ae60; }
+
+.badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.badge-admin { background: #8e44ad; color: #fff; }
+.badge-user { background: #95a5a6; color: #fff; }
+.badge-active { background: #27ae60; color: #fff; }
+.badge-banned { background: #c0392b; color: #fff; }
+
+.btn-action {
+    padding: 4px 8px;
+    border: none;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-right: 4px;
+    color: #fff;
+}
+
+.btn-ban { background: #c0392b; }
+.btn-unban { background: #27ae60; }
+.btn-perm { background: #2980b9; }
+
+/* Footer */
+.nro-footer {
+    background-color: #2b1507;
+    color: #f7d794;
+    text-align: center;
+    padding: 18px;
+    font-size: 13px;
+    border-top: 2px solid var(--gold);
+}

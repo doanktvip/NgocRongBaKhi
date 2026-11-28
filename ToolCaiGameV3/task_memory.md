@@ -89,6 +89,30 @@
 
 ## 4. Lịch Sử Thực Thi Gần Nhất (Completed Tasks Log)
 
+* **[2026-11-27] Tích Hợp Icon & Favicon Động Xoay Vòng Liên Tục (1.png -> 7.png)**:
+  * **Yêu cầu người dùng**: Làm icon website tự động thay đổi ảnh liên tục từ bộ ảnh ngọc rồng trong `public/assets/img/`.
+  * **Các bước đã thực hiện**:
+    1. Tạo file [dynamic-icon.js](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/public/assets/js/dynamic-icon.js) pre-load toàn bộ 7 frame ảnh (`1.png` .. `7.png`) vào RAM trình duyệt để chuyển đổi mượt mà không chớp nháy.
+    2. Cập nhật Favicon (`<link id="site-favicon">`) trên Tab trình duyệt tự động đổi viên ngọc từ 1 sao đến 7 sao mỗi 450ms.
+    3. Cập nhật Logo Icon (`<img id="site-logo">`) trên thanh Header website xoay vòng đồng bộ kèm hiệu ứng viền phát sáng ngọc rồng (`theme-nro.css`).
+
+* **[2026-11-27] Tái Thiết Toàn Diện Cấu Trúc Web Sang Chuẩn PSR-4 MVC & .env**:
+  * **Yêu cầu người dùng**: Xóa web cũ hỗn độn và thay bằng cấu trúc chuẩn DocumentRoot `public/`, `app/` (Config, Controllers, Middleware, Repositories, Views), `.env` và `composer.json`.
+  * **Các bước đã thực hiện**:
+    1. Dọn sạch toàn bộ 23.800 file rác, file download và cấu trúc cũ trong `ToolCaiGameV3/Source/WebBaKhi`.
+    2. Khởi tạo cấu trúc chuẩn:
+       - `app/Config/`: `Database.php` (kết nối PDO an toàn), `Env.php` (bộ nạp biến môi trường nhẹ).
+       - `app/Controllers/`: `HomeController.php`, `AuthController.php`, `AdminController.php`.
+       - `app/Middleware/`: `AuthMiddleware.php`, `AdminMiddleware.php`.
+       - `app/Repositories/`: `AccountRepo.php`, `PlayerRepo.php`, `TopRankingRepo.php`.
+       - `app/Views/`: `layouts/main.php`, `home/index.php`, `auth/login.php`, `auth/register.php`, `admin/dashboard.php`.
+       - `public/`: `index.php` (Front Controller + PSR-4 fallback autoloader), `.htaccess` (Clean URL Rewrite), `assets/css/theme-nro.css`, `assets/img/`.
+       - `.env` & `.env.example`: Cấu hình CSDL và port 3306.
+       - `composer.json`: Khai báo PSR-4 namespace `"App\\": "app/"`.
+    3. Cập nhật [.gitignore](file:///d:/NgocRongBaKhi/.gitignore) bảo vệ `.env` và `vendor/`.
+    4. Kiểm tra cú pháp PHP: 100% 16 file PHP đều đạt `No syntax errors detected`.
+    5. Kiểm tra biên dịch Java: `compile_check.bat` đạt `[COMPILE_SUCCESS]`.
+
 * **[2026-11-27] Tách Lọc Dữ Liệu & Chuẩn Hóa Git Tracking Cho Web (WebBaKhi)**:
   * **Yêu cầu người dùng**: Đẩy mã nguồn Web lên Git nhưng tuyệt đối không đẩy data, database backups, file cài đặt và file nhạy cảm.
   * **Các bước đã thực hiện**:
