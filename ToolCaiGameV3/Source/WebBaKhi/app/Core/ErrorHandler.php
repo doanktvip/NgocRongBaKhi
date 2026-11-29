@@ -47,7 +47,6 @@ class ErrorHandler
             'line'      => $e->getLine(),
         ]);
 
-        // Xóa buffer đang render dở trước khi xuất trang lỗi
         while (ob_get_level() > 0) {
             ob_end_clean();
         }
@@ -55,7 +54,6 @@ class ErrorHandler
         http_response_code(500);
         $debug = self::isDebug();
 
-        // Nếu là API / JSON request thì trả JSON thay vì HTML
         if (self::wantsJson()) {
             header('Content-Type: application/json; charset=utf-8');
             $payload = [
@@ -71,17 +69,21 @@ class ErrorHandler
             exit();
         }
 
-        $errorView = $debug
-            ? dirname(__DIR__, 2) . '/views/errors/debug.php'
-            : dirname(__DIR__, 2) . '/views/errors/500.php';
+        if ($debug) {
+            $debugView = dirname(__DIR__, 2) . '/views/errors/debug.php';
+            if (file_exists($debugView)) {
+                $exception = $e;
+                require $debugView;
+            } else {
+                echo '500 Error: ' . e($e->getMessage()) . ' in ' . e($e->getFile()) . ':' . $e->getLine();
+            }
+            exit();
+        }
 
-        if (file_exists($errorView)) {
-            $exception = $e;
-            require $errorView;
-        } else {
-            echo $debug
-                ? '500 Error: ' . e($e->getMessage()) . ' in ' . e($e->getFile()) . ':' . $e->getLine()
-                : '500 - Hệ thống đang gặp sự cố, vui lòng thử lại sau.';
+        try {
+            View::render('errors/500', ['title' => '500 - Lỗi hệ thống']);
+        } catch (Throwable) {
+            echo '500 - Hệ thống đang gặp sự cố, vui lòng thử lại sau.';
         }
         exit();
     }
@@ -90,6 +92,7 @@ class ErrorHandler
     {
         $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
         $uri    = $_SERVER['REQUEST_URI'] ?? '';
-        return str_contains($accept, 'application/json') || str_starts_with(parse_url($uri, PHP_URL_PATH) ?: '', '/api/');
+        return str_contains($accept, 'application/json')
+            || str_starts_with(parse_url($uri, PHP_URL_PATH) ?: '', '/api/');
     }
 }

@@ -22,8 +22,11 @@ class Validator
     public function validate(array $rules): void
     {
         foreach ($rules as $field => $fieldRules) {
-            $value = $this->data[$field] ?? null;
+            $value    = $this->data[$field] ?? null;
             $ruleList = is_string($fieldRules) ? explode('|', $fieldRules) : $fieldRules;
+            $isNumericField = in_array('int', $ruleList, true)
+                || in_array('integer', $ruleList, true)
+                || in_array('numeric', $ruleList, true);
 
             foreach ($ruleList as $rule) {
                 $params = [];
@@ -32,12 +35,12 @@ class Validator
                     $params = explode(',', $paramStr);
                 }
 
-                $this->applyRule($field, $value, $rule, $params);
+                $this->applyRule($field, $value, $rule, $params, $isNumericField);
             }
         }
     }
 
-    private function applyRule(string $field, $value, string $rule, array $params): void
+    private function applyRule(string $field, $value, string $rule, array $params, bool $isNumericField = false): void
     {
         switch ($rule) {
             case 'required':
@@ -48,45 +51,41 @@ class Validator
 
             case 'email':
                 if (!empty($value) && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
-                    $this->addError($field, "Địa chỉ email không đúng định dạng.");
+                    $this->addError($field, 'Địa chỉ email không đúng định dạng.');
                 }
                 break;
 
             case 'min':
                 $min = (int)($params[0] ?? 0);
-                if (is_numeric($value)) {
+                if ($isNumericField && is_numeric($value)) {
                     if ((float)$value < $min) {
                         $this->addError($field, "Giá trị '{$field}' phải tối thiểu là {$min}.");
                     }
-                } else {
-                    if (mb_strlen((string)$value, 'UTF-8') < $min) {
-                        $this->addError($field, "Độ dài '{$field}' phải từ {$min} ký tự trở lên.");
-                    }
+                } elseif (mb_strlen((string)$value, 'UTF-8') < $min) {
+                    $this->addError($field, "Độ dài '{$field}' phải từ {$min} ký tự trở lên.");
                 }
                 break;
 
             case 'max':
                 $max = (int)($params[0] ?? 0);
-                if (is_numeric($value)) {
+                if ($isNumericField && is_numeric($value)) {
                     if ((float)$value > $max) {
                         $this->addError($field, "Giá trị '{$field}' tối đa là {$max}.");
                     }
-                } else {
-                    if (mb_strlen((string)$value, 'UTF-8') > $max) {
-                        $this->addError($field, "Độ dài '{$field}' không được vượt quá {$max} ký tự.");
-                    }
+                } elseif (mb_strlen((string)$value, 'UTF-8') > $max) {
+                    $this->addError($field, "Độ dài '{$field}' không được vượt quá {$max} ký tự.");
                 }
                 break;
 
             case 'int':
             case 'integer':
-                if (!empty($value) && filter_var($value, FILTER_VALIDATE_INT) === false) {
+                if ($value !== null && $value !== '' && filter_var($value, FILTER_VALIDATE_INT) === false) {
                     $this->addError($field, "Trường '{$field}' phải là số nguyên.");
                 }
                 break;
 
             case 'numeric':
-                if (!empty($value) && !is_numeric($value)) {
+                if ($value !== null && $value !== '' && !is_numeric($value)) {
                     $this->addError($field, "Trường '{$field}' phải là số.");
                 }
                 break;

@@ -12,6 +12,16 @@ class Flash
         $_SESSION[self::SESSION_KEY][$type] = $message;
     }
 
+    public static function success(string $message): void
+    {
+        self::set('success', $message);
+    }
+
+    public static function error(string $message): void
+    {
+        self::set('error', $message);
+    }
+
     public static function get(string $type): ?string
     {
         Session::start();

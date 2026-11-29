@@ -1,41 +1,62 @@
 <?php
-// app/Core/View.php
+
 namespace App\Core;
+
+use RuntimeException;
+use Throwable;
 
 class View
 {
     public static function render(string $view, array $data = [], ?string $layout = 'layouts/base'): void
     {
-        $baseViewsDir = dirname(__DIR__, 2) . '/views';
-        $viewPath = $baseViewsDir . '/' . ltrim($view, '/') . '.php';
-
+        $viewPath = self::resolvePath($view);
         if (!file_exists($viewPath)) {
-            throw new \RuntimeException("View file [{$viewPath}] không tồn tại.");
+            throw new RuntimeException("View file [{$viewPath}] không tồn tại.");
         }
 
-        extract($data, EXTR_SKIP);
+        $content = self::renderFile($viewPath, $data);
 
-        ob_start();
-        require $viewPath;
-        $content = ob_get_clean();
-
-        if ($layout !== null) {
-            $layoutPath = $baseViewsDir . '/' . ltrim($layout, '/') . '.php';
-            if (!file_exists($layoutPath)) {
-                throw new \RuntimeException("Layout file [{$layoutPath}] không tồn tại.");
-            }
-            require $layoutPath;
-        } else {
+        if ($layout === null) {
             echo $content;
+            return;
         }
+
+        $layoutPath = self::resolvePath($layout);
+        if (!file_exists($layoutPath)) {
+            throw new RuntimeException("Layout file [{$layoutPath}] không tồn tại.");
+        }
+
+        echo self::renderFile($layoutPath, array_merge($data, ['content' => $content]));
     }
 
     public static function partial(string $partial, array $data = []): void
     {
-        $path = dirname(__DIR__, 2) . '/views/' . ltrim($partial, '/') . '.php';
-        if (file_exists($path)) {
-            extract($data, EXTR_SKIP);
-            require $path;
+        $path = self::resolvePath($partial);
+        if (!file_exists($path)) {
+            if (ErrorHandler::isDebug()) {
+                throw new RuntimeException("Partial file [{$path}] không tồn tại.");
+            }
+            return;
+        }
+
+        echo self::renderFile($path, $data);
+    }
+
+    private static function resolvePath(string $name): string
+    {
+        return dirname(__DIR__, 2) . '/views/' . ltrim($name, '/') . '.php';
+    }
+
+    private static function renderFile(string $__path, array $__data): string
+    {
+        extract($__data, EXTR_SKIP);
+        ob_start();
+        try {
+            require $__path;
+            return (string) ob_get_clean();
+        } catch (Throwable $e) {
+            ob_end_clean();
+            throw $e;
         }
     }
 }

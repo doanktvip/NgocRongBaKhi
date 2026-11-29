@@ -4,13 +4,19 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Core\Database;
+use App\Core\Paginator;
+use App\Core\Request;
 
 class HomeController extends Controller
 {
     public function index(): void
     {
+        $page = (int) Request::input('page', 1);
+        $paginator = new Paginator(100, $page, 10); // Giả lập 100 dòng = 10 trang
+
         $this->view('home/index', [
-            'title' => env('APP_NAME', 'Ngọc Rồng Ba Khí'),
+            'title'     => env('APP_NAME', 'Ngọc Rồng Ba Khí'),
+            'paginator' => $paginator,
         ]);
     }
 

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($title ?? env('APP_NAME', 'Ngọc Rồng Ba Khí')) ?></title>
-    <link rel="icon" href="<?= asset('img/2.webp') ?>" type="image/png">
+    <script src="<?= asset('js/favicon.js') ?>" data-base="<?= asset('img/') ?>" data-count="7" data-interval="400"></script>
     <?php foreach ($styles ?? [] as $css): ?>
         <link rel="stylesheet" href="<?= asset($css) ?>">
     <?php endforeach; ?>

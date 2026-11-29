@@ -14,8 +14,12 @@ class Response
 
     public static function redirect(string $path, int $status = 302): void
     {
+        $location = (str_starts_with($path, 'http://') || str_starts_with($path, 'https://'))
+            ? $path
+            : url($path);
+
         http_response_code($status);
-        header('Location: ' . url($path));
+        header('Location: ' . $location);
         exit();
     }
 
@@ -29,10 +33,19 @@ class Response
                 403 => 'Không có quyền truy cập (403 Forbidden)',
                 404 => 'Trang không tồn tại (404 Not Found)',
                 500 => 'Lỗi máy chủ nội bộ (500 Internal Server Error)',
-                default => "Lỗi {$status}"
+                default => "Lỗi {$status}",
             };
         }
-        View::render('home/error', ['status' => $status, 'message' => $message]);
+
+        $errorView = file_exists(dirname(__DIR__, 2) . "/views/errors/{$status}.php")
+            ? "errors/{$status}"
+            : 'errors/http';
+
+        View::render($errorView, [
+            'title'   => "Lỗi {$status}",
+            'status'  => $status,
+            'message' => $message,
+        ]);
         exit();
     }
 }

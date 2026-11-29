@@ -15,19 +15,22 @@ class Request
 
         $this->method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
-        // Parse path
-        $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+        // Parse path (tự cắt thư mục con nếu chạy dưới subfolder trên XAMPP)
+        $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
         $scriptName = dirname($_SERVER['SCRIPT_NAME'] ?? '');
         if ($scriptName !== '/' && $scriptName !== '\\' && str_starts_with($uri, $scriptName)) {
             $uri = substr($uri, strlen($scriptName));
         }
         $this->path = '/' . trim($uri, '/');
 
-        // Parse body & query
+        // Parse query, form & JSON body an toàn
         $json = [];
         $raw = file_get_contents('php://input');
-        if (!empty($raw) && (isset($_SERVER['CONTENT_TYPE']) && str_contains($_SERVER['CONTENT_TYPE'], 'application/json'))) {
-            $json = json_decode($raw, true) ?? [];
+        if (!empty($raw) && str_contains($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) {
+            $decoded = json_decode($raw, true);
+            if (is_array($decoded)) {
+                $json = $decoded;
+            }
         }
 
         $this->data = array_merge($_GET, $_POST, $json);
@@ -63,13 +66,18 @@ class Request
 
     public static function ip(): string
     {
-        if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
-            return $_SERVER['HTTP_CF_CONNECTING_IP'];
+        $trustProxy = filter_var(env('TRUST_PROXY', false), FILTER_VALIDATE_BOOLEAN);
+
+        if ($trustProxy) {
+            if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
+                return trim($_SERVER['HTTP_CF_CONNECTING_IP']);
+            }
+            if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+                $parts = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
+                return trim($parts[0]);
+            }
         }
-        if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            $parts = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
-            return trim($parts[0]);
-        }
+
         return $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
     }
 }

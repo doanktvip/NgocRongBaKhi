@@ -4,18 +4,26 @@ namespace App\Core;
 
 class Session
 {
+    private const LIFETIME = 86400 * 7; // 7 ngày
+
     public static function start(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
-            $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['SERVER_PORT'] ?? 80) == 443;
+            $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                || (int)($_SERVER['SERVER_PORT'] ?? 80) === 443;
+
+            ini_set('session.gc_maxlifetime', (string) self::LIFETIME);
+            ini_set('session.use_strict_mode', '1');
+
             session_set_cookie_params([
-                'lifetime' => 86400 * 7,
-                'path' => '/',
-                'domain' => '',
-                'secure' => $isSecure,
+                'lifetime' => self::LIFETIME,
+                'path'     => '/',
+                'domain'   => '',
+                'secure'   => $isSecure,
                 'httponly' => true,
-                'samesite' => 'Lax'
+                'samesite' => 'Lax',
             ]);
+
             session_start();
         }
     }
@@ -54,13 +62,21 @@ class Session
     {
         self::start();
         $_SESSION = [];
-        if (ini_get("session.use_cookies")) {
+
+        if (ini_get('session.use_cookies')) {
             $params = session_get_cookie_params();
-            setcookie(session_name(), '', time() - 42000,
-                $params["path"], $params["domain"],
-                $params["secure"], $params["httponly"]
-            );
+            setcookie(session_name(), '', [
+                'expires'  => time() - 42000,
+                'path'     => $params['path'],
+                'domain'   => $params['domain'],
+                'secure'   => $params['secure'],
+                'httponly' => $params['httponly'],
+                'samesite' => $params['samesite'] ?: 'Lax',
+            ]);
         }
-        session_destroy();
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_destroy();
+        }
     }
 }

@@ -2,6 +2,9 @@
 
 namespace App\Core;
 
+use ReflectionMethod;
+use ReflectionNamedType;
+
 class Router
 {
     private static array $routes = [];
@@ -18,64 +21,77 @@ class Router
 
     private static function add(string $method, string $path, $handler, array $middlewares = []): void
     {
-        $pattern = preg_replace('/\{([a-zA-Z0-9_]+)\}/', '(?P<$1>[^/]+)', '/' . trim($path, '/'));
+        $normalized = '/' . trim($path, '/');
+        $pattern = preg_replace('/\{([a-zA-Z0-9_]+)\}/', '(?P<$1>[^/]+)', $normalized);
         $pattern = '#^' . $pattern . '$#';
 
         self::$routes[] = [
-            'method' => $method,
-            'path' => '/' . trim($path, '/'),
-            'pattern' => $pattern,
-            'handler' => $handler,
-            'middlewares' => $middlewares
+            'method'      => $method,
+            'path'        => $normalized,
+            'pattern'     => $pattern,
+            'handler'     => $handler,
+            'middlewares' => $middlewares,
         ];
     }
 
     public static function dispatch(Request $request): void
     {
-        $reqMethod = $request->method();
-        $reqPath = $request->path();
+        $reqMethod   = $request->method();
+        $matchMethod = $reqMethod === 'HEAD' ? 'GET' : $reqMethod;
+        $reqPath     = $request->path();
+        $pathMatched = false;
 
         foreach (self::$routes as $route) {
-            if ($route['method'] !== $reqMethod) {
+            if (!preg_match($route['pattern'], $reqPath, $matches)) {
                 continue;
             }
 
-            if (preg_match($route['pattern'], $reqPath, $matches)) {
-                // Filter named parameters
-                $params = array_filter($matches, function ($key) {
-                    return is_string($key);
-                }, ARRAY_FILTER_USE_KEY);
+            if ($route['method'] !== $matchMethod) {
+                $pathMatched = true;
+                continue;
+            }
 
-                // Run Middleware pipeline
-                foreach ($route['middlewares'] as $middleware) {
-                    if (is_string($middleware)) {
-                        $middlewareInstance = new $middleware();
-                        $middlewareInstance->handle($request);
-                    } elseif (is_callable($middleware)) {
-                        $middleware($request);
-                    }
-                }
+            $params = array_values(array_filter(
+                $matches,
+                static fn($key): bool => is_string($key),
+                ARRAY_FILTER_USE_KEY
+            ));
 
-                // Call Handler
-                $handler = $route['handler'];
-                if (is_array($handler)) {
-                    [$class, $method] = $handler;
-                    $controller = new $class();
-                    
-                    // Kiểm tra xem handler có cần truyền Request không qua Reflection
-                    $refMethod = new \ReflectionMethod($controller, $method);
-                    $firstParam = $refMethod->getParameters()[0] ?? null;
-                    if ($firstParam && $firstParam->getType() && $firstParam->getType()->getName() === Request::class) {
-                        $controller->$method($request, ...array_values($params));
-                    } else {
-                        $controller->$method(...array_values($params));
-                    }
-                    return;
-                } elseif (is_callable($handler)) {
-                    $handler(...array_values($params));
+            foreach ($route['middlewares'] as $middleware) {
+                $result = is_string($middleware)
+                    ? (new $middleware())->handle($request)
+                    : (is_callable($middleware) ? $middleware($request) : true);
+
+                if ($result === false) {
                     return;
                 }
             }
+
+            $handler = $route['handler'];
+            if (is_array($handler)) {
+                [$class, $method] = $handler;
+                $controller = new $class();
+
+                $refMethod  = new ReflectionMethod($controller, $method);
+                $firstParam = $refMethod->getParameters()[0] ?? null;
+                $type       = $firstParam ? $firstParam->getType() : null;
+
+                if ($type instanceof ReflectionNamedType && $type->getName() === Request::class) {
+                    $controller->$method($request, ...$params);
+                } else {
+                    $controller->$method(...$params);
+                }
+                return;
+            }
+
+            if (is_callable($handler)) {
+                $handler(...$params);
+                return;
+            }
+        }
+
+        if ($pathMatched) {
+            Response::abort(405, 'Phương thức HTTP không được hỗ trợ cho đường dẫn này (405 Method Not Allowed).');
         }
 
         Response::abort(404, 'Đường dẫn bạn yêu cầu không tồn tại trên hệ thống Ngọc Rồng Ba Khí.');

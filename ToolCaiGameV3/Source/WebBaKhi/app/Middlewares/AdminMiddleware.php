@@ -1,5 +1,4 @@
 <?php
-// app/Middlewares/AdminMiddleware.php
 namespace App\Middlewares;
 
 use App\Core\Flash;
@@ -11,7 +10,7 @@ class AdminMiddleware
     {
         if (!is_admin()) {
             Flash::error('Bạn không có quyền truy cập khu vực Quản trị.');
-            Response::redirect(url('/'));
+            Response::redirect('/');
             return false;
         }
         return true;

@@ -1,5 +1,4 @@
 <?php
-// app/Middlewares/AuthMiddleware.php
 namespace App\Middlewares;
 
 use App\Core\Flash;
@@ -12,7 +11,7 @@ class AuthMiddleware
     {
         if (!Session::has('user')) {
             Flash::error('Vui lòng đăng nhập để tiếp tục.');
-            Response::redirect(url('/login'));
+            Response::redirect('/login');
             return false;
         }
         return true;
