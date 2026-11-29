@@ -9,22 +9,24 @@ class Session
     public static function start(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
-            $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-                || (int)($_SERVER['SERVER_PORT'] ?? 80) === 443;
+            if (!headers_sent()) {
+                $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                    || (int)($_SERVER['SERVER_PORT'] ?? 80) === 443;
 
-            ini_set('session.gc_maxlifetime', (string) self::LIFETIME);
-            ini_set('session.use_strict_mode', '1');
+                ini_set('session.gc_maxlifetime', (string) self::LIFETIME);
+                ini_set('session.use_strict_mode', '1');
 
-            session_set_cookie_params([
-                'lifetime' => self::LIFETIME,
-                'path'     => '/',
-                'domain'   => '',
-                'secure'   => $isSecure,
-                'httponly' => true,
-                'samesite' => 'Lax',
-            ]);
+                session_set_cookie_params([
+                    'lifetime' => self::LIFETIME,
+                    'path'     => '/',
+                    'domain'   => '',
+                    'secure'   => $isSecure,
+                    'httponly' => true,
+                    'samesite' => 'Lax',
+                ]);
+            }
 
-            session_start();
+            @session_start();
         }
     }
 

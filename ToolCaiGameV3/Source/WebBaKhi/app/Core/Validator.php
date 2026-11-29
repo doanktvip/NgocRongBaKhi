@@ -44,18 +44,27 @@ class Validator
     {
         switch ($rule) {
             case 'required':
-                if ($value === null || trim((string)$value) === '') {
+                if ($value === null || (is_string($value) && trim($value) === '') || (is_array($value) && empty($value))) {
                     $this->addError($field, "Trường '{$field}' bắt buộc phải nhập.");
                 }
                 break;
 
             case 'email':
-                if (!empty($value) && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
-                    $this->addError($field, 'Địa chỉ email không đúng định dạng.');
+                if ($value !== null && $value !== '') {
+                    if (is_array($value) || !filter_var($value, FILTER_VALIDATE_EMAIL)) {
+                        $this->addError($field, 'Địa chỉ email không đúng định dạng.');
+                    }
                 }
                 break;
 
             case 'min':
+                if ($value === null || $value === '') {
+                    break;
+                }
+                if (is_array($value)) {
+                    $this->addError($field, "Trường '{$field}' không hợp lệ.");
+                    break;
+                }
                 $min = (int)($params[0] ?? 0);
                 if ($isNumericField && is_numeric($value)) {
                     if ((float)$value < $min) {
@@ -67,6 +76,13 @@ class Validator
                 break;
 
             case 'max':
+                if ($value === null || $value === '') {
+                    break;
+                }
+                if (is_array($value)) {
+                    $this->addError($field, "Trường '{$field}' không hợp lệ.");
+                    break;
+                }
                 $max = (int)($params[0] ?? 0);
                 if ($isNumericField && is_numeric($value)) {
                     if ((float)$value > $max) {
@@ -79,14 +95,18 @@ class Validator
 
             case 'int':
             case 'integer':
-                if ($value !== null && $value !== '' && filter_var($value, FILTER_VALIDATE_INT) === false) {
-                    $this->addError($field, "Trường '{$field}' phải là số nguyên.");
+                if ($value !== null && $value !== '') {
+                    if (is_array($value) || filter_var($value, FILTER_VALIDATE_INT) === false) {
+                        $this->addError($field, "Trường '{$field}' phải là số nguyên.");
+                    }
                 }
                 break;
 
             case 'numeric':
-                if ($value !== null && $value !== '' && !is_numeric($value)) {
-                    $this->addError($field, "Trường '{$field}' phải là số.");
+                if ($value !== null && $value !== '') {
+                    if (is_array($value) || !is_numeric($value)) {
+                        $this->addError($field, "Trường '{$field}' phải là số.");
+                    }
                 }
                 break;
 

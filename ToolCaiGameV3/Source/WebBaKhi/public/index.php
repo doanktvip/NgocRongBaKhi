@@ -34,9 +34,12 @@ if (file_exists($composerAutoload)) {
 // 2. Nạp helper functions
 require_once APP_ROOT . '/app/Core/helpers.php';
 
-// 3. Nạp .env
+// 3. Nạp .env (ưu tiên vlucas/phpdotenv nếu có, fallback parse thủ công an toàn)
 $envFile = APP_ROOT . '/.env';
-if (file_exists($envFile)) {
+if (class_exists(\Dotenv\Dotenv::class)) {
+    $dotenv = \Dotenv\Dotenv::createImmutable(APP_ROOT);
+    $dotenv->safeLoad();
+} elseif (file_exists($envFile)) {
     $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     foreach ($lines as $line) {
         $line = trim($line);
@@ -50,6 +53,9 @@ if (file_exists($envFile)) {
             if ((str_starts_with($v, '"') && str_ends_with($v, '"')) ||
                 (str_starts_with($v, "'") && str_ends_with($v, "'"))) {
                 $v = substr($v, 1, -1);
+            } else {
+                // Tách bỏ comment cuối dòng nếu có
+                $v = trim(explode('#', $v)[0]);
             }
             $_ENV[$k] = $v;
             $_SERVER[$k] = $v;
@@ -58,11 +64,14 @@ if (file_exists($envFile)) {
     }
 }
 
-// 4. Khởi tạo Session & Error Handler
+// 4. Thiết lập múi giờ chuẩn Việt Nam (tránh lệch giờ log, giao dịch và nạp thẻ trên XAMPP)
+date_default_timezone_set(env('APP_TIMEZONE', 'Asia/Ho_Chi_Minh'));
+
+// 5. Khởi tạo Session & Error Handler
 \App\Core\Session::start();
 \App\Core\ErrorHandler::register();
 
-// 5. Nạp Web Routes & Dispatch Router
+// 6. Nạp Web Routes & Dispatch Router
 require_once APP_ROOT . '/routes/web.php';
 
 $request = new \App\Core\Request();

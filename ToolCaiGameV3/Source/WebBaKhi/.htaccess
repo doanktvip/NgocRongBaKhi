@@ -1,0 +1,17 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Chặn truy cập trực tiếp các file nhạy cảm và thư mục nội bộ
+    <FilesMatch "^\.env|composer\.(json|lock)|\.log$|\.sql$|\.git">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+
+    # Chuyển hướng toàn bộ traffic vào thư mục public/
+    RewriteRule ^$ public/ [L]
+    RewriteRule (.*) public/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    Options -Indexes
+</IfModule>

@@ -97,6 +97,26 @@
 
 ## 4. Lịch Sử Thực Thi Gần Nhất (Completed Tasks Log)
 
+* **[2026-11-29] Khắc Phục 5 Lỗi Cốt Lõi & Hoàn Thiện Toàn Diện Kiến Trúc Core WebBaKhi (PHP 8.1+ MVC)**:
+  * **Yêu cầu người dùng**: Sửa 5 lỗi cốt lõi (Sai thư mục view lỗi; ErrorHandler::wantsJson() sai trên subfolder XAMPP; Validator min/max bắt lỗi field để trống & crash 500 input dạng array; Chưa set timezone Asia/Ho_Chi_Minh; Paginator::render() lặp query ?page=) và hoàn thiện các điểm kiến trúc (Bật CSRF mặc định + header X-CSRF-TOKEN; Router::group, verb put/delete/patch, regex special character escaping, method spoofing; Chặn truy cập trực tiếp ngoài public/; Database::transaction wrapper; Nâng cấp Request, Response::abort wantsJson, Logger xoay theo ngày, HomeController::health bảo vệ quyền truy cập, Dotenv comment handling & helpers auth/url).
+  * **Các file đã chỉnh sửa & tạo mới**:
+    - [views/errors/](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/views/errors/): Chuyển `500.php`, `debug.php`, `http.php` từ `views/home/errors/` lên `views/errors/` chuẩn theo đường dẫn gọi của `Response::abort` và `ErrorHandler`.
+    - [Request.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Core/Request.php): Normalize dấu `\` trên Windows trong `dirname($_SERVER['SCRIPT_NAME'])`; thêm `header()`, `wantsJson()`, `file()`, `hasFile()`, tách riêng `query()` vs `post()`; hỗ trợ Method Spoofing qua `_method` và `X-HTTP-Method-Override`.
+    - [ErrorHandler.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Core/ErrorHandler.php): Chuyển sang dùng `Request::wantsJson()` đồng nhất toàn hệ thống.
+    - [Validator.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Core/Validator.php): Bỏ qua `min`/`max` khi trường để trống (`null` hoặc `''`); chặn triệt để lỗi ép kiểu mảng sang chuỗi (`Array to string conversion`) gây crash 500 khi client gửi dạng mảng (`username[]=abc`).
+    - [index.php (public)](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/public/index.php): Thiết lập múi giờ chuẩn `date_default_timezone_set('Asia/Ho_Chi_Minh')`; tích hợp `Dotenv\Dotenv` khi có composer và xử lý comment `#` cuối dòng ở parser dự phòng.
+    - [Paginator.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Core/Paginator.php): Thay thế nối chuỗi thủ công bằng `buildUrl()` phân tích `parse_url` + `parse_str` + `http_build_query`, chống triệt để lặp tham số `?page=`.
+    - [CsrfMiddleware.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Middlewares/CsrfMiddleware.php): Đọc token linh hoạt từ header `X-CSRF-TOKEN`, `X-XSRF-TOKEN`, POST payload hoặc JSON body; cấm đọc từ query string `$_GET`.
+    - [Router.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Core/Router.php): Bật CSRF Middleware mặc định toàn hệ thống; bổ sung `Router::group(['prefix' => '...', 'middleware' => ...])` hỗ trợ group lồng nhau; hỗ trợ `put()`, `delete()`, `patch()`; tự động escape ký tự đặc biệt regex bằng `preg_quote` trước khi thay `{param}`; tự động inject `Request` cho cả Controller method và Closure.
+    - [Database.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Core/Database.php): Bổ sung `Database::transaction(callable $fn)` an toàn lồng nhau, tự động commit / rollback; bổ sung helper `Database::pdo()`.
+    - [Response.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Core/Response.php): `Response::abort()` tự động trả lời JSON khi request là API hoặc client yêu cầu JSON.
+    - [Logger.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Core/Logger.php): Tự động xoay file log theo ngày `app-YYYY-MM-DD.log`.
+    - [HomeController.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Controllers/HomeController.php): Khóa route `/health`, chỉ cho phép chạy khi `APP_DEBUG=true` hoặc tài khoản có quyền Admin.
+    - [Session.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Core/Session.php): Bổ sung kiểm tra `!headers_sent()` trước khi cấu hình cookie param / ini_set để tránh warning khi chạy môi trường CLI / test.
+    - [helpers.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Core/helpers.php): `auth()` gọi `Session::get('user')`; `url()` normalize chuẩn dấu `/` trên Windows.
+    - [.htaccess (root)](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/.htaccess) & [index.php (root)](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/index.php) & [storage/.htaccess](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/storage/.htaccess): Chặn truy cập trực tiếp file nhạy cảm (`.env`, `.log`, `.git`, `.sql`) và tự động rewrite/redirect toàn bộ traffic vào `public/`.
+  * **Kiểm thử**: Toàn bộ 100% file PHP đạt cú pháp sạch qua PHP 8 CLI (`php -l`), bộ kiểm thử core 9/9 kịch bản đạt kết quả PASS hoàn hảo.
+
 * **[2026-11-27] Tích Hợp Icon & Favicon Động Xoay Vòng Liên Tục (1.png -> 7.png)**:
   * **Yêu cầu người dùng**: Làm icon website tự động thay đổi ảnh liên tục từ bộ ảnh ngọc rồng trong `public/assets/img/`.
   * **Các bước đã thực hiện**:

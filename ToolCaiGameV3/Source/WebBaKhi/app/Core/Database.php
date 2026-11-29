@@ -4,6 +4,7 @@ namespace App\Core;
 
 use PDO;
 use PDOException;
+use Throwable;
 
 class Database
 {
@@ -37,5 +38,36 @@ class Database
         }
 
         return self::$instance;
+    }
+
+    public static function pdo(): PDO
+    {
+        return self::getInstance();
+    }
+
+    /**
+     * Bọc thực thi callback trong transaction an toàn, tự động commit hoặc rollback
+     */
+    public static function transaction(callable $fn)
+    {
+        $pdo = self::getInstance();
+        $isExisting = $pdo->inTransaction();
+
+        if (!$isExisting) {
+            $pdo->beginTransaction();
+        }
+
+        try {
+            $result = $fn($pdo);
+            if (!$isExisting) {
+                $pdo->commit();
+            }
+            return $result;
+        } catch (Throwable $e) {
+            if (!$isExisting && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
     }
 }

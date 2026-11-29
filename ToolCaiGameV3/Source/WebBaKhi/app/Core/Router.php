@@ -2,12 +2,33 @@
 
 namespace App\Core;
 
+use App\Middlewares\CsrfMiddleware;
 use ReflectionMethod;
 use ReflectionNamedType;
 
 class Router
 {
     private static array $routes = [];
+    private static array $groupStack = [];
+    private static array $globalMiddlewares = [
+        CsrfMiddleware::class,
+    ];
+
+    public static function middleware($middleware): void
+    {
+        if (is_array($middleware)) {
+            self::$globalMiddlewares = array_merge(self::$globalMiddlewares, $middleware);
+        } else {
+            self::$globalMiddlewares[] = $middleware;
+        }
+    }
+
+    public static function group(array $attributes, callable $callback): void
+    {
+        self::$groupStack[] = $attributes;
+        $callback();
+        array_pop(self::$groupStack);
+    }
 
     public static function get(string $path, $handler, array $middlewares = []): void
     {
@@ -19,18 +40,59 @@ class Router
         self::add('POST', $path, $handler, $middlewares);
     }
 
+    public static function put(string $path, $handler, array $middlewares = []): void
+    {
+        self::add('PUT', $path, $handler, $middlewares);
+    }
+
+    public static function delete(string $path, $handler, array $middlewares = []): void
+    {
+        self::add('DELETE', $path, $handler, $middlewares);
+    }
+
+    public static function patch(string $path, $handler, array $middlewares = []): void
+    {
+        self::add('PATCH', $path, $handler, $middlewares);
+    }
+
     private static function add(string $method, string $path, $handler, array $middlewares = []): void
     {
-        $normalized = '/' . trim($path, '/');
-        $pattern = preg_replace('/\{([a-zA-Z0-9_]+)\}/', '(?P<$1>[^/]+)', $normalized);
+        $prefix = '';
+        $groupMiddlewares = [];
+
+        foreach (self::$groupStack as $group) {
+            if (!empty($group['prefix'])) {
+                $prefix .= '/' . trim($group['prefix'], '/');
+            }
+            if (!empty($group['middleware'])) {
+                $m = is_array($group['middleware']) ? $group['middleware'] : [$group['middleware']];
+                $groupMiddlewares = array_merge($groupMiddlewares, $m);
+            }
+            if (!empty($group['middlewares'])) {
+                $m = is_array($group['middlewares']) ? $group['middlewares'] : [$group['middlewares']];
+                $groupMiddlewares = array_merge($groupMiddlewares, $m);
+            }
+        }
+
+        $fullPath = $prefix . '/' . ltrim($path, '/');
+        $normalized = '/' . trim($fullPath, '/');
+        if ($normalized === '') {
+            $normalized = '/';
+        }
+
+        // Escape các ký tự đặc biệt của regex (như dấu chấm .) trước khi thay thế {param}
+        $pattern = preg_quote($normalized, '#');
+        $pattern = preg_replace('/\\\{([a-zA-Z0-9_]+)\\\}/', '(?P<$1>[^/]+)', $pattern);
         $pattern = '#^' . $pattern . '$#';
+
+        $allMiddlewares = array_merge($groupMiddlewares, $middlewares);
 
         self::$routes[] = [
             'method'      => $method,
             'path'        => $normalized,
             'pattern'     => $pattern,
             'handler'     => $handler,
-            'middlewares' => $middlewares,
+            'middlewares' => $allMiddlewares,
         ];
     }
 
@@ -57,6 +119,18 @@ class Router
                 ARRAY_FILTER_USE_KEY
             ));
 
+            // Thực thi Global Middlewares (CSRF mặc định, rate-limit...)
+            foreach (self::$globalMiddlewares as $middleware) {
+                $result = is_string($middleware)
+                    ? (new $middleware())->handle($request)
+                    : (is_callable($middleware) ? $middleware($request) : true);
+
+                if ($result === false) {
+                    return;
+                }
+            }
+
+            // Thực thi Route Middlewares (Auth, Admin, Role...)
             foreach ($route['middlewares'] as $middleware) {
                 $result = is_string($middleware)
                     ? (new $middleware())->handle($request)
@@ -85,7 +159,15 @@ class Router
             }
 
             if (is_callable($handler)) {
-                $handler(...$params);
+                $refFunc = new \ReflectionFunction($handler);
+                $firstParam = $refFunc->getParameters()[0] ?? null;
+                $type = $firstParam ? $firstParam->getType() : null;
+
+                if ($type instanceof ReflectionNamedType && $type->getName() === Request::class) {
+                    $handler($request, ...$params);
+                } else {
+                    $handler(...$params);
+                }
                 return;
             }
         }

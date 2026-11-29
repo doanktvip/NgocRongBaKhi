@@ -6,6 +6,7 @@ use App\Core\Controller;
 use App\Core\Database;
 use App\Core\Paginator;
 use App\Core\Request;
+use App\Core\Response;
 
 class HomeController extends Controller
 {
@@ -22,6 +23,15 @@ class HomeController extends Controller
 
     public function health(): void
     {
+        $isDebug = filter_var(env('APP_DEBUG', false), FILTER_VALIDATE_BOOLEAN);
+        $user = auth();
+        $isAdmin = !empty($user) && isset($user['is_admin']) && (int)$user['is_admin'] === 1;
+
+        if (!$isDebug && !$isAdmin) {
+            Response::abort(403, 'Bạn không có quyền truy cập thông tin chẩn đoán hệ thống.');
+            return;
+        }
+
         $db = Database::getInstance();
         $accounts = (int) $db->query('SELECT COUNT(*) FROM account')->fetchColumn();
         $players  = (int) $db->query('SELECT COUNT(*) FROM player')->fetchColumn();

@@ -57,11 +57,10 @@ class Paginator
             return '';
         }
 
-        $separator = str_contains($baseUrl, '?') ? '&' : '?';
         $html = '<nav class="nro-pagination"><ul class="pagination-list">';
 
         if ($this->hasPrev()) {
-            $prevUrl = $baseUrl . $separator . 'page=' . ($this->page - 1);
+            $prevUrl = $this->buildUrl($baseUrl, $this->page - 1);
             $html .= '<li class="page-item"><a href="' . e($prevUrl) . '" class="page-link">&laquo; Trước</a></li>';
         }
 
@@ -80,17 +79,48 @@ class Paginator
                 $html .= '<li class="page-item disabled"><span class="page-link">...</span></li>';
                 continue;
             }
-            $url = $baseUrl . $separator . 'page=' . $p;
-            $active = $p === $this->page ? ' active' : '';
+            $url = $this->buildUrl($baseUrl, (int)$p);
+            $active = (int)$p === $this->page ? ' active' : '';
             $html .= '<li class="page-item' . $active . '"><a href="' . e($url) . '" class="page-link">' . $p . '</a></li>';
         }
 
         if ($this->hasNext()) {
-            $nextUrl = $baseUrl . $separator . 'page=' . ($this->page + 1);
+            $nextUrl = $this->buildUrl($baseUrl, $this->page + 1);
             $html .= '<li class="page-item"><a href="' . e($nextUrl) . '" class="page-link">Sau &raquo;</a></li>';
         }
 
         $html .= '</ul></nav>';
         return $html;
+    }
+
+    private function buildUrl(string $baseUrl, int $page): string
+    {
+        $parts = parse_url($baseUrl);
+        $path = $parts['path'] ?? '';
+        $query = [];
+        if (!empty($parts['query'])) {
+            parse_str($parts['query'], $query);
+        }
+        $query['page'] = $page;
+        $queryString = http_build_query($query);
+
+        $url = '';
+        if (isset($parts['scheme'])) {
+            $url .= $parts['scheme'] . '://';
+        }
+        if (isset($parts['host'])) {
+            $url .= $parts['host'];
+            if (isset($parts['port'])) {
+                $url .= ':' . $parts['port'];
+            }
+        }
+        $url .= $path;
+        if (!empty($queryString)) {
+            $url .= '?' . $queryString;
+        }
+        if (isset($parts['fragment'])) {
+            $url .= '#' . $parts['fragment'];
+        }
+        return $url;
     }
 }

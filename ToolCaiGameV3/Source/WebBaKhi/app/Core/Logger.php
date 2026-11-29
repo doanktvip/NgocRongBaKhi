@@ -11,7 +11,7 @@ class Logger
             @mkdir($logDir, 0777, true);
         }
 
-        $logFile = $logDir . '/app.log';
+        $logFile = $logDir . '/app-' . date('Y-m-d') . '.log';
         $timestamp = date('Y-m-d H:i:s');
         $contextStr = !empty($context) ? ' ' . json_encode($context, JSON_UNESCAPED_UNICODE) : '';
         $line = "[{$timestamp}] [{$level}] {$message}{$contextStr}" . PHP_EOL;

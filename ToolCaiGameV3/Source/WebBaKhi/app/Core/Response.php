@@ -32,9 +32,20 @@ class Response
                 401 => 'Chưa được ủy quyền (401 Unauthorized)',
                 403 => 'Không có quyền truy cập (403 Forbidden)',
                 404 => 'Trang không tồn tại (404 Not Found)',
+                405 => 'Phương thức HTTP không được hỗ trợ (405 Method Not Allowed)',
                 500 => 'Lỗi máy chủ nội bộ (500 Internal Server Error)',
                 default => "Lỗi {$status}",
             };
+        }
+
+        // Tự động trả về JSON nếu là request API hoặc client yêu cầu JSON
+        if (Request::wantsJson()) {
+            self::json([
+                'status'  => 'error',
+                'code'    => $status,
+                'message' => $message,
+            ], $status);
+            return;
         }
 
         $errorView = file_exists(dirname(__DIR__, 2) . "/views/errors/{$status}.php")

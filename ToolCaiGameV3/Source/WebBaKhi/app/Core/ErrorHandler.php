@@ -90,9 +90,6 @@ class ErrorHandler
 
     private static function wantsJson(): bool
     {
-        $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
-        $uri    = $_SERVER['REQUEST_URI'] ?? '';
-        return str_contains($accept, 'application/json')
-            || str_starts_with(parse_url($uri, PHP_URL_PATH) ?: '', '/api/');
+        return Request::wantsJson();
     }
 }
