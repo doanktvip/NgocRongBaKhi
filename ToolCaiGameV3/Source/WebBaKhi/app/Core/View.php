@@ -1,10 +1,10 @@
 <?php
-
+// app/Core/View.php
 namespace App\Core;
 
 class View
 {
-    public static function render(string $view, array $data = [], ?string $layout = 'layouts/main'): void
+    public static function render(string $view, array $data = [], ?string $layout = 'layouts/base'): void
     {
         $baseViewsDir = dirname(__DIR__, 2) . '/views';
         $viewPath = $baseViewsDir . '/' . ltrim($view, '/') . '.php';
@@ -27,6 +27,15 @@ class View
             require $layoutPath;
         } else {
             echo $content;
+        }
+    }
+
+    public static function partial(string $partial, array $data = []): void
+    {
+        $path = dirname(__DIR__, 2) . '/views/' . ltrim($partial, '/') . '.php';
+        if (file_exists($path)) {
+            extract($data, EXTR_SKIP);
+            require $path;
         }
     }
 }
