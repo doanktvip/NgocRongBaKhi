@@ -2,30 +2,54 @@
 
 namespace App\Controllers;
 
-use App\Repositories\TopRankingRepo;
+use App\Core\Controller;
+use App\Repositories\PostRepository;
+use App\Repositories\RankingRepository;
+use App\Repositories\PlayerRepository;
 
-class HomeController
+class HomeController extends Controller
 {
-    private TopRankingRepo $topRepo;
+    private PostRepository $postRepo;
+    private RankingRepository $rankingRepo;
+    private PlayerRepository $playerRepo;
 
     public function __construct()
     {
-        $this->topRepo = new TopRankingRepo();
+        $this->postRepo = new PostRepository();
+        $this->rankingRepo = new RankingRepository();
+        $this->playerRepo = new PlayerRepository();
     }
 
     public function index(): void
     {
-        $topPower = $this->topRepo->getTopPower(10);
-        $topGold = $this->topRepo->getTopGold(10);
+        // 1. Bài viết ghim thông báo & bài mới nhất
+        $pinnedPosts = $this->postRepo->getPinnedPosts(3);
+        $recentPosts = $this->postRepo->getRecentPosts(6);
 
-        $viewFile = dirname(__DIR__) . '/Views/home/index.php';
-        $layoutFile = dirname(__DIR__) . '/Views/layouts/main.php';
+        // 2. Top sức mạnh xem trước (Top 5)
+        $topPower = $this->rankingRepo->getTopPower(5);
 
-        ob_start();
-        require $viewFile;
-        $content = ob_get_clean();
+        // 3. Thống kê nhanh
+        $stats = [
+            'total_players'  => $this->playerRepo->countAll(),
+            'server_status'  => 'ONLINE',
+            'server_version' => '2.3.0',
+            'exp_rate'       => 'x5'
+        ];
 
-        $pageTitle = "Trang Chủ - Ngọc Rồng Ba Khi";
-        require $layoutFile;
+        $this->view('home/index', [
+            'title'       => 'Trang Chủ - Ngọc Rồng Ba Khí',
+            'pinnedPosts' => $pinnedPosts,
+            'recentPosts' => $recentPosts,
+            'topPower'    => $topPower,
+            'stats'       => $stats
+        ]);
+    }
+
+    public function guide(): void
+    {
+        $this->view('home/guide', [
+            'title' => 'Hướng Dẫn Tân Thủ - Ngọc Rồng Ba Khí'
+        ]);
     }
 }

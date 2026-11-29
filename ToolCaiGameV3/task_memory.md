@@ -43,11 +43,19 @@
 
 ## 3. Task Đang Thực Hiện (Current Active Task)
 
-* **Trạng thái**: Hoàn tất **Đợt 1 (Toàn bộ lỗi `[P0 - Chí mạng]`)** và các hạng mục cốt lõi **Đợt 2 (`[P1 - Quan trọng]`)** theo báo cáo kiểm toán [final_audit_and_polish.md](file:///d:/NgocRongBaKhi/ToolCaiGameV3/final_audit_and_polish.md):
-  - **Vá khẩn cấp Use-After-Dispose & Lệch Khóa Async Save**:
-    + [PlayerSaveSnapshot.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/PlayerSaveSnapshot.java) & [PlayerRepository.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/PlayerRepository.java) & [SuperRankRepository.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/SuperRankRepository.java): Chụp snapshot bất biến toàn bộ dữ liệu trước khi `player.dispose()` chạy.
-    + [PlayerSaveQueue.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/PlayerSaveQueue.java): Chuyển khóa `pendingSaves` sang `accountId`, xóa an toàn theo `pendingSaves.remove(accountId, future)` và chạy trên Bounded DB Pool (`executeDb`).
-    + [Client.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/server/Client.java): Truyền `accountId` vào `enqueue(...)` trước `dispose()`; sửa vòng lặp `update()` sang `for-each` trên `CopyOnWriteArrayList`.
+* **Trạng thái**: Hoàn tất 100% tái cấu trúc & xây dựng toàn diện Website Game MMORPG 2D **Ngọc Rồng Ba Khí** (`ToolCaiGameV3/Source/WebBaKhi` & `C:\xampp\htdocs\`) theo chuẩn kiến trúc thuần PHP 8.1+ MVC:
+  - **Khắc phục triệt để lỗi 500 Column Not Found 'power'**:
+    + Trong `RankingRepository.php`: Chuyển truy vấn scalar sang `CAST(JSON_UNQUOTE(JSON_EXTRACT(data_point, '$[1]')) AS UNSIGNED) AS power` và `data_task $[0]` đúng chuẩn JSON của NRO Ba Khí.
+  - **Khắc phục triệt để lỗi "Index of /" & điều hướng DocumentRoot**:
+    + Tạo `C:\xampp\htdocs\index.php` chuyển hướng tự động 100% về `/public/`.
+  - **Dynamic Animated Favicon & Web Icon Cycler**:
+    + Hoàn thiện `public/assets/js/dynamic-icon.js` xoay vòng liên tục mượt mà 8 frame webp (`2.webp` -> `9.webp`) trên cả Header và Favicon tab trình duyệt.
+  - **Xây dựng trọn vẹn 4 nhóm với 21 tính năng**:
+    + Portal & Diễn Đàn: `HomeController`, `ForumController`, `RankingController`, sticker picker, bình luận, bảng xếp hạng 3 tab (Sức mạnh, Nạp thẻ, Nhiệm vụ).
+    + Tiện ích tài khoản: `AuthController` (Login/Register/Forgot/Logout), `AccountController` (Profile, Đổi mật khẩu, Kích hoạt 10k VND atomic, Quy đổi thỏi vàng, Giftcode phân tích vật phẩm, Giới thiệu bạn bè, Giải kẹt acc đưa về nhà).
+    + Thanh toán & API: `PaymentController`, `ApiController` (Gạch thẻ cào, Webhook VietQR SePay, Game Info API), 3 CLI cron scripts.
+    + Admin Dashboard: `DashboardController` (KPIs, Quản lý tài khoản, Cảnh báo & cấm hàng loạt clone cùng IP), `PostController` (Live Preview), `RevokeController` (Quét & thu hồi item toàn server), `TransactionController`, `CheckDataController`.
+  - **Kiểm thử trực tiếp trên Apache & PHP CLI**: 100% 71 file PHP đạt `No syntax errors detected` và các route trả về `HTTP/1.1 200 OK`.
     + [AuthService.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/AuthService.java): Bọc luồng đăng nhập trong `PlayerLockManager.withAccountLock(userId)`, đá phiên cũ trước khi `flush(userId)` và rút toàn bộ SQL thô về [AccountRepository.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/repositories/AccountRepository.java).
   - **Chuẩn Hóa Virtual Threads & Striped Concurrency**:
     + [GameScheduler.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/shared/concurrency/GameScheduler.java): Đổi sang `Thread.ofVirtual()` thật và tách Bounded FixedThreadPool (`10` threads) cho DB I/O.

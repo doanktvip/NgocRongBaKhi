@@ -2,130 +2,162 @@
 
 namespace App\Controllers;
 
-use App\Repositories\AccountRepo;
+use App\Core\Controller;
+use App\Core\Request;
+use App\Core\Response;
+use App\Core\Flash;
+use App\Core\Session;
+use App\Services\AuthService;
+use App\Services\MailService;
+use App\Repositories\AccountRepository;
 
-class AuthController
+class AuthController extends Controller
 {
-    private AccountRepo $accountRepo;
+    private AuthService $authService;
+    private AccountRepository $accountRepo;
 
     public function __construct()
     {
-        $this->accountRepo = new AccountRepo();
+        $this->authService = new AuthService();
+        $this->accountRepo = new AccountRepository();
     }
 
     public function showLogin(): void
     {
-        $error = $_SESSION['flash_error'] ?? null;
-        $success = $_SESSION['flash_success'] ?? null;
-        unset($_SESSION['flash_error'], $_SESSION['flash_success']);
+        if (Session::has('user_id')) {
+            $this->redirect(url('/account/profile'));
+            return;
+        }
 
-        $viewFile = dirname(__DIR__) . '/Views/auth/login.php';
-        $layoutFile = dirname(__DIR__) . '/Views/layouts/main.php';
-
-        ob_start();
-        require $viewFile;
-        $content = ob_get_clean();
-
-        $pageTitle = "Đăng Nhập - Ngọc Rồng Ba Khi";
-        require $layoutFile;
+        $this->view('auth/login', [
+            'title' => 'Đăng Nhập - Ngọc Rồng Ba Khí'
+        ]);
     }
 
     public function login(): void
     {
-        $username = trim($_POST['username'] ?? '');
-        $password = trim($_POST['password'] ?? '');
+        $username = trim(Request::input('username', ''));
+        $password = trim(Request::input('password', ''));
 
-        if ($username === '' || $password === '') {
-            $_SESSION['flash_error'] = "Vui lòng nhập tài khoản và mật khẩu.";
-            header('Location: /auth/login');
-            exit();
+        if (empty($username) || empty($password)) {
+            Flash::error('Vui lòng nhập đầy đủ Tên đăng nhập và Mật khẩu.');
+            $this->redirect(url('/login'));
+            return;
         }
 
-        $account = $this->accountRepo->findByUsername($username);
-        if (!$account || $account['password'] !== $password) {
-            $_SESSION['flash_error'] = "Tài khoản hoặc mật khẩu không chính xác.";
-            header('Location: /auth/login');
-            exit();
+        $result = $this->authService->login($username, $password);
+
+        if ($result['success']) {
+            Flash::success($result['message']);
+            $this->redirect(url('/account/profile'));
+        } else {
+            Flash::error($result['message']);
+            $this->redirect(url('/login'));
         }
-
-        if (!empty($account['ban']) && $account['ban'] == 1) {
-            $_SESSION['flash_error'] = "Tài khoản của bạn đang bị khóa!";
-            header('Location: /auth/login');
-            exit();
-        }
-
-        $_SESSION['user_id'] = $account['id'];
-        $_SESSION['username'] = $account['username'];
-        $_SESSION['is_admin'] = $account['is_admin'];
-
-        header('Location: /');
-        exit();
     }
 
     public function showRegister(): void
     {
-        $error = $_SESSION['flash_error'] ?? null;
-        $success = $_SESSION['flash_success'] ?? null;
-        unset($_SESSION['flash_error'], $_SESSION['flash_success']);
+        if (Session::has('user_id')) {
+            $this->redirect(url('/account/profile'));
+            return;
+        }
 
-        $viewFile = dirname(__DIR__) . '/Views/auth/register.php';
-        $layoutFile = dirname(__DIR__) . '/Views/layouts/main.php';
+        $ref = Request::input('ref', '');
 
-        ob_start();
-        require $viewFile;
-        $content = ob_get_clean();
-
-        $pageTitle = "Đăng Ký - Ngọc Rồng Ba Khi";
-        require $layoutFile;
+        $this->view('auth/register', [
+            'title' => 'Đăng Ký Tài Khoản Mới - Ngọc Rồng Ba Khí',
+            'ref'   => $ref
+        ]);
     }
 
     public function register(): void
     {
-        $username = trim($_POST['username'] ?? '');
-        $password = trim($_POST['password'] ?? '');
-        $repassword = trim($_POST['repassword'] ?? '');
+        $username        = strtolower(trim(Request::input('username', '')));
+        $password        = trim(Request::input('password', ''));
+        $passwordConfirm = trim(Request::input('password_confirmation', ''));
+        $email           = trim(Request::input('email', ''));
+        $refCode         = trim(Request::input('ref', ''));
 
-        if ($username === '' || $password === '' || $repassword === '') {
-            $_SESSION['flash_error'] = "Vui lòng điền đầy đủ các trường.";
-            header('Location: /auth/register');
-            exit();
+        // Kiểm tra hợp lệ
+        if (strlen($username) < 4 || strlen($username) > 20 || !preg_match('/^[a-z0-9_]+$/', $username)) {
+            Flash::error('Tên đăng nhập phải từ 4-20 ký tự chữ thường, số hoặc dấu gạch dưới.');
+            $this->redirect(url('/register'));
+            return;
         }
 
-        if ($password !== $repassword) {
-            $_SESSION['flash_error'] = "Mật khẩu xác nhận không trùng khớp.";
-            header('Location: /auth/register');
-            exit();
+        if (strlen($password) < 6) {
+            Flash::error('Mật khẩu phải có độ dài từ 6 ký tự trở lên.');
+            $this->redirect(url('/register'));
+            return;
         }
 
-        if (strlen($username) < 4 || strlen($username) > 20) {
-            $_SESSION['flash_error'] = "Tên tài khoản từ 4 đến 20 ký tự.";
-            header('Location: /auth/register');
-            exit();
+        if ($password !== $passwordConfirm) {
+            Flash::error('Mật khẩu xác nhận không khớp.');
+            $this->redirect(url('/register'));
+            return;
         }
 
-        $existing = $this->accountRepo->findByUsername($username);
-        if ($existing) {
-            $_SESSION['flash_error'] = "Tài khoản này đã tồn tại.";
-            header('Location: /auth/register');
-            exit();
+        if (!empty($email) && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            Flash::error('Địa chỉ email không đúng định dạng.');
+            $this->redirect(url('/register'));
+            return;
         }
 
-        $ok = $this->accountRepo->create($username, $password);
-        if ($ok) {
-            $_SESSION['flash_success'] = "Đăng ký thành công! Hãy đăng nhập ngay.";
-            header('Location: /auth/login');
+        $ip = Request::ip();
+        $result = $this->authService->register($username, $password, $email ?: null, $refCode ?: null, $ip);
+
+        if ($result['success']) {
+            Flash::success($result['message']);
+            $this->redirect(url('/login'));
         } else {
-            $_SESSION['flash_error'] = "Có lỗi xảy ra trong quá trình đăng ký.";
-            header('Location: /auth/register');
+            Flash::error($result['message']);
+            $this->redirect(url('/register'));
         }
-        exit();
+    }
+
+    public function showForgot(): void
+    {
+        $this->view('auth/forgot', [
+            'title' => 'Khôi Phục Mật Khẩu - Ngọc Rồng Ba Khí'
+        ]);
+    }
+
+    public function forgot(): void
+    {
+        $username = trim(Request::input('username', ''));
+        $email = trim(Request::input('email', ''));
+
+        if (empty($username) || empty($email)) {
+            Flash::error('Vui lòng điền đầy đủ tài khoản và email đã đăng ký.');
+            $this->redirect(url('/forgot-password'));
+            return;
+        }
+
+        $account = $this->accountRepo->findByUsername($username);
+        if (!$account || strcasecmp($account['email'] ?? '', $email) !== 0) {
+            Flash::error('Thông tin tài khoản hoặc email không khớp với hệ thống.');
+            $this->redirect(url('/forgot-password'));
+            return;
+        }
+
+        // Tạo token khôi phục
+        $token = bin2hex(random_bytes(24));
+        Session::set("reset_token_{$username}", [
+            'token'   => $token,
+            'expires' => time() + 1800 // 30 phút
+        ]);
+
+        $mailService = new MailService();
+        $mailService->sendPasswordResetLink($email, $username, $token);
+
+        Flash::success('Hệ thống đã gửi liên kết khôi phục mật khẩu vào hòm thư email của bạn.');
+        $this->redirect(url('/login'));
     }
 
     public function logout(): void
     {
-        unset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['is_admin']);
-        session_destroy();
-        header('Location: /');
-        exit();
+        Session::destroy();
+        $this->redirect(url('/login'));
     }
 }
