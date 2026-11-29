@@ -2,6 +2,8 @@
 
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Request;
+use App\Core\Session;
 
 if (!function_exists('env')) {
     function env(string $key, $default = null)
@@ -28,10 +30,7 @@ if (!function_exists('e')) {
 if (!function_exists('url')) {
     function url(string $path = ''): string
     {
-        $base = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
-        if ($base === '/' || $base === '\\') {
-            $base = '';
-        }
+        $base = Request::resolveBasePath();
         $path = '/' . ltrim($path, '/');
         return $base . $path;
     }
@@ -72,7 +71,7 @@ if (!function_exists('flash')) {
 if (!function_exists('auth')) {
     function auth(): ?array
     {
-        return $_SESSION['user'] ?? null;
+        return Session::get('user');
     }
 }
 

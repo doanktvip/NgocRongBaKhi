@@ -18,18 +18,14 @@ class CsrfMiddleware
                 return true;
             }
 
-            // Đọc token từ header X-CSRF-TOKEN / X-XSRF-TOKEN hoặc payload POST / JSON
-            // (Chỉ đọc từ header/post/body, cấm đọc từ query string $_GET để chống rò rỉ token qua URL)
+            // Đọc token theo thứ tự ưu tiên:
+            // 1. Header X-CSRF-TOKEN / X-XSRF-TOKEN (fetch/AJAX)
+            // 2. POST body '_csrf_token' (HTML form)
+            // 3. JSON body '_csrf_token' (fetch với Content-Type: application/json)
             $token = Request::header('X-CSRF-TOKEN')
                 ?? Request::header('X-XSRF-TOKEN')
-                ?? Request::post('_csrf_token');
-
-            if ($token === null) {
-                $all = Request::all();
-                if (isset($all['_csrf_token']) && !isset($_GET['_csrf_token'])) {
-                    $token = $all['_csrf_token'];
-                }
-            }
+                ?? Request::post('_csrf_token')
+                ?? Request::json('_csrf_token');
 
             if (empty($token) || !is_string($token) || !Csrf::verify($token)) {
                 Response::abort(403, 'Phiên làm việc đã hết hạn hoặc mã bảo mật CSRF không hợp lệ. Vui lòng tải lại trang.');

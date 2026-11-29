@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Core\Database;
+use App\Core\ErrorHandler;
 use App\Core\Paginator;
 use App\Core\Request;
 use App\Core\Response;
@@ -23,11 +24,7 @@ class HomeController extends Controller
 
     public function health(): void
     {
-        $isDebug = filter_var(env('APP_DEBUG', false), FILTER_VALIDATE_BOOLEAN);
-        $user = auth();
-        $isAdmin = !empty($user) && isset($user['is_admin']) && (int)$user['is_admin'] === 1;
-
-        if (!$isDebug && !$isAdmin) {
+        if (!ErrorHandler::isDebug() && !is_admin()) {
             Response::abort(403, 'Bạn không có quyền truy cập thông tin chẩn đoán hệ thống.');
             return;
         }

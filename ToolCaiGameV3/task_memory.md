@@ -117,6 +117,16 @@
     - [.htaccess (root)](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/.htaccess) & [index.php (root)](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/index.php) & [storage/.htaccess](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/storage/.htaccess): Chặn truy cập trực tiếp file nhạy cảm (`.env`, `.log`, `.git`, `.sql`) và tự động rewrite/redirect toàn bộ traffic vào `public/`.
   * **Kiểm thử**: Toàn bộ 100% file PHP đạt cú pháp sạch qua PHP 8 CLI (`php -l`), bộ kiểm thử core 9/9 kịch bản đạt kết quả PASS hoàn hảo.
 
+* **[2026-11-29] Vá Lỗi .htaccess Root Gây 404 & Gọt Kín 3 Điểm Core Cuối Cùng**:
+  * **Yêu cầu người dùng**: Sửa lỗi .htaccess gốc dùng internal rewrite khiến `$_SERVER['SCRIPT_NAME']` lệch path → 404 trên XAMPP; thêm `is_string()` cho `_method` spoofing; thêm `Request::json()` và gọt CsrfMiddleware; dùng `ErrorHandler::isDebug()` và `is_admin()` thay vì viết lại logic.
+  * **Các file đã chỉnh sửa**:
+    - [.htaccess (root)](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/.htaccess): Đổi `RewriteRule` sang `R=302,L` redirect hẳn vào `public/`; đưa `<FilesMatch>` ra ngoài `<IfModule mod_rewrite.c>` và dùng Apache 2.4 (`Require all denied`); thêm `<DirectoryMatch>` chặn `.git`; đặt `Options -Indexes` ở top level.
+    - [Request.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Core/Request.php): Thêm `is_string($override)` chặn TypeError khi client gửi `_method[]=DELETE`; trích xuất `resolveBasePath()` static method dùng chung với `url()`; thêm `Request::json(?string $key, $default)` đọc riêng JSON body tách biệt khỏi query string.
+    - [CsrfMiddleware.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Middlewares/CsrfMiddleware.php): Gọt sạch khối `Request::all() + !isset($_GET[...])` thành chuỗi fallback tường minh: `Request::header() ?? Request::post() ?? Request::json()`.
+    - [HomeController.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Controllers/HomeController.php): Dùng `ErrorHandler::isDebug()` và `is_admin()` thay vì viết lại logic kiểm tra.
+    - [helpers.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Core/helpers.php): `auth()` gọi `Session::get('user')`; `url()` gọi `Request::resolveBasePath()` đồng bộ nhất quán.
+  * **Kiểm thử**: 100% 28 file PHP đạt cú pháp sạch, bộ kiểm thử vòng 2 (7/7 kịch bản) PASS: path stripping với redirect, url() đồng bộ, _method array safety, Request::json(), CsrfMiddleware sạch, auth() qua Session, resolveBasePath() nhất quán.
+
 * **[2026-11-27] Tích Hợp Icon & Favicon Động Xoay Vòng Liên Tục (1.png -> 7.png)**:
   * **Yêu cầu người dùng**: Làm icon website tự động thay đổi ảnh liên tục từ bộ ảnh ngọc rồng trong `public/assets/img/`.
   * **Các bước đã thực hiện**:

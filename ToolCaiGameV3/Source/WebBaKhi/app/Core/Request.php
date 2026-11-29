@@ -21,7 +21,7 @@ class Request
         $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
         if ($method === 'POST') {
             $override = $_POST['_method'] ?? $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] ?? null;
-            if ($override && in_array(strtoupper($override), ['PUT', 'DELETE', 'PATCH'], true)) {
+            if (is_string($override) && in_array(strtoupper($override), ['PUT', 'DELETE', 'PATCH'], true)) {
                 $method = strtoupper($override);
             }
         }
@@ -29,9 +29,9 @@ class Request
 
         // Parse path (tự cắt thư mục con nếu chạy dưới subfolder trên XAMPP và normalize dấu \ trên Windows)
         $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-        $scriptName = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
-        if ($scriptName !== '/' && $scriptName !== '.' && $scriptName !== '' && str_starts_with($uri, $scriptName)) {
-            $uri = substr($uri, strlen($scriptName));
+        $basePath = self::resolveBasePath();
+        if ($basePath !== '' && str_starts_with($uri, $basePath)) {
+            $uri = substr($uri, strlen($basePath));
         }
         $this->path = '/' . trim($uri, '/');
 
@@ -129,6 +129,33 @@ class Request
         return str_contains($accept, 'application/json')
             || str_starts_with($path, '/api/')
             || $path === '/api';
+    }
+
+    /**
+     * Lấy giá trị từ JSON body (tách riêng khỏi query string và form data)
+     */
+    public static function json(?string $key = null, $default = null)
+    {
+        $json = self::instance()->json;
+        if ($key === null) {
+            return $json;
+        }
+        return $json[$key] ?? $default;
+    }
+
+    /**
+     * Tính base path từ SCRIPT_NAME, hỗ trợ cả trường hợp:
+     *   - Truy cập trực tiếp: SCRIPT_NAME = /WebBaKhi/public/index.php → basePath = /WebBaKhi/public
+     *   - Qua root .htaccess redirect: SCRIPT_NAME = /WebBaKhi/public/index.php → basePath = /WebBaKhi/public
+     * Hàm url() trong helpers.php phải dùng cùng logic này.
+     */
+    public static function resolveBasePath(): string
+    {
+        $scriptName = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
+        if ($scriptName === '/' || $scriptName === '.' || $scriptName === '') {
+            return '';
+        }
+        return rtrim($scriptName, '/');
     }
 
     public static function ip(): string
