@@ -3,6 +3,7 @@
 namespace App\Core;
 
 use App\Middlewares\CsrfMiddleware;
+use App\Middlewares\RateLimitMiddleware;
 use ReflectionMethod;
 use ReflectionNamedType;
 
@@ -11,6 +12,7 @@ class Router
     private static array $routes = [];
     private static array $groupStack = [];
     private static array $globalMiddlewares = [
+        RateLimitMiddleware::class,
         CsrfMiddleware::class,
     ];
 

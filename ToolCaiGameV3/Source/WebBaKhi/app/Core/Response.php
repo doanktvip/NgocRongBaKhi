@@ -33,6 +33,7 @@ class Response
                 403 => 'Không có quyền truy cập (403 Forbidden)',
                 404 => 'Trang không tồn tại (404 Not Found)',
                 405 => 'Phương thức HTTP không được hỗ trợ (405 Method Not Allowed)',
+                429 => 'Bạn gửi quá nhiều yêu cầu. Vui lòng thử lại sau (429 Too Many Requests)',
                 500 => 'Lỗi máy chủ nội bộ (500 Internal Server Error)',
                 default => "Lỗi {$status}",
             };
