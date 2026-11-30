@@ -9,17 +9,18 @@
     </IfModule>
 </FilesMatch>
 
-# Ẩn thư mục .git
-<IfModule authz_core_module>
-    <DirectoryMatch "\/\.git">
-        Require all denied
-    </DirectoryMatch>
+# Chặn truy cập thư mục .git
+<IfModule mod_alias.c>
+    RedirectMatch 403 /\.git
 </IfModule>
 
 Options -Indexes
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Chặn .git trước khi chuyển hướng
+    RewriteRule (^|/)\.git(/|$) - [F,L]
 
     # Redirect 302 về public/ — giữ URL trình duyệt đồng bộ với SCRIPT_NAME
     RewriteRule ^$ public/ [R=302,L]

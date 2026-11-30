@@ -1,0 +1,34 @@
+(() => {
+    const toggle = document.getElementById('navToggle');
+    const nav = document.getElementById('siteNav');
+    if (!toggle || !nav) return;
+
+    const setOpen = (isOpen) => {
+        nav.classList.toggle('is-open', isOpen);
+        toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    };
+
+    toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!nav.classList.contains('is-open'));
+    });
+
+    // Bấm ra ngoài menu hoặc nhấn ESC để đóng trên mobile
+    document.addEventListener('click', (e) => {
+        if (nav.classList.contains('is-open') && !nav.contains(e.target) && !toggle.contains(e.target)) {
+            setOpen(false);
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+            setOpen(false);
+            toggle.focus();
+        }
+    });
+
+    // Tự đóng trạng thái mobile drawer khi kéo màn hình lên PC (>= 1024px)
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
+        if (e.matches) setOpen(false);
+    });
+})();
