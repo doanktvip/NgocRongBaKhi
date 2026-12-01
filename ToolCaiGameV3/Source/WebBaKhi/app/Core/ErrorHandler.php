@@ -81,7 +81,7 @@ class ErrorHandler
         }
 
         try {
-            View::render('errors/500', [
+            View::render('errors/http', [
                 'title'   => 'Lỗi 500',
                 'status'  => 500,
                 'message' => 'Hệ thống đang gặp sự cố, vui lòng thử lại sau ít phút.',

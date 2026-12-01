@@ -5,14 +5,14 @@ $method  = \App\Core\Request::method();
 $isDebug = \App\Core\ErrorHandler::isDebug();
 
 $meta = match ($code) {
-    400 => ['label' => 'Yêu cầu không hợp lệ', 'heading' => 'Dữ liệu gửi lên chưa đúng định dạng', 'tone' => 'warning'],
-    401 => ['label' => 'Chưa đăng nhập', 'heading' => 'Bạn cần đăng nhập để vào khu vực này', 'tone' => 'warning'],
-    403 => ['label' => 'Truy cập bị từ chối', 'heading' => 'Bạn không có quyền thực hiện thao tác này', 'tone' => 'warning'],
-    404 => ['label' => 'Không tìm thấy', 'heading' => 'Trang bạn đang tìm không còn tồn tại', 'tone' => 'accent'],
-    405 => ['label' => 'Phương thức không hợp lệ', 'heading' => 'Phương thức truy cập không được hỗ trợ', 'tone' => 'warning'],
-    429 => ['label' => 'Thao tác quá nhanh', 'heading' => 'Hệ thống đang tạm giới hạn tốc độ', 'tone' => 'warning'],
-    500 => ['label' => 'Lỗi máy chủ', 'heading' => 'Máy chủ đang gặp sự cố bất ngờ', 'tone' => 'danger'],
-    default => ['label' => 'Sự cố hệ thống', 'heading' => 'Đã có lỗi xảy ra khi xử lý yêu cầu', 'tone' => 'accent'],
+    400 => ['label' => 'Yêu cầu không hợp lệ', 'heading' => 'Dữ liệu gửi lên chưa đúng định dạng!', 'tone' => 'warning'],
+    401 => ['label' => 'Chưa đăng nhập', 'heading' => 'Bạn cần đăng nhập để vào khu vực này!', 'tone' => 'warning'],
+    403 => ['label' => 'Truy cập bị từ chối', 'heading' => 'Bạn không có quyền thực hiện thao tác này!', 'tone' => 'warning'],
+    404 => ['label' => 'Không tìm thấy', 'heading' => 'Trang bạn đang tìm không tồn tại!', 'tone' => 'accent'],
+    405 => ['label' => 'Phương thức không hợp lệ', 'heading' => 'Phương thức truy cập không được hỗ trợ!', 'tone' => 'warning'],
+    429 => ['label' => 'Thao tác quá nhanh', 'heading' => 'Hệ thống đang tạm giới hạn tốc độ!', 'tone' => 'warning'],
+    500 => ['label' => 'Lỗi máy chủ', 'heading' => 'Máy chủ đang gặp sự cố bất ngờ!', 'tone' => 'danger'],
+    default => ['label' => 'Sự cố hệ thống', 'heading' => 'Đã có lỗi xảy ra khi xử lý yêu cầu!', 'tone' => 'accent'],
 };
 
 $displayMessage = $message ?? 'Trang bạn đang tìm có thể đã bị di chuyển hoặc không còn tồn tại.';
