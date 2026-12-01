@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Core\Controller;
+use App\Core\Flash;
+use App\Core\Request;
+use App\Core\Session;
+use App\Core\Validator;
+use App\Models\Account;
+use App\Models\Player;
+use App\Services\AuthService;
+use App\Services\PlayerJsonParser;
+
+class AccountController extends Controller
+{
+    public function index(): void
+    {
+        $sessionUser = auth();
+        $accountId   = (int) ($sessionUser['id'] ?? 0);
+        $account     = Account::findById($accountId);
+
+        if (!$account) {
+            AuthService::logout();
+            Flash::error('Không tìm thấy thông tin tài khoản.');
+            $this->redirect('/login');
+            return;
+        }
+
+        $playerRow = Player::findBasicByAccountId($accountId);
+        $gender    = $playerRow !== null ? (int) $playerRow['gender'] : null;
+
+        $character = $playerRow !== null ? [
+            'name'   => (string) $playerRow['name'],
+            'power'  => PlayerJsonParser::extractPower($playerRow['data_point'] ?? null),
+            'gender' => $gender,
+        ] : null;
+
+        $transfers = Account::getRecentTransfers($accountId, 5);
+
+        $passwordErrors = Session::get('_acc_pass_errors', []);
+        $emailErrors    = Session::get('_acc_email_errors', []);
+        $oldEmail       = (string) Session::get('_acc_old_email', $account['email'] ?? '');
+
+        Session::remove('_acc_pass_errors');
+        Session::remove('_acc_email_errors');
+        Session::remove('_acc_old_email');
+
+        $this->view('account/index', [
+            'title'          => 'Hồ sơ tài khoản',
+            'account'        => $account,
+            'character'      => $character,
+            'avatarPath'     => PlayerJsonParser::avatarPath($gender),
+            'transfers'      => $transfers,
+            'passwordErrors' => is_array($passwordErrors) ? $passwordErrors : [],
+            'emailErrors'    => is_array($emailErrors) ? $emailErrors : [],
+            'oldEmail'       => $oldEmail,
+            'styles'         => ['css/pages/account.css'],
+            'scripts'        => ['js/pages/auth.js'],
+            'avatarPath' => PlayerJsonParser::avatarPath($gender, (int) ($account['is_admin'] ?? 0) === 1),
+        ]);
+    }
+
+    public function changePassword(): void
+    {
+        $accountId   = (int) (auth()['id'] ?? 0);
+        $currentPass = (string) Request::post('current_password', '');
+        $newPass     = (string) Request::post('new_password', '');
+        $confirmPass = (string) Request::post('new_password_confirmation', '');
+
+        $validator = Validator::make(
+            [
+                'current_password'          => $currentPass,
+                'new_password'              => $newPass,
+                'new_password_confirmation' => $confirmPass,
+            ],
+            [
+                'current_password' => 'required|min:1|max:100',
+                'new_password'     => 'required|min:6|max:50|confirmed',
+            ],
+            [
+                'current_password' => 'Mật khẩu hiện tại',
+                'new_password'     => 'Mật khẩu mới',
+            ]
+        );
+
+        $account = Account::findById($accountId);
+        if (!$account) {
+            AuthService::logout();
+            $this->redirect('/login');
+            return;
+        }
+
+        if ($validator->passes()) {
+            if (!AuthService::verifyPassword($currentPass, (string) $account['password'])) {
+                $validator->addError('current_password', 'Mật khẩu hiện tại không chính xác.');
+            } elseif (hash_equals((string) $account['password'], $newPass)) {
+                $validator->addError('new_password', 'Mật khẩu mới phải khác mật khẩu hiện tại.');
+            }
+        }
+
+        if ($validator->fails()) {
+            Session::set('_acc_pass_errors', $validator->errors());
+            $this->redirect('/account#security');
+            return;
+        }
+
+        Account::updatePassword($accountId, $newPass);
+        Account::clearWebTokens($accountId);
+        AuthService::clearRememberCookie();
+        Session::regenerate();
+
+        Flash::success('Đổi mật khẩu thành công! Các phiên tự động đăng nhập cũ đã được thu hồi.');
+        $this->redirect('/account#security');
+    }
+
+    public function updateEmail(): void
+    {
+        $accountId   = (int) (auth()['id'] ?? 0);
+        $newEmail    = strtolower(trim((string) Request::post('email', '')));
+        $currentPass = (string) Request::post('email_current_password', '');
+
+        $validator = Validator::make(
+            [
+                'email'                  => $newEmail,
+                'email_current_password' => $currentPass,
+            ],
+            [
+                'email'                  => 'required|email|max:255',
+                'email_current_password' => 'required|min:1|max:100',
+            ],
+            [
+                'email'                  => 'Email mới',
+                'email_current_password' => 'Mật khẩu hiện tại',
+            ]
+        );
+
+        $account = Account::findById($accountId);
+        if (!$account) {
+            AuthService::logout();
+            $this->redirect('/login');
+            return;
+        }
+
+        if ($validator->passes()) {
+            if (!AuthService::verifyPassword($currentPass, (string) $account['password'])) {
+                $validator->addError('email_current_password', 'Mật khẩu hiện tại không chính xác.');
+            } elseif (Account::existsByEmailExceptId($newEmail, $accountId)) {
+                $validator->addError('email', 'Địa chỉ email này đã được tài khoản khác sử dụng.');
+            }
+        }
+
+        if ($validator->fails()) {
+            Session::set('_acc_email_errors', $validator->errors());
+            Session::set('_acc_old_email', $newEmail);
+            $this->redirect('/account#security');
+            return;
+        }
+
+        Account::updateEmail($accountId, $newEmail);
+
+        $user = auth() ?? [];
+        $user['email'] = $newEmail;
+        Session::set('user', $user);
+
+        Flash::success('Cập nhật địa chỉ email thành công.');
+        $this->redirect('/account#security');
+    }
+}

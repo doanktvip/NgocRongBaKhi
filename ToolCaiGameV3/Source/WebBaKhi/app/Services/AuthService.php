@@ -131,7 +131,7 @@ class AuthService
             'is_admin'  => (int) $account['is_admin'],
             'active'    => (int) $account['active'],
             'vnd'       => (int) $account['vnd'],
-            'thoi_vang' => (int) $account['thoi_vang'],
+            'hong_ngoc' => (int) $account['hong_ngoc'],
             'tongnap'   => (int) $account['tongnap'],
         ]);
     }

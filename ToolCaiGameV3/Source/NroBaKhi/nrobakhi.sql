@@ -18,6 +18,8 @@
 -- -----------------------------------------------------------------------------
 -- [01/45] BẢNG: `nclass` (3 bản ghi)
 -- -----------------------------------------------------------------------------
+--DROP DATABASE `nrobakhi`;
+--CREATE DATABASE `nrobakhi` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS `nclass`;
 
@@ -13480,8 +13482,8 @@ CREATE TABLE `account` (
   `last_time_login` timestamp NOT NULL DEFAULT '2002-07-31 00:00:00',
   `last_time_logout` timestamp NOT NULL DEFAULT '2002-07-31 00:00:00',
   `ip_address` varchar(50) DEFAULT NULL,
-  `active` int(11) NOT NULL DEFAULT 1 COMMENT '0: Chưa kích hoạt, 1: Đã kích hoạt',
-  `thoi_vang` int(11) NOT NULL DEFAULT 0 COMMENT 'Thỏi vàng chờ rút vào game',
+  `active` int(11) NOT NULL DEFAULT 0 COMMENT '0: Chưa kích hoạt, 1: Đã kích hoạt',
+  `hong_ngoc` int(11) NOT NULL DEFAULT 0 COMMENT 'Hồng ngọc chờ rút vào game',
   `server_login` int(11) NOT NULL DEFAULT -1 COMMENT 'Server đang online',
   `vnd` int(11) NOT NULL DEFAULT 0 COMMENT 'Số dư tiền web',
   `tongnap` int(11) NOT NULL DEFAULT 0 COMMENT 'Tổng nạp tích lũy',
@@ -13492,7 +13494,7 @@ CREATE TABLE `account` (
   UNIQUE KEY `username` (`username`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC;
 
-INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `thoi_vang`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`) VALUES
+INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`) VALUES
 (1, 'admin', '1', 'admin@nrobakhi.com', '2026-01-01 00:00:00', '2026-01-01 00:00:00', 0, 1, '2026-11-24 00:00:00', '2026-11-24 00:00:00', '127.0.0.1', 1, 100, -1, 10000000, 10000000, NULL, NULL, NULL);
 
 -- -----------------------------------------------------------------------------
