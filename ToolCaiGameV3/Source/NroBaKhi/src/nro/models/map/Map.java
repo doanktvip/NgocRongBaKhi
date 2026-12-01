@@ -8,8 +8,10 @@ import nro.models.boss.BossID;
 import nro.models.boss.Boss_Manager.BossManager;
 import nro.consts.ConstMob;
 import java.io.DataInputStream;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import nro.utils.FileIO;
 import nro.models.map.timed_map.MajinBuuService;
 import nro.models.map.timed_map.BlackBallWarEvent;
 import nro.models.map.phoban.RedRibbonHQ;
@@ -202,21 +204,25 @@ public class Map implements Runnable {
     }
 
     public void loadStaticMapAssets(int mapId) {
-        try {
-            byte[] bg = nro.utils.FileIO.readFile("data/map/item_bg_map_data/" + mapId);
-            if (bg != null) {
-                this.bgItemData = bg;
-            }
-        } catch (Exception e) {
-            Logger.logException(Map.class, e, "Lỗi nạp item_bg_map_data map " + mapId);
+        byte[] bg = readOptionalAsset("data/map/item_bg_map_data/" + mapId, "item_bg_map_data map " + mapId);
+        if (bg != null) {
+            this.bgItemData = bg;
+        }
+        byte[] eff = readOptionalAsset("data/map/eff_map/" + mapId, "eff_map map " + mapId);
+        if (eff != null) {
+            this.effMapData = eff;
+        }
+    }
+
+    private byte[] readOptionalAsset(String path, String label) {
+        if (!new File(path).isFile()) {
+            return null;
         }
         try {
-            byte[] eff = nro.utils.FileIO.readFile("data/map/eff_map/" + mapId);
-            if (eff != null) {
-                this.effMapData = eff;
-            }
+            return FileIO.readFile(path);
         } catch (Exception e) {
-            Logger.logException(Map.class, e, "Lỗi nạp eff_map map " + mapId);
+            Logger.logException(Map.class, e, "Lỗi nạp " + label);
+            return null;
         }
     }
 

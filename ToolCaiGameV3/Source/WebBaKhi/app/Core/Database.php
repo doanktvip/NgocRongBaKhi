@@ -9,6 +9,8 @@ use Throwable;
 class Database
 {
     private static ?PDO $instance = null;
+    /** @var array<int, PDO> */
+    private static array $serverConnections = [];
 
     private function __construct() {}
     private function __clone() {}
@@ -18,7 +20,7 @@ class Database
         if (self::$instance === null) {
             $host     = env('DB_HOST', '127.0.0.1');
             $port     = env('DB_PORT', '3306');
-            $database = env('DB_NAME', 'nrobakhi');
+            $database = env('DB_NAME', 'nrobakhi_common');
             $username = env('DB_USER', 'root');
             $password = env('DB_PASS', '');
 
@@ -43,6 +45,72 @@ class Database
     public static function pdo(): PDO
     {
         return self::getInstance();
+    }
+
+    /**
+     * Lấy danh sách máy chủ từ bảng `servers` trong DB chung.
+     */
+    public static function getServers(bool $onlyActive = true): array
+    {
+        try {
+            $pdo = self::getInstance();
+            $sql = $onlyActive
+                ? 'SELECT id, name, ip, port, db_name, exp_rate, is_active, is_maintenance FROM servers WHERE is_active = 1 ORDER BY sort_order ASC, id ASC'
+                : 'SELECT id, name, ip, port, db_name, exp_rate, is_active, is_maintenance FROM servers ORDER BY sort_order ASC, id ASC';
+            $stmt = $pdo->query($sql);
+            return $stmt ? ($stmt->fetchAll() ?: []) : [];
+        } catch (Throwable $e) {
+            Logger::warning('Không thể đọc bảng servers: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    /**
+     * Mở kết nối PDO tới DB riêng của một máy chủ cụ thể theo bảng `servers`.
+     */
+    public static function serverConnection(int $serverId = 1): PDO
+    {
+        if (isset(self::$serverConnections[$serverId])) {
+            return self::$serverConnections[$serverId];
+        }
+
+        try {
+            $commonPdo = self::getInstance();
+            $stmt = $commonPdo->prepare(
+                'SELECT db_host, db_port, db_name, db_user, db_pass FROM servers WHERE id = ? LIMIT 1'
+            );
+            $stmt->execute([$serverId]);
+            $row = $stmt->fetch();
+
+            if (!is_array($row) || empty($row['db_name'])) {
+                return $commonPdo;
+            }
+
+            $commonDbName = (string) env('DB_NAME', 'nrobakhi_common');
+            if (strcasecmp((string) $row['db_name'], $commonDbName) === 0) {
+                self::$serverConnections[$serverId] = $commonPdo;
+                return $commonPdo;
+            }
+
+            $host = !empty($row['db_host']) ? (string) $row['db_host'] : (string) env('DB_HOST', '127.0.0.1');
+            $port = !empty($row['db_port']) ? (string) $row['db_port'] : (string) env('DB_PORT', '3306');
+            $db   = (string) $row['db_name'];
+            $user = isset($row['db_user']) && $row['db_user'] !== '' ? (string) $row['db_user'] : (string) env('DB_USER', 'root');
+            $pass = isset($row['db_pass']) ? (string) $row['db_pass'] : (string) env('DB_PASS', '');
+
+            $dsn = "mysql:host={$host};port={$port};dbname={$db};charset=utf8mb4";
+            self::$serverConnections[$serverId] = new PDO($dsn, $user, $pass, [
+                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES   => false,
+                PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci",
+            ]);
+
+            return self::$serverConnections[$serverId];
+        } catch (Throwable $e) {
+            Logger::warning("Không thể kết nối DB riêng cho server #{$serverId}: " . $e->getMessage());
+            return self::getInstance();
+        }
     }
 
     /**

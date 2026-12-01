@@ -1,5 +1,6 @@
 package nro.server;
 
+import nro.repositories.AccountRepository;
 import nro.repositories.ItemRepository;
 import nro.repositories.MapRepository;
 import nro.repositories.TaskRepository;
@@ -42,6 +43,9 @@ import java.io.DataOutputStream;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.util.*;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletionService;
@@ -329,6 +333,8 @@ public final class Manager {
         if ((value = properties.get("server.expserver")) != null) {
             RATE_EXP_SERVER = Byte.parseByte(String.valueOf(value));
         }
+        loadServerConfigFromDatabase();
+        AccountRepository.gI().resetServerLoginOnBoot(SERVER);
         if ((value = properties.get("server.local")) != null) {
             LOCAL = String.valueOf(value).toLowerCase().equals("true");
         }
@@ -349,6 +355,58 @@ public final class Manager {
         }
         if ((value = properties.get("server.restartcmd")) != null && !String.valueOf(value).trim().isEmpty()) {
             RESTART_COMMAND = String.valueOf(value).trim();
+        }
+    }
+
+    /**
+     * Nạp thông tin máy chủ hiện tại và danh sách DataGame.LINK_IP_PORT từ bảng `servers` trong DB chung.
+     * Nếu bảng `servers` chưa tồn tại hoặc trống, giữ nguyên giá trị fallback từ Config.properties.
+     */
+    private void loadServerConfigFromDatabase() {
+        String sql = "SELECT id, name, ip, port, exp_rate, max_player, is_active FROM servers ORDER BY sort_order ASC, id ASC";
+        try (Connection con = LocalManager.getCommonConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            StringBuilder linkBuilder = new StringBuilder();
+            while (rs.next()) {
+                int id = rs.getInt("id");
+                String name = rs.getString("name");
+                String ip = rs.getString("ip");
+                int port = rs.getInt("port");
+                int expRate = rs.getInt("exp_rate");
+                int maxPlayer = rs.getInt("max_player");
+                boolean active = rs.getInt("is_active") == 1;
+
+                if (id == SERVER) {
+                    if (name != null && !name.isEmpty()) {
+                        ServerManager.NAME = name.equals("Local") ? " Local" : name;
+                    }
+                    if (ip != null && !ip.isEmpty()) {
+                        ServerManager.IP = ip;
+                    }
+                    if (port > 0) {
+                        ServerManager.PORT = port;
+                    }
+                    if (expRate > 0) {
+                        RATE_EXP_SERVER = (byte) expRate;
+                    }
+                    if (maxPlayer > 0) {
+                        MAX_PLAYER = maxPlayer;
+                    }
+                }
+
+                if (active && name != null && ip != null && port > 0) {
+                    if (linkBuilder.length() > 0) {
+                        linkBuilder.append(",");
+                    }
+                    linkBuilder.append(name).append(":").append(ip).append(":").append(port).append(":0");
+                }
+            }
+            if (linkBuilder.length() > 0) {
+                DataGame.LINK_IP_PORT = linkBuilder.toString();
+            }
+        } catch (Exception e) {
+            Logger.log(Logger.YELLOW, "Dùng cấu hình server fallback từ Config.properties: " + e.getMessage() + "\n");
         }
     }
 

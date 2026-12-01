@@ -10,7 +10,7 @@ $hasCaptcha    = !empty($showCaptcha) && !empty($turnstileSiteKey);
         <div class="card auth-card">
             <div class="auth-card__head">
                 <h1 class="auth-card__title">Đăng ký tài khoản</h1>
-                <p class="auth-card__sub">Tạo tài khoản mới để vào game Ngọc Rồng Ba Khí.</p>
+                <p class="auth-card__sub">Tạo tài khoản mới để vào game <?= e(setting('ServerName', config('brand.name', 'Ngọc Rồng Ba Khí'))) ?>.</p>
             </div>
 
             <form method="POST" action="<?= url('/register') ?>" class="auth-form" data-auth-form novalidate>

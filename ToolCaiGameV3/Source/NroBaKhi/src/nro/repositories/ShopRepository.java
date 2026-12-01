@@ -140,7 +140,10 @@ public class ShopRepository implements IShopRepository {
                     return;
                 }
                 long requestId = rs.getLong(1);
-                List<Shop> shops = loadShops(con);
+                List<Shop> shops;
+                try (Connection commonCon = LocalManager.getCommonConnection()) {
+                    shops = loadShops(commonCon);
+                }
                 try (PreparedStatement ack = con.prepareStatement("UPDATE shop_reload_request SET loaded_at = NOW(), shop_count = ? WHERE id <= ? AND loaded_at IS NULL")) {
                     ack.setInt(1, shops.size());
                     ack.setLong(2, requestId);

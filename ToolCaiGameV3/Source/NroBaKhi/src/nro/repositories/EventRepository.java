@@ -41,7 +41,7 @@ public class EventRepository implements IEventRepository {
      * Nạp trạng thái sự kiện Ngày Quốc Tế Phụ Nữ chuẩn theo cột `is_active` trong nrobakhi.sql
      */
     public static void loadInternationalWomensDayEvent() {
-        try (Connection con = LocalManager.getConnection();
+        try (Connection con = LocalManager.getCommonConnection();
              PreparedStatement ps = con.prepareStatement("SELECT is_active FROM `event` WHERE `name` = 'international_womens_day'")) {
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -65,7 +65,7 @@ public class EventRepository implements IEventRepository {
     public static void save() {
         try {
             boolean active = remainingTimeToIncreaseDame > 0;
-            LocalManager.executeUpdate("UPDATE `event` SET `is_active` = ? WHERE `name` = 'international_womens_day'", active ? 1 : 0);
+            LocalManager.executeCommonUpdate("UPDATE `event` SET `is_active` = ? WHERE `name` = 'international_womens_day'", active ? 1 : 0);
         } catch (Exception e) {
             Logger.logException(EventRepository.class, e, "Lỗi save Event Data\n");
         }
@@ -75,7 +75,7 @@ public class EventRepository implements IEventRepository {
      * Kiểm tra trạng thái kích hoạt của một sự kiện
      */
     public boolean isEventActive(String eventName) {
-        try (Connection con = LocalManager.getConnection();
+        try (Connection con = LocalManager.getCommonConnection();
              PreparedStatement ps = con.prepareStatement("SELECT is_active FROM `event` WHERE `name` = ?")) {
             ps.setString(1, eventName);
             try (ResultSet rs = ps.executeQuery()) {

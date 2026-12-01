@@ -25,7 +25,7 @@ class AuthMiddleware
 
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
-            'SELECT id, username, email, ban, is_admin, active, vnd, hong_ngoc, tongnap
+            'SELECT id, username, email, ban, is_admin, active, vnd, hong_ngoc, tongnap, server_login
              FROM account
              WHERE id = ?
              LIMIT 1'
@@ -56,9 +56,10 @@ class AuthMiddleware
             'ban'       => (int) $account['ban'],
             'is_admin'  => (int) $account['is_admin'],
             'active'    => (int) $account['active'],
-            'vnd'       => (int) $account['vnd'],
-            'hong_ngoc' => (int) $account['hong_ngoc'],
-            'tongnap'   => (int) $account['tongnap'],
+            'vnd'          => (int) $account['vnd'],
+            'hong_ngoc'    => (int) $account['hong_ngoc'],
+            'tongnap'      => (int) $account['tongnap'],
+            'server_login' => (int) ($account['server_login'] ?? -1),
         ]));
 
         return true;

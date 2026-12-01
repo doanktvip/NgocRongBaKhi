@@ -1,3 +1,37 @@
+.server-switcher {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 3px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.server-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-radius: 4px;
+    transition: background var(--transition), color var(--transition);
+}
+
+.server-pill:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+}
+
+.server-pill.is-active {
+    color: #fff;
+    background: var(--accent);
+    border: 1px solid var(--accent-hover);
+    box-shadow: var(--accent-glow);
+}
+
 .account-page .card__header h2 {
     margin: 0;
     font-size: 1.125rem;
@@ -89,6 +123,12 @@
 
 .account-inline-link:hover {
     text-decoration: underline;
+}
+
+.account-hero__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
 }
 
 .account-hero__actions .btn {
@@ -212,6 +252,13 @@
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
+    }
+
+    .account-hero__actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
     }
 
     .account-hero__actions .btn {

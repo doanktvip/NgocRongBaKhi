@@ -46,6 +46,7 @@ public record PlayerSaveSnapshot(
         String giftCode,
         String dataTaskBadges,
         String firstTimeLogin,
+        long powerUpdatedAt,
         String duaHauEgg,
         String dataKol,
         String superRankInfoJson,

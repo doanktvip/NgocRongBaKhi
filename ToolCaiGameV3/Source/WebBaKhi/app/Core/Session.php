@@ -17,11 +17,12 @@ class Session
                     || (int) ($_SERVER['SERVER_PORT'] ?? 80) === 443
                     || ($trustProxy && $forwardedProto === 'https');
 
-                ini_set('session.gc_maxlifetime', (string) self::LIFETIME);
+                $lifetime = max(300, (int) config('session.lifetime_sec', self::LIFETIME));
+                ini_set('session.gc_maxlifetime', (string) $lifetime);
                 ini_set('session.use_strict_mode', '1');
 
                 session_set_cookie_params([
-                    'lifetime' => self::LIFETIME,
+                    'lifetime' => $lifetime,
                     'path'     => '/',
                     'domain'   => '',
                     'secure'   => $isSecure,

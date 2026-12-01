@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Core\Controller;
+use App\Core\Database;
+use App\Core\Paginator;
+use App\Core\Request;
+use App\Models\Ranking;
+
+class RankingController extends Controller
+{
+    public const TABS = [
+        'power' => 'Top Sức mạnh',
+        'task'  => 'Top Nhiệm vụ',
+        'topup' => 'Top Nạp thẻ',
+        'clan'  => 'Top Bang hội',
+    ];
+
+    public function index(): void
+    {
+        $tab = (string) Request::query('tab', 'power');
+        if (!array_key_exists($tab, self::TABS)) {
+            $tab = 'power';
+        }
+
+        $dungeon = (string) Request::query('dungeon', 'power');
+        if (!array_key_exists($dungeon, Ranking::DUNGEONS)) {
+            $dungeon = 'power';
+        }
+
+        $servers = Database::getServers();
+        $defaultServerId = !empty($servers) ? (int) $servers[0]['id'] : 1;
+        $requestedServerId = (int) Request::query('server', $defaultServerId);
+        $selectedServerId = $defaultServerId;
+        foreach ($servers as $sv) {
+            if ((int) $sv['id'] === $requestedServerId) {
+                $selectedServerId = $requestedServerId;
+                break;
+            }
+        }
+
+        $limit   = max(1, (int) config('ranking.limit', 100));
+        $perPage = max(1, (int) config('ranking.per_page', 20));
+        $page    = max(1, (int) Request::query('page', 1));
+
+        $allRows = match ($tab) {
+            'power' => Ranking::topPower($selectedServerId, $limit),
+            'task'  => Ranking::topTask($selectedServerId, $limit),
+            'topup' => Ranking::topTopup($limit),
+            'clan'  => Ranking::topClan($selectedServerId, $dungeon, $limit),
+        };
+
+        $paginator = new Paginator(count($allRows), $page, $perPage);
+        $pageRows  = array_slice($allRows, $paginator->offset(), $paginator->limit());
+        $paginator->setItems($pageRows);
+
+        $this->view('ranking/index', [
+            'title'            => 'Bảng xếp hạng',
+            'tab'              => $tab,
+            'tabs'             => self::TABS,
+            'dungeon'          => $dungeon,
+            'dungeons'         => Ranking::DUNGEONS,
+            'servers'          => $servers,
+            'selectedServerId' => $selectedServerId,
+            'paginator'        => $paginator,
+            'styles'           => ['css/pages/ranking.css'],
+        ]);
+    }
+}

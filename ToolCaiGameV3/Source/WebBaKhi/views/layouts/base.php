@@ -1,5 +1,5 @@
 <?php
-$pageTitle = $title ?? setting('Title', env('APP_NAME', 'Ngọc Rồng Ba Khí'));
+$pageTitle = $title ?? setting('Title', env('APP_NAME', config('brand.name', 'Ngọc Rồng Ba Khí')));
 $metaDesc  = $description ?? setting('Description', '');
 $metaKey   = $keywords ?? setting('Keywords', '');
 $flashOk   = \App\Core\Flash::get('success');
@@ -26,7 +26,7 @@ $flashErr  = \App\Core\Flash::get('error');
     <link rel="stylesheet" href="<?= asset('css/layouts/header.css') ?>">
     <link rel="stylesheet" href="<?= asset('css/layouts/footer.css') ?>">
     <script src="<?= asset('js/app.js') ?>" defer></script>
-    <script src="<?= asset('js/favicon.js') ?>" data-base="<?= e(url('assets/img/')) ?>" data-count="7" data-interval="1000"></script>
+    <script src="<?= asset('js/favicon.js') ?>" data-base="<?= e(url('assets/img/')) ?>" data-count="<?= (int) config('ui.favicon_count', 7) ?>" data-interval="<?= (int) config('ui.favicon_interval_ms', 1000) ?>"></script>
     <?php foreach ($styles ?? [] as $css): ?>
         <link rel="stylesheet" href="<?= asset($css) ?>">
     <?php endforeach; ?>

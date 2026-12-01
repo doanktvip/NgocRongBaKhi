@@ -82,7 +82,7 @@ public class PlayerRepository implements IPlayerRepository {
 
     private static final PlayerRepository INSTANCE = new PlayerRepository();
 
-    public static final String PLAYER_SELECT_COLUMNS = "id, account_id, name, head, gender, clan_id, rank, create_time, firstTimeLogin, "
+    public static final String PLAYER_SELECT_COLUMNS = "id, account_id, name, head, gender, clan_id, rank, create_time, firstTimeLogin, power_updated_at, "
             + "data_location, data_point, data_inventory, items_body, items_bag, items_box, items_box_caitrang, "
             + "items_box_lucky_round, items_daban, skills, skills_shortcut, data_intrinsic, data_charm, "
             + "data_item_time, pet, data_magic_tree, data_mabu_egg, data_duahau_egg, data_black_ball, "
@@ -438,6 +438,7 @@ public class PlayerRepository implements IPlayerRepository {
                 giftCode,
                 dataTaskBadges,
                 Util.toDateString(player.firstTimeLogin),
+                player.powerUpdatedAt,
                 duaHauEgg,
                 dataKol,
                 srInfo,
@@ -463,7 +464,7 @@ public class PlayerRepository implements IPlayerRepository {
                     + "enemies = ?, data_intrinsic = ?, data_item_time = ?, data_task = ?, data_mabu_egg = ?, pet = ?, "
                     + "data_black_ball = ?, data_side_task = ?, data_charm = ?, skills = ?, skills_shortcut = ?, notify = ?, "
                     + "baovetaikhoan = ?, data_card = ?, ruonggo = ?, vodaisinhtu = ?, data_luyentap = ?, data_clan_task = ?, "
-                    + "rank = ?, data_achievement = ?, giftcode = ?, dataTaskBadges = ?, firstTimeLogin = ?, "
+                    + "rank = ?, data_achievement = ?, giftcode = ?, dataTaskBadges = ?, firstTimeLogin = ?, power_updated_at = ?, "
                     + "data_duahau_egg = ?, nhiem_vu_kol = ? where id = ?";
             LocalManager.executeUpdate(query,
                     s.head(),
@@ -503,6 +504,7 @@ public class PlayerRepository implements IPlayerRepository {
                     s.giftCode(),
                     s.dataTaskBadges(),
                     s.firstTimeLogin(),
+                    s.powerUpdatedAt(),
                     s.duaHauEgg(),
                     s.dataKol(),
                     s.playerId());
@@ -988,8 +990,9 @@ public class PlayerRepository implements IPlayerRepository {
             }
             try {
                 player.firstTimeLogin = rs.getTimestamp("firstTimeLogin");
+                player.powerUpdatedAt = rs.getLong("power_updated_at");
             } catch (Exception e) {
-                Logger.logException(PlayerRepository.class, e, "Lỗi parse firstTimeLogin player=" + player.name);
+                Logger.logException(PlayerRepository.class, e, "Lỗi parse firstTimeLogin/power_updated_at player=" + player.name);
             }
             player.BoughtSkill.clear();
             player.dataBadges.clear();

@@ -3,19 +3,47 @@
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Core\Database;
+use App\Core\Logger;
 use App\Core\Paginator;
 use App\Core\Request;
+use App\Core\Settings;
+use App\Models\Post;
+use Throwable;
 
 class HomeController extends Controller
 {
     public function index(): void
     {
-        $page = (int) Request::input('page', 1);
-        $paginator = new Paginator(100, $page, 10); // Giả lập 100 dòng = 10 trang
+        $page = max(1, (int) Request::query('page', 1));
+        $perPage = max(1, (int) config('pagination.home_per_page', 6));
+
+        $postsResult = ['items' => [], 'total' => 0];
+        $events = [];
+        $notifies = [];
+
+        try {
+            $postsResult = Post::paginatePublished($page, $perPage);
+            $pdo = Database::getInstance();
+            $events = $pdo->query('SELECT name, title FROM event WHERE is_active = 1 ORDER BY id ASC')->fetchAll() ?: [];
+            $notifies = $pdo->query('SELECT id, name, text FROM notify ORDER BY id DESC LIMIT 5')->fetchAll() ?: [];
+        } catch (Throwable $e) {
+            Logger::warning('Lỗi nạp dữ liệu trang chủ: ' . $e->getMessage());
+        }
+
+        $paginator = new Paginator(
+            $postsResult['items'],
+            $postsResult['total'],
+            $page,
+            $perPage
+        );
 
         $this->view('home/index', [
-            'title'     => env('APP_NAME', 'Ngọc Rồng Ba Khí'),
+            'title'     => setting('Title', env('APP_NAME', config('brand.name', 'Ngọc Rồng Ba Khí'))),
             'paginator' => $paginator,
+            'events'    => $events,
+            'notifies'  => $notifies,
+            'settings'  => Settings::all(),
         ]);
     }
 }

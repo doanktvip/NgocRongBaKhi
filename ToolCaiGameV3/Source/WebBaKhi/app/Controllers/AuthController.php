@@ -11,6 +11,7 @@ use App\Middlewares\RateLimitMiddleware;
 use App\Models\Account;
 use App\Services\AuthService;
 use App\Services\CaptchaService;
+use App\Services\MailService;
 use PDOException;
 
 class AuthController extends Controller
@@ -84,6 +85,10 @@ class AuthController extends Controller
             Flash::error('Tên đăng nhập hoặc mật khẩu không chính xác.');
             $this->redirect('/login');
             return;
+        }
+
+        if (AuthService::needsRehash((string) $account['password'])) {
+            Account::updatePassword((int) $account['id'], $password);
         }
 
         if ((int) $account['ban'] === 1) {
@@ -209,5 +214,144 @@ class AuthController extends Controller
         AuthService::logout();
         Flash::success('Bạn đã đăng xuất khỏi hệ thống.');
         $this->redirect('/');
+    }
+
+    public function showForgotPassword(): void
+    {
+        $showCaptcha = CaptchaService::isEnabled();
+
+        $this->view('auth/forgot_password', [
+            'title'            => 'Quên mật khẩu',
+            'showCaptcha'      => $showCaptcha,
+            'turnstileSiteKey' => $showCaptcha ? CaptchaService::siteKey() : '',
+            'styles'           => ['css/pages/auth.css'],
+        ]);
+    }
+
+    public function forgotPassword(): void
+    {
+        if (CaptchaService::isEnabled()) {
+            $cfToken = Request::post('cf-turnstile-response');
+            if (!CaptchaService::verify(is_string($cfToken) ? $cfToken : null)) {
+                Flash::error('Vui lòng hoàn thành xác minh bảo mật trước khi gửi yêu cầu.');
+                $this->redirect('/forgot-password');
+                return;
+            }
+        }
+
+        $email = strtolower(trim((string) Request::post('email', '')));
+        $validator = Validator::make(
+            ['email' => $email],
+            ['email' => 'required|email|max:255'],
+            ['email' => 'Email']
+        );
+
+        if ($validator->fails()) {
+            Flash::error($validator->first('email') ?? 'Email không hợp lệ.');
+            $this->redirect('/forgot-password');
+            return;
+        }
+
+        $account = Account::findByEmail($email);
+        if ($account && (int) $account['ban'] === 0) {
+            $accountId = (int) $account['id'];
+            $rawToken  = bin2hex(random_bytes(32));
+            $ttlSec    = max(300, (int) config('auth.reset_ttl_sec', 1800));
+            $expiresAt = time() + $ttlSec;
+            $payload   = hash('sha256', $rawToken) . '|' . $expiresAt;
+            Account::updateResetToken($accountId, $payload);
+
+            $baseAppUrl = rtrim((string) env('APP_URL', 'http://localhost'), '/');
+            $resetUrl   = $baseAppUrl . url('/reset-password')
+                . '?uid=' . $accountId
+                . '&token=' . urlencode($rawToken);
+
+            $brand = (string) setting('ServerName', config('brand.name', 'Ngọc Rồng Ba Khí'));
+            $minutes = (int) round($ttlSec / 60);
+            $body = '<p>Xin chào <strong>' . e($account['username']) . '</strong>,</p>'
+                . '<p>Nhấn vào liên kết sau để đặt lại mật khẩu (hiệu lực ' . $minutes . ' phút):</p>'
+                . '<p><a href="' . e($resetUrl) . '">' . e($resetUrl) . '</a></p>'
+                . '<p>Nếu bạn không yêu cầu, vui lòng bỏ qua email này.</p>';
+
+            MailService::send($email, "Khôi phục mật khẩu — {$brand}", $body);
+        }
+
+        Flash::success('Nếu email tồn tại trên hệ thống, liên kết đặt lại mật khẩu đã được gửi.');
+        $this->redirect('/login');
+    }
+
+    public function showResetPassword(): void
+    {
+        if (!headers_sent()) {
+            header('Referrer-Policy: no-referrer');
+        }
+
+        $uid   = (string) Request::query('uid', '');
+        $token = (string) Request::query('token', '');
+
+        if (!ctype_digit($uid) || strlen($token) !== 64 || !ctype_xdigit($token)) {
+            Flash::error('Liên kết đặt lại mật khẩu không hợp lệ.');
+            $this->redirect('/login');
+            return;
+        }
+
+        $this->view('auth/reset_password', [
+            'title'  => 'Đặt lại mật khẩu',
+            'uid'    => (int) $uid,
+            'token'  => $token,
+            'styles' => ['css/pages/auth.css'],
+        ]);
+    }
+
+    public function resetPassword(): void
+    {
+        if (!headers_sent()) {
+            header('Referrer-Policy: no-referrer');
+        }
+
+        $uid      = (string) Request::post('uid', '');
+        $token    = (string) Request::post('token', '');
+        $password = (string) Request::post('password', '');
+        $confirm  = (string) Request::post('password_confirmation', '');
+
+        if (!ctype_digit($uid) || strlen($token) !== 64 || !ctype_xdigit($token)) {
+            Flash::error('Liên kết đặt lại mật khẩu không hợp lệ.');
+            $this->redirect('/forgot-password');
+            return;
+        }
+
+        $validator = Validator::make(
+            ['password' => $password, 'password_confirmation' => $confirm],
+            ['password' => 'required|min:6|max:50|confirmed'],
+            ['password' => 'Mật khẩu mới']
+        );
+
+        if ($validator->fails()) {
+            Flash::error($validator->first('password') ?? 'Mật khẩu không hợp lệ.');
+            $this->redirect('/reset-password?uid=' . urlencode($uid) . '&token=' . urlencode($token));
+            return;
+        }
+
+        $accountId = (int) $uid;
+        $account   = Account::findResetCandidateById($accountId);
+        $stored    = (string) ($account['newpass'] ?? '');
+        if (!$account || (int) $account['ban'] === 1 || !str_contains($stored, '|')) {
+            Flash::error('Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.');
+            $this->redirect('/forgot-password');
+            return;
+        }
+
+        [$expectedHash, $expiresAtStr] = explode('|', $stored, 2);
+        if ((int) $expiresAtStr < time() || !hash_equals($expectedHash, hash('sha256', $token))) {
+            Flash::error('Liên kết đặt lại mật khẩu đã hết hạn hoặc không chính xác.');
+            $this->redirect('/forgot-password');
+            return;
+        }
+
+        Account::updatePassword($accountId, $password);
+        Account::clearWebTokens($accountId);
+
+        Flash::success('Đặt lại mật khẩu thành công! Vui lòng đăng nhập.');
+        $this->redirect('/login');
     }
 }

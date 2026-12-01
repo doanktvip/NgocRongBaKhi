@@ -16,9 +16,10 @@ class Settings
         }
 
         $cacheFile = self::cacheFile();
+        $cacheTtl  = max(0, (int) config('cache.settings_ttl_sec', self::CACHE_TTL));
         if (is_file($cacheFile)) {
             $mtime = @filemtime($cacheFile);
-            if ($mtime !== false && (time() - $mtime) < self::CACHE_TTL) {
+            if ($mtime !== false && (time() - $mtime) < $cacheTtl) {
                 $raw = @file_get_contents($cacheFile);
                 $decoded = is_string($raw) ? json_decode($raw, true) : null;
                 if (is_array($decoded)) {

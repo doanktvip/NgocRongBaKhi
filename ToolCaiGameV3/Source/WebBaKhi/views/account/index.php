@@ -1,7 +1,18 @@
 <?php
-$isAdmin   = (int) ($account['is_admin'] ?? 0) === 1;
-$isActive  = (int) ($account['active'] ?? 0) === 1;
-$createdAt = !empty($account['create_time']) ? date('d/m/Y H:i', strtotime((string) $account['create_time'])) : '—';
+$isAdmin     = (int) ($account['is_admin'] ?? 0) === 1;
+$isActive    = (int) ($account['active'] ?? 0) === 1;
+$serverLogin = (int) ($account['server_login'] ?? -1);
+$onlineLabel = 'Offline';
+if ($serverLogin > 0) {
+    $onlineLabel = 'Online: Server #' . $serverLogin;
+    foreach ($servers ?? [] as $sv) {
+        if ((int) $sv['id'] === $serverLogin) {
+            $onlineLabel = 'Online: ' . $sv['name'];
+            break;
+        }
+    }
+}
+$createdAt   = !empty($account['create_time']) ? date('d/m/Y H:i', strtotime((string) $account['create_time'])) : '—';
 
 $curPassErr   = $passwordErrors['current_password'][0] ?? null;
 $newPassErr   = $passwordErrors['new_password'][0] ?? null;
@@ -32,6 +43,9 @@ $emailPassErr = $emailErrors['email_current_password'][0] ?? null;
                         <span class="badge <?= $isActive ? 'badge--orange' : '' ?>">
                             <?= $isActive ? 'Đã kích hoạt' : 'Chưa kích hoạt' ?>
                         </span>
+                        <span class="badge <?= $serverLogin > 0 ? 'badge--orange' : '' ?>">
+                            <?= e($onlineLabel) ?>
+                        </span>
                     </div>
 
                     <?php if ($character): ?>
@@ -50,7 +64,18 @@ $emailPassErr = $emailErrors['email_current_password'][0] ?? null;
             </div>
 
             <div class="account-hero__actions">
-                <a href="<?= url('/topup') ?>" class="btn btn--primary">Nạp tiền</a>
+                <?php if (!$isActive): ?>
+                    <?php $costFormatted = number_format((int) ($activationCost ?? config('membership.activation_cost', 10000)), 0, ',', '.') . ' đ'; ?>
+                    <form
+                        method="POST"
+                        action="<?= url('/account/activate') ?>"
+                        onsubmit="return confirm('Xác nhận mở thành viên với giá <?= e($costFormatted) ?>?');"
+                    >
+                        <?= csrf_field() ?>
+                        <button type="submit" class="btn btn--primary">Mở thành viên (<?= e($costFormatted) ?>)</button>
+                    </form>
+                <?php endif; ?>
+                <a href="<?= url('/topup') ?>" class="btn btn--primary">Nạp tiền / Đổi hồng ngọc</a>
             </div>
         </div>
 
@@ -82,6 +107,19 @@ $emailPassErr = $emailErrors['email_current_password'][0] ?? null;
         <div class="card account-section">
             <div class="card__header">
                 <h2>Thông tin tài khoản</h2>
+                <?php if (!empty($servers)): ?>
+                    <div class="server-switcher" role="navigation" aria-label="Chọn máy chủ">
+                        <?php foreach ($servers as $sv): ?>
+                            <?php $isSel = (int) $sv['id'] === (int) ($selectedServerId ?? 1); ?>
+                            <a
+                                href="<?= url('/account?server=' . (int) $sv['id']) ?>"
+                                class="server-pill <?= $isSel ? 'is-active' : '' ?>"
+                            >
+                                <?= e($sv['name']) ?>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
             </div>
 
             <dl class="account-info-list">

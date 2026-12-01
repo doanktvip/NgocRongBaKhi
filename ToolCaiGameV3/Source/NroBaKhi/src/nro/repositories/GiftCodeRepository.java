@@ -32,7 +32,7 @@ public final class GiftCodeRepository implements IGiftCodeRepository {
     @Override
     public List<GiftCode> loadAll() {
         List<GiftCode> list = new ArrayList<>();
-        try (Connection con = LocalManager.getConnection();
+        try (Connection con = LocalManager.getCommonConnection();
              PreparedStatement ps = con.prepareStatement("SELECT id, code, count_left, detail, datecreate, expired FROM giftcode");
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
@@ -80,7 +80,7 @@ public final class GiftCodeRepository implements IGiftCodeRepository {
     @Override
     public void updateCountLeft(int id, int countLeft) {
         try {
-            LocalManager.executeUpdate("UPDATE giftcode SET count_left = ? WHERE id = ?", countLeft, id);
+            LocalManager.executeCommonUpdate("UPDATE giftcode SET count_left = ? WHERE id = ?", countLeft, id);
         } catch (Exception e) {
             Logger.logException(GiftCodeRepository.class, e, "Lỗi cập nhật count_left cho giftcode id=" + id);
         }

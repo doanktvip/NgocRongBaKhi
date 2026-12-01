@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Core\Database;
 use App\Core\Flash;
 use App\Core\Request;
 use App\Core\Session;
@@ -14,6 +15,11 @@ use App\Services\PlayerJsonParser;
 
 class AccountController extends Controller
 {
+    private function activationCost(): int
+    {
+        return max(0, (int) config('membership.activation_cost', 10000));
+    }
+
     public function index(): void
     {
         $sessionUser = auth();
@@ -27,7 +33,18 @@ class AccountController extends Controller
             return;
         }
 
-        $playerRow = Player::findBasicByAccountId($accountId);
+        $servers = Database::getServers();
+        $defaultServerId = !empty($servers) ? (int) $servers[0]['id'] : 1;
+        $requestedServerId = (int) Request::query('server', $defaultServerId);
+        $selectedServerId = $defaultServerId;
+        foreach ($servers as $sv) {
+            if ((int) $sv['id'] === $requestedServerId) {
+                $selectedServerId = $requestedServerId;
+                break;
+            }
+        }
+
+        $playerRow = Player::findBasicByAccountId($accountId, $selectedServerId);
         $gender    = $playerRow !== null ? (int) $playerRow['gender'] : null;
 
         $character = $playerRow !== null ? [
@@ -36,7 +53,7 @@ class AccountController extends Controller
             'gender' => $gender,
         ] : null;
 
-        $transfers = Account::getRecentTransfers($accountId, 5);
+        $transfers = Account::getRecentTransfers($accountId, (int) config('pagination.recent_transfers_limit', 5));
 
         $passwordErrors = Session::get('_acc_pass_errors', []);
         $emailErrors    = Session::get('_acc_email_errors', []);
@@ -47,17 +64,19 @@ class AccountController extends Controller
         Session::remove('_acc_old_email');
 
         $this->view('account/index', [
-            'title'          => 'Hồ sơ tài khoản',
-            'account'        => $account,
-            'character'      => $character,
-            'avatarPath'     => PlayerJsonParser::avatarPath($gender),
+            'title'            => 'Hồ sơ tài khoản',
+            'account'          => $account,
+            'character'        => $character,
+            'servers'          => $servers,
+            'selectedServerId' => $selectedServerId,
+            'activationCost'   => $this->activationCost(),
+            'avatarPath'       => PlayerJsonParser::avatarPath($gender, (int) ($account['is_admin'] ?? 0) === 1),
             'transfers'      => $transfers,
             'passwordErrors' => is_array($passwordErrors) ? $passwordErrors : [],
             'emailErrors'    => is_array($emailErrors) ? $emailErrors : [],
             'oldEmail'       => $oldEmail,
             'styles'         => ['css/pages/account.css'],
             'scripts'        => ['js/pages/auth.js'],
-            'avatarPath' => PlayerJsonParser::avatarPath($gender, (int) ($account['is_admin'] ?? 0) === 1),
         ]);
     }
 
@@ -94,7 +113,7 @@ class AccountController extends Controller
         if ($validator->passes()) {
             if (!AuthService::verifyPassword($currentPass, (string) $account['password'])) {
                 $validator->addError('current_password', 'Mật khẩu hiện tại không chính xác.');
-            } elseif (hash_equals((string) $account['password'], $newPass)) {
+            } elseif (AuthService::verifyPassword($newPass, (string) $account['password'])) {
                 $validator->addError('new_password', 'Mật khẩu mới phải khác mật khẩu hiện tại.');
             }
         }
@@ -165,5 +184,46 @@ class AccountController extends Controller
 
         Flash::success('Cập nhật địa chỉ email thành công.');
         $this->redirect('/account#security');
+    }
+
+    public function activate(): void
+    {
+        $accountId = (int) (auth()['id'] ?? 0);
+        $cost      = $this->activationCost();
+        $costText  = number_format($cost, 0, ',', '.') . ' đ';
+        $result    = Account::activateMembership($accountId, $cost);
+
+        if ($result === 'not_found') {
+            AuthService::logout();
+            Flash::error('Không tìm thấy thông tin tài khoản.');
+            $this->redirect('/login');
+            return;
+        }
+
+        if ($result === 'already_active') {
+            Flash::error('Tài khoản của bạn đã được mở thành viên trước đó.');
+            $this->redirect('/account');
+            return;
+        }
+
+        if ($result === 'online') {
+            Flash::error('Vui lòng thoát nhân vật khỏi game trước khi mở thành viên.');
+            $this->redirect('/account');
+            return;
+        }
+
+        if ($result === 'insufficient_balance') {
+            Flash::error("Số dư Web không đủ (cần {$costText}). Vui lòng nạp thêm tiền.");
+            $this->redirect('/account');
+            return;
+        }
+
+        $user = auth() ?? [];
+        $user['active'] = 1;
+        $user['vnd']    = max(0, (int) ($user['vnd'] ?? 0) - $cost);
+        Session::set('user', $user);
+
+        Flash::success("Mở thành viên thành công! Đã trừ {$costText} từ số dư Web.");
+        $this->redirect('/account');
     }
 }

@@ -45,29 +45,30 @@ public final class DatabaseLoader {
      */
     public void loadDatabase() {
         long st = System.currentTimeMillis();
-        try (Connection con = LocalManager.getConnection()) {
-            // 1. Nạp kỹ năng, lớp nhân vật & hệ thống
-            SkillAndClassRepository.gI().loadAll(con);
+        try (Connection commonCon = LocalManager.getCommonConnection();
+             Connection serverCon = LocalManager.getConnection()) {
+            // 1. Nạp kỹ năng, lớp nhân vật & hệ thống (DB chung)
+            SkillAndClassRepository.gI().loadAll(commonCon);
 
-            // 2. Nạp bang hội
-            ClanRepository.gI().loadAll(con);
+            // 2. Nạp bang hội (DB riêng Server)
+            ClanRepository.gI().loadAll(serverCon);
 
-            // 3. Nạp nhiệm vụ & danh hiệu
-            TaskRepository.gI().loadAll(con);
+            // 3. Nạp nhiệm vụ & danh hiệu (DB chung)
+            TaskRepository.gI().loadAll(commonCon);
 
-            // 4. Nạp kho vật phẩm & trang bị
-            ItemRepository.gI().loadAll(con);
+            // 4. Nạp kho vật phẩm & trang bị (DB chung)
+            ItemRepository.gI().loadAll(commonCon);
 
-            // 5. Nạp shop NPC & ký gửi
-            ShopRepository.gI().loadShops(con);
+            // 5. Nạp shop NPC (DB chung) & ký gửi (DB riêng Server)
+            ShopRepository.gI().loadShops(commonCon);
             Logger.success(Logger.RED + "Successfully loaded shop (" + ShopRepository.SHOPS.size() + ")\n");
-            ShopRepository.gI().loadConsignItems(con);
+            ShopRepository.gI().loadConsignItems(serverCon);
 
-            // 6. Nạp bản đồ, quái vật, NPC
-            MapRepository.gI().loadAll(con);
+            // 6. Nạp bản đồ, quái vật, NPC (DB chung)
+            MapRepository.gI().loadAll(commonCon);
             Manager.MAP_TEMPLATES = MapRepository.MAP_TEMPLATES;
 
-            // 7. Nạp mã quà tặng giftcode
+            // 7. Nạp mã quà tặng giftcode (DB chung)
             GiftCodeManager.gI().listGiftCode.clear();
             GiftCodeManager.gI().listGiftCode.addAll(GiftCodeRepository.gI().loadAll());
             Logger.success(Logger.RED + "Successfully loaded giftcode (" + GiftCodeManager.gI().listGiftCode.size() + ")\n");
@@ -87,7 +88,7 @@ public final class DatabaseLoader {
      */
     public void loadPart() {
         JSONValue jv = new JSONValue();
-        try (Connection con = LocalManager.getConnection();
+        try (Connection con = LocalManager.getCommonConnection();
              PreparedStatement ps = con.prepareStatement("select * from part order by id");
              ResultSet rs = ps.executeQuery()) {
             List<Part> parts = new ArrayList<>();

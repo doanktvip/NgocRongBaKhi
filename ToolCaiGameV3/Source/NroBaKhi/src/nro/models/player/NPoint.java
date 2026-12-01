@@ -1422,6 +1422,13 @@ public class NPoint {
 
     public void powerUp(long power) {
         this.power += power;
+        if (power > 0) {
+            if (player instanceof Pet pet && pet.master != null) {
+                pet.master.markPowerUpdated();
+            } else if (player != null) {
+                player.markPowerUpdated();
+            }
+        }
         TaskService.gI().checkDoneTaskPower(player, this.power);
     }
 

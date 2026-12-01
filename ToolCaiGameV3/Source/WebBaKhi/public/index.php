@@ -71,8 +71,8 @@ if (!headers_sent()) {
     header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
 }
 
-// 5. Thiết lập múi giờ chuẩn Việt Nam
-date_default_timezone_set(env('APP_TIMEZONE', 'Asia/Ho_Chi_Minh'));
+// 5. Thiết lập múi giờ chuẩn
+date_default_timezone_set((string) env('APP_TIMEZONE', config('app.timezone', 'Asia/Ho_Chi_Minh')));
 
 // 6. Khởi tạo Session, Error Handler & Tự động đăng nhập (Remember Me)
 \App\Core\Session::start();

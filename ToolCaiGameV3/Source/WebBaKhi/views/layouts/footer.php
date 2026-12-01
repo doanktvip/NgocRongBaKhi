@@ -1,8 +1,8 @@
 <?php
-$appName    = setting('ServerName', env('APP_NAME', 'Ngọc Rồng Ba Khí'));
-$zaloUrl    = trim((string) setting('Zalo', env('SOCIAL_ZALO_URL', '')));
-$fanpageUrl = trim((string) setting('Fanpage', env('SOCIAL_FANPAGE_URL', '')));
-$groupUrl   = trim((string) setting('Group', env('SOCIAL_DISCORD_URL', '')));
+$appName    = setting('ServerName', env('APP_NAME', config('brand.name', 'Ngọc Rồng Ba Khí')));
+$zaloUrl    = trim((string) setting('Zalo', ''));
+$fanpageUrl = trim((string) setting('Fanpage', ''));
+$groupUrl   = trim((string) setting('Group', ''));
 $user       = auth();
 ?>
 
@@ -11,7 +11,7 @@ $user       = auth();
         <div class="site-footer__main">
             <div class="footer-brand">
                 <a href="<?= url('/') ?>" class="site-brand">
-                    NGỌC RỒNG <span>BA KHÍ</span>
+                    <?= e(config('brand.logo_prefix', 'NGỌC RỒNG')) ?> <span><?= e(config('brand.logo_highlight', 'BA KHÍ')) ?></span>
                 </a>
                 <p class="footer-brand__desc">
                     Cổng game MMORPG 2D cày cuốc chuẩn gốc, máy chủ vận hành ổn định 24/7 và cộng đồng thân thiện.

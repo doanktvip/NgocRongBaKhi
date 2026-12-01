@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Config;
 use App\Core\Csrf;
 use App\Core\Flash;
 use App\Core\Request;
@@ -25,6 +26,13 @@ if (!function_exists('setting')) {
     function setting(string $key, $default = null)
     {
         return Settings::get($key, $default);
+    }
+}
+
+if (!function_exists('config')) {
+    function config(string $key, $default = null)
+    {
+        return Config::get($key, $default);
     }
 }
 

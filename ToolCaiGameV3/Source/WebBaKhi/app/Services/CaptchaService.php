@@ -32,7 +32,7 @@ class CaptchaService
             return false;
         }
 
-        return self::getLoginFailCount() >= self::LOGIN_THRESHOLD;
+        return self::getLoginFailCount() >= max(1, (int) config('auth.captcha_login_threshold', self::LOGIN_THRESHOLD));
     }
 
     public static function recordLoginFail(): int
@@ -63,9 +63,10 @@ class CaptchaService
             }
 
             $count++;
+            $windowSec = max(60, (int) config('auth.captcha_fail_window_sec', self::FAIL_WINDOW_SEC));
             $payload = json_encode([
                 'count'      => $count,
-                'expires_at' => $now + self::FAIL_WINDOW_SEC,
+                'expires_at' => $now + $windowSec,
             ]);
 
             if ($payload !== false) {

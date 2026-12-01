@@ -24,6 +24,24 @@
 
 ## 📜 Danh Sách Bản Vá Đã Thực Hiện
 
+### Patch Multi-Server (2026-12-01 #2): Thêm Cột `power_updated_at` Cho Đua Top Sức Mạnh
+* **Ngày thực hiện**: 2026-12-01
+* **Mục đích**: Lưu mốc thời gian (ms) nhân vật đạt mức tổng sức mạnh (`sư phụ + đệ tử`) gần nhất để phân hạng công bằng khi bằng sức mạnh trên Bảng xếp hạng.
+* **Lệnh thực thi** (chạy trên từng DB Server như `nrobakhi_sv1`, `nrobakhi_sv2`):
+```sql
+ALTER TABLE `player` ADD COLUMN `power_updated_at` BIGINT(20) NOT NULL DEFAULT 0 AFTER `firstTimeLogin`;
+```
+* **Lệnh hoàn tác (Rollback)**:
+```sql
+ALTER TABLE `player` DROP COLUMN `power_updated_at`;
+```
+
+### Patch Multi-Server (2026-12-01): Tách DB Dùng Chung & Thêm Bảng `servers`
+* **Ngày thực hiện**: 2026-12-01
+* **Mục đích**: Tách [nrobakhi.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/nrobakhi.sql) thành 2 file tại `scratch/SQL/`: `nrobakhi_common.sql` (DB chung + bảng `servers`) và `nrobakhi_sv1.sql` (DB riêng Server 1).
+* **Lệnh thực thi**: Xem định nghĩa bảng `servers` trong [nrobakhi_common.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/scratch/SQL/nrobakhi_common.sql).
+* **Lệnh hoàn tác (Rollback)**: `DROP TABLE IF EXISTS \`servers\`;`
+
 ### Patch 001: Khởi Tạo Hệ Thống Sổ Vá Dữ Liệu
 * **Ngày thực hiện**: 2026-11-14
 * **Mục đích**: Đồng bộ cơ chế quản lý dữ liệu cho Server `NroBaKhi` và Web Admin `WebTeamobi`.

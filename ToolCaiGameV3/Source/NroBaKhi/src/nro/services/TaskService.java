@@ -239,6 +239,9 @@ public class TaskService {
                 player.playerTask.taskMain = TaskService.gI().getTaskMainById(player, player.playerTask.taskMain.id + 1);
                 break;
         }
+        if (player.playerTask.taskMain != null) {
+            player.playerTask.taskMain.lastTime = System.currentTimeMillis();
+        }
         sendTaskMain(player);
         Service.gI().sendThongBao(player, "Nhiệm vụ tiếp theo của bạn là "
                 + player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).name);
@@ -265,6 +268,9 @@ public class TaskService {
     }
 
     public void sendNextSubTask(Player player) {
+        if (player.playerTask != null && player.playerTask.taskMain != null) {
+            player.playerTask.taskMain.lastTime = System.currentTimeMillis();
+        }
         Message msg = null;
         try {
             msg = new Message(41);

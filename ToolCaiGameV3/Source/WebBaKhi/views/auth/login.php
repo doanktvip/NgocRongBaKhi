@@ -9,7 +9,7 @@ $hasCaptcha    = !empty($showCaptcha) && !empty($turnstileSiteKey);
         <div class="card auth-card">
             <div class="auth-card__head">
                 <h1 class="auth-card__title">Đăng nhập tài khoản</h1>
-                <p class="auth-card__sub">Dùng chung tài khoản in-game Ngọc Rồng Ba Khí.</p>
+                <p class="auth-card__sub">Dùng chung tài khoản in-game <?= e(setting('ServerName', config('brand.name', 'Ngọc Rồng Ba Khí'))) ?>.</p>
             </div>
 
             <form method="POST" action="<?= url('/login') ?>" class="auth-form" data-auth-form novalidate>
@@ -73,7 +73,7 @@ $hasCaptcha    = !empty($showCaptcha) && !empty($turnstileSiteKey);
                             value="1"
                             <?= !empty($oldRemember) ? 'checked' : '' ?>
                         >
-                        <span>Ghi nhớ đăng nhập (7 ngày)</span>
+                        <span>Ghi nhớ đăng nhập (<?= (int) config('auth.remember_ttl_days', 7) ?> ngày)</span>
                     </label>
 
                     <a href="<?= url('/forgot-password') ?>" class="auth-link">Quên mật khẩu?</a>

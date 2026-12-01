@@ -22,6 +22,28 @@ class PlayerJsonParser
     }
 
     /**
+     * Lấy sức mạnh đệ tử tại pet[1][1] trong cột player.pet.
+     */
+    public static function extractPetPower(?string $petJson): int
+    {
+        if ($petJson === null || trim($petJson) === '' || trim($petJson) === '[]') {
+            return 0;
+        }
+
+        $decoded = json_decode($petJson, true);
+        if (!is_array($decoded) || !isset($decoded[1])) {
+            return 0;
+        }
+
+        $petPoint = is_string($decoded[1]) ? json_decode($decoded[1], true) : $decoded[1];
+        if (!is_array($petPoint) || !isset($petPoint[1]) || !is_numeric($petPoint[1])) {
+            return 0;
+        }
+
+        return max(0, (int) $petPoint[1]);
+    }
+
+    /**
      * Trả về đường dẫn ảnh avatar tương ứng trong public/assets/img/avatar/.
      */
     public static function avatarPath(?int $gender, bool $isAdmin = false): string

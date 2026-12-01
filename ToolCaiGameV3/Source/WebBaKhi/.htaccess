@@ -1,5 +1,5 @@
 # Chặn truy cập trực tiếp các file nhạy cảm — hoạt động kể cả khi mod_rewrite tắt
-<FilesMatch "^\.env$|^\.env\.|^composer\.(json|lock)$|\.log$|\.sql$">
+<FilesMatch "^\.env$|^\.env\.|^composer\.(json|lock)$|^app\.json$|\.log$|\.sql$">
     <IfModule authz_core_module>
         Require all denied
     </IfModule>

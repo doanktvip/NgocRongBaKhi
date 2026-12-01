@@ -1,0 +1,55 @@
+{
+    "app": {
+        "timezone": "Asia/Ho_Chi_Minh"
+    },
+    "brand": {
+        "name": "Ngọc Rồng Ba Khí",
+        "logo_prefix": "NGỌC RỒNG",
+        "logo_highlight": "BA KHÍ"
+    },
+    "ui": {
+        "favicon_count": 7,
+        "favicon_interval_ms": 1000
+    },
+    "membership": {
+        "activation_cost": 10000
+    },
+    "session": {
+        "lifetime_sec": 7200
+    },
+    "cache": {
+        "settings_ttl_sec": 60
+    },
+    "auth": {
+        "pbkdf2_iterations": 100000,
+        "remember_ttl_days": 7,
+        "reset_ttl_sec": 1800,
+        "captcha_login_threshold": 3,
+        "captcha_fail_window_sec": 900
+    },
+    "rate_limit": {
+        "enabled": true,
+        "global_max": 90,
+        "global_window_sec": 60,
+        "login_ip_max": 15,
+        "login_ip_window_sec": 60,
+        "login_user_max": 5,
+        "login_user_window_sec": 60,
+        "register_max": 3,
+        "register_window_sec": 600,
+        "forgot_ip_max": 3,
+        "forgot_ip_window_sec": 600,
+        "forgot_email_max": 1,
+        "forgot_email_window_sec": 60,
+        "sensitive_max": 10,
+        "sensitive_window_sec": 60
+    },
+    "pagination": {
+        "home_per_page": 6,
+        "recent_transfers_limit": 5
+    },
+    "ranking": {
+        "limit": 100,
+        "per_page": 20
+    }
+}

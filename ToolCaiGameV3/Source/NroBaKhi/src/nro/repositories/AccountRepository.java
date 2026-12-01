@@ -1,13 +1,19 @@
 package nro.repositories;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Timestamp;
+import java.util.HexFormat;
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
 import nro.data.LocalManager;
 import nro.data.LocalResultSet;
 import nro.models.player.Player;
 import nro.repositories.interfaces.IAccountRepository;
+import nro.server.Manager;
 import nro.utils.Logger;
 
 /**
@@ -28,7 +34,8 @@ public class AccountRepository implements IAccountRepository {
             int tongnap,
             long lastTimeLogin,
             long createTime,
-            boolean banned
+            boolean banned,
+            int serverLogin
     ) {}
 
     private static final AccountRepository INSTANCE = new AccountRepository();
@@ -37,16 +44,22 @@ public class AccountRepository implements IAccountRepository {
         return INSTANCE;
     }
 
+    private static final String PBKDF2_PREFIX = "pbkdf2$";
+
     /**
-     * Truy vấn thông tin tài khoản theo username & password
+     * Truy vấn thông tin tài khoản theo username và xác thực mật khẩu (hỗ trợ PBKDF2 & plaintext cũ).
      */
     public AccountRecord findByCredentials(String username, String password) {
         LocalResultSet rs = null;
         try {
-            String sql = "SELECT id, is_admin, last_time_logout, active, thoi_vang, vnd, tongnap, "
-                    + "last_time_login, create_time, ban FROM account WHERE username = ? AND password = ?";
-            rs = LocalManager.executeQuery(sql, username, password);
+            String sql = "SELECT id, password, is_admin, last_time_logout, active, hong_ngoc, vnd, tongnap, "
+                    + "last_time_login, create_time, ban, server_login FROM account WHERE username = ? LIMIT 1";
+            rs = LocalManager.executeCommonQuery(sql, username);
             if (!rs.first()) {
+                return null;
+            }
+            String storedPassword = rs.getString("password");
+            if (!verifyPassword(password, storedPassword)) {
                 return null;
             }
             Timestamp logoutTs = rs.getTimestamp("last_time_logout");
@@ -57,12 +70,13 @@ public class AccountRepository implements IAccountRepository {
                     rs.getBoolean("is_admin"),
                     logoutTs != null ? logoutTs.getTime() : 0L,
                     rs.getBoolean("active"),
-                    rs.getInt("thoi_vang"),
+                    rs.getInt("hong_ngoc"),
                     rs.getInt("vnd"),
                     rs.getInt("tongnap"),
                     loginTs != null ? loginTs.getTime() : 0L,
                     createTs != null ? createTs.getTime() : System.currentTimeMillis(),
-                    rs.getBoolean("ban")
+                    rs.getBoolean("ban"),
+                    rs.getInt("server_login")
             );
         } catch (Exception e) {
             Logger.logException(AccountRepository.class, e, "Lỗi findByCredentials username=" + username);
@@ -74,12 +88,40 @@ public class AccountRepository implements IAccountRepository {
         }
     }
 
+    private static boolean verifyPassword(String inputPassword, String storedPassword) {
+        if (inputPassword == null || storedPassword == null) {
+            return false;
+        }
+        if (storedPassword.startsWith(PBKDF2_PREFIX)) {
+            String[] parts = storedPassword.split("\\$");
+            if (parts.length != 4) {
+                return false;
+            }
+            try {
+                int iterations = Integer.parseInt(parts[1]);
+                byte[] saltBytes = parts[2].getBytes(StandardCharsets.UTF_8);
+                byte[] expectedHash = HexFormat.of().parseHex(parts[3]);
+                PBEKeySpec spec = new PBEKeySpec(inputPassword.toCharArray(), saltBytes, iterations, expectedHash.length * 8);
+                SecretKeyFactory skf = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+                byte[] computedHash = skf.generateSecret(spec).getEncoded();
+                return MessageDigest.isEqual(expectedHash, computedHash);
+            } catch (Exception e) {
+                Logger.logException(AccountRepository.class, e, "Lỗi xác thực PBKDF2");
+                return false;
+            }
+        }
+        return MessageDigest.isEqual(
+                storedPassword.getBytes(StandardCharsets.UTF_8),
+                inputPassword.getBytes(StandardCharsets.UTF_8)
+        );
+    }
+
     /**
      * Cập nhật mật khẩu tài khoản
      */
     public boolean updatePassword(int accountId, String username, String newPassword) {
         try {
-            int updated = LocalManager.executeUpdate(
+            int updated = LocalManager.executeCommonUpdate(
                     "UPDATE account SET password = ? WHERE id = ? AND username = ?",
                     newPassword, accountId, username);
             return updated > 0;
@@ -90,12 +132,12 @@ public class AccountRepository implements IAccountRepository {
     }
 
     /**
-     * Cập nhật thời điểm đăng xuất cuối cùng
+     * Cập nhật thời điểm đăng xuất cuối cùng và giải phóng server_login.
      */
     public void updateLastTimeLogout(int accountId) {
         try {
-            LocalManager.executeUpdate(
-                    "UPDATE account SET last_time_logout = ? WHERE id = ?",
+            LocalManager.executeCommonUpdate(
+                    "UPDATE account SET last_time_logout = ?, server_login = -1 WHERE id = ?",
                     new Timestamp(System.currentTimeMillis()), accountId);
         } catch (Exception e) {
             Logger.logException(AccountRepository.class, e, "Lỗi update last_time_logout account id=" + accountId);
@@ -103,15 +145,28 @@ public class AccountRepository implements IAccountRepository {
     }
 
     /**
-     * Cập nhật thời điểm đăng nhập cuối cùng và IP
+     * Cập nhật thời điểm đăng nhập cuối cùng, IP và server đang online.
      */
     public void updateLastTimeLogin(int accountId, String ipAddress) {
         try {
-            LocalManager.executeUpdate(
-                    "UPDATE account SET last_time_login = ?, ip_address = ? WHERE id = ?",
-                    new Timestamp(System.currentTimeMillis()), ipAddress, accountId);
+            LocalManager.executeCommonUpdate(
+                    "UPDATE account SET last_time_login = ?, ip_address = ?, server_login = ? WHERE id = ?",
+                    new Timestamp(System.currentTimeMillis()), ipAddress, (int) Manager.SERVER, accountId);
         } catch (Exception e) {
             Logger.logException(AccountRepository.class, e, "Lỗi update last_time_login account id=" + accountId);
+        }
+    }
+
+    /**
+     * Giải phóng các phiên bị kẹt server_login của server hiện tại khi khởi động lại.
+     */
+    public void resetServerLoginOnBoot(int serverId) {
+        try {
+            LocalManager.executeCommonUpdate(
+                    "UPDATE account SET server_login = -1 WHERE server_login = ?",
+                    serverId);
+        } catch (Exception e) {
+            Logger.logException(AccountRepository.class, e, "Lỗi resetServerLoginOnBoot serverId=" + serverId);
         }
     }
 
@@ -120,7 +175,7 @@ public class AccountRepository implements IAccountRepository {
      */
     public void banAccount(int accountId, String username) {
         try {
-            LocalManager.executeUpdate(
+            LocalManager.executeCommonUpdate(
                     "UPDATE account SET ban = 1 WHERE id = ? AND username = ?",
                     accountId, username);
         } catch (Exception e) {
@@ -133,7 +188,7 @@ public class AccountRepository implements IAccountRepository {
      */
     public void unbanAccount(int accountId, String username) {
         try {
-            LocalManager.executeUpdate(
+            LocalManager.executeCommonUpdate(
                     "UPDATE account SET ban = 0 WHERE id = ? AND username = ?",
                     accountId, username);
         } catch (Exception e) {
@@ -151,7 +206,7 @@ public class AccountRepository implements IAccountRepository {
         if (player.getSession().vnd < num) {
             return false;
         }
-        try (Connection con = LocalManager.getConnection();
+        try (Connection con = LocalManager.getCommonConnection();
              PreparedStatement ps = con.prepareStatement("UPDATE account SET vnd = vnd - ? WHERE id = ? AND vnd >= ?")) {
             ps.setInt(1, num);
             ps.setInt(2, player.getSession().userId);
@@ -177,7 +232,7 @@ public class AccountRepository implements IAccountRepository {
         if (player.getSession().vnd < num) {
             return false;
         }
-        try (Connection con = LocalManager.getConnection();
+        try (Connection con = LocalManager.getCommonConnection();
              PreparedStatement ps = con.prepareStatement("UPDATE account SET vnd = (vnd - ?), active = 1 WHERE id = ? AND vnd >= ?")) {
             ps.setInt(1, num);
             ps.setInt(2, player.getSession().userId);

@@ -105,6 +105,11 @@ public class Player {
     public boolean haveTennisSpaceShip;     // Sở hữu tàu vũ trụ Tennis (true/false)
     public String notify = null;            // Thông báo hiển thị cho người chơi (cột notify)
     public Date firstTimeLogin;             // Thời gian đăng nhập đầu tiên (cột firstTimeLogin)
+    public long powerUpdatedAt = 0;         // Mốc thời gian (ms) đạt tổng sức mạnh hiện tại
+
+    public void markPowerUpdated() {
+        this.powerUpdatedAt = System.currentTimeMillis();
+    }
 
     // --- Bang hội & Thành viên ---
     public Clan clan;                       // Bang hội nhân vật đang tham gia

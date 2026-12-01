@@ -14,12 +14,70 @@ class AuthService
     private const REMEMBER_COOKIE = 'remember_token';
     private const REMEMBER_TTL    = 86400 * 7; // 7 ngày
 
+    private const PBKDF2_PREFIX     = 'pbkdf2$';
+    private const PBKDF2_ITERATIONS = 100000;
+
     /**
-     * So sánh mật khẩu hiện tại (plain text khớp Java Server).
-     * Sau này nâng cấp băm mật khẩu chỉ cần sửa duy nhất hàm này.
+     * Băm mật khẩu theo chuẩn PBKDF2-HMAC-SHA256 tương thích 100% giữa PHP và Java 21.
+     * Định dạng: pbkdf2$100000$<16_hex_salt>$<64_hex_hash> (95 ký tự, vừa varchar(100)).
+     */
+    public static function hashPassword(string $password): string
+    {
+        if (self::isHashed($password)) {
+            return $password;
+        }
+
+        $salt = bin2hex(random_bytes(8)); // 16 ký tự hex
+        $iterations = max(10000, (int) config('auth.pbkdf2_iterations', self::PBKDF2_ITERATIONS));
+        $hash = bin2hex(hash_pbkdf2('sha256', $password, $salt, $iterations, 32, true));
+
+        return self::PBKDF2_PREFIX . $iterations . '$' . $salt . '$' . $hash;
+    }
+
+    public static function isHashed(string $storedPassword): bool
+    {
+        return str_starts_with($storedPassword, self::PBKDF2_PREFIX)
+            || str_starts_with($storedPassword, '$2y$')
+            || str_starts_with($storedPassword, '$2a$')
+            || str_starts_with($storedPassword, '$argon2');
+    }
+
+    public static function needsRehash(string $storedPassword): bool
+    {
+        if (!str_starts_with($storedPassword, self::PBKDF2_PREFIX)) {
+            return true;
+        }
+        $parts = explode('$', $storedPassword);
+        return count($parts) !== 4 || strlen($parts[3]) !== 64;
+    }
+
+    /**
+     * So sánh mật khẩu hỗ trợ đồng thời PBKDF2, bcrypt/argon2 và plaintext cũ (tương thích ngược).
      */
     public static function verifyPassword(string $inputPassword, string $storedPassword): bool
     {
+        if (str_starts_with($storedPassword, self::PBKDF2_PREFIX)) {
+            $parts = explode('$', $storedPassword);
+            if (count($parts) !== 4) {
+                return false;
+            }
+            $iterations = (int) $parts[1];
+            $salt       = $parts[2];
+            $expected   = $parts[3];
+            $expectedLen = strlen($expected);
+            if ($iterations < 1000 || $salt === '' || !in_array($expectedLen, [32, 64], true) || !ctype_xdigit($expected)) {
+                return false;
+            }
+            $computed = bin2hex(hash_pbkdf2('sha256', $inputPassword, $salt, $iterations, (int) ($expectedLen / 2), true));
+            return hash_equals($expected, $computed);
+        }
+
+        if (str_starts_with($storedPassword, '$2y$')
+            || str_starts_with($storedPassword, '$2a$')
+            || str_starts_with($storedPassword, '$argon2')) {
+            return password_verify($inputPassword, $storedPassword);
+        }
+
         return hash_equals($storedPassword, $inputPassword);
     }
 
@@ -144,8 +202,9 @@ class AuthService
         Account::updateWebTokens($accountId, $tokenHash, $csrfToken, $ip);
 
         if (!headers_sent()) {
+            $ttlDays = max(1, (int) config('auth.remember_ttl_days', 7));
             setcookie(self::REMEMBER_COOKIE, $accountId . ':' . $rawToken, [
-                'expires'  => time() + self::REMEMBER_TTL,
+                'expires'  => time() + (86400 * $ttlDays),
                 'path'     => '/',
                 'domain'   => '',
                 'secure'   => self::isHttps(),

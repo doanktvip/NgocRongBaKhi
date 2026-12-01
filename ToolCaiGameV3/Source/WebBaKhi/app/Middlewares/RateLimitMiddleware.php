@@ -27,8 +27,8 @@ class RateLimitMiddleware
             }
         }
 
-        $maxAttempts   = max(1, (int) env('RATE_LIMIT_GLOBAL_MAX', 90));
-        $windowSeconds = max(1, (int) env('RATE_LIMIT_GLOBAL_WINDOW', 60));
+        $maxAttempts   = max(1, (int) config('rate_limit.global_max', 90));
+        $windowSeconds = max(1, (int) config('rate_limit.global_window_sec', 60));
 
         return self::check($maxAttempts, $windowSeconds, 'user', 'global');
     }
@@ -40,7 +40,7 @@ class RateLimitMiddleware
         ?string $bucket = null
     ): callable {
         return static function (?Request $request = null) use ($maxAttempts, $windowSeconds, $by, $bucket): bool {
-            if (!filter_var(env('RATE_LIMIT_ENABLED', true), FILTER_VALIDATE_BOOLEAN)) {
+            if (!filter_var(config('rate_limit.enabled', true), FILTER_VALIDATE_BOOLEAN)) {
                 return true;
             }
 
@@ -56,26 +56,51 @@ class RateLimitMiddleware
     public static function login(): callable
     {
         return static function (?Request $request = null): bool {
-            if (!filter_var(env('RATE_LIMIT_ENABLED', true), FILTER_VALIDATE_BOOLEAN)) {
+            if (!filter_var(config('rate_limit.enabled', true), FILTER_VALIDATE_BOOLEAN)) {
                 return true;
             }
 
-            if (!self::check(15, 60, 'ip', 'auth_login_ip')) {
+            if (!self::check((int) config('rate_limit.login_ip_max', 15), (int) config('rate_limit.login_ip_window_sec', 60), 'ip', 'auth_login_ip')) {
                 return false;
             }
 
-            return self::check(5, 60, 'ip_field:username', 'auth_login');
+            return self::check((int) config('rate_limit.login_user_max', 5), (int) config('rate_limit.login_user_window_sec', 60), 'ip_field:username', 'auth_login');
         };
     }
 
     public static function register(): callable
     {
-        return self::limit(3, 600, 'ip', 'auth_register');
+        return self::limit((int) config('rate_limit.register_max', 3), (int) config('rate_limit.register_window_sec', 600), 'ip', 'auth_register');
+    }
+
+    public static function forgotPassword(): callable
+    {
+        return static function (?Request $request = null): bool {
+            if (!filter_var(config('rate_limit.enabled', true), FILTER_VALIDATE_BOOLEAN)) {
+                return true;
+            }
+
+            if (!self::check(
+                (int) config('rate_limit.forgot_ip_max', 3),
+                (int) config('rate_limit.forgot_ip_window_sec', 600),
+                'ip',
+                'auth_forgot_ip'
+            )) {
+                return false;
+            }
+
+            return self::check(
+                (int) config('rate_limit.forgot_email_max', 1),
+                (int) config('rate_limit.forgot_email_window_sec', 60),
+                'ip_field:email',
+                'auth_forgot_email'
+            );
+        };
     }
 
     public static function sensitive(): callable
     {
-        return self::limit(10, 60, 'user', null);
+        return self::limit((int) config('rate_limit.sensitive_max', 10), (int) config('rate_limit.sensitive_window_sec', 60), 'user', null);
     }
 
     public static function clearLoginLimit(string $username): void
@@ -147,6 +172,6 @@ class RateLimitMiddleware
 
     private function isEnabled(): bool
     {
-        return filter_var(env('RATE_LIMIT_ENABLED', true), FILTER_VALIDATE_BOOLEAN);
+        return filter_var(config('rate_limit.enabled', true), FILTER_VALIDATE_BOOLEAN);
     }
 }

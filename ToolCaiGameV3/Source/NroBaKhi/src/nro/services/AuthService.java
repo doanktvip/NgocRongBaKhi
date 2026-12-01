@@ -85,6 +85,9 @@ public final class AuthService {
                 if (isBanned) {
                     Service.gI().sendThongBaoOK(session, "Tài khoản này đang bị khóa. Liên hệ Admin để biết thêm thông tin");
                     return false;
+                } else if (acc.serverLogin() > 0 && acc.serverLogin() != Manager.SERVER) {
+                    Service.gI().sendThongBaoOK(session, "Tài khoản đang online tại Server " + acc.serverLogin() + ". Vui lòng thoát game trước khi chuyển server!");
+                    return false;
                 } else if (secondsPass1 < Manager.SECOND_WAIT_LOGIN) {
                     if (secondsPass < secondsPass1) {
                         Service.gI().sendWaitToLogin(session, Manager.SECOND_WAIT_LOGIN - secondsPass);
