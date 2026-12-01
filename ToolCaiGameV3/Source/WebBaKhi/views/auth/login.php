@@ -1,6 +1,7 @@
 <?php
 $usernameError = $errors['username'][0] ?? null;
 $passwordError = $errors['password'][0] ?? null;
+$hasCaptcha    = !empty($showCaptcha) && !empty($turnstileSiteKey);
 ?>
 
 <section class="auth-page">
@@ -78,6 +79,16 @@ $passwordError = $errors['password'][0] ?? null;
                     <a href="<?= url('/forgot-password') ?>" class="auth-link">Quên mật khẩu?</a>
                 </div>
 
+                <?php if ($hasCaptcha): ?>
+                    <div class="auth-captcha">
+                        <div
+                            class="cf-turnstile"
+                            data-sitekey="<?= e($turnstileSiteKey) ?>"
+                            data-theme="dark"
+                        ></div>
+                    </div>
+                <?php endif; ?>
+
                 <button type="submit" class="btn btn--primary btn--full auth-submit" data-submit-btn>
                     Đăng nhập
                 </button>
@@ -90,3 +101,7 @@ $passwordError = $errors['password'][0] ?? null;
         </div>
     </div>
 </section>
+
+<?php if ($hasCaptcha): ?>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<?php endif; ?>

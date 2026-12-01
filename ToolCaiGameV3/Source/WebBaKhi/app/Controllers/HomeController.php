@@ -3,11 +3,8 @@
 namespace App\Controllers;
 
 use App\Core\Controller;
-use App\Core\Database;
-use App\Core\ErrorHandler;
 use App\Core\Paginator;
 use App\Core\Request;
-use App\Core\Response;
 
 class HomeController extends Controller
 {

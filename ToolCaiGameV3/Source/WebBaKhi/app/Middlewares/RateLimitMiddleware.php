@@ -7,17 +7,6 @@ use App\Core\RateLimiter;
 use App\Core\Request;
 use App\Core\Response;
 
-/**
- * Middleware giới hạn tần suất request (Rate Limiting) tương thích với Router của WebBaKhi.
- *
- * Cách dùng:
- * - Global (mặc định trong Router::$globalMiddlewares): RateLimitMiddleware::class
- * - Theo từng route:
- *     Router::post('/login', [AuthController::class, 'login'], [RateLimitMiddleware::login()]);
- *     Router::post('/register', [AuthController::class, 'register'], [RateLimitMiddleware::register()]);
- *     Router::post('/account/exchange', [...], [AuthMiddleware::class, RateLimitMiddleware::sensitive()]);
- *     Router::post('/custom', [...], [RateLimitMiddleware::limit(20, 60, 'user', 'custom')]);
- */
 class RateLimitMiddleware
 {
     private const GLOBAL_EXEMPT_PREFIXES = [
@@ -25,9 +14,6 @@ class RateLimitMiddleware
         '/api/sepay',
     ];
 
-    /**
-     * Xử lý mặc định khi gắn làm Global Middleware trong Router.
-     */
     public function handle(?Request $request = null): bool
     {
         if (!$this->isEnabled()) {
@@ -47,14 +33,6 @@ class RateLimitMiddleware
         return self::check($maxAttempts, $windowSeconds, 'user', 'global');
     }
 
-    /**
-     * Tạo middleware giới hạn riêng cho từng route hoặc Router::group().
-     *
-     * @param int         $maxAttempts   Số request tối đa trong cửa sổ thời gian
-     * @param int         $windowSeconds Độ dài cửa sổ (giây)
-     * @param string      $by            Chiến lược định danh: 'ip' | 'user' | 'ip_field:<tên_field>'
-     * @param string|null $bucket        Tên nhóm bộ đếm (mặc định tự tách theo METHOD:PATH)
-     */
     public static function limit(
         int $maxAttempts,
         int $windowSeconds = 60,
@@ -71,32 +49,35 @@ class RateLimitMiddleware
     }
 
     /**
-     * Preset cho đăng nhập: 5 lần / 60 giây theo cặp IP + username.
+     * Preset đăng nhập:
+     * - Tối đa 5 lần / 60s theo cặp IP + username
+     * - Tối đa 15 lần / 60s theo riêng IP (chống thử nhiều tài khoản từ 1 IP)
      */
     public static function login(): callable
     {
-        return self::limit(5, 60, 'ip_field:username', 'auth_login');
+        return static function (?Request $request = null): bool {
+            if (!filter_var(env('RATE_LIMIT_ENABLED', true), FILTER_VALIDATE_BOOLEAN)) {
+                return true;
+            }
+
+            if (!self::check(15, 60, 'ip', 'auth_login_ip')) {
+                return false;
+            }
+
+            return self::check(5, 60, 'ip_field:username', 'auth_login');
+        };
     }
 
-    /**
-     * Preset cho đăng ký / quên mật khẩu: 3 lần / 10 phút theo IP.
-     */
     public static function register(): callable
     {
         return self::limit(3, 600, 'ip', 'auth_register');
     }
 
-    /**
-     * Preset cho thao tác nhạy cảm (đổi mật khẩu, quy đổi, kích hoạt, đăng bài/bình luận): 10 lần / 60 giây.
-     */
     public static function sensitive(): callable
     {
         return self::limit(10, 60, 'user', null);
     }
 
-    /**
-     * Xóa bộ đếm đăng nhập khi người dùng xác thực thành công.
-     */
     public static function clearLoginLimit(string $username): void
     {
         $normalized = strtolower(trim($username));

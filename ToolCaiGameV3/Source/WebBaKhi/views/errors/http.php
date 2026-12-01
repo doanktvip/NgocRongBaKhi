@@ -17,6 +17,12 @@ $meta = match ($code) {
 
 $displayMessage = $message ?? 'Trang bạn đang tìm có thể đã bị di chuyển hoặc không còn tồn tại.';
 $copyPayload    = "[{$code}] {$method} {$path}";
+
+$retrySeconds = 0;
+if ($code === 429 && preg_match('/(\d+)\s*giây/u', $displayMessage, $m)) {
+    $retrySeconds = (int) $m[1];
+}
+$retryUrl = ($method !== 'GET') ? url($path) : '';
 ?>
 
 <section class="error-page" data-tone="<?= e($meta['tone']) ?>">
@@ -32,7 +38,14 @@ $copyPayload    = "[{$code}] {$method} {$path}";
             <div class="error-code" aria-hidden="true"><?= $code ?></div>
 
             <h1 class="error-title"><?= e($meta['heading']) ?></h1>
-            <p class="error-desc"><?= e($displayMessage) ?></p>
+
+            <?php if ($retrySeconds > 0): ?>
+                <p class="error-desc" data-countdown-text>
+                    Bạn thao tác quá nhanh. Vui lòng thử lại sau <strong data-countdown="<?= $retrySeconds ?>"><?= $retrySeconds ?></strong> giây.
+                </p>
+            <?php else: ?>
+                <p class="error-desc"><?= e($displayMessage) ?></p>
+            <?php endif; ?>
 
             <?php if ($isDebug): ?>
                 <div class="error-meta">
@@ -59,8 +72,14 @@ $copyPayload    = "[{$code}] {$method} {$path}";
                 </a>
 
                 <?php if ($code === 500 || $code === 429): ?>
-                    <button type="button" class="btn btn--ghost" data-error-reload>
-                        Thử tải lại trang
+                    <button
+                        type="button"
+                        class="btn btn--ghost"
+                        data-error-reload
+                        <?= $retryUrl !== '' ? 'data-retry-url="' . e($retryUrl) . '"' : '' ?>
+                        <?= $retrySeconds > 0 ? 'disabled' : '' ?>
+                    >
+                        <?= $retrySeconds > 0 ? "Thử lại sau ({$retrySeconds}s)" : 'Thử tải lại trang' ?>
                     </button>
                 <?php else: ?>
                     <button type="button" class="btn btn--ghost" data-error-back data-fallback="<?= e(url('/')) ?>">

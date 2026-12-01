@@ -12,7 +12,7 @@ use Throwable;
 class AuthService
 {
     private const REMEMBER_COOKIE = 'remember_token';
-    private const REMEMBER_TTL    = 86400; // 7 ngày
+    private const REMEMBER_TTL    = 86400 * 7; // 7 ngày
 
     /**
      * So sánh mật khẩu hiện tại (plain text khớp Java Server).

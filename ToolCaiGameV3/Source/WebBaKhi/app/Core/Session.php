@@ -4,14 +4,18 @@ namespace App\Core;
 
 class Session
 {
-    private const LIFETIME = 86400 * 7; // 7 ngày
+    private const LIFETIME = 7200; // 2 giờ (phiên thường khi không tick Ghi nhớ)
 
     public static function start(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
             if (!headers_sent()) {
+                $trustProxy = filter_var(env('TRUST_PROXY', false), FILTER_VALIDATE_BOOLEAN);
+                $forwardedProto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+
                 $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-                    || (int)($_SERVER['SERVER_PORT'] ?? 80) === 443;
+                    || (int) ($_SERVER['SERVER_PORT'] ?? 80) === 443
+                    || ($trustProxy && $forwardedProto === 'https');
 
                 ini_set('session.gc_maxlifetime', (string) self::LIFETIME);
                 ini_set('session.use_strict_mode', '1');
