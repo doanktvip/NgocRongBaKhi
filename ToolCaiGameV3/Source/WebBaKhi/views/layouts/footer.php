@@ -17,7 +17,7 @@ $user       = auth();
                     Cổng game MMORPG 2D cày cuốc chuẩn gốc, máy chủ vận hành ổn định 24/7 và cộng đồng thân thiện.
                 </p>
                 <p class="footer-brand__notice">
-                    Lưu ý: Ban Quản Trị không bao giờ hỏi mật khẩu tài khoản của người chơi.
+                    Lưu ý: Ban Quản Trị không bao giờ chủ động nhắn tin cho người chơi. Hãy cảnh giác với mọi hành vi mạo danh.
                 </p>
             </div>
 
@@ -41,7 +41,7 @@ $user       = auth();
                         <li><a href="<?= url('/login') ?>" class="footer-link">Đăng nhập</a></li>
                         <li><a href="<?= url('/register') ?>" class="footer-link">Đăng ký tài khoản</a></li>
                     <?php endif; ?>
-                    <li><a href="<?= url('/download') ?>" class="footer-link">Tải game (PC / Mobile)</a></li>
+                    <li><a href="<?= url('/download') ?>" class="footer-link">Tải game</a></li>
                     <li><a href="<?= url('/guide') ?>" class="footer-link">Hướng dẫn tân thủ</a></li>
                 </ul>
             </nav>

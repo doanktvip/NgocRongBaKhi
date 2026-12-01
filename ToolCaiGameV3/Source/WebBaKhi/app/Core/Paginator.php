@@ -57,36 +57,46 @@ class Paginator
             return '';
         }
 
-        $html = '<nav class="nro-pagination"><ul class="pagination-list">';
+        $pages = [1];
+        $start = max(2, $this->page - 1);
+        $end   = min($this->totalPages - 1, $this->page + 1);
 
-        if ($this->hasPrev()) {
-            $prevUrl = $this->buildUrl($baseUrl, $this->page - 1);
-            $html .= '<li class="page-item"><a href="' . e($prevUrl) . '" class="page-link">&laquo; Trước</a></li>';
-        }
-
-        if ($this->totalPages <= 5) {
-            $pages = range(1, $this->totalPages);
-        } elseif ($this->page <= 3) {
-            $pages = [1, 2, 3, 4, '...', $this->totalPages];
+        if ($this->page <= 3) {
+            $end = min($this->totalPages - 1, 4);
         } elseif ($this->page >= $this->totalPages - 2) {
-            $pages = [1, '...', $this->totalPages - 3, $this->totalPages - 2, $this->totalPages - 1, $this->totalPages];
-        } else {
-            $pages = [1, '...', $this->page - 1, $this->page, $this->page + 1, '...', $this->totalPages];
+            $start = max(2, $this->totalPages - 3);
         }
+
+        if ($start > 2) {
+            $pages[] = $start === 3 ? 2 : '...';
+        }
+
+        for ($i = $start; $i <= $end; $i++) {
+            $pages[] = $i;
+        }
+
+        if ($end < $this->totalPages - 1) {
+            $pages[] = $end === $this->totalPages - 2 ? $this->totalPages - 1 : '...';
+        }
+
+        $pages[] = $this->totalPages;
+
+        $html = '<nav class="nro-pagination" aria-label="Phân trang"><ul class="pagination-list">';
 
         foreach ($pages as $p) {
             if ($p === '...') {
-                $html .= '<li class="page-item disabled"><span class="page-link">...</span></li>';
+                $html .= '<li class="page-item disabled" aria-hidden="true"><span class="page-link">...</span></li>';
                 continue;
             }
-            $url = $this->buildUrl($baseUrl, (int)$p);
-            $active = (int)$p === $this->page ? ' active' : '';
-            $html .= '<li class="page-item' . $active . '"><a href="' . e($url) . '" class="page-link">' . $p . '</a></li>';
-        }
 
-        if ($this->hasNext()) {
-            $nextUrl = $this->buildUrl($baseUrl, $this->page + 1);
-            $html .= '<li class="page-item"><a href="' . e($nextUrl) . '" class="page-link">Sau &raquo;</a></li>';
+            $pageNum = (int) $p;
+            if ($pageNum === $this->page) {
+                $html .= '<li class="page-item active"><span class="page-link" aria-current="page">' . $pageNum . '</span></li>';
+                continue;
+            }
+
+            $url = $this->buildUrl($baseUrl, $pageNum);
+            $html .= '<li class="page-item"><a href="' . e($url) . '" class="page-link">' . $pageNum . '</a></li>';
         }
 
         $html .= '</ul></nav>';

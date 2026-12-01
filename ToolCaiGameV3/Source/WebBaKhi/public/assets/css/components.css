@@ -331,19 +331,24 @@
     font-size: 14px;
 }
 
+/* Mobile (< 640px): Brand & Cộng đồng full ngang, Khám phá + Tài khoản song song 2 cột */
 .site-footer__main {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--sp-8);
-    padding-block: var(--sp-8);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-6) var(--sp-4);
+    padding-block: var(--sp-6);
+}
+
+.footer-brand,
+.site-footer__main > :last-child {
+    grid-column: 1 / -1;
 }
 
 .footer-brand__desc {
-    margin: var(--sp-3) 0 var(--sp-3);
+    margin: var(--sp-3) 0;
     color: var(--text-muted);
     font-size: 14px;
     line-height: 1.65;
-    max-width: 340px;
 }
 
 .footer-brand__notice {
@@ -355,11 +360,10 @@
     color: #fdba74;
     font-size: 12.5px;
     line-height: 1.5;
-    max-width: 340px;
 }
 
 .footer-col__title {
-    margin: 0 0 var(--sp-3);
+    margin: 0 0 var(--sp-2);
     font-family: var(--font-display);
     font-size: 13px;
     font-weight: 700;
@@ -381,19 +385,15 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--sp-2);
+    gap: 2px;
 }
 
 .footer-link {
     display: inline-block;
+    padding-block: 5px;
     color: var(--text-muted);
     font-size: 14px;
     transition: color var(--transition), transform var(--transition);
-}
-
-.footer-link:hover {
-    color: var(--accent-hover);
-    transform: translateX(3px);
 }
 
 .footer-socials {
@@ -405,7 +405,9 @@
 .footer-social {
     display: inline-flex;
     align-items: center;
-    padding: 7px 12px;
+    justify-content: center;
+    min-height: 38px;
+    padding: 7px 14px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
@@ -413,12 +415,6 @@
     font-size: 13px;
     font-weight: 600;
     transition: background var(--transition), border-color var(--transition), color var(--transition);
-}
-
-.footer-social:hover {
-    background: var(--surface-hover);
-    border-color: var(--accent);
-    color: #fdba74;
 }
 
 .site-footer__bottom {
@@ -442,6 +438,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    min-height: 36px;
     padding: 6px 12px;
     background: var(--surface);
     border: 1px solid var(--border);
@@ -454,20 +451,41 @@
     transition: background var(--transition), border-color var(--transition), color var(--transition);
 }
 
-.footer-top-btn:hover {
-    background: var(--surface-hover);
-    border-color: var(--border-strong);
-    color: var(--text);
-}
-
 .footer-top-btn__icon {
     width: 14px;
     height: 14px;
 }
 
+/* Chỉ kích hoạt hiệu ứng hover trên thiết bị có chuột */
+@media (hover: hover) {
+    .footer-link:hover {
+        color: var(--accent-hover);
+        transform: translateX(3px);
+    }
+
+    .footer-social:hover {
+        background: var(--surface-hover);
+        border-color: var(--accent);
+        color: #fdba74;
+    }
+
+    .footer-top-btn:hover {
+        background: var(--surface-hover);
+        border-color: var(--border-strong);
+        color: var(--text);
+    }
+}
+
+/* Tablet (>= 640px): lưới 2x2 đều nhau */
 @media (min-width: 640px) {
     .site-footer__main {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--sp-8);
+        padding-block: var(--sp-8);
+    }
+
+    .footer-brand,
+    .site-footer__main > :last-child {
+        grid-column: auto;
     }
 
     .site-footer__bottom {
@@ -476,17 +494,15 @@
     }
 }
 
+/* Desktop (>= 1024px): 4 cột ngang */
 @media (min-width: 1024px) {
     .site-footer__main {
         grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
         padding-block: var(--sp-12) var(--sp-8);
     }
-}
 
-@media (min-width: 768px) {
-    .site-footer__inner {
-        flex-direction: row;
-        justify-content: space-between;
-        text-align: left;
+    .footer-brand__desc,
+    .footer-brand__notice {
+        max-width: 340px;
     }
 }

@@ -39,7 +39,10 @@ if (!function_exists('url')) {
 if (!function_exists('asset')) {
     function asset(string $path): string
     {
-        return url('assets/' . ltrim($path, '/'));
+        $cleanPath = 'assets/' . ltrim($path, '/');
+        $fullFile  = APP_ROOT . '/public/' . $cleanPath;
+        $version   = is_file($fullFile) ? '?v=' . filemtime($fullFile) : '';
+        return url($cleanPath) . $version;
     }
 }
 
