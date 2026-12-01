@@ -4,6 +4,7 @@ use App\Core\Csrf;
 use App\Core\Flash;
 use App\Core\Request;
 use App\Core\Session;
+use App\Core\Settings;
 
 if (!function_exists('env')) {
     function env(string $key, $default = null)
@@ -17,6 +18,13 @@ if (!function_exists('env')) {
         if ($lower === 'false') return false;
         if ($lower === 'null') return null;
         return $val;
+    }
+}
+
+if (!function_exists('setting')) {
+    function setting(string $key, $default = null)
+    {
+        return Settings::get($key, $default);
     }
 }
 

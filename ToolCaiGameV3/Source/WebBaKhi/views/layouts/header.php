@@ -6,6 +6,7 @@ $isActive = static function (string $target) use ($currentPath): bool {
     }
     return $currentPath === $target || str_starts_with($currentPath, $target . '/');
 };
+$user = auth();
 ?>
 <header class="site-header">
     <div class="container site-header__inner">
@@ -24,11 +25,24 @@ $isActive = static function (string $target) use ($currentPath): bool {
                 <a href="<?= url('/') ?>" class="site-nav__link <?= $isActive('/') ? 'is-active' : '' ?>" <?= $isActive('/') ? 'aria-current="page"' : '' ?>>Trang chủ</a>
                 <a href="<?= url('/ranking') ?>" class="site-nav__link <?= $isActive('/ranking') ? 'is-active' : '' ?>" <?= $isActive('/ranking') ? 'aria-current="page"' : '' ?>>Bảng xếp hạng</a>
                 <a href="<?= url('/forum') ?>" class="site-nav__link <?= $isActive('/forum') ? 'is-active' : '' ?>" <?= $isActive('/forum') ? 'aria-current="page"' : '' ?>>Diễn đàn</a>
-                <a href="<?= url('/topup') ?>" class="site-nav__link <?= $isActive('/topup') ? 'is-active' : '' ?>" <?= $isActive('/topup') ? 'aria-current="page"' : '' ?>>Nạp thẻ</a>
+                <a href="<?= url('/topup') ?>" class="site-nav__link <?= $isActive('/topup') ? 'is-active' : '' ?>" <?= $isActive('/topup') ? 'aria-current="page"' : '' ?>>Nạp tiền</a>
             </div>
             <div class="site-nav__actions">
-                <a href="<?= url('/login') ?>" class="btn btn--ghost <?= $isActive('/login') ? 'is-active' : '' ?>">Đăng nhập</a>
-                <a href="<?= url('/register') ?>" class="btn btn--primary <?= $isActive('/register') ? 'is-active' : '' ?>">Đăng ký</a>
+                <?php if ($user): ?>
+                    <?php if (is_admin()): ?>
+                        <a href="<?= url('/admin') ?>" class="btn btn--gold <?= $isActive('/admin') ? 'is-active' : '' ?>">Quản trị</a>
+                    <?php endif; ?>
+                    <a href="<?= url('/account') ?>" class="btn btn--ghost <?= $isActive('/account') ? 'is-active' : '' ?>">
+                        <?= e($user['username'] ?? 'Tài khoản') ?>
+                    </a>
+                    <form method="POST" action="<?= url('/logout') ?>">
+                        <?= csrf_field() ?>
+                        <button type="submit" class="btn btn--primary btn--full">Đăng xuất</button>
+                    </form>
+                <?php else: ?>
+                    <a href="<?= url('/login') ?>" class="btn btn--ghost <?= $isActive('/login') ? 'is-active' : '' ?>">Đăng nhập</a>
+                    <a href="<?= url('/register') ?>" class="btn btn--primary <?= $isActive('/register') ? 'is-active' : '' ?>">Đăng ký</a>
+                <?php endif; ?>
             </div>
         </nav>
     </div>

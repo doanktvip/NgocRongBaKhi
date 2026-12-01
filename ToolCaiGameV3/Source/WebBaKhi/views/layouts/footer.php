@@ -1,8 +1,8 @@
 <?php
-$appName    = env('APP_NAME', 'Ngọc Rồng Ba Khí');
-$zaloUrl    = trim((string) env('SOCIAL_ZALO_URL', ''));
-$fanpageUrl = trim((string) env('SOCIAL_FANPAGE_URL', ''));
-$discordUrl = trim((string) env('SOCIAL_DISCORD_URL', ''));
+$appName    = setting('ServerName', env('APP_NAME', 'Ngọc Rồng Ba Khí'));
+$zaloUrl    = trim((string) setting('Zalo', env('SOCIAL_ZALO_URL', '')));
+$fanpageUrl = trim((string) setting('Fanpage', env('SOCIAL_FANPAGE_URL', '')));
+$groupUrl   = trim((string) setting('Group', env('SOCIAL_DISCORD_URL', '')));
 $user       = auth();
 ?>
 
@@ -27,7 +27,7 @@ $user       = auth();
                     <li><a href="<?= url('/') ?>" class="footer-link">Trang chủ</a></li>
                     <li><a href="<?= url('/ranking') ?>" class="footer-link">Bảng xếp hạng</a></li>
                     <li><a href="<?= url('/forum') ?>" class="footer-link">Diễn đàn</a></li>
-                    <li><a href="<?= url('/topup') ?>" class="footer-link">Nạp thẻ</a></li>
+                    <li><a href="<?= url('/topup') ?>" class="footer-link">Nạp tiền</a></li>
                 </ul>
             </nav>
 
@@ -65,11 +65,11 @@ $user       = auth();
                         Fanpage
                     </a>
                     <a
-                        href="<?= e($discordUrl !== '' ? $discordUrl : '#') ?>"
+                        href="<?= e($groupUrl !== '' ? $groupUrl : '#') ?>"
                         class="footer-social"
-                        <?= $discordUrl !== '' ? 'target="_blank" rel="noopener noreferrer"' : '' ?>
+                        <?= $groupUrl !== '' ? 'target="_blank" rel="noopener noreferrer"' : '' ?>
                     >
-                        Discord
+                        Group Cộng Đồng
                     </a>
                 </div>
             </div>

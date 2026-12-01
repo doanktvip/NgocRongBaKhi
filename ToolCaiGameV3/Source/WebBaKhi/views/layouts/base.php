@@ -1,17 +1,32 @@
+<?php
+$pageTitle = $title ?? setting('Title', env('APP_NAME', 'Ngọc Rồng Ba Khí'));
+$metaDesc  = $description ?? setting('Description', '');
+$metaKey   = $keywords ?? setting('Keywords', '');
+$flashOk   = \App\Core\Flash::get('success');
+$flashErr  = \App\Core\Flash::get('error');
+?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e($title ?? env('APP_NAME', 'Ngọc Rồng Ba Khí')) ?></title>
+    <title><?= e($pageTitle) ?></title>
+    <?php if ($metaDesc !== ''): ?>
+        <meta name="description" content="<?= e($metaDesc) ?>">
+    <?php endif; ?>
+    <?php if ($metaKey !== ''): ?>
+        <meta name="keywords" content="<?= e($metaKey) ?>">
+    <?php endif; ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= asset('css/tokens.css') ?>">
     <link rel="stylesheet" href="<?= asset('css/base.css') ?>">
     <link rel="stylesheet" href="<?= asset('css/components.css') ?>">
+    <link rel="stylesheet" href="<?= asset('css/layouts/header.css') ?>">
+    <link rel="stylesheet" href="<?= asset('css/layouts/footer.css') ?>">
     <script src="<?= asset('js/app.js') ?>" defer></script>
-    <script src="<?= asset('js/favicon.js') ?>" data-base="<?= asset('img/') ?>" data-count="7" data-interval="1000"></script>
+    <script src="<?= asset('js/favicon.js') ?>" data-base="<?= e(url('assets/img/')) ?>" data-count="7" data-interval="1000"></script>
     <?php foreach ($styles ?? [] as $css): ?>
         <link rel="stylesheet" href="<?= asset($css) ?>">
     <?php endforeach; ?>
@@ -20,6 +35,17 @@
     <?php \App\Core\View::partial('layouts/header', get_defined_vars()); ?>
 
     <main>
+        <?php if ($flashOk || $flashErr): ?>
+            <div class="container">
+                <?php if ($flashOk): ?>
+                    <div class="alert alert--success" role="status"><?= e($flashOk) ?></div>
+                <?php endif; ?>
+                <?php if ($flashErr): ?>
+                    <div class="alert alert--error" role="alert"><?= e($flashErr) ?></div>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+
         <?= $content ?>
     </main>
 

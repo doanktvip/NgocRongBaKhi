@@ -21,23 +21,4 @@ class HomeController extends Controller
             'paginator' => $paginator,
         ]);
     }
-
-    public function health(): void
-    {
-        if (!ErrorHandler::isDebug() && !is_admin()) {
-            Response::abort(403, 'Bạn không có quyền truy cập thông tin chẩn đoán hệ thống.');
-            return;
-        }
-
-        $db = Database::getInstance();
-        $accounts = (int) $db->query('SELECT COUNT(*) FROM account')->fetchColumn();
-        $players  = (int) $db->query('SELECT COUNT(*) FROM player')->fetchColumn();
-
-        $this->json([
-            'status'   => 'ok',
-            'database' => env('DB_NAME', 'nrobakhi'),
-            'accounts' => $accounts,
-            'players'  => $players,
-        ]);
-    }
 }

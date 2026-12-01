@@ -1,19 +1,66 @@
 <?php
+
 namespace App\Middlewares;
 
+use App\Core\Database;
 use App\Core\Flash;
+use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
 
 class AuthMiddleware
 {
-    public function handle(): bool
+    public function handle(?Request $request = null): bool
     {
-        if (!Session::has('user')) {
+        $user = Session::get('user');
+        if (!is_array($user) || empty($user['id'])) {
+            if (Request::wantsJson()) {
+                Response::abort(401, 'Vui lòng đăng nhập để tiếp tục.');
+                return false;
+            }
             Flash::error('Vui lòng đăng nhập để tiếp tục.');
             Response::redirect('/login');
             return false;
         }
+
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare(
+            'SELECT id, username, email, ban, is_admin, active, vnd, thoi_vang, tongnap
+             FROM account
+             WHERE id = ?
+             LIMIT 1'
+        );
+        $stmt->execute([(int) $user['id']]);
+        $account = $stmt->fetch();
+
+        if (!$account || (int) $account['ban'] === 1) {
+            Session::destroy();
+            $msg = !$account
+                ? 'Tài khoản không còn tồn tại trên hệ thống.'
+                : 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ Quản trị viên.';
+
+            if (Request::wantsJson()) {
+                Response::abort(403, $msg);
+                return false;
+            }
+            Flash::error($msg);
+            Response::redirect('/login');
+            return false;
+        }
+
+        // Đồng bộ lại thông tin mới nhất vào session
+        Session::set('user', array_merge($user, [
+            'id'        => (int) $account['id'],
+            'username'  => $account['username'],
+            'email'     => $account['email'],
+            'ban'       => (int) $account['ban'],
+            'is_admin'  => (int) $account['is_admin'],
+            'active'    => (int) $account['active'],
+            'vnd'       => (int) $account['vnd'],
+            'thoi_vang' => (int) $account['thoi_vang'],
+            'tongnap'   => (int) $account['tongnap'],
+        ]));
+
         return true;
     }
 }

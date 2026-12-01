@@ -54,7 +54,6 @@ if (class_exists(\Dotenv\Dotenv::class)) {
                 (str_starts_with($v, "'") && str_ends_with($v, "'"))) {
                 $v = substr($v, 1, -1);
             } else {
-                // Tách bỏ comment cuối dòng nếu có
                 $v = trim(explode('#', $v)[0]);
             }
             $_ENV[$k] = $v;
@@ -64,14 +63,23 @@ if (class_exists(\Dotenv\Dotenv::class)) {
     }
 }
 
-// 4. Thiết lập múi giờ chuẩn Việt Nam (tránh lệch giờ log, giao dịch và nạp thẻ trên XAMPP)
+// 4. Security Headers cơ bản
+if (!headers_sent()) {
+    header('X-Frame-Options: SAMEORIGIN');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
+}
+
+// 5. Thiết lập múi giờ chuẩn Việt Nam
 date_default_timezone_set(env('APP_TIMEZONE', 'Asia/Ho_Chi_Minh'));
 
-// 5. Khởi tạo Session & Error Handler
+// 6. Khởi tạo Session, Error Handler & Tự động đăng nhập (Remember Me)
 \App\Core\Session::start();
 \App\Core\ErrorHandler::register();
+\App\Services\AuthService::attemptAutoLogin();
 
-// 6. Nạp Web Routes & Dispatch Router
+// 7. Nạp Web Routes & Dispatch Router
 require_once APP_ROOT . '/routes/web.php';
 
 $request = new \App\Core\Request();

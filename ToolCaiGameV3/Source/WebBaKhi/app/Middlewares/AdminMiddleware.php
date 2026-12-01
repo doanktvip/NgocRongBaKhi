@@ -1,18 +1,59 @@
 <?php
+
 namespace App\Middlewares;
 
+use App\Core\Database;
 use App\Core\Flash;
+use App\Core\Request;
 use App\Core\Response;
+use App\Core\Session;
 
 class AdminMiddleware
 {
-    public function handle(): bool
+    public function handle(?Request $request = null): bool
     {
-        if (!is_admin()) {
-            Flash::error('Bạn không có quyền truy cập khu vực Quản trị.');
+        $user = Session::get('user');
+        if (!is_array($user) || empty($user['id'])) {
+            if (Request::wantsJson()) {
+                Response::abort(401, 'Vui lòng đăng nhập tài khoản Quản trị.');
+                return false;
+            }
+            Flash::error('Vui lòng đăng nhập để truy cập khu vực Quản trị.');
+            Response::redirect('/login');
+            return false;
+        }
+
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('SELECT id, ban, is_admin FROM account WHERE id = ? LIMIT 1');
+        $stmt->execute([(int) $user['id']]);
+        $account = $stmt->fetch();
+
+        if (!$account || (int) $account['ban'] === 1) {
+            Session::destroy();
+            $msg = 'Tài khoản không hợp lệ hoặc đã bị khóa.';
+            if (Request::wantsJson()) {
+                Response::abort(403, $msg);
+                return false;
+            }
+            Flash::error($msg);
+            Response::redirect('/login');
+            return false;
+        }
+
+        if ((int) $account['is_admin'] !== 1) {
+            $user['is_admin'] = 0;
+            Session::set('user', $user);
+
+            $msg = 'Bạn không có quyền truy cập khu vực Quản trị.';
+            if (Request::wantsJson()) {
+                Response::abort(403, $msg);
+                return false;
+            }
+            Flash::error($msg);
             Response::redirect('/');
             return false;
         }
+
         return true;
     }
 }

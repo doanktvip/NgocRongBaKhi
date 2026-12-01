@@ -8,14 +8,20 @@ use App\Core\Response;
 
 class CsrfMiddleware
 {
+    private const EXEMPT_PREFIXES = [
+        '/api/webhook',
+        '/api/sepay',
+    ];
+
     public function handle(?Request $request = null): bool
     {
         $method = Request::method();
         if (in_array($method, ['POST', 'PUT', 'DELETE', 'PATCH'], true)) {
             $path = Request::path();
-            // Miễn trừ kiểm tra CSRF cho các webhook & API callback
-            if (str_starts_with($path, '/api/') || $path === '/api') {
-                return true;
+            foreach (self::EXEMPT_PREFIXES as $prefix) {
+                if ($path === $prefix || str_starts_with($path, $prefix . '/')) {
+                    return true;
+                }
             }
 
             // Đọc token theo thứ tự ưu tiên:

@@ -1,0 +1,120 @@
+.auth-page {
+    display: flex;
+    align-items: center;
+    min-height: calc(100dvh - var(--header-h) - 240px);
+    padding-block: var(--sp-4);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    margin-inline: auto;
+    border-color: var(--border-strong);
+}
+
+.auth-card__head {
+    margin-bottom: var(--sp-6);
+    text-align: center;
+}
+
+.auth-card__sub {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.form-input.is-invalid {
+    border-color: var(--danger);
+}
+
+.password-field {
+    position: relative;
+}
+
+.password-field .form-input {
+    padding-right: 46px;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color var(--transition), background var(--transition);
+}
+
+.password-toggle:hover,
+.password-toggle[aria-pressed="true"] {
+    color: var(--text);
+    background: var(--surface-hover);
+}
+
+.password-toggle .icon-eye {
+    width: 18px;
+    height: 18px;
+}
+
+.auth-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-4);
+    font-size: 13.5px;
+}
+
+.auth-check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+}
+
+.auth-check input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.auth-link {
+    color: var(--accent-hover);
+    font-weight: 600;
+    transition: opacity var(--transition);
+}
+
+.auth-link:hover {
+    text-decoration: underline;
+}
+
+.auth-submit {
+    height: 44px;
+    font-size: 15px;
+}
+
+.auth-card__foot {
+    margin-top: var(--sp-6);
+    padding-top: var(--sp-4);
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.auth-card__foot .auth-link {
+    margin-left: 4px;
+}
