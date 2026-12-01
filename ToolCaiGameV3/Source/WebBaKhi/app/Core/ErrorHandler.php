@@ -81,7 +81,13 @@ class ErrorHandler
         }
 
         try {
-            View::render('errors/500', ['title' => '500 - Lỗi hệ thống']);
+            View::render('errors/500', [
+                'title'   => 'Lỗi 500',
+                'status'  => 500,
+                'message' => 'Hệ thống đang gặp sự cố, vui lòng thử lại sau ít phút.',
+                'styles'  => ['css/pages/error.css'],
+                'scripts' => ['js/pages/error.js'],
+            ]);
         } catch (Throwable) {
             echo '500 - Hệ thống đang gặp sự cố, vui lòng thử lại sau.';
         }

@@ -1,0 +1,225 @@
+/* ===== ERROR PAGE (400 / 401 / 403 / 404 / 405 / 429 / 500) ===== */
+.error-page {
+    --err-tone: var(--accent);
+    --err-glow: rgba(234, 88, 12, 0.22);
+    --err-badge-bg: rgba(234, 88, 12, 0.14);
+    --err-badge-border: rgba(234, 88, 12, 0.35);
+    --err-badge-text: #fdba74;
+
+    min-height: calc(100dvh - var(--header-h) - 140px);
+    display: flex;
+    align-items: center;
+    padding-block: var(--sp-6);
+}
+
+.error-page[data-tone="warning"] {
+    --err-tone: var(--gold);
+    --err-glow: rgba(217, 119, 6, 0.22);
+    --err-badge-bg: rgba(217, 119, 6, 0.14);
+    --err-badge-border: rgba(217, 119, 6, 0.38);
+    --err-badge-text: #fcd34d;
+}
+
+.error-page[data-tone="danger"] {
+    --err-tone: var(--danger);
+    --err-glow: rgba(220, 38, 38, 0.22);
+    --err-badge-bg: rgba(220, 38, 38, 0.14);
+    --err-badge-border: rgba(220, 38, 38, 0.38);
+    --err-badge-text: #fca5a5;
+}
+
+.error-card {
+    position: relative;
+    overflow: hidden;
+    max-width: 600px;
+    margin-inline: auto;
+    padding: var(--sp-8) var(--sp-6);
+    background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elevated) 100%);
+    border: 1px solid var(--border-strong);
+    border-top: 3px solid var(--err-tone);
+    border-radius: var(--radius-lg);
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.error-card__glow {
+    position: absolute;
+    top: -110px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 340px;
+    height: 220px;
+    background: radial-gradient(circle, var(--err-glow) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.error-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: 6px 14px;
+    margin-bottom: var(--sp-4);
+    background: var(--err-badge-bg);
+    border: 1px solid var(--err-badge-border);
+    border-radius: 999px;
+    color: var(--err-badge-text);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.error-badge__orb {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    animation: errorOrbFloat 3s ease-in-out infinite;
+}
+
+.error-code {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: clamp(4.25rem, 12vw, 6.75rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin-bottom: var(--sp-3);
+    background: linear-gradient(180deg, var(--text) 25%, var(--err-tone) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.error-title {
+    position: relative;
+    font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+    margin-bottom: var(--sp-2);
+    color: var(--text);
+}
+
+.error-desc {
+    position: relative;
+    max-width: 440px;
+    margin: 0 auto var(--sp-6);
+    color: var(--text-muted);
+    font-size: 15px;
+}
+
+/* Khối debug (chỉ render khi APP_DEBUG=true) */
+.error-meta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sp-2);
+    max-width: 100%;
+    padding: 6px 8px 6px 14px;
+    margin-bottom: var(--sp-6);
+    background: rgba(16, 18, 23, 0.7);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.error-path {
+    max-width: 280px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.error-copy {
+    padding: 5px 10px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.error-copy:hover {
+    background: var(--surface-hover);
+    border-color: var(--err-tone);
+}
+
+.error-copy.is-copied {
+    background: rgba(22, 163, 74, 0.18);
+    border-color: rgba(22, 163, 74, 0.5);
+    color: #86efac;
+}
+
+/* Cụm nút hành động */
+.error-actions {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-6);
+}
+
+.error-icon {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+
+/* Gợi ý điều hướng nhanh */
+.error-shortcuts {
+    position: relative;
+    padding-top: var(--sp-4);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-2);
+}
+
+.error-shortcut {
+    padding: 5px 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--text-muted);
+    transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.error-shortcut:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+    color: var(--text);
+}
+
+@keyframes errorOrbFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+}
+
+@media (min-width: 640px) {
+    .error-card {
+        padding: var(--sp-12) var(--sp-8) var(--sp-8);
+    }
+
+    .error-actions {
+        flex-direction: row;
+    }
+
+    .error-path {
+        max-width: 360px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .error-badge__orb {
+        animation: none;
+    }
+}

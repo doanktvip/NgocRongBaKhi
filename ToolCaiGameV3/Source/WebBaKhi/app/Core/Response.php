@@ -57,6 +57,8 @@ class Response
             'title'   => "Lỗi {$status}",
             'status'  => $status,
             'message' => $message,
+            'styles'  => ['css/pages/error.css'],
+            'scripts' => ['js/pages/error.js'],
         ]);
         exit();
     }
