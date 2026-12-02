@@ -263,12 +263,8 @@ class AuthController extends Controller
             $payload   = hash('sha256', $rawToken) . '|' . $expiresAt . '|0';
             Account::updateResetToken($accountId, $payload);
 
-            $parsed = parse_url((string) env('APP_URL', 'http://localhost'));
-            $origin = ($parsed['scheme'] ?? 'http') . '://' . ($parsed['host'] ?? 'localhost');
-            if (!empty($parsed['port'])) {
-                $origin .= ':' . $parsed['port'];
-            }
-            $resetUrl = $origin . url('/reset-password/confirm')
+            $baseUrl  = rtrim((string) env('APP_URL', 'http://localhost'), '/');
+            $resetUrl = $baseUrl . '/reset-password/confirm'
                 . '?uid=' . $accountId
                 . '&token=' . urlencode($rawToken);
 
@@ -286,9 +282,7 @@ class AuthController extends Controller
 
             $sent = MailService::send($email, "Khôi phục mật khẩu — {$brand}", $body);
             if (!$sent) {
-                Flash::error('Không thể gửi email khôi phục lúc này. Vui lòng thử lại sau.');
-                $this->redirect('/forgot-password');
-                return;
+                Account::updateResetToken($accountId, null);
             }
 
             $_SESSION['_reset_watch'] = [
@@ -525,6 +519,10 @@ class AuthController extends Controller
 
         Account::updatePassword($accountId, $password);
         Account::clearWebTokens($accountId);
+
+        if (auth() !== null) {
+            AuthService::logout();
+        }
 
         Flash::success('Đặt lại mật khẩu thành công! Vui lòng đăng nhập.');
         $this->redirect('/login');

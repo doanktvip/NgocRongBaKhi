@@ -29,7 +29,7 @@ Router::post('/forgot-password', [AuthController::class, 'forgotPassword'], [Gue
 Router::get('/forgot-password/waiting', [AuthController::class, 'showForgotWaiting'], [GuestMiddleware::class]);
 Router::get('/forgot-password/status', [AuthController::class, 'forgotStatus'], [GuestMiddleware::class]);
 Router::get('/reset-password/confirm', [AuthController::class, 'confirmResetPassword']);
-Router::post('/reset-password/confirm', [AuthController::class, 'processConfirmResetPassword']);
+Router::post('/reset-password/confirm', [AuthController::class, 'processConfirmResetPassword'], [RateLimitMiddleware::sensitive()]);
 Router::get('/reset-password', [AuthController::class, 'showResetPassword']);
 Router::post('/reset-password', [AuthController::class, 'resetPassword'], [RateLimitMiddleware::sensitive()]);
 
