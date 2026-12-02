@@ -23,10 +23,6 @@ class AuthService
      */
     public static function hashPassword(string $password): string
     {
-        if (self::isHashed($password)) {
-            return $password;
-        }
-
         $salt = bin2hex(random_bytes(8)); // 16 ký tự hex
         $iterations = max(10000, (int) config('auth.pbkdf2_iterations', self::PBKDF2_ITERATIONS));
         $hash = bin2hex(hash_pbkdf2('sha256', $password, $salt, $iterations, 32, true));
@@ -125,12 +121,14 @@ class AuthService
 
         try {
             $account = Account::findById($accountId);
-            if (
-                !$account
-                || (int) $account['ban'] === 1
-                || empty($account['token'])
-                || !hash_equals((string) $account['token'], hash('sha256', $rawToken))
-            ) {
+            $storedToken = (string) ($account['token'] ?? '');
+            if (!$account || (int) $account['ban'] === 1 || !str_contains($storedToken, '|')) {
+                self::clearRememberCookie();
+                return;
+            }
+
+            [$expectedHash, $expiresAtStr] = explode('|', $storedToken, 2);
+            if ((int) $expiresAtStr < time() || !hash_equals($expectedHash, hash('sha256', $rawToken))) {
                 self::clearRememberCookie();
                 return;
             }
@@ -197,14 +195,15 @@ class AuthService
     private static function issueRememberToken(int $accountId, string $csrfToken, string $ip): void
     {
         $rawToken  = bin2hex(random_bytes(32)); // 64 ký tự hex
-        $tokenHash = hash('sha256', $rawToken);
+        $ttlDays   = max(1, (int) config('auth.remember_ttl_days', 7));
+        $expiresAt = time() + (86400 * $ttlDays);
+        $tokenData = hash('sha256', $rawToken) . '|' . $expiresAt;
 
-        Account::updateWebTokens($accountId, $tokenHash, $csrfToken, $ip);
+        Account::updateWebTokens($accountId, $tokenData, $csrfToken, $ip);
 
         if (!headers_sent()) {
-            $ttlDays = max(1, (int) config('auth.remember_ttl_days', 7));
             setcookie(self::REMEMBER_COOKIE, $accountId . ':' . $rawToken, [
-                'expires'  => time() + (86400 * $ttlDays),
+                'expires'  => $expiresAt,
                 'path'     => '/',
                 'domain'   => '',
                 'secure'   => self::isHttps(),

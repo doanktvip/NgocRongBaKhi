@@ -25,7 +25,7 @@ class ForumController extends Controller
         $keyword = trim((string) ($_GET['q'] ?? ''));
 
         $result = Post::paginatePublished($page, $perPage, $category, $keyword);
-        $paginator = new Paginator($result['total'], $perPage, $page);
+        $paginator = new Paginator($result['total'], $page, $perPage);
 
         $queryParams = [];
         if ($category !== null) {
@@ -112,11 +112,6 @@ class ForumController extends Controller
 
     public function store(): void
     {
-        if (!Csrf::verifyToken($_POST['_token'] ?? null)) {
-            Flash::error('Phiên làm việc đã hết hạn. Vui lòng thử lại.');
-            $this->redirect('/forum');
-            return;
-        }
 
         $user = auth();
         if (!$this->canParticipate($user)) {
@@ -170,12 +165,6 @@ class ForumController extends Controller
             return;
         }
 
-        if (!Csrf::verifyToken($_POST['_token'] ?? null)) {
-            Flash::error('Phiên làm việc đã hết hạn. Vui lòng thử lại.');
-            $this->redirect('/forum/' . $postId);
-            return;
-        }
-
         $user = auth();
         if (!$this->canParticipate($user)) {
             Flash::error('Tài khoản cần mở thành viên (Active) mới có thể bình luận.');
@@ -226,12 +215,6 @@ class ForumController extends Controller
             return;
         }
 
-        if (!Csrf::verifyToken($_POST['_token'] ?? null)) {
-            Flash::error('Phiên làm việc đã hết hạn.');
-            $this->redirect('/forum/' . $postId);
-            return;
-        }
-
         $post = Post::findPublishedById($postId);
         if ($post === null) {
             $this->redirect('/forum');
@@ -260,12 +243,6 @@ class ForumController extends Controller
             return;
         }
 
-        if (!Csrf::verifyToken($_POST['_token'] ?? null)) {
-            Flash::error('Phiên làm việc đã hết hạn.');
-            $this->redirect('/forum/' . $postId);
-            return;
-        }
-
         if (Post::togglePin($postId)) {
             Flash::success('Đã cập nhật trạng thái ghim bài viết.');
         }
@@ -278,12 +255,6 @@ class ForumController extends Controller
         $postId = ctype_digit($id) ? (int) $id : 0;
         if ($postId <= 0) {
             $this->redirect('/forum');
-            return;
-        }
-
-        if (!Csrf::verifyToken($_POST['_token'] ?? null)) {
-            Flash::error('Phiên làm việc đã hết hạn.');
-            $this->redirect('/forum/' . $postId);
             return;
         }
 
@@ -318,12 +289,6 @@ class ForumController extends Controller
 
         $fallbackPostId = (int) ($_POST['post_id'] ?? 0);
         $fallbackUrl = $fallbackPostId > 0 ? '/forum/' . $fallbackPostId : '/forum';
-
-        if (!Csrf::verifyToken($_POST['_token'] ?? null)) {
-            Flash::error('Phiên làm việc đã hết hạn.');
-            $this->redirect($fallbackUrl);
-            return;
-        }
 
         $user = auth();
         if ($user === null) {

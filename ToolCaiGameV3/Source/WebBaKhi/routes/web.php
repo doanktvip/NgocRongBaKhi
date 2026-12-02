@@ -28,9 +28,10 @@ Router::get('/forgot-password', [AuthController::class, 'showForgotPassword'], [
 Router::post('/forgot-password', [AuthController::class, 'forgotPassword'], [GuestMiddleware::class, RateLimitMiddleware::forgotPassword()]);
 Router::get('/forgot-password/waiting', [AuthController::class, 'showForgotWaiting'], [GuestMiddleware::class]);
 Router::get('/forgot-password/status', [AuthController::class, 'forgotStatus'], [GuestMiddleware::class]);
-Router::get('/reset-password/confirm', [AuthController::class, 'confirmResetPassword'], [GuestMiddleware::class]);
-Router::get('/reset-password', [AuthController::class, 'showResetPassword'], [GuestMiddleware::class]);
-Router::post('/reset-password', [AuthController::class, 'resetPassword'], [GuestMiddleware::class, RateLimitMiddleware::sensitive()]);
+Router::get('/reset-password/confirm', [AuthController::class, 'confirmResetPassword']);
+Router::post('/reset-password/confirm', [AuthController::class, 'processConfirmResetPassword']);
+Router::get('/reset-password', [AuthController::class, 'showResetPassword']);
+Router::post('/reset-password', [AuthController::class, 'resetPassword'], [RateLimitMiddleware::sensitive()]);
 
 Router::post('/logout', [AuthController::class, 'logout'], [AuthMiddleware::class]);
 

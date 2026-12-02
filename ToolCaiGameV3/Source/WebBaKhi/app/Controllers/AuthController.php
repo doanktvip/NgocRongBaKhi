@@ -284,7 +284,12 @@ class AuthController extends Controller
             ], null);
             $body = (string) ob_get_clean();
 
-            MailService::send($email, "Khôi phục mật khẩu — {$brand}", $body);
+            $sent = MailService::send($email, "Khôi phục mật khẩu — {$brand}", $body);
+            if (!$sent) {
+                Flash::error('Không thể gửi email khôi phục lúc này. Vui lòng thử lại sau.');
+                $this->redirect('/forgot-password');
+                return;
+            }
 
             $_SESSION['_reset_watch'] = [
                 'uid'   => $accountId,
@@ -385,6 +390,44 @@ class AuthController extends Controller
             return;
         }
 
+        $this->view('auth/reset_confirm_prompt', [
+            'title'  => 'Xác nhận đặt lại mật khẩu',
+            'uid'    => (int) $uid,
+            'token'  => $token,
+            'styles' => ['css/pages/auth.css'],
+        ]);
+    }
+
+    public function processConfirmResetPassword(): void
+    {
+        if (!headers_sent()) {
+            header('Referrer-Policy: no-referrer');
+        }
+
+        $uid   = (string) Request::post('uid', '');
+        $token = (string) Request::post('token', '');
+
+        if (!ctype_digit($uid) || strlen($token) !== 64 || !ctype_xdigit($token)) {
+            Flash::error('Liên kết đặt lại mật khẩu không hợp lệ.');
+            $this->redirect('/login');
+            return;
+        }
+
+        $account = Account::findResetCandidateById((int) $uid);
+        $stored  = (string) ($account['newpass'] ?? '');
+        if (!$account || (int) $account['ban'] === 1 || !str_contains($stored, '|')) {
+            Flash::error('Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.');
+            $this->redirect('/forgot-password');
+            return;
+        }
+
+        [$expectedHash, $expiresAtStr] = array_pad(explode('|', $stored, 3), 3, '0');
+        if ((int) $expiresAtStr < time() || !hash_equals($expectedHash, hash('sha256', $token))) {
+            Flash::error('Liên kết đặt lại mật khẩu đã hết hạn hoặc không chính xác.');
+            $this->redirect('/forgot-password');
+            return;
+        }
+
         Account::updateResetToken((int) $uid, $expectedHash . '|' . $expiresAtStr . '|1');
 
         $directUrl = url('/reset-password') . '?uid=' . (int) $uid . '&token=' . urlencode($token);
@@ -419,8 +462,8 @@ class AuthController extends Controller
             return;
         }
 
-        [$expectedHash, $expiresAtStr] = array_pad(explode('|', $stored, 3), 3, '0');
-        if ((int) $expiresAtStr < time() || !hash_equals($expectedHash, hash('sha256', $token))) {
+        [$expectedHash, $expiresAtStr, $confirmedFlag] = array_pad(explode('|', $stored, 3), 3, '0');
+        if ($confirmedFlag !== '1' || (int) $expiresAtStr < time() || !hash_equals($expectedHash, hash('sha256', $token))) {
             Flash::error('Liên kết đặt lại mật khẩu đã hết hạn hoặc không chính xác.');
             $this->redirect('/forgot-password');
             return;
@@ -473,8 +516,8 @@ class AuthController extends Controller
             return;
         }
 
-        [$expectedHash, $expiresAtStr] = array_pad(explode('|', $stored, 3), 3, '0');
-        if ((int) $expiresAtStr < time() || !hash_equals($expectedHash, hash('sha256', $token))) {
+        [$expectedHash, $expiresAtStr, $confirmedFlag] = array_pad(explode('|', $stored, 3), 3, '0');
+        if ($confirmedFlag !== '1' || (int) $expiresAtStr < time() || !hash_equals($expectedHash, hash('sha256', $token))) {
             Flash::error('Liên kết đặt lại mật khẩu đã hết hạn hoặc không chính xác.');
             $this->redirect('/forgot-password');
             return;
