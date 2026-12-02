@@ -23,54 +23,56 @@ class Ranking
     public static function topPower(int $serverId, int $limit = 20): array
     {
         $limit = max(1, min(100, $limit));
-        $bannedMap = self::getBannedAccountMap();
+        return self::remember("power_s{$serverId}_l{$limit}", static function () use ($serverId, $limit): array {
+            $bannedMap = self::getBannedAccountMap();
 
-        try {
-            $pdo = Database::serverConnection($serverId);
-            $stmt = $pdo->query(
-                "SELECT id, account_id, name, gender, power_updated_at, pet,
-                        CAST(JSON_UNQUOTE(JSON_EXTRACT(data_point, '\$[1]')) AS UNSIGNED) AS power
-                 FROM player"
-            );
-            $rows = $stmt ? ($stmt->fetchAll() ?: []) : [];
+            try {
+                $pdo = Database::serverConnection($serverId);
+                $stmt = $pdo->query(
+                    "SELECT id, account_id, name, gender, power_updated_at, pet,
+                            CAST(JSON_UNQUOTE(JSON_EXTRACT(data_point, '\$[1]')) AS UNSIGNED) AS power
+                     FROM player"
+                );
+                $rows = $stmt ? ($stmt->fetchAll() ?: []) : [];
 
-            $filtered = [];
-            foreach ($rows as $row) {
-                $accId = (int) ($row['account_id'] ?? 0);
-                if (isset($bannedMap[$accId])) {
-                    continue;
+                $filtered = [];
+                foreach ($rows as $row) {
+                    $accId = (int) ($row['account_id'] ?? 0);
+                    if (isset($bannedMap[$accId])) {
+                        continue;
+                    }
+                    $selfPower = max(0, (int) ($row['power'] ?? 0));
+                    $petPower  = PlayerJsonParser::extractPetPower($row['pet'] ?? null);
+                    $row['power']            = $selfPower;
+                    $row['pet_power']        = $petPower;
+                    $row['total_power']      = $selfPower + $petPower;
+                    $row['power_updated_at'] = max(0, (int) ($row['power_updated_at'] ?? 0));
+                    unset($row['pet']);
+                    $filtered[] = $row;
                 }
-                $selfPower = max(0, (int) ($row['power'] ?? 0));
-                $petPower  = PlayerJsonParser::extractPetPower($row['pet'] ?? null);
-                $row['power']            = $selfPower;
-                $row['pet_power']        = $petPower;
-                $row['total_power']      = $selfPower + $petPower;
-                $row['power_updated_at'] = max(0, (int) ($row['power_updated_at'] ?? 0));
-                unset($row['pet']);
-                $filtered[] = $row;
+
+                usort($filtered, static function (array $a, array $b): int {
+                    $cmp = $b['total_power'] <=> $a['total_power'];
+                    if ($cmp !== 0) {
+                        return $cmp;
+                    }
+                    $hasA = $a['power_updated_at'] > 0 ? 0 : 1;
+                    $hasB = $b['power_updated_at'] > 0 ? 0 : 1;
+                    if ($hasA !== $hasB) {
+                        return $hasA <=> $hasB;
+                    }
+                    if ($a['power_updated_at'] !== $b['power_updated_at']) {
+                        return $a['power_updated_at'] <=> $b['power_updated_at'];
+                    }
+                    return ((int) $a['id']) <=> ((int) $b['id']);
+                });
+
+                return array_slice($filtered, 0, $limit);
+            } catch (Throwable $e) {
+                Logger::warning("Lỗi truy vấn topPower server #{$serverId}: " . $e->getMessage());
+                return [];
             }
-
-            usort($filtered, static function (array $a, array $b): int {
-                $cmp = $b['total_power'] <=> $a['total_power'];
-                if ($cmp !== 0) {
-                    return $cmp;
-                }
-                $hasA = $a['power_updated_at'] > 0 ? 0 : 1;
-                $hasB = $b['power_updated_at'] > 0 ? 0 : 1;
-                if ($hasA !== $hasB) {
-                    return $hasA <=> $hasB;
-                }
-                if ($a['power_updated_at'] !== $b['power_updated_at']) {
-                    return $a['power_updated_at'] <=> $b['power_updated_at'];
-                }
-                return ((int) $a['id']) <=> ((int) $b['id']);
-            });
-
-            return array_slice($filtered, 0, $limit);
-        } catch (Throwable $e) {
-            Logger::warning("Lỗi truy vấn topPower server #{$serverId}: " . $e->getMessage());
-            return [];
-        }
+        });
     }
 
     /**
@@ -311,5 +313,36 @@ class Ranking
             }
         }
         return $result;
+    }
+
+    private static function remember(string $cacheKey, callable $loader): array
+    {
+        $ttl = max(0, (int) config('ranking.cache_ttl_sec', 60));
+        $dir = dirname(__DIR__, 2) . '/storage/cache';
+        $file = $dir . '/ranking_' . preg_replace('/[^a-zA-Z0-9_-]/', '_', $cacheKey) . '.json';
+
+        if ($ttl > 0 && is_file($file)) {
+            $mtime = @filemtime($file);
+            if ($mtime !== false && (time() - $mtime) < $ttl) {
+                $raw = @file_get_contents($file);
+                $decoded = is_string($raw) ? json_decode($raw, true) : null;
+                if (is_array($decoded)) {
+                    return $decoded;
+                }
+            }
+        }
+
+        $data = $loader();
+        if ($ttl > 0) {
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0755, true);
+            }
+            $json = json_encode($data, JSON_UNESCAPED_UNICODE);
+            if ($json !== false) {
+                @file_put_contents($file, $json, LOCK_EX);
+            }
+        }
+
+        return $data;
     }
 }

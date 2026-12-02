@@ -39,11 +39,12 @@ class HomeController extends Controller
         );
 
         $this->view('home/index', [
-            'title'     => setting('Title', env('APP_NAME', config('brand.name', 'Ngọc Rồng Ba Khí'))),
+            'title'     => setting('Title', env('APP_NAME', config('brand.name', 'Ngọc Rồng Bá Khí'))),
             'paginator' => $paginator,
             'events'    => $events,
             'notifies'  => $notifies,
             'settings'  => Settings::all(),
+            'styles'    => ['css/pages/home.css'],
         ]);
     }
 }

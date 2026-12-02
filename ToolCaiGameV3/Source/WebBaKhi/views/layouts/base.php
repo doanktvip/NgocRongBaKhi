@@ -1,5 +1,5 @@
 <?php
-$pageTitle = $title ?? setting('Title', env('APP_NAME', config('brand.name', 'Ngọc Rồng Ba Khí')));
+$pageTitle = $title ?? setting('Title', env('APP_NAME', config('brand.name', 'Ngọc Rồng Bá Khí')));
 $metaDesc  = $description ?? setting('Description', '');
 $metaKey   = $keywords ?? setting('Keywords', '');
 $flashOk   = \App\Core\Flash::get('success');

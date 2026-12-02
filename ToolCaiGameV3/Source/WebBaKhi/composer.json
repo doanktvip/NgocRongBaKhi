@@ -3,7 +3,7 @@
     "description": "NRO Ba Khi Web Portal & Admin Panel - MMORPG 2D",
     "type": "project",
     "require": {
-        "php": ">=8.1",
+        "php": ">=8.0",
         "vlucas/phpdotenv": "^5.6",
         "phpmailer/phpmailer": "^6.9"
     },

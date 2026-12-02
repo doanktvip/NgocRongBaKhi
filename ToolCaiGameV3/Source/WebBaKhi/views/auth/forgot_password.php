@@ -10,7 +10,7 @@ $hasCaptcha = !empty($showCaptcha) && !empty($turnstileSiteKey);
                 <p class="auth-card__sub">Nhập email đã liên kết với tài khoản để nhận liên kết đặt lại mật khẩu.</p>
             </div>
 
-            <form method="POST" action="<?= url('/forgot-password') ?>" class="auth-form">
+            <form method="POST" action="<?= url('/forgot-password') ?>" class="auth-form" data-auth-form>
                 <?= csrf_field() ?>
 
                 <div class="form-group">
@@ -36,7 +36,7 @@ $hasCaptcha = !empty($showCaptcha) && !empty($turnstileSiteKey);
                     </div>
                 <?php endif; ?>
 
-                <button type="submit" class="btn btn--primary btn--full auth-submit">
+                <button type="submit" class="btn btn--primary btn--full auth-submit" data-submit-btn>
                     Gửi yêu cầu khôi phục
                 </button>
             </form>

@@ -3,8 +3,10 @@
 use App\Core\Router;
 use App\Controllers\AccountController;
 use App\Controllers\AuthController;
+use App\Controllers\ForumController;
 use App\Controllers\HomeController;
 use App\Controllers\RankingController;
+use App\Middlewares\AdminMiddleware;
 use App\Middlewares\AuthMiddleware;
 use App\Middlewares\GuestMiddleware;
 use App\Middlewares\RateLimitMiddleware;
@@ -24,6 +26,9 @@ Router::post('/register', [AuthController::class, 'register'], [GuestMiddleware:
 
 Router::get('/forgot-password', [AuthController::class, 'showForgotPassword'], [GuestMiddleware::class]);
 Router::post('/forgot-password', [AuthController::class, 'forgotPassword'], [GuestMiddleware::class, RateLimitMiddleware::forgotPassword()]);
+Router::get('/forgot-password/waiting', [AuthController::class, 'showForgotWaiting'], [GuestMiddleware::class]);
+Router::get('/forgot-password/status', [AuthController::class, 'forgotStatus'], [GuestMiddleware::class]);
+Router::get('/reset-password/confirm', [AuthController::class, 'confirmResetPassword'], [GuestMiddleware::class]);
 Router::get('/reset-password', [AuthController::class, 'showResetPassword'], [GuestMiddleware::class]);
 Router::post('/reset-password', [AuthController::class, 'resetPassword'], [GuestMiddleware::class, RateLimitMiddleware::sensitive()]);
 
@@ -36,3 +41,13 @@ Router::group(['prefix' => '/account', 'middleware' => AuthMiddleware::class], f
     Router::post('/password', [AccountController::class, 'changePassword'], [RateLimitMiddleware::sensitive()]);
     Router::post('/email', [AccountController::class, 'updateEmail'], [RateLimitMiddleware::sensitive()]);
 });
+
+// Diễn đàn
+Router::get('/forum', [ForumController::class, 'index']);
+Router::get('/forum/{id}', [ForumController::class, 'show']);
+Router::post('/forum', [ForumController::class, 'store'], [AuthMiddleware::class, RateLimitMiddleware::sensitive()]);
+Router::post('/forum/{id}/comment', [ForumController::class, 'comment'], [AuthMiddleware::class, RateLimitMiddleware::sensitive()]);
+Router::post('/forum/{id}/like', [ForumController::class, 'like'], [AuthMiddleware::class]);
+Router::post('/forum/{id}/pin', [ForumController::class, 'pin'], [AdminMiddleware::class]);
+Router::post('/forum/{id}/delete', [ForumController::class, 'delete'], [AuthMiddleware::class]);
+Router::post('/forum/comment/{commentId}/delete', [ForumController::class, 'deleteComment'], [AuthMiddleware::class]);

@@ -97,6 +97,14 @@
 
 ## 4. Lịch Sử Thực Thi Gần Nhất (Completed Tasks Log)
 
+* **[2026-12-01] Tối Ưu Cache `Ranking::topPower`, Vá `AuthController` & Tách `home.css`**:
+  * **Các file đã tạo & chỉnh sửa**:
+    - [Ranking.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Models/Ranking.php) & [config/app.json](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/config/app.json): Thêm cache file `storage/cache/ranking_*.json` (`cache_ttl_sec = 60`) với `LOCK_EX` cho `topPower()`.
+    - [AuthController.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Controllers/AuthController.php): Dùng `parse_url(APP_URL)` tránh lặp path khi ghép `url('/reset-password')`, kiểm tra `ban === 1` trước `needsRehash()`, kiểm tra token/hết hạn ngay ở `showResetPassword()`, và gắn `js/pages/auth.js`.
+    - [home.css](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/public/assets/css/pages/home.css), [HomeController.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Controllers/HomeController.php), [views/home/index.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/views/home/index.php): Gỡ toàn bộ inline `style="..."` sang `css/pages/home.css`.
+    - [forgot_password.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/views/auth/forgot_password.php) & [reset_password.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/views/auth/reset_password.php): Gắn `data-auth-form`, `data-submit-btn` và nút mắt hiện/ẩn mật khẩu.
+  * **Kiểm thử**: `49/49` file PHP đạt `0` lỗi cú pháp (`php -l`), `config/app.json` hợp lệ.
+
 * **[2026-12-01] Xây Dựng Chức Năng Quên Mật Khẩu (`/forgot-password`, `/reset-password`) Cho `WebBaKhi`**:
   * **Các file đã tạo & chỉnh sửa**:
     - [config/app.json](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/config/app.json), [RateLimitMiddleware.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Middlewares/RateLimitMiddleware.php): Thêm `auth.reset_ttl_sec` (`1800`) và preset `forgotPassword()` (`3` lần/10 phút theo IP + `1` lần/60s theo email).

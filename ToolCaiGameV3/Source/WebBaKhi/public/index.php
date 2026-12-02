@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Front Controller - Ngọc Rồng Ba Khí
+ * Front Controller - Ngọc Rồng Bá Khí
  * PHP 8.1+ Pure MVC Architecture
  */
 

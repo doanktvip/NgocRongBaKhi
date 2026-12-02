@@ -9,7 +9,7 @@ $hasCaptcha    = !empty($showCaptcha) && !empty($turnstileSiteKey);
         <div class="card auth-card">
             <div class="auth-card__head">
                 <h1 class="auth-card__title">Đăng nhập tài khoản</h1>
-                <p class="auth-card__sub">Dùng chung tài khoản in-game <?= e(setting('ServerName', config('brand.name', 'Ngọc Rồng Ba Khí'))) ?>.</p>
+                <p class="auth-card__sub">Dùng chung tài khoản in-game <?= e(setting('ServerName', config('brand.name', 'Ngọc Rồng Bá Khí'))) ?>.</p>
             </div>
 
             <form method="POST" action="<?= url('/login') ?>" class="auth-form" data-auth-form novalidate>

@@ -178,7 +178,7 @@ class Router
             Response::abort(405, 'Phương thức HTTP không được hỗ trợ cho đường dẫn này (405 Method Not Allowed).');
         }
 
-        $brand = setting('ServerName', config('brand.name', 'Ngọc Rồng Ba Khí'));
+        $brand = setting('ServerName', config('brand.name', 'Ngọc Rồng Bá Khí'));
         Response::abort(404, "Đường dẫn bạn yêu cầu không tồn tại trên hệ thống {$brand}.");
     }
 }

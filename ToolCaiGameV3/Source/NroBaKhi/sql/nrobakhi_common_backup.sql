@@ -13497,7 +13497,7 @@ CREATE TABLE `posts` (
   `player_id` int(11) DEFAULT NULL COMMENT 'Nhân vật in-game của người đăng (lấy name, gender, head)',
   `tieude` varchar(255) NOT NULL COMMENT 'Tiêu đề bài viết',
   `noidung` longtext NOT NULL COMMENT 'Nội dung chi tiết bài viết (văn bản, link, ảnh)',
-  `theloai` tinyint(2) NOT NULL DEFAULT 0 COMMENT '0: Thông báo, 1: Hướng dẫn, 2: Sự kiện, 3: Báo lỗi, 4: Quán nước',
+  `theloai` tinyint(2) NOT NULL DEFAULT 0 COMMENT '0: Thông báo, 1: Hướng dẫn, 2: Sự kiện, 3: Báo lỗi, 4: Giao lưu',
   `ghimbai` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1: Ghim bài lên đầu diễn đàn, 0: Bài viết thường',
   `image` varchar(255) DEFAULT NULL COMMENT 'Link ảnh bìa / Thumbnail bài viết',
   `trangthai` tinyint(2) NOT NULL DEFAULT 0 COMMENT '0: Công khai, 1: Chờ duyệt, -1: Ẩn/Khóa',

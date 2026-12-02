@@ -1,0 +1,77 @@
+.home-card {
+    margin-bottom: var(--sp-6);
+}
+
+.home-subtitle {
+    margin-bottom: 0;
+    color: var(--text-muted);
+}
+
+.home-events {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+}
+
+.home-notifies {
+    margin: 0;
+    padding-left: var(--sp-4);
+    color: var(--text-muted);
+}
+
+.home-notifies__item {
+    margin-bottom: var(--sp-2);
+}
+
+.home-notifies__title {
+    color: var(--text);
+}
+
+.home-empty {
+    margin-bottom: 0;
+    color: var(--text-muted);
+}
+
+.home-posts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+}
+
+.home-post {
+    padding-bottom: var(--sp-4);
+    border-bottom: 1px solid var(--border);
+}
+
+.home-post__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-2);
+}
+
+.home-post__title {
+    font-size: 1.05rem;
+}
+
+.home-post__excerpt {
+    color: var(--text-muted);
+    margin-bottom: var(--sp-2);
+}
+
+.home-post__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-4);
+    font-size: 13px;
+    color: var(--text-dim);
+}
+
+.home-post__author {
+    color: var(--text-muted);
+}
+
+.home-pagination {
+    margin-top: var(--sp-4);
+}

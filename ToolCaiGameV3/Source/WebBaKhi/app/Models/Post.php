@@ -12,7 +12,7 @@ class Post
         1 => 'Hướng dẫn',
         2 => 'Sự kiện',
         3 => 'Báo lỗi',
-        4 => 'Quán nước',
+        4 => 'Giao lưu',
     ];
 
     public static function categoryLabel(int $category): string
@@ -21,12 +21,16 @@ class Post
     }
 
     /**
-     * Lấy danh sách bài viết công khai (trangthai = 0) có phân trang.
+     * Lấy danh sách bài viết công khai (trangthai = 0) có phân trang, lọc chuyên mục và tìm kiếm.
      *
      * @return array{items: array, total: int}
      */
-    public static function paginatePublished(int $page, int $perPage = 10, ?int $category = null): array
-    {
+    public static function paginatePublished(
+        int $page,
+        int $perPage = 10,
+        ?int $category = null,
+        string $keyword = ''
+    ): array {
         $pdo = Database::getInstance();
         $page = max(1, $page);
         $perPage = max(1, min(50, $perPage));
@@ -36,29 +40,38 @@ class Post
         $params = [];
         if ($category !== null && array_key_exists($category, self::CATEGORIES)) {
             $where .= ' AND p.theloai = ?';
-            $params[] = $category;
+            $params[] = [$category, PDO::PARAM_INT];
+        }
+
+        $keyword = trim($keyword);
+        if ($keyword !== '') {
+            $where .= ' AND (p.tieude LIKE ? OR p.noidung LIKE ?)';
+            $like = '%' . $keyword . '%';
+            $params[] = [$like, PDO::PARAM_STR];
+            $params[] = [$like, PDO::PARAM_STR];
         }
 
         $countStmt = $pdo->prepare("SELECT COUNT(*) FROM posts p {$where}");
-        $countStmt->execute($params);
+        foreach ($params as $i => [$val, $type]) {
+            $countStmt->bindValue($i + 1, $val, $type);
+        }
+        $countStmt->execute();
         $total = (int) $countStmt->fetchColumn();
 
         $sql = "SELECT p.id, p.account_id, p.player_id, p.tieude, p.noidung, p.theloai,
                        p.ghimbai, p.image, p.views, p.likes, p.created_at,
                        a.username, a.is_admin,
-                       pl.name AS player_name, pl.gender AS player_gender,
                        (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comment_count
                 FROM posts p
                 INNER JOIN account a ON a.id = p.account_id
-                LEFT JOIN player pl ON pl.id = p.player_id
                 {$where}
                 ORDER BY p.ghimbai DESC, p.id DESC
                 LIMIT ? OFFSET ?";
 
         $stmt = $pdo->prepare($sql);
         $idx = 1;
-        foreach ($params as $val) {
-            $stmt->bindValue($idx++, $val, PDO::PARAM_INT);
+        foreach ($params as [$val, $type]) {
+            $stmt->bindValue($idx++, $val, $type);
         }
         $stmt->bindValue($idx++, $perPage, PDO::PARAM_INT);
         $stmt->bindValue($idx, $offset, PDO::PARAM_INT);
@@ -74,11 +87,9 @@ class Post
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
-            'SELECT p.*, a.username, a.is_admin,
-                    pl.name AS player_name, pl.gender AS player_gender
+            'SELECT p.*, a.username, a.is_admin
              FROM posts p
              INNER JOIN account a ON a.id = p.account_id
-             LEFT JOIN player pl ON pl.id = p.player_id
              WHERE p.id = ? AND p.trangthai = 0
              LIMIT 1'
         );
@@ -95,23 +106,94 @@ class Post
         $stmt->execute([$id]);
     }
 
+    public static function incrementLikes(int $id): void
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('UPDATE posts SET likes = likes + 1 WHERE id = ?');
+        $stmt->execute([$id]);
+    }
+
+    public static function togglePin(int $id): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('UPDATE posts SET ghimbai = IF(ghimbai = 1, 0, 1) WHERE id = ? AND trangthai = 0');
+        $stmt->execute([$id]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    public static function softDelete(int $id): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('UPDATE posts SET trangthai = -1 WHERE id = ? AND trangthai = 0');
+        $stmt->execute([$id]);
+
+        return $stmt->rowCount() > 0;
+    }
+
     public static function getComments(int $postId): array
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
             'SELECT c.id, c.post_id, c.account_id, c.player_id, c.parent_id,
                     c.noidung, c.image, c.created_at,
-                    a.username, a.is_admin,
-                    pl.name AS player_name, pl.gender AS player_gender
+                    a.username, a.is_admin
              FROM comments c
              INNER JOIN account a ON a.id = c.account_id
-             LEFT JOIN player pl ON pl.id = c.player_id
              WHERE c.post_id = ?
              ORDER BY c.id ASC'
         );
         $stmt->execute([$postId]);
 
         return $stmt->fetchAll() ?: [];
+    }
+
+    /**
+     * Kiểm tra bình luận cha hợp lệ: tồn tại, thuộc đúng bài viết, và là bình luận gốc (parent_id = 0).
+     */
+    public static function findValidParentComment(int $commentId, int $postId): ?array
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare(
+            'SELECT id, post_id, parent_id
+             FROM comments
+             WHERE id = ? AND post_id = ? AND parent_id = 0
+             LIMIT 1'
+        );
+        $stmt->execute([$commentId, $postId]);
+        $row = $stmt->fetch();
+
+        return is_array($row) ? $row : null;
+    }
+
+    /**
+     * Xóa bình luận (nếu là chủ bình luận hoặc Admin). Nếu là bình luận gốc thì xóa luôn reply con.
+     * Trả về post_id nếu xóa thành công, null nếu không tìm thấy hoặc không có quyền.
+     */
+    public static function deleteCommentWithReplies(int $commentId, int $actorId, bool $isAdmin): ?int
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('SELECT id, post_id, account_id, parent_id FROM comments WHERE id = ? LIMIT 1');
+        $stmt->execute([$commentId]);
+        $comment = $stmt->fetch();
+
+        if (!is_array($comment)) {
+            return null;
+        }
+
+        if (!$isAdmin && (int) $comment['account_id'] !== $actorId) {
+            return null;
+        }
+
+        if ((int) $comment['parent_id'] === 0) {
+            $delReplies = $pdo->prepare('DELETE FROM comments WHERE parent_id = ?');
+            $delReplies->execute([$commentId]);
+        }
+
+        $del = $pdo->prepare('DELETE FROM comments WHERE id = ?');
+        $del->execute([$commentId]);
+
+        return (int) $comment['post_id'];
     }
 
     public static function create(

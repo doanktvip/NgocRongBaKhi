@@ -10,7 +10,7 @@ class MailService
     public static function send(string $toEmail, string $subject, string $htmlBody): bool
     {
         $fromEmail = (string) env('MAIL_FROM_ADDRESS', 'noreply@nrobakhi.com');
-        $fromName  = (string) config('brand.name', 'Ngọc Rồng Ba Khí');
+        $fromName  = (string) config('brand.name', 'Ngọc Rồng Bá Khí');
         $smtpHost  = trim((string) env('MAIL_HOST', ''));
         $smtpUser  = trim((string) env('MAIL_USERNAME', ''));
         $smtpPass  = (string) env('MAIL_PASSWORD', '');

@@ -11,7 +11,7 @@ $user = auth();
 <header class="site-header">
     <div class="container site-header__inner">
         <a href="<?= url('/') ?>" class="site-brand">
-            <?= e(config('brand.logo_prefix', 'NGỌC RỒNG')) ?> <span><?= e(config('brand.logo_highlight', 'BA KHÍ')) ?></span>
+            <?= e(config('brand.logo_prefix', 'NGỌC RỒNG')) ?> <span><?= e(config('brand.logo_highlight', 'BÁ KHÍ')) ?></span>
         </a>
 
         <button class="nav-toggle" id="navToggle" type="button" aria-label="Mở menu" aria-expanded="false">
