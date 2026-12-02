@@ -8,6 +8,8 @@ use App\Core\Flash;
 use App\Core\Paginator;
 use App\Core\View;
 use App\Models\Post;
+use App\Services\ContentFilter;
+use App\Services\HtmlSanitizer;
 
 class ForumController extends Controller
 {
@@ -23,8 +25,12 @@ class ForumController extends Controller
         }
 
         $keyword = trim((string) ($_GET['q'] ?? ''));
+        $sort = (string) ($_GET['sort'] ?? 'latest');
+        if (!in_array($sort, ['latest', 'popular', 'most_commented'], true)) {
+            $sort = 'latest';
+        }
 
-        $result = Post::paginatePublished($page, $perPage, $category, $keyword);
+        $result = Post::paginatePublished($page, $perPage, $category, $keyword, $sort);
         $paginator = new Paginator($result['total'], $page, $perPage);
 
         $queryParams = [];
@@ -33,6 +39,9 @@ class ForumController extends Controller
         }
         if ($keyword !== '') {
             $queryParams['q'] = $keyword;
+        }
+        if ($sort !== 'latest') {
+            $queryParams['sort'] = $sort;
         }
         $baseUrl = '/forum' . ($queryParams !== [] ? '?' . http_build_query($queryParams) : '');
 
@@ -46,6 +55,7 @@ class ForumController extends Controller
             'categories' => Post::CATEGORIES,
             'activeCategory' => $category,
             'keyword' => $keyword,
+            'sort' => $sort,
             'user' => $user,
             'canPost' => $this->canParticipate($user),
             'styles' => ['css/pages/forum.css'],
@@ -67,40 +77,21 @@ class ForumController extends Controller
             return;
         }
 
-        $viewed = $_SESSION['_viewed_posts'] ?? [];
-        if (!is_array($viewed)) {
-            $viewed = [];
-        }
-        if (!in_array($postId, $viewed, true)) {
-            Post::incrementViews($postId);
-            $viewed[] = $postId;
-            $_SESSION['_viewed_posts'] = $viewed;
-            $post['views'] = (int) $post['views'] + 1;
-        }
-
-        $liked = $_SESSION['_liked_posts'] ?? [];
-        $hasLiked = is_array($liked) && in_array($postId, $liked, true);
-
-        $allComments = Post::getComments($postId);
-        $rootComments = [];
-        $repliesByParent = [];
-        foreach ($allComments as $c) {
-            $parentId = (int) $c['parent_id'];
-            if ($parentId === 0) {
-                $rootComments[] = $c;
-            } else {
-                $repliesByParent[$parentId][] = $c;
-            }
-        }
-
         $user = auth();
+        $hasLiked = $user !== null && Post::hasLiked($postId, (int) $user['id']);
+
+        $commentsPerPage = max(1, (int) Config::get('forum.comments_per_page', 10));
+        $commentData = Post::paginateRootComments($postId, $commentsPerPage, 0);
+        $totalComments = Post::countComments($postId);
 
         View::render('forum/show', [
             'title' => $post['tieude'] . ' - Diễn đàn',
             'post' => $post,
-            'rootComments' => $rootComments,
-            'repliesByParent' => $repliesByParent,
-            'totalComments' => count($allComments),
+            'rootComments' => $commentData['roots'],
+            'repliesByParent' => $commentData['repliesByParent'],
+            'hasMoreComments' => $commentData['hasMore'],
+            'commentsPerPage' => $commentsPerPage,
+            'totalComments' => $totalComments,
             'hasLiked' => $hasLiked,
             'user' => $user,
             'canComment' => $this->canParticipate($user),
@@ -110,9 +101,79 @@ class ForumController extends Controller
         ]);
     }
 
+    public function comments(string $id): void
+    {
+        header('Content-Type: application/json; charset=UTF-8');
+
+        $postId = ctype_digit($id) ? (int) $id : 0;
+        if ($postId <= 0 || Post::findPublishedById($postId) === null) {
+            http_response_code(404);
+            echo json_encode(['error' => 'Bài viết không tồn tại.']);
+            return;
+        }
+
+        $offset = max(0, (int) ($_GET['offset'] ?? 0));
+        $limit = max(1, (int) Config::get('forum.comments_per_page', 10));
+        $commentData = Post::paginateRootComments($postId, $limit, $offset);
+
+        $user = auth();
+        $canComment = $this->canParticipate($user);
+        $isAdmin = $user !== null && (int) ($user['is_admin'] ?? 0) === 1;
+        $repliesByParent = $commentData['repliesByParent'];
+
+        ob_start();
+        foreach ($commentData['roots'] as $comment) {
+            View::render('forum/_comment_item', [
+                'post' => ['id' => $postId],
+                'comment' => $comment,
+                'replies' => $repliesByParent[(int) $comment['id']] ?? [],
+                'user' => $user,
+                'canComment' => $canComment,
+                'isAdmin' => $isAdmin,
+            ], null);
+        }
+        $html = (string) ob_get_clean();
+
+        echo json_encode([
+            'html' => $html,
+            'has_more' => $commentData['hasMore'],
+            'next_offset' => $offset + count($commentData['roots']),
+        ]);
+    }
+
+    public function create(): void
+    {
+        $user = auth();
+        if (!$this->canParticipate($user)) {
+            Flash::error('Tài khoản cần mở thành viên (Active) mới có thể đăng bài.');
+            $this->redirect('/forum');
+            return;
+        }
+
+        $isAdmin = (int) ($user['is_admin'] ?? 0) === 1;
+        $dailyLimit = max(1, (int) Config::get('forum.daily_post_limit', 1));
+        if (!$isAdmin && Post::countTodayByAccount((int) $user['id']) >= $dailyLimit) {
+            Flash::error("Mỗi ngày bạn chỉ được đăng tối đa {$dailyLimit} bài viết.");
+            $this->redirect('/forum');
+            return;
+        }
+
+        View::render('forum/create', [
+            'title' => 'Tạo bài viết mới - Diễn đàn',
+            'categories' => Post::CATEGORIES,
+            'user' => $user,
+            'isAdmin' => $isAdmin,
+            'contentMin' => (int) Config::get('forum.content_min', 10),
+            'contentMax' => (int) Config::get('forum.content_max', 5000),
+            'styles' => [
+                'css/pages/forum.css',
+            ],
+            'scripts' => $isAdmin ? ['js/pages/forum-editor.js'] : [],
+        ]);
+    }
+
     public function store(): void
     {
-
         $user = auth();
         if (!$this->canParticipate($user)) {
             Flash::error('Tài khoản cần mở thành viên (Active) mới có thể đăng bài.');
@@ -121,14 +182,20 @@ class ForumController extends Controller
         }
 
         $title = trim((string) ($_POST['tieude'] ?? ''));
-        $content = trim((string) ($_POST['noidung'] ?? ''));
+        $rawHtml = trim((string) ($_POST['noidung'] ?? ''));
         $category = (int) ($_POST['theloai'] ?? 4);
 
-        if (!array_key_exists($category, Post::CATEGORIES)) {
-            $category = 4;
-        }
         $isAdmin = (int) ($user['is_admin'] ?? 0) === 1;
-        if ($category === 0 && !$isAdmin) {
+        $dailyLimit = max(1, (int) Config::get('forum.daily_post_limit', 1));
+        if (!$isAdmin && Post::countTodayByAccount((int) $user['id']) >= $dailyLimit) {
+            Flash::error("Mỗi ngày bạn chỉ được đăng tối đa {$dailyLimit} bài viết.");
+            $this->redirect('/forum');
+            return;
+        }
+
+        if (!$isAdmin) {
+            $category = 4;
+        } elseif (!array_key_exists($category, Post::CATEGORIES)) {
             $category = 4;
         }
 
@@ -138,23 +205,136 @@ class ForumController extends Controller
         $contentMax = (int) Config::get('forum.content_max', 5000);
 
         $titleLen = mb_strlen($title, 'UTF-8');
-        $contentLen = mb_strlen($content, 'UTF-8');
-
         if ($titleLen < $titleMin || $titleLen > $titleMax) {
             Flash::error("Tiêu đề phải từ {$titleMin} đến {$titleMax} ký tự.");
-            $this->redirect('/forum');
+            $this->redirect('/forum/create');
             return;
         }
 
-        if ($contentLen < $contentMin || $contentLen > $contentMax) {
+        if (mb_strlen($rawHtml, 'UTF-8') > 30000) {
+            Flash::error('Dung lượng bài viết vượt quá giới hạn cho phép.');
+            $this->redirect('/forum/create');
+            return;
+        }
+
+        $cleanHtml = $isAdmin
+            ? HtmlSanitizer::clean($rawHtml)
+            : nl2br(e($rawHtml), false);
+        $plainText = trim(html_entity_decode(strip_tags($cleanHtml), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $plainLen = mb_strlen($plainText, 'UTF-8');
+
+        if ($plainLen < $contentMin || $plainLen > $contentMax) {
             Flash::error("Nội dung bài viết phải từ {$contentMin} đến {$contentMax} ký tự.");
-            $this->redirect('/forum');
+            $this->redirect('/forum/create');
             return;
         }
 
-        $postId = Post::create((int) $user['id'], null, $title, $content, $category);
+        if (ContentFilter::containsProfanity($title) || ContentFilter::containsProfanity($plainText)) {
+            Flash::error('Tiêu đề hoặc nội dung chứa từ ngữ vi phạm tiêu chuẩn cộng đồng.');
+            $this->redirect('/forum/create');
+            return;
+        }
+
+        $postId = Post::create((int) $user['id'], null, $title, $cleanHtml, $category);
         Flash::success('Đăng bài viết thành công.');
         $this->redirect('/forum/' . $postId);
+    }
+
+    public function uploadImage(): void
+    {
+        header('Content-Type: application/json; charset=UTF-8');
+
+        $user = auth();
+        if (!$this->canParticipate($user)) {
+            http_response_code(403);
+            echo json_encode(['error' => 'Tài khoản chưa đủ quyền tải ảnh lên.']);
+            return;
+        }
+
+        if (empty($_FILES['image']) || !is_array($_FILES['image'])) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Không tìm thấy tệp ảnh.']);
+            return;
+        }
+
+        $file = $_FILES['image'];
+        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Tải ảnh lên thất bại.']);
+            return;
+        }
+
+        if ((int) ($file['size'] ?? 0) > 2 * 1024 * 1024) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Ảnh vượt quá giới hạn 2MB.']);
+            return;
+        }
+
+        $tmpPath = (string) ($file['tmp_name'] ?? '');
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mime = $finfo ? finfo_file($finfo, $tmpPath) : '';
+        if ($finfo) {
+            finfo_close($finfo);
+        }
+
+        $mimeMap = [
+            'image/jpeg' => 'jpg',
+            'image/png'  => 'png',
+            'image/webp' => 'webp',
+            'image/gif'  => 'gif',
+        ];
+        if (!isset($mimeMap[$mime])) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Chỉ hỗ trợ ảnh JPG, PNG, WEBP hoặc GIF.']);
+            return;
+        }
+
+        $ext = $mimeMap[$mime];
+        $subDir = date('Y/m');
+        $targetDir = dirname(__DIR__, 2) . '/public/uploads/forum/' . $subDir;
+        if (!is_dir($targetDir) && !mkdir($targetDir, 0755, true) && !is_dir($targetDir)) {
+            http_response_code(500);
+            echo json_encode(['error' => 'Không thể tạo thư mục lưu ảnh.']);
+            return;
+        }
+
+        $filename = bin2hex(random_bytes(16)) . '.' . $ext;
+        $targetPath = $targetDir . '/' . $filename;
+
+        $saved = false;
+        if ($ext === 'gif') {
+            $saved = move_uploaded_file($tmpPath, $targetPath);
+        } elseif ($ext === 'jpg' && function_exists('imagecreatefromjpeg')) {
+            $img = @imagecreatefromjpeg($tmpPath);
+            if ($img) {
+                $saved = imagejpeg($img, $targetPath, 88);
+                imagedestroy($img);
+            }
+        } elseif ($ext === 'png' && function_exists('imagecreatefrompng')) {
+            $img = @imagecreatefrompng($tmpPath);
+            if ($img) {
+                imagealphablending($img, false);
+                imagesavealpha($img, true);
+                $saved = imagepng($img, $targetPath, 6);
+                imagedestroy($img);
+            }
+        } elseif ($ext === 'webp' && function_exists('imagecreatefromwebp')) {
+            $img = @imagecreatefromwebp($tmpPath);
+            if ($img) {
+                $saved = imagewebp($img, $targetPath, 88);
+                imagedestroy($img);
+            }
+        } else {
+            $saved = move_uploaded_file($tmpPath, $targetPath);
+        }
+
+        if (!$saved) {
+            http_response_code(500);
+            echo json_encode(['error' => 'Không thể xử lý tệp ảnh.']);
+            return;
+        }
+
+        echo json_encode(['url' => url('uploads/forum/' . $subDir . '/' . $filename)]);
     }
 
     public function comment(string $id): void
@@ -190,6 +370,12 @@ class ForumController extends Controller
             return;
         }
 
+        if (ContentFilter::containsProfanity($content)) {
+            Flash::error('Bình luận chứa từ ngữ vi phạm tiêu chuẩn cộng đồng.');
+            $this->redirect('/forum/' . $postId . '#comments');
+            return;
+        }
+
         $parentId = (int) ($_POST['parent_id'] ?? 0);
         if ($parentId > 0) {
             $validParent = Post::findValidParentComment($parentId, $postId);
@@ -204,32 +390,45 @@ class ForumController extends Controller
 
         Post::createComment($postId, (int) $user['id'], null, $content, $parentId);
         Flash::success('Đã gửi bình luận.');
-        $this->redirect('/forum/' . $postId);
+        $this->redirect('/forum/' . $postId . '#comments');
     }
 
     public function like(string $id): void
     {
         $postId = ctype_digit($id) ? (int) $id : 0;
+        $isAjax = strtolower((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest'
+            || str_contains(strtolower((string) ($_SERVER['HTTP_ACCEPT'] ?? '')), 'application/json');
+
         if ($postId <= 0) {
+            if ($isAjax) {
+                header('Content-Type: application/json; charset=UTF-8');
+                http_response_code(400);
+                echo json_encode(['error' => 'Bài viết không hợp lệ.']);
+                return;
+            }
             $this->redirect('/forum');
             return;
         }
 
+        $user = auth();
         $post = Post::findPublishedById($postId);
-        if ($post === null) {
+        if ($user === null || $post === null) {
+            if ($isAjax) {
+                header('Content-Type: application/json; charset=UTF-8');
+                http_response_code(404);
+                echo json_encode(['error' => 'Bài viết không tồn tại.']);
+                return;
+            }
             $this->redirect('/forum');
             return;
         }
 
-        $liked = $_SESSION['_liked_posts'] ?? [];
-        if (!is_array($liked)) {
-            $liked = [];
-        }
+        $result = Post::toggleLike($postId, (int) $user['id']);
 
-        if (!in_array($postId, $liked, true)) {
-            Post::incrementLikes($postId);
-            $liked[] = $postId;
-            $_SESSION['_liked_posts'] = $liked;
+        if ($isAjax) {
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode($result);
+            return;
         }
 
         $this->redirect('/forum/' . $postId);
@@ -306,7 +505,7 @@ class ForumController extends Controller
         }
 
         Flash::success('Đã xóa bình luận.');
-        $this->redirect('/forum/' . $postId);
+        $this->redirect('/forum/' . $postId . '#comments');
     }
 
     private function canParticipate(?array $user): bool

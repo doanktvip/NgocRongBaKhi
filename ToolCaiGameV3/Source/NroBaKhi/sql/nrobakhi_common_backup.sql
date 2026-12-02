@@ -13445,7 +13445,8 @@ CREATE TABLE `account` (
   `xsrf_token` varchar(255) DEFAULT NULL COMMENT 'CSRF Token Web',
   `newpass` varchar(100) DEFAULT NULL COMMENT 'Mật khẩu tạm thời quên pass',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE KEY `username` (`username`) USING BTREE
+  UNIQUE KEY `username` (`username`) USING BTREE,
+  UNIQUE KEY `idx_account_email` (`email`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC;
 
 INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`) VALUES
@@ -13501,7 +13502,6 @@ CREATE TABLE `posts` (
   `ghimbai` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1: Ghim bài lên đầu diễn đàn, 0: Bài viết thường',
   `image` varchar(255) DEFAULT NULL COMMENT 'Link ảnh bìa / Thumbnail bài viết',
   `trangthai` tinyint(2) NOT NULL DEFAULT 0 COMMENT '0: Công khai, 1: Chờ duyệt, -1: Ẩn/Khóa',
-  `views` int(11) NOT NULL DEFAULT 0 COMMENT 'Tổng lượt xem bài viết',
   `likes` int(11) NOT NULL DEFAULT 0 COMMENT 'Tổng lượt thích bài viết',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
@@ -13625,3 +13625,9 @@ UNLOCK TABLES;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+CREATE TABLE IF NOT EXISTS `post_likes` (
+  `post_id` int(11) NOT NULL,
+  `account_id` int(11) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`post_id`, `account_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

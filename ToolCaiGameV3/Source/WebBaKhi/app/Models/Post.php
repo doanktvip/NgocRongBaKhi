@@ -29,7 +29,8 @@ class Post
         int $page,
         int $perPage = 10,
         ?int $category = null,
-        string $keyword = ''
+        string $keyword = '',
+        string $sort = 'latest'
     ): array {
         $pdo = Database::getInstance();
         $page = max(1, $page);
@@ -58,14 +59,20 @@ class Post
         $countStmt->execute();
         $total = (int) $countStmt->fetchColumn();
 
+        $orderBy = match ($sort) {
+            'popular' => 'p.ghimbai DESC, (p.likes + comment_count * 2) DESC, p.id DESC',
+            'most_commented' => 'p.ghimbai DESC, comment_count DESC, p.id DESC',
+            default => 'p.ghimbai DESC, p.id DESC',
+        };
+
         $sql = "SELECT p.id, p.account_id, p.player_id, p.tieude, p.noidung, p.theloai,
-                       p.ghimbai, p.image, p.views, p.likes, p.created_at,
+                       p.ghimbai, p.image, p.likes, p.created_at,
                        a.username, a.is_admin,
                        (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comment_count
                 FROM posts p
                 INNER JOIN account a ON a.id = p.account_id
                 {$where}
-                ORDER BY p.ghimbai DESC, p.id DESC
+                ORDER BY {$orderBy}
                 LIMIT ? OFFSET ?";
 
         $stmt = $pdo->prepare($sql);
@@ -99,18 +106,49 @@ class Post
         return is_array($row) ? $row : null;
     }
 
-    public static function incrementViews(int $id): void
+    public static function hasLiked(int $postId, int $accountId): bool
     {
         $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('UPDATE posts SET views = views + 1 WHERE id = ?');
-        $stmt->execute([$id]);
+        $stmt = $pdo->prepare('SELECT 1 FROM post_likes WHERE post_id = ? AND account_id = ? LIMIT 1');
+        $stmt->execute([$postId, $accountId]);
+
+        return $stmt->fetchColumn() !== false;
     }
 
-    public static function incrementLikes(int $id): void
+    /**
+     * Toggle thích/bỏ thích bài viết theo tài khoản, đồng bộ bộ đếm likes trong transaction.
+     *
+     * @return array{liked: bool, likes: int}
+     */
+    public static function toggleLike(int $postId, int $accountId): array
     {
-        $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('UPDATE posts SET likes = likes + 1 WHERE id = ?');
-        $stmt->execute([$id]);
+        return Database::transaction(function (PDO $pdo) use ($postId, $accountId): array {
+            $check = $pdo->prepare('SELECT 1 FROM post_likes WHERE post_id = ? AND account_id = ? LIMIT 1');
+            $check->execute([$postId, $accountId]);
+            $alreadyLiked = $check->fetchColumn() !== false;
+
+            if ($alreadyLiked) {
+                $del = $pdo->prepare('DELETE FROM post_likes WHERE post_id = ? AND account_id = ?');
+                $del->execute([$postId, $accountId]);
+
+                $upd = $pdo->prepare('UPDATE posts SET likes = GREATEST(0, likes - 1) WHERE id = ?');
+                $upd->execute([$postId]);
+                $liked = false;
+            } else {
+                $ins = $pdo->prepare('INSERT INTO post_likes (post_id, account_id) VALUES (?, ?)');
+                $ins->execute([$postId, $accountId]);
+
+                $upd = $pdo->prepare('UPDATE posts SET likes = likes + 1 WHERE id = ?');
+                $upd->execute([$postId]);
+                $liked = true;
+            }
+
+            $countStmt = $pdo->prepare('SELECT likes FROM posts WHERE id = ? LIMIT 1');
+            $countStmt->execute([$postId]);
+            $likes = (int) $countStmt->fetchColumn();
+
+            return ['liked' => $liked, 'likes' => $likes];
+        });
     }
 
     public static function togglePin(int $id): bool
@@ -129,6 +167,73 @@ class Post
         $stmt->execute([$id]);
 
         return $stmt->rowCount() > 0;
+    }
+
+    public static function countComments(int $postId): int
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM comments WHERE post_id = ?');
+        $stmt->execute([$postId]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    /**
+     * Phân trang bình luận gốc (parent_id = 0) kèm toàn bộ reply con của chúng.
+     *
+     * @return array{roots: array, repliesByParent: array, hasMore: bool}
+     */
+    public static function paginateRootComments(int $postId, int $limit = 10, int $offset = 0): array
+    {
+        $pdo = Database::getInstance();
+        $limit = max(1, min(50, $limit));
+        $offset = max(0, $offset);
+
+        $stmt = $pdo->prepare(
+            'SELECT c.id, c.post_id, c.account_id, c.player_id, c.parent_id,
+                    c.noidung, c.image, c.created_at,
+                    a.username, a.is_admin
+             FROM comments c
+             INNER JOIN account a ON a.id = c.account_id
+             WHERE c.post_id = ? AND c.parent_id = 0
+             ORDER BY c.id ASC
+             LIMIT ? OFFSET ?'
+        );
+        $stmt->bindValue(1, $postId, PDO::PARAM_INT);
+        $stmt->bindValue(2, $limit + 1, PDO::PARAM_INT);
+        $stmt->bindValue(3, $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $rows = $stmt->fetchAll() ?: [];
+        $hasMore = count($rows) > $limit;
+        if ($hasMore) {
+            array_pop($rows);
+        }
+
+        $repliesByParent = [];
+        if ($rows !== []) {
+            $parentIds = array_map(static fn (array $r): int => (int) $r['id'], $rows);
+            $placeholders = implode(',', array_fill(0, count($parentIds), '?'));
+            $replyStmt = $pdo->prepare(
+                "SELECT c.id, c.post_id, c.account_id, c.player_id, c.parent_id,
+                        c.noidung, c.image, c.created_at,
+                        a.username, a.is_admin
+                 FROM comments c
+                 INNER JOIN account a ON a.id = c.account_id
+                 WHERE c.post_id = ? AND c.parent_id IN ({$placeholders})
+                 ORDER BY c.id ASC"
+            );
+            $replyStmt->execute(array_merge([$postId], $parentIds));
+            foreach ($replyStmt->fetchAll() ?: [] as $reply) {
+                $repliesByParent[(int) $reply['parent_id']][] = $reply;
+            }
+        }
+
+        return [
+            'roots' => $rows,
+            'repliesByParent' => $repliesByParent,
+            'hasMore' => $hasMore,
+        ];
     }
 
     public static function getComments(int $postId): array
@@ -185,15 +290,28 @@ class Post
             return null;
         }
 
-        if ((int) $comment['parent_id'] === 0) {
-            $delReplies = $pdo->prepare('DELETE FROM comments WHERE parent_id = ?');
-            $delReplies->execute([$commentId]);
-        }
+        return Database::transaction(function (PDO $pdo) use ($commentId, $comment): int {
+            if ((int) $comment['parent_id'] === 0) {
+                $delReplies = $pdo->prepare('DELETE FROM comments WHERE parent_id = ?');
+                $delReplies->execute([$commentId]);
+            }
 
-        $del = $pdo->prepare('DELETE FROM comments WHERE id = ?');
-        $del->execute([$commentId]);
+            $del = $pdo->prepare('DELETE FROM comments WHERE id = ?');
+            $del->execute([$commentId]);
 
-        return (int) $comment['post_id'];
+            return (int) $comment['post_id'];
+        });
+    }
+
+    public static function countTodayByAccount(int $accountId): int
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare(
+            'SELECT COUNT(*) FROM posts WHERE account_id = ? AND created_at >= CURDATE() AND trangthai != -1'
+        );
+        $stmt->execute([$accountId]);
+
+        return (int) $stmt->fetchColumn();
     }
 
     public static function create(

@@ -41,8 +41,8 @@
         "forgot_ip_window_sec": 600,
         "forgot_email_max": 1,
         "forgot_email_window_sec": 60,
-        "sensitive_max": 10,
-        "sensitive_window_sec": 60
+        "sensitive_max": 5,
+        "sensitive_window_sec": 600
     },
     "pagination": {
         "home_per_page": 6,
@@ -55,6 +55,8 @@
     },
     "forum": {
         "per_page": 10,
+        "comments_per_page": 10,
+        "daily_post_limit": 1,
         "title_min": 5,
         "title_max": 120,
         "content_min": 10,

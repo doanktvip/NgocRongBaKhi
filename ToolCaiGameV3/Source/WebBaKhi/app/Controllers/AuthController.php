@@ -19,6 +19,10 @@ class AuthController extends Controller
 {
     public function showLogin(): void
     {
+        $redirect = (string) Request::query('redirect', '');
+        if ($redirect !== '' && str_starts_with($redirect, '/') && !str_starts_with($redirect, '//')) {
+            $_SESSION['_login_redirect'] = $redirect;
+        }
         $errors      = Session::get('_login_errors', []);
         $oldUsername = (string) Session::get('_login_old_username', '');
         $oldRemember = (bool) Session::get('_login_old_remember', false);
@@ -103,8 +107,14 @@ class AuthController extends Controller
         CaptchaService::clearLoginFails();
         AuthService::loginAccount($account, $remember);
 
+        $redirect = (string) ($_SESSION['_login_redirect'] ?? '/');
+        unset($_SESSION['_login_redirect']);
+        if (!str_starts_with($redirect, '/') || str_starts_with($redirect, '//')) {
+            $redirect = '/';
+        }
+
         Flash::success('Đăng nhập thành công! Chào mừng ' . $account['username'] . '.');
-        $this->redirect('/');
+        $this->redirect($redirect);
     }
 
     public function showRegister(): void
@@ -283,13 +293,18 @@ class AuthController extends Controller
             $sent = MailService::send($email, "Khôi phục mật khẩu — {$brand}", $body);
             if (!$sent) {
                 Account::updateResetToken($accountId, null);
+                $_SESSION['_reset_watch'] = [
+                    'uid'   => 0,
+                    'token' => '',
+                    'email' => $email,
+                ];
+            } else {
+                $_SESSION['_reset_watch'] = [
+                    'uid'   => $accountId,
+                    'token' => $rawToken,
+                    'email' => $email,
+                ];
             }
-
-            $_SESSION['_reset_watch'] = [
-                'uid'   => $accountId,
-                'token' => $rawToken,
-                'email' => $email,
-            ];
         } else {
             $_SESSION['_reset_watch'] = [
                 'uid'   => 0,

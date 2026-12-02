@@ -48,6 +48,17 @@
     background: var(--surface);
 }
 
+.btn--danger {
+    background: rgba(220, 38, 38, 0.16);
+    color: #fca5a5;
+    border-color: rgba(220, 38, 38, 0.45);
+}
+
+.btn--danger:hover {
+    background: rgba(220, 38, 38, 0.28);
+    border-color: rgba(239, 68, 68, 0.7);
+}
+
 .btn--full {
     width: 100%;
 }
@@ -132,6 +143,12 @@
     background: rgba(220, 38, 38, 0.14);
     border-color: rgba(220, 38, 38, 0.4);
     color: #fca5a5;
+}
+
+.alert--info {
+    background: rgba(59, 130, 246, 0.14);
+    border-color: rgba(59, 130, 246, 0.4);
+    color: #93c5fd;
 }
 
 /* ===== TABLE RESPONSIVE (BXH, Lịch sử nạp, Admin) ===== */

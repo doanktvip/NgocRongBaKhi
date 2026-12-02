@@ -45,10 +45,13 @@ Router::group(['prefix' => '/account', 'middleware' => AuthMiddleware::class], f
 
 // Diễn đàn
 Router::get('/forum', [ForumController::class, 'index']);
+Router::get('/forum/create', [ForumController::class, 'create'], [AuthMiddleware::class]);
+Router::post('/forum/upload-image', [ForumController::class, 'uploadImage'], [AuthMiddleware::class, RateLimitMiddleware::sensitive()]);
 Router::get('/forum/{id}', [ForumController::class, 'show']);
+Router::get('/forum/{id}/comments', [ForumController::class, 'comments']);
 Router::post('/forum', [ForumController::class, 'store'], [AuthMiddleware::class, RateLimitMiddleware::sensitive()]);
 Router::post('/forum/{id}/comment', [ForumController::class, 'comment'], [AuthMiddleware::class, RateLimitMiddleware::sensitive()]);
-Router::post('/forum/{id}/like', [ForumController::class, 'like'], [AuthMiddleware::class]);
+Router::post('/forum/{id}/like', [ForumController::class, 'like'], [AuthMiddleware::class, RateLimitMiddleware::sensitive()]);
 Router::post('/forum/{id}/pin', [ForumController::class, 'pin'], [AdminMiddleware::class]);
 Router::post('/forum/{id}/delete', [ForumController::class, 'delete'], [AuthMiddleware::class]);
 Router::post('/forum/comment/{commentId}/delete', [ForumController::class, 'deleteComment'], [AuthMiddleware::class]);
