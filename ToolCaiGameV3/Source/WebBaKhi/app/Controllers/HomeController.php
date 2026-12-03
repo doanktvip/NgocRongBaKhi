@@ -8,7 +8,7 @@ use App\Core\Logger;
 use App\Core\Paginator;
 use App\Core\Request;
 use App\Core\Settings;
-use App\Models\Post;
+use App\Repositories\PostRepository;
 use Throwable;
 
 class HomeController extends Controller
@@ -23,7 +23,7 @@ class HomeController extends Controller
         $notifies = [];
 
         try {
-            $postsResult = Post::paginatePublished($page, $perPage);
+            $postsResult = PostRepository::paginatePublished($page, $perPage);
             $pdo = Database::getInstance();
             $events = $pdo->query('SELECT name, title FROM event WHERE is_active = 1 ORDER BY id ASC')->fetchAll() ?: [];
             $notifies = $pdo->query('SELECT id, name, text FROM notify ORDER BY id DESC LIMIT 5')->fetchAll() ?: [];

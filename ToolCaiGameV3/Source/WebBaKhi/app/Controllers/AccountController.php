@@ -10,8 +10,8 @@ use App\Core\Request;
 use App\Core\Session;
 use App\Core\Validator;
 use App\Core\View;
-use App\Models\Account;
-use App\Models\Player;
+use App\Repositories\AccountRepository;
+use App\Repositories\PlayerRepository;
 use App\Services\AuthService;
 use App\Services\MailService;
 use App\Services\PlayerJsonParser;
@@ -27,7 +27,7 @@ class AccountController extends Controller
     {
         $sessionUser = auth();
         $accountId   = (int) ($sessionUser['id'] ?? 0);
-        $account     = Account::findById($accountId);
+        $account     = AccountRepository::findById($accountId);
 
         if (!$account) {
             AuthService::logout();
@@ -49,7 +49,7 @@ class AccountController extends Controller
 
         $serverUnavailable = false;
         try {
-            $playerRow = Player::findBasicByAccountId($accountId, $selectedServerId);
+            $playerRow = PlayerRepository::findBasicByAccountId($accountId, $selectedServerId);
         } catch (\Throwable $e) {
             Logger::warning("Không thể tải nhân vật (account #{$accountId}, server #{$selectedServerId}): " . $e->getMessage());
             $playerRow = null;
@@ -63,7 +63,7 @@ class AccountController extends Controller
             'gender' => $gender,
         ] : null;
 
-        $transfers = Account::getRecentTransfers($accountId, (int) config('pagination.recent_transfers_limit', 5));
+        $transfers = AccountRepository::getRecentTransfers($accountId, (int) config('pagination.recent_transfers_limit', 5));
 
         $passwordErrors = Session::get('_acc_pass_errors', []);
         $emailErrors    = Session::get('_acc_email_errors', []);
@@ -113,7 +113,7 @@ class AccountController extends Controller
             ]
         );
 
-        $account = Account::findById($accountId);
+        $account = AccountRepository::findById($accountId);
         if (!$account) {
             AuthService::logout();
             $this->redirect('/login');
@@ -126,8 +126,8 @@ class AccountController extends Controller
         }
 
         if ($validator->passes()) {
-            if (AuthService::isWeakPassword($newPass)) {
-                $validator->addError('new_password', 'Mật khẩu mới quá yếu, vui lòng chọn mật khẩu khác.');
+            if (AuthService::isWeakPassword($newPass, (string) ($account['username'] ?? ''))) {
+                $validator->addError('new_password', 'Mật khẩu mới quá yếu hoặc trùng tên đăng nhập, vui lòng chọn mật khẩu khác.');
             }
             if (!AuthService::verifyPassword($currentPass, (string) $account['password'])) {
                 $validator->addError('current_password', 'Mật khẩu hiện tại không chính xác.');
@@ -142,8 +142,8 @@ class AccountController extends Controller
             return;
         }
 
-        Account::updatePassword($accountId, AuthService::hashPassword($newPass));
-        Account::clearWebTokens($accountId);
+        AccountRepository::updatePassword($accountId, AuthService::hashPassword($newPass));
+        AccountRepository::clearWebTokens($accountId);
         AuthService::clearRememberCookie();
         Session::regenerate();
 
@@ -172,7 +172,7 @@ class AccountController extends Controller
             ]
         );
 
-        $account = Account::findById($accountId);
+        $account = AccountRepository::findById($accountId);
         if (!$account) {
             AuthService::logout();
             $this->redirect('/login');
@@ -185,12 +185,9 @@ class AccountController extends Controller
         }
 
         if ($validator->passes()) {
-            if (AuthService::isWeakPassword($newPass)) {
-                $validator->addError('new_password', 'Mật khẩu mới quá yếu, vui lòng chọn mật khẩu khác.');
-            }
             if (!AuthService::verifyPassword($currentPass, (string) $account['password'])) {
                 $validator->addError('email_current_password', 'Mật khẩu hiện tại không chính xác.');
-            } elseif (Account::existsByEmailExceptId($newEmail, $accountId)) {
+            } elseif (AccountRepository::existsByEmailExceptId($newEmail, $accountId)) {
                 $validator->addError('email', 'Địa chỉ email này đã được tài khoản khác sử dụng.');
             }
         }
@@ -203,7 +200,7 @@ class AccountController extends Controller
         }
 
         try {
-            Account::updateEmail($accountId, $newEmail);
+            AccountRepository::updateEmail($accountId, $newEmail);
         } catch (\PDOException $e) {
             if ((string) $e->getCode() === '23000') {
                 Session::set('_acc_email_errors', ['email' => ['Địa chỉ email này đã được sử dụng.']]);
@@ -227,7 +224,7 @@ class AccountController extends Controller
         $accountId = (int) (auth()['id'] ?? 0);
         $cost      = $this->activationCost();
         $costText  = number_format($cost, 0, ',', '.') . ' đ';
-        $result    = Account::activateMembership($accountId, $cost);
+        $result    = AccountRepository::activateMembership($accountId, $cost);
 
         if ($result === 'not_found') {
             AuthService::logout();
@@ -267,7 +264,7 @@ class AccountController extends Controller
     {
         $sessionUser = auth();
         $accountId   = (int) ($sessionUser['id'] ?? 0);
-        $account     = Account::findById($accountId);
+        $account     = AccountRepository::findById($accountId);
 
         if (!$account) {
             AuthService::logout();
@@ -317,11 +314,11 @@ class AccountController extends Controller
             return;
         }
 
-        Account::updatePin($accountId, AuthService::hashPassword($newPin));
+        AccountRepository::updatePin($accountId, AuthService::hashPassword($newPin));
         AuthService::markPinVerified();
         if ((int) ($account['is_admin'] ?? 0) === 1) {
             AuthService::markAdminPinVerified();
-            Account::updatePinUnlocked($accountId, 0);
+            AccountRepository::updatePinUnlocked($accountId, 0);
         }
 
         Logger::info(!empty($account['pin']) ? 'Đổi mã PIN thành công' : 'Cài đặt mã PIN mới thành công', $auditCtx);
@@ -333,7 +330,7 @@ class AccountController extends Controller
     {
         $sessionUser = auth();
         $accountId   = (int) ($sessionUser['id'] ?? 0);
-        $account     = Account::findById($accountId);
+        $account     = AccountRepository::findById($accountId);
 
         if (!$account || empty($account['pin'])) {
             $this->redirect('/account#security');
@@ -373,7 +370,7 @@ class AccountController extends Controller
     {
         $sessionUser = auth();
         $accountId   = (int) ($sessionUser['id'] ?? 0);
-        $account     = Account::findById($accountId);
+        $account     = AccountRepository::findById($accountId);
 
         if (!$account || empty($account['pin'])) {
             $this->redirect('/account#security');
@@ -394,7 +391,7 @@ class AccountController extends Controller
         $auditCtx = ['account_id' => $accountId, 'username' => $account['username'], 'ip' => Request::ip()];
 
         if ((int) ($account['is_admin'] ?? 0) === 1) {
-            Account::updatePinUnlocked($accountId, 0);
+            AccountRepository::updatePinUnlocked($accountId, 0);
             Flash::error('Tài khoản Admin luôn khóa PIN mặc định trong game.');
             $this->redirect('/account#security');
             return;
@@ -409,11 +406,11 @@ class AccountController extends Controller
                 $this->redirect('/account#security');
                 return;
             }
-            Account::updatePinUnlocked($accountId, 1);
+            AccountRepository::updatePinUnlocked($accountId, 1);
             Logger::info('Mở khóa PIN trong game từ web', $auditCtx);
             Flash::success('Đã mở khóa PIN trong game.');
         } else {
-            Account::updatePinUnlocked($accountId, 0);
+            AccountRepository::updatePinUnlocked($accountId, 0);
             Logger::info('Khóa PIN trong game từ web', $auditCtx);
             Flash::success('Đã khóa PIN trong game.');
         }
@@ -424,7 +421,7 @@ class AccountController extends Controller
     public function showAdminPin(): void
     {
         $sessionUser = auth();
-        $account     = Account::findById((int) ($sessionUser['id'] ?? 0));
+        $account     = AccountRepository::findById((int) ($sessionUser['id'] ?? 0));
         if (!$account || (int) ($account['is_admin'] ?? 0) !== 1) {
             $this->redirect('/');
             return;
@@ -445,7 +442,7 @@ class AccountController extends Controller
     {
         $sessionUser = auth();
         $accountId   = (int) ($sessionUser['id'] ?? 0);
-        $account     = Account::findById($accountId);
+        $account     = AccountRepository::findById($accountId);
         if (!$account || (int) ($account['is_admin'] ?? 0) !== 1 || empty($account['pin'])) {
             $this->redirect('/');
             return;
@@ -477,7 +474,7 @@ class AccountController extends Controller
     {
         $sessionUser = auth();
         $accountId   = (int) ($sessionUser['id'] ?? 0);
-        $account     = Account::findById($accountId);
+        $account     = AccountRepository::findById($accountId);
 
         if (!$account || empty($account['pin'])) {
             $this->redirect('/account#security');
@@ -496,7 +493,7 @@ class AccountController extends Controller
         $rawToken = bin2hex(random_bytes(32));
         $tokenHash = hash('sha256', $rawToken);
 
-        Account::updatePinResetRequest($accountId, $tokenHash, $resetAt);
+        AccountRepository::updatePinResetRequest($accountId, $tokenHash, $resetAt);
 
         $baseUrl = rtrim((string) env('APP_URL', 'http://localhost'), '/');
         $cancelUrl = $baseUrl . '/pin-reset/cancel?uid=' . $accountId . '&token=' . urlencode($rawToken);
@@ -514,7 +511,7 @@ class AccountController extends Controller
 
         $sent = MailService::send($email, "Cảnh báo: Yêu cầu gỡ mã PIN — {$brand}", $body);
         if (!$sent) {
-            Account::clearPinReset($accountId);
+            AccountRepository::clearPinReset($accountId);
             Flash::error('Không thể gửi email xác nhận lúc này. Vui lòng thử lại sau.');
             $this->redirect('/account#security');
             return;
@@ -533,7 +530,7 @@ class AccountController extends Controller
     {
         $sessionUser = auth();
         $accountId   = (int) ($sessionUser['id'] ?? 0);
-        $account     = Account::findById($accountId);
+        $account     = AccountRepository::findById($accountId);
 
         if (!$account || empty($account['pin'])) {
             $this->redirect('/account#security');
@@ -547,7 +544,7 @@ class AccountController extends Controller
             return;
         }
 
-        Account::clearPinReset($accountId);
+        AccountRepository::clearPinReset($accountId);
         Logger::info('Hủy yêu cầu gỡ mã PIN trên trang tài khoản', [
             'account_id' => $accountId,
             'username'   => $account['username'],
@@ -561,7 +558,7 @@ class AccountController extends Controller
     {
         $sessionUser = auth();
         $accountId   = (int) ($sessionUser['id'] ?? 0);
-        $account     = Account::findById($accountId);
+        $account     = AccountRepository::findById($accountId);
 
         if (!$account || empty($account['pin_reset_token']) || empty($account['pin_reset_at'])) {
             $this->redirect('/account#security');
@@ -574,7 +571,7 @@ class AccountController extends Controller
             return;
         }
 
-        Account::clearPinResetAndPin($accountId);
+        AccountRepository::clearPinResetAndPin($accountId);
         AuthService::clearPinSession();
         Logger::info('Hoàn tất gỡ mã PIN sau thời gian chờ', [
             'account_id' => $accountId,
@@ -616,7 +613,7 @@ class AccountController extends Controller
             return;
         }
 
-        $account = Account::findById((int) $uid);
+        $account = AccountRepository::findById((int) $uid);
         $storedHash = (string) ($account['pin_reset_token'] ?? '');
         if (!$account || $storedHash === '' || !hash_equals($storedHash, hash('sha256', $token))) {
             Flash::error('Yêu cầu gỡ mã PIN không tồn tại hoặc đã được xử lý.');
@@ -624,7 +621,7 @@ class AccountController extends Controller
             return;
         }
 
-        Account::clearPinReset((int) $uid);
+        AccountRepository::clearPinReset((int) $uid);
         Logger::warning('Hủy yêu cầu gỡ mã PIN từ link email', [
             'account_id' => (int) $uid,
             'username'   => $account['username'],
@@ -638,7 +635,7 @@ class AccountController extends Controller
     {
         $sessionUser = auth();
         $accountId   = (int) ($sessionUser['id'] ?? 0);
-        $account     = Account::findById($accountId);
+        $account     = AccountRepository::findById($accountId);
 
         if (!$account) {
             $this->redirect('/login');
@@ -650,7 +647,7 @@ class AccountController extends Controller
             return;
         }
 
-        Account::updateResetToken($accountId, null);
+        AccountRepository::updateResetToken($accountId, null);
         Logger::info('Hủy yêu cầu đặt lại mật khẩu trên trang tài khoản', [
             'account_id' => $accountId,
             'username'   => $account['username'],
@@ -671,17 +668,5 @@ class AccountController extends Controller
 
         Flash::error('Tài khoản đang bảo vệ bằng mã PIN. Vui lòng xác thực mã PIN trước.');
         return false;
-    }
-
-    private function isWeakPin(string $pin): bool
-    {
-        if (preg_match('/^(\d)\1{5}$/', $pin) === 1) {
-            return true;
-        }
-        $weakList = [
-            '123456', '654321', '012345', '543210',
-            '121212', '212121', '112233', '332211', '123123', '321321',
-        ];
-        return in_array($pin, $weakList, true);
     }
 }

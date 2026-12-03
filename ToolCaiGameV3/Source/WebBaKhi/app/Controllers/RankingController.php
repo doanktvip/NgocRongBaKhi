@@ -6,7 +6,7 @@ use App\Core\Controller;
 use App\Core\Database;
 use App\Core\Paginator;
 use App\Core\Request;
-use App\Models\Ranking;
+use App\Repositories\RankingRepository;
 
 class RankingController extends Controller
 {
@@ -25,7 +25,7 @@ class RankingController extends Controller
         }
 
         $dungeon = (string) Request::query('dungeon', 'power');
-        if (!array_key_exists($dungeon, Ranking::DUNGEONS)) {
+        if (!array_key_exists($dungeon, RankingRepository::DUNGEONS)) {
             $dungeon = 'power';
         }
 
@@ -45,10 +45,10 @@ class RankingController extends Controller
         $page    = max(1, (int) Request::query('page', 1));
 
         $allRows = match ($tab) {
-            'power' => Ranking::topPower($selectedServerId, $limit),
-            'task'  => Ranking::topTask($selectedServerId, $limit),
-            'topup' => Ranking::topTopup($limit),
-            'clan'  => Ranking::topClan($selectedServerId, $dungeon, $limit),
+            'power' => RankingRepository::topPower($selectedServerId, $limit),
+            'task'  => RankingRepository::topTask($selectedServerId, $limit),
+            'topup' => RankingRepository::topTopup($limit),
+            'clan'  => RankingRepository::topClan($selectedServerId, $dungeon, $limit),
         };
 
         $paginator = new Paginator(count($allRows), $page, $perPage);
@@ -60,7 +60,7 @@ class RankingController extends Controller
             'tab'              => $tab,
             'tabs'             => self::TABS,
             'dungeon'          => $dungeon,
-            'dungeons'         => Ranking::DUNGEONS,
+            'dungeons'         => RankingRepository::DUNGEONS,
             'servers'          => $servers,
             'selectedServerId' => $selectedServerId,
             'paginator'        => $paginator,

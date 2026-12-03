@@ -15,6 +15,11 @@ class PostRepository
         4 => 'Giao lưu',
     ];
 
+    public static function categoryLabel(int $category): string
+    {
+        return self::CATEGORIES[$category] ?? 'Khác';
+    }
+
     /**
      * @return array{items: array, total: int}
      */

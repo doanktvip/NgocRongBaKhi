@@ -8,7 +8,7 @@ use App\Core\Flash;
 use App\Core\Paginator;
 use App\Core\View;
 use App\Middlewares\RateLimitMiddleware;
-use App\Models\Post;
+use App\Repositories\PostRepository;
 use App\Services\AuthService;
 use App\Services\ContentFilter;
 use App\Services\ForumImageService;
@@ -23,7 +23,7 @@ class ForumController extends Controller
 
         $rawCat = $_GET['cat'] ?? '';
         $category = ($rawCat !== '' && ctype_digit((string) $rawCat)) ? (int) $rawCat : null;
-        if ($category !== null && !array_key_exists($category, Post::CATEGORIES)) {
+        if ($category !== null && !array_key_exists($category, PostRepository::CATEGORIES)) {
             $category = null;
         }
 
@@ -39,7 +39,7 @@ class ForumController extends Controller
             $sort = 'latest';
         }
 
-        $result = Post::paginatePublished($page, $perPage, $category, $keyword, $sort);
+        $result = PostRepository::paginatePublished($page, $perPage, $category, $keyword, $sort);
         $paginator = new Paginator($result['total'], $page, $perPage);
 
         $queryParams = [];
@@ -61,7 +61,7 @@ class ForumController extends Controller
             'posts' => $result['items'],
             'paginator' => $paginator,
             'baseUrl' => $baseUrl,
-            'categories' => Post::CATEGORIES,
+            'categories' => PostRepository::CATEGORIES,
             'activeCategory' => $category,
             'keyword' => $keyword,
             'sort' => $sort,
@@ -79,7 +79,7 @@ class ForumController extends Controller
             return;
         }
 
-        $post = Post::findPublishedById($postId);
+        $post = PostRepository::findPublishedById($postId);
         if ($post === null) {
             Flash::error('Bài viết không tồn tại hoặc đã bị ẩn.');
             $this->redirect('/forum');
@@ -87,11 +87,11 @@ class ForumController extends Controller
         }
 
         $user = auth();
-        $hasLiked = $user !== null && Post::hasLiked($postId, (int) $user['id']);
+        $hasLiked = $user !== null && PostRepository::hasLiked($postId, (int) $user['id']);
 
         $commentsPerPage = max(1, (int) Config::get('forum.comments_per_page', 10));
-        $commentData = Post::paginateRootComments($postId, $commentsPerPage, 0);
-        $totalComments = Post::countComments($postId);
+        $commentData = PostRepository::paginateRootComments($postId, $commentsPerPage, 0);
+        $totalComments = PostRepository::countComments($postId);
 
         View::render('forum/show', [
             'title' => $post['tieude'] . ' - Diễn đàn',
@@ -115,7 +115,7 @@ class ForumController extends Controller
         header('Content-Type: application/json; charset=UTF-8');
 
         $postId = ctype_digit($id) ? (int) $id : 0;
-        if ($postId <= 0 || Post::findPublishedById($postId) === null) {
+        if ($postId <= 0 || PostRepository::findPublishedById($postId) === null) {
             http_response_code(404);
             echo json_encode(['error' => 'Bài viết không tồn tại.']);
             return;
@@ -123,7 +123,7 @@ class ForumController extends Controller
 
         $offset = max(0, (int) ($_GET['offset'] ?? 0));
         $limit = max(1, (int) Config::get('forum.comments_per_page', 10));
-        $commentData = Post::paginateRootComments($postId, $limit, $offset);
+        $commentData = PostRepository::paginateRootComments($postId, $limit, $offset);
 
         $user = auth();
         $canComment = $this->canParticipate($user);
@@ -163,7 +163,7 @@ class ForumController extends Controller
         $isAdmin = (int) ($user['is_admin'] ?? 0) === 1;
         $adminPinVerified = true;
         if ($isAdmin) {
-            $acc = \App\Models\Account::findById((int) $user['id']);
+            $acc = \App\Repositories\AccountRepository::findById((int) $user['id']);
             if (!$acc || empty($acc['pin'])) {
                 Flash::error('Tài khoản Admin cần cài đặt mã PIN trước khi tạo bài viết.');
                 $this->redirect('/account#security');
@@ -172,7 +172,7 @@ class ForumController extends Controller
             $adminPinVerified = AuthService::isAdminPinVerified();
         }
         $dailyLimit = max(1, (int) Config::get('forum.daily_post_limit', 1));
-        if (!$isAdmin && Post::countTodayByAccount((int) $user['id']) >= $dailyLimit) {
+        if (!$isAdmin && PostRepository::countTodayByAccount((int) $user['id']) >= $dailyLimit) {
             Flash::error("Mỗi ngày bạn chỉ được đăng tối đa {$dailyLimit} bài viết.");
             $this->redirect('/forum');
             return;
@@ -180,7 +180,7 @@ class ForumController extends Controller
 
         View::render('forum/create', [
             'title' => 'Tạo bài viết mới - Diễn đàn',
-            'categories' => Post::CATEGORIES,
+            'categories' => PostRepository::CATEGORIES,
             'user' => $user,
             'isAdmin' => $isAdmin,
             'adminPinVerified' => $adminPinVerified,
@@ -209,7 +209,7 @@ class ForumController extends Controller
         $isAdmin = (int) ($user['is_admin'] ?? 0) === 1;
         $adminPinVerified = true;
         if ($isAdmin) {
-            $acc = \App\Models\Account::findById((int) $user['id']);
+            $acc = \App\Repositories\AccountRepository::findById((int) $user['id']);
             if (!$acc || empty($acc['pin'])) {
                 Flash::error('Tài khoản Admin cần cài đặt mã PIN trước khi tạo bài viết.');
                 $this->redirect('/account#security');
@@ -218,7 +218,7 @@ class ForumController extends Controller
             $adminPinVerified = AuthService::isAdminPinVerified();
         }
         $dailyLimit = max(1, (int) Config::get('forum.daily_post_limit', 1));
-        if (!$isAdmin && Post::countTodayByAccount((int) $user['id']) >= $dailyLimit) {
+        if (!$isAdmin && PostRepository::countTodayByAccount((int) $user['id']) >= $dailyLimit) {
             Flash::error("Mỗi ngày bạn chỉ được đăng tối đa {$dailyLimit} bài viết.");
             $this->redirect('/forum');
             return;
@@ -226,7 +226,7 @@ class ForumController extends Controller
 
         if (!$isAdmin) {
             $category = 4;
-        } elseif (!array_key_exists($category, Post::CATEGORIES)) {
+        } elseif (!array_key_exists($category, PostRepository::CATEGORIES)) {
             $category = 4;
         }
 
@@ -266,7 +266,7 @@ class ForumController extends Controller
             return;
         }
 
-        $postId = Post::create((int) $user['id'], null, $title, $cleanHtml, $category);
+        $postId = PostRepository::create((int) $user['id'], null, $title, $cleanHtml, $category);
         Flash::success('Đăng bài viết thành công.');
         $this->redirect('/forum/' . $postId);
     }
@@ -307,7 +307,7 @@ class ForumController extends Controller
             return;
         }
 
-        $post = Post::findPublishedById($postId);
+        $post = PostRepository::findPublishedById($postId);
         if ($post === null) {
             Flash::error('Bài viết không tồn tại.');
             $this->redirect('/forum');
@@ -333,7 +333,7 @@ class ForumController extends Controller
 
         $parentId = (int) ($_POST['parent_id'] ?? 0);
         if ($parentId > 0) {
-            $validParent = Post::findValidParentComment($parentId, $postId);
+            $validParent = PostRepository::findValidParentComment($parentId, $postId);
             if ($validParent === null) {
                 Flash::error('Bình luận gốc không hợp lệ.');
                 $this->redirect('/forum/' . $postId);
@@ -343,7 +343,7 @@ class ForumController extends Controller
             $parentId = 0;
         }
 
-        Post::createComment($postId, (int) $user['id'], null, $content, $parentId);
+        PostRepository::createComment($postId, (int) $user['id'], null, $content, $parentId);
         Flash::success('Đã gửi bình luận.');
         $this->redirect('/forum/' . $postId . '#comments');
     }
@@ -366,7 +366,7 @@ class ForumController extends Controller
         }
 
         $user = auth();
-        $post = Post::findPublishedById($postId);
+        $post = PostRepository::findPublishedById($postId);
         if ($user === null || $post === null) {
             if ($isAjax) {
                 header('Content-Type: application/json; charset=UTF-8');
@@ -378,7 +378,7 @@ class ForumController extends Controller
             return;
         }
 
-        $result = Post::toggleLike($postId, (int) $user['id']);
+        $result = PostRepository::toggleLike($postId, (int) $user['id']);
 
         if ($isAjax) {
             header('Content-Type: application/json; charset=UTF-8');
@@ -397,7 +397,7 @@ class ForumController extends Controller
             return;
         }
 
-        if (Post::togglePin($postId)) {
+        if (PostRepository::togglePin($postId)) {
             Flash::success('Đã cập nhật trạng thái ghim bài viết.');
         }
 
@@ -412,7 +412,7 @@ class ForumController extends Controller
             return;
         }
 
-        $post = Post::findPublishedById($postId);
+        $post = PostRepository::findPublishedById($postId);
         if ($post === null) {
             $this->redirect('/forum');
             return;
@@ -428,7 +428,7 @@ class ForumController extends Controller
             return;
         }
 
-        Post::softDelete($postId);
+        PostRepository::softDelete($postId);
         Flash::success('Đã xóa bài viết.');
         $this->redirect('/forum');
     }
@@ -451,7 +451,7 @@ class ForumController extends Controller
         }
 
         $isAdmin = (int) ($user['is_admin'] ?? 0) === 1;
-        $postId = Post::deleteCommentWithReplies($cid, (int) $user['id'], $isAdmin);
+        $postId = PostRepository::deleteCommentWithReplies($cid, (int) $user['id'], $isAdmin);
 
         if ($postId === null) {
             Flash::error('Không thể xóa bình luận này.');

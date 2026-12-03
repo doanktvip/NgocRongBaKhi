@@ -6,7 +6,7 @@ use App\Core\Csrf;
 use App\Core\Logger;
 use App\Core\Request;
 use App\Core\Session;
-use App\Models\Account;
+use App\Repositories\AccountRepository;
 use Throwable;
 
 class AuthService
@@ -93,7 +93,7 @@ class AuthService
             self::issueRememberToken($accountId, $csrfToken, $ip);
         } else {
             self::clearRememberCookie();
-            Account::updateWebTokens($accountId, null, $csrfToken, $ip);
+            AccountRepository::updateWebTokens($accountId, null, $csrfToken, $ip);
         }
     }
 
@@ -120,7 +120,7 @@ class AuthService
         $accountId = (int) $idPart;
 
         try {
-            $account = Account::findById($accountId);
+            $account = AccountRepository::findById($accountId);
             $storedToken = (string) ($account['token'] ?? '');
             if (!$account || (int) $account['ban'] === 1 || !str_contains($storedToken, '|')) {
                 self::clearRememberCookie();
@@ -150,7 +150,7 @@ class AuthService
         $user = auth();
         if (is_array($user) && !empty($user['id'])) {
             try {
-                Account::clearWebTokens((int) $user['id']);
+                AccountRepository::clearWebTokens((int) $user['id']);
             } catch (Throwable $e) {
                 Logger::warning('Không thể xóa web token khi đăng xuất: ' . $e->getMessage());
             }
@@ -206,30 +206,85 @@ class AuthService
         if (!filter_var(config('auth.reject_weak_pin', true), FILTER_VALIDATE_BOOLEAN)) {
             return false;
         }
-        if (preg_match('/^(\d)\1{5}$/', $pin) === 1) {
+
+        // Lặp 1 số (000000), AAABBB (111222), ABABAB (121212), ABCABC (123123), AABBCC (112233), đối xứng ABCCBA (123321)
+        if (preg_match('/^(\d)\1{5}$|^(\d)\2{2}(\d)\3{2}$|^(\d{2})\4{2}$|^(\d{3})\5$|^(\d)\6(\d)\7(\d)\8$|^(\d)(\d)(\d)\11\10\9$/', $pin) === 1) {
             return true;
         }
-        $weakList = [
-            '123456', '654321', '012345', '543210',
-            '121212', '212121', '112233', '332211', '123123', '321321',
-        ];
-        return in_array($pin, $weakList, true);
+
+        // Mọi dãy 6 số tăng/giảm liên tiếp (012345, 234567, 987654...)
+        if (str_contains('0123456789', $pin) || str_contains('9876543210', $pin)) {
+            return true;
+        }
+
+        return false;
     }
 
-    public static function isWeakPassword(string $password): bool
+    public static function isWeakPassword(string $password, ?string $username = null): bool
     {
         if (!filter_var(config('auth.reject_weak_password', true), FILTER_VALIDATE_BOOLEAN)) {
             return false;
         }
-        $lower = strtolower(trim($password));
-        if (preg_match('/^(.)\1+$/', $lower) === 1) {
+
+        $trimmed = trim($password);
+        if ($trimmed === '') {
             return true;
         }
+
+        $lower = mb_strtolower($trimmed, 'UTF-8');
+
+        // Chứa tên đăng nhập (khi username >= 4 ký tự) hoặc trùng hoàn toàn
+        if ($username !== null) {
+            $userLower = mb_strtolower(trim($username), 'UTF-8');
+            if ($userLower !== '' && ($lower === $userLower || (mb_strlen($userLower, 'UTF-8') >= 4 && str_contains($lower, $userLower)))) {
+                return true;
+            }
+        }
+
+        // Quá ít ký tự khác nhau (aaaaaa, ababab, 111222, 121212...)
+        if (count(array_unique(preg_split('//u', $lower, -1, PREG_SPLIT_NO_EMPTY))) < 3) {
+            return true;
+        }
+
+        // Toàn bộ là chuỗi số tăng/giảm liên tiếp (123456, 2345678, 98765432...)
+        if (ctype_digit($lower) && (str_contains('01234567890', $lower) || str_contains('09876543210', $lower))) {
+            return true;
+        }
+
         $weakList = [
-            '123456', '1234567', '12345678', '123456789', '1234567890',
-            '654321', '012345', 'password', 'qwerty', 'admin123', 'abc123',
+            'password', 'password1', 'password123', 'pass123', 'matkhau', 'matkhau123',
+            'qwerty', 'qwerty123', 'qwertyuiop', 'asdfgh', 'zxcvbn', '1q2w3e4r', '1qaz2wsx',
+            '123qwe', 'qwe123', 'abc123', '123abc', '123456a', '12345678a', '123456789a',
+            'admin', 'admin123', 'admin1234', 'root123', 'iloveyou', 'anhyeuem', 'khongbiet',
+            'ngocrong', 'ngocrong123', 'nrobakhi', 'bakhi123',
         ];
+
         return in_array($lower, $weakList, true);
+    }
+
+    public static function isReservedUsername(string $username): bool
+    {
+        $lower = strtolower(trim($username));
+        if ($lower === '') {
+            return false;
+        }
+
+        $exact = [
+            'root', 'system', 'support', 'hotro', 'ngocrongbakhi', 'bakhi',
+            'moderator', 'gamemaster', 'administrator',
+        ];
+        if (in_array($lower, $exact, true)) {
+            return true;
+        }
+
+        $keywords = ['admin', 'quantri', 'bqt', 'gm'];
+        foreach ($keywords as $kw) {
+            if (str_contains($lower, $kw)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static function clearRememberCookie(): void
@@ -271,14 +326,14 @@ class AuthService
         $expiresAt = time() + (86400 * $ttlDays);
         $tokenData = hash('sha256', $rawToken) . '|' . $expiresAt;
 
-        Account::updateWebTokens($accountId, $tokenData, $csrfToken, $ip);
+        AccountRepository::updateWebTokens($accountId, $tokenData, $csrfToken, $ip);
 
         if (!headers_sent()) {
             setcookie(self::REMEMBER_COOKIE, $accountId . ':' . $rawToken, [
                 'expires'  => $expiresAt,
                 'path'     => '/',
                 'domain'   => '',
-                'secure'   => self::isHttps(),
+                'secure'   => Request::isHttps(),
                 'httponly' => true,
                 'samesite' => 'Lax',
             ]);

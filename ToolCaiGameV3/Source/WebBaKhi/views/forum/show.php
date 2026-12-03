@@ -1,7 +1,7 @@
 <?php
 
 use App\Core\Csrf;
-use App\Models\Post;
+use App\Repositories\PostRepository;
 use App\Services\HtmlSanitizer;
 use App\Services\PlayerJsonParser;
 
@@ -37,7 +37,7 @@ $safeContent = HtmlSanitizer::clean((string) $post['noidung']);
                     <?php if ($isPinned): ?>
                         <span class="badge badge--gold">Ghim</span>
                     <?php endif; ?>
-                    <span class="badge badge--cat-<?= $catId ?>"><?= e(Post::categoryLabel($catId)) ?></span>
+                    <span class="badge badge--cat-<?= $catId ?>"><?= e(PostRepository::categoryLabel($catId)) ?></span>
                 </div>
             </div>
 

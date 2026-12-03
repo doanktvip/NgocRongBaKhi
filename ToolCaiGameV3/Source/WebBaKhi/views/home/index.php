@@ -1,5 +1,5 @@
 <?php
-use App\Models\Post;
+use App\Repositories\PostRepository;
 
 $serverName   = setting('ServerName', env('APP_NAME', config('brand.name', 'Ngọc Rồng Bá Khí')));
 $serverOnline = (int) ($settings['status'] ?? 1) === 1;
@@ -67,7 +67,7 @@ $posts        = $paginator->getItems();
                             <?php if ((int) $post['ghimbai'] === 1): ?>
                                 <span class="badge badge--gold">Ghim</span>
                             <?php endif; ?>
-                            <span class="badge"><?= e(Post::categoryLabel((int) $post['theloai'])) ?></span>
+                            <span class="badge"><?= e(PostRepository::categoryLabel((int) $post['theloai'])) ?></span>
                             <a class="home-post__title" href="<?= e(url('/forum/' . (int) $post['id'])) ?>" style="font-weight: 700;"><?= e($post['tieude']) ?></a>
                         </div>
                         <p class="home-post__excerpt">
