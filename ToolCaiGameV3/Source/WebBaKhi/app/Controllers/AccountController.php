@@ -447,9 +447,14 @@ class AccountController extends Controller
         }
 
         $this->view('auth/reset_confirmed', [
-            'title'     => 'Đã xác nhận yêu cầu',
-            'directUrl' => $res['directUrl'],
-            'styles'    => ['css/pages/auth.css'],
+            'title'      => 'Đã xác nhận yêu cầu',
+            'heading'    => 'Đã xác nhận yêu cầu',
+            'sub'        => 'Yêu cầu đặt lại mã PIN của bạn đã được xác nhận thành công.',
+            'infoText'   => 'Nếu bạn đang mở trang web trên máy tính, trình duyệt trên máy tính sẽ <strong>tự động chuyển</strong> sang trang đặt lại mã PIN trong vài giây.',
+            'promptText' => 'Hoặc bạn có thể bấm nút bên dưới để đặt lại mã PIN ngay trên thiết bị này:',
+            'btnLabel'   => 'Đặt lại mã PIN ngay',
+            'directUrl'  => $res['directUrl'],
+            'styles'     => ['css/pages/auth.css'],
         ]);
     }
 

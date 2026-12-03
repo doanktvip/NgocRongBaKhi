@@ -13,6 +13,7 @@ use App\Repositories\AccountRepository;
 use App\Services\AuthService;
 use App\Services\CaptchaService;
 use App\Services\MailService;
+use App\Services\ResetTokenService;
 use PDOException;
 
 class AuthController extends Controller
@@ -353,40 +354,32 @@ class AuthController extends Controller
 
     public function forgotStatus(): void
     {
-        header('Content-Type: application/json; charset=UTF-8');
-
         $watch = Session::get('_reset_watch');
         if (!is_array($watch) || empty($watch['uid']) || empty($watch['token'])) {
-            echo json_encode(['confirmed' => false, 'expired' => false]);
+            $this->json(['confirmed' => false, 'expired' => false]);
             return;
         }
 
-        $uid   = (int) $watch['uid'];
-        $token = (string) $watch['token'];
+        $uid     = (int) $watch['uid'];
+        $token   = (string) $watch['token'];
         $account = AccountRepository::findResetCandidateById($uid);
-        $stored  = (string) ($account['newpass'] ?? '');
+        $parsed  = $account ? ResetTokenService::verify($account['newpass'] ?? null, $token) : null;
 
-        if (!$account || !str_contains($stored, '|')) {
-            echo json_encode(['confirmed' => false, 'expired' => true]);
+        if ($parsed === null) {
+            $this->json(['confirmed' => false, 'expired' => true]);
             return;
         }
 
-        [$expectedHash, $expiresAtStr, $confirmedFlag] = array_pad(explode('|', $stored, 3), 3, '0');
-        if ((int) $expiresAtStr < time() || !hash_equals($expectedHash, hash('sha256', $token))) {
-            echo json_encode(['confirmed' => false, 'expired' => true]);
-            return;
-        }
-
-        if ($confirmedFlag === '1') {
+        if ($parsed['confirmed']) {
             Session::remove('_reset_watch');
-            echo json_encode([
+            $this->json([
                 'confirmed' => true,
                 'redirect'  => url('/reset-password') . '?uid=' . $uid . '&token=' . urlencode($token),
             ]);
             return;
         }
 
-        echo json_encode(['confirmed' => false, 'expired' => false]);
+        $this->json(['confirmed' => false, 'expired' => false]);
     }
 
     public function confirmResetPassword(): void

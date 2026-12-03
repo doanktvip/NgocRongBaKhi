@@ -88,5 +88,40 @@
         "content_max": 5000,
         "comment_min": 2,
         "comment_max": 1000
-    }
+    },
+    "downloads": [
+        {
+            "platform": "pc",
+            "name": "Phiên bản PC (Windows)",
+            "icon": "img/pc.svg",
+            "version": "v1.0.0",
+            "size": "",
+            "url": "/downloads/NroBaKhi.rar",
+            "mirror_url": "",
+            "note": "Giải nén toàn bộ thư mục trước khi chạy game.",
+            "updated_at": "03/12/2026"
+        },
+        {
+            "platform": "android",
+            "name": "Phiên bản Android (APK)",
+            "icon": "img/android.svg",
+            "version": "v1.0.0",
+            "size": "",
+            "url": "/downloads/NroBaKhi.apk",
+            "mirror_url": "",
+            "note": "Hỗ trợ Android 7.0 trở lên.",
+            "updated_at": "03/12/2026"
+        },
+        {
+            "platform": "ios",
+            "name": "Phiên bản iOS (iPhone/iPad)",
+            "icon": "img/ios.svg",
+            "version": "v1.0.0",
+            "size": "",
+            "url": "/downloads/NroBaKhi.ipa",
+            "mirror_url": "",
+            "note": "Cài đặt qua TestFlight hoặc IPA.",
+            "updated_at": "03/12/2026"
+        }
+    ]
 }

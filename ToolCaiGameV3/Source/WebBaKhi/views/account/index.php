@@ -281,7 +281,7 @@ $emailPassErr = $emailErrors['email_current_password'][0] ?? null;
         </div>
 
         <div class="card account-section" style="margin-bottom: 20px;">
-            <h2 class="card__title">Mã PIN bảo vệ (Web &amp; Game)</h2>
+            <h2 class="card__title">Mã PIN bảo vệ</h2>
             <?php
             $hasPin = !empty($account['pin']);
             $isAdminAcc = (int) ($account['is_admin'] ?? 0) === 1;
@@ -338,7 +338,7 @@ $emailPassErr = $emailErrors['email_current_password'][0] ?? null;
                 </form>
             <?php elseif (!$isPinUnlocked): ?>
                 <div class="alert alert--info" style="margin-bottom: 14px;">
-                    Tài khoản đang khóa bảo vệ bằng mã PIN. Vui lòng mở khóa để sử dụng các chức năng Đổi mật khẩu, Đổi email, Kích hoạt thành viên, Đổi PIN<?= $isAdminAcc ? ' và Quản trị' : ' và trong Game' ?>.
+                    Tài khoản đang khóa bảo vệ bằng mã PIN. Vui lòng mở khóa để sử dụng các chức năng.
                 </div>
                 <form method="POST" action="<?= e(url('/account/pin/verify')) ?>" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 12px;">
                     <?= \App\Core\Csrf::field() ?>
@@ -356,7 +356,7 @@ $emailPassErr = $emailErrors['email_current_password'][0] ?? null;
                 <?php endif; ?>
             <?php else: ?>
                 <div class="alert alert--success" style="margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-                    <span><?= $isAdminAcc ? 'Phiên Admin PIN đang mở khóa.' : 'Mã PIN đang mở khóa (Web &amp; Game).' ?></span>
+                    <span><?= $isAdminAcc ? 'Phiên Admin PIN đang mở khóa.' : 'Mã PIN đang mở khóa.' ?></span>
                     <form method="POST" action="<?= e(url('/account/pin/lock')) ?>" style="margin: 0;">
                         <?= \App\Core\Csrf::field() ?>
                         <button class="btn btn--danger" type="submit" style="padding: 5px 12px; font-size: 0.82rem;"><?= $isAdminAcc ? 'Khóa phiên PIN' : 'Khóa mã PIN' ?></button>

@@ -3,6 +3,7 @@
 use App\Core\Router;
 use App\Controllers\AccountController;
 use App\Controllers\AuthController;
+use App\Controllers\DownloadController;
 use App\Controllers\ForumController;
 use App\Controllers\HomeController;
 use App\Controllers\RankingController;
@@ -16,6 +17,9 @@ Router::get('/', [HomeController::class, 'index']);
 
 // Bảng xếp hạng
 Router::get('/ranking', [RankingController::class, 'index']);
+
+// Tải game
+Router::get('/download', [DownloadController::class, 'index']);
 
 // Xác thực tài khoản
 Router::get('/login', [AuthController::class, 'showLogin'], [GuestMiddleware::class]);

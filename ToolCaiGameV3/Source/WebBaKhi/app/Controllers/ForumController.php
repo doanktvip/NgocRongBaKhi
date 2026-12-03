@@ -113,12 +113,9 @@ class ForumController extends Controller
 
     public function comments(string $id): void
     {
-        header('Content-Type: application/json; charset=UTF-8');
-
         $postId = ctype_digit($id) ? (int) $id : 0;
         if ($postId <= 0 || PostRepository::findPublishedById($postId) === null) {
-            http_response_code(404);
-            echo json_encode(['error' => 'Bài viết không tồn tại.']);
+            $this->json(['error' => 'Bài viết không tồn tại.'], 404);
             return;
         }
 
@@ -145,7 +142,7 @@ class ForumController extends Controller
         }
         $html = (string) ob_get_clean();
 
-        echo json_encode([
+        $this->json([
             'html' => $html,
             'has_more' => $commentData['hasMore'],
             'next_offset' => $offset + count($commentData['roots']),
@@ -274,23 +271,19 @@ class ForumController extends Controller
 
     public function uploadImage(): void
     {
-        header('Content-Type: application/json; charset=UTF-8');
-
         $user = auth();
         if ($user === null || (int) ($user['is_admin'] ?? 0) !== 1) {
-            http_response_code(403);
-            echo json_encode(['error' => 'Chỉ quản trị viên mới có quyền tải ảnh lên.']);
+            $this->json(['error' => 'Chỉ quản trị viên mới có quyền tải ảnh lên.'], 403);
             return;
         }
 
         $result = ForumImageService::store(Request::file('image'));
         if (!$result['ok']) {
-            http_response_code((int) ($result['status'] ?? 400));
-            echo json_encode(['error' => $result['error'] ?? 'Lỗi tải ảnh.']);
+            $this->json(['error' => $result['error'] ?? 'Lỗi tải ảnh.'], (int) ($result['status'] ?? 400));
             return;
         }
 
-        echo json_encode(['url' => $result['url']]);
+        $this->json(['url' => $result['url']]);
     }
 
     public function comment(string $id): void
@@ -356,9 +349,7 @@ class ForumController extends Controller
 
         if ($postId <= 0) {
             if ($isAjax) {
-                header('Content-Type: application/json; charset=UTF-8');
-                http_response_code(400);
-                echo json_encode(['error' => 'Bài viết không hợp lệ.']);
+                $this->json(['error' => 'Bài viết không hợp lệ.'], 400);
                 return;
             }
             $this->redirect('/forum');
@@ -369,9 +360,7 @@ class ForumController extends Controller
         $post = PostRepository::findPublishedById($postId);
         if ($user === null || $post === null) {
             if ($isAjax) {
-                header('Content-Type: application/json; charset=UTF-8');
-                http_response_code(404);
-                echo json_encode(['error' => 'Bài viết không tồn tại.']);
+                $this->json(['error' => 'Bài viết không tồn tại.'], 404);
                 return;
             }
             $this->redirect('/forum');
@@ -381,8 +370,7 @@ class ForumController extends Controller
         $result = PostRepository::toggleLike($postId, (int) $user['id']);
 
         if ($isAjax) {
-            header('Content-Type: application/json; charset=UTF-8');
-            echo json_encode($result);
+            $this->json($result);
             return;
         }
 
