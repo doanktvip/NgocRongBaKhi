@@ -79,10 +79,14 @@ class AdminMiddleware implements MiddlewareInterface
             } else {
                 $referer = (string) ($_SERVER['HTTP_REFERER'] ?? '');
                 $refHost = (string) parse_url($referer, PHP_URL_HOST);
-                $curHost = (string) ($_SERVER['HTTP_HOST'] ?? '');
+                $curHost = (string) (parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST) ?? '');
                 $refPath = (string) parse_url($referer, PHP_URL_PATH);
                 if ($refHost !== '' && $curHost !== '' && strcasecmp($refHost, $curHost) === 0 && str_starts_with($refPath, '/')) {
-                    $redirectTarget = $refPath;
+                    $basePath = Request::resolveBasePath();
+                    if ($basePath !== '' && str_starts_with($refPath, $basePath)) {
+                        $refPath = substr($refPath, strlen($basePath)) ?: '/';
+                    }
+                    $redirectTarget = str_starts_with($refPath, '/') ? $refPath : '/' . $refPath;
                 }
             }
             Session::set('_admin_pin_redirect', $redirectTarget);

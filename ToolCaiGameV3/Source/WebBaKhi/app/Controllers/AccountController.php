@@ -337,6 +337,12 @@ class AccountController extends Controller
             return;
         }
 
+        if (!empty($account['pin_reset_token']) && !empty($account['pin_reset_at'])) {
+            Flash::error('Tài khoản đã có yêu cầu gỡ mã PIN đang chờ xử lý. Vui lòng chờ hết thời gian hoặc hủy yêu cầu cũ trước.');
+            $this->redirect('/account#security');
+            return;
+        }
+
         $auditCtx = ['account_id' => $accountId, 'username' => $account['username'], 'ip' => Request::ip()];
         $pin = trim((string) Request::post('pin', ''));
         if (!AuthService::verifyPassword($pin, (string) $account['pin'])) {
@@ -373,6 +379,12 @@ class AccountController extends Controller
         $account     = AccountRepository::findById($accountId);
 
         if (!$account || empty($account['pin'])) {
+            $this->redirect('/account#security');
+            return;
+        }
+
+        if (!empty($account['pin_reset_token']) && !empty($account['pin_reset_at'])) {
+            Flash::error('Tài khoản đã có yêu cầu gỡ mã PIN đang chờ xử lý. Vui lòng chờ hết thời gian hoặc hủy yêu cầu cũ trước.');
             $this->redirect('/account#security');
             return;
         }
@@ -481,6 +493,12 @@ class AccountController extends Controller
             return;
         }
 
+        if (!empty($account['pin_reset_token']) && !empty($account['pin_reset_at'])) {
+            Flash::error('Tài khoản đã có yêu cầu gỡ mã PIN đang chờ xử lý. Vui lòng chờ hết thời gian hoặc hủy yêu cầu cũ trước.');
+            $this->redirect('/account#security');
+            return;
+        }
+
         $email = trim((string) ($account['email'] ?? ''));
         if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             Flash::error('Tài khoản chưa có email hợp lệ. Vui lòng liên hệ Admin để được hỗ trợ.');
@@ -537,6 +555,12 @@ class AccountController extends Controller
             return;
         }
 
+        if (!empty($account['pin_reset_token']) && !empty($account['pin_reset_at'])) {
+            Flash::error('Tài khoản đã có yêu cầu gỡ mã PIN đang chờ xử lý. Vui lòng chờ hết thời gian hoặc hủy yêu cầu cũ trước.');
+            $this->redirect('/account#security');
+            return;
+        }
+
         $pin = trim((string) Request::post('pin', ''));
         if (!AuthService::verifyPassword($pin, (string) $account['pin'])) {
             Flash::error('Mã PIN không chính xác.');
@@ -565,6 +589,12 @@ class AccountController extends Controller
             return;
         }
 
+        if ((int) ($account['server_login'] ?? -1) > 0) {
+            Flash::error('Vui lòng thoát nhân vật khỏi game trước khi hoàn tất gỡ mã PIN.');
+            $this->redirect('/account#security');
+            return;
+        }
+
         if (time() < (int) $account['pin_reset_at']) {
             Flash::error('Chưa hết thời gian chờ để gỡ mã PIN.');
             $this->redirect('/account#security');
@@ -584,10 +614,22 @@ class AccountController extends Controller
 
     public function showCancelPinResetEmail(): void
     {
+        if (!headers_sent()) {
+            header('Referrer-Policy: no-referrer');
+        }
+
         $uid   = (string) Request::query('uid', '');
         $token = (string) Request::query('token', '');
         if (!ctype_digit($uid) || strlen($token) !== 64 || !ctype_xdigit($token)) {
             Flash::error('Liên kết hủy yêu cầu không hợp lệ.');
+            $this->redirect('/');
+            return;
+        }
+
+        $account    = AccountRepository::findById((int) $uid);
+        $storedHash = (string) ($account['pin_reset_token'] ?? '');
+        if (!$account || $storedHash === '' || !hash_equals($storedHash, hash('sha256', $token))) {
+            Flash::error('Yêu cầu gỡ mã PIN không tồn tại hoặc đã được xử lý.');
             $this->redirect('/');
             return;
         }

@@ -470,10 +470,29 @@ class AuthController extends Controller
 
     public function showCancelResetPassword(): void
     {
+        if (!headers_sent()) {
+            header('Referrer-Policy: no-referrer');
+        }
+
         $uid   = (string) Request::query('uid', '');
         $token = (string) Request::query('token', '');
         if (!ctype_digit($uid) || strlen($token) !== 64 || !ctype_xdigit($token)) {
             Flash::error('Liên kết hủy yêu cầu không hợp lệ.');
+            $this->redirect('/');
+            return;
+        }
+
+        $account = AccountRepository::findResetCandidateById((int) $uid);
+        $stored  = (string) ($account['newpass'] ?? '');
+        if (!$account || !str_contains($stored, '|')) {
+            Flash::error('Yêu cầu đặt lại mật khẩu không tồn tại hoặc đã hết hạn.');
+            $this->redirect('/');
+            return;
+        }
+
+        [$expectedHash] = array_pad(explode('|', $stored, 3), 3, '0');
+        if (!hash_equals($expectedHash, hash('sha256', $token))) {
+            Flash::error('Liên kết hủy yêu cầu không chính xác.');
             $this->redirect('/');
             return;
         }
