@@ -42,7 +42,21 @@
         "forgot_email_max": 1,
         "forgot_email_window_sec": 60,
         "sensitive_max": 5,
-        "sensitive_window_sec": 600
+        "sensitive_window_sec": 600,
+        "forum_post_max": 3,
+        "forum_post_window_sec": 600,
+        "forum_comment_max": 5,
+        "forum_comment_window_sec": 60,
+        "forum_like_max": 20,
+        "forum_like_window_sec": 60,
+        "forum_upload_max": 15,
+        "forum_upload_window_sec": 600,
+        "forum_delete_max": 10,
+        "forum_delete_window_sec": 60,
+        "forum_comments_read_max": 30,
+        "forum_comments_read_window_sec": 60,
+        "forum_search_max": 20,
+        "forum_search_window_sec": 60
     },
     "pagination": {
         "home_per_page": 6,

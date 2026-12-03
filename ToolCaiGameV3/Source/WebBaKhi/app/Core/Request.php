@@ -160,18 +160,31 @@ class Request
 
     public static function ip(): string
     {
+        $remoteAddr = trim((string) ($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1'));
         $trustProxy = filter_var(env('TRUST_PROXY', false), FILTER_VALIDATE_BOOLEAN);
 
         if ($trustProxy) {
-            if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
-                return trim($_SERVER['HTTP_CF_CONNECTING_IP']);
-            }
-            if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-                $parts = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
-                return trim($parts[0]);
+            $trustedList = array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', ''))));
+            $isTrustedProxy = $trustedList === [] || in_array($remoteAddr, $trustedList, true);
+
+            if ($isTrustedProxy) {
+                $candidates = [];
+                if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
+                    $candidates[] = trim((string) $_SERVER['HTTP_CF_CONNECTING_IP']);
+                }
+                if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+                    $parts = explode(',', (string) $_SERVER['HTTP_X_FORWARDED_FOR']);
+                    $candidates[] = trim($parts[0]);
+                }
+
+                foreach ($candidates as $candidate) {
+                    if (filter_var($candidate, FILTER_VALIDATE_IP) !== false) {
+                        return $candidate;
+                    }
+                }
             }
         }
 
-        return $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+        return filter_var($remoteAddr, FILTER_VALIDATE_IP) !== false ? $remoteAddr : '127.0.0.1';
     }
 }

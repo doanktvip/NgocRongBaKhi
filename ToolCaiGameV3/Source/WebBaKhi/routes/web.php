@@ -41,17 +41,24 @@ Router::group(['prefix' => '/account', 'middleware' => AuthMiddleware::class], f
     Router::post('/activate', [AccountController::class, 'activate'], [RateLimitMiddleware::sensitive()]);
     Router::post('/password', [AccountController::class, 'changePassword'], [RateLimitMiddleware::sensitive()]);
     Router::post('/email', [AccountController::class, 'updateEmail'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/pin', [AccountController::class, 'updatePin'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/pin/verify', [AccountController::class, 'verifyPinSession'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/pin/toggle', [AccountController::class, 'togglePinLock'], [RateLimitMiddleware::sensitive()]);
 });
+
+// Xác thực PIN Admin
+Router::get('/admin/pin', [AccountController::class, 'showAdminPin'], [AuthMiddleware::class]);
+Router::post('/admin/pin', [AccountController::class, 'verifyAdminPin'], [AuthMiddleware::class, RateLimitMiddleware::sensitive()]);
 
 // Diễn đàn
 Router::get('/forum', [ForumController::class, 'index']);
 Router::get('/forum/create', [ForumController::class, 'create'], [AuthMiddleware::class]);
-Router::post('/forum/upload-image', [ForumController::class, 'uploadImage'], [AuthMiddleware::class, RateLimitMiddleware::sensitive()]);
+Router::post('/forum/upload-image', [ForumController::class, 'uploadImage'], [AuthMiddleware::class, RateLimitMiddleware::forumUpload()]);
 Router::get('/forum/{id}', [ForumController::class, 'show']);
-Router::get('/forum/{id}/comments', [ForumController::class, 'comments']);
-Router::post('/forum', [ForumController::class, 'store'], [AuthMiddleware::class, RateLimitMiddleware::sensitive()]);
-Router::post('/forum/{id}/comment', [ForumController::class, 'comment'], [AuthMiddleware::class, RateLimitMiddleware::sensitive()]);
-Router::post('/forum/{id}/like', [ForumController::class, 'like'], [AuthMiddleware::class, RateLimitMiddleware::sensitive()]);
+Router::get('/forum/{id}/comments', [ForumController::class, 'comments'], [RateLimitMiddleware::forumReadComments()]);
+Router::post('/forum', [ForumController::class, 'store'], [AuthMiddleware::class, RateLimitMiddleware::forumPost()]);
+Router::post('/forum/{id}/comment', [ForumController::class, 'comment'], [AuthMiddleware::class, RateLimitMiddleware::forumComment()]);
+Router::post('/forum/{id}/like', [ForumController::class, 'like'], [AuthMiddleware::class, RateLimitMiddleware::forumLike()]);
 Router::post('/forum/{id}/pin', [ForumController::class, 'pin'], [AdminMiddleware::class]);
-Router::post('/forum/{id}/delete', [ForumController::class, 'delete'], [AuthMiddleware::class]);
-Router::post('/forum/comment/{commentId}/delete', [ForumController::class, 'deleteComment'], [AuthMiddleware::class]);
+Router::post('/forum/{id}/delete', [ForumController::class, 'delete'], [AuthMiddleware::class, RateLimitMiddleware::forumDelete()]);
+Router::post('/forum/comment/{commentId}/delete', [ForumController::class, 'deleteComment'], [AuthMiddleware::class, RateLimitMiddleware::forumDelete()]);

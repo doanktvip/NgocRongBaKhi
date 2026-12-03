@@ -110,6 +110,11 @@ class AccountController extends Controller
             return;
         }
 
+        if (!$this->requirePinVerified($account)) {
+            $this->redirect('/account#security');
+            return;
+        }
+
         if ($validator->passes()) {
             if (!AuthService::verifyPassword($currentPass, (string) $account['password'])) {
                 $validator->addError('current_password', 'Mật khẩu hiện tại không chính xác.');
@@ -161,6 +166,11 @@ class AccountController extends Controller
             return;
         }
 
+        if (!$this->requirePinVerified($account)) {
+            $this->redirect('/account#security');
+            return;
+        }
+
         if ($validator->passes()) {
             if (!AuthService::verifyPassword($currentPass, (string) $account['password'])) {
                 $validator->addError('email_current_password', 'Mật khẩu hiện tại không chính xác.');
@@ -176,7 +186,17 @@ class AccountController extends Controller
             return;
         }
 
-        Account::updateEmail($accountId, $newEmail);
+        try {
+            Account::updateEmail($accountId, $newEmail);
+        } catch (\PDOException $e) {
+            if ((string) $e->getCode() === '23000') {
+                Session::set('_acc_email_errors', ['email' => ['Địa chỉ email này đã được sử dụng.']]);
+                Session::set('_acc_old_email', $newEmail);
+                $this->redirect('/account#security');
+                return;
+            }
+            throw $e;
+        }
 
         $user = auth() ?? [];
         $user['email'] = $newEmail;
@@ -225,5 +245,169 @@ class AccountController extends Controller
 
         Flash::success("Mở thành viên thành công! Đã trừ {$costText} từ số dư Web.");
         $this->redirect('/account');
+    }
+
+    public function updatePin(): void
+    {
+        $sessionUser = auth();
+        $accountId   = (int) ($sessionUser['id'] ?? 0);
+        $account     = Account::findById($accountId);
+
+        if (!$account) {
+            AuthService::logout();
+            $this->redirect('/login');
+            return;
+        }
+
+        $newPin     = trim((string) Request::post('new_pin', ''));
+        $currentPin = trim((string) Request::post('current_pin', ''));
+        $password   = (string) Request::post('password', '');
+
+        if (!preg_match('/^\d{6}$/', $newPin)) {
+            Flash::error('Mã PIN phải gồm đúng 6 chữ số.');
+            $this->redirect('/account#security');
+            return;
+        }
+
+        if (!empty($account['pin'])) {
+            if (!AuthService::verifyPassword($currentPin, (string) $account['pin'])) {
+                Flash::error('Mã PIN hiện tại không chính xác.');
+                $this->redirect('/account#security');
+                return;
+            }
+        } elseif (!AuthService::verifyPassword($password, (string) $account['password'])) {
+            Flash::error('Mật khẩu tài khoản không chính xác.');
+            $this->redirect('/account#security');
+            return;
+        }
+
+        Account::updatePin($accountId, AuthService::hashPassword($newPin));
+        $_SESSION['pin_verified'] = true;
+        if ((int) ($account['is_admin'] ?? 0) === 1) {
+            $_SESSION['admin_pin_verified'] = true;
+            Account::updatePinUnlocked($accountId, 0);
+        }
+
+        Flash::success('Cập nhật mã PIN thành công.');
+        $this->redirect('/account#security');
+    }
+
+    public function verifyPinSession(): void
+    {
+        $sessionUser = auth();
+        $accountId   = (int) ($sessionUser['id'] ?? 0);
+        $account     = Account::findById($accountId);
+
+        if (!$account || empty($account['pin'])) {
+            $this->redirect('/account#security');
+            return;
+        }
+
+        $pin = trim((string) Request::post('pin', ''));
+        if (!AuthService::verifyPassword($pin, (string) $account['pin'])) {
+            Flash::error('Mã PIN không chính xác.');
+            $this->redirect('/account#security');
+            return;
+        }
+
+        $_SESSION['pin_verified'] = true;
+        Flash::success('Đã xác thực mã PIN cho phiên làm việc hiện tại.');
+        $this->redirect('/account#security');
+    }
+
+    public function togglePinLock(): void
+    {
+        $sessionUser = auth();
+        $accountId   = (int) ($sessionUser['id'] ?? 0);
+        $account     = Account::findById($accountId);
+
+        if (!$account || empty($account['pin'])) {
+            $this->redirect('/account#security');
+            return;
+        }
+
+        if ((int) ($account['is_admin'] ?? 0) === 1) {
+            Account::updatePinUnlocked($accountId, 0);
+            Flash::error('Tài khoản Admin luôn khóa PIN mặc định trong game.');
+            $this->redirect('/account#security');
+            return;
+        }
+
+        $currentlyUnlocked = (int) ($account['pin_unlocked'] ?? 0) === 1;
+        if (!$currentlyUnlocked) {
+            $pin = trim((string) Request::post('pin', ''));
+            if (!AuthService::verifyPassword($pin, (string) $account['pin'])) {
+                Flash::error('Mã PIN không chính xác.');
+                $this->redirect('/account#security');
+                return;
+            }
+            Account::updatePinUnlocked($accountId, 1);
+            Flash::success('Đã mở khóa PIN trong game.');
+        } else {
+            Account::updatePinUnlocked($accountId, 0);
+            Flash::success('Đã khóa PIN trong game.');
+        }
+
+        $this->redirect('/account#security');
+    }
+
+    public function showAdminPin(): void
+    {
+        $sessionUser = auth();
+        $account     = Account::findById((int) ($sessionUser['id'] ?? 0));
+        if (!$account || (int) ($account['is_admin'] ?? 0) !== 1) {
+            $this->redirect('/');
+            return;
+        }
+        if (empty($account['pin'])) {
+            Flash::error('Vui lòng cài đặt mã PIN trước.');
+            $this->redirect('/account#security');
+            return;
+        }
+
+        $this->view('auth/admin_pin', [
+            'title'  => 'Xác thực mã PIN Admin',
+            'styles' => ['css/pages/auth.css'],
+        ]);
+    }
+
+    public function verifyAdminPin(): void
+    {
+        $sessionUser = auth();
+        $account     = Account::findById((int) ($sessionUser['id'] ?? 0));
+        if (!$account || (int) ($account['is_admin'] ?? 0) !== 1 || empty($account['pin'])) {
+            $this->redirect('/');
+            return;
+        }
+
+        $pin = trim((string) Request::post('pin', ''));
+        if (!AuthService::verifyPassword($pin, (string) $account['pin'])) {
+            Flash::error('Mã PIN Admin không chính xác.');
+            $this->redirect('/admin/pin');
+            return;
+        }
+
+        $_SESSION['admin_pin_verified'] = true;
+        $_SESSION['pin_verified'] = true;
+        $redirect = (string) ($_SESSION['_admin_pin_redirect'] ?? '/admin');
+        unset($_SESSION['_admin_pin_redirect']);
+        if (!str_starts_with($redirect, '/') || str_starts_with($redirect, '//')) {
+            $redirect = '/admin';
+        }
+
+        $this->redirect($redirect);
+    }
+
+    private function requirePinVerified(array $account): bool
+    {
+        if (empty($account['pin'])) {
+            return true;
+        }
+        if (!empty($_SESSION['pin_verified'])) {
+            return true;
+        }
+
+        Flash::error('Tài khoản đang bảo vệ bằng mã PIN. Vui lòng xác thực mã PIN trước.');
+        return false;
     }
 }

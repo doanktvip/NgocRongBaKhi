@@ -157,7 +157,8 @@ class AuthService
         }
 
         self::clearRememberCookie();
-        Session::destroy();
+        Session::remove('user');
+        Session::regenerate();
     }
 
     public static function clearRememberCookie(): void

@@ -35,7 +35,9 @@ public class AccountRepository implements IAccountRepository {
             long lastTimeLogin,
             long createTime,
             boolean banned,
-            int serverLogin
+            int serverLogin,
+            String pinHash,
+            boolean pinUnlocked
     ) {}
 
     private static final AccountRepository INSTANCE = new AccountRepository();
@@ -49,11 +51,30 @@ public class AccountRepository implements IAccountRepository {
     /**
      * Truy vấn thông tin tài khoản theo username và xác thực mật khẩu (hỗ trợ PBKDF2 & plaintext cũ).
      */
+    public boolean verifyPin(String rawPin, String storedPinHash) {
+        if (rawPin == null || storedPinHash == null || storedPinHash.isEmpty()) {
+            return false;
+        }
+        return verifyPassword(rawPin, storedPinHash);
+    }
+
+    public void updatePinUnlocked(int accountId, boolean unlocked) {
+        try {
+            LocalManager.executeCommonUpdate(
+                    "UPDATE account SET pin_unlocked = ? WHERE id = ?",
+                    unlocked ? 1 : 0,
+                    accountId
+            );
+        } catch (Exception e) {
+            Logger.logException(AccountRepository.class, e);
+        }
+    }
+
     public AccountRecord findByCredentials(String username, String password) {
         LocalResultSet rs = null;
         try {
             String sql = "SELECT id, password, is_admin, last_time_logout, active, hong_ngoc, vnd, tongnap, "
-                    + "last_time_login, create_time, ban, server_login FROM account WHERE username = ? LIMIT 1";
+                    + "last_time_login, create_time, ban, server_login, pin, pin_unlocked FROM account WHERE username = ? LIMIT 1";
             rs = LocalManager.executeCommonQuery(sql, username);
             if (!rs.first()) {
                 return null;
@@ -76,7 +97,9 @@ public class AccountRepository implements IAccountRepository {
                     loginTs != null ? loginTs.getTime() : 0L,
                     createTs != null ? createTs.getTime() : System.currentTimeMillis(),
                     rs.getBoolean("ban"),
-                    rs.getInt("server_login")
+                    rs.getInt("server_login"),
+                    rs.getString("pin"),
+                    rs.getBoolean("pin_unlocked")
             );
         } catch (Exception e) {
             Logger.logException(AccountRepository.class, e, "Lỗi findByCredentials username=" + username);

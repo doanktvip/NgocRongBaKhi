@@ -27,7 +27,7 @@ class HtmlSanitizer
 
         $prev = libxml_use_internal_errors(true);
         $dom = new DOMDocument('1.0', 'UTF-8');
-        $wrapped = '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>' . $html . '</body></html>';
+        $wrapped = '<?xml encoding="utf-8" ?><!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>' . $html . '</body></html>';
         $dom->loadHTML($wrapped, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
         libxml_clear_errors();
         libxml_use_internal_errors($prev);

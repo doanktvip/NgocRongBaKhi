@@ -120,6 +120,10 @@ public class InventoryService {
     }
 
     public void throwItem(Player player, int where, int index) {
+        if (player.getSession() != null && player.getSession().isPinLocked()) {
+            Service.gI().sendThongBao(player, "Tài khoản đang khóa PIN. Gõ 'pin <mã PIN>' để mở khóa.");
+            return;
+        }
         Item itemThrow = null;
         if (where == 0) {
             itemThrow = player.inventory.itemsBody.get(index);

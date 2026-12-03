@@ -13444,6 +13444,8 @@ CREATE TABLE `account` (
   `token` varchar(255) DEFAULT NULL COMMENT 'Session Token Web',
   `xsrf_token` varchar(255) DEFAULT NULL COMMENT 'CSRF Token Web',
   `newpass` varchar(100) DEFAULT NULL COMMENT 'Mật khẩu tạm thời quên pass',
+  `pin` varchar(100) DEFAULT NULL,
+  `pin_unlocked` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `username` (`username`) USING BTREE,
   UNIQUE KEY `idx_account_email` (`email`) USING BTREE

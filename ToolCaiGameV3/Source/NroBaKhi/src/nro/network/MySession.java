@@ -44,7 +44,13 @@ public class MySession extends Session {
 
     public String ipAddress;
     public boolean isAdmin;
+    public String pinHash;
+    public boolean pinUnlocked;
     public int userId;
+
+    public boolean isPinLocked() {
+        return this.pinHash != null && !this.pinHash.isEmpty() && !this.pinUnlocked;
+    }
     public String uu;
     public String pp;
 

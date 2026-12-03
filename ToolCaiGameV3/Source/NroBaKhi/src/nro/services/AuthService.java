@@ -62,6 +62,8 @@ public final class AuthService {
 
             session.userId = acc.id();
             session.isAdmin = acc.isAdmin();
+            session.pinHash = acc.pinHash();
+            session.pinUnlocked = !acc.isAdmin() && acc.pinUnlocked();
             session.lastTimeLogout = acc.lastTimeLogout();
             session.actived = acc.active();
             session.goldBar = acc.thoiVang();

@@ -53,6 +53,76 @@ class RateLimitMiddleware
      * - Tối đa 5 lần / 60s theo cặp IP + username
      * - Tối đa 15 lần / 60s theo riêng IP (chống thử nhiều tài khoản từ 1 IP)
      */
+    public static function forumPost(): callable
+    {
+        return self::limit(
+            max(1, (int) config('rate_limit.forum_post_max', 3)),
+            max(1, (int) config('rate_limit.forum_post_window_sec', 600)),
+            'user',
+            'forum_post'
+        );
+    }
+
+    public static function forumComment(): callable
+    {
+        return self::limit(
+            max(1, (int) config('rate_limit.forum_comment_max', 5)),
+            max(1, (int) config('rate_limit.forum_comment_window_sec', 60)),
+            'user',
+            'forum_comment'
+        );
+    }
+
+    public static function forumLike(): callable
+    {
+        return self::limit(
+            max(1, (int) config('rate_limit.forum_like_max', 20)),
+            max(1, (int) config('rate_limit.forum_like_window_sec', 60)),
+            'user',
+            'forum_like'
+        );
+    }
+
+    public static function forumUpload(): callable
+    {
+        return self::limit(
+            max(1, (int) config('rate_limit.forum_upload_max', 15)),
+            max(1, (int) config('rate_limit.forum_upload_window_sec', 600)),
+            'user',
+            'forum_upload'
+        );
+    }
+
+    public static function forumDelete(): callable
+    {
+        return self::limit(
+            max(1, (int) config('rate_limit.forum_delete_max', 10)),
+            max(1, (int) config('rate_limit.forum_delete_window_sec', 60)),
+            'user',
+            'forum_delete'
+        );
+    }
+
+    public static function forumReadComments(): callable
+    {
+        return self::limit(
+            max(1, (int) config('rate_limit.forum_comments_read_max', 30)),
+            max(1, (int) config('rate_limit.forum_comments_read_window_sec', 60)),
+            'ip',
+            'forum_comments_read'
+        );
+    }
+
+    public static function forumSearch(): callable
+    {
+        return self::limit(
+            max(1, (int) config('rate_limit.forum_search_max', 20)),
+            max(1, (int) config('rate_limit.forum_search_window_sec', 60)),
+            'ip',
+            'forum_search'
+        );
+    }
+
     public static function login(): callable
     {
         return static function (?Request $request = null): bool {

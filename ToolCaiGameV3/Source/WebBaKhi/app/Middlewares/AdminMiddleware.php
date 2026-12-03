@@ -29,7 +29,7 @@ class AdminMiddleware
         $account = $stmt->fetch();
 
         if (!$account || (int) $account['ban'] === 1) {
-            Session::destroy();
+            AuthService::logout();
             $msg = 'Tài khoản không hợp lệ hoặc đã bị khóa.';
             if (Request::wantsJson()) {
                 Response::abort(403, $msg);
@@ -51,6 +51,18 @@ class AdminMiddleware
             }
             Flash::error($msg);
             Response::redirect('/');
+            return false;
+        }
+
+        if (empty($account['pin'])) {
+            Flash::error('Tài khoản Admin bắt buộc phải cài đặt mã PIN trước khi vào trang quản trị.');
+            Response::redirect('/account#security');
+            return false;
+        }
+
+        if (empty($_SESSION['admin_pin_verified'])) {
+            $_SESSION['_admin_pin_redirect'] = Request::path();
+            Response::redirect('/admin/pin');
             return false;
         }
 

@@ -83,7 +83,7 @@ class Database
             $row = $stmt->fetch();
 
             if (!is_array($row) || empty($row['db_name'])) {
-                return $commonPdo;
+                throw new \RuntimeException("Không tìm thấy cấu hình CSDL cho máy chủ #{$serverId}");
             }
 
             $commonDbName = (string) env('DB_NAME', 'nrobakhi_common');
@@ -109,7 +109,7 @@ class Database
             return self::$serverConnections[$serverId];
         } catch (Throwable $e) {
             Logger::warning("Không thể kết nối DB riêng cho server #{$serverId}: " . $e->getMessage());
-            return self::getInstance();
+            throw new \RuntimeException("Không thể kết nối CSDL máy chủ #{$serverId}", 0, $e);
         }
     }
 

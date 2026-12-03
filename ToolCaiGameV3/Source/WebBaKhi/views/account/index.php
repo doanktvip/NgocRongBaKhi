@@ -327,5 +327,61 @@ $emailPassErr = $emailErrors['email_current_password'][0] ?? null;
                 </div>
             <?php endif; ?>
         </div>
+
+        <div class="card account-section" style="margin-top: 20px;">
+            <h2 class="card__title">Mã PIN bảo vệ (Web &amp; Game)</h2>
+            <?php
+            $hasPin = !empty($account['pin']);
+            $pinUnlockedGame = (int) ($account['pin_unlocked'] ?? 0) === 1;
+            $pinVerifiedWeb = !empty($_SESSION['pin_verified']);
+            $isAdminAcc = (int) ($account['is_admin'] ?? 0) === 1;
+            ?>
+            <?php if ($hasPin && !$pinVerifiedWeb): ?>
+                <form method="POST" action="<?= e(url('/account/pin/verify')) ?>" style="margin-bottom: 16px; display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+                    <?= \App\Core\Csrf::field() ?>
+                    <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 180px;">
+                        <label class="form-label" for="verify-pin">Xác thực mã PIN phiên web</label>
+                        <input id="verify-pin" class="form-input" type="password" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="Nhập 6 chữ số để mở khóa thao tác web...">
+                    </div>
+                    <button class="btn btn--primary" type="submit">Xác thực PIN</button>
+                </form>
+            <?php elseif ($hasPin && $pinVerifiedWeb): ?>
+                <p class="text-muted" style="margin-bottom: 12px;">Phiên web hiện tại đã xác thực mã PIN.</p>
+            <?php endif; ?>
+
+            <form method="POST" action="<?= e(url('/account/pin')) ?>" style="display: grid; gap: 12px; margin-bottom: 16px;">
+                <?= \App\Core\Csrf::field() ?>
+                <?php if ($hasPin): ?>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" for="current-pin">Mã PIN hiện tại</label>
+                        <input id="current-pin" class="form-input" type="password" name="current_pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6 chữ số hiện tại">
+                    </div>
+                <?php else: ?>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" for="pin-password">Mật khẩu tài khoản</label>
+                        <input id="pin-password" class="form-input" type="password" name="password" required placeholder="Nhập mật khẩu để cài PIN">
+                    </div>
+                <?php endif; ?>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="new-pin"><?= $hasPin ? 'Mã PIN mới (6 chữ số)' : 'Cài đặt mã PIN (6 chữ số)' ?></label>
+                    <input id="new-pin" class="form-input" type="password" name="new_pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="Nhập 6 chữ số">
+                </div>
+                <div>
+                    <button class="btn btn--primary" type="submit"><?= $hasPin ? 'Đổi mã PIN' : 'Cài đặt mã PIN' ?></button>
+                </div>
+            </form>
+
+            <?php if ($hasPin && !$isAdminAcc): ?>
+                <form method="POST" action="<?= e(url('/account/pin/toggle')) ?>" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                    <?= \App\Core\Csrf::field() ?>
+                    <?php if (!$pinUnlockedGame): ?>
+                        <input class="form-input" type="password" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="Nhập PIN để mở khóa trong game" style="max-width: 240px;">
+                        <button class="btn btn--ghost" type="submit">Mở khóa PIN trong game</button>
+                    <?php else: ?>
+                        <button class="btn btn--danger" type="submit">Khóa PIN trong game</button>
+                    <?php endif; ?>
+                </form>
+            <?php endif; ?>
+        </div>
     </div>
 </section>

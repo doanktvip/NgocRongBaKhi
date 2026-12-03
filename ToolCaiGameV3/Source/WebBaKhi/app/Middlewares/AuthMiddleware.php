@@ -34,7 +34,7 @@ class AuthMiddleware
         $account = $stmt->fetch();
 
         if (!$account || (int) $account['ban'] === 1) {
-            Session::destroy();
+            AuthService::logout();
             $msg = !$account
                 ? 'Tài khoản không còn tồn tại trên hệ thống.'
                 : 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ Quản trị viên.';

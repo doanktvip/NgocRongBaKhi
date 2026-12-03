@@ -71,7 +71,7 @@ $posts        = $paginator->getItems();
                             <a class="home-post__title" href="<?= e(url('/forum/' . (int) $post['id'])) ?>" style="font-weight: 700;"><?= e($post['tieude']) ?></a>
                         </div>
                         <p class="home-post__excerpt">
-                            <?= e(mb_strimwidth(strip_tags((string) $post['noidung']), 0, 180, '...', 'UTF-8')) ?>
+                            <?= e(mb_strimwidth(trim(html_entity_decode(strip_tags((string) $post['noidung']), ENT_QUOTES | ENT_HTML5, 'UTF-8')), 0, 180, '...', 'UTF-8')) ?>
                         </p>
                         <div class="home-post__meta">
                             <span>Đăng bởi: <strong class="home-post__author"><?= e($post['username']) ?></strong></span>

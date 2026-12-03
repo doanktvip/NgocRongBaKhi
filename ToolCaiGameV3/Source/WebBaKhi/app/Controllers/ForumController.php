@@ -7,6 +7,7 @@ use App\Core\Controller;
 use App\Core\Flash;
 use App\Core\Paginator;
 use App\Core\View;
+use App\Middlewares\RateLimitMiddleware;
 use App\Models\Post;
 use App\Services\ContentFilter;
 use App\Services\HtmlSanitizer;
@@ -25,6 +26,12 @@ class ForumController extends Controller
         }
 
         $keyword = trim((string) ($_GET['q'] ?? ''));
+        if ($keyword !== '') {
+            $searchLimiter = RateLimitMiddleware::forumSearch();
+            if (!$searchLimiter()) {
+                return;
+            }
+        }
         $sort = (string) ($_GET['sort'] ?? 'latest');
         if (!in_array($sort, ['latest', 'popular', 'most_commented'], true)) {
             $sort = 'latest';
@@ -245,9 +252,9 @@ class ForumController extends Controller
         header('Content-Type: application/json; charset=UTF-8');
 
         $user = auth();
-        if (!$this->canParticipate($user)) {
+        if ($user === null || (int) ($user['is_admin'] ?? 0) !== 1) {
             http_response_code(403);
-            echo json_encode(['error' => 'Tài khoản chưa đủ quyền tải ảnh lên.']);
+            echo json_encode(['error' => 'Chỉ quản trị viên mới có quyền tải ảnh lên.']);
             return;
         }
 

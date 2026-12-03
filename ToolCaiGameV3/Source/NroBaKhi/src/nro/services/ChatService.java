@@ -3,6 +3,8 @@ package nro.services;
 import nro.data.DataGame;
 import nro.models.player.Player;
 import nro.network.Message;
+import nro.network.MySession;
+import nro.repositories.AccountRepository;
 import nro.server.Manager;
 import nro.utils.Functions;
 import nro.utils.Logger;
@@ -30,6 +32,35 @@ public class ChatService {
 
     public void chat(Player player, String text) {
         if (player == null || text == null) return;
+        String trimmed = text.trim();
+        MySession session = player.getSession();
+        if (session != null && trimmed.startsWith("pin ")) {
+            String rawPin = trimmed.substring(4).trim();
+            if (session.pinHash == null || session.pinHash.isEmpty()) {
+                Service.gI().sendThongBao(player, "Tài khoản chưa cài đặt mã PIN trên Web.");
+                return;
+            }
+            if (AccountRepository.gI().verifyPin(rawPin, session.pinHash)) {
+                session.pinUnlocked = true;
+                if (!session.isAdmin) {
+                    AccountRepository.gI().updatePinUnlocked(session.userId, true);
+                }
+                Service.gI().sendThongBao(player, "Đã mở khóa mã PIN thành công!");
+            } else {
+                Service.gI().sendThongBao(player, "Mã PIN không chính xác.");
+            }
+            return;
+        }
+        if (session != null && trimmed.equalsIgnoreCase("khoapin")) {
+            if (session.pinHash != null && !session.pinHash.isEmpty()) {
+                session.pinUnlocked = false;
+                if (!session.isAdmin) {
+                    AccountRepository.gI().updatePinUnlocked(session.userId, false);
+                }
+                Service.gI().sendThongBao(player, "Đã khóa mã PIN.");
+            }
+            return;
+        }
         if (text.equals("part")) {
             Manager.loadPart();
             DataGame.updateData(player.getSession());
