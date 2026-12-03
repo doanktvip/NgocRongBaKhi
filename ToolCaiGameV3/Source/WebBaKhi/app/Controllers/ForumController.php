@@ -6,6 +6,7 @@ use App\Core\Config;
 use App\Core\Controller;
 use App\Core\Flash;
 use App\Core\Paginator;
+use App\Core\Request;
 use App\Core\View;
 use App\Middlewares\RateLimitMiddleware;
 use App\Repositories\PostRepository;
@@ -18,23 +19,23 @@ class ForumController extends Controller
 {
     public function index(): void
     {
-        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $page = max(1, (int) (Request::query('page', 1)));
         $perPage = max(1, (int) Config::get('forum.per_page', 10));
 
-        $rawCat = $_GET['cat'] ?? '';
+        $rawCat = Request::query('cat', '');
         $category = ($rawCat !== '' && ctype_digit((string) $rawCat)) ? (int) $rawCat : null;
         if ($category !== null && !array_key_exists($category, PostRepository::CATEGORIES)) {
             $category = null;
         }
 
-        $keyword = trim((string) ($_GET['q'] ?? ''));
+        $keyword = trim((string) (Request::query('q', '')));
         if ($keyword !== '') {
             $searchLimiter = RateLimitMiddleware::forumSearch();
             if (!$searchLimiter()) {
                 return;
             }
         }
-        $sort = (string) ($_GET['sort'] ?? 'latest');
+        $sort = (string) (Request::query('sort', 'latest'));
         if (!in_array($sort, ['latest', 'popular', 'most_commented'], true)) {
             $sort = 'latest';
         }
@@ -56,7 +57,7 @@ class ForumController extends Controller
 
         $user = auth();
 
-        View::render('forum/index', [
+        $this->view('forum/index', [
             'title' => 'Diễn đàn - Ngọc Rồng Bá Khí',
             'posts' => $result['items'],
             'paginator' => $paginator,
@@ -93,7 +94,7 @@ class ForumController extends Controller
         $commentData = PostRepository::paginateRootComments($postId, $commentsPerPage, 0);
         $totalComments = PostRepository::countComments($postId);
 
-        View::render('forum/show', [
+        $this->view('forum/show', [
             'title' => $post['tieude'] . ' - Diễn đàn',
             'post' => $post,
             'rootComments' => $commentData['roots'],
@@ -121,7 +122,7 @@ class ForumController extends Controller
             return;
         }
 
-        $offset = max(0, (int) ($_GET['offset'] ?? 0));
+        $offset = max(0, (int) (Request::query('offset', 0)));
         $limit = max(1, (int) Config::get('forum.comments_per_page', 10));
         $commentData = PostRepository::paginateRootComments($postId, $limit, $offset);
 
@@ -132,7 +133,7 @@ class ForumController extends Controller
 
         ob_start();
         foreach ($commentData['roots'] as $comment) {
-            View::render('forum/_comment_item', [
+            $this->view('forum/_comment_item', [
                 'post' => ['id' => $postId],
                 'comment' => $comment,
                 'replies' => $repliesByParent[(int) $comment['id']] ?? [],
@@ -178,7 +179,7 @@ class ForumController extends Controller
             return;
         }
 
-        View::render('forum/create', [
+        $this->view('forum/create', [
             'title' => 'Tạo bài viết mới - Diễn đàn',
             'categories' => PostRepository::CATEGORIES,
             'user' => $user,
@@ -202,9 +203,9 @@ class ForumController extends Controller
             return;
         }
 
-        $title = trim((string) ($_POST['tieude'] ?? ''));
-        $rawHtml = trim((string) ($_POST['noidung'] ?? ''));
-        $category = (int) ($_POST['theloai'] ?? 4);
+        $title = trim((string) (Request::post('tieude', '')));
+        $rawHtml = trim((string) (Request::post('noidung', '')));
+        $category = (int) (Request::post('theloai', 4));
 
         $isAdmin = (int) ($user['is_admin'] ?? 0) === 1;
         $adminPinVerified = true;
@@ -282,7 +283,7 @@ class ForumController extends Controller
             return;
         }
 
-        $result = ForumImageService::store($_FILES['image'] ?? null);
+        $result = ForumImageService::store(Request::file('image'));
         if (!$result['ok']) {
             http_response_code((int) ($result['status'] ?? 400));
             echo json_encode(['error' => $result['error'] ?? 'Lỗi tải ảnh.']);
@@ -314,7 +315,7 @@ class ForumController extends Controller
             return;
         }
 
-        $content = trim((string) ($_POST['noidung'] ?? ''));
+        $content = trim((string) (Request::post('noidung', '')));
         $commentMin = (int) Config::get('forum.comment_min', 2);
         $commentMax = (int) Config::get('forum.comment_max', 1000);
         $len = mb_strlen($content, 'UTF-8');
@@ -331,7 +332,7 @@ class ForumController extends Controller
             return;
         }
 
-        $parentId = (int) ($_POST['parent_id'] ?? 0);
+        $parentId = (int) (Request::post('parent_id', 0));
         if ($parentId > 0) {
             $validParent = PostRepository::findValidParentComment($parentId, $postId);
             if ($validParent === null) {
@@ -351,8 +352,7 @@ class ForumController extends Controller
     public function like(string $id): void
     {
         $postId = ctype_digit($id) ? (int) $id : 0;
-        $isAjax = strtolower((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest'
-            || str_contains(strtolower((string) ($_SERVER['HTTP_ACCEPT'] ?? '')), 'application/json');
+        $isAjax = Request::wantsJson();
 
         if ($postId <= 0) {
             if ($isAjax) {
@@ -441,7 +441,7 @@ class ForumController extends Controller
             return;
         }
 
-        $fallbackPostId = (int) ($_POST['post_id'] ?? 0);
+        $fallbackPostId = (int) (Request::post('post_id', 0));
         $fallbackUrl = $fallbackPostId > 0 ? '/forum/' . $fallbackPostId : '/forum';
 
         $user = auth();

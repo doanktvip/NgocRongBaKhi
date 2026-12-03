@@ -21,7 +21,7 @@ class AuthController extends Controller
     {
         $redirect = (string) Request::query('redirect', '');
         if ($redirect !== '' && str_starts_with($redirect, '/') && !str_starts_with($redirect, '//')) {
-            $_SESSION['_login_redirect'] = $redirect;
+            Session::set('_login_redirect', $redirect);
         }
         $errors      = Session::get('_login_errors', []);
         $oldUsername = (string) Session::get('_login_old_username', '');
@@ -107,8 +107,8 @@ class AuthController extends Controller
         CaptchaService::clearLoginFails();
         AuthService::loginAccount($account, $remember);
 
-        $redirect = (string) ($_SESSION['_login_redirect'] ?? '/');
-        unset($_SESSION['_login_redirect']);
+        $redirect = (string) Session::get('_login_redirect', '/');
+        Session::remove('_login_redirect');
         if (!str_starts_with($redirect, '/') || str_starts_with($redirect, '//')) {
             $redirect = '/';
         }
@@ -313,24 +313,24 @@ class AuthController extends Controller
             $sent = MailService::send($email, "Khôi phục mật khẩu — {$brand}", $body);
             if (!$sent) {
                 AccountRepository::updateResetToken($accountId, null);
-                $_SESSION['_reset_watch'] = [
+                Session::set('_reset_watch', [
                     'uid'   => 0,
                     'token' => '',
                     'email' => $email,
-                ];
+                ]);
             } else {
-                $_SESSION['_reset_watch'] = [
+                Session::set('_reset_watch', [
                     'uid'   => $accountId,
                     'token' => $rawToken,
                     'email' => $email,
-                ];
+                ]);
             }
         } else {
-            $_SESSION['_reset_watch'] = [
+            Session::set('_reset_watch', [
                 'uid'   => 0,
                 'token' => '',
                 'email' => $email,
-            ];
+            ]);
         }
 
         $this->redirect('/forgot-password/waiting');
@@ -338,7 +338,7 @@ class AuthController extends Controller
 
     public function showForgotWaiting(): void
     {
-        $watch = $_SESSION['_reset_watch'] ?? null;
+        $watch = Session::get('_reset_watch');
         if (!is_array($watch) || empty($watch['email'])) {
             $this->redirect('/forgot-password');
             return;
@@ -355,7 +355,7 @@ class AuthController extends Controller
     {
         header('Content-Type: application/json; charset=UTF-8');
 
-        $watch = $_SESSION['_reset_watch'] ?? null;
+        $watch = Session::get('_reset_watch');
         if (!is_array($watch) || empty($watch['uid']) || empty($watch['token'])) {
             echo json_encode(['confirmed' => false, 'expired' => false]);
             return;
@@ -378,7 +378,7 @@ class AuthController extends Controller
         }
 
         if ($confirmedFlag === '1') {
-            unset($_SESSION['_reset_watch']);
+            Session::remove('_reset_watch');
             echo json_encode([
                 'confirmed' => true,
                 'redirect'  => url('/reset-password') . '?uid=' . $uid . '&token=' . urlencode($token),

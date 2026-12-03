@@ -15,7 +15,9 @@
 
         <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
             <a class="btn btn--ghost" href="<?= e($backUrl ?? url('/forgot-password')) ?>"><?= e($backLabel ?? 'Gửi lại yêu cầu') ?></a>
-            <a class="btn btn--ghost" href="<?= e(url('/login')) ?>">Quay lại đăng nhập</a>
+            <?php if (auth() === null): ?>
+                <a class="btn btn--ghost" href="<?= e(url('/login')) ?>">Quay lại đăng nhập</a>
+            <?php endif; ?>
         </div>
     </div>
 </section>

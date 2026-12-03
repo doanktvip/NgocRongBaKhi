@@ -285,16 +285,10 @@ $emailPassErr = $emailErrors['email_current_password'][0] ?? null;
             <?php
             $hasPin = !empty($account['pin']);
             $isAdminAcc = (int) ($account['is_admin'] ?? 0) === 1;
-            $isPinUnlocked = $isAdminAcc
-                ? \App\Services\AuthService::isAdminPinVerified()
-                : ((int) ($account['pin_unlocked'] ?? 0) === 1);
-            $pinResetToken = (string) ($account['pin_reset_token'] ?? '');
-            $pinResetAt = 0;
-            if ($pinResetToken !== '' && str_contains($pinResetToken, '|')) {
-                [, $expStr] = array_pad(explode('|', $pinResetToken, 3), 3, '0');
-                $pinResetAt = (int) $expStr;
-            }
-            $hasPasswordReset = !empty($account['newpass']) && str_contains((string) $account['newpass'], '|');
+            $isPinUnlocked = \App\Services\PinService::isUnlocked($account);
+            $pinParsed = \App\Services\ResetTokenService::parse($account['pin_reset_token'] ?? null);
+            $pinResetAt = $pinParsed !== null ? $pinParsed['expiresAt'] : 0;
+            $hasPasswordReset = \App\Services\ResetTokenService::isPending($account['newpass'] ?? null);
             ?>
 
             <?php if ($hasPasswordReset): ?>

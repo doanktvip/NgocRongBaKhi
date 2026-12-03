@@ -13447,7 +13447,6 @@ CREATE TABLE `account` (
   `pin` varchar(100) DEFAULT NULL,
   `pin_unlocked` tinyint(1) NOT NULL DEFAULT 0,
   `pin_reset_token` varchar(120) DEFAULT NULL,
-  `pin_reset_at` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `username` (`username`) USING BTREE,
   UNIQUE KEY `idx_account_email` (`email`) USING BTREE
