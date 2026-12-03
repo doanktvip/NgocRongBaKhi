@@ -58,7 +58,7 @@ class ForumController extends Controller
         $user = auth();
 
         $this->view('forum/index', [
-            'title' => 'Diễn đàn - Ngọc Rồng Bá Khí',
+            'title' => 'Diễn đàn',
             'posts' => $result['items'],
             'paginator' => $paginator,
             'baseUrl' => $baseUrl,

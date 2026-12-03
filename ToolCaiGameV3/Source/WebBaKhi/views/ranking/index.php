@@ -86,6 +86,30 @@ $baseUrl   = $buildUrl([]);
             </div>
         </div>
 
+        <?php if (!empty($myAccountId)): ?>
+            <div class="ranking-my-bar">
+                <?php if (!empty($myRank) && !empty($myRank['row'])): ?>
+                    <?php $mr = $myRank['row']; ?>
+                    <span class="badge badge--gold">Hạng của bạn: #<?= (int) $myRank['rank'] ?></span>
+                    <?php if ($tab === 'topup'): ?>
+                        <strong><?= e((string) ($mr['username'] ?? '')) ?></strong>
+                        <span class="text-muted tabular">&middot; Tổng nạp: <?= number_format((int) ($mr['tongnap'] ?? 0), 0, ',', '.') ?> đ</span>
+                    <?php elseif ($tab === 'clan'): ?>
+                        <strong><?= e((string) ($mr['NAME'] ?? $mr['name'] ?? '')) ?></strong>
+                        <span class="text-muted tabular">&middot; Sức mạnh bang: <?= number_format((int) ($mr['power_point'] ?? 0), 0, ',', '.') ?></span>
+                    <?php elseif ($tab === 'power'): ?>
+                        <strong><?= e((string) ($mr['name'] ?? '')) ?></strong>
+                        <span class="text-muted tabular">&middot; Tổng sức mạnh: <?= number_format((int) ($mr['total_power'] ?? 0), 0, ',', '.') ?></span>
+                    <?php else: ?>
+                        <strong><?= e((string) ($mr['name'] ?? '')) ?></strong>
+                        <span class="text-muted tabular">&middot; <?= e(!empty($mr['task_name']) ? $mr['task_name'] : 'NV #' . (int) ($mr['task_id'] ?? 0)) ?> &mdash; <?= e(!empty($mr['sub_task_name']) ? $mr['sub_task_name'] : 'Bước ' . (int) ($mr['sub_task'] ?? 0)) ?></span>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <span class="text-muted">Bạn chưa có dữ liệu xếp hạng ở mục này.</span>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+
         <div class="card">
             <?php if (empty($rows)): ?>
                 <p class="ranking-empty">Chưa có dữ liệu xếp hạng cho mục này.</p>
@@ -128,10 +152,23 @@ $baseUrl   = $buildUrl([]);
                                 <?php
                                 $rank = $startRank + $idx + 1;
                                 $rankClass = $rank <= 3 ? "rank-num rank-num--{$rank}" : 'rank-num';
+                                $isMe = false;
+                                if (!empty($myAccountId)) {
+                                    if ($tab === 'topup') {
+                                        $isMe = (int) ($row['id'] ?? 0) === (int) $myAccountId;
+                                    } elseif ($tab === 'clan') {
+                                        $isMe = !empty($myClanId) && (int) ($row['id'] ?? 0) === (int) $myClanId;
+                                    } else {
+                                        $isMe = (int) ($row['account_id'] ?? 0) === (int) $myAccountId;
+                                    }
+                                }
                                 ?>
-                                <tr>
+                                <tr class="<?= $isMe ? 'ranking-row--me' : '' ?>">
                                     <td class="tabular">
                                         <span class="<?= $rankClass ?>">#<?= $rank ?></span>
+                                        <?php if ($isMe): ?>
+                                            <span class="badge badge--gold" style="margin-left: 4px;"><?= $tab === 'clan' ? 'Bang của bạn' : 'Bạn' ?></span>
+                                        <?php endif; ?>
                                     </td>
 
                                     <?php if ($tab === 'power'): ?>

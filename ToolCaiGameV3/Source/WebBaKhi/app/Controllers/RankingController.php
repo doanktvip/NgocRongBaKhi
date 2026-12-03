@@ -55,6 +55,13 @@ class RankingController extends Controller
         $pageRows  = array_slice($allRows, $paginator->offset(), $paginator->limit());
         $paginator->setItems($pageRows);
 
+        $user        = auth();
+        $myAccountId = ($user && !is_admin()) ? (int) ($user['id'] ?? 0) : 0;
+        $myClanId    = ($myAccountId > 0 && $tab === 'clan') ? RankingRepository::getMyClanId($selectedServerId, $myAccountId) : 0;
+        $myRank      = $myAccountId > 0
+            ? RankingRepository::findMyRank($tab, $selectedServerId, $dungeon, $myAccountId, $allRows, $myClanId)
+            : null;
+
         $this->view('ranking/index', [
             'title'            => 'Bảng xếp hạng',
             'tab'              => $tab,
@@ -63,6 +70,9 @@ class RankingController extends Controller
             'dungeons'         => RankingRepository::DUNGEONS,
             'servers'          => $servers,
             'selectedServerId' => $selectedServerId,
+            'myAccountId'      => $myAccountId,
+            'myClanId'         => $myClanId,
+            'myRank'           => $myRank,
             'paginator'        => $paginator,
             'styles'           => ['css/pages/ranking.css'],
         ]);

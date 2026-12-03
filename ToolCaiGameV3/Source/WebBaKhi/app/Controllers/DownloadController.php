@@ -21,7 +21,7 @@ class DownloadController extends Controller
         }
 
         $this->view('download/index', [
-            'title'     => 'Tải game - Ngọc Rồng Bá Khí',
+            'title'     => 'Tải game',
             'downloads' => $downloads,
             'styles'    => ['css/pages/download.css'],
         ]);

@@ -4,8 +4,6 @@ namespace App\Services;
 
 class ForumImageService
 {
-    private const MAX_BYTES = 2 * 1024 * 1024;
-
     private const MIME_MAP = [
         'image/jpeg' => 'jpg',
         'image/png'  => 'png',
@@ -24,8 +22,10 @@ class ForumImageService
             return ['ok' => false, 'error' => 'Tải ảnh lên thất bại.', 'status' => 400];
         }
 
-        if ((int) ($file['size'] ?? 0) > self::MAX_BYTES) {
-            return ['ok' => false, 'error' => 'Ảnh vượt quá giới hạn 2MB.', 'status' => 400];
+        $maxMb    = max(1, (int) config('forum.upload_max_mb', 2));
+        $maxBytes = $maxMb * 1024 * 1024;
+        if ((int) ($file['size'] ?? 0) > $maxBytes) {
+            return ['ok' => false, 'error' => "Ảnh vượt quá giới hạn {$maxMb}MB.", 'status' => 400];
         }
 
         $tmpPath = (string) ($file['tmp_name'] ?? '');

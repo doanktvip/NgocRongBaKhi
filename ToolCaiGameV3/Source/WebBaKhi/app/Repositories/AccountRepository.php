@@ -181,15 +181,6 @@ class AccountRepository
         $stmt->execute([$id]);
     }
 
-    public static function clearPinResetAndPin(int $id): void
-    {
-        $pdo = Database::getInstance();
-        $stmt = $pdo->prepare(
-            'UPDATE account SET pin = NULL, pin_unlocked = 0, pin_reset_token = NULL WHERE id = ?'
-        );
-        $stmt->execute([$id]);
-    }
-
     public static function clearWebTokens(int $id): void
     {
         $pdo = Database::getInstance();

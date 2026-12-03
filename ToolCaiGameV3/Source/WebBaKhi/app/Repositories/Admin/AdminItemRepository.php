@@ -233,19 +233,6 @@ class AdminItemRepository
         return $stmt->rowCount() >= 0;
     }
 
-    public static function delete(int $id): bool
-    {
-        return Database::transaction(function (PDO $pdo) use ($id): bool {
-            $delOpt = $pdo->prepare('DELETE FROM item_template_option WHERE item_id = ?');
-            $delOpt->execute([$id]);
-
-            $delItem = $pdo->prepare('DELETE FROM item_template WHERE id = ?');
-            $delItem->execute([$id]);
-
-            return $delItem->rowCount() > 0;
-        });
-    }
-
     public static function getOptionsForItem(int $itemId): array
     {
         $pdo = Database::getInstance();
@@ -263,7 +250,8 @@ class AdminItemRepository
 
     public static function getAllOptionTemplates(): array
     {
-        return (new FileCache())->remember('admin_item_option_templates', 600, static function (): array {
+        $ttl = max(0, (int) config('cache.item_options_ttl_sec', 600));
+        return (new FileCache())->remember('admin_item_option_templates', $ttl, static function (): array {
             $pdo = Database::getInstance();
             $stmt = $pdo->query('SELECT id, name, type FROM item_option_template ORDER BY id ASC');
             return $stmt ? ($stmt->fetchAll() ?: []) : [];

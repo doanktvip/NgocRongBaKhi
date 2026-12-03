@@ -124,3 +124,23 @@
 .table tbody tr:last-child td {
     border-bottom: 0;
 }
+
+.ranking-my-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+    background: rgba(249, 115, 22, 0.1);
+    border: 1px solid rgba(249, 115, 22, 0.35);
+}
+
+.ranking-row--me td {
+    background: rgba(249, 115, 22, 0.12);
+}
+
+.ranking-row--me td:first-child {
+    box-shadow: inset 3px 0 0 var(--accent);
+}

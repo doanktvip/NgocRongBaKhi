@@ -391,7 +391,7 @@ class AuthController extends Controller
         $uid   = (string) Request::query('uid', '');
         $token = (string) Request::query('token', '');
 
-        if (!ctype_digit($uid) || strlen($token) !== 64 || !ctype_xdigit($token)) {
+        if (!ResetTokenService::isValidFormat($uid, $token)) {
             Flash::error('Liên kết đặt lại mật khẩu không hợp lệ.');
             $this->redirect('/login');
             return;
@@ -399,14 +399,7 @@ class AuthController extends Controller
 
         $account = AccountRepository::findResetCandidateById((int) $uid);
         $stored  = (string) ($account['newpass'] ?? '');
-        if (!$account || (int) $account['ban'] === 1 || !str_contains($stored, '|')) {
-            Flash::error('Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.');
-            $this->redirect('/forgot-password');
-            return;
-        }
-
-        [$expectedHash, $expiresAtStr] = array_pad(explode('|', $stored, 3), 3, '0');
-        if ((int) $expiresAtStr < time() || !hash_equals($expectedHash, hash('sha256', $token))) {
+        if (!$account || (int) $account['ban'] === 1 || !ResetTokenService::verify($stored, $token)) {
             Flash::error('Liên kết đặt lại mật khẩu đã hết hạn hoặc không chính xác.');
             $this->redirect('/forgot-password');
             return;
@@ -429,7 +422,7 @@ class AuthController extends Controller
         $uid   = (string) Request::post('uid', '');
         $token = (string) Request::post('token', '');
 
-        if (!ctype_digit($uid) || strlen($token) !== 64 || !ctype_xdigit($token)) {
+        if (!ResetTokenService::isValidFormat($uid, $token)) {
             Flash::error('Liên kết đặt lại mật khẩu không hợp lệ.');
             $this->redirect('/login');
             return;
@@ -437,20 +430,16 @@ class AuthController extends Controller
 
         $account = AccountRepository::findResetCandidateById((int) $uid);
         $stored  = (string) ($account['newpass'] ?? '');
-        if (!$account || (int) $account['ban'] === 1 || !str_contains($stored, '|')) {
-            Flash::error('Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.');
-            $this->redirect('/forgot-password');
-            return;
-        }
-
-        [$expectedHash, $expiresAtStr] = array_pad(explode('|', $stored, 3), 3, '0');
-        if ((int) $expiresAtStr < time() || !hash_equals($expectedHash, hash('sha256', $token))) {
+        if (!$account || (int) $account['ban'] === 1 || !ResetTokenService::verify($stored, $token)) {
             Flash::error('Liên kết đặt lại mật khẩu đã hết hạn hoặc không chính xác.');
             $this->redirect('/forgot-password');
             return;
         }
 
-        AccountRepository::updateResetToken((int) $uid, $expectedHash . '|' . $expiresAtStr . '|1');
+        $confirmed = ResetTokenService::markConfirmed($stored);
+        if ($confirmed !== null) {
+            AccountRepository::updateResetToken((int) $uid, $confirmed);
+        }
 
         $directUrl = url('/reset-password') . '?uid=' . (int) $uid . '&token=' . urlencode($token);
 
@@ -469,7 +458,7 @@ class AuthController extends Controller
 
         $uid   = (string) Request::query('uid', '');
         $token = (string) Request::query('token', '');
-        if (!ctype_digit($uid) || strlen($token) !== 64 || !ctype_xdigit($token)) {
+        if (!ResetTokenService::isValidFormat($uid, $token)) {
             Flash::error('Liên kết hủy yêu cầu không hợp lệ.');
             $this->redirect('/');
             return;
@@ -477,15 +466,8 @@ class AuthController extends Controller
 
         $account = AccountRepository::findResetCandidateById((int) $uid);
         $stored  = (string) ($account['newpass'] ?? '');
-        if (!$account || !str_contains($stored, '|')) {
-            Flash::error('Yêu cầu đặt lại mật khẩu không tồn tại hoặc đã hết hạn.');
-            $this->redirect('/');
-            return;
-        }
-
-        [$expectedHash] = array_pad(explode('|', $stored, 3), 3, '0');
-        if (!hash_equals($expectedHash, hash('sha256', $token))) {
-            Flash::error('Liên kết hủy yêu cầu không chính xác.');
+        if (!$account || !ResetTokenService::verify($stored, $token)) {
+            Flash::error('Liên kết hủy yêu cầu không chính xác hoặc đã hết hạn.');
             $this->redirect('/');
             return;
         }
@@ -505,7 +487,7 @@ class AuthController extends Controller
     {
         $uid   = (string) Request::post('uid', '');
         $token = (string) Request::post('token', '');
-        if (!ctype_digit($uid) || strlen($token) !== 64 || !ctype_xdigit($token)) {
+        if (!ResetTokenService::isValidFormat($uid, $token)) {
             Flash::error('Liên kết hủy yêu cầu không hợp lệ.');
             $this->redirect('/');
             return;
@@ -513,15 +495,8 @@ class AuthController extends Controller
 
         $account = AccountRepository::findResetCandidateById((int) $uid);
         $stored  = (string) ($account['newpass'] ?? '');
-        if (!$account || !str_contains($stored, '|')) {
-            Flash::error('Yêu cầu đặt lại mật khẩu không tồn tại hoặc đã hết hạn.');
-            $this->redirect('/');
-            return;
-        }
-
-        [$expectedHash] = array_pad(explode('|', $stored, 3), 3, '0');
-        if (!hash_equals($expectedHash, hash('sha256', $token))) {
-            Flash::error('Liên kết hủy yêu cầu không chính xác.');
+        if (!$account || !ResetTokenService::verify($stored, $token)) {
+            Flash::error('Liên kết hủy yêu cầu không chính xác hoặc đã hết hạn.');
             $this->redirect('/');
             return;
         }
@@ -545,7 +520,7 @@ class AuthController extends Controller
         $uid   = (string) Request::query('uid', '');
         $token = (string) Request::query('token', '');
 
-        if (!ctype_digit($uid) || strlen($token) !== 64 || !ctype_xdigit($token)) {
+        if (!ResetTokenService::isValidFormat($uid, $token)) {
             Flash::error('Liên kết đặt lại mật khẩu không hợp lệ.');
             $this->redirect('/login');
             return;
@@ -553,14 +528,7 @@ class AuthController extends Controller
 
         $account = AccountRepository::findResetCandidateById((int) $uid);
         $stored  = (string) ($account['newpass'] ?? '');
-        if (!$account || (int) $account['ban'] === 1 || !str_contains($stored, '|')) {
-            Flash::error('Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.');
-            $this->redirect('/forgot-password');
-            return;
-        }
-
-        [$expectedHash, $expiresAtStr, $confirmedFlag] = array_pad(explode('|', $stored, 3), 3, '0');
-        if ($confirmedFlag !== '1' || (int) $expiresAtStr < time() || !hash_equals($expectedHash, hash('sha256', $token))) {
+        if (!$account || (int) $account['ban'] === 1 || !ResetTokenService::verify($stored, $token, true)) {
             Flash::error('Liên kết đặt lại mật khẩu đã hết hạn hoặc không chính xác.');
             $this->redirect('/forgot-password');
             return;
@@ -592,7 +560,7 @@ class AuthController extends Controller
         $password = (string) Request::post('password', '');
         $confirm  = (string) Request::post('password_confirmation', '');
 
-        if (!ctype_digit($uid) || strlen($token) !== 64 || !ctype_xdigit($token)) {
+        if (!ResetTokenService::isValidFormat($uid, $token)) {
             Flash::error('Liên kết đặt lại mật khẩu không hợp lệ.');
             $this->redirect('/forgot-password');
             return;
@@ -613,14 +581,7 @@ class AuthController extends Controller
         $accountId = (int) $uid;
         $account   = AccountRepository::findResetCandidateById($accountId);
         $stored    = (string) ($account['newpass'] ?? '');
-        if (!$account || (int) $account['ban'] === 1 || !str_contains($stored, '|')) {
-            Flash::error('Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.');
-            $this->redirect('/forgot-password');
-            return;
-        }
-
-        [$expectedHash, $expiresAtStr, $confirmedFlag] = array_pad(explode('|', $stored, 3), 3, '0');
-        if ($confirmedFlag !== '1' || (int) $expiresAtStr < time() || !hash_equals($expectedHash, hash('sha256', $token))) {
+        if (!$account || (int) $account['ban'] === 1 || !ResetTokenService::verify($stored, $token, true)) {
             Flash::error('Liên kết đặt lại mật khẩu đã hết hạn hoặc không chính xác.');
             $this->redirect('/forgot-password');
             return;

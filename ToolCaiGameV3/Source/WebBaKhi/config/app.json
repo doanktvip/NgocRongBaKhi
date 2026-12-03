@@ -61,14 +61,26 @@
         "forum_comments_read_max": 30,
         "forum_comments_read_window_sec": 60,
         "forum_search_max": 20,
-        "forum_search_window_sec": 60
+        "forum_search_window_sec": 60,
+        "exempt_prefixes": [
+            "/admin/items/icon/"
+        ]
+    },
+    "cache": {
+        "item_options_ttl_sec": 600,
+        "icon_http_max_age_sec": 86400
     },
     "pagination": {
         "home_per_page": 6,
         "recent_transfers_limit": 5,
         "admin_events_per_page": 5,
         "admin_notifies_per_page": 5,
-        "admin_posts_per_page": 5
+        "admin_posts_per_page": 5,
+        "admin_accounts_per_page": 20,
+        "admin_giftcodes_per_page": 15,
+        "admin_items_per_page": 25,
+        "admin_item_options_per_page": 30,
+        "admin_transfers_per_page": 20
     },
     "ranking": {
         "limit": 100,
@@ -90,7 +102,8 @@
         "content_min": 10,
         "content_max": 5000,
         "comment_min": 2,
-        "comment_max": 1000
+        "comment_max": 1000,
+        "upload_max_mb": 2
     },
     "downloads": [
         {

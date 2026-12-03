@@ -235,23 +235,6 @@ class PostRepository
         ];
     }
 
-    public static function getComments(int $postId): array
-    {
-        $pdo = Database::getInstance();
-        $stmt = $pdo->prepare(
-            'SELECT c.id, c.post_id, c.account_id, c.player_id, c.parent_id,
-                    c.noidung, c.image, c.created_at,
-                    a.username, a.is_admin
-             FROM comments c
-             INNER JOIN account a ON a.id = c.account_id
-             WHERE c.post_id = ?
-             ORDER BY c.id ASC'
-        );
-        $stmt->execute([$postId]);
-
-        return $stmt->fetchAll() ?: [];
-    }
-
     public static function findValidParentComment(int $commentId, int $postId): ?array
     {
         $pdo = Database::getInstance();

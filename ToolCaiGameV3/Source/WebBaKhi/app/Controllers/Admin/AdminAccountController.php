@@ -14,7 +14,7 @@ class AdminAccountController extends Controller
     public function index(): void
     {
         $page    = max(1, (int) Request::query('page', 1));
-        $perPage = 20;
+        $perPage = max(1, (int) config('pagination.admin_accounts_per_page', 20));
         $keyword = trim((string) Request::query('q', ''));
         $filter  = (string) Request::query('filter', 'all');
         if (!in_array($filter, ['all', 'banned', 'online', 'admin'], true)) {
@@ -68,7 +68,7 @@ class AdminAccountController extends Controller
             Logger::warning('Admin đổi trạng thái ban tài khoản', ['target_id' => $accountId, 'admin' => auth()['username'] ?? '']);
             Flash::success('Đã cập nhật trạng thái khóa tài khoản.');
         }
-        $this->redirect('/admin/accounts/' . $accountId);
+        $this->redirect($accountId > 0 ? '/admin/accounts/' . $accountId : '/admin/accounts');
     }
 
     public function toggleActive(string $id): void
@@ -80,7 +80,7 @@ class AdminAccountController extends Controller
             Logger::info('Admin đổi trạng thái active tài khoản', ['target_id' => $accountId, 'admin' => auth()['username'] ?? '']);
             Flash::success('Đã cập nhật trạng thái thành viên.');
         }
-        $this->redirect('/admin/accounts/' . $accountId);
+        $this->redirect($accountId > 0 ? '/admin/accounts/' . $accountId : '/admin/accounts');
     }
 
     public function adjustBalance(string $id): void
@@ -92,7 +92,7 @@ class AdminAccountController extends Controller
 
         if ($accountId <= 0 || $delta === 0 || !in_array($currency, ['vnd', 'hong_ngoc'], true)) {
             Flash::error('Thông tin điều chỉnh số dư không hợp lệ.');
-            $this->redirect('/admin/accounts/' . $accountId);
+            $this->redirect($accountId > 0 ? '/admin/accounts/' . $accountId : '/admin/accounts');
             return;
         }
 
@@ -126,6 +126,6 @@ class AdminAccountController extends Controller
             Logger::warning('Admin gỡ mã PIN tài khoản', ['target_id' => $accountId, 'admin' => auth()['username'] ?? '']);
             Flash::success('Đã gỡ mã PIN của tài khoản.');
         }
-        $this->redirect('/admin/accounts/' . $accountId);
+        $this->redirect($accountId > 0 ? '/admin/accounts/' . $accountId : '/admin/accounts');
     }
 }

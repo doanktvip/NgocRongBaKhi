@@ -16,7 +16,7 @@ class AdminGiftcodeController extends Controller
     {
         $page    = max(1, (int) Request::query('page', 1));
         $keyword = trim((string) Request::query('q', ''));
-        $perPage = 15;
+        $perPage = max(1, (int) config('pagination.admin_giftcodes_per_page', 15));
 
         $data      = AdminGiftcodeRepository::paginate($page, $perPage, $keyword);
         $paginator = new Paginator($data['total'], $page, $perPage);

@@ -144,7 +144,7 @@ class RankingRepository
             $stmt = $pdo->prepare(
                 'SELECT id, username, tongnap
                  FROM account
-                 WHERE ban = 0 AND tongnap > 0
+                 WHERE ban = 0 AND is_admin = 0 AND tongnap > 0
                  ORDER BY tongnap DESC, id ASC
                  LIMIT ?'
             );
@@ -237,7 +237,7 @@ class RankingRepository
     {
         try {
             $pdo = Database::getInstance();
-            $stmt = $pdo->query('SELECT id FROM account WHERE ban = 1');
+            $stmt = $pdo->query('SELECT id FROM account WHERE ban = 1 OR is_admin = 1');
             $ids = $stmt ? ($stmt->fetchAll(PDO::FETCH_COLUMN) ?: []) : [];
             $map = [];
             foreach ($ids as $id) {
@@ -306,6 +306,131 @@ class RankingRepository
             }
         }
         return $result;
+    }
+
+    public static function getMyClanId(int $serverId, int $accountId): int
+    {
+        if ($accountId <= 0) {
+            return 0;
+        }
+        $res = self::remember("my_clan_s{$serverId}_u{$accountId}", static function () use ($serverId, $accountId): array {
+            $pdo = Database::serverConnection($serverId);
+            $stmt = $pdo->prepare('SELECT clan_id FROM player WHERE account_id = ? LIMIT 1');
+            $stmt->execute([$accountId]);
+            $cid = (int) ($stmt->fetchColumn() ?: 0);
+            return ['clan_id' => $cid];
+        });
+
+        return (int) ($res['clan_id'] ?? 0);
+    }
+
+    public static function findMyRank(
+        string $tab,
+        int $serverId,
+        string $dungeon,
+        int $accountId,
+        array $allRows,
+        int $myClanId = 0
+    ): ?array {
+        if ($accountId <= 0) {
+            return null;
+        }
+        if ($tab === 'clan' && $myClanId <= 0) {
+            return null;
+        }
+
+        foreach ($allRows as $idx => $row) {
+            $match = match ($tab) {
+                'topup' => (int) ($row['id'] ?? 0) === $accountId,
+                'clan'  => (int) ($row['id'] ?? 0) === $myClanId,
+                default => (int) ($row['account_id'] ?? 0) === $accountId,
+            };
+            if ($match) {
+                return ['rank' => $idx + 1, 'row' => $row, 'in_top' => true];
+            }
+        }
+
+        $cached = self::remember("my_rank_{$tab}_s{$serverId}_{$dungeon}_u{$accountId}", static function () use (
+            $tab,
+            $serverId,
+            $accountId,
+            $myClanId
+        ): array {
+            if ($tab === 'topup') {
+                $pdo = Database::getInstance();
+                $stmt = $pdo->prepare('SELECT id, username, tongnap FROM account WHERE id = ? AND ban = 0 AND is_admin = 0 LIMIT 1');
+                $stmt->execute([$accountId]);
+                $me = $stmt->fetch();
+                if (!$me || (int) ($me['tongnap'] ?? 0) <= 0) {
+                    return [];
+                }
+                $cntStmt = $pdo->prepare(
+                    'SELECT COUNT(*) + 1 FROM account
+                     WHERE ban = 0 AND is_admin = 0 AND (tongnap > ? OR (tongnap = ? AND id < ?))'
+                );
+                $cntStmt->execute([(int) $me['tongnap'], (int) $me['tongnap'], $accountId]);
+                return ['rank' => (int) $cntStmt->fetchColumn(), 'row' => $me, 'in_top' => false];
+            }
+
+            if ($tab === 'clan') {
+                $pdo = Database::serverConnection($serverId);
+                $stmt = $pdo->prepare('SELECT id, NAME AS name, LEVEL AS level, power_point, clan_point FROM clan WHERE id = ? LIMIT 1');
+                $stmt->execute([$myClanId]);
+                $me = $stmt->fetch();
+                if (!$me) {
+                    return [];
+                }
+                $cntStmt = $pdo->prepare('SELECT COUNT(*) + 1 FROM clan WHERE power_point > ?');
+                $cntStmt->execute([(int) ($me['power_point'] ?? 0)]);
+                return ['rank' => (int) $cntStmt->fetchColumn(), 'row' => $me, 'in_top' => false];
+            }
+
+            $pdo = Database::serverConnection($serverId);
+            if ($tab === 'power') {
+                $stmt = $pdo->prepare(
+                    "SELECT id, account_id, name, gender,
+                            CAST(JSON_UNQUOTE(JSON_EXTRACT(data_point, '\$[1]')) AS UNSIGNED) AS power
+                     FROM player WHERE account_id = ? LIMIT 1"
+                );
+                $stmt->execute([$accountId]);
+                $me = $stmt->fetch();
+                if (!$me) {
+                    return [];
+                }
+                $myPower = max(0, (int) ($me['power'] ?? 0));
+                $me['total_power'] = $myPower;
+                $cntStmt = $pdo->prepare(
+                    "SELECT COUNT(*) + 1 FROM player
+                     WHERE CAST(JSON_UNQUOTE(JSON_EXTRACT(data_point, '\$[1]')) AS UNSIGNED) > ?"
+                );
+                $cntStmt->execute([$myPower]);
+                return ['rank' => (int) $cntStmt->fetchColumn(), 'row' => $me, 'in_top' => false];
+            }
+
+            $stmt = $pdo->prepare(
+                "SELECT account_id, name, gender,
+                        CAST(JSON_UNQUOTE(JSON_EXTRACT(data_task, '\$[0]')) AS UNSIGNED) AS task_id,
+                        CAST(JSON_UNQUOTE(JSON_EXTRACT(data_task, '\$[1]')) AS UNSIGNED) AS sub_task
+                 FROM player WHERE account_id = ? LIMIT 1"
+            );
+            $stmt->execute([$accountId]);
+            $me = $stmt->fetch();
+            if (!$me) {
+                return [];
+            }
+            $tid = (int) ($me['task_id'] ?? 0);
+            $sub = (int) ($me['sub_task'] ?? 0);
+            $cntStmt = $pdo->prepare(
+                "SELECT COUNT(*) + 1 FROM player
+                 WHERE CAST(JSON_UNQUOTE(JSON_EXTRACT(data_task, '\$[0]')) AS UNSIGNED) > ?
+                    OR (CAST(JSON_UNQUOTE(JSON_EXTRACT(data_task, '\$[0]')) AS UNSIGNED) = ?
+                        AND CAST(JSON_UNQUOTE(JSON_EXTRACT(data_task, '\$[1]')) AS UNSIGNED) > ?)"
+            );
+            $cntStmt->execute([$tid, $tid, $sub]);
+            return ['rank' => (int) $cntStmt->fetchColumn(), 'row' => $me, 'in_top' => false];
+        });
+
+        return !empty($cached['row']) ? $cached : null;
     }
 
     private static function remember(string $cacheKey, callable $loader): array

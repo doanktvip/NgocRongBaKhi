@@ -24,7 +24,7 @@ class AdminTransferRepository
 
         if ($keyword !== '') {
             $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $keyword);
-            $conditions[] = '(transaction_id LIKE ? OR username LIKE ?)';
+            $conditions[] = "(transaction_id LIKE ? ESCAPE '\\\\' OR username LIKE ? ESCAPE '\\\\')";
             $params[] = '%' . $escaped . '%';
             $params[] = '%' . $escaped . '%';
         }

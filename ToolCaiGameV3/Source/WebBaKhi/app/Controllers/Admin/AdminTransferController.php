@@ -17,7 +17,7 @@ class AdminTransferController extends Controller
         $keyword  = trim((string) Request::query('q', ''));
         $status   = (string) Request::query('status', 'all');
         $credited = (string) Request::query('credited', 'all');
-        $perPage  = 20;
+        $perPage  = max(1, (int) config('pagination.admin_transfers_per_page', 20));
 
         if (!in_array($status, ['all', '1', '0', '-1'], true)) {
             $status = 'all';

@@ -18,7 +18,7 @@ class AdminGiftcodeRepository
         $params = [];
         if ($keyword !== '') {
             $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $keyword);
-            $where = 'WHERE code LIKE ?';
+            $where = "WHERE code LIKE ? ESCAPE '\\\\'";
             $params[] = '%' . $escaped . '%';
         }
 

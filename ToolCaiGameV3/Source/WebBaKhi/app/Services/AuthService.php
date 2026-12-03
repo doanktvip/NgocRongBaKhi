@@ -11,6 +11,7 @@ use Throwable;
 
 class AuthService
 {
+    private static ?array $weakPasswords = null;
     private const REMEMBER_COOKIE = 'remember_token';
     private const REMEMBER_TTL    = 86400 * 7; // 7 ngày
 
@@ -228,15 +229,13 @@ class AuthService
             return true;
         }
 
-        $weakList = [
-            'password', 'password1', 'password123', 'pass123', 'matkhau', 'matkhau123',
-            'qwerty', 'qwerty123', 'qwertyuiop', 'asdfgh', 'zxcvbn', '1q2w3e4r', '1qaz2wsx',
-            '123qwe', 'qwe123', 'abc123', '123abc', '123456a', '12345678a', '123456789a',
-            'admin', 'admin123', 'admin1234', 'root123', 'iloveyou', 'anhyeuem', 'khongbiet',
-            'ngocrong', 'ngocrong123', 'nrobakhi', 'bakhi123',
-        ];
+        if (self::$weakPasswords === null) {
+            $path = APP_ROOT . '/config/weak_passwords.php';
+            $loaded = is_file($path) ? require $path : [];
+            self::$weakPasswords = is_array($loaded) ? $loaded : [];
+        }
 
-        return in_array($lower, $weakList, true);
+        return in_array($lower, self::$weakPasswords, true);
     }
 
     public static function isReservedUsername(string $username): bool
@@ -275,7 +274,7 @@ class AuthService
             'expires'  => time() - 3600,
             'path'     => '/',
             'domain'   => '',
-            'secure'   => self::isHttps(),
+            'secure'   => Request::isHttps(),
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
@@ -315,15 +314,5 @@ class AuthService
                 'samesite' => 'Lax',
             ]);
         }
-    }
-
-    private static function isHttps(): bool
-    {
-        $trustProxy = filter_var(env('TRUST_PROXY', false), FILTER_VALIDATE_BOOLEAN);
-        $forwardedProto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
-
-        return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-            || (int) ($_SERVER['SERVER_PORT'] ?? 80) === 443
-            || ($trustProxy && $forwardedProto === 'https');
     }
 }

@@ -17,8 +17,13 @@ class RateLimitMiddleware implements MiddlewareInterface
         }
 
         $path = Request::path();
-        if (str_starts_with($path, '/admin/items/icon/')) {
-            return true;
+        $rateExempt = config('rate_limit.exempt_prefixes', []);
+        if (is_array($rateExempt)) {
+            foreach ($rateExempt as $prefix) {
+                if (is_string($prefix) && $prefix !== '' && str_starts_with($path, $prefix)) {
+                    return true;
+                }
+            }
         }
         $exemptPrefixes = config('security.exempt_prefixes', ['/api/webhook', '/api/sepay']);
         if (is_array($exemptPrefixes)) {

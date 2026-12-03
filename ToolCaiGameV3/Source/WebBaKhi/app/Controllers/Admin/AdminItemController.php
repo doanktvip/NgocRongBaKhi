@@ -28,7 +28,7 @@ class AdminItemController extends Controller
         $gender = ($genRaw !== '' && ctype_digit($genRaw)) ? (int) $genRaw : null;
         $level  = ($lvlRaw !== '' && ctype_digit($lvlRaw)) ? (int) $lvlRaw : null;
 
-        $perPage   = 25;
+        $perPage   = max(1, (int) config('pagination.admin_items_per_page', 25));
         $data      = AdminItemRepository::paginate($page, $perPage, $keyword, $type, $gender, $level);
         $paginator = new Paginator($data['total'], $page, $perPage);
         $iconDir   = GameIconService::baseDir();
@@ -85,7 +85,16 @@ class AdminItemController extends Controller
             return;
         }
 
-        AdminItemRepository::create($data);
+        try {
+            AdminItemRepository::create($data);
+        } catch (\PDOException $e) {
+            if ((string) $e->getCode() === '23000') {
+                Flash::error('ID vật phẩm #' . $data['id'] . ' đã tồn tại.');
+                $this->redirect('/admin/items/create');
+                return;
+            }
+            throw $e;
+        }
         Logger::warning('Admin tạo vật phẩm mới', [
             'item_id' => $data['id'],
             'name'    => $data['name'],
@@ -212,8 +221,9 @@ class AdminItemController extends Controller
             exit();
         }
 
+        $maxAge = max(0, (int) config('cache.icon_http_max_age_sec', 86400));
         header('Content-Type: image/png');
-        header('Cache-Control: private, max-age=86400');
+        header('Cache-Control: private, max-age=' . $maxAge);
         header('ETag: ' . $etag);
         header('Content-Length: ' . $size);
         readfile($file);
@@ -248,7 +258,7 @@ class AdminItemController extends Controller
         $typeRaw = trim((string) Request::query('type', ''));
         $type    = ($typeRaw !== '' && ctype_digit($typeRaw)) ? (int) $typeRaw : null;
 
-        $perPage   = 30;
+        $perPage   = max(1, (int) config('pagination.admin_item_options_per_page', 30));
         $data      = AdminItemRepository::paginateOptionTemplates($page, $perPage, $keyword, $type);
         $paginator = new Paginator($data['total'], $page, $perPage);
 
