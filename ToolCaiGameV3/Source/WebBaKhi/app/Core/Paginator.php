@@ -51,7 +51,7 @@ class Paginator
     public function hasPrev(): bool       { return $this->page > 1; }
     public function hasNext(): bool       { return $this->page < $this->totalPages; }
 
-    public function render(string $baseUrl): string
+    public function render(string $baseUrl, string $pageParam = 'page'): string
     {
         if ($this->totalPages <= 1) {
             return '';
@@ -95,7 +95,7 @@ class Paginator
                 continue;
             }
 
-            $url = $this->buildUrl($baseUrl, $pageNum);
+            $url = $this->buildUrl($baseUrl, $pageNum, $pageParam);
             $html .= '<li class="page-item"><a href="' . e($url) . '" class="page-link">' . $pageNum . '</a></li>';
         }
 
@@ -103,7 +103,7 @@ class Paginator
         return $html;
     }
 
-    private function buildUrl(string $baseUrl, int $page): string
+    private function buildUrl(string $baseUrl, int $page, string $pageParam = 'page'): string
     {
         $parts = parse_url($baseUrl);
         $path = $parts['path'] ?? '';
@@ -111,7 +111,7 @@ class Paginator
         if (!empty($parts['query'])) {
             parse_str($parts['query'], $query);
         }
-        $query['page'] = $page;
+        $query[$pageParam] = $page;
         $queryString = http_build_query($query);
 
         $url = '';

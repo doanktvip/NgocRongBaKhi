@@ -65,7 +65,10 @@
     },
     "pagination": {
         "home_per_page": 6,
-        "recent_transfers_limit": 5
+        "recent_transfers_limit": 5,
+        "admin_events_per_page": 5,
+        "admin_notifies_per_page": 5,
+        "admin_posts_per_page": 5
     },
     "ranking": {
         "limit": 100,

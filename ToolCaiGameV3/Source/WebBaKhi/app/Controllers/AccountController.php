@@ -332,11 +332,12 @@ class AccountController extends Controller
             $this->redirect('/account#security');
             return;
         }
+        if (AuthService::isAdminPinVerified()) {
+            $this->redirect('/admin');
+            return;
+        }
 
-        $this->view('auth/admin_pin', [
-            'title'  => 'Xác thực mã PIN Admin',
-            'styles' => ['css/pages/auth.css'],
-        ]);
+        $this->redirect('/?admin_pin=1');
     }
 
     public function verifyAdminPin(): void
@@ -350,14 +351,14 @@ class AccountController extends Controller
         $res = PinService::unlock($account, trim((string) Request::post('pin', '')));
         if (!$res['ok']) {
             Flash::error($res['error']);
-            $this->redirect('/admin/pin');
+            $this->redirect('/?admin_pin=1');
             return;
         }
 
-        $redirect = (string) Session::get('_admin_pin_redirect', '/');
+        $redirect = (string) Session::get('_admin_pin_redirect', '/admin');
         Session::remove('_admin_pin_redirect');
         if (!str_starts_with($redirect, '/') || str_starts_with($redirect, '//')) {
-            $redirect = '/';
+            $redirect = '/admin';
         }
 
         $this->redirect($redirect);

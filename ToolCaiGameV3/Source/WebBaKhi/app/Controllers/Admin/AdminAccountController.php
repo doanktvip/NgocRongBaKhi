@@ -1,0 +1,124 @@
+<?php
+
+namespace App\Controllers\Admin;
+
+use App\Core\Controller;
+use App\Core\Flash;
+use App\Core\Logger;
+use App\Core\Paginator;
+use App\Core\Request;
+use App\Repositories\Admin\AdminAccountRepository;
+
+class AdminAccountController extends Controller
+{
+    public function index(): void
+    {
+        $page    = max(1, (int) Request::query('page', 1));
+        $perPage = 20;
+        $keyword = trim((string) Request::query('q', ''));
+        $filter  = (string) Request::query('filter', 'all');
+        if (!in_array($filter, ['all', 'banned', 'online', 'admin'], true)) {
+            $filter = 'all';
+        }
+
+        $result    = AdminAccountRepository::paginate($page, $perPage, $keyword, $filter);
+        $paginator = new Paginator($result['total'], $page, $perPage);
+
+        $query = [];
+        if ($keyword !== '') {
+            $query['q'] = $keyword;
+        }
+        if ($filter !== 'all') {
+            $query['filter'] = $filter;
+        }
+        $baseUrl = '/admin/accounts' . ($query !== [] ? '?' . http_build_query($query) : '');
+
+        $this->view('admin/accounts/index', [
+            'title'     => 'Quản lý tài khoản',
+            'accounts'  => $result['items'],
+            'paginator' => $paginator,
+            'baseUrl'   => $baseUrl,
+            'keyword'   => $keyword,
+            'filter'    => $filter,
+        ], 'layouts/admin');
+    }
+
+    public function show(string $id): void
+    {
+        $accountId = ctype_digit($id) ? (int) $id : 0;
+        $account   = $accountId > 0 ? AdminAccountRepository::findById($accountId) : null;
+        if ($account === null) {
+            Flash::error('Không tìm thấy tài khoản.');
+            $this->redirect('/admin/accounts');
+            return;
+        }
+
+        $this->view('admin/accounts/show', [
+            'title'   => 'Chi tiết tài khoản #' . $accountId,
+            'account' => $account,
+        ], 'layouts/admin');
+    }
+
+    public function toggleBan(string $id): void
+    {
+        $accountId = ctype_digit($id) ? (int) $id : 0;
+        if ($accountId <= 0 || !AdminAccountRepository::toggleBan($accountId)) {
+            Flash::error('Không thể cập nhật trạng thái khóa (không áp dụng cho Admin).');
+        } else {
+            Logger::warning('Admin đổi trạng thái ban tài khoản', ['target_id' => $accountId, 'admin' => auth()['username'] ?? '']);
+            Flash::success('Đã cập nhật trạng thái khóa tài khoản.');
+        }
+        $this->redirect('/admin/accounts/' . $accountId);
+    }
+
+    public function toggleActive(string $id): void
+    {
+        $accountId = ctype_digit($id) ? (int) $id : 0;
+        if ($accountId <= 0 || !AdminAccountRepository::toggleActive($accountId)) {
+            Flash::error('Không thể cập nhật trạng thái thành viên.');
+        } else {
+            Logger::info('Admin đổi trạng thái active tài khoản', ['target_id' => $accountId, 'admin' => auth()['username'] ?? '']);
+            Flash::success('Đã cập nhật trạng thái thành viên.');
+        }
+        $this->redirect('/admin/accounts/' . $accountId);
+    }
+
+    public function adjustBalance(string $id): void
+    {
+        $accountId = ctype_digit($id) ? (int) $id : 0;
+        $currency  = (string) Request::post('currency', 'vnd');
+        $delta     = (int) Request::post('delta', 0);
+
+        if ($accountId <= 0 || $delta === 0 || !in_array($currency, ['vnd', 'hong_ngoc'], true)) {
+            Flash::error('Thông tin điều chỉnh số dư không hợp lệ.');
+            $this->redirect('/admin/accounts/' . $accountId);
+            return;
+        }
+
+        if (AdminAccountRepository::adjustBalance($accountId, $currency, $delta)) {
+            Logger::warning('Admin điều chỉnh số dư', [
+                'target_id' => $accountId,
+                'currency'  => $currency,
+                'delta'     => $delta,
+                'admin'     => auth()['username'] ?? '',
+            ]);
+            Flash::success('Đã điều chỉnh số dư thành công.');
+        } else {
+            Flash::error('Không thể điều chỉnh số dư.');
+        }
+
+        $this->redirect('/admin/accounts/' . $accountId);
+    }
+
+    public function resetPin(string $id): void
+    {
+        $accountId = ctype_digit($id) ? (int) $id : 0;
+        if ($accountId <= 0 || !AdminAccountRepository::resetPin($accountId)) {
+            Flash::error('Không thể gỡ mã PIN.');
+        } else {
+            Logger::warning('Admin gỡ mã PIN tài khoản', ['target_id' => $accountId, 'admin' => auth()['username'] ?? '']);
+            Flash::success('Đã gỡ mã PIN của tài khoản.');
+        }
+        $this->redirect('/admin/accounts/' . $accountId);
+    }
+}

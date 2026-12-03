@@ -2,6 +2,9 @@
 
 use App\Core\Router;
 use App\Controllers\AccountController;
+use App\Controllers\Admin\AdminAccountController;
+use App\Controllers\Admin\AdminContentController;
+use App\Controllers\Admin\AdminDashboardController;
 use App\Controllers\AuthController;
 use App\Controllers\DownloadController;
 use App\Controllers\ForumController;
@@ -66,6 +69,27 @@ Router::group(['prefix' => '/account', 'middleware' => AuthMiddleware::class], f
 // Xác thực PIN Admin
 Router::get('/admin/pin', [AccountController::class, 'showAdminPin'], [AuthMiddleware::class]);
 Router::post('/admin/pin', [AccountController::class, 'verifyAdminPin'], [AuthMiddleware::class, RateLimitMiddleware::pinVerify()]);
+
+// Khu vực Quản trị
+Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], function () {
+    Router::get('/', [AdminDashboardController::class, 'index']);
+
+    Router::get('/accounts', [AdminAccountController::class, 'index']);
+    Router::get('/accounts/{id}', [AdminAccountController::class, 'show']);
+    Router::post('/accounts/{id}/ban', [AdminAccountController::class, 'toggleBan'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/accounts/{id}/active', [AdminAccountController::class, 'toggleActive'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/accounts/{id}/balance', [AdminAccountController::class, 'adjustBalance'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/accounts/{id}/reset-pin', [AdminAccountController::class, 'resetPin'], [RateLimitMiddleware::sensitive()]);
+
+    Router::get('/content', [AdminContentController::class, 'index']);
+    Router::post('/events', [AdminContentController::class, 'storeEvent'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/events/{id}/toggle', [AdminContentController::class, 'toggleEvent'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/events/{id}/delete', [AdminContentController::class, 'deleteEvent'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/notifies', [AdminContentController::class, 'storeNotify'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/notifies/{id}/delete', [AdminContentController::class, 'deleteNotify'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/posts/{id}/status', [AdminContentController::class, 'togglePostStatus'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/posts/{id}/pin', [AdminContentController::class, 'togglePostPin'], [RateLimitMiddleware::sensitive()]);
+});
 
 // Diễn đàn
 Router::get('/forum', [ForumController::class, 'index']);

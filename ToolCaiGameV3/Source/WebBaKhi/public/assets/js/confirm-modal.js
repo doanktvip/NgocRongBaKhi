@@ -50,4 +50,54 @@
             closeModal();
         }
     });
+
+    const adminPinModal = document.getElementById('admin-pin-modal');
+    if (adminPinModal) {
+        const adminPinInput = document.getElementById('admin-pin-input');
+        const adminPinCancel = document.getElementById('admin-pin-modal-cancel');
+
+        function openAdminPinModal() {
+            adminPinModal.hidden = false;
+            if (adminPinInput) {
+                adminPinInput.value = '';
+                adminPinInput.focus();
+            }
+        }
+
+        function closeAdminPinModal() {
+            adminPinModal.hidden = true;
+        }
+
+        document.addEventListener('click', function (e) {
+            const trigger = e.target instanceof Element ? e.target.closest('[data-admin-pin-trigger]') : null;
+            if (!trigger) return;
+            e.preventDefault();
+            openAdminPinModal();
+        });
+
+        if (adminPinCancel) {
+            adminPinCancel.addEventListener('click', closeAdminPinModal);
+        }
+
+        adminPinModal.addEventListener('click', function (e) {
+            if (e.target === adminPinModal) {
+                closeAdminPinModal();
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !adminPinModal.hidden) {
+                closeAdminPinModal();
+            }
+        });
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('admin_pin') === '1') {
+            openAdminPinModal();
+            params.delete('admin_pin');
+            const qs = params.toString();
+            const cleanUrl = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
+            window.history.replaceState(null, '', cleanUrl);
+        }
+    }
 })();

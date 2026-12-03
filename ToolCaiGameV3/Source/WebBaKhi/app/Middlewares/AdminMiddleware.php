@@ -90,7 +90,8 @@ class AdminMiddleware implements MiddlewareInterface
                 }
             }
             Session::set('_admin_pin_redirect', $redirectTarget);
-            Response::redirect('/admin/pin');
+            Flash::error($msg);
+            Response::redirect('/?admin_pin=1');
             return false;
         }
 

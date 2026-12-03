@@ -31,7 +31,7 @@ $user = auth();
             <div class="site-nav__actions">
                 <?php if ($user): ?>
                     <?php if (is_admin()): ?>
-                        <a href="<?= url('/admin') ?>" class="btn btn--gold <?= $isActive('/admin') ? 'is-active' : '' ?>">Quản trị</a>
+                        <a href="<?= url('/admin') ?>" class="btn btn--gold <?= $isActive('/admin') ? 'is-active' : '' ?>" <?= !\App\Services\AuthService::isAdminPinVerified() ? 'data-admin-pin-trigger="1"' : '' ?>>Quản trị</a>
                     <?php endif; ?>
                     <a href="<?= url('/account') ?>" class="btn btn--ghost <?= $isActive('/account') ? 'is-active' : '' ?>">
                         <?= e($user['username'] ?? 'Tài khoản') ?>

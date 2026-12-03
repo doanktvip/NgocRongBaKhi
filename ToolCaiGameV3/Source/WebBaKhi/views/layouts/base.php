@@ -65,6 +65,26 @@ $flashErr  = \App\Core\Flash::get('error');
     </div>
 </div>
 
+<?php if (is_admin() && !\App\Services\AuthService::isAdminPinVerified()): ?>
+<div id="admin-pin-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="admin-pin-modal-title">
+    <div class="modal modal--pin">
+        <h3 id="admin-pin-modal-title" class="modal__title">Xác thực mã PIN Admin</h3>
+        <p class="modal__body">Nhập mã PIN 6 chữ số để truy cập khu vực quản trị.</p>
+        <form method="POST" action="<?= url('/admin/pin') ?>">
+            <?= csrf_field() ?>
+            <div class="modal__pin-field">
+                <label class="modal__pin-label" for="admin-pin-input">Mã PIN</label>
+                <input id="admin-pin-input" name="pin" type="password" inputmode="numeric" maxlength="6" pattern="\d{6}" class="modal__pin-input" placeholder="••••••" autocomplete="one-time-code" required>
+            </div>
+            <div class="modal__actions">
+                <button id="admin-pin-modal-cancel" class="btn btn--ghost" type="button">Hủy</button>
+                <button type="submit" class="btn btn--primary">Xác nhận</button>
+            </div>
+        </form>
+    </div>
+</div>
+<?php endif; ?>
+
 <script src="<?= asset('js/confirm-modal.js') ?>"></script>
 </body>
 </html>
