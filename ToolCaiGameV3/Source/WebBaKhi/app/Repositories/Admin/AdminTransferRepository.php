@@ -1,0 +1,128 @@
+<?php
+
+namespace App\Repositories\Admin;
+
+use App\Core\Database;
+use PDO;
+
+class AdminTransferRepository
+{
+    public static function paginate(
+        int $page,
+        int $perPage = 20,
+        string $keyword = '',
+        string $status = 'all',
+        string $credited = 'all'
+    ): array {
+        $pdo = Database::getInstance();
+        $page = max(1, $page);
+        $perPage = max(1, min(50, $perPage));
+        $offset = ($page - 1) * $perPage;
+
+        $conditions = [];
+        $params = [];
+
+        if ($keyword !== '') {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $keyword);
+            $conditions[] = '(transaction_id LIKE ? OR username LIKE ?)';
+            $params[] = '%' . $escaped . '%';
+            $params[] = '%' . $escaped . '%';
+        }
+
+        if (in_array($status, ['1', '0', '-1'], true)) {
+            $conditions[] = 'status = ?';
+            $params[] = (int) $status;
+        }
+
+        if (in_array($credited, ['1', '0'], true)) {
+            $conditions[] = 'is_credited = ?';
+            $params[] = (int) $credited;
+        }
+
+        $where = empty($conditions) ? '' : ('WHERE ' . implode(' AND ', $conditions));
+
+        $sumStmt = $pdo->prepare("SELECT COUNT(*) AS cnt, COALESCE(SUM(amount), 0) AS total_amount FROM bank_transfers {$where}");
+        $sumStmt->execute($params);
+        $summary = $sumStmt->fetch() ?: ['cnt' => 0, 'total_amount' => 0];
+
+        $sql = "SELECT id, transaction_id, account_id, username, amount, hong_ngoc_nhan, description, bank_name, status, is_credited, created_at
+                FROM bank_transfers
+                {$where}
+                ORDER BY id DESC
+                LIMIT ? OFFSET ?";
+        $stmt = $pdo->prepare($sql);
+        $idx = 1;
+        foreach ($params as $p) {
+            $stmt->bindValue($idx++, $p, is_int($p) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+        $stmt->bindValue($idx++, $perPage, PDO::PARAM_INT);
+        $stmt->bindValue($idx, $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'items'        => $stmt->fetchAll() ?: [],
+            'total'        => (int) ($summary['cnt'] ?? 0),
+            'total_amount' => (int) ($summary['total_amount'] ?? 0),
+        ];
+    }
+
+    public static function approve(int $id): string
+    {
+        return Database::transaction(function (PDO $pdo) use ($id): string {
+            $txStmt = $pdo->prepare(
+                'SELECT id, account_id, amount, hong_ngoc_nhan, status, is_credited
+                 FROM bank_transfers
+                 WHERE id = ?
+                 LIMIT 1
+                 FOR UPDATE'
+            );
+            $txStmt->execute([$id]);
+            $tx = $txStmt->fetch();
+            if (!$tx) {
+                return 'not_found';
+            }
+            if ((int) $tx['status'] !== 0 || (int) $tx['is_credited'] === 1) {
+                return 'already_processed';
+            }
+
+            $accountId = (int) $tx['account_id'];
+            $accStmt = $pdo->prepare('SELECT id, server_login FROM account WHERE id = ? LIMIT 1 FOR UPDATE');
+            $accStmt->execute([$accountId]);
+            $acc = $accStmt->fetch();
+            if (!$acc) {
+                return 'account_not_found';
+            }
+            if ((int) ($acc['server_login'] ?? -1) > 0) {
+                return 'online';
+            }
+
+            $amount       = max(0, (int) $tx['amount']);
+            $hongNgocNhan = max(0, (int) $tx['hong_ngoc_nhan']);
+
+            $updAcc = $pdo->prepare(
+                'UPDATE account
+                 SET vnd = vnd + ?, tongnap = tongnap + ?, hong_ngoc = hong_ngoc + ?
+                 WHERE id = ?'
+            );
+            $updAcc->execute([$amount, $amount, $hongNgocNhan, $accountId]);
+
+            $updTx = $pdo->prepare(
+                'UPDATE bank_transfers
+                 SET status = 1, is_credited = 1
+                 WHERE id = ? AND status = 0 AND is_credited = 0'
+            );
+            $updTx->execute([$id]);
+
+            return $updTx->rowCount() > 0 ? 'ok' : 'already_processed';
+        });
+    }
+
+    public static function reject(int $id): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('UPDATE bank_transfers SET status = -1 WHERE id = ? AND status = 0 AND is_credited = 0');
+        $stmt->execute([$id]);
+
+        return $stmt->rowCount() > 0;
+    }
+}

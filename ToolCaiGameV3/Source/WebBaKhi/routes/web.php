@@ -5,8 +5,10 @@ use App\Controllers\AccountController;
 use App\Controllers\Admin\AdminAccountController;
 use App\Controllers\Admin\AdminContentController;
 use App\Controllers\Admin\AdminDashboardController;
+use App\Controllers\Admin\AdminGiftcodeController;
 use App\Controllers\Admin\AdminServerController;
 use App\Controllers\Admin\AdminSettingsController;
+use App\Controllers\Admin\AdminTransferController;
 use App\Controllers\AuthController;
 use App\Controllers\DownloadController;
 use App\Controllers\ForumController;
@@ -99,6 +101,15 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::post('/servers/{id}/update', [AdminServerController::class, 'update'], [RateLimitMiddleware::sensitive()]);
     Router::post('/servers/{id}/toggle-active', [AdminServerController::class, 'toggleActive'], [RateLimitMiddleware::sensitive()]);
     Router::post('/servers/{id}/toggle-maintenance', [AdminServerController::class, 'toggleMaintenance'], [RateLimitMiddleware::sensitive()]);
+
+    Router::get('/giftcodes', [AdminGiftcodeController::class, 'index']);
+    Router::post('/giftcodes', [AdminGiftcodeController::class, 'store'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/giftcodes/{id}/update', [AdminGiftcodeController::class, 'update'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/giftcodes/{id}/delete', [AdminGiftcodeController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
+
+    Router::get('/transfers', [AdminTransferController::class, 'index']);
+    Router::post('/transfers/{id}/approve', [AdminTransferController::class, 'approve'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/transfers/{id}/reject', [AdminTransferController::class, 'reject'], [RateLimitMiddleware::sensitive()]);
 });
 
 // Diễn đàn

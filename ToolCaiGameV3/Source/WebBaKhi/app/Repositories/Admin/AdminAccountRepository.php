@@ -83,8 +83,8 @@ class AdminAccountRepository
         $stmt = $pdo->prepare(
             'UPDATE account
              SET ban = IF(ban = 1, 0, 1),
-                 token = IF(ban = 0, NULL, token),
-                 xsrf_token = IF(ban = 0, NULL, xsrf_token)
+                 token = IF(ban = 1, NULL, token),
+                 xsrf_token = IF(ban = 1, NULL, xsrf_token)
              WHERE id = ? AND is_admin = 0'
         );
         $stmt->execute([$id]);

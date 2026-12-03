@@ -1906,7 +1906,7 @@ UNLOCK TABLES;
 DROP TABLE IF EXISTS `item_template`;
 CREATE TABLE `item_template` (
   `id` int(11) NOT NULL COMMENT 'ID mẫu vật phẩm (0-2433)',
-  `type` tinyint(4) NOT NULL DEFAULT 99 COMMENT 'Loại item: [A.Mặc]: 0:Áo, 1:Quần, 2:Găng, 3:Giày, 4:Rada, 5:Cải trang, 6:Avatar, 7:Giáp tập luyện, 8:Đeo lưng, 9:Thú cưỡi, 10:Linh thú, 11:Pet theo sau, 12:Danh hiệu, 13:Ngọc bội, 14:Chân thiên tử. [B.Túi]: 15:Vĩnh viễn(Porata,Capsule), 16:Tiêu hao(Đậu,Thuốc), 17:Hộp quà/Rương, 18:Hệ thống(Vàng,Ngọc rơi), 19:Bùa, 20:Đá & Sao pha lê, 21:Ngọc rồng(1-7s), 22:Sách võ công, 23:Thẻ sưu tập, 24:Tiền tệ tích lũy, 25:Vé & Thẻ dịch vụ, 26:Nguyên liệu, 27:Nhiệm vụ, 28:Sự kiện. [C.Khác]: 99:Rác',
+  `type` tinyint(4) NOT NULL DEFAULT 99 COMMENT 'Loại item: [A.Mặc]: 0:Áo, 1:Quần, 2:Găng, 3:Giày, 4:Rada, 5:Cải trang, 6:Avatar, 7:Giáp tập luyện, 8:Đeo lưng, 9:Thú cưỡi, 10:Linh thú, 11:Pet theo sau, 12:Sách tuyệt kỹ 13:Danh hiệu, 14:Ngọc bội, 15:Chân thiên tử. [B.Túi]: 16:Vĩnh viễn(Porata,Capsule), 17:Tiêu hao(Đậu,Thuốc), 18:Hộp quà/Rương, 19:Hệ thống(Vàng,Ngọc rơi), 20:Bùa, 21:Đá & Sao pha lê, 22:Ngọc rồng(1-7s), 23:Sách võ công, 24:Thẻ sưu tập, 25:Tiền tệ tích lũy, 26:Vé & Thẻ dịch vụ, 27:Nguyên liệu, 28:Nhiệm vụ, 29:Sự kiện. [C.Khác]: 99:Rác',
   `gender` tinyint(4) NOT NULL DEFAULT 3 COMMENT 'Giới tính (0: Trái Đất, 1: Namếc, 2: Xayda, 3: Chung)',
   `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Tên hiển thị vật phẩm',
   `description` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT 'Mô tả vật phẩm',
