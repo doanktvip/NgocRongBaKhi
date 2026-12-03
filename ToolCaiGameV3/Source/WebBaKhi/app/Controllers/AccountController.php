@@ -315,10 +315,11 @@ class AccountController extends Controller
         }
 
         AccountRepository::updatePin($accountId, AuthService::hashPassword($newPin));
-        AuthService::markPinVerified();
         if ((int) ($account['is_admin'] ?? 0) === 1) {
             AuthService::markAdminPinVerified();
             AccountRepository::updatePinUnlocked($accountId, 0);
+        } else {
+            AccountRepository::updatePinUnlocked($accountId, 1);
         }
 
         Logger::info(!empty($account['pin']) ? 'Đổi mã PIN thành công' : 'Cài đặt mã PIN mới thành công', $auditCtx);
@@ -338,83 +339,66 @@ class AccountController extends Controller
         }
 
         $auditCtx = ['account_id' => $accountId, 'username' => $account['username'], 'ip' => Request::ip()];
+        $isAdmin  = (int) ($account['is_admin'] ?? 0) === 1;
+
+        if (!$isAdmin && (int) ($account['server_login'] ?? -1) > 0) {
+            Flash::error('Vui lòng thoát nhân vật khỏi game trước khi mở khóa mã PIN.');
+            $this->redirect('/account#security');
+            return;
+        }
+
         $pin = trim((string) Request::post('pin', ''));
         if (!AuthService::verifyPassword($pin, (string) $account['pin'])) {
-            Logger::warning('Nhập sai mã PIN phiên web', $auditCtx);
+            Logger::warning('Nhập sai mã PIN khi mở khóa', $auditCtx);
             Flash::error('Mã PIN không chính xác.');
             $this->redirect('/account#security');
             return;
         }
 
-        AuthService::markPinVerified();
-        Logger::info('Xác thực mã PIN phiên web thành công', $auditCtx);
-        Flash::success('Đã xác thực mã PIN cho phiên làm việc hiện tại.');
+        if ($isAdmin) {
+            AuthService::markAdminPinVerified();
+            AccountRepository::updatePinUnlocked($accountId, 0);
+        } else {
+            AccountRepository::updatePinUnlocked($accountId, 1);
+        }
+
+        Logger::info('Mở khóa mã PIN thành công', $auditCtx);
+        Flash::success('Đã mở khóa mã PIN thành công.');
         $this->redirect('/account#security');
     }
 
-    public function lockPinSession(): void
-    {
-        $sessionUser = auth();
-        $accountId   = (int) ($sessionUser['id'] ?? 0);
-        AuthService::clearPinSession();
-        Logger::info('Chủ động khóa phiên PIN web', [
-            'account_id' => $accountId,
-            'username'   => $sessionUser['username'] ?? '',
-            'ip'         => Request::ip(),
-        ]);
-        Flash::success('Đã khóa phiên mã PIN.');
-        $this->redirect('/account#security');
-    }
-
-    public function togglePinLock(): void
+    public function lockPin(): void
     {
         $sessionUser = auth();
         $accountId   = (int) ($sessionUser['id'] ?? 0);
         $account     = AccountRepository::findById($accountId);
 
-        if (!$account || empty($account['pin'])) {
-            $this->redirect('/account#security');
+        if (!$account) {
+            $this->redirect('/login');
             return;
         }
 
-        if (!$this->requirePinVerified($account)) {
+        $auditCtx = ['account_id' => $accountId, 'username' => $account['username'], 'ip' => Request::ip()];
+        $isAdmin  = (int) ($account['is_admin'] ?? 0) === 1;
+
+        if ($isAdmin) {
+            AuthService::clearPinSession();
+            AccountRepository::updatePinUnlocked($accountId, 0);
+            Logger::info('Khóa phiên PIN Admin', $auditCtx);
+            Flash::success('Đã khóa phiên mã PIN.');
             $this->redirect('/account#security');
             return;
         }
 
         if ((int) ($account['server_login'] ?? -1) > 0) {
-            Flash::error('Vui lòng thoát nhân vật khỏi game trước khi thay đổi trạng thái khóa mã PIN.');
+            Flash::error('Vui lòng thoát nhân vật khỏi game trước khi khóa mã PIN.');
             $this->redirect('/account#security');
             return;
         }
 
-        $auditCtx = ['account_id' => $accountId, 'username' => $account['username'], 'ip' => Request::ip()];
-
-        if ((int) ($account['is_admin'] ?? 0) === 1) {
-            AccountRepository::updatePinUnlocked($accountId, 0);
-            Flash::error('Tài khoản Admin luôn khóa PIN mặc định trong game.');
-            $this->redirect('/account#security');
-            return;
-        }
-
-        $currentlyUnlocked = (int) ($account['pin_unlocked'] ?? 0) === 1;
-        if (!$currentlyUnlocked) {
-            $pin = trim((string) Request::post('pin', ''));
-            if (!AuthService::verifyPassword($pin, (string) $account['pin'])) {
-                Logger::warning('Nhập sai mã PIN khi mở khóa game', $auditCtx);
-                Flash::error('Mã PIN không chính xác.');
-                $this->redirect('/account#security');
-                return;
-            }
-            AccountRepository::updatePinUnlocked($accountId, 1);
-            Logger::info('Mở khóa PIN trong game từ web', $auditCtx);
-            Flash::success('Đã mở khóa PIN trong game.');
-        } else {
-            AccountRepository::updatePinUnlocked($accountId, 0);
-            Logger::info('Khóa PIN trong game từ web', $auditCtx);
-            Flash::success('Đã khóa PIN trong game.');
-        }
-
+        AccountRepository::updatePinUnlocked($accountId, 0);
+        Logger::info('Khóa mã PIN (Web & Game)', $auditCtx);
+        Flash::success('Đã khóa mã PIN.');
         $this->redirect('/account#security');
     }
 
@@ -458,7 +442,6 @@ class AccountController extends Controller
         }
 
         AuthService::markAdminPinVerified();
-        AuthService::markPinVerified();
         Logger::info('Xác thực mã PIN Admin thành công', $auditCtx);
 
         $redirect = (string) Session::get('_admin_pin_redirect', '/');
@@ -481,10 +464,14 @@ class AccountController extends Controller
             return;
         }
 
-        if (!empty($account['pin_reset_token']) && !empty($account['pin_reset_at'])) {
-            Flash::error('Tài khoản đã có yêu cầu gỡ mã PIN đang chờ xử lý. Vui lòng chờ hết thời gian hoặc hủy yêu cầu cũ trước.');
-            $this->redirect('/account#security');
-            return;
+        $existing = (string) ($account['pin_reset_token'] ?? '');
+        if ($existing !== '' && str_contains($existing, '|')) {
+            [, $existingExp] = array_pad(explode('|', $existing, 3), 3, '0');
+            if ((int) $existingExp > time()) {
+                Flash::error('Tài khoản đã có yêu cầu đặt lại mã PIN đang chờ xử lý.');
+                $this->redirect('/account#security');
+                return;
+            }
         }
 
         $email = trim((string) ($account['email'] ?? ''));
@@ -497,12 +484,12 @@ class AccountController extends Controller
         $ttlSec    = max(300, (int) config('auth.pin_reset_ttl_sec', 1800));
         $expiresAt = time() + $ttlSec;
         $rawToken  = bin2hex(random_bytes(32));
-        $tokenHash = hash('sha256', $rawToken);
+        $payload   = hash('sha256', $rawToken) . '|' . $expiresAt . '|0';
 
-        AccountRepository::updatePinResetRequest($accountId, $tokenHash, $expiresAt);
+        AccountRepository::updatePinResetRequest($accountId, $payload);
 
         $baseUrl   = rtrim((string) env('APP_URL', 'http://localhost'), '/');
-        $resetUrl  = $baseUrl . '/pin-reset?uid=' . $accountId . '&token=' . urlencode($rawToken);
+        $resetUrl  = $baseUrl . '/pin-reset/confirm?uid=' . $accountId . '&token=' . urlencode($rawToken);
         $cancelUrl = $baseUrl . '/pin-reset/cancel?uid=' . $accountId . '&token=' . urlencode($rawToken);
         $brand     = (string) setting('ServerName', config('brand.name', 'Ngọc Rồng Bá Khí'));
         $minutes   = (int) round($ttlSec / 60);
@@ -525,13 +512,154 @@ class AccountController extends Controller
             return;
         }
 
+        Session::set('_pin_reset_watch', [
+            'uid'   => $accountId,
+            'token' => $rawToken,
+            'email' => $email,
+        ]);
+
         Logger::info('Tạo yêu cầu đặt lại mã PIN qua email', [
             'account_id' => $accountId,
             'username'   => $account['username'],
             'ip'         => Request::ip(),
         ]);
-        Flash::success("Đã gửi liên kết đặt lại mã PIN tới email của bạn (hiệu lực {$minutes} phút).");
-        $this->redirect('/account#security');
+        $this->redirect('/pin-reset/waiting');
+    }
+
+    public function showPinWaiting(): void
+    {
+        $watch = Session::get('_pin_reset_watch');
+        if (!is_array($watch) || empty($watch['email'])) {
+            $this->redirect('/account#security');
+            return;
+        }
+
+        $this->view('auth/forgot_waiting', [
+            'title'       => 'Chờ xác nhận đặt lại mã PIN',
+            'heading'     => 'Đang chờ xác nhận email',
+            'description' => 'Hãy mở hộp thư (trên máy tính hoặc điện thoại) và bấm nút <strong>"Đặt lại mã PIN"</strong>. Trang này sẽ <strong>tự động chuyển</strong> sang bước nhập mã PIN mới ngay khi bạn xác nhận.',
+            'email'       => (string) $watch['email'],
+            'statusUrl'   => url('/pin-reset/status'),
+            'backUrl'     => url('/account#security'),
+            'backLabel'   => 'Quay lại tài khoản',
+            'styles'      => ['css/pages/auth.css'],
+        ]);
+    }
+
+    public function pinResetStatus(): void
+    {
+        $watch = Session::get('_pin_reset_watch');
+        if (!is_array($watch) || empty($watch['uid']) || empty($watch['token'])) {
+            $this->json(['confirmed' => false, 'expired' => false]);
+            return;
+        }
+
+        $uid     = (int) $watch['uid'];
+        $token   = (string) $watch['token'];
+        $account = AccountRepository::findById($uid);
+        $stored  = (string) ($account['pin_reset_token'] ?? '');
+
+        if (!$account || !str_contains($stored, '|')) {
+            $this->json(['confirmed' => false, 'expired' => true]);
+            return;
+        }
+
+        [$expectedHash, $expiresAtStr, $confirmedFlag] = array_pad(explode('|', $stored, 3), 3, '0');
+        if ((int) $expiresAtStr < time() || !hash_equals($expectedHash, hash('sha256', $token))) {
+            $this->json(['confirmed' => false, 'expired' => true]);
+            return;
+        }
+
+        if ($confirmedFlag === '1') {
+            Session::remove('_pin_reset_watch');
+            $this->json([
+                'confirmed' => true,
+                'redirect'  => url('/pin-reset') . '?uid=' . $uid . '&token=' . urlencode($token),
+            ]);
+            return;
+        }
+
+        $this->json(['confirmed' => false, 'expired' => false]);
+    }
+
+    public function confirmResetPin(): void
+    {
+        if (!headers_sent()) {
+            header('Referrer-Policy: no-referrer');
+        }
+
+        $uid   = (string) Request::query('uid', '');
+        $token = (string) Request::query('token', '');
+        if (!ctype_digit($uid) || strlen($token) !== 64 || !ctype_xdigit($token)) {
+            Flash::error('Liên kết đặt lại mã PIN không hợp lệ.');
+            $this->redirect('/');
+            return;
+        }
+
+        $account = AccountRepository::findById((int) $uid);
+        $stored  = (string) ($account['pin_reset_token'] ?? '');
+        if (!$account || (int) ($account['ban'] ?? 0) === 1 || !str_contains($stored, '|')) {
+            Flash::error('Liên kết đặt lại mã PIN không hợp lệ hoặc đã hết hạn.');
+            $this->redirect('/');
+            return;
+        }
+
+        [$expectedHash, $expiresAtStr] = array_pad(explode('|', $stored, 3), 3, '0');
+        if ((int) $expiresAtStr < time() || !hash_equals($expectedHash, hash('sha256', $token))) {
+            Flash::error('Liên kết đặt lại mã PIN đã hết hạn hoặc không chính xác.');
+            $this->redirect('/');
+            return;
+        }
+
+        $this->view('auth/reset_confirm_prompt', [
+            'title'     => 'Xác nhận đặt lại mã PIN',
+            'heading'   => 'Xác nhận đặt lại mã PIN',
+            'sub'       => 'Nhấn nút bên dưới để xác nhận yêu cầu đặt lại mã PIN cho tài khoản của bạn.',
+            'actionUrl' => url('/pin-reset/confirm'),
+            'btnLabel'  => 'Xác nhận đặt lại mã PIN',
+            'uid'       => (int) $uid,
+            'token'     => $token,
+            'styles'    => ['css/pages/auth.css'],
+        ]);
+    }
+
+    public function processConfirmResetPin(): void
+    {
+        if (!headers_sent()) {
+            header('Referrer-Policy: no-referrer');
+        }
+
+        $uid   = (string) Request::post('uid', '');
+        $token = (string) Request::post('token', '');
+        if (!ctype_digit($uid) || strlen($token) !== 64 || !ctype_xdigit($token)) {
+            Flash::error('Liên kết đặt lại mã PIN không hợp lệ.');
+            $this->redirect('/');
+            return;
+        }
+
+        $account = AccountRepository::findById((int) $uid);
+        $stored  = (string) ($account['pin_reset_token'] ?? '');
+        if (!$account || (int) ($account['ban'] ?? 0) === 1 || !str_contains($stored, '|')) {
+            Flash::error('Liên kết đặt lại mã PIN không hợp lệ hoặc đã hết hạn.');
+            $this->redirect('/');
+            return;
+        }
+
+        [$expectedHash, $expiresAtStr] = array_pad(explode('|', $stored, 3), 3, '0');
+        if ((int) $expiresAtStr < time() || !hash_equals($expectedHash, hash('sha256', $token))) {
+            Flash::error('Liên kết đặt lại mã PIN đã hết hạn hoặc không chính xác.');
+            $this->redirect('/');
+            return;
+        }
+
+        AccountRepository::updatePinResetRequest((int) $uid, $expectedHash . '|' . $expiresAtStr . '|1');
+        $directUrl = url('/pin-reset') . '?uid=' . (int) $uid . '&token=' . urlencode($token);
+
+        $this->view('auth/reset_confirmed', [
+            'title'     => 'Đã xác nhận yêu cầu',
+            'directUrl' => $directUrl,
+            'styles'    => ['css/pages/auth.css'],
+        ]);
     }
 
     public function cancelPinReset(): void
@@ -576,11 +704,17 @@ class AccountController extends Controller
             return;
         }
 
-        $account    = AccountRepository::findById((int) $uid);
-        $storedHash = (string) ($account['pin_reset_token'] ?? '');
-        $expiresAt  = (int) ($account['pin_reset_at'] ?? 0);
-        if (!$account || (int) ($account['ban'] ?? 0) === 1 || $storedHash === '' || $expiresAt < time() || !hash_equals($storedHash, hash('sha256', $token))) {
+        $account = AccountRepository::findById((int) $uid);
+        $stored  = (string) ($account['pin_reset_token'] ?? '');
+        if (!$account || (int) ($account['ban'] ?? 0) === 1 || !str_contains($stored, '|')) {
             Flash::error('Liên kết đặt lại mã PIN không hợp lệ hoặc đã hết hạn.');
+            $this->redirect('/');
+            return;
+        }
+
+        [$expectedHash, $expiresAtStr, $confirmedFlag] = array_pad(explode('|', $stored, 3), 3, '0');
+        if ($confirmedFlag !== '1' || (int) $expiresAtStr < time() || !hash_equals($expectedHash, hash('sha256', $token))) {
+            Flash::error('Liên kết đặt lại mã PIN không hợp lệ hoặc chưa được xác nhận.');
             $this->redirect('/');
             return;
         }
@@ -610,13 +744,19 @@ class AccountController extends Controller
             return;
         }
 
-        $accountId  = (int) $uid;
-        $account    = AccountRepository::findById($accountId);
-        $storedHash = (string) ($account['pin_reset_token'] ?? '');
-        $expiresAt  = (int) ($account['pin_reset_at'] ?? 0);
+        $accountId = (int) $uid;
+        $account   = AccountRepository::findById($accountId);
+        $stored    = (string) ($account['pin_reset_token'] ?? '');
 
-        if (!$account || (int) ($account['ban'] ?? 0) === 1 || $storedHash === '' || $expiresAt < time() || !hash_equals($storedHash, hash('sha256', $token))) {
+        if (!$account || (int) ($account['ban'] ?? 0) === 1 || !str_contains($stored, '|')) {
             Flash::error('Liên kết đặt lại mã PIN không hợp lệ hoặc đã hết hạn.');
+            $this->redirect('/');
+            return;
+        }
+
+        [$expectedHash, $expiresAtStr, $confirmedFlag] = array_pad(explode('|', $stored, 3), 3, '0');
+        if ($confirmedFlag !== '1' || (int) $expiresAtStr < time() || !hash_equals($expectedHash, hash('sha256', $token))) {
+            Flash::error('Liên kết đặt lại mã PIN không hợp lệ hoặc chưa được xác nhận.');
             $this->redirect('/');
             return;
         }
@@ -651,6 +791,7 @@ class AccountController extends Controller
         AccountRepository::updatePinUnlocked($accountId, 0);
         AccountRepository::clearPinReset($accountId);
         AuthService::clearPinSession();
+        Session::remove('_pin_reset_watch');
 
         Logger::info('Đặt lại mã PIN qua email thành công', [
             'account_id' => $accountId,
@@ -676,10 +817,16 @@ class AccountController extends Controller
             return;
         }
 
-        $account    = AccountRepository::findById((int) $uid);
-        $storedHash = (string) ($account['pin_reset_token'] ?? '');
-        $expiresAt  = (int) ($account['pin_reset_at'] ?? 0);
-        if (!$account || $storedHash === '' || $expiresAt < time() || !hash_equals($storedHash, hash('sha256', $token))) {
+        $account = AccountRepository::findById((int) $uid);
+        $stored  = (string) ($account['pin_reset_token'] ?? '');
+        if (!$account || !str_contains($stored, '|')) {
+            Flash::error('Yêu cầu đặt lại mã PIN không tồn tại hoặc đã hết hạn.');
+            $this->redirect('/');
+            return;
+        }
+
+        [$expectedHash, $expiresAtStr] = array_pad(explode('|', $stored, 3), 3, '0');
+        if ((int) $expiresAtStr < time() || !hash_equals($expectedHash, hash('sha256', $token))) {
             Flash::error('Yêu cầu đặt lại mã PIN không tồn tại hoặc đã hết hạn.');
             $this->redirect('/');
             return;
@@ -707,14 +854,22 @@ class AccountController extends Controller
         }
 
         $account = AccountRepository::findById((int) $uid);
-        $storedHash = (string) ($account['pin_reset_token'] ?? '');
-        if (!$account || $storedHash === '' || !hash_equals($storedHash, hash('sha256', $token))) {
-            Flash::error('Yêu cầu gỡ mã PIN không tồn tại hoặc đã được xử lý.');
+        $stored  = (string) ($account['pin_reset_token'] ?? '');
+        if (!$account || !str_contains($stored, '|')) {
+            Flash::error('Yêu cầu đặt lại mã PIN không tồn tại hoặc đã được xử lý.');
+            $this->redirect('/');
+            return;
+        }
+
+        [$expectedHash] = array_pad(explode('|', $stored, 3), 3, '0');
+        if (!hash_equals($expectedHash, hash('sha256', $token))) {
+            Flash::error('Yêu cầu đặt lại mã PIN không tồn tại hoặc đã được xử lý.');
             $this->redirect('/');
             return;
         }
 
         AccountRepository::clearPinReset((int) $uid);
+        Session::remove('_pin_reset_watch');
         Logger::warning('Hủy yêu cầu gỡ mã PIN từ link email', [
             'account_id' => (int) $uid,
             'username'   => $account['username'],
@@ -755,11 +910,15 @@ class AccountController extends Controller
         if (empty($account['pin'])) {
             return true;
         }
-        if (AuthService::isPinVerified()) {
+        if ((int) ($account['is_admin'] ?? 0) === 1) {
+            if (AuthService::isAdminPinVerified()) {
+                return true;
+            }
+        } elseif ((int) ($account['pin_unlocked'] ?? 0) === 1) {
             return true;
         }
 
-        Flash::error('Tài khoản đang bảo vệ bằng mã PIN. Vui lòng xác thực mã PIN trước.');
+        Flash::error('Tài khoản đang bảo vệ bằng mã PIN. Vui lòng mở khóa mã PIN trước.');
         return false;
     }
 }

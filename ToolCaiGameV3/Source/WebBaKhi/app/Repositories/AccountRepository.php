@@ -13,7 +13,7 @@ class AccountRepository
         $stmt = $pdo->prepare(
             'SELECT id, username, password, email, create_time, ban, is_admin, active,
                     vnd, hong_ngoc, tongnap, ip_address, token, xsrf_token, server_login,
-                    newpass, pin, pin_unlocked, pin_reset_token, pin_reset_at
+                    newpass, pin, pin_unlocked, pin_reset_token
              FROM account
              WHERE username = ?
              LIMIT 1'
@@ -30,7 +30,7 @@ class AccountRepository
         $stmt = $pdo->prepare(
             'SELECT id, username, password, email, create_time, ban, is_admin, active,
                     vnd, hong_ngoc, tongnap, ip_address, token, xsrf_token, server_login,
-                    newpass, pin, pin_unlocked, pin_reset_token, pin_reset_at
+                    newpass, pin, pin_unlocked, pin_reset_token
              FROM account
              WHERE id = ?
              LIMIT 1'
@@ -167,17 +167,17 @@ class AccountRepository
         $stmt->execute([$unlocked ? 1 : 0, $id]);
     }
 
-    public static function updatePinResetRequest(int $id, string $tokenHash, int $resetAt): void
+    public static function updatePinResetRequest(int $id, ?string $tokenPayload): void
     {
         $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('UPDATE account SET pin_reset_token = ?, pin_reset_at = ? WHERE id = ?');
-        $stmt->execute([$tokenHash, $resetAt, $id]);
+        $stmt = $pdo->prepare('UPDATE account SET pin_reset_token = ? WHERE id = ?');
+        $stmt->execute([$tokenPayload, $id]);
     }
 
     public static function clearPinReset(int $id): void
     {
         $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('UPDATE account SET pin_reset_token = NULL, pin_reset_at = NULL WHERE id = ?');
+        $stmt = $pdo->prepare('UPDATE account SET pin_reset_token = NULL WHERE id = ?');
         $stmt->execute([$id]);
     }
 
@@ -185,7 +185,7 @@ class AccountRepository
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
-            'UPDATE account SET pin = NULL, pin_unlocked = 0, pin_reset_token = NULL, pin_reset_at = NULL WHERE id = ?'
+            'UPDATE account SET pin = NULL, pin_unlocked = 0, pin_reset_token = NULL WHERE id = ?'
         );
         $stmt->execute([$id]);
     }

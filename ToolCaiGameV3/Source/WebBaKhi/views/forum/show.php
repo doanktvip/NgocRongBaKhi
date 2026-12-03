@@ -72,7 +72,7 @@ $safeContent = HtmlSanitizer::clean((string) $post['noidung']);
                 <?php endif; ?>
 
                 <?php if ($isAdmin || $isOwner): ?>
-                    <form method="POST" action="<?= e(url('/forum/' . (int) $post['id'] . '/delete')) ?>" style="display: inline;" onsubmit="return confirm('Bạn chắc chắn muốn xóa bài viết này?');">
+                    <form method="POST" action="<?= e(url('/forum/' . (int) $post['id'] . '/delete')) ?>" style="display: inline;" data-confirm="Bạn chắc chắn muốn xóa bài viết này?" data-confirm-title="Xóa bài viết">
                         <?= Csrf::field() ?>
                         <button class="btn btn--danger" type="submit">Xóa bài</button>
                     </form>

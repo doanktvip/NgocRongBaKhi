@@ -18,7 +18,7 @@ $cOwner = $user !== null && (int) $user['id'] === (int) $comment['account_id'];
             <span class="text-muted"><?= e(date('d/m/Y H:i', strtotime((string) $comment['created_at']))) ?></span>
         </div>
         <?php if ($isAdmin || $cOwner): ?>
-            <form method="POST" action="<?= e(url('/forum/comment/' . (int) $comment['id'] . '/delete')) ?>" onsubmit="return confirm('Xóa bình luận này?');">
+            <form method="POST" action="<?= e(url('/forum/comment/' . (int) $comment['id'] . '/delete')) ?>" data-confirm="Xóa bình luận này?" data-confirm-title="Xóa bình luận">
                 <?= Csrf::field() ?>
                 <input type="hidden" name="post_id" value="<?= (int) $post['id'] ?>">
                 <button class="btn btn--danger" type="submit" style="padding: 4px 10px; font-size: 0.78rem;">Xóa</button>
@@ -63,7 +63,7 @@ $cOwner = $user !== null && (int) $user['id'] === (int) $comment['account_id'];
                             <span class="text-muted"><?= e(date('d/m/Y H:i', strtotime((string) $reply['created_at']))) ?></span>
                         </div>
                         <?php if ($isAdmin || $rOwner): ?>
-                            <form method="POST" action="<?= e(url('/forum/comment/' . (int) $reply['id'] . '/delete')) ?>" onsubmit="return confirm('Xóa bình luận này?');">
+                            <form method="POST" action="<?= e(url('/forum/comment/' . (int) $reply['id'] . '/delete')) ?>" data-confirm="Xóa bình luận này?" data-confirm-title="Xóa bình luận">
                                 <?= Csrf::field() ?>
                                 <input type="hidden" name="post_id" value="<?= (int) $post['id'] ?>">
                                 <button class="btn btn--danger" type="submit" style="padding: 3px 8px; font-size: 0.75rem;">Xóa</button>

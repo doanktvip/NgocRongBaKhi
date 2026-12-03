@@ -24,8 +24,6 @@
         "pbkdf2_iterations": 100000,
         "remember_ttl_days": 7,
         "reset_ttl_sec": 1800,
-        "pin_web_ttl_sec": 1800,
-        "pin_admin_ttl_sec": 900,
         "pin_reset_ttl_sec": 1800,
         "reject_weak_pin": false,
         "reject_weak_password": false,

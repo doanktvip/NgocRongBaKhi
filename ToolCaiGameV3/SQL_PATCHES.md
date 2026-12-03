@@ -1147,3 +1147,9 @@ ALTER TABLE account
     DROP COLUMN pin_unlocked,
     DROP COLUMN pin;
 ```
+
+## 2026-12-03 — Gộp `pin_reset_token` (bỏ `pin_reset_at`)
+- Nếu đã chạy patch thêm `pin_reset_at` trước đó, chạy lệnh sau để dọn cột thừa:
+```sql
+ALTER TABLE account DROP COLUMN pin_reset_at;
+```

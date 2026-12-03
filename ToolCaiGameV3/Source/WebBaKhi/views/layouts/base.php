@@ -54,5 +54,17 @@ $flashErr  = \App\Core\Flash::get('error');
     <?php foreach ($scripts ?? [] as $js): ?>
         <script src="<?= asset($js) ?>"></script>
     <?php endforeach; ?>
+<div id="confirm-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal">
+        <h3 id="confirm-modal-title" class="modal__title">Xác nhận thao tác</h3>
+        <p id="confirm-modal-body" class="modal__body"></p>
+        <div class="modal__actions">
+            <button id="confirm-modal-cancel" class="btn btn--ghost" type="button">Hủy</button>
+            <button id="confirm-modal-ok" class="btn btn--primary" type="button">Xác nhận</button>
+        </div>
+    </div>
+</div>
+
+<script src="<?= asset('js/confirm-modal.js') ?>"></script>
 </body>
 </html>

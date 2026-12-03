@@ -32,6 +32,10 @@ Router::get('/reset-password/confirm', [AuthController::class, 'confirmResetPass
 Router::post('/reset-password/confirm', [AuthController::class, 'processConfirmResetPassword'], [RateLimitMiddleware::sensitive()]);
 Router::get('/reset-password/cancel', [AuthController::class, 'showCancelResetPassword']);
 Router::post('/reset-password/cancel', [AuthController::class, 'processCancelResetPassword'], [RateLimitMiddleware::sensitive()]);
+Router::get('/pin-reset/waiting', [AccountController::class, 'showPinWaiting'], [AuthMiddleware::class]);
+Router::get('/pin-reset/status', [AccountController::class, 'pinResetStatus'], [AuthMiddleware::class]);
+Router::get('/pin-reset/confirm', [AccountController::class, 'confirmResetPin']);
+Router::post('/pin-reset/confirm', [AccountController::class, 'processConfirmResetPin'], [RateLimitMiddleware::sensitive()]);
 Router::get('/pin-reset', [AccountController::class, 'showResetPin']);
 Router::post('/pin-reset', [AccountController::class, 'processResetPin'], [RateLimitMiddleware::sensitive()]);
 Router::get('/pin-reset/cancel', [AccountController::class, 'showCancelPinResetEmail']);
@@ -49,8 +53,7 @@ Router::group(['prefix' => '/account', 'middleware' => AuthMiddleware::class], f
     Router::post('/email', [AccountController::class, 'updateEmail'], [RateLimitMiddleware::sensitive()]);
     Router::post('/pin', [AccountController::class, 'updatePin'], [RateLimitMiddleware::pinVerify()]);
     Router::post('/pin/verify', [AccountController::class, 'verifyPinSession'], [RateLimitMiddleware::pinVerify()]);
-    Router::post('/pin/toggle', [AccountController::class, 'togglePinLock'], [RateLimitMiddleware::pinVerify()]);
-    Router::post('/pin/lock-session', [AccountController::class, 'lockPinSession']);
+    Router::post('/pin/lock', [AccountController::class, 'lockPin']);
     Router::post('/pin/reset-request', [AccountController::class, 'requestPinReset'], [RateLimitMiddleware::sensitive()]);
     Router::post('/pin/reset-cancel', [AccountController::class, 'cancelPinReset'], [RateLimitMiddleware::pinVerify()]);
     Router::post('/password-reset/cancel', [AccountController::class, 'cancelPasswordReset'], [RateLimitMiddleware::sensitive()]);

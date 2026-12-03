@@ -162,42 +162,19 @@ class AuthService
         Session::regenerate();
     }
 
-    public static function isPinVerified(): bool
-    {
-        $until = (int) Session::get('pin_verified_until', 0);
-        if ($until > time()) {
-            return true;
-        }
-        Session::remove('pin_verified_until');
-        return false;
-    }
-
     public static function isAdminPinVerified(): bool
     {
-        $until = (int) Session::get('admin_pin_verified_until', 0);
-        if ($until > time()) {
-            return true;
-        }
-        Session::remove('admin_pin_verified_until');
-        return false;
-    }
-
-    public static function markPinVerified(): void
-    {
-        $ttl = max(60, (int) config('auth.pin_web_ttl_sec', 1800));
-        Session::set('pin_verified_until', time() + $ttl);
+        return (bool) Session::get('admin_pin_verified', false);
     }
 
     public static function markAdminPinVerified(): void
     {
-        $ttl = max(60, (int) config('auth.pin_admin_ttl_sec', 900));
-        Session::set('admin_pin_verified_until', time() + $ttl);
+        Session::set('admin_pin_verified', true);
     }
 
     public static function clearPinSession(): void
     {
-        Session::remove('pin_verified_until');
-        Session::remove('admin_pin_verified_until');
+        Session::remove('admin_pin_verified');
         Session::remove('_admin_pin_redirect');
     }
 
