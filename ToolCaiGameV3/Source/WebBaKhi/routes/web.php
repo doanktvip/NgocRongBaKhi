@@ -53,7 +53,7 @@ Router::post('/admin/pin', [AccountController::class, 'verifyAdminPin'], [AuthMi
 // Diễn đàn
 Router::get('/forum', [ForumController::class, 'index']);
 Router::get('/forum/create', [ForumController::class, 'create'], [AuthMiddleware::class]);
-Router::post('/forum/upload-image', [ForumController::class, 'uploadImage'], [AuthMiddleware::class, RateLimitMiddleware::forumUpload()]);
+Router::post('/forum/upload-image', [ForumController::class, 'uploadImage'], [AdminMiddleware::class, RateLimitMiddleware::forumUpload()]);
 Router::get('/forum/{id}', [ForumController::class, 'show']);
 Router::get('/forum/{id}/comments', [ForumController::class, 'comments'], [RateLimitMiddleware::forumReadComments()]);
 Router::post('/forum', [ForumController::class, 'store'], [AuthMiddleware::class, RateLimitMiddleware::forumPost()]);

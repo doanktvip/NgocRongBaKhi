@@ -2,11 +2,12 @@
 
 namespace App\Middlewares;
 
+use App\Contracts\MiddlewareInterface;
 use App\Core\Csrf;
 use App\Core\Request;
 use App\Core\Response;
 
-class CsrfMiddleware
+class CsrfMiddleware implements MiddlewareInterface
 {
     private const EXEMPT_PREFIXES = [
         '/api/webhook',

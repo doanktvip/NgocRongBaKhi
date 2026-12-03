@@ -2,12 +2,13 @@
 
 namespace App\Middlewares;
 
+use App\Contracts\MiddlewareInterface;
 use App\Core\Logger;
 use App\Core\RateLimiter;
 use App\Core\Request;
 use App\Core\Response;
 
-class RateLimitMiddleware
+class RateLimitMiddleware implements MiddlewareInterface
 {
     private const GLOBAL_EXEMPT_PREFIXES = [
         '/api/webhook',

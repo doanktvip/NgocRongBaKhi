@@ -124,9 +124,11 @@ class Request
 
     public static function wantsJson(): bool
     {
-        $accept = self::header('Accept', '') ?? '';
+        $accept = strtolower((string) self::header('Accept', ''));
+        $xhr = strtolower((string) self::header('X-Requested-With', ''));
         $path = self::path();
         return str_contains($accept, 'application/json')
+            || $xhr === 'xmlhttprequest'
             || str_starts_with($path, '/api/')
             || $path === '/api';
     }

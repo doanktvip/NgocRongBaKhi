@@ -4,6 +4,8 @@ namespace App\Services;
 
 class ContentFilter
 {
+    private static ?array $wordList = null;
+
     /**
      * Kiểm tra chuỗi có chứa từ ngữ vi phạm tiêu chuẩn cộng đồng hay không.
      */
@@ -39,14 +41,18 @@ class ContentFilter
      */
     private static function loadWordList(): array
     {
+        if (self::$wordList !== null) {
+            return self::$wordList;
+        }
+
         $path = dirname(__DIR__, 2) . '/config/profanity.php';
         if (!is_file($path)) {
-            return [];
+            return self::$wordList = [];
         }
 
         $list = require $path;
         if (!is_array($list)) {
-            return [];
+            return self::$wordList = [];
         }
 
         $clean = [];
@@ -56,6 +62,6 @@ class ContentFilter
             }
         }
 
-        return $clean;
+        return self::$wordList = $clean;
     }
 }

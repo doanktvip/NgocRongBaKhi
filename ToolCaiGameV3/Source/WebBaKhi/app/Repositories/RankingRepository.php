@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Core\Database;
+use App\Core\FileCache;
 use App\Core\Logger;
 use App\Services\PlayerJsonParser;
 use PDO;
@@ -310,33 +311,11 @@ class RankingRepository
     private static function remember(string $cacheKey, callable $loader): array
     {
         $ttl = max(0, (int) config('ranking.cache_ttl_sec', 60));
-        $dir = dirname(__DIR__, 2) . '/storage/cache';
-        $file = $dir . '/ranking_' . preg_replace('/[^a-zA-Z0-9_-]/', '_', $cacheKey) . '.json';
-
-        if ($ttl > 0 && is_file($file)) {
-            $mtime = @filemtime($file);
-            if ($mtime !== false && (time() - $mtime) < $ttl) {
-                $raw = @file_get_contents($file);
-                $decoded = is_string($raw) ? json_decode($raw, true) : null;
-                if (is_array($decoded)) {
-                    return $decoded;
-                }
-            }
-        }
 
         try {
-            $data = $loader();
-            if ($ttl > 0) {
-                if (!is_dir($dir)) {
-                    @mkdir($dir, 0755, true);
-                }
-                $json = json_encode($data, JSON_UNESCAPED_UNICODE);
-                if ($json !== false) {
-                    @file_put_contents($file, $json, LOCK_EX);
-                }
-            }
-
-            return $data;
+            $cache = new FileCache();
+            $result = $cache->remember('ranking_' . $cacheKey, $ttl, $loader);
+            return is_array($result) ? $result : [];
         } catch (\Throwable $e) {
             Logger::warning('Ranking error: ' . $e->getMessage());
             return [];

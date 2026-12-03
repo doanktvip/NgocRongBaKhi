@@ -10,6 +10,7 @@ use App\Core\View;
 use App\Middlewares\RateLimitMiddleware;
 use App\Models\Post;
 use App\Services\ContentFilter;
+use App\Services\ForumImageService;
 use App\Services\HtmlSanitizer;
 
 class ForumController extends Controller
@@ -258,90 +259,14 @@ class ForumController extends Controller
             return;
         }
 
-        if (empty($_FILES['image']) || !is_array($_FILES['image'])) {
-            http_response_code(400);
-            echo json_encode(['error' => 'Không tìm thấy tệp ảnh.']);
+        $result = ForumImageService::store($_FILES['image'] ?? null);
+        if (!$result['ok']) {
+            http_response_code((int) ($result['status'] ?? 400));
+            echo json_encode(['error' => $result['error'] ?? 'Lỗi tải ảnh.']);
             return;
         }
 
-        $file = $_FILES['image'];
-        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-            http_response_code(400);
-            echo json_encode(['error' => 'Tải ảnh lên thất bại.']);
-            return;
-        }
-
-        if ((int) ($file['size'] ?? 0) > 2 * 1024 * 1024) {
-            http_response_code(400);
-            echo json_encode(['error' => 'Ảnh vượt quá giới hạn 2MB.']);
-            return;
-        }
-
-        $tmpPath = (string) ($file['tmp_name'] ?? '');
-        $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        $mime = $finfo ? finfo_file($finfo, $tmpPath) : '';
-        if ($finfo) {
-            finfo_close($finfo);
-        }
-
-        $mimeMap = [
-            'image/jpeg' => 'jpg',
-            'image/png'  => 'png',
-            'image/webp' => 'webp',
-            'image/gif'  => 'gif',
-        ];
-        if (!isset($mimeMap[$mime])) {
-            http_response_code(400);
-            echo json_encode(['error' => 'Chỉ hỗ trợ ảnh JPG, PNG, WEBP hoặc GIF.']);
-            return;
-        }
-
-        $ext = $mimeMap[$mime];
-        $subDir = date('Y/m');
-        $targetDir = dirname(__DIR__, 2) . '/public/uploads/forum/' . $subDir;
-        if (!is_dir($targetDir) && !mkdir($targetDir, 0755, true) && !is_dir($targetDir)) {
-            http_response_code(500);
-            echo json_encode(['error' => 'Không thể tạo thư mục lưu ảnh.']);
-            return;
-        }
-
-        $filename = bin2hex(random_bytes(16)) . '.' . $ext;
-        $targetPath = $targetDir . '/' . $filename;
-
-        $saved = false;
-        if ($ext === 'gif') {
-            $saved = move_uploaded_file($tmpPath, $targetPath);
-        } elseif ($ext === 'jpg' && function_exists('imagecreatefromjpeg')) {
-            $img = @imagecreatefromjpeg($tmpPath);
-            if ($img) {
-                $saved = imagejpeg($img, $targetPath, 88);
-                imagedestroy($img);
-            }
-        } elseif ($ext === 'png' && function_exists('imagecreatefrompng')) {
-            $img = @imagecreatefrompng($tmpPath);
-            if ($img) {
-                imagealphablending($img, false);
-                imagesavealpha($img, true);
-                $saved = imagepng($img, $targetPath, 6);
-                imagedestroy($img);
-            }
-        } elseif ($ext === 'webp' && function_exists('imagecreatefromwebp')) {
-            $img = @imagecreatefromwebp($tmpPath);
-            if ($img) {
-                $saved = imagewebp($img, $targetPath, 88);
-                imagedestroy($img);
-            }
-        } else {
-            $saved = move_uploaded_file($tmpPath, $targetPath);
-        }
-
-        if (!$saved) {
-            http_response_code(500);
-            echo json_encode(['error' => 'Không thể xử lý tệp ảnh.']);
-            return;
-        }
-
-        echo json_encode(['url' => url('uploads/forum/' . $subDir . '/' . $filename)]);
+        echo json_encode(['url' => $result['url']]);
     }
 
     public function comment(string $id): void

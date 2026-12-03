@@ -3,12 +3,13 @@
 namespace App\Middlewares;
 
 use App\Core\Database;
+use App\Contracts\MiddlewareInterface;
 use App\Core\Flash;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
 
-class AuthMiddleware
+class AuthMiddleware implements MiddlewareInterface
 {
     public function handle(?Request $request = null): bool
     {

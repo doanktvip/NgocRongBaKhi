@@ -199,7 +199,17 @@ class AuthController extends Controller
             $newId = Account::create($username, $password, $email, Request::ip());
         } catch (PDOException $e) {
             if ((string) $e->getCode() === '23000') {
-                Session::set('_register_errors', ['username' => ['Tên đăng nhập này đã có người sử dụng.']]);
+                $errors = [];
+                if (Account::existsByUsername($username)) {
+                    $errors['username'] = ['Tên đăng nhập này đã có người sử dụng.'];
+                }
+                if (Account::existsByEmail($email)) {
+                    $errors['email'] = ['Địa chỉ email này đã được sử dụng.'];
+                }
+                if ($errors === []) {
+                    $errors['username'] = ['Tên đăng nhập hoặc email đã được sử dụng.'];
+                }
+                Session::set('_register_errors', $errors);
                 Session::set('_register_old_username', $username);
                 Session::set('_register_old_email', $email);
                 $this->redirect('/register');

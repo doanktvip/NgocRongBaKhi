@@ -2,11 +2,12 @@
 
 namespace App\Middlewares;
 
+use App\Contracts\MiddlewareInterface;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
 
-class GuestMiddleware
+class GuestMiddleware implements MiddlewareInterface
 {
     public function handle(?Request $request = null): bool
     {

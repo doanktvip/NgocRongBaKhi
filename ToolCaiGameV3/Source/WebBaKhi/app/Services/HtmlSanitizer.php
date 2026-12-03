@@ -104,7 +104,7 @@ class HtmlSanitizer
             }
         } elseif ($tag === 'img' && $el->hasAttribute('src')) {
             $src = trim($el->getAttribute('src'));
-            if (self::isSafeUrl($src, false)) {
+            if (self::isSafeUrl($src, true)) {
                 $kept['src'] = $src;
                 if ($el->hasAttribute('alt')) {
                     $kept['alt'] = trim($el->getAttribute('alt'));
@@ -131,9 +131,6 @@ class HtmlSanitizer
             return false;
         }
         if ($allowRelative && str_starts_with($url, '/') && !str_starts_with($url, '//')) {
-            return true;
-        }
-        if (!$allowRelative && str_starts_with($url, '/') && !str_starts_with($url, '//')) {
             return true;
         }
 
