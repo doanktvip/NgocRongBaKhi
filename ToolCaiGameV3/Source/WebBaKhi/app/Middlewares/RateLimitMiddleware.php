@@ -122,6 +122,16 @@ class RateLimitMiddleware implements MiddlewareInterface
         );
     }
 
+    public static function pinVerify(): callable
+    {
+        return self::limit(
+            max(1, (int) config('rate_limit.pin_verify_max', 5)),
+            max(1, (int) config('rate_limit.pin_verify_window_sec', 900)),
+            'user',
+            'pin_verify'
+        );
+    }
+
     public static function login(): callable
     {
         return static function (?Request $request = null): bool {

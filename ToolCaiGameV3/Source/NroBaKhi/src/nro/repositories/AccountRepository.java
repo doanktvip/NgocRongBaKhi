@@ -160,7 +160,7 @@ public class AccountRepository implements IAccountRepository {
     public void updateLastTimeLogout(int accountId) {
         try {
             LocalManager.executeCommonUpdate(
-                    "UPDATE account SET last_time_logout = ?, server_login = -1 WHERE id = ?",
+                    "UPDATE account SET last_time_logout = ?, server_login = -1, pin_unlocked = 0 WHERE id = ?",
                     new Timestamp(System.currentTimeMillis()), accountId);
         } catch (Exception e) {
             Logger.logException(AccountRepository.class, e, "Lỗi update last_time_logout account id=" + accountId);

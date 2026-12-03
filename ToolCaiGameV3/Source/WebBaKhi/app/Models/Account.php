@@ -76,6 +76,21 @@ class Account
         AccountRepository::updatePinUnlocked($id, $unlocked);
     }
 
+    public static function updatePinResetRequest(int $id, string $tokenHash, int $resetAt): void
+    {
+        AccountRepository::updatePinResetRequest($id, $tokenHash, $resetAt);
+    }
+
+    public static function clearPinReset(int $id): void
+    {
+        AccountRepository::clearPinReset($id);
+    }
+
+    public static function clearPinResetAndPin(int $id): void
+    {
+        AccountRepository::clearPinResetAndPin($id);
+    }
+
     public static function clearWebTokens(int $id): void
     {
         AccountRepository::clearWebTokens($id);

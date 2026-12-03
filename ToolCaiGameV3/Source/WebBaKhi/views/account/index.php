@@ -285,9 +285,48 @@ $emailPassErr = $emailErrors['email_current_password'][0] ?? null;
             <?php
             $hasPin = !empty($account['pin']);
             $pinUnlockedGame = (int) ($account['pin_unlocked'] ?? 0) === 1;
-            $pinVerifiedWeb = !empty(\App\Core\Session::get('pin_verified'));
+            $pinVerifiedWeb = \App\Services\AuthService::isPinVerified();
             $isAdminAcc = (int) ($account['is_admin'] ?? 0) === 1;
+            $pinResetAt = (int) ($account['pin_reset_at'] ?? 0);
+            $hasPinReset = !empty($account['pin_reset_token']) && $pinResetAt > 0;
+            $hasPasswordReset = !empty($account['newpass']) && str_contains((string) $account['newpass'], '|');
             ?>
+
+            <?php if ($hasPasswordReset): ?>
+                <div class="alert alert--info" style="margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span>Tài khoản đang có một yêu cầu đặt lại mật khẩu qua email.</span>
+                    <form method="POST" action="<?= e(url('/account/password-reset/cancel')) ?>" style="margin: 0;">
+                        <?= \App\Core\Csrf::field() ?>
+                        <button class="btn btn--danger" type="submit" style="padding: 6px 12px; font-size: 0.82rem;">Hủy yêu cầu đặt lại mật khẩu</button>
+                    </form>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($hasPinReset): ?>
+                <div class="alert alert--error" style="margin-bottom: 14px;">
+                    <div style="margin-bottom: 8px;">
+                        <?php if (time() < $pinResetAt): ?>
+                            Đang chờ gỡ mã PIN (còn khoảng <strong><?= ceil(($pinResetAt - time()) / 3600) ?> giờ</strong>, đến <?= e(date('d/m/Y H:i', $pinResetAt)) ?>).
+                        <?php else: ?>
+                            Đã hết thời gian chờ! Bạn có thể bấm nút bên dưới để gỡ mã PIN cũ.
+                        <?php endif; ?>
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                        <?php if (time() >= $pinResetAt): ?>
+                            <form method="POST" action="<?= e(url('/account/pin/reset-complete')) ?>" style="margin: 0;">
+                                <?= \App\Core\Csrf::field() ?>
+                                <button class="btn btn--primary" type="submit">Hoàn tất gỡ mã PIN</button>
+                            </form>
+                        <?php endif; ?>
+                        <form method="POST" action="<?= e(url('/account/pin/reset-cancel')) ?>" style="display: flex; gap: 8px; align-items: center; margin: 0;">
+                            <?= \App\Core\Csrf::field() ?>
+                            <input class="form-input" type="password" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="Nhập PIN cũ để hủy" style="max-width: 170px;">
+                            <button class="btn btn--ghost" type="submit">Hủy yêu cầu</button>
+                        </form>
+                    </div>
+                </div>
+            <?php endif; ?>
+
             <?php if (!$hasPin): ?>
                 <p class="text-muted" style="margin-bottom: 14px;">
                     Bạn chưa cài đặt mã PIN. Hãy đăng ký mã PIN 6 chữ số để bảo vệ tài khoản trên cả Web và Game.
@@ -302,6 +341,10 @@ $emailPassErr = $emailErrors['email_current_password'][0] ?? null;
                         <label class="form-label" for="new-pin">Mã PIN mới (6 chữ số)</label>
                         <input id="new-pin" class="form-input" type="password" name="new_pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="Nhập 6 chữ số">
                     </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" for="confirm-pin">Xác nhận mã PIN mới</label>
+                        <input id="confirm-pin" class="form-input" type="password" name="new_pin_confirmation" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="Nhập lại 6 chữ số">
+                    </div>
                     <div>
                         <button class="btn btn--primary" type="submit">Đăng ký mã PIN</button>
                     </div>
@@ -310,7 +353,7 @@ $emailPassErr = $emailErrors['email_current_password'][0] ?? null;
                 <div class="alert alert--info" style="margin-bottom: 14px;">
                     Tài khoản đang khóa bảo vệ bằng mã PIN. Vui lòng nhập mã PIN để sử dụng các chức năng Đổi mật khẩu, Đổi email, Kích hoạt thành viên và Đổi PIN.
                 </div>
-                <form method="POST" action="<?= e(url('/account/pin/verify')) ?>" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 10px;">
+                <form method="POST" action="<?= e(url('/account/pin/verify')) ?>" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 12px;">
                     <?= \App\Core\Csrf::field() ?>
                     <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 200px; max-width: 320px;">
                         <label class="form-label" for="verify-pin">Nhập mã PIN (6 chữ số)</label>
@@ -318,12 +361,19 @@ $emailPassErr = $emailErrors['email_current_password'][0] ?? null;
                     </div>
                     <button class="btn btn--primary" type="submit">Mở khóa phiên web</button>
                 </form>
-                <p class="text-muted" style="font-size: 0.85rem; margin: 0;">
-                    Quên mã PIN? Vui lòng liên hệ Admin hoặc dùng email đã đăng ký để khôi phục.
-                </p>
+                <?php if (!$hasPinReset): ?>
+                    <form method="POST" action="<?= e(url('/account/pin/reset-request')) ?>" onsubmit="return confirm('Gửi yêu cầu gỡ mã PIN qua email? Sẽ có thời gian chờ bảo mật.');" style="margin: 0;">
+                        <?= \App\Core\Csrf::field() ?>
+                        <button class="btn btn--ghost" type="submit" style="padding: 6px 12px; font-size: 0.84rem;">Quên mã PIN? Gửi yêu cầu gỡ PIN</button>
+                    </form>
+                <?php endif; ?>
             <?php else: ?>
-                <div class="alert alert--success" style="margin-bottom: 14px;">
-                    Phiên web hiện tại đã mở khóa mã PIN.
+                <div class="alert alert--success" style="margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span>Phiên web hiện tại đã mở khóa mã PIN.</span>
+                    <form method="POST" action="<?= e(url('/account/pin/lock-session')) ?>" style="margin: 0;">
+                        <?= \App\Core\Csrf::field() ?>
+                        <button class="btn btn--ghost" type="submit" style="padding: 5px 12px; font-size: 0.82rem;">Khóa phiên PIN ngay</button>
+                    </form>
                 </div>
                 <details style="margin-bottom: 14px;">
                     <summary style="cursor: pointer; font-weight: 600; color: var(--accent-hover);">Đổi mã PIN</summary>
@@ -337,13 +387,17 @@ $emailPassErr = $emailErrors['email_current_password'][0] ?? null;
                             <label class="form-label" for="new-pin">Mã PIN mới (6 chữ số)</label>
                             <input id="new-pin" class="form-input" type="password" name="new_pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6 chữ số mới">
                         </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label" for="confirm-pin">Xác nhận mã PIN mới</label>
+                            <input id="confirm-pin" class="form-input" type="password" name="new_pin_confirmation" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="Nhập lại 6 chữ số mới">
+                        </div>
                         <div>
                             <button class="btn btn--primary" type="submit">Cập nhật mã PIN</button>
                         </div>
                     </form>
                 </details>
                 <?php if (!$isAdminAcc): ?>
-                    <form method="POST" action="<?= e(url('/account/pin/toggle')) ?>" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                    <form method="POST" action="<?= e(url('/account/pin/toggle')) ?>" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 8px;">
                         <?= \App\Core\Csrf::field() ?>
                         <?php if (!$pinUnlockedGame): ?>
                             <input class="form-input" type="password" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="Nhập PIN để mở khóa trong game" style="max-width: 240px;">
@@ -352,6 +406,9 @@ $emailPassErr = $emailErrors['email_current_password'][0] ?? null;
                             <button class="btn btn--danger" type="submit">Khóa PIN trong game</button>
                         <?php endif; ?>
                     </form>
+                    <p class="text-muted" style="font-size: 0.82rem; margin: 0;">
+                        Lưu ý: Trạng thái mở khóa PIN trong game sẽ tự động khóa lại sau khi bạn thoát game.
+                    </p>
                 <?php endif; ?>
             <?php endif; ?>
         </div>

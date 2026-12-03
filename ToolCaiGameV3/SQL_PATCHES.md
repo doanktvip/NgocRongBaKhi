@@ -1128,3 +1128,22 @@ ALTER TABLE `player` ADD COLUMN `dailyGift` text NOT NULL COMMENT 'Quà điểm 
 
 
 
+
+
+## 2026-12-03 — Hệ thống Mã PIN & Quên PIN có Cooldown
+- **Mục đích**: Hỗ trợ xác thực PIN 2 lớp cho Web & Game, và luồng quên mã PIN có thời gian chờ (24–72h).
+```sql
+ALTER TABLE account
+    ADD COLUMN pin VARCHAR(100) NULL DEFAULT NULL AFTER newpass,
+    ADD COLUMN pin_unlocked TINYINT(1) NOT NULL DEFAULT 0 AFTER pin,
+    ADD COLUMN pin_reset_token VARCHAR(120) NULL DEFAULT NULL AFTER pin_unlocked,
+    ADD COLUMN pin_reset_at BIGINT NULL DEFAULT NULL AFTER pin_reset_token;
+```
+- **Rollback**:
+```sql
+ALTER TABLE account
+    DROP COLUMN pin_reset_at,
+    DROP COLUMN pin_reset_token,
+    DROP COLUMN pin_unlocked,
+    DROP COLUMN pin;
+```

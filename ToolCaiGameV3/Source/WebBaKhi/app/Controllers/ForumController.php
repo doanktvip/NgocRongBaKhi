@@ -9,6 +9,7 @@ use App\Core\Paginator;
 use App\Core\View;
 use App\Middlewares\RateLimitMiddleware;
 use App\Models\Post;
+use App\Services\AuthService;
 use App\Services\ContentFilter;
 use App\Services\ForumImageService;
 use App\Services\HtmlSanitizer;
@@ -138,6 +139,7 @@ class ForumController extends Controller
                 'user' => $user,
                 'canComment' => $canComment,
                 'isAdmin' => $isAdmin,
+            'adminPinVerified' => $adminPinVerified,
             ], null);
         }
         $html = (string) ob_get_clean();
@@ -159,6 +161,16 @@ class ForumController extends Controller
         }
 
         $isAdmin = (int) ($user['is_admin'] ?? 0) === 1;
+        $adminPinVerified = true;
+        if ($isAdmin) {
+            $acc = \App\Models\Account::findById((int) $user['id']);
+            if (!$acc || empty($acc['pin'])) {
+                Flash::error('Tài khoản Admin cần cài đặt mã PIN trước khi tạo bài viết.');
+                $this->redirect('/account#security');
+                return;
+            }
+            $adminPinVerified = AuthService::isAdminPinVerified();
+        }
         $dailyLimit = max(1, (int) Config::get('forum.daily_post_limit', 1));
         if (!$isAdmin && Post::countTodayByAccount((int) $user['id']) >= $dailyLimit) {
             Flash::error("Mỗi ngày bạn chỉ được đăng tối đa {$dailyLimit} bài viết.");
@@ -171,6 +183,7 @@ class ForumController extends Controller
             'categories' => Post::CATEGORIES,
             'user' => $user,
             'isAdmin' => $isAdmin,
+            'adminPinVerified' => $adminPinVerified,
             'contentMin' => (int) Config::get('forum.content_min', 10),
             'contentMax' => (int) Config::get('forum.content_max', 5000),
             'styles' => [
@@ -194,6 +207,16 @@ class ForumController extends Controller
         $category = (int) ($_POST['theloai'] ?? 4);
 
         $isAdmin = (int) ($user['is_admin'] ?? 0) === 1;
+        $adminPinVerified = true;
+        if ($isAdmin) {
+            $acc = \App\Models\Account::findById((int) $user['id']);
+            if (!$acc || empty($acc['pin'])) {
+                Flash::error('Tài khoản Admin cần cài đặt mã PIN trước khi tạo bài viết.');
+                $this->redirect('/account#security');
+                return;
+            }
+            $adminPinVerified = AuthService::isAdminPinVerified();
+        }
         $dailyLimit = max(1, (int) Config::get('forum.daily_post_limit', 1));
         if (!$isAdmin && Post::countTodayByAccount((int) $user['id']) >= $dailyLimit) {
             Flash::error("Mỗi ngày bạn chỉ được đăng tối đa {$dailyLimit} bài viết.");

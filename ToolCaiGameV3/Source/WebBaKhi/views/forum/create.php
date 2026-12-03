@@ -20,6 +20,13 @@ use App\Core\Csrf;
                 </div>
             </div>
 
+            <?php if ($isAdmin && empty($adminPinVerified)): ?>
+                <div class="alert alert--info" style="margin-bottom: 16px;">
+                    Phiên Admin PIN chưa xác thực hoặc đã hết hạn. Nếu bạn cần tải ảnh lên bài viết, hãy
+                    <a href="<?= e(url('/admin/pin')) ?>" style="color: var(--accent-hover); font-weight: 700;">xác thực PIN Admin tại đây</a> trước khi soạn thảo.
+                </div>
+            <?php endif; ?>
+
             <form id="forum-create-form" method="POST" action="<?= e(url('/forum')) ?>" style="display: grid; gap: 16px;">
                 <?= Csrf::field() ?>
 

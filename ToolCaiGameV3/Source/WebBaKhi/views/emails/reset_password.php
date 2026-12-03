@@ -52,9 +52,16 @@
                             </table>
 
                             <div style="background-color:#0e141f;border:1px solid #243044;border-radius:10px;padding:14px 16px;">
-                                <p style="margin:0;font-size:13px;line-height:1.6;color:#94a3b8;">
-                                    Nếu bạn không thực hiện yêu cầu này, hãy bỏ qua email. Mật khẩu hiện tại của bạn vẫn được giữ nguyên và an toàn.
+                                <p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:#94a3b8;">
+                                    Nếu bạn không thực hiện yêu cầu này, mật khẩu hiện tại của bạn vẫn an toàn.
                                 </p>
+                                <?php if (!empty($cancelUrl)): ?>
+                                    <p style="margin:0;font-size:13px;line-height:1.6;">
+                                        <a href="<?= e($cancelUrl) ?>" target="_blank" style="color:#f87171;text-decoration:underline;">
+                                            Không phải bạn yêu cầu? Hủy ngay yêu cầu đặt lại mật khẩu
+                                        </a>
+                                    </p>
+                                <?php endif; ?>
                             </div>
                         </td>
                     </tr>

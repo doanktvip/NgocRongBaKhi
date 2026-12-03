@@ -67,13 +67,25 @@ class AdminMiddleware implements MiddlewareInterface
             return false;
         }
 
-        if (empty(Session::get('admin_pin_verified'))) {
+        if (!AuthService::isAdminPinVerified()) {
             $msg = 'Vui lòng xác thực mã PIN Admin trước khi thực hiện thao tác này.';
             if (Request::wantsJson()) {
                 Response::abort(403, $msg);
                 return false;
             }
-            Session::set('_admin_pin_redirect', Request::path());
+            $redirectTarget = '/';
+            if (Request::method() === 'GET') {
+                $redirectTarget = Request::path();
+            } else {
+                $referer = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+                $refHost = (string) parse_url($referer, PHP_URL_HOST);
+                $curHost = (string) ($_SERVER['HTTP_HOST'] ?? '');
+                $refPath = (string) parse_url($referer, PHP_URL_PATH);
+                if ($refHost !== '' && $curHost !== '' && strcasecmp($refHost, $curHost) === 0 && str_starts_with($refPath, '/')) {
+                    $redirectTarget = $refPath;
+                }
+            }
+            Session::set('_admin_pin_redirect', $redirectTarget);
             Response::redirect('/admin/pin');
             return false;
         }

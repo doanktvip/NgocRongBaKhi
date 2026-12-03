@@ -179,6 +179,9 @@ class AuthController extends Controller
         );
 
         if ($validator->passes()) {
+            if (AuthService::isWeakPassword($password)) {
+                $validator->addError('password', 'Mật khẩu quá yếu, vui lòng chọn mật khẩu khác.');
+            }
             if (Account::existsByUsername($username)) {
                 $validator->addError('username', 'Tên đăng nhập này đã có người sử dụng.');
             }
@@ -283,8 +286,11 @@ class AuthController extends Controller
             $payload   = hash('sha256', $rawToken) . '|' . $expiresAt . '|0';
             Account::updateResetToken($accountId, $payload);
 
-            $baseUrl  = rtrim((string) env('APP_URL', 'http://localhost'), '/');
-            $resetUrl = $baseUrl . '/reset-password/confirm'
+            $baseUrl   = rtrim((string) env('APP_URL', 'http://localhost'), '/');
+            $resetUrl  = $baseUrl . '/reset-password/confirm'
+                . '?uid=' . $accountId
+                . '&token=' . urlencode($rawToken);
+            $cancelUrl = $baseUrl . '/reset-password/cancel'
                 . '?uid=' . $accountId
                 . '&token=' . urlencode($rawToken);
 
@@ -293,10 +299,11 @@ class AuthController extends Controller
 
             ob_start();
             View::render('emails/reset_password', [
-                'brand'    => $brand,
-                'username' => $account['username'],
-                'resetUrl' => $resetUrl,
-                'minutes'  => $minutes,
+                'brand'     => $brand,
+                'username'  => $account['username'],
+                'resetUrl'  => $resetUrl,
+                'cancelUrl' => $cancelUrl,
+                'minutes'   => $minutes,
             ], null);
             $body = (string) ob_get_clean();
 
@@ -456,6 +463,62 @@ class AuthController extends Controller
             'directUrl' => $directUrl,
             'styles'    => ['css/pages/auth.css'],
         ]);
+    }
+
+    public function showCancelResetPassword(): void
+    {
+        $uid   = (string) Request::query('uid', '');
+        $token = (string) Request::query('token', '');
+        if (!ctype_digit($uid) || strlen($token) !== 64 || !ctype_xdigit($token)) {
+            Flash::error('Liên kết hủy yêu cầu không hợp lệ.');
+            $this->redirect('/');
+            return;
+        }
+
+        $this->view('auth/reset_cancel_prompt', [
+            'title'     => 'Hủy yêu cầu đặt lại mật khẩu',
+            'heading'   => 'Hủy yêu cầu đặt lại mật khẩu',
+            'sub'       => 'Nhấn nút bên dưới để hủy ngay yêu cầu đặt lại mật khẩu này.',
+            'actionUrl' => url('/reset-password/cancel'),
+            'uid'       => (int) $uid,
+            'token'     => $token,
+            'styles'    => ['css/pages/auth.css'],
+        ]);
+    }
+
+    public function processCancelResetPassword(): void
+    {
+        $uid   = (string) Request::post('uid', '');
+        $token = (string) Request::post('token', '');
+        if (!ctype_digit($uid) || strlen($token) !== 64 || !ctype_xdigit($token)) {
+            Flash::error('Liên kết hủy yêu cầu không hợp lệ.');
+            $this->redirect('/');
+            return;
+        }
+
+        $account = Account::findResetCandidateById((int) $uid);
+        $stored  = (string) ($account['newpass'] ?? '');
+        if (!$account || !str_contains($stored, '|')) {
+            Flash::error('Yêu cầu đặt lại mật khẩu không tồn tại hoặc đã hết hạn.');
+            $this->redirect('/');
+            return;
+        }
+
+        [$expectedHash] = array_pad(explode('|', $stored, 3), 3, '0');
+        if (!hash_equals($expectedHash, hash('sha256', $token))) {
+            Flash::error('Liên kết hủy yêu cầu không chính xác.');
+            $this->redirect('/');
+            return;
+        }
+
+        Account::updateResetToken((int) $uid, null);
+        Logger::warning('Hủy yêu cầu đặt lại mật khẩu từ link email', [
+            'account_id' => (int) $uid,
+            'username'   => $account['username'],
+            'ip'         => Request::ip(),
+        ]);
+        Flash::success('Đã hủy yêu cầu đặt lại mật khẩu.');
+        $this->redirect('/');
     }
 
     public function showResetPassword(): void

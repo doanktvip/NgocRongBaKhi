@@ -158,10 +158,78 @@ class AuthService
 
         self::clearRememberCookie();
         Session::remove('user');
-        Session::remove('pin_verified');
-        Session::remove('admin_pin_verified');
-        Session::remove('_admin_pin_redirect');
+        self::clearPinSession();
         Session::regenerate();
+    }
+
+    public static function isPinVerified(): bool
+    {
+        $until = (int) Session::get('pin_verified_until', 0);
+        if ($until > time()) {
+            return true;
+        }
+        Session::remove('pin_verified_until');
+        return false;
+    }
+
+    public static function isAdminPinVerified(): bool
+    {
+        $until = (int) Session::get('admin_pin_verified_until', 0);
+        if ($until > time()) {
+            return true;
+        }
+        Session::remove('admin_pin_verified_until');
+        return false;
+    }
+
+    public static function markPinVerified(): void
+    {
+        $ttl = max(60, (int) config('auth.pin_web_ttl_sec', 1800));
+        Session::set('pin_verified_until', time() + $ttl);
+    }
+
+    public static function markAdminPinVerified(): void
+    {
+        $ttl = max(60, (int) config('auth.pin_admin_ttl_sec', 900));
+        Session::set('admin_pin_verified_until', time() + $ttl);
+    }
+
+    public static function clearPinSession(): void
+    {
+        Session::remove('pin_verified_until');
+        Session::remove('admin_pin_verified_until');
+        Session::remove('_admin_pin_redirect');
+    }
+
+    public static function isWeakPin(string $pin): bool
+    {
+        if (!filter_var(config('auth.reject_weak_pin', true), FILTER_VALIDATE_BOOLEAN)) {
+            return false;
+        }
+        if (preg_match('/^(\d)\1{5}$/', $pin) === 1) {
+            return true;
+        }
+        $weakList = [
+            '123456', '654321', '012345', '543210',
+            '121212', '212121', '112233', '332211', '123123', '321321',
+        ];
+        return in_array($pin, $weakList, true);
+    }
+
+    public static function isWeakPassword(string $password): bool
+    {
+        if (!filter_var(config('auth.reject_weak_password', true), FILTER_VALIDATE_BOOLEAN)) {
+            return false;
+        }
+        $lower = strtolower(trim($password));
+        if (preg_match('/^(.)\1+$/', $lower) === 1) {
+            return true;
+        }
+        $weakList = [
+            '123456', '1234567', '12345678', '123456789', '1234567890',
+            '654321', '012345', 'password', 'qwerty', 'admin123', 'abc123',
+        ];
+        return in_array($lower, $weakList, true);
     }
 
     public static function clearRememberCookie(): void
