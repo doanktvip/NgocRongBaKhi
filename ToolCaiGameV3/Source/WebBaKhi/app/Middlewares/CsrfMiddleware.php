@@ -9,19 +9,17 @@ use App\Core\Response;
 
 class CsrfMiddleware implements MiddlewareInterface
 {
-    private const EXEMPT_PREFIXES = [
-        '/api/webhook',
-        '/api/sepay',
-    ];
-
     public function handle(?Request $request = null): bool
     {
         $method = Request::method();
         if (in_array($method, ['POST', 'PUT', 'DELETE', 'PATCH'], true)) {
             $path = Request::path();
-            foreach (self::EXEMPT_PREFIXES as $prefix) {
-                if ($path === $prefix || str_starts_with($path, $prefix . '/')) {
-                    return true;
+            $exemptPrefixes = config('security.exempt_prefixes', ['/api/webhook', '/api/sepay']);
+            if (is_array($exemptPrefixes)) {
+                foreach ($exemptPrefixes as $prefix) {
+                    if ($path === $prefix || str_starts_with($path, $prefix . '/')) {
+                        return true;
+                    }
                 }
             }
 

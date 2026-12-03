@@ -3,7 +3,6 @@
 namespace App\Repositories;
 
 use App\Core\Database;
-use App\Services\AuthService;
 use PDO;
 
 class AccountRepository
@@ -13,7 +12,8 @@ class AccountRepository
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
             'SELECT id, username, password, email, create_time, ban, is_admin, active,
-                    vnd, hong_ngoc, tongnap, ip_address, token, xsrf_token, server_login
+                    vnd, hong_ngoc, tongnap, ip_address, token, xsrf_token, server_login,
+                    pin, pin_unlocked
              FROM account
              WHERE username = ?
              LIMIT 1'
@@ -29,7 +29,8 @@ class AccountRepository
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
             'SELECT id, username, password, email, create_time, ban, is_admin, active,
-                    vnd, hong_ngoc, tongnap, ip_address, token, xsrf_token, server_login
+                    vnd, hong_ngoc, tongnap, ip_address, token, xsrf_token, server_login,
+                    pin, pin_unlocked
              FROM account
              WHERE id = ?
              LIMIT 1'
@@ -67,25 +68,23 @@ class AccountRepository
         return (bool) $stmt->fetchColumn();
     }
 
-    public static function create(string $username, string $password, string $email, string $ip): int
+    public static function create(string $username, string $passwordHash, string $email, string $ip): int
     {
         $pdo = Database::getInstance();
-        $hashed = AuthService::hashPassword($password);
         $stmt = $pdo->prepare(
             'INSERT INTO account (username, password, email, ip_address)
              VALUES (?, ?, ?, ?)'
         );
-        $stmt->execute([$username, $hashed, $email, $ip]);
+        $stmt->execute([$username, $passwordHash, $email, $ip]);
 
         return (int) $pdo->lastInsertId();
     }
 
-    public static function updatePassword(int $id, string $newPassword): void
+    public static function updatePassword(int $id, string $passwordHash): void
     {
         $pdo = Database::getInstance();
-        $hashed = AuthService::hashPassword($newPassword);
         $stmt = $pdo->prepare('UPDATE account SET password = ?, newpass = NULL WHERE id = ?');
-        $stmt->execute([$hashed, $id]);
+        $stmt->execute([$passwordHash, $id]);
     }
 
     public static function findByEmail(string $email): ?array

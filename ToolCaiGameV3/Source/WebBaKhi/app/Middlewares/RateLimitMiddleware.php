@@ -10,11 +10,6 @@ use App\Core\Response;
 
 class RateLimitMiddleware implements MiddlewareInterface
 {
-    private const GLOBAL_EXEMPT_PREFIXES = [
-        '/api/webhook',
-        '/api/sepay',
-    ];
-
     public function handle(?Request $request = null): bool
     {
         if (!$this->isEnabled()) {
@@ -22,9 +17,12 @@ class RateLimitMiddleware implements MiddlewareInterface
         }
 
         $path = Request::path();
-        foreach (self::GLOBAL_EXEMPT_PREFIXES as $prefix) {
-            if ($path === $prefix || str_starts_with($path, $prefix . '/')) {
-                return true;
+        $exemptPrefixes = config('security.exempt_prefixes', ['/api/webhook', '/api/sepay']);
+        if (is_array($exemptPrefixes)) {
+            foreach ($exemptPrefixes as $prefix) {
+                if ($path === $prefix || str_starts_with($path, $prefix . '/')) {
+                    return true;
+                }
             }
         }
 

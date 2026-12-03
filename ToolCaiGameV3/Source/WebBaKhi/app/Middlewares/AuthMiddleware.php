@@ -8,6 +8,7 @@ use App\Core\Flash;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
+use App\Services\AuthService;
 
 class AuthMiddleware implements MiddlewareInterface
 {

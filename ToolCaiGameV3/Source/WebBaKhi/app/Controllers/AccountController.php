@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Core\Controller;
 use App\Core\Database;
 use App\Core\Flash;
+use App\Core\Logger;
 use App\Core\Request;
 use App\Core\Session;
 use App\Core\Validator;
@@ -44,8 +45,15 @@ class AccountController extends Controller
             }
         }
 
-        $playerRow = Player::findBasicByAccountId($accountId, $selectedServerId);
-        $gender    = $playerRow !== null ? (int) $playerRow['gender'] : null;
+        $serverUnavailable = false;
+        try {
+            $playerRow = Player::findBasicByAccountId($accountId, $selectedServerId);
+        } catch (\Throwable $e) {
+            Logger::warning("Không thể tải nhân vật (account #{$accountId}, server #{$selectedServerId}): " . $e->getMessage());
+            $playerRow = null;
+            $serverUnavailable = true;
+        }
+        $gender = $playerRow !== null ? (int) $playerRow['gender'] : null;
 
         $character = $playerRow !== null ? [
             'name'   => (string) $playerRow['name'],
@@ -129,7 +137,7 @@ class AccountController extends Controller
             return;
         }
 
-        Account::updatePassword($accountId, $newPass);
+        Account::updatePassword($accountId, AuthService::hashPassword($newPass));
         Account::clearWebTokens($accountId);
         AuthService::clearRememberCookie();
         Session::regenerate();
@@ -282,9 +290,9 @@ class AccountController extends Controller
         }
 
         Account::updatePin($accountId, AuthService::hashPassword($newPin));
-        $_SESSION['pin_verified'] = true;
+        Session::set('pin_verified', true);
         if ((int) ($account['is_admin'] ?? 0) === 1) {
-            $_SESSION['admin_pin_verified'] = true;
+            Session::set('admin_pin_verified', true);
             Account::updatePinUnlocked($accountId, 0);
         }
 
@@ -310,7 +318,7 @@ class AccountController extends Controller
             return;
         }
 
-        $_SESSION['pin_verified'] = true;
+        Session::set('pin_verified', true);
         Flash::success('Đã xác thực mã PIN cho phiên làm việc hiện tại.');
         $this->redirect('/account#security');
     }
@@ -387,10 +395,10 @@ class AccountController extends Controller
             return;
         }
 
-        $_SESSION['admin_pin_verified'] = true;
-        $_SESSION['pin_verified'] = true;
-        $redirect = (string) ($_SESSION['_admin_pin_redirect'] ?? '/admin');
-        unset($_SESSION['_admin_pin_redirect']);
+        Session::set('admin_pin_verified', true);
+        Session::set('pin_verified', true);
+        $redirect = (string) Session::get('_admin_pin_redirect', '/admin');
+        Session::remove('_admin_pin_redirect');
         if (!str_starts_with($redirect, '/') || str_starts_with($redirect, '//')) {
             $redirect = '/admin';
         }
@@ -403,7 +411,7 @@ class AccountController extends Controller
         if (empty($account['pin'])) {
             return true;
         }
-        if (!empty($_SESSION['pin_verified'])) {
+        if (!empty(Session::get('pin_verified'))) {
             return true;
         }
 

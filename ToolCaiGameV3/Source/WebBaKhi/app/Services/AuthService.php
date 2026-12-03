@@ -158,6 +158,9 @@ class AuthService
 
         self::clearRememberCookie();
         Session::remove('user');
+        Session::remove('pin_verified');
+        Session::remove('admin_pin_verified');
+        Session::remove('_admin_pin_redirect');
         Session::regenerate();
     }
 

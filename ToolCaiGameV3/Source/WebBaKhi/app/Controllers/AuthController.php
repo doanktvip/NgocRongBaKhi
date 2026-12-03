@@ -100,7 +100,7 @@ class AuthController extends Controller
         }
 
         if (AuthService::needsRehash((string) $account['password'])) {
-            Account::updatePassword((int) $account['id'], $password);
+            Account::updatePassword((int) $account['id'], AuthService::hashPassword($password));
         }
 
         RateLimitMiddleware::clearLoginLimit($username);
@@ -196,7 +196,7 @@ class AuthController extends Controller
         }
 
         try {
-            $newId = Account::create($username, $password, $email, Request::ip());
+            $newId = Account::create($username, AuthService::hashPassword($password), $email, Request::ip());
         } catch (PDOException $e) {
             if ((string) $e->getCode() === '23000') {
                 $errors = [];
@@ -542,7 +542,7 @@ class AuthController extends Controller
             return;
         }
 
-        Account::updatePassword($accountId, $password);
+        Account::updatePassword($accountId, AuthService::hashPassword($password));
         Account::clearWebTokens($accountId);
 
         if (auth() !== null) {

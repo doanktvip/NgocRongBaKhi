@@ -4,9 +4,9 @@ namespace App\Contracts;
 
 interface CaptchaInterface
 {
-    public static function isEnabled(): bool;
+    public function enabled(): bool;
 
-    public static function siteKey(): string;
+    public function getSiteKey(): string;
 
-    public static function verify(?string $token): bool;
+    public function verifyToken(?string $token): bool;
 }

@@ -67,6 +67,12 @@
         "per_page": 20,
         "cache_ttl_sec": 60
     },
+    "security": {
+        "exempt_prefixes": [
+            "/api/webhook",
+            "/api/sepay"
+        ]
+    },
     "forum": {
         "per_page": 10,
         "comments_per_page": 10,

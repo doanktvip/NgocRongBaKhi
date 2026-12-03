@@ -8,6 +8,7 @@ use App\Core\Flash;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
+use App\Services\AuthService;
 
 class AdminMiddleware implements MiddlewareInterface
 {
@@ -25,7 +26,7 @@ class AdminMiddleware implements MiddlewareInterface
         }
 
         $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('SELECT id, ban, is_admin FROM account WHERE id = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT id, ban, is_admin, pin FROM account WHERE id = ? LIMIT 1');
         $stmt->execute([(int) $user['id']]);
         $account = $stmt->fetch();
 
@@ -56,13 +57,23 @@ class AdminMiddleware implements MiddlewareInterface
         }
 
         if (empty($account['pin'])) {
-            Flash::error('Tài khoản Admin bắt buộc phải cài đặt mã PIN trước khi vào trang quản trị.');
+            $msg = 'Tài khoản Admin bắt buộc phải cài đặt mã PIN trước khi vào trang quản trị.';
+            if (Request::wantsJson()) {
+                Response::abort(403, $msg);
+                return false;
+            }
+            Flash::error($msg);
             Response::redirect('/account#security');
             return false;
         }
 
-        if (empty($_SESSION['admin_pin_verified'])) {
-            $_SESSION['_admin_pin_redirect'] = Request::path();
+        if (empty(Session::get('admin_pin_verified'))) {
+            $msg = 'Vui lòng xác thực mã PIN Admin trước khi thực hiện thao tác này.';
+            if (Request::wantsJson()) {
+                Response::abort(403, $msg);
+                return false;
+            }
+            Session::set('_admin_pin_redirect', Request::path());
             Response::redirect('/admin/pin');
             return false;
         }
