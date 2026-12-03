@@ -26,9 +26,9 @@
         "reset_ttl_sec": 1800,
         "pin_web_ttl_sec": 1800,
         "pin_admin_ttl_sec": 900,
-        "pin_reset_cooldown_hours": 24,
-        "reject_weak_pin": true,
-        "reject_weak_password": true,
+        "pin_reset_ttl_sec": 1800,
+        "reject_weak_pin": false,
+        "reject_weak_password": false,
         "captcha_login_threshold": 3,
         "captcha_fail_window_sec": 900
     },

@@ -337,12 +337,6 @@ class AccountController extends Controller
             return;
         }
 
-        if (!empty($account['pin_reset_token']) && !empty($account['pin_reset_at'])) {
-            Flash::error('Tài khoản đã có yêu cầu gỡ mã PIN đang chờ xử lý. Vui lòng chờ hết thời gian hoặc hủy yêu cầu cũ trước.');
-            $this->redirect('/account#security');
-            return;
-        }
-
         $auditCtx = ['account_id' => $accountId, 'username' => $account['username'], 'ip' => Request::ip()];
         $pin = trim((string) Request::post('pin', ''));
         if (!AuthService::verifyPassword($pin, (string) $account['pin'])) {
@@ -379,12 +373,6 @@ class AccountController extends Controller
         $account     = AccountRepository::findById($accountId);
 
         if (!$account || empty($account['pin'])) {
-            $this->redirect('/account#security');
-            return;
-        }
-
-        if (!empty($account['pin_reset_token']) && !empty($account['pin_reset_at'])) {
-            Flash::error('Tài khoản đã có yêu cầu gỡ mã PIN đang chờ xử lý. Vui lòng chờ hết thời gian hoặc hủy yêu cầu cũ trước.');
             $this->redirect('/account#security');
             return;
         }
@@ -506,28 +494,30 @@ class AccountController extends Controller
             return;
         }
 
-        $cooldownHours = max(1, (int) config('auth.pin_reset_cooldown_hours', 24));
-        $resetAt = time() + ($cooldownHours * 3600);
-        $rawToken = bin2hex(random_bytes(32));
+        $ttlSec    = max(300, (int) config('auth.pin_reset_ttl_sec', 1800));
+        $expiresAt = time() + $ttlSec;
+        $rawToken  = bin2hex(random_bytes(32));
         $tokenHash = hash('sha256', $rawToken);
 
-        AccountRepository::updatePinResetRequest($accountId, $tokenHash, $resetAt);
+        AccountRepository::updatePinResetRequest($accountId, $tokenHash, $expiresAt);
 
-        $baseUrl = rtrim((string) env('APP_URL', 'http://localhost'), '/');
+        $baseUrl   = rtrim((string) env('APP_URL', 'http://localhost'), '/');
+        $resetUrl  = $baseUrl . '/pin-reset?uid=' . $accountId . '&token=' . urlencode($rawToken);
         $cancelUrl = $baseUrl . '/pin-reset/cancel?uid=' . $accountId . '&token=' . urlencode($rawToken);
-        $brand = (string) setting('ServerName', config('brand.name', 'Ngọc Rồng Bá Khí'));
+        $brand     = (string) setting('ServerName', config('brand.name', 'Ngọc Rồng Bá Khí'));
+        $minutes   = (int) round($ttlSec / 60);
 
         ob_start();
         View::render('emails/reset_pin', [
-            'brand'         => $brand,
-            'username'      => $account['username'],
-            'cooldownHours' => $cooldownHours,
-            'resetAtText'   => date('d/m/Y H:i', $resetAt),
-            'cancelUrl'     => $cancelUrl,
+            'brand'     => $brand,
+            'username'  => $account['username'],
+            'minutes'   => $minutes,
+            'resetUrl'  => $resetUrl,
+            'cancelUrl' => $cancelUrl,
         ], null);
         $body = (string) ob_get_clean();
 
-        $sent = MailService::send($email, "Cảnh báo: Yêu cầu gỡ mã PIN — {$brand}", $body);
+        $sent = MailService::send($email, "Đặt lại mã PIN — {$brand}", $body);
         if (!$sent) {
             AccountRepository::clearPinReset($accountId);
             Flash::error('Không thể gửi email xác nhận lúc này. Vui lòng thử lại sau.');
@@ -535,12 +525,12 @@ class AccountController extends Controller
             return;
         }
 
-        Logger::info('Tạo yêu cầu gỡ mã PIN (cooldown)', [
+        Logger::info('Tạo yêu cầu đặt lại mã PIN qua email', [
             'account_id' => $accountId,
             'username'   => $account['username'],
             'ip'         => Request::ip(),
         ]);
-        Flash::success("Đã gửi email cảnh báo. Mã PIN sẽ được phép gỡ sau {$cooldownHours} giờ.");
+        Flash::success("Đã gửi liên kết đặt lại mã PIN tới email của bạn (hiệu lực {$minutes} phút).");
         $this->redirect('/account#security');
     }
 
@@ -551,12 +541,6 @@ class AccountController extends Controller
         $account     = AccountRepository::findById($accountId);
 
         if (!$account || empty($account['pin'])) {
-            $this->redirect('/account#security');
-            return;
-        }
-
-        if (!empty($account['pin_reset_token']) && !empty($account['pin_reset_at'])) {
-            Flash::error('Tài khoản đã có yêu cầu gỡ mã PIN đang chờ xử lý. Vui lòng chờ hết thời gian hoặc hủy yêu cầu cũ trước.');
             $this->redirect('/account#security');
             return;
         }
@@ -578,38 +562,104 @@ class AccountController extends Controller
         $this->redirect('/account#security');
     }
 
-    public function completePinReset(): void
+    public function showResetPin(): void
     {
-        $sessionUser = auth();
-        $accountId   = (int) ($sessionUser['id'] ?? 0);
-        $account     = AccountRepository::findById($accountId);
+        if (!headers_sent()) {
+            header('Referrer-Policy: no-referrer');
+        }
 
-        if (!$account || empty($account['pin_reset_token']) || empty($account['pin_reset_at'])) {
-            $this->redirect('/account#security');
+        $uid   = (string) Request::query('uid', '');
+        $token = (string) Request::query('token', '');
+        if (!ctype_digit($uid) || strlen($token) !== 64 || !ctype_xdigit($token)) {
+            Flash::error('Liên kết đặt lại mã PIN không hợp lệ.');
+            $this->redirect('/');
+            return;
+        }
+
+        $account    = AccountRepository::findById((int) $uid);
+        $storedHash = (string) ($account['pin_reset_token'] ?? '');
+        $expiresAt  = (int) ($account['pin_reset_at'] ?? 0);
+        if (!$account || (int) ($account['ban'] ?? 0) === 1 || $storedHash === '' || $expiresAt < time() || !hash_equals($storedHash, hash('sha256', $token))) {
+            Flash::error('Liên kết đặt lại mã PIN không hợp lệ hoặc đã hết hạn.');
+            $this->redirect('/');
+            return;
+        }
+
+        $this->view('auth/reset_pin', [
+            'title'  => 'Đặt lại mã PIN mới',
+            'uid'    => (int) $uid,
+            'token'  => $token,
+            'styles' => ['css/pages/auth.css'],
+        ]);
+    }
+
+    public function processResetPin(): void
+    {
+        if (!headers_sent()) {
+            header('Referrer-Policy: no-referrer');
+        }
+
+        $uid        = (string) Request::post('uid', '');
+        $token      = (string) Request::post('token', '');
+        $newPin     = trim((string) Request::post('new_pin', ''));
+        $confirmPin = trim((string) Request::post('new_pin_confirmation', ''));
+
+        if (!ctype_digit($uid) || strlen($token) !== 64 || !ctype_xdigit($token)) {
+            Flash::error('Liên kết đặt lại mã PIN không hợp lệ.');
+            $this->redirect('/');
+            return;
+        }
+
+        $accountId  = (int) $uid;
+        $account    = AccountRepository::findById($accountId);
+        $storedHash = (string) ($account['pin_reset_token'] ?? '');
+        $expiresAt  = (int) ($account['pin_reset_at'] ?? 0);
+
+        if (!$account || (int) ($account['ban'] ?? 0) === 1 || $storedHash === '' || $expiresAt < time() || !hash_equals($storedHash, hash('sha256', $token))) {
+            Flash::error('Liên kết đặt lại mã PIN không hợp lệ hoặc đã hết hạn.');
+            $this->redirect('/');
+            return;
+        }
+
+        $backUrl = '/pin-reset?uid=' . $accountId . '&token=' . urlencode($token);
+
+        if (!preg_match('/^\d{6}$/', $newPin)) {
+            Flash::error('Mã PIN phải gồm đúng 6 chữ số.');
+            $this->redirect($backUrl);
+            return;
+        }
+
+        if ($newPin !== $confirmPin) {
+            Flash::error('Xác nhận mã PIN mới không khớp.');
+            $this->redirect($backUrl);
+            return;
+        }
+
+        if (AuthService::isWeakPin($newPin)) {
+            Flash::error('Mã PIN quá đơn giản (không dùng 6 số giống nhau, liên tiếp hoặc lặp).');
+            $this->redirect($backUrl);
             return;
         }
 
         if ((int) ($account['server_login'] ?? -1) > 0) {
-            Flash::error('Vui lòng thoát nhân vật khỏi game trước khi hoàn tất gỡ mã PIN.');
-            $this->redirect('/account#security');
+            Flash::error('Vui lòng thoát nhân vật khỏi game trước khi đặt lại mã PIN.');
+            $this->redirect($backUrl);
             return;
         }
 
-        if (time() < (int) $account['pin_reset_at']) {
-            Flash::error('Chưa hết thời gian chờ để gỡ mã PIN.');
-            $this->redirect('/account#security');
-            return;
-        }
-
-        AccountRepository::clearPinResetAndPin($accountId);
+        AccountRepository::updatePin($accountId, AuthService::hashPassword($newPin));
+        AccountRepository::updatePinUnlocked($accountId, 0);
+        AccountRepository::clearPinReset($accountId);
         AuthService::clearPinSession();
-        Logger::info('Hoàn tất gỡ mã PIN sau thời gian chờ', [
+
+        Logger::info('Đặt lại mã PIN qua email thành công', [
             'account_id' => $accountId,
             'username'   => $account['username'],
             'ip'         => Request::ip(),
         ]);
-        Flash::success('Đã gỡ mã PIN cũ. Bạn có thể cài đặt mã PIN mới ngay bây giờ.');
-        $this->redirect('/account#security');
+
+        Flash::success('Đặt lại mã PIN thành công! Vui lòng sử dụng mã PIN mới.');
+        $this->redirect(auth() !== null ? '/account#security' : '/login');
     }
 
     public function showCancelPinResetEmail(): void
@@ -628,8 +678,9 @@ class AccountController extends Controller
 
         $account    = AccountRepository::findById((int) $uid);
         $storedHash = (string) ($account['pin_reset_token'] ?? '');
-        if (!$account || $storedHash === '' || !hash_equals($storedHash, hash('sha256', $token))) {
-            Flash::error('Yêu cầu gỡ mã PIN không tồn tại hoặc đã được xử lý.');
+        $expiresAt  = (int) ($account['pin_reset_at'] ?? 0);
+        if (!$account || $storedHash === '' || $expiresAt < time() || !hash_equals($storedHash, hash('sha256', $token))) {
+            Flash::error('Yêu cầu đặt lại mã PIN không tồn tại hoặc đã hết hạn.');
             $this->redirect('/');
             return;
         }

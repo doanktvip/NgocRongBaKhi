@@ -302,28 +302,16 @@ $emailPassErr = $emailErrors['email_current_password'][0] ?? null;
                 </div>
             <?php endif; ?>
 
-            <?php if ($hasPinReset): ?>
-                <div class="alert alert--error" style="margin-bottom: 14px;">
+            <?php if ($hasPinReset && time() < $pinResetAt): ?>
+                <div class="alert alert--info" style="margin-bottom: 14px;">
                     <div style="margin-bottom: 8px;">
-                        <?php if (time() < $pinResetAt): ?>
-                            Đang chờ gỡ mã PIN (còn khoảng <strong><?= ceil(($pinResetAt - time()) / 3600) ?> giờ</strong>, đến <?= e(date('d/m/Y H:i', $pinResetAt)) ?>).
-                        <?php else: ?>
-                            Đã hết thời gian chờ! Bạn có thể bấm nút bên dưới để gỡ mã PIN cũ.
-                        <?php endif; ?>
+                        Đã gửi liên kết đặt lại mã PIN tới email của bạn (có hiệu lực đến <strong><?= e(date('H:i d/m/Y', $pinResetAt)) ?></strong>). Vui lòng kiểm tra hộp thư.
                     </div>
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-                        <?php if (time() >= $pinResetAt): ?>
-                            <form method="POST" action="<?= e(url('/account/pin/reset-complete')) ?>" style="margin: 0;">
-                                <?= \App\Core\Csrf::field() ?>
-                                <button class="btn btn--primary" type="submit">Hoàn tất gỡ mã PIN</button>
-                            </form>
-                        <?php endif; ?>
-                        <form method="POST" action="<?= e(url('/account/pin/reset-cancel')) ?>" style="display: flex; gap: 8px; align-items: center; margin: 0;">
-                            <?= \App\Core\Csrf::field() ?>
-                            <input class="form-input" type="password" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="Nhập PIN cũ để hủy" style="max-width: 170px;">
-                            <button class="btn btn--ghost" type="submit">Hủy yêu cầu</button>
-                        </form>
-                    </div>
+                    <form method="POST" action="<?= e(url('/account/pin/reset-cancel')) ?>" style="display: flex; gap: 8px; align-items: center; margin: 0; flex-wrap: wrap;">
+                        <?= \App\Core\Csrf::field() ?>
+                        <input class="form-input" type="password" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="Nhập PIN cũ để hủy" style="max-width: 170px;">
+                        <button class="btn btn--ghost" type="submit">Hủy yêu cầu</button>
+                    </form>
                 </div>
             <?php endif; ?>
 
