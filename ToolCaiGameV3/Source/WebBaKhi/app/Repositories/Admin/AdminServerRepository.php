@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Repositories\Admin;
+
+use App\Core\Database;
+
+class AdminServerRepository
+{
+    public static function all(): array
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->query(
+            'SELECT id, name, ip, port, db_name, exp_rate, max_player, is_active, is_maintenance, sort_order
+             FROM servers
+             ORDER BY sort_order ASC, id ASC'
+        );
+
+        return $stmt ? ($stmt->fetchAll() ?: []) : [];
+    }
+
+    public static function updateInfo(int $id, string $name, int $expRate, int $maxPlayer, int $sortOrder): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare(
+            'UPDATE servers
+             SET name = ?, exp_rate = ?, max_player = ?, sort_order = ?
+             WHERE id = ?'
+        );
+        $stmt->execute([$name, $expRate, $maxPlayer, $sortOrder, $id]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    public static function toggleActive(int $id): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('UPDATE servers SET is_active = IF(is_active = 1, 0, 1) WHERE id = ?');
+        $stmt->execute([$id]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    public static function toggleMaintenance(int $id): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('UPDATE servers SET is_maintenance = IF(is_maintenance = 1, 0, 1) WHERE id = ?');
+        $stmt->execute([$id]);
+
+        return $stmt->rowCount() > 0;
+    }
+}

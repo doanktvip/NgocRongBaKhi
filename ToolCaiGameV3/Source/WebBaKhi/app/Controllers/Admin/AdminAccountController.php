@@ -88,6 +88,7 @@ class AdminAccountController extends Controller
         $accountId = ctype_digit($id) ? (int) $id : 0;
         $currency  = (string) Request::post('currency', 'vnd');
         $delta     = (int) Request::post('delta', 0);
+        $reason    = mb_substr(trim((string) Request::post('reason', '')), 0, 255, 'UTF-8');
 
         if ($accountId <= 0 || $delta === 0 || !in_array($currency, ['vnd', 'hong_ngoc'], true)) {
             Flash::error('Thông tin điều chỉnh số dư không hợp lệ.');
@@ -95,14 +96,20 @@ class AdminAccountController extends Controller
             return;
         }
 
-        if (AdminAccountRepository::adjustBalance($accountId, $currency, $delta)) {
+        $status = AdminAccountRepository::adjustBalance($accountId, $currency, $delta);
+        if ($status === 'ok') {
             Logger::warning('Admin điều chỉnh số dư', [
                 'target_id' => $accountId,
                 'currency'  => $currency,
                 'delta'     => $delta,
+                'reason'    => $reason !== '' ? $reason : '(không ghi)',
                 'admin'     => auth()['username'] ?? '',
             ]);
             Flash::success('Đã điều chỉnh số dư thành công.');
+        } elseif ($status === 'online') {
+            Flash::error('Không thể điều chỉnh số dư khi tài khoản đang online trong game.');
+        } elseif ($status === 'insufficient') {
+            Flash::error('Số dư hiện tại không đủ để trừ.');
         } else {
             Flash::error('Không thể điều chỉnh số dư.');
         }

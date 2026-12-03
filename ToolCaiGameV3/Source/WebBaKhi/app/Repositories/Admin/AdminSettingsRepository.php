@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Repositories\Admin;
+
+use App\Core\Database;
+
+class AdminSettingsRepository
+{
+    public static function get(): array
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->query('SELECT * FROM settings ORDER BY id ASC LIMIT 1');
+        $row = $stmt ? $stmt->fetch() : false;
+
+        return is_array($row) ? $row : [];
+    }
+
+    public static function update(array $data): void
+    {
+        $allowed = [
+            'ServerName',
+            'Title',
+            'Description',
+            'Keywords',
+            'status',
+            'Fanpage',
+            'Group',
+            'Zalo',
+            'EmailSupport',
+            'bank_name',
+            'bank_account',
+            'bank_owner',
+            'SiteKey',
+        ];
+
+        $sets = [];
+        $params = [];
+        foreach ($allowed as $col) {
+            if (array_key_exists($col, $data)) {
+                $sets[] = "`{$col}` = ?";
+                $params[] = $data[$col];
+            }
+        }
+
+        if (isset($data['SecretKey']) && $data['SecretKey'] !== '') {
+            $sets[] = '`SecretKey` = ?';
+            $params[] = $data['SecretKey'];
+        }
+
+        if (empty($sets)) {
+            return;
+        }
+
+        $pdo = Database::getInstance();
+        $sql = 'UPDATE settings SET ' . implode(', ', $sets) . ' ORDER BY id ASC LIMIT 1';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+    }
+}

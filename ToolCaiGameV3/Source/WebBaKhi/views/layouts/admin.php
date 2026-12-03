@@ -29,6 +29,8 @@ $isNavActive = static function (string $prefix) use ($currentPath): bool {
             <a href="<?= url('/admin') ?>" class="admin-nav__link <?= $isNavActive('/admin') ? 'is-active' : '' ?>">Tổng quan</a>
             <a href="<?= url('/admin/accounts') ?>" class="admin-nav__link <?= $isNavActive('/admin/accounts') ? 'is-active' : '' ?>">Tài khoản</a>
             <a href="<?= url('/admin/content') ?>" class="admin-nav__link <?= $isNavActive('/admin/content') ? 'is-active' : '' ?>">Nội dung và Diễn đàn</a>
+            <a href="<?= url('/admin/settings') ?>" class="admin-nav__link <?= $isNavActive('/admin/settings') ? 'is-active' : '' ?>">Cấu hình Web</a>
+            <a href="<?= url('/admin/servers') ?>" class="admin-nav__link <?= $isNavActive('/admin/servers') ? 'is-active' : '' ?>">Máy chủ</a>
             <a href="<?= url('/') ?>" class="admin-nav__link admin-nav__link--muted">&larr; Về trang chủ</a>
         </nav>
     </aside>
@@ -37,6 +39,9 @@ $isNavActive = static function (string $prefix) use ($currentPath): bool {
         <header class="admin-topbar">
             <h1 class="admin-topbar__title"><?= e($title ?? 'Quản trị') ?></h1>
             <div class="admin-topbar__actions">
+                <?php if ((int) \App\Core\Settings::get('status', 1) === 0): ?>
+                    <a href="<?= url('/admin/settings') ?>" class="badge badge--orange" style="text-decoration: none;">Web đang Bảo trì</a>
+                <?php endif; ?>
                 <span class="admin-topbar__user"><?= e($adminUser['username'] ?? 'Admin') ?></span>
                 <form method="POST" action="<?= url('/account/pin/lock') ?>" style="margin: 0;">
                     <?= \App\Core\Csrf::field() ?>

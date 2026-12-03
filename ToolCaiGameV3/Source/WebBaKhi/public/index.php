@@ -83,4 +83,6 @@ date_default_timezone_set((string) env('APP_TIMEZONE', config('app.timezone', 'A
 require_once APP_ROOT . '/routes/web.php';
 
 $request = new \App\Core\Request();
-\App\Core\Router::dispatch($request);
+if (\App\Middlewares\MaintenanceMiddleware::handle()) {
+    \App\Core\Router::dispatch($request);
+}

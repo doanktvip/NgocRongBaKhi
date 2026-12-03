@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Controllers\Admin;
+
+use App\Core\Controller;
+use App\Core\Flash;
+use App\Core\Logger;
+use App\Core\Request;
+use App\Repositories\Admin\AdminServerRepository;
+
+class AdminServerController extends Controller
+{
+    public function index(): void
+    {
+        $this->view('admin/servers/index', [
+            'title'   => 'Quản lý Máy chủ',
+            'servers' => AdminServerRepository::all(),
+        ], 'layouts/admin');
+    }
+
+    public function update(string $id): void
+    {
+        $serverId  = ctype_digit($id) ? (int) $id : 0;
+        $name      = trim((string) Request::post('name', ''));
+        $expRate   = (int) Request::post('exp_rate', 0);
+        $maxPlayer = (int) Request::post('max_player', 0);
+        $sortOrder = (int) Request::post('sort_order', 0);
+
+        if ($serverId <= 0 || $name === '' || mb_strlen($name, 'UTF-8') > 100 || $expRate < 1 || $maxPlayer < 1 || $sortOrder < 0) {
+            Flash::error('Thông số máy chủ không hợp lệ.');
+            $this->redirect('/admin/servers');
+            return;
+        }
+
+        AdminServerRepository::updateInfo($serverId, $name, $expRate, $maxPlayer, $sortOrder);
+        Logger::warning('Admin cập nhật thông tin máy chủ', [
+            'server_id'  => $serverId,
+            'name'       => $name,
+            'exp_rate'   => $expRate,
+            'max_player' => $maxPlayer,
+            'sort_order' => $sortOrder,
+            'admin'      => auth()['username'] ?? '',
+        ]);
+        Flash::success('Đã cập nhật thông tin máy chủ.');
+        $this->redirect('/admin/servers');
+    }
+
+    public function toggleActive(string $id): void
+    {
+        $serverId = ctype_digit($id) ? (int) $id : 0;
+        if ($serverId <= 0 || !AdminServerRepository::toggleActive($serverId)) {
+            Flash::error('Không tìm thấy máy chủ.');
+        } else {
+            Logger::warning('Admin bật/tắt trạng thái hoạt động máy chủ', [
+                'server_id' => $serverId,
+                'admin'     => auth()['username'] ?? '',
+            ]);
+            Flash::success('Đã cập nhật trạng thái hoạt động của máy chủ.');
+        }
+
+        $this->redirect('/admin/servers');
+    }
+
+    public function toggleMaintenance(string $id): void
+    {
+        $serverId = ctype_digit($id) ? (int) $id : 0;
+        if ($serverId <= 0 || !AdminServerRepository::toggleMaintenance($serverId)) {
+            Flash::error('Không tìm thấy máy chủ.');
+        } else {
+            Logger::warning('Admin bật/tắt bảo trì máy chủ', [
+                'server_id' => $serverId,
+                'admin'     => auth()['username'] ?? '',
+            ]);
+            Flash::success('Đã cập nhật trạng thái bảo trì của máy chủ.');
+        }
+
+        $this->redirect('/admin/servers');
+    }
+}
