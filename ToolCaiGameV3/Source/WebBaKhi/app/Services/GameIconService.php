@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Services;
+
+class GameIconService
+{
+    public const ZOOMS = ['x1', 'x2', 'x3', 'x4'];
+
+    public static function baseDir(): string
+    {
+        $raw = trim((string) env('GAME_ICON_PATH', ''));
+        if ($raw === '') {
+            return '';
+        }
+
+        $normalized = rtrim(str_replace('\\', '/', $raw), '/');
+        foreach (self::ZOOMS as $zoom) {
+            $suffix = '/' . $zoom;
+            if (str_ends_with($normalized, $suffix)) {
+                $normalized = substr($normalized, 0, -strlen($suffix));
+                break;
+            }
+        }
+
+        return $normalized;
+    }
+
+    public static function isValidZoom(string $zoom): bool
+    {
+        return in_array($zoom, self::ZOOMS, true);
+    }
+
+    public static function resolveFile(string $zoom, int $iconId): ?string
+    {
+        if (!self::isValidZoom($zoom) || $iconId < 0) {
+            return null;
+        }
+
+        $baseDir = self::baseDir();
+        if ($baseDir === '') {
+            return null;
+        }
+
+        $path = $baseDir . '/' . $zoom . '/' . $iconId . '.png';
+        return is_file($path) ? $path : null;
+    }
+
+    public static function inspectAllZooms(int $iconId): array
+    {
+        $result = [];
+        foreach (self::ZOOMS as $zoom) {
+            $file = self::resolveFile($zoom, $iconId);
+            if ($file === null) {
+                $result[] = [
+                    'zoom'       => $zoom,
+                    'exists'     => false,
+                    'width'      => 0,
+                    'height'     => 0,
+                    'size_bytes' => 0,
+                    'size_label' => '0 B',
+                    'url'        => url("/admin/items/icon/{$zoom}/{$iconId}"),
+                ];
+                continue;
+            }
+
+            $info = @getimagesize($file);
+            $bytes = (int) (@filesize($file) ?: 0);
+
+            $result[] = [
+                'zoom'       => $zoom,
+                'exists'     => true,
+                'width'      => is_array($info) ? (int) ($info[0] ?? 0) : 0,
+                'height'     => is_array($info) ? (int) ($info[1] ?? 0) : 0,
+                'size_bytes' => $bytes,
+                'size_label' => self::formatBytes($bytes),
+                'url'        => url("/admin/items/icon/{$zoom}/{$iconId}"),
+            ];
+        }
+
+        return $result;
+    }
+
+    private static function formatBytes(int $bytes): string
+    {
+        if ($bytes >= 1048576) {
+            return number_format($bytes / 1048576, 1) . ' MB';
+        }
+        if ($bytes >= 1024) {
+            return number_format($bytes / 1024, 1) . ' KB';
+        }
+        return $bytes . ' B';
+    }
+}

@@ -1,0 +1,312 @@
+<?php
+
+namespace App\Controllers\Admin;
+
+use App\Core\Controller;
+use App\Core\Flash;
+use App\Core\Logger;
+use App\Core\Paginator;
+use App\Core\Request;
+use App\Repositories\Admin\AdminItemRepository;
+use App\Services\GameIconService;
+
+class AdminItemController extends Controller
+{
+    public function index(): void
+    {
+        $page    = max(1, (int) Request::query('page', 1));
+        $keyword = trim((string) Request::query('q', ''));
+        $typeRaw = trim((string) Request::query('type', ''));
+        $genRaw  = trim((string) Request::query('gender', ''));
+        $lvlRaw  = trim((string) Request::query('level', ''));
+        $zoom    = (string) Request::query('zoom', 'x4');
+        if (!GameIconService::isValidZoom($zoom)) {
+            $zoom = 'x4';
+        }
+
+        $type   = ($typeRaw !== '' && ctype_digit($typeRaw)) ? (int) $typeRaw : null;
+        $gender = ($genRaw !== '' && ctype_digit($genRaw)) ? (int) $genRaw : null;
+        $level  = ($lvlRaw !== '' && ctype_digit($lvlRaw)) ? (int) $lvlRaw : null;
+
+        $perPage   = 25;
+        $data      = AdminItemRepository::paginate($page, $perPage, $keyword, $type, $gender, $level);
+        $paginator = new Paginator($data['total'], $page, $perPage);
+        $iconDir   = GameIconService::baseDir();
+
+        $this->view('admin/items/index', [
+            'title'          => 'Quản lý Vật phẩm',
+            'items'          => $data['items'],
+            'total'          => $data['total'],
+            'keyword'        => $keyword,
+            'type'           => $type,
+            'gender'         => $gender,
+            'level'          => $level,
+            'zoom'           => $zoom,
+            'iconConfigured' => $iconDir !== '' && is_dir($iconDir),
+            'paginator'      => $paginator,
+        ], 'layouts/admin');
+    }
+
+    public function create(): void
+    {
+        $suggestedId = AdminItemRepository::nextSuggestedId();
+        $item = [
+            'id'           => $suggestedId,
+            'type'         => 0,
+            'gender'       => 3,
+            'name'         => '',
+            'description'  => '',
+            'level'        => 0,
+            'icon_id'      => 0,
+            'part'         => -1,
+            'is_up_to_up'  => 0,
+            'head'         => -1,
+            'body'         => -1,
+            'leg'          => -1,
+        ];
+
+        $this->view('admin/items/form', [
+            'title'           => 'Thêm vật phẩm mới',
+            'isEdit'          => false,
+            'item'            => $item,
+            'iconZooms'       => GameIconService::inspectAllZooms(0),
+            'options'         => [],
+            'optionTemplates' => [],
+        ], 'layouts/admin');
+    }
+
+    public function store(): void
+    {
+        $data = $this->readPayload(true);
+        $err  = $this->validatePayload($data, true);
+        if ($err !== null) {
+            Flash::error($err);
+            $this->redirect('/admin/items/create');
+            return;
+        }
+
+        AdminItemRepository::create($data);
+        Logger::warning('Admin tạo vật phẩm mới', [
+            'item_id' => $data['id'],
+            'name'    => $data['name'],
+            'admin'   => auth()['username'] ?? '',
+        ]);
+        Flash::success('Đã tạo vật phẩm #' . $data['id'] . ' thành công.');
+        $this->redirect('/admin/items/' . $data['id'] . '/edit');
+    }
+
+    public function edit(string $id): void
+    {
+        $itemId = ctype_digit($id) ? (int) $id : -1;
+        $item   = $itemId >= 0 ? AdminItemRepository::findById($itemId) : null;
+        if (!$item) {
+            Flash::error('Không tìm thấy vật phẩm.');
+            $this->redirect('/admin/items');
+            return;
+        }
+
+        $this->view('admin/items/form', [
+            'title'           => 'Sửa vật phẩm #' . $itemId,
+            'isEdit'          => true,
+            'item'            => $item,
+            'iconZooms'       => GameIconService::inspectAllZooms((int) $item['icon_id']),
+            'options'         => AdminItemRepository::getOptionsForItem($itemId),
+            'optionTemplates' => AdminItemRepository::getAllOptionTemplates(),
+        ], 'layouts/admin');
+    }
+
+    public function update(string $id): void
+    {
+        $itemId = ctype_digit($id) ? (int) $id : -1;
+        if ($itemId < 0 || !AdminItemRepository::existsById($itemId)) {
+            Flash::error('Không tìm thấy vật phẩm.');
+            $this->redirect('/admin/items');
+            return;
+        }
+
+        $data = $this->readPayload(false);
+        $err  = $this->validatePayload($data, false);
+        if ($err !== null) {
+            Flash::error($err);
+            $this->redirect('/admin/items/' . $itemId . '/edit');
+            return;
+        }
+
+        AdminItemRepository::update($itemId, $data);
+        Logger::warning('Admin cập nhật vật phẩm', [
+            'item_id' => $itemId,
+            'name'    => $data['name'],
+            'admin'   => auth()['username'] ?? '',
+        ]);
+        Flash::success('Đã cập nhật vật phẩm #' . $itemId . '.');
+        $this->redirect('/admin/items/' . $itemId . '/edit');
+    }
+
+    public function addOption(string $id): void
+    {
+        $itemId   = ctype_digit($id) ? (int) $id : -1;
+        $optionId = (int) Request::post('option_id', -1);
+        $param    = (int) Request::post('param', 0);
+
+        if ($itemId < 0 || !AdminItemRepository::existsById($itemId)) {
+            Flash::error('Không tìm thấy vật phẩm.');
+            $this->redirect('/admin/items');
+            return;
+        }
+
+        if ($optionId < 0 || !AdminItemRepository::optionTemplateExists($optionId)) {
+            Flash::error('Chỉ số (option_id) không tồn tại.');
+            $this->redirect('/admin/items/' . $itemId . '/edit#options');
+            return;
+        }
+
+        AdminItemRepository::addItemOption($itemId, $optionId, $param);
+        Logger::info('Admin thêm option cho vật phẩm', [
+            'item_id'   => $itemId,
+            'option_id' => $optionId,
+            'param'     => $param,
+            'admin'     => auth()['username'] ?? '',
+        ]);
+        Flash::success('Đã thêm chỉ số mặc định.');
+        $this->redirect('/admin/items/' . $itemId . '/edit#options');
+    }
+
+    public function deleteOption(string $id, string $optId): void
+    {
+        $itemId = ctype_digit($id) ? (int) $id : -1;
+        $rowId  = ctype_digit($optId) ? (int) $optId : 0;
+
+        if ($itemId < 0 || $rowId <= 0 || !AdminItemRepository::deleteItemOption($itemId, $rowId)) {
+            Flash::error('Không tìm thấy chỉ số để xóa.');
+        } else {
+            Logger::info('Admin xóa option của vật phẩm', [
+                'item_id' => $itemId,
+                'row_id'  => $rowId,
+                'admin'   => auth()['username'] ?? '',
+            ]);
+            Flash::success('Đã xóa chỉ số mặc định.');
+        }
+
+        $this->redirect('/admin/items/' . $itemId . '/edit#options');
+    }
+
+    public function icon(string $zoom, string $id): void
+    {
+        if (!GameIconService::isValidZoom($zoom) || !ctype_digit($id)) {
+            http_response_code(404);
+            exit();
+        }
+
+        $file = GameIconService::resolveFile($zoom, (int) $id);
+        if ($file === null) {
+            http_response_code(404);
+            exit();
+        }
+
+        $mtime = (int) (@filemtime($file) ?: 0);
+        $size  = (int) (@filesize($file) ?: 0);
+        $etag  = '"' . md5($file . '|' . $mtime . '|' . $size) . '"';
+
+        if (Request::header('If-None-Match') === $etag) {
+            http_response_code(304);
+            exit();
+        }
+
+        header('Content-Type: image/png');
+        header('Cache-Control: private, max-age=86400');
+        header('ETag: ' . $etag);
+        header('Content-Length: ' . $size);
+        readfile($file);
+        exit();
+    }
+
+    public function iconMeta(string $id): void
+    {
+        if (!ctype_digit($id)) {
+            $this->json(['error' => 'Invalid icon id'], 400);
+            return;
+        }
+
+        $iconId = (int) $id;
+        $this->json([
+            'icon_id'    => $iconId,
+            'configured' => GameIconService::baseDir() !== '',
+            'zooms'      => GameIconService::inspectAllZooms($iconId),
+        ]);
+    }
+
+    public function search(): void
+    {
+        $q = trim((string) Request::query('q', ''));
+        $this->json(['items' => AdminItemRepository::searchQuick($q, 20)]);
+    }
+
+    public function optionTemplates(): void
+    {
+        $page    = max(1, (int) Request::query('page', 1));
+        $keyword = trim((string) Request::query('q', ''));
+        $typeRaw = trim((string) Request::query('type', ''));
+        $type    = ($typeRaw !== '' && ctype_digit($typeRaw)) ? (int) $typeRaw : null;
+
+        $perPage   = 30;
+        $data      = AdminItemRepository::paginateOptionTemplates($page, $perPage, $keyword, $type);
+        $paginator = new Paginator($data['total'], $page, $perPage);
+
+        $this->view('admin/items/options', [
+            'title'     => 'Danh sách Chỉ số (Option Template)',
+            'options'   => $data['items'],
+            'total'     => $data['total'],
+            'keyword'   => $keyword,
+            'type'      => $type,
+            'paginator' => $paginator,
+        ], 'layouts/admin');
+    }
+
+    private function readPayload(bool $withId): array
+    {
+        $data = [
+            'type'         => (int) Request::post('type', 0),
+            'gender'       => (int) Request::post('gender', 3),
+            'name'         => trim((string) Request::post('name', '')),
+            'description'  => trim((string) Request::post('description', '')),
+            'level'        => (int) Request::post('level', 0),
+            'icon_id'      => (int) Request::post('icon_id', 0),
+            'part'         => (int) Request::post('part', -1),
+            'is_up_to_up'  => (int) Request::post('is_up_to_up', 0) === 1 ? 1 : 0,
+            'head'         => (int) Request::post('head', -1),
+            'body'         => (int) Request::post('body', -1),
+            'leg'          => (int) Request::post('leg', -1),
+        ];
+        if ($withId) {
+            $data['id'] = (int) Request::post('id', -1);
+        }
+        return $data;
+    }
+
+    private function validatePayload(array $data, bool $isCreate): ?string
+    {
+        if ($isCreate) {
+            if (($data['id'] ?? -1) < 0) {
+                return 'ID vật phẩm phải >= 0.';
+            }
+            if (AdminItemRepository::existsById((int) $data['id'])) {
+                return 'ID vật phẩm #' . $data['id'] . ' đã tồn tại.';
+            }
+        }
+
+        if ($data['name'] === '' || mb_strlen($data['name'], 'UTF-8') > 255) {
+            return 'Tên vật phẩm không được để trống và tối đa 255 ký tự.';
+        }
+        if (!AdminItemRepository::isValidType((int) $data['type'])) {
+            return 'Loại vật phẩm (type) không hợp lệ.';
+        }
+        if ($data['gender'] < 0 || $data['gender'] > 3) {
+            return 'Hành tinh (gender) phải từ 0 đến 3.';
+        }
+        if ($data['level'] < 0 || $data['icon_id'] < 0) {
+            return 'Level và icon_id phải >= 0.';
+        }
+
+        return null;
+    }
+}

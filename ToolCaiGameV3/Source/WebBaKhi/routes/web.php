@@ -6,6 +6,7 @@ use App\Controllers\Admin\AdminAccountController;
 use App\Controllers\Admin\AdminContentController;
 use App\Controllers\Admin\AdminDashboardController;
 use App\Controllers\Admin\AdminGiftcodeController;
+use App\Controllers\Admin\AdminItemController;
 use App\Controllers\Admin\AdminServerController;
 use App\Controllers\Admin\AdminSettingsController;
 use App\Controllers\Admin\AdminTransferController;
@@ -110,6 +111,18 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::get('/transfers', [AdminTransferController::class, 'index']);
     Router::post('/transfers/{id}/approve', [AdminTransferController::class, 'approve'], [RateLimitMiddleware::sensitive()]);
     Router::post('/transfers/{id}/reject', [AdminTransferController::class, 'reject'], [RateLimitMiddleware::sensitive()]);
+
+    Router::get('/items', [AdminItemController::class, 'index']);
+    Router::get('/items/create', [AdminItemController::class, 'create']);
+    Router::post('/items', [AdminItemController::class, 'store'], [RateLimitMiddleware::sensitive()]);
+    Router::get('/items/search', [AdminItemController::class, 'search']);
+    Router::get('/items/icon/{zoom}/{id}', [AdminItemController::class, 'icon']);
+    Router::get('/items/icon-meta/{id}', [AdminItemController::class, 'iconMeta']);
+    Router::get('/items/{id}/edit', [AdminItemController::class, 'edit']);
+    Router::post('/items/{id}/update', [AdminItemController::class, 'update'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/items/{id}/options', [AdminItemController::class, 'addOption'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/items/{id}/options/{optId}/delete', [AdminItemController::class, 'deleteOption'], [RateLimitMiddleware::sensitive()]);
+    Router::get('/item-options', [AdminItemController::class, 'optionTemplates']);
 });
 
 // Diễn đàn

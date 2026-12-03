@@ -1,0 +1,400 @@
+<?php
+
+namespace App\Repositories\Admin;
+
+use App\Core\Database;
+use App\Core\FileCache;
+use PDO;
+
+class AdminItemRepository
+{
+    public const TYPE_GROUPS = [
+        'Đồ mặc' => [
+            0  => 'Áo',
+            1  => 'Quần',
+            2  => 'Găng',
+            3  => 'Giày',
+            4  => 'Rada',
+            5  => 'Cải trang',
+            6  => 'Avatar',
+            7  => 'Giáp tập luyện',
+            8  => 'Đeo lưng',
+            9  => 'Thú cưỡi',
+            10 => 'Linh thú',
+            11 => 'Pet theo sau',
+            12 => 'Sách tuyệt kỹ',
+            13 => 'Danh hiệu',
+            14 => 'Ngọc bội',
+            15 => 'Chân thiên tử',
+        ],
+        'Vật phẩm túi' => [
+            16 => 'Vĩnh viễn (Porata, Capsule)',
+            17 => 'Tiêu hao (Đậu, Thuốc)',
+            18 => 'Hộp quà / Rương',
+            19 => 'Hệ thống (Vàng, Ngọc)',
+            20 => 'Bùa',
+            21 => 'Đá & Sao pha lê',
+            22 => 'Ngọc rồng (1–7s)',
+            23 => 'Sách võ công',
+            24 => 'Thẻ sưu tập',
+            25 => 'Tiền tệ tích lũy',
+            26 => 'Vé & Thẻ dịch vụ',
+            27 => 'Nguyên liệu',
+            28 => 'Nhiệm vụ',
+            29 => 'Sự kiện',
+        ],
+        'Khác' => [
+            99 => 'Rác',
+        ],
+    ];
+
+    public const GENDERS = [
+        0 => 'Trái Đất',
+        1 => 'Namếc',
+        2 => 'Xayda',
+        3 => 'Chung',
+    ];
+
+    public static function typeLabel(int $type): string
+    {
+        foreach (self::TYPE_GROUPS as $group) {
+            if (isset($group[$type])) {
+                return $group[$type];
+            }
+        }
+        return 'Loại #' . $type;
+    }
+
+    public static function genderLabel(int $gender): string
+    {
+        return self::GENDERS[$gender] ?? ('Hành tinh #' . $gender);
+    }
+
+    public static function isValidType(int $type): bool
+    {
+        foreach (self::TYPE_GROUPS as $group) {
+            if (array_key_exists($type, $group)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static function paginate(
+        int $page,
+        int $perPage = 25,
+        string $keyword = '',
+        ?int $type = null,
+        ?int $gender = null,
+        ?int $level = null
+    ): array {
+        $pdo = Database::getInstance();
+        $page = max(1, $page);
+        $perPage = max(1, min(50, $perPage));
+        $offset = ($page - 1) * $perPage;
+
+        $conditions = [];
+        $params = [];
+
+        if ($keyword !== '') {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $keyword);
+            $like = '%' . $escaped . '%';
+            if (ctype_digit($keyword)) {
+                $num = (int) $keyword;
+                $conditions[] = '(it.id = ? OR it.icon_id = ? OR it.name LIKE ? ESCAPE \'\\\\\')';
+                $params[] = $num;
+                $params[] = $num;
+                $params[] = $like;
+            } else {
+                $conditions[] = '(it.name LIKE ? ESCAPE \'\\\\\' OR it.description LIKE ? ESCAPE \'\\\\\')';
+                $params[] = $like;
+                $params[] = $like;
+            }
+        }
+
+        if ($type !== null) {
+            $conditions[] = 'it.type = ?';
+            $params[] = $type;
+        }
+        if ($gender !== null) {
+            $conditions[] = 'it.gender = ?';
+            $params[] = $gender;
+        }
+        if ($level !== null) {
+            $conditions[] = 'it.level = ?';
+            $params[] = $level;
+        }
+
+        $where = empty($conditions) ? '' : ('WHERE ' . implode(' AND ', $conditions));
+
+        $countStmt = $pdo->prepare("SELECT COUNT(*) FROM item_template it {$where}");
+        $countStmt->execute($params);
+        $total = (int) $countStmt->fetchColumn();
+
+        $sql = "SELECT it.id, it.type, it.gender, it.name, it.description, it.level, it.icon_id,
+                       it.part, it.is_up_to_up, it.head, it.body, it.leg,
+                       (SELECT COUNT(*) FROM item_template_option ito WHERE ito.item_id = it.id) AS option_count
+                FROM item_template it
+                {$where}
+                ORDER BY it.id ASC
+                LIMIT ? OFFSET ?";
+        $stmt = $pdo->prepare($sql);
+        $idx = 1;
+        foreach ($params as $p) {
+            $stmt->bindValue($idx++, $p, is_int($p) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+        $stmt->bindValue($idx++, $perPage, PDO::PARAM_INT);
+        $stmt->bindValue($idx, $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'items' => $stmt->fetchAll() ?: [],
+            'total' => $total,
+        ];
+    }
+
+    public static function findById(int $id): ?array
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare(
+            'SELECT id, type, gender, name, description, level, icon_id, part, is_up_to_up, head, body, leg
+             FROM item_template
+             WHERE id = ?
+             LIMIT 1'
+        );
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+
+        return is_array($row) ? $row : null;
+    }
+
+    public static function existsById(int $id): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('SELECT 1 FROM item_template WHERE id = ? LIMIT 1');
+        $stmt->execute([$id]);
+
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public static function nextSuggestedId(): int
+    {
+        $pdo = Database::getInstance();
+        return (int) $pdo->query('SELECT COALESCE(MAX(id), -1) + 1 FROM item_template')->fetchColumn();
+    }
+
+    public static function create(array $data): void
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare(
+            'INSERT INTO item_template (id, type, gender, name, description, level, icon_id, part, is_up_to_up, head, body, leg)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        );
+        $stmt->execute([
+            $data['id'],
+            $data['type'],
+            $data['gender'],
+            $data['name'],
+            $data['description'],
+            $data['level'],
+            $data['icon_id'],
+            $data['part'],
+            $data['is_up_to_up'],
+            $data['head'],
+            $data['body'],
+            $data['leg'],
+        ]);
+    }
+
+    public static function update(int $id, array $data): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare(
+            'UPDATE item_template
+             SET type = ?, gender = ?, name = ?, description = ?, level = ?, icon_id = ?,
+                 part = ?, is_up_to_up = ?, head = ?, body = ?, leg = ?
+             WHERE id = ?'
+        );
+        $stmt->execute([
+            $data['type'],
+            $data['gender'],
+            $data['name'],
+            $data['description'],
+            $data['level'],
+            $data['icon_id'],
+            $data['part'],
+            $data['is_up_to_up'],
+            $data['head'],
+            $data['body'],
+            $data['leg'],
+            $id,
+        ]);
+
+        return $stmt->rowCount() >= 0;
+    }
+
+    public static function delete(int $id): bool
+    {
+        return Database::transaction(function (PDO $pdo) use ($id): bool {
+            $delOpt = $pdo->prepare('DELETE FROM item_template_option WHERE item_id = ?');
+            $delOpt->execute([$id]);
+
+            $delItem = $pdo->prepare('DELETE FROM item_template WHERE id = ?');
+            $delItem->execute([$id]);
+
+            return $delItem->rowCount() > 0;
+        });
+    }
+
+    public static function getOptionsForItem(int $itemId): array
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare(
+            'SELECT ito.id, ito.option_id, ito.param, iot.name, iot.type
+             FROM item_template_option ito
+             LEFT JOIN item_option_template iot ON iot.id = ito.option_id
+             WHERE ito.item_id = ?
+             ORDER BY ito.id ASC'
+        );
+        $stmt->execute([$itemId]);
+
+        return $stmt->fetchAll() ?: [];
+    }
+
+    public static function getAllOptionTemplates(): array
+    {
+        return (new FileCache())->remember('admin_item_option_templates', 600, static function (): array {
+            $pdo = Database::getInstance();
+            $stmt = $pdo->query('SELECT id, name, type FROM item_option_template ORDER BY id ASC');
+            return $stmt ? ($stmt->fetchAll() ?: []) : [];
+        });
+    }
+
+    public static function optionTemplateExists(int $optionId): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('SELECT 1 FROM item_option_template WHERE id = ? LIMIT 1');
+        $stmt->execute([$optionId]);
+
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public static function addItemOption(int $itemId, int $optionId, int $param): int
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('INSERT INTO item_template_option (item_id, option_id, param) VALUES (?, ?, ?)');
+        $stmt->execute([$itemId, $optionId, $param]);
+
+        return (int) $pdo->lastInsertId();
+    }
+
+    public static function deleteItemOption(int $itemId, int $rowId): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('DELETE FROM item_template_option WHERE id = ? AND item_id = ?');
+        $stmt->execute([$rowId, $itemId]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    public static function searchQuick(string $keyword, int $limit = 20): array
+    {
+        $pdo = Database::getInstance();
+        $limit = max(1, min(50, $limit));
+        $keyword = trim($keyword);
+
+        if ($keyword === '') {
+            $stmt = $pdo->prepare('SELECT id, name, type, gender, icon_id FROM item_template ORDER BY id ASC LIMIT ?');
+            $stmt->bindValue(1, $limit, PDO::PARAM_INT);
+            $stmt->execute();
+            return $stmt->fetchAll() ?: [];
+        }
+
+        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $keyword);
+        $like = '%' . $escaped . '%';
+        if (ctype_digit($keyword)) {
+            $stmt = $pdo->prepare(
+                'SELECT id, name, type, gender, icon_id
+                 FROM item_template
+                 WHERE id = ? OR name LIKE ? ESCAPE \'\\\\\'
+                 ORDER BY id ASC
+                 LIMIT ?'
+            );
+            $stmt->bindValue(1, (int) $keyword, PDO::PARAM_INT);
+            $stmt->bindValue(2, $like, PDO::PARAM_STR);
+            $stmt->bindValue(3, $limit, PDO::PARAM_INT);
+        } else {
+            $stmt = $pdo->prepare(
+                'SELECT id, name, type, gender, icon_id
+                 FROM item_template
+                 WHERE name LIKE ? ESCAPE \'\\\\\'
+                 ORDER BY id ASC
+                 LIMIT ?'
+            );
+            $stmt->bindValue(1, $like, PDO::PARAM_STR);
+            $stmt->bindValue(2, $limit, PDO::PARAM_INT);
+        }
+
+        $stmt->execute();
+        return $stmt->fetchAll() ?: [];
+    }
+
+    public static function paginateOptionTemplates(
+        int $page,
+        int $perPage = 30,
+        string $keyword = '',
+        ?int $type = null
+    ): array {
+        $pdo = Database::getInstance();
+        $page = max(1, $page);
+        $perPage = max(1, min(100, $perPage));
+        $offset = ($page - 1) * $perPage;
+
+        $conditions = [];
+        $params = [];
+
+        if ($keyword !== '') {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $keyword);
+            $like = '%' . $escaped . '%';
+            if (ctype_digit($keyword)) {
+                $conditions[] = '(iot.id = ? OR iot.name LIKE ? ESCAPE \'\\\\\')';
+                $params[] = (int) $keyword;
+                $params[] = $like;
+            } else {
+                $conditions[] = 'iot.name LIKE ? ESCAPE \'\\\\\'';
+                $params[] = $like;
+            }
+        }
+
+        if ($type !== null) {
+            $conditions[] = 'iot.type = ?';
+            $params[] = $type;
+        }
+
+        $where = empty($conditions) ? '' : ('WHERE ' . implode(' AND ', $conditions));
+
+        $countStmt = $pdo->prepare("SELECT COUNT(*) FROM item_option_template iot {$where}");
+        $countStmt->execute($params);
+        $total = (int) $countStmt->fetchColumn();
+
+        $sql = "SELECT iot.id, iot.name, iot.type,
+                       (SELECT COUNT(*) FROM item_template_option ito WHERE ito.option_id = iot.id) AS item_count
+                FROM item_option_template iot
+                {$where}
+                ORDER BY iot.id ASC
+                LIMIT ? OFFSET ?";
+        $stmt = $pdo->prepare($sql);
+        $idx = 1;
+        foreach ($params as $p) {
+            $stmt->bindValue($idx++, $p, is_int($p) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+        $stmt->bindValue($idx++, $perPage, PDO::PARAM_INT);
+        $stmt->bindValue($idx, $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'items' => $stmt->fetchAll() ?: [],
+            'total' => $total,
+        ];
+    }
+}
