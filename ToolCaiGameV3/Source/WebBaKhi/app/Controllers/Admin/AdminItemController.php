@@ -151,6 +151,39 @@ class AdminItemController extends Controller
         $this->redirect('/admin/items/' . $itemId . '/edit');
     }
 
+    public function quickUpdate(string $id): void
+    {
+        $itemId    = ctype_digit($id) ? (int) $id : -1;
+        $type      = (int) Request::post('type', -1);
+        $level     = (int) Request::post('level', -1);
+        $returnUrl = (string) Request::post('return_url', '/admin/items');
+        if (!str_starts_with($returnUrl, '/admin/items')) {
+            $returnUrl = '/admin/items';
+        }
+
+        if ($itemId < 0 || !AdminItemRepository::existsById($itemId)) {
+            Flash::error('Không tìm thấy vật phẩm.');
+            $this->redirect($returnUrl);
+            return;
+        }
+
+        if (!AdminItemRepository::isValidType($type) || $level < 0) {
+            Flash::error('Loại hoặc Level không hợp lệ.');
+            $this->redirect($returnUrl);
+            return;
+        }
+
+        AdminItemRepository::quickUpdate($itemId, $type, $level);
+        Logger::warning('Admin cập nhật nhanh vật phẩm', [
+            'item_id' => $itemId,
+            'type'    => $type,
+            'level'   => $level,
+            'admin'   => auth()['username'] ?? '',
+        ]);
+        Flash::success('Đã lưu nhanh vật phẩm #' . $itemId . '.');
+        $this->redirect($returnUrl);
+    }
+
     public function addOption(string $id): void
     {
         $itemId   = ctype_digit($id) ? (int) $id : -1;

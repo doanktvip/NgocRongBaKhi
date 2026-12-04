@@ -233,6 +233,15 @@ class AdminItemRepository
         return $stmt->rowCount() >= 0;
     }
 
+    public static function quickUpdate(int $id, int $type, int $level): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('UPDATE item_template SET type = ?, level = ? WHERE id = ?');
+        $stmt->execute([$type, $level, $id]);
+
+        return $stmt->rowCount() >= 0;
+    }
+
     public static function getOptionsForItem(int $itemId): array
     {
         $pdo = Database::getInstance();

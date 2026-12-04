@@ -13,6 +13,7 @@ use App\Controllers\Admin\AdminTransferController;
 use App\Controllers\AuthController;
 use App\Controllers\DownloadController;
 use App\Controllers\ForumController;
+use App\Controllers\GiftcodeController;
 use App\Controllers\HomeController;
 use App\Controllers\RankingController;
 use App\Middlewares\AdminMiddleware;
@@ -28,6 +29,9 @@ Router::get('/ranking', [RankingController::class, 'index']);
 
 // Tải game
 Router::get('/download', [DownloadController::class, 'index']);
+
+// Giftcode công khai
+Router::get('/giftcode', [GiftcodeController::class, 'index']);
 
 // Xác thực tài khoản
 Router::get('/login', [AuthController::class, 'showLogin'], [GuestMiddleware::class]);
@@ -106,6 +110,7 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::get('/giftcodes', [AdminGiftcodeController::class, 'index']);
     Router::post('/giftcodes', [AdminGiftcodeController::class, 'store'], [RateLimitMiddleware::sensitive()]);
     Router::post('/giftcodes/{id}/update', [AdminGiftcodeController::class, 'update'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/giftcodes/{id}/toggle-public', [AdminGiftcodeController::class, 'togglePublic'], [RateLimitMiddleware::sensitive()]);
     Router::post('/giftcodes/{id}/delete', [AdminGiftcodeController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
 
     Router::get('/transfers', [AdminTransferController::class, 'index']);
@@ -120,6 +125,7 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::get('/items/icon-meta/{id}', [AdminItemController::class, 'iconMeta']);
     Router::get('/items/{id}/edit', [AdminItemController::class, 'edit']);
     Router::post('/items/{id}/update', [AdminItemController::class, 'update'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/items/{id}/quick-update', [AdminItemController::class, 'quickUpdate'], [RateLimitMiddleware::sensitive()]);
     Router::post('/items/{id}/options', [AdminItemController::class, 'addOption'], [RateLimitMiddleware::sensitive()]);
     Router::post('/items/{id}/options/{optId}/delete', [AdminItemController::class, 'deleteOption'], [RateLimitMiddleware::sensitive()]);
     Router::get('/item-options', [AdminItemController::class, 'optionTemplates']);

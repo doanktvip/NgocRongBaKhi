@@ -27,6 +27,7 @@ $user       = auth();
                     <li><a href="<?= url('/') ?>" class="footer-link">Trang chủ</a></li>
                     <li><a href="<?= url('/ranking') ?>" class="footer-link">Bảng xếp hạng</a></li>
                     <li><a href="<?= url('/forum') ?>" class="footer-link">Diễn đàn</a></li>
+                    <li><a href="<?= url('/giftcode') ?>" class="footer-link">Giftcode</a></li>
                     <li><a href="<?= url('/topup') ?>" class="footer-link">Nạp tiền</a></li>
                 </ul>
             </nav>

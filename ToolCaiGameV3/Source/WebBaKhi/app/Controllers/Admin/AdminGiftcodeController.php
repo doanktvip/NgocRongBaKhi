@@ -35,6 +35,7 @@ class AdminGiftcodeController extends Controller
         $countLeft = (int) Request::post('count_left', -1);
         $expiredIn = trim((string) Request::post('expired', ''));
         $detail    = trim((string) Request::post('detail', ''));
+        $isPublic  = (int) Request::post('is_public', 0) === 1 ? 1 : 0;
 
         if (!preg_match('/^[A-Za-z0-9_-]{3,50}$/', $code)) {
             Flash::error('Mã Giftcode phải dài 3–50 ký tự, chỉ gồm chữ, số, _ hoặc -.');
@@ -65,7 +66,7 @@ class AdminGiftcodeController extends Controller
             return;
         }
 
-        $newId = AdminGiftcodeRepository::create($code, $countLeft, $detail, $expiredAt);
+        $newId = AdminGiftcodeRepository::create($code, $countLeft, $detail, $expiredAt, $isPublic);
         Logger::warning('Admin tạo giftcode mới', [
             'id'         => $newId,
             'code'       => $code,
@@ -83,6 +84,7 @@ class AdminGiftcodeController extends Controller
         $countLeft = (int) Request::post('count_left', -1);
         $expiredIn = trim((string) Request::post('expired', ''));
         $detail    = trim((string) Request::post('detail', ''));
+        $isPublic  = (int) Request::post('is_public', 0) === 1 ? 1 : 0;
 
         if ($giftId <= 0 || $countLeft < 0) {
             Flash::error('Thông tin cập nhật Giftcode không hợp lệ.');
@@ -103,7 +105,7 @@ class AdminGiftcodeController extends Controller
             return;
         }
 
-        AdminGiftcodeRepository::update($giftId, $countLeft, $detail, $expiredAt);
+        AdminGiftcodeRepository::update($giftId, $countLeft, $detail, $expiredAt, $isPublic);
         Logger::warning('Admin cập nhật giftcode', [
             'id'         => $giftId,
             'count_left' => $countLeft,
@@ -125,6 +127,22 @@ class AdminGiftcodeController extends Controller
                 'admin' => auth()['username'] ?? '',
             ]);
             Flash::success('Đã xóa Giftcode.');
+        }
+
+        $this->redirect('/admin/giftcodes');
+    }
+
+    public function togglePublic(string $id): void
+    {
+        $giftId = ctype_digit($id) ? (int) $id : 0;
+        if ($giftId <= 0 || !AdminGiftcodeRepository::togglePublic($giftId)) {
+            Flash::error('Không tìm thấy Giftcode.');
+        } else {
+            Logger::warning('Admin đổi trạng thái công khai giftcode', [
+                'id'    => $giftId,
+                'admin' => auth()['username'] ?? '',
+            ]);
+            Flash::success('Đã cập nhật trạng thái hiển thị của Giftcode.');
         }
 
         $this->redirect('/admin/giftcodes');

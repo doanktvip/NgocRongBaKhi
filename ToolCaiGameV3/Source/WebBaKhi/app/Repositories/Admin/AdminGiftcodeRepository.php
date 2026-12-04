@@ -3,6 +3,7 @@
 namespace App\Repositories\Admin;
 
 use App\Core\Database;
+use App\Core\FileCache;
 use PDO;
 
 class AdminGiftcodeRepository
@@ -26,7 +27,7 @@ class AdminGiftcodeRepository
         $countStmt->execute($params);
         $total = (int) $countStmt->fetchColumn();
 
-        $sql = "SELECT id, code, count_left, detail, datecreate, expired
+        $sql = "SELECT id, code, count_left, detail, datecreate, expired, is_public
                 FROM giftcode
                 {$where}
                 ORDER BY id DESC
@@ -55,27 +56,39 @@ class AdminGiftcodeRepository
         return (bool) $stmt->fetchColumn();
     }
 
-    public static function create(string $code, int $countLeft, string $detailJson, string $expired): int
+    public static function create(string $code, int $countLeft, string $detailJson, string $expired, int $isPublic = 0): int
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
-            'INSERT INTO giftcode (code, count_left, detail, datecreate, expired)
-             VALUES (?, ?, ?, NOW(), ?)'
+            'INSERT INTO giftcode (code, count_left, detail, datecreate, expired, is_public)
+             VALUES (?, ?, ?, NOW(), ?, ?)'
         );
-        $stmt->execute([$code, $countLeft, $detailJson, $expired]);
+        $stmt->execute([$code, $countLeft, $detailJson, $expired, $isPublic]);
+        self::clearPublicCache();
 
         return (int) $pdo->lastInsertId();
     }
 
-    public static function update(int $id, int $countLeft, string $detailJson, string $expired): bool
+    public static function update(int $id, int $countLeft, string $detailJson, string $expired, int $isPublic = 0): bool
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
             'UPDATE giftcode
-             SET count_left = ?, detail = ?, expired = ?
+             SET count_left = ?, detail = ?, expired = ?, is_public = ?
              WHERE id = ?'
         );
-        $stmt->execute([$countLeft, $detailJson, $expired, $id]);
+        $stmt->execute([$countLeft, $detailJson, $expired, $isPublic, $id]);
+        self::clearPublicCache();
+
+        return $stmt->rowCount() > 0;
+    }
+
+    public static function togglePublic(int $id): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('UPDATE giftcode SET is_public = IF(is_public = 1, 0, 1) WHERE id = ?');
+        $stmt->execute([$id]);
+        self::clearPublicCache();
 
         return $stmt->rowCount() > 0;
     }
@@ -85,7 +98,13 @@ class AdminGiftcodeRepository
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare('DELETE FROM giftcode WHERE id = ?');
         $stmt->execute([$id]);
+        self::clearPublicCache();
 
         return $stmt->rowCount() > 0;
+    }
+
+    private static function clearPublicCache(): void
+    {
+        (new FileCache())->forget('public_giftcodes');
     }
 }

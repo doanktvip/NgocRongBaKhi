@@ -1153,3 +1153,14 @@ ALTER TABLE account
 ```sql
 ALTER TABLE account DROP COLUMN pin_reset_at;
 ```
+
+## [2026-12-03] Thêm cột `is_public` cho bảng `giftcode`
+- **Mục đích:** Cho phép Admin bật/tắt hiển thị từng mã Giftcode lên trang `/giftcode` công khai.
+- **SQL:**
+```sql
+ALTER TABLE giftcode ADD COLUMN is_public TINYINT(1) NOT NULL DEFAULT 0 AFTER expired;
+```
+- **Rollback:**
+```sql
+ALTER TABLE giftcode DROP COLUMN is_public;
+```

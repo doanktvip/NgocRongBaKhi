@@ -18,8 +18,12 @@
         </div>
         <div class="form-group">
             <label class="form-label" for="gc-detail">Phần thưởng (JSON)</label>
-            <textarea id="gc-detail" class="form-input" name="detail" rows="2" required placeholder='[{"temp_id":457,"quantity":10,"options":[]}]'></textarea>
+            <textarea id="gc-detail" class="form-input" name="detail" rows="2" required placeholder='[{"id":457,"quantity":10,"options":[[30,0]]}]'></textarea>
         </div>
+        <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" name="is_public" value="1">
+            <span>Hiển thị công khai trên <code>/giftcode</code></span>
+        </label>
         <div>
             <button class="btn btn--primary" type="submit">Tạo Giftcode</button>
         </div>
@@ -58,12 +62,25 @@
                             <?php else: ?>
                                 <span class="badge badge--gold">Còn hiệu lực</span>
                             <?php endif; ?>
+                            <?php if ((int) ($gc['is_public'] ?? 0) === 1): ?>
+                                <span class="badge badge--gold">Công khai</span>
+                            <?php else: ?>
+                                <span class="badge">Riêng tư</span>
+                            <?php endif; ?>
                             <span class="text-muted" style="font-size: 0.82rem;">Tạo: <?= e((string) $gc['datecreate']) ?></span>
                         </div>
-                        <form method="POST" action="<?= e(url('/admin/giftcodes/' . (int) $gc['id'] . '/delete')) ?>" data-confirm="Xóa Giftcode <?= e((string) $gc['code']) ?>?">
-                            <?= \App\Core\Csrf::field() ?>
-                            <button class="btn btn--danger" type="submit" style="padding: 4px 10px; font-size: 0.8rem;">Xóa</button>
-                        </form>
+                        <div style="display: flex; gap: 6px;">
+                            <form method="POST" action="<?= e(url('/admin/giftcodes/' . (int) $gc['id'] . '/toggle-public')) ?>">
+                                <?= \App\Core\Csrf::field() ?>
+                                <button class="btn btn--ghost" type="submit" style="padding: 4px 10px; font-size: 0.8rem;">
+                                    <?= (int) ($gc['is_public'] ?? 0) === 1 ? 'Ẩn' : 'Công khai' ?>
+                                </button>
+                            </form>
+                            <form method="POST" action="<?= e(url('/admin/giftcodes/' . (int) $gc['id'] . '/delete')) ?>" data-confirm="Xóa Giftcode <?= e((string) $gc['code']) ?>?">
+                                <?= \App\Core\Csrf::field() ?>
+                                <button class="btn btn--danger" type="submit" style="padding: 4px 10px; font-size: 0.8rem;">Xóa</button>
+                            </form>
+                        </div>
                     </div>
 
                     <form method="POST" action="<?= e(url('/admin/giftcodes/' . (int) $gc['id'] . '/update')) ?>" class="stack stack--sm">
@@ -82,6 +99,10 @@
                             <label class="form-label">Phần thưởng (JSON)</label>
                             <textarea class="form-input" name="detail" rows="2" required><?= e((string) $gc['detail']) ?></textarea>
                         </div>
+                        <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" name="is_public" value="1" <?= (int) ($gc['is_public'] ?? 0) === 1 ? 'checked' : '' ?>>
+                            <span>Hiển thị công khai trên <code>/giftcode</code></span>
+                        </label>
                         <div>
                             <button class="btn btn--primary" type="submit" style="padding: 6px 14px; font-size: 0.85rem;">Lưu thay đổi</button>
                         </div>

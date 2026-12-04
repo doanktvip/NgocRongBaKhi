@@ -1,0 +1,105 @@
+.giftcode-page {
+    padding: 36px 0 60px;
+}
+
+.giftcode-head {
+    margin-bottom: 24px;
+}
+
+.giftcode-head__title {
+    margin: 0 0 6px;
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--text);
+}
+
+.giftcode-head__sub {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+.giftcode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+@media (max-width: 768px) {
+    .giftcode-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.giftcode-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.giftcode-card__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.giftcode-card__code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    background: rgba(249, 115, 22, 0.1);
+    border: 1px dashed rgba(249, 115, 22, 0.45);
+    padding: 6px 12px;
+    border-radius: 8px;
+}
+
+.giftcode-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.giftcode-rewards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.giftcode-reward {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+}
+
+.giftcode-reward__title {
+    font-weight: 600;
+    color: var(--text);
+    font-size: 0.92rem;
+}
+
+.giftcode-reward__opts {
+    margin-top: 4px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.giftcode-guide__list {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--text-muted);
+    line-height: 1.75;
+    font-size: 0.92rem;
+}

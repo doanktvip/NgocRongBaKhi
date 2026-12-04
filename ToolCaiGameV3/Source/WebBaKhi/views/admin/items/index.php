@@ -94,20 +94,27 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                     <tr>
                         <th>Ảnh (<?= e($zoom) ?>)</th>
                         <th>ID</th>
+                        <th>Icon ID</th>
                         <th>Tên &amp; Mô tả</th>
                         <th>Loại</th>
                         <th>Hành tinh</th>
                         <th>Level</th>
                         <th>H/B/L</th>
                         <th>Cộng dồn</th>
-                        <th>Option</th>
                         <th>Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php $isPix = in_array($zoom, ['x1', 'x2'], true); ?>
+                    <?php
+                    $isPix = in_array($zoom, ['x1', 'x2'], true);
+                    $currentListUrl = '/admin/items' . (!empty($baseArgs) ? '?' . http_build_query(array_merge($baseArgs, ['page' => $paginator->page()])) : '?page=' . $paginator->page());
+                    ?>
                     <?php foreach ($items as $it): ?>
-                        <?php $iconId = (int) $it['icon_id']; ?>
+                        <?php
+                        $itemId = (int) $it['id'];
+                        $iconId = (int) $it['icon_id'];
+                        $formId = 'quick-item-' . $itemId;
+                        ?>
                         <tr>
                             <td>
                                 <img src="<?= e(url("/admin/items/icon/{$zoom}/{$iconId}")) ?>"
@@ -117,7 +124,8 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                                      onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';">
                                 <span class="badge badge--orange" style="display: none;">#<?= $iconId ?></span>
                             </td>
-                            <td class="tabular">#<?= (int) $it['id'] ?></td>
+                            <td class="tabular">#<?= $itemId ?></td>
+                            <td class="tabular">#<?= $iconId ?></td>
                             <td>
                                 <strong><?= e((string) $it['name']) ?></strong>
                                 <?php if (!empty($it['description'])): ?>
@@ -126,14 +134,32 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                                     </div>
                                 <?php endif; ?>
                             </td>
-                            <td><?= e(AdminItemRepository::typeLabel((int) $it['type'])) ?></td>
+                            <td>
+                                <select class="form-input" name="type" form="<?= e($formId) ?>" style="min-width: 135px; padding: 4px 8px; font-size: 0.82rem;">
+                                    <?php foreach (AdminItemRepository::TYPE_GROUPS as $groupLabel => $types): ?>
+                                        <optgroup label="<?= e($groupLabel) ?>">
+                                            <?php foreach ($types as $tId => $tName): ?>
+                                                <option value="<?= (int) $tId ?>" <?= (int) $it['type'] === (int) $tId ? 'selected' : '' ?>>
+                                                    <?= (int) $tId ?> &mdash; <?= e($tName) ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </optgroup>
+                                    <?php endforeach; ?>
+                                </select>
+                            </td>
                             <td><?= e(AdminItemRepository::genderLabel((int) $it['gender'])) ?></td>
-                            <td class="tabular"><?= (int) $it['level'] ?></td>
+                            <td class="tabular">
+                                <input class="form-input" type="number" name="level" min="0" required form="<?= e($formId) ?>" value="<?= (int) $it['level'] ?>" style="width: 72px; padding: 4px 8px; font-size: 0.82rem;">
+                            </td>
                             <td class="tabular"><?= (int) $it['head'] ?>/<?= (int) $it['body'] ?>/<?= (int) $it['leg'] ?></td>
                             <td><?= (int) $it['is_up_to_up'] === 1 ? 'Có' : 'Không' ?></td>
-                            <td class="tabular"><?= (int) $it['option_count'] ?></td>
-                            <td style="display: flex; gap: 6px;">
-                                <a href="<?= e(url('/admin/items/' . (int) $it['id'] . '/edit')) ?>" class="btn btn--ghost" style="padding: 4px 8px; font-size: 0.78rem;">Sửa</a>
+                            <td style="display: flex; gap: 6px; align-items: center;">
+                                <form id="<?= e($formId) ?>" method="POST" action="<?= e(url('/admin/items/' . $itemId . '/quick-update')) ?>" style="margin: 0;">
+                                    <?= \App\Core\Csrf::field() ?>
+                                    <input type="hidden" name="return_url" value="<?= e($currentListUrl) ?>">
+                                    <button class="btn btn--primary" type="submit" style="padding: 4px 8px; font-size: 0.78rem;">Lưu</button>
+                                </form>
+                                <a href="<?= e(url('/admin/items/' . $itemId . '/edit')) ?>" class="btn btn--ghost" style="padding: 4px 8px; font-size: 0.78rem;">Sửa</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>
