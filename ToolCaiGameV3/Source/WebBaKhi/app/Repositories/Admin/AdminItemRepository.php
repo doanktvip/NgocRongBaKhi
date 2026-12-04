@@ -233,6 +233,28 @@ class AdminItemRepository
         return $stmt->rowCount() >= 0;
     }
 
+    public static function getPartsByIds(array $partIds): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $partIds), static fn (int $v): bool => $v >= 0)));
+        if (empty($ids)) {
+            return [];
+        }
+
+        $pdo = Database::getInstance();
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $stmt = $pdo->prepare("SELECT id, type, data FROM part WHERE id IN ({$placeholders})");
+        foreach ($ids as $i => $pid) {
+            $stmt->bindValue($i + 1, $pid, PDO::PARAM_INT);
+        }
+        $stmt->execute();
+
+        $map = [];
+        foreach ($stmt->fetchAll() ?: [] as $row) {
+            $map[(int) $row['id']] = $row;
+        }
+        return $map;
+    }
+
     public static function quickUpdate(int $id, int $type, int $level): bool
     {
         $pdo = Database::getInstance();

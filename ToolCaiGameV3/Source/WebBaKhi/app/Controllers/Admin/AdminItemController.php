@@ -284,6 +284,62 @@ class AdminItemController extends Controller
         $this->json(['items' => AdminItemRepository::searchQuick($q, 20)]);
     }
 
+    public function detailJson(string $id): void
+    {
+        $itemId = ctype_digit($id) ? (int) $id : -1;
+        $item   = $itemId >= 0 ? AdminItemRepository::findById($itemId) : null;
+        if (!$item) {
+            $this->json(['error' => 'Not found'], 404);
+            return;
+        }
+        $this->json(['item' => $item]);
+    }
+
+    public function partPreview(): void
+    {
+        $type = (int) Request::query('type', 5);
+        $head = (int) Request::query('head', -1);
+        $body = (int) Request::query('body', -1);
+        $leg  = (int) Request::query('leg', -1);
+
+        if ($type === 6 || $body < 0) {
+            $body = 57;
+        }
+        if ($type === 6 || $leg < 0) {
+            $leg = 58;
+        }
+
+        $parts = AdminItemRepository::getPartsByIds([$head, $body, $leg]);
+
+        $extract = static function (int $partId, int $frameIdx) use ($parts): ?array {
+            if ($partId < 0 || !isset($parts[$partId])) {
+                return null;
+            }
+            $decoded = json_decode((string) ($parts[$partId]['data'] ?? '[]'), true);
+            if (!is_array($decoded) || !isset($decoded[$frameIdx]) || !is_array($decoded[$frameIdx])) {
+                return null;
+            }
+            $pi = $decoded[$frameIdx];
+            $iconId = (int) ($pi[0] ?? -1);
+            if ($iconId < 0) {
+                return null;
+            }
+            return [
+                'part_id' => $partId,
+                'icon_id' => $iconId,
+                'dx'      => (int) ($pi[1] ?? 0),
+                'dy'      => (int) ($pi[2] ?? 0),
+                'url'     => url("/admin/items/icon/x4/{$iconId}"),
+            ];
+        };
+
+        $this->json([
+            'head' => $extract($head, 0),
+            'leg'  => $extract($leg, 0),
+            'body' => $extract($body, 0),
+        ]);
+    }
+
     public function optionTemplates(): void
     {
         $page    = max(1, (int) Request::query('page', 1));
