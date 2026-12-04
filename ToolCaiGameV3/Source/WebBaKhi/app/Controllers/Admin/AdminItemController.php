@@ -311,32 +311,39 @@ class AdminItemController extends Controller
 
         $parts = AdminItemRepository::getPartsByIds([$head, $body, $leg]);
 
-        $extract = static function (int $partId, int $frameIdx) use ($parts): ?array {
+        $extractAll = static function (int $partId) use ($parts): array {
             if ($partId < 0 || !isset($parts[$partId])) {
-                return null;
+                return [];
             }
             $decoded = json_decode((string) ($parts[$partId]['data'] ?? '[]'), true);
-            if (!is_array($decoded) || !isset($decoded[$frameIdx]) || !is_array($decoded[$frameIdx])) {
-                return null;
+            if (!is_array($decoded)) {
+                return [];
             }
-            $pi = $decoded[$frameIdx];
-            $iconId = (int) ($pi[0] ?? -1);
-            if ($iconId < 0) {
-                return null;
+            $list = [];
+            foreach ($decoded as $pi) {
+                if (!is_array($pi)) {
+                    $list[] = null;
+                    continue;
+                }
+                $iconId = (int) ($pi[0] ?? -1);
+                if ($iconId < 0) {
+                    $list[] = null;
+                    continue;
+                }
+                $list[] = [
+                    'icon_id' => $iconId,
+                    'dx'      => (int) ($pi[1] ?? 0),
+                    'dy'      => (int) ($pi[2] ?? 0),
+                    'url'     => url("/admin/items/icon/x4/{$iconId}"),
+                ];
             }
-            return [
-                'part_id' => $partId,
-                'icon_id' => $iconId,
-                'dx'      => (int) ($pi[1] ?? 0),
-                'dy'      => (int) ($pi[2] ?? 0),
-                'url'     => url("/admin/items/icon/x4/{$iconId}"),
-            ];
+            return $list;
         };
 
         $this->json([
-            'head' => $extract($head, 0),
-            'leg'  => $extract($leg, 0),
-            'body' => $extract($body, 0),
+            'head' => $extractAll($head),
+            'leg'  => $extractAll($leg),
+            'body' => $extractAll($body),
         ]);
     }
 

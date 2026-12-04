@@ -94,14 +94,10 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                 <thead>
                     <tr>
                         <th>Ảnh (<?= e($zoom) ?>)</th>
-                        <th>ID</th>
-                        <th>Icon ID</th>
+                        <th>ID / Icon</th>
                         <th>Tên &amp; Mô tả</th>
                         <th>Loại</th>
-                        <th>Hành tinh</th>
                         <th>Level</th>
-                        <th>H/B/L</th>
-                        <th>Cộng dồn</th>
                         <th>Thao tác</th>
                     </tr>
                 </thead>
@@ -125,18 +121,20 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                                      onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';">
                                 <span class="badge badge--orange" style="display: none;">#<?= $iconId ?></span>
                             </td>
-                            <td class="tabular">#<?= $itemId ?></td>
-                            <td class="tabular">#<?= $iconId ?></td>
+                            <td class="tabular">
+                                <strong>#<?= $itemId ?></strong>
+                                <div class="text-muted" style="font-size: 0.76rem;">Icon #<?= $iconId ?></div>
+                            </td>
                             <td>
                                 <strong><?= e((string) $it['name']) ?></strong>
                                 <?php if (!empty($it['description'])): ?>
-                                    <div class="text-muted" style="font-size: 0.78rem; max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    <div class="text-muted" style="font-size: 0.78rem; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                         <?= e((string) $it['description']) ?>
                                     </div>
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <select class="form-input" name="type" form="<?= e($formId) ?>" style="min-width: 135px; padding: 4px 8px; font-size: 0.82rem;">
+                                <select class="form-input" name="type" form="<?= e($formId) ?>" style="min-width: 120px; padding: 4px 6px; font-size: 0.8rem;">
                                     <?php foreach (AdminItemRepository::TYPE_GROUPS as $groupLabel => $types): ?>
                                         <optgroup label="<?= e($groupLabel) ?>">
                                             <?php foreach ($types as $tId => $tName): ?>
@@ -148,12 +146,9 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                                     <?php endforeach; ?>
                                 </select>
                             </td>
-                            <td><?= e(AdminItemRepository::genderLabel((int) $it['gender'])) ?></td>
                             <td class="tabular">
-                                <input class="form-input" type="number" name="level" min="0" required form="<?= e($formId) ?>" value="<?= (int) $it['level'] ?>" style="width: 72px; padding: 4px 8px; font-size: 0.82rem;">
+                                <input class="form-input" type="number" name="level" min="0" required form="<?= e($formId) ?>" value="<?= (int) $it['level'] ?>" style="width: 60px; padding: 4px 6px; font-size: 0.8rem;">
                             </td>
-                            <td class="tabular"><?= (int) $it['head'] ?>/<?= (int) $it['body'] ?>/<?= (int) $it['leg'] ?></td>
-                            <td><?= (int) $it['is_up_to_up'] === 1 ? 'Có' : 'Không' ?></td>
                             <td style="display: flex; gap: 6px; align-items: center;">
                                 <form id="<?= e($formId) ?>" method="POST" action="<?= e(url('/admin/items/' . $itemId . '/quick-update')) ?>" style="margin: 0;">
                                     <?= \App\Core\Csrf::field() ?>
@@ -178,8 +173,17 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
 
     <div id="item-detail-body" hidden>
         <div id="part-preview-wrap" class="part-preview-box" hidden>
-            <canvas id="part-preview-canvas" class="part-preview-canvas" width="160" height="180"></canvas>
-            <div id="part-preview-caption" class="text-muted" style="font-size: 0.78rem; margin-top: 6px;"></div>
+            <canvas id="part-preview-canvas" class="part-preview-canvas" width="200" height="220" style="width: 200px; height: 220px;"></canvas>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 8px;">
+                <button type="button" class="btn btn--primary js-pose" data-pose="stand" style="padding: 3px 8px; font-size: 0.75rem;">Đứng</button>
+                <button type="button" class="btn btn--ghost js-pose" data-pose="run" style="padding: 3px 8px; font-size: 0.75rem;">Chạy</button>
+                <button type="button" class="btn btn--ghost js-pose" data-pose="jump" style="padding: 3px 8px; font-size: 0.75rem;">Nhảy</button>
+                <button type="button" class="btn btn--ghost js-pose" data-pose="attack" style="padding: 3px 8px; font-size: 0.75rem;">Đánh</button>
+                <button type="button" class="btn btn--ghost js-pose" data-pose="charge" style="padding: 3px 8px; font-size: 0.75rem;">Gồng</button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-top: 6px;">
+                <span id="part-preview-caption" class="text-muted tabular" style="font-size: 0.78rem;">Frame 0</span>
+            </div>
         </div>
 
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
@@ -224,10 +228,73 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
         });
     }
 
+    const CHAR_INFO = [[[0,-13,34],[1,-8,10],[1,-9,16]],[[0,-13,35],[1,-8,10],[1,-9,17]],[[1,-10,33],[2,-10,11],[2,-8,16]],[[1,-10,32],[3,-12,10],[3,-11,15]],[[1,-10,34],[4,-8,11],[4,-7,17]],[[1,-10,34],[5,-12,11],[5,-9,17]],[[1,-10,33],[6,-10,10],[6,-8,16]],[[0,-9,36],[7,-5,17],[7,-11,25]],[[0,-7,35],[0,-18,22],[7,-10,25]],[[1,-11,35],[10,-3,25],[12,-10,26]],[[1,-11,37],[11,-3,25],[12,-11,27]],[[0,-14,34],[12,-8,21],[9,-7,31]],[[0,-12,35],[8,-5,14],[8,-15,29]],[[1,-9,34],[9,-12,9],[10,-7,19]],[[1,-13,34],[9,-12,9],[11,-10,19]],[[1,-8,32],[9,-12,9],[2,-6,15]],[[1,-8,32],[9,-12,9],[13,-12,16]],[[0,-10,31],[9,-12,9],[7,-13,20]],[[0,-11,32],[9,-12,9],[8,-15,26]],[[0,-9,33],[9,-12,9],[14,-8,18]],[[0,-11,33],[9,-12,9],[15,-6,19]],[[0,-16,31],[9,-12,9],[9,-8,28]],[[0,-14,34],[1,-8,10],[8,-16,28]],[[0,-8,36],[7,-5,17],[0,-5,25]],[[0,-9,31],[9,-12,9],[0,-6,20]],[[2,-9,36],[13,-5,17],[16,-11,25]],[[1,-9,34],[8,-5,13],[10,-7,19]],[[1,-13,34],[8,-5,13],[11,-10,19]],[[1,-8,32],[8,-5,13],[2,-6,15]],[[1,-8,32],[8,-5,13],[13,-12,16]],[[0,-9,33],[8,-5,13],[14,-8,18]],[[0,-11,33],[8,-5,13],[15,-6,19]],[[0,-16,32],[8,-5,13],[9,-8,29]]];
+    let currentPartData = null;
+    let currentCf = 0;
+    let autoTimer = null;
+    const imgCache = Object.create(null);
+    const autoBtn = document.getElementById('pose-auto');
+
+    function loadImg(src) {
+        if (!src) return Promise.resolve(null);
+        if (imgCache[src]) return Promise.resolve(imgCache[src]);
+        return new Promise(function (resolve) {
+            const img = new Image();
+            img.onload = function () { imgCache[src] = img; resolve(img); };
+            img.onerror = function () { resolve(null); };
+            img.src = src;
+        });
+    }
+
+    function stopAuto() {
+        if (autoTimer) {
+            clearInterval(autoTimer);
+            autoTimer = null;
+        }
+        if (autoBtn) {
+            autoBtn.textContent = '\u25B6 Tự động';
+            autoBtn.classList.remove('btn--primary');
+            autoBtn.classList.add('btn--ghost');
+        }
+    }
+
+    function renderPose(cf) {
+        if (!currentPartData) return;
+        currentCf = ((cf % CHAR_INFO.length) + CHAR_INFO.length) % CHAR_INFO.length;
+        const info = CHAR_INFO[currentCf];
+        const headPi = currentPartData.head[info[0][0]] || currentPartData.head[0] || null;
+        const legPi  = currentPartData.leg[info[1][0]]  || currentPartData.leg[0]  || null;
+        const bodyPi = currentPartData.body[info[2][0]] || currentPartData.body[0] || null;
+
+        const legImg  = legPi  ? imgCache[legPi.url]  : null;
+        const bodyImg = bodyPi ? imgCache[bodyPi.url] : null;
+        const headImg = headPi ? imgCache[headPi.url] : null;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.imageSmoothingEnabled = false;
+        const cx = 100;
+        const cy = 185;
+        const k = 3;
+        const drawPiece = function (img, pi, ci) {
+            if (!img || !pi) return;
+            const w = Math.round(img.naturalWidth * (k / 4));
+            const h = Math.round(img.naturalHeight * (k / 4));
+            const x = Math.round(cx + (ci[1] + Number(pi.dx || 0)) * k);
+            const y = Math.round(cy + (-ci[2] + Number(pi.dy || 0)) * k);
+            ctx.drawImage(img, x, y, w, h);
+        };
+        drawPiece(legImg, legPi, info[1]);
+        drawPiece(bodyImg, bodyPi, info[2]);
+        drawPiece(headImg, headPi, info[0]);
+        caption.textContent = 'Frame ' + currentCf + '/32';
+    }
+
     async function drawParts(item) {
+        stopAuto();
         const type = Number(item.type);
         if (type !== 5 && type !== 6) {
             partWrap.hidden = true;
+            currentPartData = null;
             return;
         }
         partWrap.hidden = false;
@@ -245,35 +312,51 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
             caption.textContent = 'Không tải được dữ liệu part.';
             return;
         }
-        const data = await res.json();
-        const [legImg, bodyImg, headImg] = await Promise.all([
-            data.leg ? loadImg(data.leg.url) : Promise.resolve(null),
-            data.body ? loadImg(data.body.url) : Promise.resolve(null),
-            data.head ? loadImg(data.head.url) : Promise.resolve(null)
-        ]);
-
-        // Tọa độ gốc giữa canvas (tỉ lệ x4 -> scale 2.5x cho vừa khung 160x180)
-        const cx = 80;
-        const cy = 148;
-        const k = 1.6;
-        // CharInfo[0] chuẩn Client 2D: head(0,-18), leg(0,0), body(0,-10)
-        const drawPiece = function (img, info, baseX, baseY) {
-            if (!img || !info) return;
-            const w = img.naturalWidth * (k / 4);
-            const h = img.naturalHeight * (k / 4);
-            const x = cx + (baseX + Number(info.dx || 0)) * k - w / 2;
-            const y = cy + (baseY + Number(info.dy || 0)) * k - h;
-            ctx.drawImage(img, x, y, w, h);
-        };
-
-        drawPiece(legImg, data.leg, 0, 0);
-        drawPiece(bodyImg, data.body, 0, -10);
-        drawPiece(headImg, data.head, 0, -18);
-
-        caption.textContent = type === 6
-            ? 'Avatar (Head ' + item.head + ' + Body 57 + Leg 58)'
-            : 'Cải trang (H ' + item.head + ' / B ' + item.body + ' / L ' + item.leg + ')';
+        currentPartData = await res.json();
+        const urls = new Set();
+        ['head', 'body', 'leg'].forEach(function (partKey) {
+            (currentPartData[partKey] || []).forEach(function (pi) {
+                if (pi && pi.url) urls.add(pi.url);
+            });
+        });
+        await Promise.all(Array.from(urls).map(loadImg));
+        startPoseLoop('stand');
     }
+
+    const POSES = {
+        stand:  [0, 1],
+        run:    [2, 3, 4, 5, 6],
+        jump:   [7, 8],
+        attack: [12, 13, 14, 15, 16],
+        charge: [24, 25]
+    };
+
+    function startPoseLoop(poseKey) {
+        const seq = POSES[poseKey] || POSES.stand;
+        let idx = 0;
+        if (autoTimer) clearInterval(autoTimer);
+        renderPose(seq[0]);
+        autoTimer = setInterval(function () {
+            idx = (idx + 1) % seq.length;
+            renderPose(seq[idx]);
+        }, 200);
+    }
+
+    document.addEventListener('click', function (e) {
+        const t = e.target instanceof Element ? e.target : null;
+        if (!t) return;
+        const poseBtn = t.closest('.js-pose');
+        if (poseBtn) {
+            document.querySelectorAll('.js-pose').forEach(function (b) {
+                b.classList.remove('btn--primary');
+                b.classList.add('btn--ghost');
+            });
+            poseBtn.classList.remove('btn--ghost');
+            poseBtn.classList.add('btn--primary');
+            startPoseLoop(poseBtn.getAttribute('data-pose') || 'stand');
+            return;
+        }
+    });
 
     async function selectItem(itemId, rowEl) {
         document.querySelectorAll('.items-row.is-selected').forEach(function (el) {
