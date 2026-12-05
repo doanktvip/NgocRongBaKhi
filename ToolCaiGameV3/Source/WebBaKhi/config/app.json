@@ -63,7 +63,8 @@
         "forum_search_max": 20,
         "forum_search_window_sec": 60,
         "exempt_prefixes": [
-            "/admin/items/icon/"
+            "/admin/items/icon/",
+            "/admin/items/part-preview"
         ]
     },
     "cache": {

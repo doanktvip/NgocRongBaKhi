@@ -297,21 +297,31 @@ class AdminItemController extends Controller
 
     public function partPreview(): void
     {
-        $type = (int) Request::query('type', 5);
-        $head = (int) Request::query('head', -1);
-        $body = (int) Request::query('body', -1);
-        $leg  = (int) Request::query('leg', -1);
+        $type   = (int) Request::query('type', 5);
+        $gender = (int) Request::query('gender', 3);
+        $head   = (int) Request::query('head', -1);
+        $body   = (int) Request::query('body', -1);
+        $leg    = (int) Request::query('leg', -1);
 
         if ($type === 6 || $body < 0) {
-            $body = 57;
+            $body = ($gender === 1) ? 59 : 57;
         }
         if ($type === 6 || $leg < 0) {
-            $leg = 58;
+            $leg = ($gender === 1) ? 60 : 58;
         }
 
         $parts = AdminItemRepository::getPartsByIds([$head, $body, $leg]);
 
-        $extractAll = static function (int $partId) use ($parts): array {
+        $resolveZoom = static function (int $iconId): int {
+            foreach (['x4', 'x3', 'x2', 'x1'] as $z) {
+                if (GameIconService::resolveFile($z, $iconId) !== null) {
+                    return (int) substr($z, 1);
+                }
+            }
+            return 4;
+        };
+
+        $extractAll = static function (int $partId) use ($parts, $resolveZoom): array {
             if ($partId < 0 || !isset($parts[$partId])) {
                 return [];
             }
@@ -330,11 +340,13 @@ class AdminItemController extends Controller
                     $list[] = null;
                     continue;
                 }
+                $zoom = $resolveZoom($iconId);
                 $list[] = [
                     'icon_id' => $iconId,
                     'dx'      => (int) ($pi[1] ?? 0),
                     'dy'      => (int) ($pi[2] ?? 0),
-                    'url'     => url("/admin/items/icon/x4/{$iconId}"),
+                    'zoom'    => $zoom,
+                    'url'     => url("/admin/items/icon/x{$zoom}/{$iconId}"),
                 ];
             }
             return $list;

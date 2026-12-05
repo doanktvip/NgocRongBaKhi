@@ -173,13 +173,14 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
 
     <div id="item-detail-body" hidden>
         <div id="part-preview-wrap" class="part-preview-box" hidden>
-            <canvas id="part-preview-canvas" class="part-preview-canvas" width="200" height="220" style="width: 200px; height: 220px;"></canvas>
+            <canvas id="part-preview-canvas" class="part-preview-canvas" width="260" height="280" style="width: 200px; height: 215px; image-rendering: pixelated;"></canvas>
             <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 8px;">
                 <button type="button" class="btn btn--primary js-pose" data-pose="stand" style="padding: 3px 8px; font-size: 0.75rem;">Đứng</button>
                 <button type="button" class="btn btn--ghost js-pose" data-pose="run" style="padding: 3px 8px; font-size: 0.75rem;">Chạy</button>
                 <button type="button" class="btn btn--ghost js-pose" data-pose="jump" style="padding: 3px 8px; font-size: 0.75rem;">Nhảy</button>
                 <button type="button" class="btn btn--ghost js-pose" data-pose="attack" style="padding: 3px 8px; font-size: 0.75rem;">Đánh</button>
                 <button type="button" class="btn btn--ghost js-pose" data-pose="charge" style="padding: 3px 8px; font-size: 0.75rem;">Gồng</button>
+                <button type="button" id="pose-flip" class="btn btn--ghost" style="padding: 3px 8px; font-size: 0.75rem;">Lật hướng</button>
             </div>
             <div style="display: flex; align-items: center; gap: 8px; margin-top: 6px;">
                 <span id="part-preview-caption" class="text-muted tabular" style="font-size: 0.78rem;">Frame 0</span>
@@ -219,21 +220,12 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
     const detailBase = <?= json_encode(url('/admin/items/')) ?>;
     const partBase = <?= json_encode(url('/admin/items/part-preview')) ?>;
 
-    function loadImg(src) {
-        return new Promise(function (resolve) {
-            const img = new Image();
-            img.onload = function () { resolve(img); };
-            img.onerror = function () { resolve(null); };
-            img.src = src;
-        });
-    }
-
     const CHAR_INFO = [[[0,-13,34],[1,-8,10],[1,-9,16]],[[0,-13,35],[1,-8,10],[1,-9,17]],[[1,-10,33],[2,-10,11],[2,-8,16]],[[1,-10,32],[3,-12,10],[3,-11,15]],[[1,-10,34],[4,-8,11],[4,-7,17]],[[1,-10,34],[5,-12,11],[5,-9,17]],[[1,-10,33],[6,-10,10],[6,-8,16]],[[0,-9,36],[7,-5,17],[7,-11,25]],[[0,-7,35],[0,-18,22],[7,-10,25]],[[1,-11,35],[10,-3,25],[12,-10,26]],[[1,-11,37],[11,-3,25],[12,-11,27]],[[0,-14,34],[12,-8,21],[9,-7,31]],[[0,-12,35],[8,-5,14],[8,-15,29]],[[1,-9,34],[9,-12,9],[10,-7,19]],[[1,-13,34],[9,-12,9],[11,-10,19]],[[1,-8,32],[9,-12,9],[2,-6,15]],[[1,-8,32],[9,-12,9],[13,-12,16]],[[0,-10,31],[9,-12,9],[7,-13,20]],[[0,-11,32],[9,-12,9],[8,-15,26]],[[0,-9,33],[9,-12,9],[14,-8,18]],[[0,-11,33],[9,-12,9],[15,-6,19]],[[0,-16,31],[9,-12,9],[9,-8,28]],[[0,-14,34],[1,-8,10],[8,-16,28]],[[0,-8,36],[7,-5,17],[0,-5,25]],[[0,-9,31],[9,-12,9],[0,-6,20]],[[2,-9,36],[13,-5,17],[16,-11,25]],[[1,-9,34],[8,-5,13],[10,-7,19]],[[1,-13,34],[8,-5,13],[11,-10,19]],[[1,-8,32],[8,-5,13],[2,-6,15]],[[1,-8,32],[8,-5,13],[13,-12,16]],[[0,-9,33],[8,-5,13],[14,-8,18]],[[0,-11,33],[8,-5,13],[15,-6,19]],[[0,-16,32],[8,-5,13],[9,-8,29]]];
     let currentPartData = null;
     let currentCf = 0;
+    let currentDir = 1;
     let autoTimer = null;
     const imgCache = Object.create(null);
-    const autoBtn = document.getElementById('pose-auto');
 
     function loadImg(src) {
         if (!src) return Promise.resolve(null);
@@ -251,11 +243,6 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
             clearInterval(autoTimer);
             autoTimer = null;
         }
-        if (autoBtn) {
-            autoBtn.textContent = '\u25B6 Tự động';
-            autoBtn.classList.remove('btn--primary');
-            autoBtn.classList.add('btn--ghost');
-        }
     }
 
     function renderPose(cf) {
@@ -272,21 +259,32 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
 
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.imageSmoothingEnabled = false;
-        const cx = 100;
-        const cy = 185;
-        const k = 3;
+        const cx = 130;
+        const cy = 235;
+        const k = 4;
         const drawPiece = function (img, pi, ci) {
             if (!img || !pi) return;
-            const w = Math.round(img.naturalWidth * (k / 4));
-            const h = Math.round(img.naturalHeight * (k / 4));
-            const x = Math.round(cx + (ci[1] + Number(pi.dx || 0)) * k);
-            const y = Math.round(cy + (-ci[2] + Number(pi.dy || 0)) * k);
-            ctx.drawImage(img, x, y, w, h);
+            const zoom = Number(pi.zoom || 4);
+            const w = img.naturalWidth * (k / zoom);
+            const h = img.naturalHeight * (k / zoom);
+            const y = cy + (-ci[2] + Number(pi.dy || 0)) * k;
+            if (currentDir === 1) {
+                const x = cx + (ci[1] + Number(pi.dx || 0)) * k;
+                ctx.drawImage(img, x, y, w, h);
+            } else {
+                const x = cx - (ci[1] + Number(pi.dx || 0)) * k;
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(-1, 1);
+                ctx.drawImage(img, 0, 0, w, h);
+                ctx.restore();
+            }
         };
+        // Char.paintCharBody: Head -> Leg -> Body
+        drawPiece(headImg, headPi, info[0]);
         drawPiece(legImg, legPi, info[1]);
         drawPiece(bodyImg, bodyPi, info[2]);
-        drawPiece(headImg, headPi, info[0]);
-        caption.textContent = 'Frame ' + currentCf + '/32';
+        caption.textContent = 'Frame ' + currentCf + (currentDir === -1 ? ' (Lật)' : '');
     }
 
     async function drawParts(item) {
@@ -303,6 +301,7 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
 
         const qs = new URLSearchParams({
             type: String(type),
+            gender: String(item.gender ?? 3),
             head: String(item.head ?? -1),
             body: String(item.body ?? -1),
             leg: String(item.leg ?? -1)
@@ -327,8 +326,8 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
         stand:  [0, 1],
         run:    [2, 3, 4, 5, 6],
         jump:   [7, 8],
-        attack: [12, 13, 14, 15, 16],
-        charge: [24, 25]
+        attack: [13, 14, 15, 16],
+        charge: [17, 18]
     };
 
     function startPoseLoop(poseKey) {
@@ -345,6 +344,13 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
     document.addEventListener('click', function (e) {
         const t = e.target instanceof Element ? e.target : null;
         if (!t) return;
+        if (t.id === 'pose-flip') {
+            currentDir = currentDir === 1 ? -1 : 1;
+            t.classList.toggle('btn--primary', currentDir === -1);
+            t.classList.toggle('btn--ghost', currentDir === 1);
+            renderPose(currentCf);
+            return;
+        }
         const poseBtn = t.closest('.js-pose');
         if (poseBtn) {
             document.querySelectorAll('.js-pose').forEach(function (b) {
