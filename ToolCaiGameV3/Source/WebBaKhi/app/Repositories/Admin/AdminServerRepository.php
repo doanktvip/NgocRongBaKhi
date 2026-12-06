@@ -40,12 +40,18 @@ class AdminServerRepository
         return $stmt->rowCount() > 0;
     }
 
-    public static function toggleMaintenance(int $id): bool
+    public static function toggleMaintenance(int $id): ?int
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare('UPDATE servers SET is_maintenance = IF(is_maintenance = 1, 0, 1) WHERE id = ?');
         $stmt->execute([$id]);
+        if ($stmt->rowCount() <= 0) {
+            return null;
+        }
 
-        return $stmt->rowCount() > 0;
+        $sel = $pdo->prepare('SELECT is_maintenance FROM servers WHERE id = ? LIMIT 1');
+        $sel->execute([$id]);
+        $val = $sel->fetchColumn();
+        return $val !== false ? (int) $val : null;
     }
 }

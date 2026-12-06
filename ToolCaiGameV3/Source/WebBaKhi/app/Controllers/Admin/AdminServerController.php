@@ -69,18 +69,24 @@ class AdminServerController extends Controller
     public function toggleMaintenance(string $id): void
     {
         $serverId = ctype_digit($id) ? (int) $id : 0;
-        if ($serverId <= 0 || !AdminServerRepository::toggleMaintenance($serverId)) {
+        $newState = $serverId > 0 ? AdminServerRepository::toggleMaintenance($serverId) : null;
+        if ($newState === null) {
             Flash::error('Không tìm thấy máy chủ.');
         } else {
             Logger::warning('Admin bật/tắt bảo trì máy chủ', [
-                'server_id' => $serverId,
-                'admin'     => auth()['username'] ?? '',
+                'server_id'      => $serverId,
+                'is_maintenance' => $newState,
+                'admin'          => auth()['username'] ?? '',
             ]);
-            $sync = GameServerBridge::callServer($serverId, '/api/admin/server/maintenance', [
-                'action'  => 'start',
-                'seconds' => 60,
-            ]);
-            Flash::success('Đã cập nhật trạng thái bảo trì của máy chủ. (' . $sync['message'] . ')');
+            if ($newState === 1) {
+                $sync = GameServerBridge::callServer($serverId, '/api/admin/server/maintenance', [
+                    'action'  => 'start',
+                    'seconds' => 60,
+                ]);
+                Flash::success('Đã bật bảo trì máy chủ. (' . $sync['message'] . ')');
+            } else {
+                Flash::success('Đã tắt trạng thái bảo trì của máy chủ trên Web.');
+            }
         }
 
         $this->redirect('/admin/servers');

@@ -127,12 +127,19 @@ class AdminAccountController extends Controller
         } elseif ($status === 'online') {
             $acc = AdminAccountRepository::findById($accountId);
             $sv  = (int) ($acc['server_login'] ?? -1);
-            if ($sv > 0) {
+            if ($currency === 'vnd' && $sv > 0) {
                 $sync = GameServerBridge::callServer($sv, '/api/admin/player/sync-account', [
                     'account_id' => $accountId,
-                    'vnd_delta'  => $currency === 'vnd' ? $delta : 0,
+                    'vnd_delta'  => $delta,
                 ]);
                 if (!empty($sync['synced'])) {
+                    Logger::warning('Admin điều chỉnh số dư live', [
+                        'target_id' => $accountId,
+                        'currency'  => $currency,
+                        'delta'     => $delta,
+                        'reason'    => $reason !== '' ? $reason : '(không ghi)',
+                        'admin'     => auth()['username'] ?? '',
+                    ]);
                     Flash::success('Đã đồng bộ số dư live cho tài khoản đang online.');
                     $this->redirect('/admin/accounts/' . $accountId);
                     return;

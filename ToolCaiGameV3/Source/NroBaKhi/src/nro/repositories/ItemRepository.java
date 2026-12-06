@@ -84,6 +84,7 @@ public class ItemRepository implements IItemRepository {
                 next.add(optionTemp);
             }
             ITEM_OPTION_TEMPLATES = Collections.unmodifiableList(next);
+            nro.server.Manager.ITEM_OPTION_TEMPLATES = ITEM_OPTION_TEMPLATES;
             Logger.success(Logger.PURPLE + "Successfully loaded item option template (" + ITEM_OPTION_TEMPLATES.size() + ")\n");
         }
     }
@@ -113,6 +114,7 @@ public class ItemRepository implements IItemRepository {
                 }
             }
             ITEM_TEMPLATE_OPTIONS = Collections.unmodifiableMap(next);
+            nro.server.Manager.ITEM_TEMPLATE_OPTIONS = ITEM_TEMPLATE_OPTIONS;
             Logger.success(Logger.PURPLE + "Successfully loaded item template option (" + ITEM_TEMPLATE_OPTIONS.size() + " items)\n");
         }
     }
@@ -162,6 +164,7 @@ public class ItemRepository implements IItemRepository {
             offset += batchSize;
         }
         ITEM_TEMPLATES = Collections.unmodifiableList(next);
+        nro.server.Manager.ITEM_TEMPLATES = ITEM_TEMPLATES;
         Logger.success(Logger.RED + "Successfully loaded item template (" + ITEM_TEMPLATES.size() + " items)\n");
     }
 

@@ -92,12 +92,12 @@ public final class Manager {
     public static final List<nro.models.map.Map> MAPS = new ArrayList<>();
     private static final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(Runtime.getRuntime().availableProcessors());
     private static final ExecutorService executor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
-    public static final List<ItemOptionTemplate> ITEM_OPTION_TEMPLATES = ItemRepository.ITEM_OPTION_TEMPLATES;
+    public static volatile List<ItemOptionTemplate> ITEM_OPTION_TEMPLATES = ItemRepository.ITEM_OPTION_TEMPLATES;
     public static final List<RewardBlackBallTemplate> REWARD_BLACK_BALLS = ItemRepository.REWARD_BLACK_BALLS;
-    public static final Map<Short, List<ItemOption>> ITEM_TEMPLATE_OPTIONS = ItemRepository.ITEM_TEMPLATE_OPTIONS;
+    public static volatile Map<Short, List<ItemOption>> ITEM_TEMPLATE_OPTIONS = ItemRepository.ITEM_TEMPLATE_OPTIONS;
     public static final List<ArrHead2Frames> ARR_HEAD_2_FRAMES = SkillAndClassRepository.ARR_HEAD_2_FRAMES;
     public static final Map<String, Byte> IMAGES_BY_NAME = SkillAndClassRepository.IMAGES_BY_NAME;
-    public static final List<ItemTemplate> ITEM_TEMPLATES = ItemRepository.ITEM_TEMPLATES;
+    public static volatile List<ItemTemplate> ITEM_TEMPLATES = ItemRepository.ITEM_TEMPLATES;
     public static final List<MobTemplate> MOB_TEMPLATES = MapRepository.MOB_TEMPLATES;
     public static final List<NpcTemplate> NPC_TEMPLATES = MapRepository.NPC_TEMPLATES;
     public static final List<TaskMain> TASKS = TaskRepository.TASKS;

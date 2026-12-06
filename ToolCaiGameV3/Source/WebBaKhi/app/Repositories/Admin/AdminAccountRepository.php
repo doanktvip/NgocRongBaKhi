@@ -114,7 +114,7 @@ class AdminAccountRepository
             if (!$row) {
                 return 'not_found';
             }
-            if ((int) ($row['server_login'] ?? -1) > 0) {
+            if ($column === 'vnd' && (int) ($row['server_login'] ?? -1) > 0) {
                 return 'online';
             }
 

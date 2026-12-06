@@ -4122,3 +4122,10 @@
 - **`GameServerBridge.php`**: Tạo mới với HMAC-SHA256 (`X-Admin-Secret`, `X-Admin-Timestamp`, `X-Admin-Signature`), `callServer()`, `broadcastAllActiveServers()`.
 - **6 Admin Controller** (`AdminItem`, `AdminGiftcode`, `AdminServer`, `AdminAccount`, `AdminContent`, `AdminTransfer`): Đã nối đồng bộ live sau khi lưu DB, giữ an toàn khi Game Server tắt.
 - **Nghiệm thu**: `php -l` toàn bộ `app/` đạt **0** lỗi; `config/app.json` đạt `JSON_OK`.
+
+### [2026-12-06] Vá 3 lỗi nghiêm trọng sau Wave 0–5 (`NroBaKhi` & `WebBaKhi`)
+- **`Manager.java` & `ItemRepository.java`**: Đổi `ITEM_OPTION_TEMPLATES`, `ITEM_TEMPLATE_OPTIONS`, `ITEM_TEMPLATES` sang `volatile` và đồng bộ gán lại tham chiếu trên `Manager` sau mỗi lần nạp/reload.
+- **`AdminServerRepository.php` & `AdminServerController.php`**: `toggleMaintenance()` trả về `?int` (`0`/`1`), chỉ gọi API bảo trì khi `$newState === 1`.
+- **`AdminAccountRepository.php` & `AdminAccountController.php`**: Cho phép cộng/trừ `hong_ngoc` trực tiếp DB khi online, chỉ gọi `sync-account` khi `$currency === 'vnd'` và ghi `Logger::warning`.
+- **`AdminTransferRepository.php` & `AdminTransferController.php`**: Thêm `findPendingWithAccount()` & `markApprovedAfterOnlineVndSync()` để duyệt giao dịch nạp khi tài khoản đang online qua `GameServerBridge` mà không cộng đúp `vnd`.
+- **Nghiệm thu**: `compile_check.bat` đạt `[COMPILE_SUCCESS]`; `php -l` 6 file PHP đạt **0** lỗi.

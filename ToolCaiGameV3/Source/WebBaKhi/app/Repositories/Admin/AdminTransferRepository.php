@@ -125,4 +125,62 @@ class AdminTransferRepository
 
         return $stmt->rowCount() > 0;
     }
+
+    public static function findPendingWithAccount(int $id): ?array
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare(
+            'SELECT bt.id, bt.account_id, bt.amount, bt.hong_ngoc_nhan, bt.status, bt.is_credited,
+                    COALESCE(a.server_login, -1) AS server_login
+             FROM bank_transfers bt
+             LEFT JOIN account a ON a.id = bt.account_id
+             WHERE bt.id = ?
+             LIMIT 1'
+        );
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+
+        return is_array($row) ? $row : null;
+    }
+
+    public static function markApprovedAfterOnlineVndSync(int $id): string
+    {
+        return Database::transaction(function (PDO $pdo) use ($id): string {
+            $txStmt = $pdo->prepare(
+                'SELECT id, account_id, amount, hong_ngoc_nhan, status, is_credited
+                 FROM bank_transfers
+                 WHERE id = ?
+                 LIMIT 1
+                 FOR UPDATE'
+            );
+            $txStmt->execute([$id]);
+            $tx = $txStmt->fetch();
+            if (!$tx) {
+                return 'not_found';
+            }
+            if ((int) $tx['status'] !== 0 || (int) $tx['is_credited'] === 1) {
+                return 'already_processed';
+            }
+
+            $accountId    = (int) $tx['account_id'];
+            $amount       = max(0, (int) $tx['amount']);
+            $hongNgocNhan = max(0, (int) $tx['hong_ngoc_nhan']);
+
+            $updAcc = $pdo->prepare(
+                'UPDATE account
+                 SET tongnap = tongnap + ?, hong_ngoc = hong_ngoc + ?
+                 WHERE id = ?'
+            );
+            $updAcc->execute([$amount, $hongNgocNhan, $accountId]);
+
+            $updTx = $pdo->prepare(
+                'UPDATE bank_transfers
+                 SET status = 1, is_credited = 1
+                 WHERE id = ? AND status = 0 AND is_credited = 0'
+            );
+            $updTx->execute([$id]);
+
+            return $updTx->rowCount() > 0 ? 'ok' : 'already_processed';
+        });
+    }
 }
