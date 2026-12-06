@@ -53,12 +53,14 @@ class Database
     public static function getServers(bool $onlyActive = true): array
     {
         try {
-            $pdo = self::getInstance();
-            $sql = $onlyActive
-                ? 'SELECT id, name, ip, port, db_name, exp_rate, is_active, is_maintenance FROM servers WHERE is_active = 1 ORDER BY sort_order ASC, id ASC'
-                : 'SELECT id, name, ip, port, db_name, exp_rate, is_active, is_maintenance FROM servers ORDER BY sort_order ASC, id ASC';
-            $stmt = $pdo->query($sql);
-            return $stmt ? ($stmt->fetchAll() ?: []) : [];
+            return FileCache::remember($onlyActive ? 'servers:active' : 'servers:all', 300, static function () use ($onlyActive): array {
+                $pdo = self::getInstance();
+                $sql = $onlyActive
+                    ? 'SELECT id, name, ip, port, db_name, exp_rate, is_active, is_maintenance FROM servers WHERE is_active = 1 ORDER BY sort_order ASC, id ASC'
+                    : 'SELECT id, name, ip, port, db_name, exp_rate, is_active, is_maintenance FROM servers ORDER BY sort_order ASC, id ASC';
+                $stmt = $pdo->query($sql);
+                return $stmt ? ($stmt->fetchAll() ?: []) : [];
+            });
         } catch (Throwable $e) {
             Logger::warning('Không thể đọc bảng servers: ' . $e->getMessage());
             return [];
@@ -76,11 +78,13 @@ class Database
 
         try {
             $commonPdo = self::getInstance();
-            $stmt = $commonPdo->prepare(
-                'SELECT db_host, db_port, db_name, db_user, db_pass FROM servers WHERE id = ? LIMIT 1'
-            );
-            $stmt->execute([$serverId]);
-            $row = $stmt->fetch();
+            $row = FileCache::remember("servers:config:{$serverId}", 300, static function () use ($commonPdo, $serverId) {
+                $stmt = $commonPdo->prepare(
+                    'SELECT db_host, db_port, db_name, db_user, db_pass FROM servers WHERE id = ? LIMIT 1'
+                );
+                $stmt->execute([$serverId]);
+                return $stmt->fetch();
+            });
 
             if (!is_array($row) || empty($row['db_name'])) {
                 throw new \RuntimeException("Không tìm thấy cấu hình CSDL cho máy chủ #{$serverId}");
@@ -110,6 +114,44 @@ class Database
         } catch (Throwable $e) {
             Logger::warning("Không thể kết nối DB riêng cho server #{$serverId}: " . $e->getMessage());
             throw new \RuntimeException("Không thể kết nối CSDL máy chủ #{$serverId}", 0, $e);
+        }
+    }
+
+    /**
+     * Xóa cache danh sách và cấu hình máy chủ.
+     */
+    public static function forgetServerCache(?int $serverId = null): void
+    {
+        FileCache::forget('servers:active');
+        FileCache::forget('servers:all');
+        if ($serverId !== null) {
+            FileCache::forget("servers:config:{$serverId}");
+        }
+    }
+
+    /**
+     * Bọc thực thi callback trong transaction trên DB riêng của máy chủ.
+     */
+    public static function serverTransaction(int $serverId, callable $fn)
+    {
+        $pdo = self::serverConnection($serverId);
+        $isExisting = $pdo->inTransaction();
+
+        if (!$isExisting) {
+            $pdo->beginTransaction();
+        }
+
+        try {
+            $result = $fn($pdo);
+            if (!$isExisting) {
+                $pdo->commit();
+            }
+            return $result;
+        } catch (Throwable $e) {
+            if (!$isExisting && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
         }
     }
 

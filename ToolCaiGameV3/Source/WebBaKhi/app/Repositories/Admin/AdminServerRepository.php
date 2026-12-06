@@ -27,6 +27,7 @@ class AdminServerRepository
              WHERE id = ?'
         );
         $stmt->execute([$name, $expRate, $maxPlayer, $sortOrder, $apiHost, $apiPort, $id]);
+        Database::forgetServerCache($id);
 
         return $stmt->rowCount() > 0;
     }
@@ -36,6 +37,7 @@ class AdminServerRepository
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare('UPDATE servers SET is_active = IF(is_active = 1, 0, 1) WHERE id = ?');
         $stmt->execute([$id]);
+        Database::forgetServerCache($id);
 
         return $stmt->rowCount() > 0;
     }
@@ -52,6 +54,7 @@ class AdminServerRepository
         $sel = $pdo->prepare('SELECT is_maintenance FROM servers WHERE id = ? LIMIT 1');
         $sel->execute([$id]);
         $val = $sel->fetchColumn();
+        Database::forgetServerCache($id);
         return $val !== false ? (int) $val : null;
     }
 }

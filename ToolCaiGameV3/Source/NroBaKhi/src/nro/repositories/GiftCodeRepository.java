@@ -82,45 +82,15 @@ public final class GiftCodeRepository implements IGiftCodeRepository {
     }
 
     @Override
-    public void updateCountLeft(int id, int countLeft) {
+    public boolean updateCountLeft(int id) {
         try {
-            LocalManager.executeCommonUpdate("UPDATE giftcode SET count_left = ? WHERE id = ?", countLeft, id);
+            int updated = LocalManager.executeCommonUpdate(
+                    "UPDATE giftcode SET count_left = count_left - 1 WHERE id = ? AND count_left > 0",
+                    id);
+            return updated > 0;
         } catch (Exception e) {
             Logger.logException(GiftCodeRepository.class, e, "Lỗi cập nhật count_left cho giftcode id=" + id);
-        }
-    }
-
-    @Override
-    public long pollLatestRequestId(long lastReloadId) {
-        try (Connection con = LocalManager.getConnection();
-             PreparedStatement ps = con.prepareStatement("SELECT id FROM giftcode_reload_request WHERE id > ? ORDER BY id DESC LIMIT 1")) {
-            ps.setLong(1, lastReloadId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getLong(1);
-                }
-            }
-        } catch (SQLException e) {
-            // Web page creates the signal table on first update request
-            if (!"42S02".equals(e.getSQLState())) {
-                Logger.logException(GiftCodeRepository.class, e);
-            }
-        } catch (Exception e) {
-            Logger.logException(GiftCodeRepository.class, e);
-        }
-        return -1L;
-    }
-
-    @Override
-    public void acknowledgeReload(long requestId, int count) {
-        try (Connection con = LocalManager.getConnection();
-             PreparedStatement ack = con.prepareStatement(
-                     "UPDATE giftcode_reload_request SET loaded_at = NOW(), code_count = ? WHERE id <= ? AND loaded_at IS NULL")) {
-            ack.setInt(1, count);
-            ack.setLong(2, requestId);
-            ack.executeUpdate();
-        } catch (Exception e) {
-            Logger.logException(GiftCodeRepository.class, e, "Lỗi acknowledge reload giftcode request: " + requestId);
+            return false;
         }
     }
 }

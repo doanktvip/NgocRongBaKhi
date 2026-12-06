@@ -102,20 +102,19 @@ public class EventRepository implements IEventRepository {
     }
 
     /**
-     * Kiểm tra trạng thái kích hoạt của một sự kiện
+     * Kiểm tra trạng thái kích hoạt của một sự kiện từ RAM (EventManager)
      */
     public boolean isEventActive(String eventName) {
-        try (Connection con = LocalManager.getCommonConnection();
-             PreparedStatement ps = con.prepareStatement("SELECT is_active FROM `event` WHERE `name` = ?")) {
-            ps.setString(1, eventName);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getInt("is_active") == 1;
-                }
-            }
-        } catch (Exception e) {
-            Logger.logException(EventRepository.class, e, "Lỗi kiểm tra event active: " + eventName);
+        if (eventName == null) {
+            return false;
         }
-        return false;
+        return switch (eventName) {
+            case "international_womens_day" -> EventManager.INTERNATIONAL_WOMANS_DAY;
+            case "luna_new_year" -> EventManager.LUNNAR_NEW_YEAR;
+            case "christ_mas" -> EventManager.CHRISTMAS;
+            case "hung_vuong" -> EventManager.HUNG_VUONG;
+            case "trung_thu" -> EventManager.TRUNG_THU;
+            default -> false;
+        };
     }
 }

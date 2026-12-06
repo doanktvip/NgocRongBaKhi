@@ -27,48 +27,30 @@ class RankingRepository
         return self::remember("power_s{$serverId}_l{$limit}", static function () use ($serverId, $limit): array {
             $bannedMap = self::getBannedAccountMap();
 
+            $pdo = Database::serverConnection($serverId);
+            $fetchLimit = $limit + count($bannedMap);
+
             try {
-                $pdo = Database::serverConnection($serverId);
-                $stmt = $pdo->query(
-                    "SELECT id, account_id, name, gender, power_updated_at, pet,
-                            CAST(JSON_UNQUOTE(JSON_EXTRACT(data_point, '\$[1]')) AS UNSIGNED) AS power
-                     FROM player"
+                $stmt = $pdo->prepare(
+                    'SELECT id, account_id, name, gender, power_updated_at, total_power
+                     FROM player
+                     ORDER BY total_power DESC, power_updated_at ASC, id ASC
+                     LIMIT ?'
                 );
-                $rows = $stmt ? ($stmt->fetchAll() ?: []) : [];
+                $stmt->bindValue(1, $fetchLimit, PDO::PARAM_INT);
+                $stmt->execute();
+                $rows = $stmt->fetchAll() ?: [];
 
-                $filtered = [];
-                foreach ($rows as $row) {
-                    $accId = (int) ($row['account_id'] ?? 0);
-                    if (isset($bannedMap[$accId])) {
-                        continue;
-                    }
-                    $selfPower = max(0, (int) ($row['power'] ?? 0));
-                    $petPower  = PlayerJsonParser::extractPetPower($row['pet'] ?? null);
-                    $row['power']            = $selfPower;
-                    $row['pet_power']        = $petPower;
-                    $row['total_power']      = $selfPower + $petPower;
+                $filtered = self::filterBannedAndSlice($rows, $bannedMap, $limit);
+                foreach ($filtered as &$row) {
+                    $row['total_power'] = max(0, (int) ($row['total_power'] ?? 0));
+                    $row['power'] = $row['total_power'];
+                    $row['pet_power'] = 0;
                     $row['power_updated_at'] = max(0, (int) ($row['power_updated_at'] ?? 0));
-                    unset($row['pet']);
-                    $filtered[] = $row;
                 }
+                unset($row);
 
-                usort($filtered, static function (array $a, array $b): int {
-                    $cmp = $b['total_power'] <=> $a['total_power'];
-                    if ($cmp !== 0) {
-                        return $cmp;
-                    }
-                    $hasA = $a['power_updated_at'] > 0 ? 0 : 1;
-                    $hasB = $b['power_updated_at'] > 0 ? 0 : 1;
-                    if ($hasA !== $hasB) {
-                        return $hasA <=> $hasB;
-                    }
-                    if ($a['power_updated_at'] !== $b['power_updated_at']) {
-                        return $a['power_updated_at'] <=> $b['power_updated_at'];
-                    }
-                    return ((int) $a['id']) <=> ((int) $b['id']);
-                });
-
-                return array_slice($filtered, 0, $limit);
+                return $filtered;
             } catch (Throwable $e) {
                 Logger::warning("Lỗi truy vấn topPower server #{$serverId}: " . $e->getMessage());
                 return [];
@@ -91,18 +73,10 @@ class RankingRepository
             $pdo = Database::serverConnection($serverId);
             $fetchLimit = $limit + count($bannedMap);
             $stmt = $pdo->prepare(
-                "SELECT account_id, name, gender, firstTimeLogin,
-                        CAST(JSON_UNQUOTE(JSON_EXTRACT(data_task, '\$[0]')) AS UNSIGNED) AS task_id,
-                        CAST(JSON_UNQUOTE(JSON_EXTRACT(data_task, '\$[1]')) AS UNSIGNED) AS sub_task,
-                        CAST(JSON_UNQUOTE(JSON_EXTRACT(data_task, '\$[3]')) AS UNSIGNED) AS task_time
+                'SELECT account_id, name, gender, firstTimeLogin, task_id, sub_task, task_time
                  FROM player
-                 ORDER BY task_id DESC,
-                          sub_task DESC,
-                          CASE WHEN task_time > 0 THEN 0 ELSE 1 END ASC,
-                          task_time ASC,
-                          firstTimeLogin ASC,
-                          id ASC
-                 LIMIT ?"
+                 ORDER BY task_id DESC, sub_task DESC, task_time ASC, id ASC
+                 LIMIT ?'
             );
             $stmt->bindValue(1, $fetchLimit, PDO::PARAM_INT);
             $stmt->execute();
@@ -235,18 +209,20 @@ class RankingRepository
      */
     private static function getBannedAccountMap(): array
     {
-        try {
-            $pdo = Database::getInstance();
-            $stmt = $pdo->query('SELECT id FROM account WHERE ban = 1 OR is_admin = 1');
-            $ids = $stmt ? ($stmt->fetchAll(PDO::FETCH_COLUMN) ?: []) : [];
-            $map = [];
-            foreach ($ids as $id) {
-                $map[(int) $id] = true;
+        return FileCache::remember('accounts:banned_map', 300, static function (): array {
+            try {
+                $pdo = Database::getInstance();
+                $stmt = $pdo->query('SELECT id FROM account WHERE ban = 1 OR is_admin = 1');
+                $ids = $stmt ? ($stmt->fetchAll(PDO::FETCH_COLUMN) ?: []) : [];
+                $map = [];
+                foreach ($ids as $id) {
+                    $map[(int) $id] = true;
+                }
+                return $map;
+            } catch (Throwable) {
+                return [];
             }
-            return $map;
-        } catch (Throwable) {
-            return [];
-        }
+        });
     }
 
     /**
@@ -254,18 +230,20 @@ class RankingRepository
      */
     private static function getTaskNameMap(): array
     {
-        try {
-            $pdo = Database::getInstance();
-            $stmt = $pdo->query('SELECT id, NAME FROM task_main_template');
-            $rows = $stmt ? ($stmt->fetchAll() ?: []) : [];
-            $map = [];
-            foreach ($rows as $r) {
-                $map[(int) $r['id']] = (string) $r['NAME'];
+        return FileCache::remember('ranking:task_main_map', 86400, static function (): array {
+            try {
+                $pdo = Database::getInstance();
+                $stmt = $pdo->query('SELECT id, NAME FROM task_main_template');
+                $rows = $stmt ? ($stmt->fetchAll() ?: []) : [];
+                $map = [];
+                foreach ($rows as $r) {
+                    $map[(int) $r['id']] = (string) $r['NAME'];
+                }
+                return $map;
+            } catch (Throwable) {
+                return [];
             }
-            return $map;
-        } catch (Throwable) {
-            return [];
-        }
+        });
     }
 
     /**
@@ -273,19 +251,21 @@ class RankingRepository
      */
     private static function getSubTaskNameMap(): array
     {
-        try {
-            $pdo = Database::getInstance();
-            $stmt = $pdo->query('SELECT task_main_id, step, name FROM task_sub_template');
-            $rows = $stmt ? ($stmt->fetchAll() ?: []) : [];
-            $map = [];
-            foreach ($rows as $r) {
-                $key = ((int) $r['task_main_id']) . ':' . ((int) $r['step']);
-                $map[$key] = (string) $r['name'];
+        return FileCache::remember('ranking:task_sub_map', 86400, static function (): array {
+            try {
+                $pdo = Database::getInstance();
+                $stmt = $pdo->query('SELECT task_main_id, step, name FROM task_sub_template');
+                $rows = $stmt ? ($stmt->fetchAll() ?: []) : [];
+                $map = [];
+                foreach ($rows as $r) {
+                    $key = ((int) $r['task_main_id']) . ':' . ((int) $r['step']);
+                    $map[$key] = (string) $r['name'];
+                }
+                return $map;
+            } catch (Throwable) {
+                return [];
             }
-            return $map;
-        } catch (Throwable) {
-            return [];
-        }
+        });
     }
 
     private static function filterBannedAndSlice(array $rows, array $bannedMap, int $limit): array
@@ -385,33 +365,35 @@ class RankingRepository
                 return ['rank' => (int) $cntStmt->fetchColumn(), 'row' => $me, 'in_top' => false];
             }
 
+            $bannedMap = self::getBannedAccountMap();
+            if (isset($bannedMap[$accountId])) {
+                return [];
+            }
+
             $pdo = Database::serverConnection($serverId);
             if ($tab === 'power') {
                 $stmt = $pdo->prepare(
-                    "SELECT id, account_id, name, gender,
-                            CAST(JSON_UNQUOTE(JSON_EXTRACT(data_point, '\$[1]')) AS UNSIGNED) AS power
-                     FROM player WHERE account_id = ? LIMIT 1"
+                    'SELECT id, account_id, name, gender, total_power
+                     FROM player WHERE account_id = ? LIMIT 1'
                 );
                 $stmt->execute([$accountId]);
                 $me = $stmt->fetch();
                 if (!$me) {
                     return [];
                 }
-                $myPower = max(0, (int) ($me['power'] ?? 0));
+                $myPower = max(0, (int) ($me['total_power'] ?? 0));
                 $me['total_power'] = $myPower;
+                $me['power'] = $myPower;
                 $cntStmt = $pdo->prepare(
-                    "SELECT COUNT(*) + 1 FROM player
-                     WHERE CAST(JSON_UNQUOTE(JSON_EXTRACT(data_point, '\$[1]')) AS UNSIGNED) > ?"
+                    'SELECT COUNT(*) + 1 FROM player WHERE total_power > ?'
                 );
                 $cntStmt->execute([$myPower]);
                 return ['rank' => (int) $cntStmt->fetchColumn(), 'row' => $me, 'in_top' => false];
             }
 
             $stmt = $pdo->prepare(
-                "SELECT account_id, name, gender,
-                        CAST(JSON_UNQUOTE(JSON_EXTRACT(data_task, '\$[0]')) AS UNSIGNED) AS task_id,
-                        CAST(JSON_UNQUOTE(JSON_EXTRACT(data_task, '\$[1]')) AS UNSIGNED) AS sub_task
-                 FROM player WHERE account_id = ? LIMIT 1"
+                'SELECT account_id, name, gender, task_id, sub_task
+                 FROM player WHERE account_id = ? LIMIT 1'
             );
             $stmt->execute([$accountId]);
             $me = $stmt->fetch();
@@ -421,10 +403,8 @@ class RankingRepository
             $tid = (int) ($me['task_id'] ?? 0);
             $sub = (int) ($me['sub_task'] ?? 0);
             $cntStmt = $pdo->prepare(
-                "SELECT COUNT(*) + 1 FROM player
-                 WHERE CAST(JSON_UNQUOTE(JSON_EXTRACT(data_task, '\$[0]')) AS UNSIGNED) > ?
-                    OR (CAST(JSON_UNQUOTE(JSON_EXTRACT(data_task, '\$[0]')) AS UNSIGNED) = ?
-                        AND CAST(JSON_UNQUOTE(JSON_EXTRACT(data_task, '\$[1]')) AS UNSIGNED) > ?)"
+                'SELECT COUNT(*) + 1 FROM player
+                 WHERE task_id > ? OR (task_id = ? AND sub_task > ?)'
             );
             $cntStmt->execute([$tid, $tid, $sub]);
             return ['rank' => (int) $cntStmt->fetchColumn(), 'row' => $me, 'in_top' => false];

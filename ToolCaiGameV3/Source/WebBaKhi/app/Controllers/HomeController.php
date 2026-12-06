@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Core\Database;
+use App\Core\FileCache;
 use App\Core\Logger;
 use App\Core\Paginator;
 use App\Core\Request;
@@ -25,8 +26,12 @@ class HomeController extends Controller
         try {
             $postsResult = PostRepository::paginatePublished($page, $perPage);
             $pdo = Database::getInstance();
-            $events = $pdo->query('SELECT name, title FROM event WHERE is_active = 1 ORDER BY id ASC')->fetchAll() ?: [];
-            $notifies = $pdo->query('SELECT id, name, text FROM notify ORDER BY id DESC LIMIT 5')->fetchAll() ?: [];
+            $events = FileCache::remember('home:events', 300, static function () use ($pdo): array {
+                return $pdo->query('SELECT name, title FROM event WHERE is_active = 1 ORDER BY id ASC')->fetchAll() ?: [];
+            });
+            $notifies = FileCache::remember('home:notifies', 300, static function () use ($pdo): array {
+                return $pdo->query('SELECT id, name, text FROM notify ORDER BY id DESC LIMIT 5')->fetchAll() ?: [];
+            });
         } catch (Throwable $e) {
             Logger::warning('Lỗi nạp dữ liệu trang chủ: ' . $e->getMessage());
         }

@@ -39,17 +39,26 @@ public class GiftCodeManager {
                     Service.gI().sendThongBaoOK(player, "Cần tối thiểu " + giftCode.detail.size() + " ô hành trang trống");
                     return null;
                 }
-                giftCode.countLeft -= 1;
+                if (giftCode.countLeft != -1) {
+                    if (!GiftCodeRepository.gI().updateCountLeft(giftCode.id)) {
+                        giftCode.countLeft = 0;
+                        Service.gI().sendThongBaoOK(player, "Giftcode đã hết lượt sử dụng!");
+                        return null;
+                    }
+                    giftCode.countLeft -= 1;
+                }
                 player.giftCode.add(code);
-                updateGiftCode(giftCode);
                 return giftCode;
             }
         }
         return null;
     }
 
-    public void updateGiftCode(GiftCode giftcode) {
-        GiftCodeRepository.gI().updateCountLeft(giftcode.id, giftcode.countLeft);
+    public boolean updateGiftCode(GiftCode giftcode) {
+        if (giftcode.countLeft == -1) {
+            return true;
+        }
+        return GiftCodeRepository.gI().updateCountLeft(giftcode.id);
     }
 
     public synchronized void checkInfomationGiftCode(Player p) {

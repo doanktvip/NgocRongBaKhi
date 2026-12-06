@@ -458,6 +458,26 @@ public class PlayerRepository implements IPlayerRepository {
         }
         long st = System.currentTimeMillis();
         try {
+            long totalPower = extractSelfPower(s.point()) + extractPetPower(s.pet());
+            int taskId = 0;
+            int subTask = 0;
+            long taskTime = 0L;
+            try {
+                Object parsedTask = JSONValue.parse(s.task());
+                if (parsedTask instanceof JSONArray arr) {
+                    if (arr.size() > 0 && arr.get(0) != null) {
+                        taskId = Integer.parseInt(String.valueOf(arr.get(0)));
+                    }
+                    if (arr.size() > 1 && arr.get(1) != null) {
+                        subTask = Integer.parseInt(String.valueOf(arr.get(1)));
+                    }
+                    if (arr.size() > 3 && arr.get(3) != null) {
+                        taskTime = Long.parseLong(String.valueOf(arr.get(3)));
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+
             String query = "update player set head = ?, have_tennis_space_ship = ?, "
                     + "clan_id = ?, data_inventory = ?, data_location = ?, data_point = ?, data_magic_tree = ?, "
                     + "items_body = ?, items_bag = ?, items_box = ?, items_box_caitrang = ?, items_box_lucky_round = ?, items_daban = ?, friends = ?, "
@@ -465,6 +485,7 @@ public class PlayerRepository implements IPlayerRepository {
                     + "data_black_ball = ?, data_side_task = ?, data_charm = ?, skills = ?, skills_shortcut = ?, notify = ?, "
                     + "baovetaikhoan = ?, data_card = ?, ruonggo = ?, vodaisinhtu = ?, data_luyentap = ?, data_clan_task = ?, "
                     + "`rank` = ?, data_achievement = ?, giftcode = ?, dataTaskBadges = ?, firstTimeLogin = ?, power_updated_at = ?, "
+                    + "total_power = ?, task_id = ?, sub_task = ?, task_time = ?, "
                     + "data_duahau_egg = ?, nhiem_vu_kol = ? where id = ?";
             LocalManager.executeUpdate(query,
                     s.head(),
@@ -505,6 +526,10 @@ public class PlayerRepository implements IPlayerRepository {
                     s.dataTaskBadges(),
                     s.firstTimeLogin(),
                     s.powerUpdatedAt(),
+                    totalPower,
+                    taskId,
+                    subTask,
+                    taskTime,
                     s.duaHauEgg(),
                     s.dataKol(),
                     s.playerId());
@@ -528,6 +553,40 @@ public class PlayerRepository implements IPlayerRepository {
         } catch (Exception e) {
             Logger.logException(PlayerRepository.class, e, "Lỗi save player " + s.playerName());
         }
+    }
+
+    private static long extractSelfPower(String pointJson) {
+        if (pointJson == null || pointJson.isEmpty()) {
+            return 0L;
+        }
+        try {
+            Object parsed = JSONValue.parse(pointJson);
+            if (parsed instanceof JSONArray arr && arr.size() > 1 && arr.get(1) != null) {
+                return Math.max(0L, Long.parseLong(String.valueOf(arr.get(1))));
+            }
+        } catch (Exception ignored) {
+        }
+        return 0L;
+    }
+
+    private static long extractPetPower(String petJson) {
+        if (petJson == null || petJson.isEmpty() || "[]".equals(petJson) || "null".equals(petJson)) {
+            return 0L;
+        }
+        try {
+            Object parsed = JSONValue.parse(petJson);
+            if (parsed instanceof JSONArray arr && arr.size() > 1 && arr.get(1) != null) {
+                Object pt = arr.get(1);
+                if (pt instanceof String str) {
+                    pt = JSONValue.parse(str);
+                }
+                if (pt instanceof JSONArray ptArr && ptArr.size() > 1 && ptArr.get(1) != null) {
+                    return Math.max(0L, Long.parseLong(String.valueOf(ptArr.get(1))));
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return 0L;
     }
 
     public static void updatePlayer(Player player) {

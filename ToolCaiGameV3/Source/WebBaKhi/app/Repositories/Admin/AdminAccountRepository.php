@@ -88,6 +88,7 @@ class AdminAccountRepository
              WHERE id = ? AND is_admin = 0'
         );
         $stmt->execute([$id]);
+        \App\Core\FileCache::forget('accounts:banned_map');
 
         return $stmt->rowCount() > 0;
     }
@@ -97,6 +98,7 @@ class AdminAccountRepository
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare('UPDATE account SET active = IF(active = 1, 0, 1) WHERE id = ?');
         $stmt->execute([$id]);
+        \App\Core\FileCache::forget('accounts:banned_map');
 
         return $stmt->rowCount() > 0;
     }
@@ -140,6 +142,7 @@ class AdminAccountRepository
              WHERE id = ? AND is_admin = 0 AND server_login <= 0'
         );
         $stmt->execute([$id]);
+        \App\Core\FileCache::forget('accounts:banned_map');
 
         return $stmt->rowCount() > 0;
     }

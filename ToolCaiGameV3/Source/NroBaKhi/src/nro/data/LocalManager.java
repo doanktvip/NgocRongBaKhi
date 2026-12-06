@@ -30,7 +30,7 @@ public class LocalManager {
 
     static {
         loadProperties();
-        commonDs = new HikariDataSource(createConfig("CommonPool", DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD));
+        commonDs = new HikariDataSource(createCommonConfig("CommonPool", DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD));
         serverDs = initServerDataSource();
     }
 
@@ -85,7 +85,7 @@ public class LocalManager {
                     String svPass = rs.getString("db_pass");
                     if (svDb != null && !svDb.trim().isEmpty() && !svDb.equalsIgnoreCase(DB_NAME)) {
                         Logger.log(Logger.GREEN, "Init ServerPool [sv=" + SERVER_ID + "] -> " + svDb + "\n");
-                        return new HikariDataSource(createConfig(
+                        return new HikariDataSource(createServerConfig(
                                 "ServerPool-" + SERVER_ID,
                                 svHost != null && !svHost.isEmpty() ? svHost : DB_HOST,
                                 !"0".equals(svPort) ? svPort : DB_PORT,
@@ -94,12 +94,13 @@ public class LocalManager {
                                 svPass != null ? svPass : DB_PASSWORD
                         ));
                     }
+                    throw new IllegalStateException("Cấu hình bảng `servers` cho sv=" + SERVER_ID + " không hợp lệ hoặc trùng DB common (" + svDb + ").");
                 }
+                throw new IllegalStateException("Không tìm thấy cấu hình server id=" + SERVER_ID + " trong bảng `servers`.");
             }
         } catch (SQLException e) {
-            Logger.log(Logger.YELLOW, "Không đọc được bảng `servers` (dùng chung commonDs làm fallback): " + e.getMessage() + "\n");
+            throw new IllegalStateException("Không đọc được bảng `servers` cho sv=" + SERVER_ID + ": " + e.getMessage(), e);
         }
-        return commonDs;
     }
 
     private static void loadProperties() {
@@ -221,22 +222,39 @@ public class LocalManager {
         }
     }
 
-    private static HikariConfig createConfig(String poolName, String host, String port, String databaseName, String user, String password) {
+    private static HikariConfig createCommonConfig(String poolName, String host, String port, String databaseName, String user, String password) {
+        int commonMin = Math.max(1, Math.min(2, MIN_CONN));
+        int commonMax = Math.max(4, Math.min(8, MAX_CONN));
+        HikariConfig config = createBaseConfig(poolName, host, port, databaseName, user, password, commonMin, commonMax);
+        return config;
+    }
+
+    private static HikariConfig createServerConfig(String poolName, String host, String port, String databaseName, String user, String password) {
+        int serverMin = Math.max(2, MIN_CONN);
+        int serverMax = Math.max(serverMin, MAX_CONN);
+        HikariConfig config = createBaseConfig(poolName, host, port, databaseName, user, password, serverMin, serverMax);
+        config.addDataSourceProperty("rewriteBatchedStatements", "true");
+        return config;
+    }
+
+    private static HikariConfig createBaseConfig(String poolName, String host, String port, String databaseName, String user, String password, int minIdle, int maxPoolSize) {
         HikariConfig config = new HikariConfig();
         config.setDriverClassName(DRIVER);
         config.setJdbcUrl(String.format("jdbc:mysql://%s:%s/%s?useUnicode=yes&characterEncoding=UTF-8",
                 host, port, databaseName));
         config.setUsername(user);
         config.setPassword(password);
-        config.setMinimumIdle(MIN_CONN);
-        config.setMaximumPoolSize(MAX_CONN);
+        config.setMinimumIdle(minIdle);
+        config.setMaximumPoolSize(maxPoolSize);
         config.setMaxLifetime(MAX_LIFE_TIME);
         config.setConnectionTimeout(10000);
         config.setLeakDetectionThreshold(30000);
         config.setPoolName(poolName);
         config.setIdleTimeout(60000);
-        config.addDataSourceProperty("cachePrepStmts", "false");
-        config.addDataSourceProperty("useServerPrepStmts", "false");
+        config.addDataSourceProperty("cachePrepStmts", "true");
+        config.addDataSourceProperty("prepStmtCacheSize", "250");
+        config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
+        config.addDataSourceProperty("useServerPrepStmts", "true");
         return config;
     }
 }

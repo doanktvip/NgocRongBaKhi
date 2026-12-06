@@ -54,20 +54,6 @@ INSERT INTO `clan` (`id`, `NAME`, `NAME_2`, `slogan`, `img_id`, `power_point`, `
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `giftcode_reload_request`
---
-
-DROP TABLE IF EXISTS `giftcode_reload_request`;
-CREATE TABLE `giftcode_reload_request` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `requested_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `loaded_at` datetime DEFAULT NULL,
-  `code_count` int(11) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
 -- Cấu trúc bảng cho bảng `history_transaction`
 --
 
@@ -103,6 +89,10 @@ CREATE TABLE `player` (
   `create_time` timestamp NOT NULL DEFAULT current_timestamp(),
   `firstTimeLogin` timestamp NOT NULL DEFAULT current_timestamp(),
   `power_updated_at` bigint(20) NOT NULL DEFAULT 0,
+  `total_power` bigint(20) NOT NULL DEFAULT 0,
+  `task_id` int(11) NOT NULL DEFAULT 0,
+  `sub_task` int(11) NOT NULL DEFAULT 0,
+  `task_time` bigint(20) NOT NULL DEFAULT 0,
   `data_location` varchar(255) NOT NULL DEFAULT '[0,0,0]' COMMENT 'Tọa độ [map_id, x, y]',
   `data_point` text NOT NULL COMMENT 'Chỉ số 14 phần tử [limitPower, power, tiemNang, stamina, maxStamina, hpg, mpg, dameg, defg, critg, critdragon, nangDong, hp, mp]',
   `data_inventory` text NOT NULL COMMENT 'Tiền tệ [gold, gem, ruby, coupon, diem_san_boss]',
@@ -173,20 +163,6 @@ CREATE TABLE `shop_ky_gui` (
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `shop_reload_request`
---
-
-DROP TABLE IF EXISTS `shop_reload_request`;
-CREATE TABLE `shop_reload_request` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `requested_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `loaded_at` datetime DEFAULT NULL,
-  `shop_count` int(11) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
 -- Cấu trúc bảng cho bảng `super_rank`
 --
 
@@ -227,12 +203,6 @@ ALTER TABLE `clan`
   ADD PRIMARY KEY (`id`) USING BTREE;
 
 --
--- Chỉ mục cho bảng `giftcode_reload_request`
---
-ALTER TABLE `giftcode_reload_request`
-  ADD PRIMARY KEY (`id`);
-
---
 -- Chỉ mục cho bảng `history_transaction`
 --
 ALTER TABLE `history_transaction`
@@ -246,19 +216,15 @@ ALTER TABLE `player`
   ADD PRIMARY KEY (`id`) USING BTREE,
   ADD UNIQUE KEY `uk_player_name` (`name`) USING BTREE,
   ADD UNIQUE KEY `account_id` (`account_id`) USING BTREE,
-  ADD KEY `clan_id` (`clan_id`) USING BTREE;
+  ADD KEY `clan_id` (`clan_id`) USING BTREE,
+  ADD KEY `idx_player_power_rank` (`total_power` DESC, `power_updated_at` ASC, `id` ASC) USING BTREE,
+  ADD KEY `idx_player_task_rank` (`task_id` DESC, `sub_task` DESC, `task_time` ASC, `id` ASC) USING BTREE;
 
 --
 -- Chỉ mục cho bảng `shop_ky_gui`
 --
 ALTER TABLE `shop_ky_gui`
   ADD PRIMARY KEY (`id`) USING BTREE;
-
---
--- Chỉ mục cho bảng `shop_reload_request`
---
-ALTER TABLE `shop_reload_request`
-  ADD PRIMARY KEY (`id`);
 
 --
 -- Chỉ mục cho bảng `super_rank`
@@ -273,12 +239,6 @@ ALTER TABLE `super_rank`
 --
 
 --
--- AUTO_INCREMENT cho bảng `giftcode_reload_request`
---
-ALTER TABLE `giftcode_reload_request`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
 -- AUTO_INCREMENT cho bảng `history_transaction`
 --
 ALTER TABLE `history_transaction`
@@ -289,12 +249,6 @@ ALTER TABLE `history_transaction`
 --
 ALTER TABLE `player`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1004;
-
---
--- AUTO_INCREMENT cho bảng `shop_reload_request`
---
-ALTER TABLE `shop_reload_request`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT cho bảng `super_rank`
