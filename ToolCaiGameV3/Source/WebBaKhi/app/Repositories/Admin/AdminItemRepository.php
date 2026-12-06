@@ -307,6 +307,15 @@ class AdminItemRepository
         return (int) $pdo->lastInsertId();
     }
 
+    public static function updateItemOption(int $itemId, int $rowId, int $optionId, int $param): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('UPDATE item_template_option SET option_id = ?, param = ? WHERE id = ? AND item_id = ?');
+        $stmt->execute([$optionId, $param, $rowId, $itemId]);
+
+        return $stmt->rowCount() >= 0;
+    }
+
     public static function deleteItemOption(int $itemId, int $rowId): bool
     {
         $pdo = Database::getInstance();

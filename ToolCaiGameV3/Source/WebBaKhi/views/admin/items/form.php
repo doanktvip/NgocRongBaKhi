@@ -124,67 +124,6 @@ $actionUrl = $isEdit
     </form>
 </div>
 
-<?php if ($isEdit): ?>
-    <div id="options" class="card">
-        <h2 class="card__title">Chỉ số mặc định (item_template_option)</h2>
-
-        <?php if (empty($options)): ?>
-            <p class="text-muted">Chưa có chỉ số mặc định nào.</p>
-        <?php else: ?>
-            <div class="table-wrap" style="margin-bottom: 16px;">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Option ID</th>
-                            <th>Mô tả chỉ số</th>
-                            <th>Param</th>
-                            <th>Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($options as $opt): ?>
-                            <?php
-                            $rawName = (string) ($opt['name'] ?? ('Option #' . (int) $opt['option_id']));
-                            $renderedName = str_replace('#', (string) (int) $opt['param'], $rawName);
-                            ?>
-                            <tr>
-                                <td class="tabular">#<?= (int) $opt['option_id'] ?></td>
-                                <td><?= e($renderedName) ?></td>
-                                <td class="tabular"><?= (int) $opt['param'] ?></td>
-                                <td>
-                                    <form method="POST" action="<?= e(url('/admin/items/' . (int) $item['id'] . '/options/' . (int) $opt['id'] . '/delete')) ?>" data-confirm="Xóa chỉ số này khỏi vật phẩm?">
-                                        <?= \App\Core\Csrf::field() ?>
-                                        <button class="btn btn--danger" type="submit" style="padding: 4px 8px; font-size: 0.78rem;">Xóa</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        <?php endif; ?>
-
-        <form method="POST" action="<?= e(url('/admin/items/' . (int) $item['id'] . '/options')) ?>" class="grid grid--3" style="gap: 10px; align-items: end;">
-            <?= \App\Core\Csrf::field() ?>
-            <div class="form-group">
-                <label class="form-label" for="opt-id">Chọn chỉ số</label>
-                <select id="opt-id" class="form-input" name="option_id" required>
-                    <?php foreach ($optionTemplates as $tpl): ?>
-                        <option value="<?= (int) $tpl['id'] ?>">#<?= (int) $tpl['id'] ?> &mdash; <?= e((string) $tpl['name']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="form-group">
-                <label class="form-label" for="opt-param">Giá trị (param)</label>
-                <input id="opt-param" class="form-input" type="number" name="param" required value="0">
-            </div>
-            <div>
-                <button class="btn btn--primary" type="submit">Thêm chỉ số</button>
-            </div>
-        </form>
-    </div>
-<?php endif; ?>
-
 <script>
 (function () {
     const iconInput = document.getElementById('f-icon-id');

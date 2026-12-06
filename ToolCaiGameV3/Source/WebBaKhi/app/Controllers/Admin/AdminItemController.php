@@ -43,8 +43,9 @@ class AdminItemController extends Controller
             'gender'         => $gender,
             'level'          => $level,
             'zoom'           => $zoom,
-            'iconConfigured' => $iconDir !== '' && is_dir($iconDir),
-            'paginator'      => $paginator,
+            'iconConfigured'  => $iconDir !== '' && is_dir($iconDir),
+            'optionTemplates' => AdminItemRepository::getAllOptionTemplates(),
+            'paginator'       => $paginator,
         ], 'layouts/admin');
     }
 
@@ -195,12 +196,20 @@ class AdminItemController extends Controller
         $param    = (int) Request::post('param', 0);
 
         if ($itemId < 0 || !AdminItemRepository::existsById($itemId)) {
+            if (Request::wantsJson()) {
+                $this->json(['ok' => false, 'message' => 'Không tìm thấy vật phẩm.'], 404);
+                return;
+            }
             Flash::error('Không tìm thấy vật phẩm.');
             $this->redirect('/admin/items');
             return;
         }
 
         if ($optionId < 0 || !AdminItemRepository::optionTemplateExists($optionId)) {
+            if (Request::wantsJson()) {
+                $this->json(['ok' => false, 'message' => 'Chỉ số (option_id) không tồn tại.'], 422);
+                return;
+            }
             Flash::error('Chỉ số (option_id) không tồn tại.');
             $this->redirect('/admin/items/' . $itemId . '/edit#options');
             return;
@@ -214,8 +223,48 @@ class AdminItemController extends Controller
             'admin'     => auth()['username'] ?? '',
         ]);
         $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/item-options');
+        if (Request::wantsJson()) {
+            $this->json([
+                'ok'      => true,
+                'message' => 'Đã thêm chỉ số mặc định. (' . $sync['message'] . ')',
+                'options' => AdminItemRepository::getOptionsForItem($itemId),
+            ]);
+            return;
+        }
         Flash::success('Đã thêm chỉ số mặc định. (' . $sync['message'] . ')');
         $this->redirect('/admin/items/' . $itemId . '/edit#options');
+    }
+
+    public function updateOption(string $id, string $optId): void
+    {
+        $itemId   = ctype_digit($id) ? (int) $id : -1;
+        $rowId    = ctype_digit($optId) ? (int) $optId : 0;
+        $optionId = (int) Request::post('option_id', -1);
+        $param    = (int) Request::post('param', 0);
+
+        if ($itemId < 0 || $rowId <= 0 || !AdminItemRepository::existsById($itemId)) {
+            $this->json(['ok' => false, 'message' => 'Thông tin không hợp lệ.'], 404);
+            return;
+        }
+        if ($optionId < 0) {
+            $this->json(['ok' => false, 'message' => 'Option ID không hợp lệ.'], 422);
+            return;
+        }
+
+        AdminItemRepository::updateItemOption($itemId, $rowId, $optionId, $param);
+        Logger::info('Admin cập nhật option vật phẩm', [
+            'item_id'   => $itemId,
+            'row_id'    => $rowId,
+            'option_id' => $optionId,
+            'param'     => $param,
+            'admin'     => auth()['username'] ?? '',
+        ]);
+        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/item-options');
+        $this->json([
+            'ok'      => true,
+            'message' => 'Đã cập nhật chỉ số. (' . $sync['message'] . ')',
+            'options' => AdminItemRepository::getOptionsForItem($itemId),
+        ]);
     }
 
     public function deleteOption(string $id, string $optId): void
@@ -224,6 +273,10 @@ class AdminItemController extends Controller
         $rowId  = ctype_digit($optId) ? (int) $optId : 0;
 
         if ($itemId < 0 || $rowId <= 0 || !AdminItemRepository::deleteItemOption($itemId, $rowId)) {
+            if (Request::wantsJson()) {
+                $this->json(['ok' => false, 'message' => 'Không tìm thấy chỉ số để xóa.'], 404);
+                return;
+            }
             Flash::error('Không tìm thấy chỉ số để xóa.');
         } else {
             Logger::info('Admin xóa option của vật phẩm', [
@@ -232,6 +285,14 @@ class AdminItemController extends Controller
                 'admin'   => auth()['username'] ?? '',
             ]);
             $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/item-options');
+            if (Request::wantsJson()) {
+                $this->json([
+                    'ok'      => true,
+                    'message' => 'Đã xóa chỉ số mặc định. (' . $sync['message'] . ')',
+                    'options' => AdminItemRepository::getOptionsForItem($itemId),
+                ]);
+                return;
+            }
             Flash::success('Đã xóa chỉ số mặc định. (' . $sync['message'] . ')');
         }
 
@@ -298,7 +359,10 @@ class AdminItemController extends Controller
             $this->json(['error' => 'Not found'], 404);
             return;
         }
-        $this->json(['item' => $item]);
+        $this->json([
+            'item'    => $item,
+            'options' => AdminItemRepository::getOptionsForItem($itemId),
+        ]);
     }
 
     public function partPreview(): void

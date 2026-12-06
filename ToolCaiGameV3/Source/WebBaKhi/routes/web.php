@@ -129,6 +129,7 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::post('/items/{id}/update', [AdminItemController::class, 'update'], [RateLimitMiddleware::sensitive()]);
     Router::post('/items/{id}/quick-update', [AdminItemController::class, 'quickUpdate'], [RateLimitMiddleware::sensitive()]);
     Router::post('/items/{id}/options', [AdminItemController::class, 'addOption'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/items/{id}/options/{optId}/update', [AdminItemController::class, 'updateOption'], [RateLimitMiddleware::sensitive()]);
     Router::post('/items/{id}/options/{optId}/delete', [AdminItemController::class, 'deleteOption'], [RateLimitMiddleware::sensitive()]);
     Router::get('/item-options', [AdminItemController::class, 'optionTemplates']);
 });

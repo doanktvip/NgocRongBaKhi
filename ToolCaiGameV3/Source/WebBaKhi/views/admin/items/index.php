@@ -203,6 +203,23 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                 <div><strong>Cộng dồn:</strong> <span id="detail-up"></span></div>
             </div>
         </div>
+
+        <div style="border-top: 1px solid var(--border); margin-top: 14px; padding-top: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <strong style="font-size: 0.9rem;">Chỉ số mặc định (item_template_option)</strong>
+                <span id="detail-opt-status" class="text-muted" style="font-size: 0.76rem;"></span>
+            </div>
+            <div id="detail-options-list" class="stack stack--sm" style="margin-bottom: 10px;"></div>
+            <form id="detail-add-option-form" style="display: flex; gap: 6px; align-items: center;">
+                <select id="detail-opt-select" class="form-input" style="flex: 1; min-width: 0; padding: 5px 8px; font-size: 0.8rem;" required>
+                    <?php foreach ($optionTemplates ?? [] as $tpl): ?>
+                        <option value="<?= (int) $tpl['id'] ?>">#<?= (int) $tpl['id'] ?> &mdash; <?= e((string) $tpl['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <input id="detail-opt-param" class="form-input" type="number" value="0" style="width: 72px; padding: 5px 8px; font-size: 0.8rem;" required>
+                <button class="btn btn--primary" type="submit" style="padding: 5px 10px; font-size: 0.8rem;">Thêm</button>
+            </form>
+        </div>
     </div>
 </aside>
 </div>
@@ -219,6 +236,11 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
     const ctx = canvas.getContext('2d');
     const detailBase = <?= json_encode(url('/admin/items/')) ?>;
     const partBase = <?= json_encode(url('/admin/items/part-preview')) ?>;
+    const csrfToken = <?= json_encode(\App\Core\Csrf::token()) ?>;
+    const optListEl = document.getElementById('detail-options-list');
+    const optStatusEl = document.getElementById('detail-opt-status');
+    const addOptForm = document.getElementById('detail-add-option-form');
+    let currentItemId = 0;
 
     const CHAR_INFO = [[[0,-13,34],[1,-8,10],[1,-9,16]],[[0,-13,35],[1,-8,10],[1,-9,17]],[[1,-10,33],[2,-10,11],[2,-8,16]],[[1,-10,32],[3,-12,10],[3,-11,15]],[[1,-10,34],[4,-8,11],[4,-7,17]],[[1,-10,34],[5,-12,11],[5,-9,17]],[[1,-10,33],[6,-10,10],[6,-8,16]],[[0,-9,36],[7,-5,17],[7,-11,25]],[[0,-7,35],[0,-18,22],[7,-10,25]],[[1,-11,35],[10,-3,25],[12,-10,26]],[[1,-11,37],[11,-3,25],[12,-11,27]],[[0,-14,34],[12,-8,21],[9,-7,31]],[[0,-12,35],[8,-5,14],[8,-15,29]],[[1,-9,34],[9,-12,9],[10,-7,19]],[[1,-13,34],[9,-12,9],[11,-10,19]],[[1,-8,32],[9,-12,9],[2,-6,15]],[[1,-8,32],[9,-12,9],[13,-12,16]],[[0,-10,31],[9,-12,9],[7,-13,20]],[[0,-11,32],[9,-12,9],[8,-15,26]],[[0,-9,33],[9,-12,9],[14,-8,18]],[[0,-11,33],[9,-12,9],[15,-6,19]],[[0,-16,31],[9,-12,9],[9,-8,28]],[[0,-14,34],[1,-8,10],[8,-16,28]],[[0,-8,36],[7,-5,17],[0,-5,25]],[[0,-9,31],[9,-12,9],[0,-6,20]],[[2,-9,36],[13,-5,17],[16,-11,25]],[[1,-9,34],[8,-5,13],[10,-7,19]],[[1,-13,34],[8,-5,13],[11,-10,19]],[[1,-8,32],[8,-5,13],[2,-6,15]],[[1,-8,32],[8,-5,13],[13,-12,16]],[[0,-9,33],[8,-5,13],[14,-8,18]],[[0,-11,33],[8,-5,13],[15,-6,19]],[[0,-16,32],[8,-5,13],[9,-8,29]]];
     let currentPartData = null;
@@ -378,6 +400,8 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
 
         panelEmpty.hidden = true;
         panelBody.hidden = false;
+        currentItemId = Number(it.id);
+        if (optStatusEl) optStatusEl.textContent = '';
         document.getElementById('detail-title').textContent = '#' + it.id + ' — ' + it.name;
         document.getElementById('detail-full-edit').href = detailBase + it.id + '/edit';
         document.getElementById('detail-desc').textContent = it.description || '(Không có mô tả)';
@@ -388,7 +412,101 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
         document.getElementById('detail-leg').textContent = it.leg;
         document.getElementById('detail-up').textContent = Number(it.is_up_to_up) === 1 ? 'Có' : 'Không';
 
+        renderOptions(data.options || []);
         drawParts(it);
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function buildOptionSelectHtml(selectedId) {
+        const src = document.getElementById('detail-opt-select');
+        if (!src) return '';
+        let html = '';
+        for (let i = 0; i < src.options.length; i++) {
+            const o = src.options[i];
+            const sel = Number(o.value) === Number(selectedId) ? ' selected' : '';
+            html += '<option value="' + escapeHtml(o.value) + '"' + sel + '>' + escapeHtml(o.text) + '</option>';
+        }
+        return html;
+    }
+
+    function renderOptions(options) {
+        if (!optListEl) return;
+        if (!options.length) {
+            optListEl.innerHTML = '<div class="text-muted" style="font-size: 0.82rem;">Chưa có chỉ số mặc định nào.</div>';
+            return;
+        }
+        optListEl.innerHTML = options.map(function (opt) {
+            const rawName = opt.name || ('Option #' + opt.option_id);
+            const label = rawName.replace('#', String(opt.param));
+            return '<div data-opt-row="' + opt.id + '" style="display: flex; flex-direction: column; gap: 5px; padding: 6px 8px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); font-size: 0.82rem;">'
+                + '<div style="display: flex; align-items: center; gap: 6px;">'
+                + '<span class="tabular text-muted">#' + opt.option_id + '</span>'
+                + '<span style="flex: 1; min-width: 0;">' + escapeHtml(label) + '</span>'
+                + '</div>'
+                + '<div style="display: flex; align-items: center; gap: 6px;">'
+                + '<select class="form-input js-opt-id" style="flex: 1; min-width: 0; padding: 3px 6px; font-size: 0.78rem;">' + buildOptionSelectHtml(opt.option_id) + '</select>'
+                + '<input type="number" class="form-input js-opt-param" value="' + opt.param + '" style="width: 68px; padding: 3px 6px; font-size: 0.78rem;">'
+                + '<button type="button" class="btn btn--primary js-opt-save" data-opt-id="' + opt.id + '" style="padding: 3px 8px; font-size: 0.75rem;">Lưu</button>'
+                + '<button type="button" class="btn btn--danger js-opt-del" data-opt-id="' + opt.id + '" style="padding: 3px 8px; font-size: 0.75rem;">Xóa</button>'
+                + '</div>'
+                + '</div>';
+        }).join('');
+    }
+
+    async function postOptionAction(urlPath, bodyObj) {
+        if (optStatusEl) optStatusEl.textContent = 'Đang lưu...';
+        const fd = new URLSearchParams();
+        fd.set('_csrf', csrfToken);
+        Object.keys(bodyObj || {}).forEach(function (k) { fd.set(k, String(bodyObj[k])); });
+
+        const res = await fetch(urlPath, {
+            method: 'POST',
+            headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+            body: fd.toString()
+        });
+        const data = await res.json().catch(function () { return null; });
+        if (!res.ok || !data || !data.ok) {
+            if (optStatusEl) optStatusEl.textContent = (data && data.message) ? data.message : 'Lỗi thao tác.';
+            return;
+        }
+        if (optStatusEl) optStatusEl.textContent = data.message || 'Đã lưu.';
+        renderOptions(data.options || []);
+    }
+
+    if (addOptForm) {
+        addOptForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!currentItemId) return;
+            const optId = document.getElementById('detail-opt-select').value;
+            const param = document.getElementById('detail-opt-param').value;
+            postOptionAction(detailBase + currentItemId + '/options', { option_id: optId, param: param });
+        });
+    }
+
+    if (optListEl) {
+        optListEl.addEventListener('click', function (e) {
+            const t = e.target instanceof Element ? e.target : null;
+            if (!t || !currentItemId) return;
+            const saveBtn = t.closest('.js-opt-save');
+            if (saveBtn) {
+                const rowId = saveBtn.getAttribute('data-opt-id');
+                const rowEl = saveBtn.closest('[data-opt-row]');
+                const optIdVal = rowEl ? rowEl.querySelector('.js-opt-id').value : '0';
+                const paramVal = rowEl ? rowEl.querySelector('.js-opt-param').value : '0';
+                postOptionAction(detailBase + currentItemId + '/options/' + rowId + '/update', { option_id: optIdVal, param: paramVal });
+                return;
+            }
+            const delBtn = t.closest('.js-opt-del');
+            if (delBtn) {
+                const rowId = delBtn.getAttribute('data-opt-id');
+                postOptionAction(detailBase + currentItemId + '/options/' + rowId + '/delete', {});
+            }
+        });
     }
 
     document.addEventListener('click', function (e) {
