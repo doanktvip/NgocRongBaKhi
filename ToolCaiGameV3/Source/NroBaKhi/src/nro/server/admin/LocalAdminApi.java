@@ -95,7 +95,6 @@ public final class LocalAdminApi {
             case "/api/admin/reload/item-options" -> AdminReloadHandler.reloadItemOptions();
             case "/api/admin/reload/items" -> AdminReloadHandler.reloadItems(body);
             case "/api/admin/reload/shops" -> AdminReloadHandler.reloadShops();
-            case "/api/admin/reload/parts" -> AdminReloadHandler.reloadParts(body);
             case "/api/admin/reload/giftcodes" -> AdminReloadHandler.reloadGiftCodes();
             case "/api/admin/reload/events" -> AdminReloadHandler.reloadEvents();
             case "/api/admin/reload/notifies" -> AdminReloadHandler.reloadNotifies();

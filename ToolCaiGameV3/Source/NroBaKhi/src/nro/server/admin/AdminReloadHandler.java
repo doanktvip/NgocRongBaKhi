@@ -61,22 +61,6 @@ public final class AdminReloadHandler {
         }
     }
 
-    public static ApiResponse reloadParts(JsonObject body) {
-        boolean bumpVsData = body == null || !body.has("bump_vs_data") || body.get("bump_vs_data").getAsBoolean();
-        try {
-            int partCount = ItemRepository.gI().loadPart();
-            if (bumpVsData) {
-                DataGame.vsData = (byte) ((DataGame.vsData + 1) & 0x7F);
-            }
-            Map<String, Object> data = new LinkedHashMap<>();
-            data.put("parts", partCount);
-            data.put("vs_data", (int) DataGame.vsData);
-            return ApiResponse.ok("RELOADED_PARTS", data);
-        } catch (Exception e) {
-            return ApiResponse.error(500, "RELOAD_FAILED: " + e.getMessage());
-        }
-    }
-
     public static ApiResponse reloadGiftCodes() {
         int count = GiftCodeManager.gI().reload();
         return ApiResponse.ok("RELOADED_GIFTCODES", Map.of("giftcodes", count));

@@ -2,9 +2,6 @@ package nro.repositories;
 
 import java.io.DataOutputStream;
 import java.io.FileOutputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -183,7 +180,7 @@ public class ItemRepository implements IItemRepository {
         return ITEM_TEMPLATES.size();
     }
 
-    public int loadPart() {
+    public void loadPart() {
         JSONValue jv = new JSONValue();
         try (Connection con = LocalManager.getCommonConnection();
              PreparedStatement ps = con.prepareStatement("SELECT * FROM part ORDER BY id");
@@ -211,9 +208,7 @@ public class ItemRepository implements IItemRepository {
                 }
                 parts.add(part);
             }
-            Path tmpPath = Path.of("data/update_data/part.tmp");
-            Path targetPath = Path.of("data/update_data/part");
-            try (DataOutputStream dos = new DataOutputStream(new FileOutputStream(tmpPath.toFile()))) {
+            try (DataOutputStream dos = new DataOutputStream(new FileOutputStream("data/update_data/part"))) {
                 dos.writeShort(parts.size());
                 for (Part part : parts) {
                     dos.writeByte(part.type);
@@ -225,12 +220,9 @@ public class ItemRepository implements IItemRepository {
                 }
                 dos.flush();
             }
-            Files.move(tmpPath, targetPath, StandardCopyOption.REPLACE_EXISTING);
             Logger.success("Successfully loaded part (" + parts.size() + ")\n");
-            return parts.size();
         } catch (Exception e) {
             Logger.logException(ItemRepository.class, e, "Loi khi loadPart");
-            return 0;
         }
     }
 
