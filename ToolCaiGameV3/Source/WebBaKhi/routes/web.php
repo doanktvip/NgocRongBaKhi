@@ -122,6 +122,7 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::post('/items', [AdminItemController::class, 'store'], [RateLimitMiddleware::sensitive()]);
     Router::get('/items/search', [AdminItemController::class, 'search']);
     Router::get('/items/part-preview', [AdminItemController::class, 'partPreview']);
+    Router::post('/items/parts/{id}/update', [AdminItemController::class, 'updatePartCoords'], [RateLimitMiddleware::sensitive()]);
     Router::get('/items/icon/{zoom}/{id}', [AdminItemController::class, 'icon']);
     Router::get('/items/icon-meta/{id}', [AdminItemController::class, 'iconMeta']);
     Router::get('/items/{id}/json', [AdminItemController::class, 'detailJson']);

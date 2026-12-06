@@ -97,6 +97,11 @@
 
 ## 4. Lịch Sử Thực Thi Gần Nhất (Completed Tasks Log)
 
+* **[2026-12-06] Canvas Editor Chỉnh Tọa Độ Part & Reload Parts (`/admin/items`)**:
+  - **NroBaKhi**: `ItemRepository.loadPart()` trả về `int` và ghi nguyên tử qua `data/update_data/part.tmp` -> `part`; thêm `POST /api/admin/reload/parts` trong `LocalAdminApi` & `AdminReloadHandler.reloadParts()` (tăng `DataGame.vsData`).
+  - **WebBaKhi**: Thêm route `POST /items/parts/{id}/update`, `AdminItemRepository::updatePartCoords()` (clamp `[-128, 127]`, giữ nguyên `iconId`), `AdminItemController::partPreview()` trả thêm `part_ids`/`editable` và `updatePartCoords()` đồng bộ live qua `GameServerBridge`.
+  - **UI**: Thêm lưới căn `cx`/`cy`, kéo thả chuột trên Canvas, nút mũi tên/bàn phím, "Dịch tất cả piece", Hoàn tác và Lưu tọa độ trong `views/admin/items/index.php`.
+
 * **[2026-12-01] Tối Ưu Cache `Ranking::topPower`, Vá `AuthController` & Tách `home.css`**:
   * **Các file đã tạo & chỉnh sửa**:
     - [Ranking.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Models/Ranking.php) & [config/app.json](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/config/app.json): Thêm cache file `storage/cache/ranking_*.json` (`cache_ttl_sec = 60`) với `LOCK_EX` cho `topPower()`.

@@ -373,10 +373,12 @@ class AdminItemController extends Controller
         $body   = (int) Request::query('body', -1);
         $leg    = (int) Request::query('leg', -1);
 
-        if ($type === 6 || $body < 0) {
+        $bodyFallback = ($type === 6 || $body < 0);
+        if ($bodyFallback) {
             $body = ($gender === 1) ? 59 : 57;
         }
-        if ($type === 6 || $leg < 0) {
+        $legFallback = ($type === 6 || $leg < 0);
+        if ($legFallback) {
             $leg = ($gender === 1) ? 60 : 58;
         }
 
@@ -423,9 +425,55 @@ class AdminItemController extends Controller
         };
 
         $this->json([
-            'head' => $extractAll($head),
-            'leg'  => $extractAll($leg),
-            'body' => $extractAll($body),
+            'head'     => $extractAll($head),
+            'leg'      => $extractAll($leg),
+            'body'     => $extractAll($body),
+            'part_ids' => ['head' => $head, 'body' => $body, 'leg' => $leg],
+            'editable' => [
+                'head' => $head >= 0,
+                'body' => $body >= 0 && !$bodyFallback,
+                'leg'  => $leg >= 0 && !$legFallback,
+            ],
+        ]);
+    }
+
+    public function updatePartCoords(string $id): void
+    {
+        $partId = ctype_digit($id) ? (int) $id : -1;
+        if ($partId < 0) {
+            $this->json(['ok' => false, 'message' => 'Part ID không hợp lệ.'], 422);
+            return;
+        }
+
+        $coords = Request::post('coords');
+        if (is_string($coords)) {
+            $coords = json_decode($coords, true);
+        }
+        if (!is_array($coords)) {
+            $raw = json_decode((string) file_get_contents('php://input'), true);
+            $coords = is_array($raw['coords'] ?? null) ? $raw['coords'] : [];
+        }
+        if (empty($coords)) {
+            $this->json(['ok' => false, 'message' => 'Danh sách tọa độ trống.'], 422);
+            return;
+        }
+
+        if (!AdminItemRepository::updatePartCoords($partId, $coords)) {
+            $this->json(['ok' => false, 'message' => 'Không thể cập nhật Part #' . $partId . '.'], 404);
+            return;
+        }
+
+        Logger::info('Admin cập nhật tọa độ part', [
+            'part_id' => $partId,
+            'count'   => count($coords),
+            'admin'   => auth()['username'] ?? '',
+        ]);
+        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/parts', ['bump_vs_data' => true]);
+        $this->json([
+            'ok'      => true,
+            'part_id' => $partId,
+            'sync'    => $sync,
+            'message' => 'Đã lưu tọa độ Part #' . $partId . '. (' . $sync['message'] . ')',
         ]);
     }
 

@@ -15,8 +15,8 @@ class AdminItemRepository
             2  => 'Găng',
             3  => 'Giày',
             4  => 'Rada',
-            5  => 'Avatar',
-            6  => 'Cải trang',
+            5  => 'Cải trang',
+            6  => 'Avatar',
             7  => 'Giáp tập luyện',
             8  => 'Đeo lưng',
             9  => 'Thú cưỡi',
@@ -28,8 +28,8 @@ class AdminItemRepository
             15 => 'Chân thiên tử',
         ],
         'Vật phẩm túi' => [
-            16 => 'Vĩnh viễn (Porata, Capsule)',
-            17 => 'Tiêu hao (Đậu, Thuốc)',
+            16 => 'Vĩnh viễn',
+            17 => 'Tiêu hao',
             18 => 'Hộp quà / Rương',
             19 => 'Hệ thống (Vàng, Ngọc)',
             20 => 'Bùa',
@@ -314,6 +314,48 @@ class AdminItemRepository
         $stmt->execute([$optionId, $param, $rowId, $itemId]);
 
         return $stmt->rowCount() >= 0;
+    }
+
+    public static function updatePartCoords(int $partId, array $coords): bool
+    {
+        if ($partId < 0) {
+            return false;
+        }
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('SELECT id, data FROM ' . self::commonTable('part') . ' WHERE id = ? LIMIT 1');
+        $stmt->execute([$partId]);
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        if (!$row) {
+            return false;
+        }
+
+        $decoded = json_decode((string) ($row['data'] ?? '[]'), true);
+        if (!is_array($decoded)) {
+            return false;
+        }
+
+        foreach ($coords as $c) {
+            if (!is_array($c)) {
+                continue;
+            }
+            $idx = isset($c['index']) ? (int) $c['index'] : -1;
+            if ($idx < 0 || !isset($decoded[$idx]) || !is_array($decoded[$idx])) {
+                continue;
+            }
+            $dx = max(-128, min(127, (int) ($c['dx'] ?? 0)));
+            $dy = max(-128, min(127, (int) ($c['dy'] ?? 0)));
+            $decoded[$idx][1] = $dx;
+            $decoded[$idx][2] = $dy;
+        }
+
+        $encoded = json_encode($decoded, JSON_UNESCAPED_UNICODE);
+        if ($encoded === false) {
+            return false;
+        }
+
+        $upd = $pdo->prepare('UPDATE ' . self::commonTable('part') . ' SET data = ? WHERE id = ?');
+        $upd->execute([$encoded, $partId]);
+        return $upd->rowCount() >= 0;
     }
 
     public static function deleteItemOption(int $itemId, int $rowId): bool

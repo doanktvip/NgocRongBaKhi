@@ -185,6 +185,34 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
             <div style="display: flex; align-items: center; gap: 8px; margin-top: 6px;">
                 <span id="part-preview-caption" class="text-muted tabular" style="font-size: 0.78rem;">Frame 0</span>
             </div>
+
+            <div id="part-coord-editor" tabindex="0" style="width: 100%; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.78rem; outline: none;">
+                <div style="display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-bottom: 6px;">
+                    <button type="button" class="btn btn--ghost js-part-slot" data-slot="head" style="padding: 3px 7px; font-size: 0.74rem;">Đầu</button>
+                    <button type="button" class="btn btn--ghost js-part-slot" data-slot="body" style="padding: 3px 7px; font-size: 0.74rem;">Thân</button>
+                    <button type="button" class="btn btn--ghost js-part-slot" data-slot="leg" style="padding: 3px 7px; font-size: 0.74rem;">Chân</button>
+                </div>
+                <div id="part-coord-piece-label" class="text-muted tabular" style="text-align: center; margin-bottom: 6px;">—</div>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;">
+                    <label style="display: inline-flex; align-items: center; gap: 3px;">dx <input id="part-coord-dx" type="number" min="-128" max="127" class="form-input" style="width: 58px; padding: 2px 5px; font-size: 0.76rem;"></label>
+                    <label style="display: inline-flex; align-items: center; gap: 3px;">dy <input id="part-coord-dy" type="number" min="-128" max="127" class="form-input" style="width: 58px; padding: 2px 5px; font-size: 0.76rem;"></label>
+                    <div style="display: inline-flex; gap: 2px;">
+                        <button type="button" class="btn btn--ghost js-nudge" data-dx="-1" data-dy="0" style="padding: 2px 6px; font-size: 0.74rem;">←</button>
+                        <button type="button" class="btn btn--ghost js-nudge" data-dx="0" data-dy="-1" style="padding: 2px 6px; font-size: 0.74rem;">↑</button>
+                        <button type="button" class="btn btn--ghost js-nudge" data-dx="0" data-dy="1" style="padding: 2px 6px; font-size: 0.74rem;">↓</button>
+                        <button type="button" class="btn btn--ghost js-nudge" data-dx="1" data-dy="0" style="padding: 2px 6px; font-size: 0.74rem;">→</button>
+                    </div>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 6px;">
+                    <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer;"><input id="part-move-all" type="checkbox"> Dịch tất cả piece của bộ phận này</label>
+                    <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer;"><input id="part-grid-toggle" type="checkbox" checked> Lưới căn (cx/cy)</label>
+                </div>
+                <div style="display: flex; justify-content: center; gap: 6px;">
+                    <button type="button" id="part-coord-reset" class="btn btn--ghost" style="padding: 3px 9px; font-size: 0.75rem;">Hoàn tác</button>
+                    <button type="button" id="part-coord-save" class="btn btn--primary" style="padding: 3px 9px; font-size: 0.75rem;">Lưu tọa độ</button>
+                </div>
+                <div id="part-coord-status" class="text-muted" style="text-align: center; margin-top: 5px; min-height: 16px;"></div>
+            </div>
         </div>
 
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
@@ -244,6 +272,8 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
 
     const CHAR_INFO = [[[0,-13,34],[1,-8,10],[1,-9,16]],[[0,-13,35],[1,-8,10],[1,-9,17]],[[1,-10,33],[2,-10,11],[2,-8,16]],[[1,-10,32],[3,-12,10],[3,-11,15]],[[1,-10,34],[4,-8,11],[4,-7,17]],[[1,-10,34],[5,-12,11],[5,-9,17]],[[1,-10,33],[6,-10,10],[6,-8,16]],[[0,-9,36],[7,-5,17],[7,-11,25]],[[0,-7,35],[0,-18,22],[7,-10,25]],[[1,-11,35],[10,-3,25],[12,-10,26]],[[1,-11,37],[11,-3,25],[12,-11,27]],[[0,-14,34],[12,-8,21],[9,-7,31]],[[0,-12,35],[8,-5,14],[8,-15,29]],[[1,-9,34],[9,-12,9],[10,-7,19]],[[1,-13,34],[9,-12,9],[11,-10,19]],[[1,-8,32],[9,-12,9],[2,-6,15]],[[1,-8,32],[9,-12,9],[13,-12,16]],[[0,-10,31],[9,-12,9],[7,-13,20]],[[0,-11,32],[9,-12,9],[8,-15,26]],[[0,-9,33],[9,-12,9],[14,-8,18]],[[0,-11,33],[9,-12,9],[15,-6,19]],[[0,-16,31],[9,-12,9],[9,-8,28]],[[0,-14,34],[1,-8,10],[8,-16,28]],[[0,-8,36],[7,-5,17],[0,-5,25]],[[0,-9,31],[9,-12,9],[0,-6,20]],[[2,-9,36],[13,-5,17],[16,-11,25]],[[1,-9,34],[8,-5,13],[10,-7,19]],[[1,-13,34],[8,-5,13],[11,-10,19]],[[1,-8,32],[8,-5,13],[2,-6,15]],[[1,-8,32],[8,-5,13],[13,-12,16]],[[0,-9,33],[8,-5,13],[14,-8,18]],[[0,-11,33],[8,-5,13],[15,-6,19]],[[0,-16,32],[8,-5,13],[9,-8,29]]];
     let currentPartData = null;
+    let originalPartData = null;
+    let activeSlot = 'head';
     let currentCf = 0;
     let currentDir = 1;
     let autoTimer = null;
@@ -284,6 +314,20 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
         const cx = 130;
         const cy = 235;
         const k = 4;
+        const gridToggle = document.getElementById('part-grid-toggle');
+        if (!gridToggle || gridToggle.checked) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(0, cy + 0.5);
+            ctx.lineTo(canvas.width, cy + 0.5);
+            ctx.moveTo(cx + 0.5, 0);
+            ctx.lineTo(cx + 0.5, canvas.height);
+            ctx.stroke();
+            ctx.restore();
+        }
         const drawPiece = function (img, pi, ci) {
             if (!img || !pi) return;
             const zoom = Number(pi.zoom || 4);
@@ -307,6 +351,7 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
         drawPiece(legImg, legPi, info[1]);
         drawPiece(bodyImg, bodyPi, info[2]);
         caption.textContent = 'Frame ' + currentCf + (currentDir === -1 ? ' (Lật)' : '');
+        syncCoordInputs();
     }
 
     async function drawParts(item) {
@@ -334,6 +379,8 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
             return;
         }
         currentPartData = await res.json();
+        originalPartData = JSON.parse(JSON.stringify(currentPartData));
+        initCoordEditor();
         const urls = new Set();
         ['head', 'body', 'leg'].forEach(function (partKey) {
             (currentPartData[partKey] || []).forEach(function (pi) {
@@ -385,6 +432,209 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
             return;
         }
     });
+
+    const SLOT_INDEX = { head: 0, leg: 1, body: 2 };
+    const SLOT_LABEL = { head: 'Đầu', body: 'Thân', leg: 'Chân' };
+    const coordEditor = document.getElementById('part-coord-editor');
+    const coordDxInput = document.getElementById('part-coord-dx');
+    const coordDyInput = document.getElementById('part-coord-dy');
+    const coordPieceLabel = document.getElementById('part-coord-piece-label');
+    const coordStatus = document.getElementById('part-coord-status');
+    const moveAllCheck = document.getElementById('part-move-all');
+    const gridToggleEl = document.getElementById('part-grid-toggle');
+
+    function clampByte(v) {
+        return Math.max(-128, Math.min(127, Math.round(Number(v) || 0)));
+    }
+
+    function getActivePieceIndex() {
+        if (!currentPartData || !currentPartData[activeSlot]) return 0;
+        const info = CHAR_INFO[currentCf] || CHAR_INFO[0];
+        const rawIdx = info[SLOT_INDEX[activeSlot]][0];
+        return currentPartData[activeSlot][rawIdx] ? rawIdx : 0;
+    }
+
+    function syncCoordInputs() {
+        if (!currentPartData || !coordDxInput || !coordDyInput) return;
+        const list = currentPartData[activeSlot] || [];
+        const pIdx = getActivePieceIndex();
+        const pi = list[pIdx] || null;
+        const partId = (currentPartData.part_ids && currentPartData.part_ids[activeSlot] !== undefined)
+            ? currentPartData.part_ids[activeSlot] : -1;
+        if (coordPieceLabel) {
+            coordPieceLabel.textContent = 'Part #' + partId + ' · Piece #' + pIdx;
+        }
+        coordDxInput.value = pi ? String(pi.dx) : '0';
+        coordDyInput.value = pi ? String(pi.dy) : '0';
+        const isEditable = Boolean(currentPartData.editable && currentPartData.editable[activeSlot]);
+        coordDxInput.disabled = !isEditable || !pi;
+        coordDyInput.disabled = !isEditable || !pi;
+    }
+
+    function initCoordEditor() {
+        if (!coordEditor || !currentPartData) return;
+        if (coordStatus) coordStatus.textContent = '';
+        const editable = currentPartData.editable || {};
+        const partIds = currentPartData.part_ids || {};
+        const order = ['head', 'body', 'leg'];
+        if (!editable[activeSlot]) {
+            const first = order.find(function (s) { return editable[s]; });
+            activeSlot = first || 'head';
+        }
+        coordEditor.querySelectorAll('.js-part-slot').forEach(function (btn) {
+            const slot = btn.getAttribute('data-slot');
+            const pid = partIds[slot] !== undefined ? partIds[slot] : -1;
+            const canEdit = Boolean(editable[slot]);
+            btn.textContent = SLOT_LABEL[slot] + ' (#' + pid + ')';
+            btn.disabled = !canEdit;
+            btn.title = canEdit ? '' : 'Đang dùng part mặc định, không chỉnh trực tiếp tại đây';
+            btn.classList.toggle('btn--primary', slot === activeSlot && canEdit);
+            btn.classList.toggle('btn--ghost', !(slot === activeSlot && canEdit));
+        });
+        syncCoordInputs();
+    }
+
+    function applyDelta(ddx, ddy) {
+        if (!currentPartData || !(currentPartData.editable && currentPartData.editable[activeSlot])) return;
+        const list = currentPartData[activeSlot] || [];
+        if (moveAllCheck && moveAllCheck.checked) {
+            list.forEach(function (pi) {
+                if (!pi) return;
+                pi.dx = clampByte(Number(pi.dx || 0) + ddx);
+                pi.dy = clampByte(Number(pi.dy || 0) + ddy);
+            });
+        } else {
+            const pi = list[getActivePieceIndex()];
+            if (!pi) return;
+            pi.dx = clampByte(Number(pi.dx || 0) + ddx);
+            pi.dy = clampByte(Number(pi.dy || 0) + ddy);
+        }
+        renderPose(currentCf);
+    }
+
+    if (gridToggleEl) {
+        gridToggleEl.addEventListener('change', function () { renderPose(currentCf); });
+    }
+
+    if (coordEditor) {
+        coordEditor.addEventListener('click', function (e) {
+            const t = e.target instanceof Element ? e.target : null;
+            if (!t) return;
+            const slotBtn = t.closest('.js-part-slot');
+            if (slotBtn && !slotBtn.disabled) {
+                activeSlot = slotBtn.getAttribute('data-slot');
+                initCoordEditor();
+                return;
+            }
+            const nudgeBtn = t.closest('.js-nudge');
+            if (nudgeBtn) {
+                applyDelta(Number(nudgeBtn.getAttribute('data-dx') || 0), Number(nudgeBtn.getAttribute('data-dy') || 0));
+            }
+        });
+
+        coordEditor.addEventListener('keydown', function (e) {
+            if (e.target === coordDxInput || e.target === coordDyInput) return;
+            const step = e.shiftKey ? 5 : 1;
+            if (e.key === 'ArrowLeft') { e.preventDefault(); applyDelta(-step, 0); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); applyDelta(step, 0); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); applyDelta(0, -step); }
+            else if (e.key === 'ArrowDown') { e.preventDefault(); applyDelta(0, step); }
+        });
+
+        [coordDxInput, coordDyInput].forEach(function (inp) {
+            if (!inp) return;
+            inp.addEventListener('change', function () {
+                if (!currentPartData || !(currentPartData.editable && currentPartData.editable[activeSlot])) return;
+                const pi = (currentPartData[activeSlot] || [])[getActivePieceIndex()];
+                if (!pi) return;
+                pi.dx = clampByte(coordDxInput.value);
+                pi.dy = clampByte(coordDyInput.value);
+                renderPose(currentCf);
+            });
+        });
+
+        const resetBtn = document.getElementById('part-coord-reset');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function () {
+                if (!originalPartData) return;
+                currentPartData = JSON.parse(JSON.stringify(originalPartData));
+                initCoordEditor();
+                renderPose(currentCf);
+                if (coordStatus) coordStatus.textContent = 'Đã hoàn tác về bản gốc.';
+            });
+        }
+
+        const saveBtn = document.getElementById('part-coord-save');
+        if (saveBtn) {
+            saveBtn.addEventListener('click', async function () {
+                if (!currentPartData || !(currentPartData.editable && currentPartData.editable[activeSlot])) return;
+                const partId = currentPartData.part_ids ? currentPartData.part_ids[activeSlot] : -1;
+                if (partId < 0) return;
+                const list = currentPartData[activeSlot] || [];
+                const coords = [];
+                list.forEach(function (pi, idx) {
+                    if (pi) coords.push({ index: idx, dx: clampByte(pi.dx), dy: clampByte(pi.dy) });
+                });
+                if (coordStatus) coordStatus.textContent = 'Đang lưu...';
+                const fd = new URLSearchParams();
+                fd.set('_csrf', csrfToken);
+                fd.set('coords', JSON.stringify(coords));
+                const res = await fetch(detailBase + 'parts/' + partId + '/update', {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                    body: fd.toString()
+                });
+                const data = await res.json().catch(function () { return null; });
+                if (!res.ok || !data || !data.ok) {
+                    if (coordStatus) coordStatus.textContent = (data && data.message) ? data.message : 'Lỗi lưu tọa độ.';
+                    return;
+                }
+                originalPartData = JSON.parse(JSON.stringify(currentPartData));
+                if (coordStatus) coordStatus.textContent = data.message || 'Đã lưu.';
+            });
+        }
+    }
+
+    (function bindCanvasDrag() {
+        let dragging = false;
+        let startX = 0;
+        let startY = 0;
+        let lastStepX = 0;
+        let lastStepY = 0;
+        canvas.style.cursor = 'grab';
+        canvas.addEventListener('pointerdown', function (e) {
+            if (!currentPartData || !(currentPartData.editable && currentPartData.editable[activeSlot])) return;
+            dragging = true;
+            startX = e.clientX;
+            startY = e.clientY;
+            lastStepX = 0;
+            lastStepY = 0;
+            canvas.style.cursor = 'grabbing';
+            canvas.setPointerCapture(e.pointerId);
+        });
+        canvas.addEventListener('pointermove', function (e) {
+            if (!dragging) return;
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = rect.width ? (canvas.width / rect.width) : 1;
+            const scaleY = rect.height ? (canvas.height / rect.height) : 1;
+            const stepX = Math.round(((e.clientX - startX) * scaleX) / 4);
+            const stepY = Math.round(((e.clientY - startY) * scaleY) / 4);
+            const ddx = (stepX - lastStepX) * (currentDir === -1 ? -1 : 1);
+            const ddy = stepY - lastStepY;
+            if (ddx !== 0 || ddy !== 0) {
+                lastStepX = stepX;
+                lastStepY = stepY;
+                applyDelta(ddx, ddy);
+            }
+        });
+        function endDrag() {
+            if (!dragging) return;
+            dragging = false;
+            canvas.style.cursor = 'grab';
+        }
+        canvas.addEventListener('pointerup', endDrag);
+        canvas.addEventListener('pointercancel', endDrag);
+    })();
 
     async function selectItem(itemId, rowEl) {
         document.querySelectorAll('.items-row.is-selected').forEach(function (el) {
