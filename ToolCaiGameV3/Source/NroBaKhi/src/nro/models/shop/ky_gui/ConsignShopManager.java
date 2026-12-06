@@ -2,7 +2,7 @@ package nro.models.shop.ky_gui;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-import nro.repositories.ShopRepository;
+import nro.repositories.ConsignShopRepository;
 import nro.utils.Logger;
 
 /**
@@ -31,7 +31,7 @@ public class ConsignShopManager {
     public List<ConsignItem> listItem = new CopyOnWriteArrayList<>();
 
     public void save() {
-        ShopRepository.gI().saveConsignItems(this.listItem);
+        ConsignShopRepository.gI().saveConsignItems(this.listItem);
     }
 }
 

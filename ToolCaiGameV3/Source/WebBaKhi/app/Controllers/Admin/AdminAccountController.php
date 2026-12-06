@@ -8,6 +8,7 @@ use App\Core\Logger;
 use App\Core\Paginator;
 use App\Core\Request;
 use App\Repositories\Admin\AdminAccountRepository;
+use App\Services\GameServerBridge;
 
 class AdminAccountController extends Controller
 {
@@ -66,7 +67,14 @@ class AdminAccountController extends Controller
             Flash::error('Không thể cập nhật trạng thái khóa (không áp dụng cho Admin).');
         } else {
             Logger::warning('Admin đổi trạng thái ban tài khoản', ['target_id' => $accountId, 'admin' => auth()['username'] ?? '']);
-            Flash::success('Đã cập nhật trạng thái khóa tài khoản.');
+            $acc = AdminAccountRepository::findById($accountId);
+            $sv  = (int) ($acc['server_login'] ?? -1);
+            if ($acc && (int) ($acc['ban'] ?? 0) === 1 && $sv > 0) {
+                $sync = GameServerBridge::callServer($sv, '/api/admin/player/kick', ['account_id' => $accountId]);
+                Flash::success('Đã khóa tài khoản. (' . $sync['message'] . ')');
+            } else {
+                Flash::success('Đã cập nhật trạng thái khóa tài khoản.');
+            }
         }
         $this->redirect($accountId > 0 ? '/admin/accounts/' . $accountId : '/admin/accounts');
     }
@@ -78,7 +86,17 @@ class AdminAccountController extends Controller
             Flash::error('Không thể cập nhật trạng thái thành viên.');
         } else {
             Logger::info('Admin đổi trạng thái active tài khoản', ['target_id' => $accountId, 'admin' => auth()['username'] ?? '']);
-            Flash::success('Đã cập nhật trạng thái thành viên.');
+            $acc = AdminAccountRepository::findById($accountId);
+            $sv  = (int) ($acc['server_login'] ?? -1);
+            if ($acc && $sv > 0) {
+                $sync = GameServerBridge::callServer($sv, '/api/admin/player/sync-account', [
+                    'account_id' => $accountId,
+                    'active'     => (int) ($acc['active'] ?? 0),
+                ]);
+                Flash::success('Đã cập nhật trạng thái thành viên. (' . $sync['message'] . ')');
+            } else {
+                Flash::success('Đã cập nhật trạng thái thành viên.');
+            }
         }
         $this->redirect($accountId > 0 ? '/admin/accounts/' . $accountId : '/admin/accounts');
     }
@@ -107,6 +125,19 @@ class AdminAccountController extends Controller
             ]);
             Flash::success('Đã điều chỉnh số dư thành công.');
         } elseif ($status === 'online') {
+            $acc = AdminAccountRepository::findById($accountId);
+            $sv  = (int) ($acc['server_login'] ?? -1);
+            if ($sv > 0) {
+                $sync = GameServerBridge::callServer($sv, '/api/admin/player/sync-account', [
+                    'account_id' => $accountId,
+                    'vnd_delta'  => $currency === 'vnd' ? $delta : 0,
+                ]);
+                if (!empty($sync['synced'])) {
+                    Flash::success('Đã đồng bộ số dư live cho tài khoản đang online.');
+                    $this->redirect('/admin/accounts/' . $accountId);
+                    return;
+                }
+            }
             Flash::error('Không thể điều chỉnh số dư khi tài khoản đang online trong game.');
         } elseif ($status === 'insufficient') {
             Flash::error('Số dư hiện tại không đủ để trừ.');

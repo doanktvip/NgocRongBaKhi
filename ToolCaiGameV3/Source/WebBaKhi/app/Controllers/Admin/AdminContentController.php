@@ -8,6 +8,7 @@ use App\Core\Logger;
 use App\Core\Paginator;
 use App\Core\Request;
 use App\Repositories\Admin\AdminContentRepository;
+use App\Services\GameServerBridge;
 
 class AdminContentController extends Controller
 {
@@ -55,7 +56,8 @@ class AdminContentController extends Controller
     {
         $eventId = ctype_digit($id) ? (int) $id : 0;
         if ($eventId > 0 && AdminContentRepository::toggleEvent($eventId)) {
-            Flash::success('Đã cập nhật trạng thái sự kiện.');
+            $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/events');
+            Flash::success('Đã cập nhật trạng thái sự kiện. (' . $sync['message'] . ')');
         }
         $this->redirect('/admin/content');
     }
@@ -81,7 +83,14 @@ class AdminContentController extends Controller
 
         AdminContentRepository::createNotify($name, $content);
         Logger::info('Admin thêm thông báo', ['name' => $name, 'admin' => auth()['username'] ?? '']);
-        Flash::success('Đã thêm thông báo mới.');
+        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/notifies');
+        if ((int) Request::post('broadcast_now', 0) === 1) {
+            GameServerBridge::broadcastAllActiveServers('/api/admin/broadcast', [
+                'mode'    => 'ticker',
+                'message' => $name . ': ' . $content,
+            ]);
+        }
+        Flash::success('Đã thêm thông báo mới. (' . $sync['message'] . ')');
         $this->redirect('/admin/content');
     }
 
@@ -89,7 +98,8 @@ class AdminContentController extends Controller
     {
         $notifyId = ctype_digit($id) ? (int) $id : 0;
         if ($notifyId > 0 && AdminContentRepository::deleteNotify($notifyId)) {
-            Flash::success('Đã xóa thông báo.');
+            $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/notifies');
+            Flash::success('Đã xóa thông báo. (' . $sync['message'] . ')');
         }
         $this->redirect('/admin/content');
     }

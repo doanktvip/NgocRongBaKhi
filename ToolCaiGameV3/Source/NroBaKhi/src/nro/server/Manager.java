@@ -119,7 +119,7 @@ public final class Manager {
     public static final List<Npc> NPCS = new ArrayList<>();
     public static volatile List<Shop> SHOPS = ShopRepository.SHOPS;
     public static final List<Clan> CLANS = ClanRepository.CLANS;
-    public static final List<String> NOTIFY = SkillAndClassRepository.NOTIFY;
+    public static volatile List<String> NOTIFY = SkillAndClassRepository.NOTIFY;
     public static final List<BadgesTaskTemplate> TASKS_BADGES_TEMPLATE = TaskRepository.TASKS_BADGES_TEMPLATE;
     public static final List<BagesTemplate> BAGES_TEMPLATES = TaskRepository.BAGES_TEMPLATES;
     public static final short[][] trangBiKichHoat = {{0, 6, 21, 27}, {1, 7, 22, 28}, {2, 8, 23, 29}};
@@ -138,6 +138,10 @@ public final class Manager {
     public static volatile int TRADE_MAX_GOLD_PER_TIME = ConstTrade.DEFAULT_MAX_GOLD_PER_TRADE;
     public static volatile int TRADE_DELAY_MS = ConstTrade.DEFAULT_TIME_DELAY_TRADE_MS;
     public static volatile String RESTART_COMMAND = "cmd /c start restart_server.bat";
+    public static volatile boolean ADMIN_API_ENABLED = true;
+    public static volatile String ADMIN_API_HOST = "127.0.0.1";
+    public static volatile int ADMIN_API_PORT = 14446;
+    public static volatile String ADMIN_API_SECRET = "";
 
     private static final class Holder {
         private static final Manager INSTANCE = new Manager();
@@ -355,6 +359,21 @@ public final class Manager {
         }
         if ((value = properties.get("server.restartcmd")) != null && !String.valueOf(value).trim().isEmpty()) {
             RESTART_COMMAND = String.valueOf(value).trim();
+        }
+        if ((value = properties.get("admin.api.enabled")) != null) {
+            ADMIN_API_ENABLED = Boolean.parseBoolean(String.valueOf(value).trim());
+        }
+        if ((value = properties.get("admin.api.host")) != null && !String.valueOf(value).trim().isEmpty()) {
+            ADMIN_API_HOST = String.valueOf(value).trim();
+        }
+        if ((value = properties.get("admin.api.port")) != null) {
+            try {
+                ADMIN_API_PORT = Integer.parseInt(String.valueOf(value).trim());
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        if ((value = properties.get("admin.api.secret")) != null) {
+            ADMIN_API_SECRET = String.valueOf(value).trim();
         }
     }
 

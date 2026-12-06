@@ -7,6 +7,7 @@ use App\Core\Flash;
 use App\Core\Logger;
 use App\Core\Request;
 use App\Repositories\Admin\AdminServerRepository;
+use App\Services\GameServerBridge;
 
 class AdminServerController extends Controller
 {
@@ -41,7 +42,11 @@ class AdminServerController extends Controller
             'sort_order' => $sortOrder,
             'admin'      => auth()['username'] ?? '',
         ]);
-        Flash::success('Đã cập nhật thông tin máy chủ.');
+        $sync = GameServerBridge::callServer($serverId, '/api/admin/server/config', [
+            'rate_exp_server' => $expRate,
+            'max_player'      => $maxPlayer,
+        ]);
+        Flash::success('Đã cập nhật thông tin máy chủ. (' . $sync['message'] . ')');
         $this->redirect('/admin/servers');
     }
 
@@ -71,7 +76,11 @@ class AdminServerController extends Controller
                 'server_id' => $serverId,
                 'admin'     => auth()['username'] ?? '',
             ]);
-            Flash::success('Đã cập nhật trạng thái bảo trì của máy chủ.');
+            $sync = GameServerBridge::callServer($serverId, '/api/admin/server/maintenance', [
+                'action'  => 'start',
+                'seconds' => 60,
+            ]);
+            Flash::success('Đã cập nhật trạng thái bảo trì của máy chủ. (' . $sync['message'] . ')');
         }
 
         $this->redirect('/admin/servers');

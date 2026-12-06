@@ -1,5 +1,7 @@
 package nro.server;
 
+import nro.server.admin.LocalAdminApi;
+
 import java.io.IOException;
 import nro.shared.concurrency.GameScheduler;
 import nro.shared.event.InMemoryEventBus;
@@ -168,10 +170,7 @@ public class ServerManager {
             GameScheduler.gI().execute(ConSoMayManGem.gI());
 
             startTopUpdater();
-            GameScheduler.gI().scheduleWithFixedDelay(
-                    () -> GiftCodeManager.gI().pollReloadRequests(), 5, 5, TimeUnit.SECONDS);
-            GameScheduler.gI().scheduleWithFixedDelay(
-                    () -> ShopRepository.gI().pollReloadRequests(), 5, 5, TimeUnit.SECONDS);
+            LocalAdminApi.gI().start();
         } catch (Exception e) {
             Logger.logException(this.getClass(), e);
         }
@@ -276,6 +275,7 @@ public class ServerManager {
 
     public void close() {
         isRunning = false;
+        LocalAdminApi.gI().stop();
         InMemoryEventBus.gI().publishSync(new ServerLifecycleEvent("SHUTTING_DOWN", System.currentTimeMillis()));
         try {
             ClanService.gI().close();

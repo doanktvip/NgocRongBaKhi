@@ -8,6 +8,7 @@ use App\Core\Logger;
 use App\Core\Paginator;
 use App\Core\Request;
 use App\Repositories\Admin\AdminTransferRepository;
+use App\Services\GameServerBridge;
 
 class AdminTransferController extends Controller
 {
@@ -58,7 +59,7 @@ class AdminTransferController extends Controller
             ]);
             Flash::success('Đã duyệt và cộng tiền thành công cho giao dịch.');
         } elseif ($result === 'online') {
-            Flash::error('Người chơi đang online trong game. Vui lòng yêu cầu thoát game trước khi duyệt cộng tiền.');
+            Flash::error('Người chơi đang online trong game. Vui lòng dùng GameServerBridge hoặc yêu cầu thoát game trước khi duyệt cộng tiền.');
         } elseif ($result === 'already_processed') {
             Flash::error('Giao dịch này đã được xử lý trước đó.');
         } elseif ($result === 'account_not_found') {

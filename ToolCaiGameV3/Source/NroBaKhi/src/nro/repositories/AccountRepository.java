@@ -302,7 +302,7 @@ public class AccountRepository implements IAccountRepository {
         if (accountId <= 0) {
             return false;
         }
-        try (Connection con = LocalManager.getConnection()) {
+        try (Connection con = LocalManager.getCommonConnection()) {
             return checkLogout(con, accountId);
         } catch (Exception e) {
             Logger.logException(AccountRepository.class, e);
@@ -316,5 +316,65 @@ public class AccountRepository implements IAccountRepository {
             return false;
         }
         return checkLogout(player.getSession().userId);
+    }
+
+    public boolean adjustVnd(int accountId, int delta) {
+        if (accountId <= 0 || delta == 0) {
+            return false;
+        }
+        try (Connection con = LocalManager.getCommonConnection()) {
+            boolean autoCommit = con.getAutoCommit();
+            con.setAutoCommit(false);
+            try {
+                int currentVnd;
+                try (PreparedStatement ps = con.prepareStatement("SELECT vnd FROM account WHERE id = ? LIMIT 1 FOR UPDATE")) {
+                    ps.setInt(1, accountId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) {
+                            con.rollback();
+                            return false;
+                        }
+                        currentVnd = rs.getInt("vnd");
+                    }
+                }
+                int nextVnd = currentVnd + delta;
+                if (nextVnd < 0) {
+                    con.rollback();
+                    return false;
+                }
+                try (PreparedStatement ups = con.prepareStatement("UPDATE account SET vnd = ? WHERE id = ?")) {
+                    ups.setInt(1, nextVnd);
+                    ups.setInt(2, accountId);
+                    int updated = ups.executeUpdate();
+                    con.commit();
+                    return updated > 0;
+                }
+            } catch (Exception ex) {
+                con.rollback();
+                Logger.logException(AccountRepository.class, ex, "Loi adjustVnd accountId=" + accountId);
+                return false;
+            } finally {
+                con.setAutoCommit(autoCommit);
+            }
+        } catch (Exception e) {
+            Logger.logException(AccountRepository.class, e, "Loi ket noi adjustVnd");
+            return false;
+        }
+    }
+
+    public boolean updateActiveStatus(int accountId, int active) {
+        if (accountId <= 0) {
+            return false;
+        }
+        int normalized = active == 1 ? 1 : 0;
+        try (Connection con = LocalManager.getCommonConnection();
+             PreparedStatement ps = con.prepareStatement("UPDATE account SET active = ? WHERE id = ?")) {
+            ps.setInt(1, normalized);
+            ps.setInt(2, accountId);
+            return ps.executeUpdate() > 0;
+        } catch (Exception e) {
+            Logger.logException(AccountRepository.class, e, "Loi updateActiveStatus accountId=" + accountId);
+            return false;
+        }
     }
 }

@@ -10,7 +10,7 @@ class AdminServerRepository
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->query(
-            'SELECT id, name, ip, port, db_name, exp_rate, max_player, is_active, is_maintenance, sort_order
+            'SELECT id, name, ip, port, db_name, admin_api_host, admin_api_port, exp_rate, max_player, is_active, is_maintenance, sort_order
              FROM servers
              ORDER BY sort_order ASC, id ASC'
         );
@@ -18,15 +18,15 @@ class AdminServerRepository
         return $stmt ? ($stmt->fetchAll() ?: []) : [];
     }
 
-    public static function updateInfo(int $id, string $name, int $expRate, int $maxPlayer, int $sortOrder): bool
+    public static function updateInfo(int $id, string $name, int $expRate, int $maxPlayer, int $sortOrder, string $apiHost = '127.0.0.1', int $apiPort = 14446): bool
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
             'UPDATE servers
-             SET name = ?, exp_rate = ?, max_player = ?, sort_order = ?
+             SET name = ?, exp_rate = ?, max_player = ?, sort_order = ?, admin_api_host = ?, admin_api_port = ?
              WHERE id = ?'
         );
-        $stmt->execute([$name, $expRate, $maxPlayer, $sortOrder, $id]);
+        $stmt->execute([$name, $expRate, $maxPlayer, $sortOrder, $apiHost, $apiPort, $id]);
 
         return $stmt->rowCount() > 0;
     }

@@ -11,6 +11,8 @@ import nro.data.LocalManager;
 import nro.models.player.system.Template.Part;
 import nro.models.player.system.Template.PartDetail;
 import nro.repositories.ClanRepository;
+import nro.repositories.ConsignShopRepository;
+import nro.repositories.EventRepository;
 import nro.repositories.GiftCodeRepository;
 import nro.repositories.ItemRepository;
 import nro.repositories.MapRepository;
@@ -62,16 +64,16 @@ public final class DatabaseLoader {
             // 5. Nạp shop NPC (DB chung) & ký gửi (DB riêng Server)
             ShopRepository.gI().loadShops(commonCon);
             Logger.success(Logger.RED + "Successfully loaded shop (" + ShopRepository.SHOPS.size() + ")\n");
-            ShopRepository.gI().loadConsignItems(serverCon);
+            ConsignShopRepository.gI().loadConsignItems(serverCon);
 
             // 6. Nạp bản đồ, quái vật, NPC (DB chung)
             MapRepository.gI().loadAll(commonCon);
             Manager.MAP_TEMPLATES = MapRepository.MAP_TEMPLATES;
 
-            // 7. Nạp mã quà tặng giftcode (DB chung)
-            GiftCodeManager.gI().listGiftCode.clear();
-            GiftCodeManager.gI().listGiftCode.addAll(GiftCodeRepository.gI().loadAll());
-            Logger.success(Logger.RED + "Successfully loaded giftcode (" + GiftCodeManager.gI().listGiftCode.size() + ")\n");
+            // 7. Nạp mã quà tặng giftcode & sự kiện (DB chung)
+            int giftCount = GiftCodeManager.gI().reload();
+            Logger.success(Logger.RED + "Successfully loaded giftcode (" + giftCount + ")\n");
+            EventRepository.gI().reloadFromDatabase(commonCon);
 
             // 8. Khởi tạo danh sách BXH Top an toàn
             Manager.initRankings();

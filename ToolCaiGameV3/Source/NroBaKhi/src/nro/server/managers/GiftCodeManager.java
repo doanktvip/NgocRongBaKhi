@@ -12,8 +12,7 @@ import nro.services.map.NpcService;
 public class GiftCodeManager {
 
     public String name;
-    public final ArrayList<GiftCode> listGiftCode = new ArrayList<>();
-    private long lastReloadId;
+    public volatile List<GiftCode> listGiftCode = java.util.Collections.emptyList();
 
     private GiftCodeManager() {
     }
@@ -67,20 +66,13 @@ public class GiftCodeManager {
         NpcService.gI().createTutorial(p, 5073, sb.toString());
     }
 
-    public void pollReloadRequests() {
-        long requestId = GiftCodeRepository.gI().pollLatestRequestId(lastReloadId);
-        if (requestId <= 0) {
-            return;
-        }
-        int count = reloadGiftCodes();
-        GiftCodeRepository.gI().acknowledgeReload(requestId, count);
-        lastReloadId = requestId;
+    public int reload() {
+        return reloadGiftCodes();
     }
 
-    public synchronized int reloadGiftCodes() {
+    public int reloadGiftCodes() {
         List<GiftCode> fresh = GiftCodeRepository.gI().loadAll();
-        listGiftCode.clear();
-        listGiftCode.addAll(fresh);
+        listGiftCode = List.copyOf(fresh);
         return fresh.size();
     }
 }

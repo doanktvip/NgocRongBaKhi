@@ -1,13 +1,18 @@
 package nro.repositories;
 
+import java.io.DataOutputStream;
+import java.io.FileOutputStream;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.json.simple.JSONArray;
+import org.json.simple.JSONValue;
 import nro.data.DataGame;
 import nro.data.LocalManager;
 import nro.models.item.Item.ItemOption;
@@ -28,9 +33,9 @@ import nro.utils.Logger;
  */
 public class ItemRepository implements IItemRepository {
 
-    public static final List<ItemOptionTemplate> ITEM_OPTION_TEMPLATES = new ArrayList<>();
-    public static final Map<Short, List<ItemOption>> ITEM_TEMPLATE_OPTIONS = new HashMap<>();
-    public static final List<ItemTemplate> ITEM_TEMPLATES = new ArrayList<>();
+    public static volatile List<ItemOptionTemplate> ITEM_OPTION_TEMPLATES = Collections.emptyList();
+    public static volatile Map<Short, List<ItemOption>> ITEM_TEMPLATE_OPTIONS = Collections.emptyMap();
+    public static volatile List<ItemTemplate> ITEM_TEMPLATES = Collections.emptyList();
     public static final List<BgItem> BG_ITEMS = new ArrayList<>();
     public static final List<HeadAvatar> HEAD_AVATARS = new ArrayList<>();
     public static final List<FlagBag> FLAGS_BAGS = new ArrayList<>();
@@ -63,21 +68,22 @@ public class ItemRepository implements IItemRepository {
         String sql = "SELECT id, name, type FROM item_option_template ORDER BY id ASC";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            ITEM_OPTION_TEMPLATES.clear();
+            List<ItemOptionTemplate> next = new ArrayList<>();
             while (rs.next()) {
                 ItemOptionTemplate optionTemp = new ItemOptionTemplate();
                 optionTemp.id = rs.getInt("id");
                 optionTemp.name = rs.getString("name");
                 optionTemp.type = rs.getInt("type");
-                while (ITEM_OPTION_TEMPLATES.size() < optionTemp.id) {
+                while (next.size() < optionTemp.id) {
                     ItemOptionTemplate dummy = new ItemOptionTemplate();
-                    dummy.id = ITEM_OPTION_TEMPLATES.size();
+                    dummy.id = next.size();
                     dummy.name = "Option #" + dummy.id;
                     dummy.type = 0;
-                    ITEM_OPTION_TEMPLATES.add(dummy);
+                    next.add(dummy);
                 }
-                ITEM_OPTION_TEMPLATES.add(optionTemp);
+                next.add(optionTemp);
             }
+            ITEM_OPTION_TEMPLATES = Collections.unmodifiableList(next);
             Logger.success(Logger.PURPLE + "Successfully loaded item option template (" + ITEM_OPTION_TEMPLATES.size() + ")\n");
         }
     }
@@ -89,12 +95,12 @@ public class ItemRepository implements IItemRepository {
         String sql = "SELECT item_id, option_id, param FROM item_template_option";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            ITEM_TEMPLATE_OPTIONS.clear();
+            Map<Short, List<ItemOption>> next = new HashMap<>();
             while (rs.next()) {
                 short itemId = rs.getShort("item_id");
                 int optId = rs.getInt("option_id");
                 int param = rs.getInt("param");
-                List<ItemOption> list = ITEM_TEMPLATE_OPTIONS.computeIfAbsent(itemId, k -> new ArrayList<>());
+                List<ItemOption> list = next.computeIfAbsent(itemId, k -> new ArrayList<>());
                 boolean duplicate = false;
                 for (ItemOption existing : list) {
                     if (existing.optionTemplate.id == optId && existing.param == param) {
@@ -106,6 +112,7 @@ public class ItemRepository implements IItemRepository {
                     list.add(new ItemOption(optId, param));
                 }
             }
+            ITEM_TEMPLATE_OPTIONS = Collections.unmodifiableMap(next);
             Logger.success(Logger.PURPLE + "Successfully loaded item template option (" + ITEM_TEMPLATE_OPTIONS.size() + " items)\n");
         }
     }
@@ -116,7 +123,7 @@ public class ItemRepository implements IItemRepository {
      * id, type, gender, name, description, level, icon_id, part, is_up_to_up, head, body, leg
      */
     public void loadItemTemplates(Connection con) throws SQLException {
-        ITEM_TEMPLATES.clear();
+        List<ItemTemplate> next = new ArrayList<>();
         int batchSize = 750;
         int offset = 0;
         String sql = "SELECT id, type, gender, name, description, level, icon_id, part, is_up_to_up, "
@@ -148,13 +155,72 @@ public class ItemRepository implements IItemRepository {
                         itemTemp.gold = 0;
                         itemTemp.gem = 0;
 
-                        ITEM_TEMPLATES.add(itemTemp);
+                        next.add(itemTemp);
                     } while (rs.next());
                 }
             }
             offset += batchSize;
         }
+        ITEM_TEMPLATES = Collections.unmodifiableList(next);
         Logger.success(Logger.RED + "Successfully loaded item template (" + ITEM_TEMPLATES.size() + " items)\n");
+    }
+
+    public int reloadItemTemplateOptions(Connection con) throws SQLException {
+        loadItemTemplateOptions(con);
+        return ITEM_TEMPLATE_OPTIONS.size();
+    }
+
+    public int reloadAllItems(Connection con) throws SQLException {
+        loadItemOptionTemplates(con);
+        loadItemTemplateOptions(con);
+        loadItemTemplates(con);
+        return ITEM_TEMPLATES.size();
+    }
+
+    public void loadPart() {
+        JSONValue jv = new JSONValue();
+        try (Connection con = LocalManager.getCommonConnection();
+             PreparedStatement ps = con.prepareStatement("SELECT * FROM part ORDER BY id");
+             ResultSet rs = ps.executeQuery()) {
+            List<Part> parts = new ArrayList<>();
+            while (rs.next()) {
+                Part part = new Part();
+                part.id = rs.getShort("id");
+                part.type = rs.getByte("type");
+                String dataStr = rs.getString("data");
+                if (dataStr != null) {
+                    JSONArray dataArray = (JSONArray) jv.parse(dataStr.replaceAll("\\\"", ""));
+                    if (dataArray != null) {
+                        for (int j = 0; j < dataArray.size(); j++) {
+                            JSONArray pd = (JSONArray) jv.parse(String.valueOf(dataArray.get(j)));
+                            if (pd != null) {
+                                part.partDetails.add(new PartDetail(
+                                        Short.parseShort(String.valueOf(pd.get(0))),
+                                        Byte.parseByte(String.valueOf(pd.get(1))),
+                                        Byte.parseByte(String.valueOf(pd.get(2)))
+                                ));
+                            }
+                        }
+                    }
+                }
+                parts.add(part);
+            }
+            try (DataOutputStream dos = new DataOutputStream(new FileOutputStream("data/update_data/part"))) {
+                dos.writeShort(parts.size());
+                for (Part part : parts) {
+                    dos.writeByte(part.type);
+                    for (PartDetail partDetail : part.partDetails) {
+                        dos.writeShort(partDetail.iconId);
+                        dos.writeByte(partDetail.dx);
+                        dos.writeByte(partDetail.dy);
+                    }
+                }
+                dos.flush();
+            }
+            Logger.success("Successfully loaded part (" + parts.size() + ")\n");
+        } catch (Exception e) {
+            Logger.logException(ItemRepository.class, e, "Loi khi loadPart");
+        }
     }
 
     /**

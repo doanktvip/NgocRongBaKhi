@@ -8,6 +8,7 @@ use App\Core\Logger;
 use App\Core\Paginator;
 use App\Core\Request;
 use App\Repositories\Admin\AdminGiftcodeRepository;
+use App\Services\GameServerBridge;
 use DateTimeImmutable;
 
 class AdminGiftcodeController extends Controller
@@ -74,7 +75,8 @@ class AdminGiftcodeController extends Controller
             'expired'    => $expiredAt,
             'admin'      => auth()['username'] ?? '',
         ]);
-        Flash::success('Đã tạo Giftcode mới.');
+        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/giftcodes');
+        Flash::success('Đã tạo Giftcode mới. (' . $sync['message'] . ')');
         $this->redirect('/admin/giftcodes');
     }
 
@@ -112,7 +114,8 @@ class AdminGiftcodeController extends Controller
             'expired'    => $expiredAt,
             'admin'      => auth()['username'] ?? '',
         ]);
-        Flash::success('Đã cập nhật Giftcode.');
+        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/giftcodes');
+        Flash::success('Đã cập nhật Giftcode. (' . $sync['message'] . ')');
         $this->redirect('/admin/giftcodes');
     }
 
@@ -126,7 +129,8 @@ class AdminGiftcodeController extends Controller
                 'id'    => $giftId,
                 'admin' => auth()['username'] ?? '',
             ]);
-            Flash::success('Đã xóa Giftcode.');
+            $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/giftcodes');
+            Flash::success('Đã xóa Giftcode. (' . $sync['message'] . ')');
         }
 
         $this->redirect('/admin/giftcodes');
@@ -142,7 +146,8 @@ class AdminGiftcodeController extends Controller
                 'id'    => $giftId,
                 'admin' => auth()['username'] ?? '',
             ]);
-            Flash::success('Đã cập nhật trạng thái hiển thị của Giftcode.');
+            $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/giftcodes');
+            Flash::success('Đã cập nhật trạng thái hiển thị của Giftcode. (' . $sync['message'] . ')');
         }
 
         $this->redirect('/admin/giftcodes');

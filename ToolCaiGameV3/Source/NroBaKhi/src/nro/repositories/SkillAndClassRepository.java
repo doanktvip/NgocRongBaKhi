@@ -42,7 +42,7 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
     public static final List<Intrinsic> INTRINSIC_TD = new ArrayList<>();
     public static final List<Intrinsic> INTRINSIC_NM = new ArrayList<>();
     public static final List<Intrinsic> INTRINSIC_XD = new ArrayList<>();
-    public static final List<String> NOTIFY = new ArrayList<>();
+    public static volatile List<String> NOTIFY = java.util.Collections.emptyList();
     public static final Map<String, Byte> IMAGES_BY_NAME = new HashMap<>();
     public static final List<RadarCard> RADAR_TEMPLATE = new ArrayList<>();
 
@@ -309,12 +309,20 @@ public class SkillAndClassRepository implements ISkillAndClassRepository {
         String sql = "SELECT name, text FROM notify ORDER BY id DESC";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            NOTIFY.clear();
+            List<String> next = new ArrayList<>();
             while (rs.next()) {
-                NOTIFY.add(rs.getString("name") + "<>" + rs.getString("text"));
+                next.add(rs.getString("name") + "<>" + rs.getString("text"));
             }
+            List<String> immutable = List.copyOf(next);
+            NOTIFY = immutable;
+            nro.server.Manager.NOTIFY = immutable;
             Logger.success(Logger.PURPLE + "Successfully loaded notify (" + NOTIFY.size() + ")\n");
         }
+    }
+
+    public int reloadNotifies(Connection con) throws SQLException {
+        loadNotifies(con);
+        return NOTIFY.size();
     }
 
     /**

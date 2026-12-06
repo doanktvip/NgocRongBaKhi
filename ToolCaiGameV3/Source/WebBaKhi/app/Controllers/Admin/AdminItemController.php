@@ -9,6 +9,7 @@ use App\Core\Paginator;
 use App\Core\Request;
 use App\Repositories\Admin\AdminItemRepository;
 use App\Services\GameIconService;
+use App\Services\GameServerBridge;
 
 class AdminItemController extends Controller
 {
@@ -100,7 +101,8 @@ class AdminItemController extends Controller
             'name'    => $data['name'],
             'admin'   => auth()['username'] ?? '',
         ]);
-        Flash::success('Đã tạo vật phẩm #' . $data['id'] . ' thành công.');
+        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/items', ['bump_vs_item' => true]);
+        Flash::success('Đã tạo vật phẩm #' . $data['id'] . ' thành công. (' . $sync['message'] . ')');
         $this->redirect('/admin/items/' . $data['id'] . '/edit');
     }
 
@@ -147,7 +149,8 @@ class AdminItemController extends Controller
             'name'    => $data['name'],
             'admin'   => auth()['username'] ?? '',
         ]);
-        Flash::success('Đã cập nhật vật phẩm #' . $itemId . '.');
+        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/items', ['bump_vs_item' => true]);
+        Flash::success('Đã cập nhật vật phẩm #' . $itemId . '. (' . $sync['message'] . ')');
         $this->redirect('/admin/items/' . $itemId . '/edit');
     }
 
@@ -180,7 +183,8 @@ class AdminItemController extends Controller
             'level'   => $level,
             'admin'   => auth()['username'] ?? '',
         ]);
-        Flash::success('Đã lưu nhanh vật phẩm #' . $itemId . '.');
+        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/items', ['bump_vs_item' => true]);
+        Flash::success('Đã lưu nhanh vật phẩm #' . $itemId . '. (' . $sync['message'] . ')');
         $this->redirect($returnUrl);
     }
 
@@ -209,7 +213,8 @@ class AdminItemController extends Controller
             'param'     => $param,
             'admin'     => auth()['username'] ?? '',
         ]);
-        Flash::success('Đã thêm chỉ số mặc định.');
+        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/item-options');
+        Flash::success('Đã thêm chỉ số mặc định. (' . $sync['message'] . ')');
         $this->redirect('/admin/items/' . $itemId . '/edit#options');
     }
 
@@ -226,7 +231,8 @@ class AdminItemController extends Controller
                 'row_id'  => $rowId,
                 'admin'   => auth()['username'] ?? '',
             ]);
-            Flash::success('Đã xóa chỉ số mặc định.');
+            $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/item-options');
+            Flash::success('Đã xóa chỉ số mặc định. (' . $sync['message'] . ')');
         }
 
         $this->redirect('/admin/items/' . $itemId . '/edit#options');

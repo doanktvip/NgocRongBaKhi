@@ -23,20 +23,13 @@ import org.json.simple.JSONObject;
 import org.json.simple.JSONValue;
 
 /**
- * Repository chuyên trách quản lý dữ liệu Cửa hàng, Ký gửi và Mã quà tặng:
- * shop, tab_shop, item_shop, item_shop_option, shop_reload_request,
- * shop_ky_gui, giftcode
- * 
- * Toàn bộ câu lệnh SQL và mapping cột chuẩn hóa 100% theo nrobakhi.sql:
- * shop_ky_gui: id, player_id, tab, item_id, thoi_vang, quantity, itemOption, isUpTop, isBuy
- * 
- * @author NgocRongBaKhi
+ * Repository chuyên trách quản lý dữ liệu Cửa hàng:
+ * shop, tab_shop, item_shop.
  */
 public class ShopRepository implements IShopRepository {
 
-    public static final List<Shop> SHOPS = new ArrayList<>();
+    public static volatile List<Shop> SHOPS = java.util.Collections.emptyList();
     private static final ShopRepository INSTANCE = new ShopRepository();
-    private long lastReloadId;
 
     public static ShopRepository gI() {
         return INSTANCE;
@@ -103,176 +96,32 @@ public class ShopRepository implements IShopRepository {
                         item.cost = rs.getInt("cost");
                         item.iconSpec = rs.getInt("icon_spec");
                         item.typeSell = rs.getByte("type_sell");
+                        List<Item.ItemOption> tplOpts = ItemRepository.ITEM_TEMPLATE_OPTIONS.get(item.temp.id);
+                        if (tplOpts != null) {
+                            for (Item.ItemOption opt : tplOpts) {
+                                if (opt != null && opt.optionTemplate != null) {
+                                    item.options.add(new Item.ItemOption(opt.optionTemplate.id, opt.param));
+                                }
+                            }
+                        }
                         tab.itemShops.add(item);
                         itemMap.put(item.id, item);
-                    }
-                }
-            }
-
-            // 4. Nạp toàn bộ item_shop_option (1 query)
-            try (PreparedStatement ps = con.prepareStatement("SELECT item_shop_id, option_id, param FROM item_shop_option ORDER BY item_shop_id ASC");
-                 ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    int itemShopId = rs.getInt("item_shop_id");
-                    ItemShop item = itemMap.get(itemShopId);
-                    if (item != null) {
-                        item.options.add(new Item.ItemOption(rs.getInt("option_id"), rs.getInt("param")));
                     }
                 }
             }
         } catch (Exception e) {
             Logger.logException(ShopRepository.class, e, "Lỗi nạp Shop");
         }
-        SHOPS.clear();
-        SHOPS.addAll(shops);
-        return shops;
-    }
-
-    /**
-     * Kiểm tra và nạp lại dữ liệu Shop khi có yêu cầu từ Web Admin (shop_reload_request)
-     */
-    public void pollReloadRequests() {
-        try (Connection con = LocalManager.getConnection();
-             PreparedStatement ps = con.prepareStatement("SELECT id FROM shop_reload_request WHERE id > ? ORDER BY id DESC LIMIT 1")) {
-            ps.setLong(1, lastReloadId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) {
-                    return;
-                }
-                long requestId = rs.getLong(1);
-                List<Shop> shops;
-                try (Connection commonCon = LocalManager.getCommonConnection()) {
-                    shops = loadShops(commonCon);
-                }
-                try (PreparedStatement ack = con.prepareStatement("UPDATE shop_reload_request SET loaded_at = NOW(), shop_count = ? WHERE id <= ? AND loaded_at IS NULL")) {
-                    ack.setInt(1, shops.size());
-                    ack.setLong(2, requestId);
-                    ack.executeUpdate();
-                }
-                lastReloadId = requestId;
-                Logger.success(Logger.GREEN + "Hot-reloaded " + shops.size() + " shops via ShopRepository\n");
-            }
-        } catch (SQLException e) {
-            if (!"42S02".equals(e.getSQLState())) {
-                Logger.logException(ShopRepository.class, e);
-            }
-        } catch (Exception e) {
-            Logger.logException(ShopRepository.class, e);
-        }
-    }
-
-    /**
-     * Nạp toàn bộ vật phẩm ký gửi chuẩn 100% 9 cột trong nrobakhi.sql:
-     * id, player_id, tab, item_id, thoi_vang, quantity, itemOption, isUpTop, isBuy
-     */
-    public void loadConsignItems(Connection con) throws SQLException {
-        String sql = "SELECT id, player_id, tab, item_id, thoi_vang, quantity, itemOption, isUpTop, isBuy FROM shop_ky_gui";
-        try (PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            ConsignShopManager.gI().listItem.clear();
-            while (rs.next()) {
-                int i = rs.getInt("id");
-                int idPl = rs.getInt("player_id");
-                byte tab = rs.getByte("tab");
-                short itemId = rs.getShort("item_id");
-                int thoiVang = rs.getInt("thoi_vang"); // Giá bán tính bằng Thỏi Vàng theo nrobakhi.sql
-                int quantity = rs.getInt("quantity");
-                byte isUp = rs.getByte("isUpTop");
-                boolean isBuy = rs.getByte("isBuy") == 1;
-                List<Item.ItemOption> op = new ArrayList<>();
-                JSONArray jsa2 = (JSONArray) JSONValue.parse(rs.getString("itemOption"));
-                if (jsa2 != null) {
-                    for (int j = 0; j < jsa2.size(); ++j) {
-                        JSONObject jso2 = (JSONObject) jsa2.get(j);
-                        int idOptions = Integer.parseInt(jso2.get("id").toString());
-                        int param = Integer.parseInt(jso2.get("param").toString());
-                        op.add(new Item.ItemOption(idOptions, param));
-                    }
-                }
-                ConsignShopManager.gI().listItem.add(new ConsignItem(i, itemId, idPl, tab, thoiVang, 0, quantity, isUp, op, isBuy));
-            }
-            Logger.success(Logger.RED + "Successfully loaded Consign Item (" + ConsignShopManager.gI().listItem.size() + ")\n");
-        }
-    }
-
-    /**
-     * Lưu danh sách vật phẩm ký gửi chuẩn 100% 9 cột trong nrobakhi.sql:
-     * id, player_id, tab, item_id, thoi_vang, quantity, itemOption, isUpTop, isBuy
-     */
-    public void saveConsignItems(List<ConsignItem> items) {
-        if (items == null) {
-            return;
-        }
-        try (Connection con = LocalManager.getConnection()) {
-            boolean autoCommit = con.getAutoCommit();
-            con.setAutoCommit(false);
-            try (Statement s = con.createStatement();
-                 PreparedStatement ps = con.prepareStatement(
-                     "INSERT INTO `shop_ky_gui`(`id`, `player_id`, `tab`, `item_id`, `thoi_vang`, `quantity`, `itemOption`, `isUpTop`, `isBuy`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) "
-                     + "ON DUPLICATE KEY UPDATE player_id = VALUES(player_id), tab = VALUES(tab), item_id = VALUES(item_id), thoi_vang = VALUES(thoi_vang), quantity = VALUES(quantity), itemOption = VALUES(itemOption), isUpTop = VALUES(isUpTop), isBuy = VALUES(isBuy)")) {
-                List<Integer> currentIds = new ArrayList<>();
-                for (ConsignItem it : items) {
-                    if (it != null) {
-                        currentIds.add(it.id);
-                        ps.setInt(1, it.id);
-                        ps.setInt(2, it.player_sell);
-                        ps.setByte(3, it.tab);
-                        ps.setShort(4, it.itemId);
-                        ps.setInt(5, it.goldSell); // Lưu giá trị thỏi vàng
-                        ps.setInt(6, it.quantity);
-                        JSONArray optArr = new JSONArray();
-                        if (it.options != null) {
-                            for (Item.ItemOption option : it.options) {
-                                if (option != null && option.optionTemplate != null) {
-                                    JSONObject obj = new JSONObject();
-                                    obj.put("id", option.optionTemplate.id);
-                                    obj.put("param", option.param);
-                                    optArr.add(obj);
-                                }
-                            }
-                        }
-                        ps.setString(7, optArr.toJSONString());
-                        ps.setInt(8, it.isUpTop);
-                        ps.setByte(9, (byte) (it.isBuy ? 1 : 0));
-                        ps.addBatch();
-                    }
-                }
-                ps.executeBatch();
-                if (!currentIds.isEmpty()) {
-                    StringBuilder inClause = new StringBuilder();
-                    for (int k = 0; k < currentIds.size(); k++) {
-                        inClause.append(currentIds.get(k));
-                        if (k < currentIds.size() - 1) {
-                            inClause.append(",");
-                        }
-                    }
-                    s.executeUpdate("DELETE FROM shop_ky_gui WHERE id NOT IN (" + inClause.toString() + ")");
-                } else {
-                    s.executeUpdate("DELETE FROM shop_ky_gui");
-                }
-                con.commit();
-            } catch (Exception ex) {
-                con.rollback();
-                Logger.logException(ShopRepository.class, ex, "Lỗi lưu chợ ký gửi, đã rollback");
-            } finally {
-                con.setAutoCommit(autoCommit);
-            }
-        } catch (Exception e) {
-            Logger.logException(ShopRepository.class, e, "Lỗi kết nối khi lưu chợ ký gửi");
-        }
+        List<Shop> immutable = List.copyOf(shops);
+        SHOPS = immutable;
+        nro.server.Manager.SHOPS = immutable;
+        return immutable;
     }
 
     /**
      * Nạp toàn bộ danh sách mã quà tặng giftcode (ủy quyền sang GiftCodeRepository)
      */
     public void loadGiftCodes(Connection con) {
-        GiftCodeRepository.gI().loadAll();
-    }
-
-    /**
-     * Kiểm tra và nạp lại GiftCode khi có yêu cầu từ Web Admin (giftcode_reload_request)
-     */
-    public void checkAndReloadGiftCodes() {
-        GiftCodeRepository.gI().loadAll();
+        GiftCodeRepository.gI().loadGiftCodes(con);
     }
 }

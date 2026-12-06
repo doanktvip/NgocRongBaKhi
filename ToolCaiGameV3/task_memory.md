@@ -4083,3 +4083,42 @@
 * **[Khởi tạo Hệ thống Chỉ mục AI]**:
   * Đã quét toàn bộ dự án `NgocRongBaKhi` và tạo bộ tài liệu `AGENTS.md`, `GEMINI.md`, `PACKET_PROTOCOL.md`, `DB_JSON_SCHEMA.md`, `CODEBASE_MAP.md`, `TASK_MEMORY.md`.
   * Chưa thay đổi bất kỳ dòng code logic nào trong `Source/NroBaKhi` hay `Source/WebTeamobi`.
+
+---
+### [2026-12-06] Wave 1: Chuẩn hóa Repository Hot-Reload & Bỏ `item_shop_option` (`NroBaKhi`)
+- **`ItemRepository.java`**: Đổi `ITEM_OPTION_TEMPLATES`, `ITEM_TEMPLATE_OPTIONS`, `ITEM_TEMPLATES` sang `volatile` + gán đè nguyên tử (`Collections.unmodifiableList/Map`), thêm `reloadItemTemplateOptions()`, `reloadAllItems()`, và chuyển `loadPart()` từ `DatabaseLoader` sang `ItemRepository`.
+- **`ShopRepository.java` & `ConsignShopRepository.java`**: Xóa hoàn toàn query `item_shop_option`, clone `ItemOption` từ `ITEM_TEMPLATE_OPTIONS`, gán nguyên tử `Manager.SHOPS = List.copyOf(shops)`, xóa `pollReloadRequests()` & `checkAndReloadGiftCodes()`, tách `shop_ky_gui` sang `ConsignShopRepository`.
+- **`GiftCodeRepository.java` & `GiftCodeManager.java`**: Thêm `reload()` hoán đổi nguyên tử `listGiftCode = List.copyOf(fresh)`.
+- **`EventRepository.java`**: Thêm `reloadFromDatabase(Connection con)` đồng bộ `is_active` vào `EventManager`.
+- **`DatabaseLoader.java`**: Gọi `ConsignShopRepository`, `GiftCodeManager.reload()`, `EventRepository.reloadFromDatabase()`.
+- **Nghiệm thu**: `0` tham chiếu `item_shop_option` trong `src/`; `compile_check.bat` đạt `[COMPILE_SUCCESS]`.
+
+### [2026-12-06] Wave 2: Chuẩn hóa Repository đọc template từ `nrobakhi_common` (`NroBaKhi`)
+- **`SkillAndClassRepository.java` & `Manager.java`**: Đổi `NOTIFY` sang `volatile`, thêm `reloadNotifies(Connection con)` theo cơ chế atomic swap (`List.copyOf`) trả về số lượng thông báo.
+- **`MapRepository.java` & `TaskRepository.java`**: Đã rà soát toàn bộ câu query (3 bảng map & 8 bảng task), xác nhận dùng `try-with-resources` và khớp cột `nrobakhi_common.sql`.
+- **`ServerRepository.java` & `IServerRepository.java`**: Tạo mới để đọc cấu hình máy chủ từ bảng `servers` (`nrobakhi_common`) theo `server.sv`.
+- **Nghiệm thu**: `compile_check.bat` đạt `[COMPILE_SUCCESS]`.
+
+### [2026-12-06] Wave 3: Chuẩn hóa Repository người chơi & API cho `LocalAdminApi` (`NroBaKhi`)
+- **`AccountRepository.java`**: Sửa `checkLogout(int)` sang `LocalManager.getCommonConnection()`, bổ sung `adjustVnd(int accountId, int delta)` (transaction + `FOR UPDATE` + chặn âm) và `updateActiveStatus(int accountId, int active)`.
+- **`PlayerRepository.java`**: Bọc backtick `` `rank` `` trong `PLAYER_SELECT_COLUMNS` và `UPDATE player`.
+- **Rà soát `ClanRepository`, `SuperRankRepository`, `TransactionHistoryRepository`, `LeaderboardRepository`**: Xác nhận dùng đúng `LocalManager.getConnection()` (`nrobakhi_sv1`) và `try-with-resources`.
+- **Nghiệm thu**: `compile_check.bat` đạt `[COMPILE_SUCCESS]`.
+
+### [2026-12-06] Wave 4: Xây dựng `LocalAdminApi` (`NroBaKhi`)
+- **`Config.properties` & `Manager.java`**: Thêm `admin.api.enabled`, `admin.api.host`, `admin.api.port`, `admin.api.secret`.
+- **Gói `src/nro/server/admin/`**:
+  - `AdminAuthGuard.java`: Xác thực `X-Admin-Secret`, `X-Admin-Timestamp` (±30s), `X-Admin-Signature` (HMAC-SHA256).
+  - `LocalAdminApi.java`: `HttpServer` + Virtual Thread executor + JSON envelope chuẩn.
+  - `AdminReloadHandler.java`: `/reload/item-options`, `/reload/items`, `/reload/shops`, `/reload/giftcodes`, `/reload/events`, `/reload/notifies`.
+  - `AdminServerHandler.java`: `/health`, `/server/config`, `/server/maintenance`.
+  - `AdminPlayerHandler.java`: `/player/kick`, `/player/sync-account`, `/broadcast`.
+- **`ServerManager.java`**: Gọi `LocalAdminApi.gI().start()` trong `run()` và `stop()` trong `close()`.
+- **Nghiệm thu**: `compile_check.bat` đạt `[COMPILE_SUCCESS]`.
+
+### [2026-12-06] Wave 5: `GameServerBridge` & Nối đồng bộ live vào 6 Admin Controller (`WebBaKhi`)
+- **`config/app.json`**: Gộp 2 block `"cache"` thành 1 block duy nhất và thêm `"game_bridge"`.
+- **`AdminItemRepository.php` & `AdminServerRepository.php`**: Sửa `5 => 'Avatar'`, `6 => 'Cải trang'`; bổ sung `admin_api_host`, `admin_api_port`.
+- **`GameServerBridge.php`**: Tạo mới với HMAC-SHA256 (`X-Admin-Secret`, `X-Admin-Timestamp`, `X-Admin-Signature`), `callServer()`, `broadcastAllActiveServers()`.
+- **6 Admin Controller** (`AdminItem`, `AdminGiftcode`, `AdminServer`, `AdminAccount`, `AdminContent`, `AdminTransfer`): Đã nối đồng bộ live sau khi lưu DB, giữ an toàn khi Game Server tắt.
+- **Nghiệm thu**: `php -l` toàn bộ `app/` đạt **0** lỗi; `config/app.json` đạt `JSON_OK`.

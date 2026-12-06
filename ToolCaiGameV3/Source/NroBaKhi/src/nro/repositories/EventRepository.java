@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import lombok.Getter;
 import lombok.Setter;
 import nro.data.LocalManager;
+import nro.models.event.EventManager;
 import nro.repositories.interfaces.IEventRepository;
 import nro.utils.Logger;
 
@@ -35,6 +36,35 @@ public class EventRepository implements IEventRepository {
 
     public static EventRepository gI() {
         return INSTANCE;
+    }
+
+    public int reloadFromDatabase(Connection con) {
+        int count = 0;
+        String sql = "SELECT id, name, title, is_active FROM event";
+        try (PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                String name = rs.getString("name");
+                boolean active = rs.getBoolean("is_active");
+                if (name == null) {
+                    continue;
+                }
+                count++;
+                switch (name) {
+                    case "international_womens_day" -> EventManager.INTERNATIONAL_WOMANS_DAY = active;
+                    case "luna_new_year" -> EventManager.LUNNAR_NEW_YEAR = active;
+                    case "christ_mas" -> EventManager.CHRISTMAS = active;
+                    case "hung_vuong" -> EventManager.HUNG_VUONG = active;
+                    case "trung_thu" -> EventManager.TRUNG_THU = active;
+                    default -> {
+                    }
+                }
+            }
+            Logger.success("Successfully loaded events (" + count + ")\n");
+        } catch (Exception e) {
+            Logger.logException(EventRepository.class, e, "Loi reloadFromDatabase");
+        }
+        return count;
     }
 
     /**

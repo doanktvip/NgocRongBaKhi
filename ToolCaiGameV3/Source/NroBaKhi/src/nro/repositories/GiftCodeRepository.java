@@ -29,6 +29,10 @@ public final class GiftCodeRepository implements IGiftCodeRepository {
         return INSTANCE;
     }
 
+    public void loadGiftCodes(Connection con) {
+        nro.server.managers.GiftCodeManager.gI().reload();
+    }
+
     @Override
     public List<GiftCode> loadAll() {
         List<GiftCode> list = new ArrayList<>();
