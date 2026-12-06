@@ -44,9 +44,6 @@ public final class GiftCodeRepository implements IGiftCodeRepository {
                 giftcode.id = rs.getInt("id");
                 giftcode.code = rs.getString("code");
                 giftcode.countLeft = rs.getInt("count_left");
-                if (giftcode.countLeft == -1) {
-                    giftcode.countLeft = 999999999;
-                }
                 giftcode.datecreate = rs.getTimestamp("datecreate");
                 giftcode.dateexpired = rs.getTimestamp("expired");
                 String detailStr = rs.getString("detail");

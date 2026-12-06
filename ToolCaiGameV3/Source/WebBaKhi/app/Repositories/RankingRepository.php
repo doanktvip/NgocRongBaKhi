@@ -32,10 +32,11 @@ class RankingRepository
 
             try {
                 $stmt = $pdo->prepare(
-                    'SELECT id, account_id, name, gender, power_updated_at, total_power
+                    "SELECT id, account_id, name, gender, power_updated_at, total_power,
+                            CAST(JSON_UNQUOTE(JSON_EXTRACT(data_point, '\$[1]')) AS UNSIGNED) AS self_power
                      FROM player
                      ORDER BY total_power DESC, power_updated_at ASC, id ASC
-                     LIMIT ?'
+                     LIMIT ?"
                 );
                 $stmt->bindValue(1, $fetchLimit, PDO::PARAM_INT);
                 $stmt->execute();
@@ -43,10 +44,13 @@ class RankingRepository
 
                 $filtered = self::filterBannedAndSlice($rows, $bannedMap, $limit);
                 foreach ($filtered as &$row) {
-                    $row['total_power'] = max(0, (int) ($row['total_power'] ?? 0));
-                    $row['power'] = $row['total_power'];
-                    $row['pet_power'] = 0;
+                    $selfPower = max(0, (int) ($row['self_power'] ?? 0));
+                    $totalPower = max($selfPower, (int) ($row['total_power'] ?? 0));
+                    $row['power'] = $selfPower;
+                    $row['pet_power'] = max(0, $totalPower - $selfPower);
+                    $row['total_power'] = $totalPower;
                     $row['power_updated_at'] = max(0, (int) ($row['power_updated_at'] ?? 0));
+                    unset($row['self_power']);
                 }
                 unset($row);
 
@@ -209,7 +213,7 @@ class RankingRepository
      */
     private static function getBannedAccountMap(): array
     {
-        return FileCache::remember('accounts:banned_map', 300, static function (): array {
+        return (new FileCache())->remember('accounts:banned_map', 300, static function (): array {
             try {
                 $pdo = Database::getInstance();
                 $stmt = $pdo->query('SELECT id FROM account WHERE ban = 1 OR is_admin = 1');
@@ -230,7 +234,7 @@ class RankingRepository
      */
     private static function getTaskNameMap(): array
     {
-        return FileCache::remember('ranking:task_main_map', 86400, static function (): array {
+        return (new FileCache())->remember('ranking:task_main_map', 86400, static function (): array {
             try {
                 $pdo = Database::getInstance();
                 $stmt = $pdo->query('SELECT id, NAME FROM task_main_template');
@@ -251,7 +255,7 @@ class RankingRepository
      */
     private static function getSubTaskNameMap(): array
     {
-        return FileCache::remember('ranking:task_sub_map', 86400, static function (): array {
+        return (new FileCache())->remember('ranking:task_sub_map', 86400, static function (): array {
             try {
                 $pdo = Database::getInstance();
                 $stmt = $pdo->query('SELECT task_main_id, step, name FROM task_sub_template');
@@ -370,6 +374,12 @@ class RankingRepository
                 return [];
             }
 
+            $bannedIds = array_map('intval', array_keys($bannedMap));
+            $notInSql = '';
+            if (!empty($bannedIds)) {
+                $notInSql = ' AND account_id NOT IN (' . implode(',', $bannedIds) . ')';
+            }
+
             $pdo = Database::serverConnection($serverId);
             if ($tab === 'power') {
                 $stmt = $pdo->prepare(
@@ -385,7 +395,7 @@ class RankingRepository
                 $me['total_power'] = $myPower;
                 $me['power'] = $myPower;
                 $cntStmt = $pdo->prepare(
-                    'SELECT COUNT(*) + 1 FROM player WHERE total_power > ?'
+                    "SELECT COUNT(*) + 1 FROM player WHERE total_power > ?{$notInSql}"
                 );
                 $cntStmt->execute([$myPower]);
                 return ['rank' => (int) $cntStmt->fetchColumn(), 'row' => $me, 'in_top' => false];
@@ -403,8 +413,8 @@ class RankingRepository
             $tid = (int) ($me['task_id'] ?? 0);
             $sub = (int) ($me['sub_task'] ?? 0);
             $cntStmt = $pdo->prepare(
-                'SELECT COUNT(*) + 1 FROM player
-                 WHERE task_id > ? OR (task_id = ? AND sub_task > ?)'
+                "SELECT COUNT(*) + 1 FROM player
+                 WHERE (task_id > ? OR (task_id = ? AND sub_task > ?)){$notInSql}"
             );
             $cntStmt->execute([$tid, $tid, $sub]);
             return ['rank' => (int) $cntStmt->fetchColumn(), 'row' => $me, 'in_top' => false];

@@ -31,7 +31,7 @@ class AdminContentRepository
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare('INSERT INTO event (name, title, is_active) VALUES (?, ?, 1)');
         $stmt->execute([$name, $name]);
-        \App\Core\FileCache::forget('home:events');
+        (new \App\Core\FileCache())->forget('home:events');
     }
 
     public static function toggleEvent(int $id): bool
@@ -39,7 +39,7 @@ class AdminContentRepository
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare('UPDATE event SET is_active = IF(is_active = 1, 0, 1) WHERE id = ?');
         $stmt->execute([$id]);
-        \App\Core\FileCache::forget('home:events');
+        (new \App\Core\FileCache())->forget('home:events');
 
         return $stmt->rowCount() > 0;
     }
@@ -49,7 +49,7 @@ class AdminContentRepository
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare('DELETE FROM event WHERE id = ?');
         $stmt->execute([$id]);
-        \App\Core\FileCache::forget('home:events');
+        (new \App\Core\FileCache())->forget('home:events');
 
         return $stmt->rowCount() > 0;
     }
@@ -78,7 +78,7 @@ class AdminContentRepository
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare('INSERT INTO notify (name, text) VALUES (?, ?)');
         $stmt->execute([$name, $content]);
-        \App\Core\FileCache::forget('home:notifies');
+        (new \App\Core\FileCache())->forget('home:notifies');
     }
 
     public static function deleteNotify(int $id): bool
@@ -86,7 +86,7 @@ class AdminContentRepository
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare('DELETE FROM notify WHERE id = ?');
         $stmt->execute([$id]);
-        \App\Core\FileCache::forget('home:notifies');
+        (new \App\Core\FileCache())->forget('home:notifies');
 
         return $stmt->rowCount() > 0;
     }

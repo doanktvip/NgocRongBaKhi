@@ -53,7 +53,7 @@ class Database
     public static function getServers(bool $onlyActive = true): array
     {
         try {
-            return FileCache::remember($onlyActive ? 'servers:active' : 'servers:all', 300, static function () use ($onlyActive): array {
+            return (new FileCache())->remember($onlyActive ? 'servers:active' : 'servers:all', 300, static function () use ($onlyActive): array {
                 $pdo = self::getInstance();
                 $sql = $onlyActive
                     ? 'SELECT id, name, ip, port, db_name, exp_rate, is_active, is_maintenance FROM servers WHERE is_active = 1 ORDER BY sort_order ASC, id ASC'
@@ -78,7 +78,7 @@ class Database
 
         try {
             $commonPdo = self::getInstance();
-            $row = FileCache::remember("servers:config:{$serverId}", 300, static function () use ($commonPdo, $serverId) {
+            $row = (new FileCache())->remember("servers:config:{$serverId}", 300, static function () use ($commonPdo, $serverId) {
                 $stmt = $commonPdo->prepare(
                     'SELECT db_host, db_port, db_name, db_user, db_pass FROM servers WHERE id = ? LIMIT 1'
                 );
@@ -122,10 +122,10 @@ class Database
      */
     public static function forgetServerCache(?int $serverId = null): void
     {
-        FileCache::forget('servers:active');
-        FileCache::forget('servers:all');
+        (new FileCache())->forget('servers:active');
+        (new FileCache())->forget('servers:all');
         if ($serverId !== null) {
-            FileCache::forget("servers:config:{$serverId}");
+            (new FileCache())->forget("servers:config:{$serverId}");
         }
     }
 

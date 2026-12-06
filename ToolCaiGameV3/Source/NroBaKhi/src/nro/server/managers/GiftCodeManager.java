@@ -28,7 +28,7 @@ public class GiftCodeManager {
     public synchronized GiftCode checkUseGiftCode(Player player, String code) {
         for (GiftCode giftCode : listGiftCode) {
             if (giftCode.code.equals(code)) {
-                if (giftCode.countLeft <= 0) {
+                if (giftCode.countLeft != -1 && giftCode.countLeft <= 0) {
                     Service.gI().sendThongBaoOK(player, "Giftcode đã hết");
                     return null;
                 } else if (giftCode.isUsedGiftCode(player)) {
