@@ -177,14 +177,7 @@ namespace Game1
 				}
 				if (caption != "menu" && caption != null)
 				{
-					if (!isFocus)
-					{
-						mFont.tahoma_7b_dark.drawString(g, caption, x + mGraphics.getImageWidth(img) / 2, y + mGraphics.getImageHeight(img) / 2 - 5, 2);
-					}
-					else
-					{
-						mFont.tahoma_7b_green2.drawString(g, caption, x + mGraphics.getImageWidth(img) / 2, y + mGraphics.getImageHeight(img) / 2 - 5, 2);
-					}
+					mFont.tahoma_7b_dark.drawString(g, caption, x + mGraphics.getImageWidth(img) / 2, y + mGraphics.getImageHeight(img) / 2 - 5, 2);
 				}
 				return;
 			}
@@ -222,14 +215,7 @@ namespace Game1
 				}
 			}
 			int num = ((type != 1 && type != 2) ? (x + 38) : (x + hw));
-			if (!isFocus)
-			{
-				mFont.tahoma_7b_dark.drawString(g, caption, num, y + 7, 2);
-			}
-			else
-			{
-				mFont.tahoma_7b_green2.drawString(g, caption, num, y + 7, 2);
-			}
+			mFont.tahoma_7b_dark.drawString(g, caption, num, y + 7, 2);
 		}
 
 		public static void paintOngMau(Image img0, Image img1, Image img2, int x, int y, int size, mGraphics g)
@@ -252,10 +238,6 @@ namespace Game1
 			isFocus = false;
 			if (GameCanvas.isPointerHoldIn(x, y, w, h))
 			{
-				if (GameCanvas.isPointerDown)
-				{
-					isFocus = true;
-				}
 				if (GameCanvas.isPointerJustRelease && GameCanvas.isPointerClick)
 				{
 					return true;
