@@ -1,16 +1,15 @@
 # ==============================================================================
-# 1. CHỈ LẤY THƯ MỤC ToolCaiGameV3 VÀ CÁC FILE QUẢN LÝ Ở GỐC
+# 1. CHỈ LẤY THƯ MỤC ToolCaiGameV3, CLIENT VÀ CÁC FILE QUẢN LÝ Ở GỐC
 # ==============================================================================
 /*
 !/ToolCaiGameV3/
+!/PRJ_2Tab_550K/
 !/.gitignore
 !/GEMINI.md
 !/README.md
 
 # Danh sách tường minh các thư mục client, mod, tools ngoài gốc
 /Mod Local/
-/PRJ_2Tab_550K/
-/Mod-nro-unity/
 /NROTOOLS/
 /Garp_skin/
 /AWN_Version/
@@ -71,6 +70,12 @@ ToolCaiGameV3/Source/WebBaKhi/sessions/
 # 3. BỎ QUA THƯ MỤC BUILD BIÊN DỊCH, LOG, CACHE & TRẠNG THÁI TẠM THỜI
 # ==============================================================================
 **/build/
+**/.gradle/
+ToolCaiGameV3/Source/NroBaKhi/build/
+ToolCaiGameV3/Source/NroBaKhi/static_data/
+ToolCaiGameV3/Source/NroBaKhi/build_check/
+ToolCaiGameV3/Source/NroBaKhi/NroBaKhi.jar
+*.class
 **/dist/
 **/nbproject/private/
 **/log/
@@ -102,3 +107,33 @@ ToolCaiGameV3/Source/WebBaKhi/sessions/
 .DS_Store
 Thumbs.db
 /TOOL
+
+# ==============================================================================
+# 6. CLIENT UNITY C# (PRJ_2Tab_550K): BỎ QUA CACHE, BUILD & FILE IDE TỰ SINH
+# ==============================================================================
+PRJ_2Tab_550K/[Ll]ibrary/
+PRJ_2Tab_550K/[Tt]emp/
+PRJ_2Tab_550K/[Oo]bj/
+PRJ_2Tab_550K/[Bb]uild/
+PRJ_2Tab_550K/[Bb]uilds/
+PRJ_2Tab_550K/[Ll]ogs/
+PRJ_2Tab_550K/[Uu]ser[Ss]ettings/
+PRJ_2Tab_550K/[Mm]emoryCaptures/
+PRJ_2Tab_550K/[Rr]ecordings/
+
+# File Visual Studio / IDE tự sinh (chặn mọi cấp thư mục con)
+PRJ_2Tab_550K/**/.vs/
+PRJ_2Tab_550K/**/.vscode/
+PRJ_2Tab_550K/**/.idea/
+PRJ_2Tab_550K/**/*.csproj
+PRJ_2Tab_550K/**/*.unityproj
+PRJ_2Tab_550K/**/*.sln
+PRJ_2Tab_550K/**/*.suo
+PRJ_2Tab_550K/**/*.user
+PRJ_2Tab_550K/**/*.pdb
+PRJ_2Tab_550K/**/*.mdb
+PRJ_2Tab_550K/**/*.unitypackage
+
+# Chặn ảnh/âm thanh tĩnh để repo siêu nhẹ (chỉ đẩy code C# + Scenes + Settings)
+PRJ_2Tab_550K/Assets/Resources/
+PRJ_2Tab_550K/Assets/StreamingAssets/

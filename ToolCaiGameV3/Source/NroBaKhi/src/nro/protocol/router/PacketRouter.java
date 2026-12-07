@@ -38,7 +38,7 @@ public final class PacketRouter {
             throw new IllegalStateException("Duplicate packet handler registered for opcode: " + handler.commandId());
         }
         handlers[idx] = handler;
-        log.info("Registered packet handler [{}] for opcode {}", handler.getClass().getSimpleName(), handler.commandId());
+        log.debug("Registered packet handler [{}] for opcode {}", handler.getClass().getSimpleName(), handler.commandId());
     }
 
     /**
