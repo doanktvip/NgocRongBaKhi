@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Game1.Assets.src.g;
 using Game1.Mod;
 using UnityEngine;
