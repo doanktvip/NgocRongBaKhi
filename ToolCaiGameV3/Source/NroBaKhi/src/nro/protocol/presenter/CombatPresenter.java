@@ -3,7 +3,9 @@ package nro.protocol.presenter;
 import java.io.DataOutputStream;
 import java.util.concurrent.TimeUnit;
 import nro.models.mob.Mob;
+import nro.models.player.NewSkill;
 import nro.models.player.Player;
+import nro.models.skill.Skill;
 import nro.models.map.Zone;
 import nro.models.skill.Skill;
 import nro.network.Message;
@@ -630,6 +632,150 @@ public final class CombatPresenter {
             Service.gI().sendMessAllPlayerInMap(attacker, msg);
         } catch (Exception e) {
             log.warn("Loi sendPhanSatThuong 56 attacker={}", attacker.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendNewSkill(Player player, byte status) {
+        if (player == null || player.newSkill == null) return;
+        Message msg = null;
+        try {
+            NewSkill newSkill = player.newSkill;
+            msg = new Message(-45);
+            msg.writer().writeByte(status);
+            msg.writer().writeInt((int) player.id);
+            msg.writer().writeShort(newSkill.skillSelect.template.id);
+            if (status == 20) {
+                byte typeFrame = 4;
+                switch (newSkill.skillSelect.template.id) {
+                    case Skill.SUPER_KAME -> typeFrame = 1;
+                    case Skill.LIEN_HOAN_CHUONG -> typeFrame = 2;
+                    case Skill.MA_PHONG_BA -> typeFrame = 3;
+                }
+                byte dir = newSkill.dir;
+                short timeGong = NewSkill.TIME_GONG;
+                boolean isFly = false;
+                byte typePaint = newSkill.typePaint;
+                byte typeItem = newSkill.typeItem;
+                msg.writer().writeByte(typeFrame);
+                msg.writer().writeByte(dir);
+                msg.writer().writeShort(timeGong);
+                msg.writer().writeByte((byte) (isFly ? 1 : 0));
+                msg.writer().writeByte(typePaint);
+                msg.writer().writeByte(typeItem);
+            } else if (status == 21) {
+                short pointX = (short) (newSkill._xPlayer + ((newSkill.dir == -1) ? (-newSkill._xObjTaget) : newSkill._xObjTaget));
+                short pointY = (short) newSkill._yPlayer;
+                short timeDame = NewSkill.TIME_GONG;
+                short rangeDame = newSkill._yObjTaget;
+                byte typePaint = newSkill.getTypePaint();
+                byte typeItem = newSkill.getTypeItem();
+                byte num = (byte) (player.newSkill.playersTaget.size() + player.newSkill.mobsTaget.size());
+                msg.writer().writeShort(pointX);
+                msg.writer().writeShort(pointY);
+                msg.writer().writeShort(timeDame);
+                msg.writer().writeShort(rangeDame);
+                msg.writer().writeByte(typePaint);
+                msg.writer().writeByte(num);
+                if (num > 0) {
+                    for (Player playerMap : player.newSkill.playersTaget) {
+                        msg.writer().writeByte(1);
+                        msg.writer().writeInt((int) playerMap.id);
+                    }
+                    for (Mob mobMap : player.newSkill.mobsTaget) {
+                        msg.writer().writeByte(0);
+                        msg.writer().writeByte(mobMap.id);
+                    }
+                }
+                msg.writer().writeByte(typeItem);
+            }
+            Service.gI().sendMessAllPlayerInMap(player, msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendNewSkill (-45) cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendTriThuongHit(Player player, Player target) {
+        if (player == null || target == null) return;
+        Message msg = null;
+        try {
+            msg = new Message(-60);
+            msg.writer().writeInt((int) player.id);
+            msg.writer().writeByte(player.playerSkill.skillSelect.skillId);
+            msg.writer().writeByte(1);
+            msg.writer().writeInt((int) target.id);
+            msg.writer().writeByte(0);
+            Service.gI().sendMessAllPlayerInMap(target, msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendTriThuongHit (-60) cho player {}", target.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendPlayerAttackPlayer(Player plAtt, Player plInjure, long dameHit) {
+        if (plAtt == null || plInjure == null) return;
+        Message msg = null;
+        try {
+            msg = new Message(-60);
+            msg.writer().writeInt((int) plAtt.id);
+            msg.writer().writeByte(plAtt.playerSkill.skillSelect.skillId);
+            msg.writer().writeByte(1);
+            msg.writer().writeInt((int) plInjure.id);
+            msg.writer().writeByte(1);
+            msg.writer().writeByte(0);
+            msg.writer().writeLong(dameHit);
+            msg.writer().writeBoolean(plInjure.isDie());
+            msg.writer().writeBoolean(plAtt.nPoint.isCrit);
+            Service.gI().sendMessAllPlayerInMap(plAtt, msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendPlayerAttackPlayer (-60) cho player {}", plAtt.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendPlayerPrepareSkill(Player player, byte type, int affterMiliseconds) {
+        if (player == null) return;
+        Message msg = null;
+        try {
+            msg = new Message(-45);
+            msg.writer().writeByte(type);
+            msg.writer().writeInt((int) player.id);
+            msg.writer().writeShort(player.playerSkill.skillSelect.skillId);
+            msg.writer().writeShort(affterMiliseconds);
+            Service.gI().sendMessAllPlayerInMap(player, msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendPlayerPrepareSkill (-45) cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendPlayerAttackMob(Player plAtt, Mob mob) {
+        if (plAtt == null || mob == null) return;
+        Message msg = null;
+        try {
+            msg = new Message(54);
+            msg.writer().writeInt((int) plAtt.id);
+            msg.writer().writeByte(plAtt.playerSkill.skillSelect.skillId);
+            msg.writer().writeByte(mob.id);
+            Service.gI().sendMessAllPlayerInMap(plAtt, msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendPlayerAttackMob (54) cho player {}", plAtt.id, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();
