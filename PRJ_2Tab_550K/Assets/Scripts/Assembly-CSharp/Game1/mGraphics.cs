@@ -19,6 +19,31 @@ namespace Game1
 
 		public static int BOTTOM = 32;
 
+		private static void DrawTex(Rect pos, Texture tex)
+		{
+			DrawTex(pos, tex, new Rect(0f, 0f, 1f, 1f));
+		}
+
+		private static void DrawTex(Rect pos, Texture tex, Rect uv)
+		{
+			if (tex == null) return;
+			if (pos.width < 0f)
+			{
+				pos.x += pos.width;
+				pos.width = -pos.width;
+				uv.x += uv.width;
+				uv.width = -uv.width;
+			}
+			if (pos.height < 0f)
+			{
+				pos.y += pos.height;
+				pos.height = -pos.height;
+				uv.y += uv.height;
+				uv.height = -uv.height;
+			}
+			GUI.DrawTextureWithTexCoords(pos, tex, uv, true);
+		}
+
 		private float r;
 
 		private float g;
@@ -224,7 +249,7 @@ namespace Game1
 			{
 				GUI.BeginGroup(new Rect(num3, num4, num5, num6));
 			}
-			Graphics.DrawTexture(new Rect(vector.x - (float)num3, vector.y - (float)num2 - (float)num4, vector2.magnitude, nLine), texture2D);
+			DrawTex(new Rect(vector.x - (float)num3, vector.y - (float)num2 - (float)num4, vector2.magnitude, nLine), texture2D);
 			if (isClip)
 			{
 				GUI.EndGroup();
@@ -324,7 +349,7 @@ namespace Game1
 			{
 				GUI.BeginGroup(new Rect(num5, num6, num7, num8));
 			}
-			Graphics.DrawTexture(new Rect(vector.x - (float)num5, vector.y - (float)num4 - (float)num6, vector2.magnitude, 1f), texture2D);
+			DrawTex(new Rect(vector.x - (float)num5, vector.y - (float)num4 - (float)num6, vector2.magnitude, 1f), texture2D);
 			if (isClip)
 			{
 				GUI.EndGroup();
@@ -718,7 +743,7 @@ namespace Game1
 					break;
 				}
 			}
-			Graphics.DrawTexture(new Rect(x + num3 + num14 + (float)num16, y + num4 + (float)num17 + num15, num * num7, num2 * (float)num9), image.texture, new Rect(((float)x0 + num3 + num8) / (float)image.texture.width, ((float)image.texture.height - num2 - ((float)y0 + num4)) / (float)image.texture.height, num / (float)image.texture.width, num2 / (float)image.texture.height), 0, 0, 0, 0);
+			DrawTex(new Rect(x + num3 + num14 + (float)num16, y + num4 + (float)num17 + num15, num * num7, num2 * (float)num9), image.texture, new Rect(((float)x0 + num3 + num8) / (float)image.texture.width, ((float)image.texture.height - num2 - ((float)y0 + num4)) / (float)image.texture.height, num / (float)image.texture.width, num2 / (float)image.texture.height));
 			if (transform == 5 || transform == 6 || transform == 4 || transform == 7)
 			{
 				GUI.matrix = matrixBackup;
@@ -866,7 +891,7 @@ namespace Game1
 					break;
 				}
 			}
-			Graphics.DrawTexture(new Rect((float)x + num3 + num14 + (float)num16, (float)y + num4 + (float)num17 + num15, num * num7, num2 * (float)num9), image.texture, new Rect((x0 + num3 + num8) / (float)image.texture.width, ((float)image.texture.height - num2 - (y0 + num4)) / (float)image.texture.height, num / (float)image.texture.width, num2 / (float)image.texture.height), 0, 0, 0, 0);
+			DrawTex(new Rect((float)x + num3 + num14 + (float)num16, (float)y + num4 + (float)num17 + num15, num * num7, num2 * (float)num9), image.texture, new Rect((x0 + num3 + num8) / (float)image.texture.width, ((float)image.texture.height - num2 - (y0 + num4)) / (float)image.texture.height, num / (float)image.texture.width, num2 / (float)image.texture.height));
 			if (transform == 5 || transform == 6 || transform == 4 || transform == 7)
 			{
 				GUI.matrix = matrixBackup;
@@ -986,7 +1011,7 @@ namespace Game1
 			h *= zoomLevel;
 			if (image != null)
 			{
-				Graphics.DrawTexture(new Rect(x + translateX, y + translateY, (tranform != 0) ? (0f - (float)w) : ((float)w), h), image.texture);
+				DrawTex(new Rect(x + translateX, y + translateY, (tranform != 0) ? (0f - (float)w) : ((float)w), h), image.texture);
 			}
 		}
 
