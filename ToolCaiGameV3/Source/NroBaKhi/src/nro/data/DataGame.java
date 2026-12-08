@@ -300,7 +300,24 @@ public class DataGame {
     public static void sendIcon(MySession session, int id) {
         Message msg;
         try {
-            final byte[] icon = FileIO.readFile("data/icon/x" + session.zoomLevel + "/" + id + ".png");
+            String path = "data/icon/x" + session.zoomLevel + "/" + id + ".png";
+            if (!new File(path).exists()) {
+                int[] fallbackZooms = {2, 4, 3, 1};
+                for (int fz : fallbackZooms) {
+                    if (fz == session.zoomLevel) {
+                        continue;
+                    }
+                    String fbPath = "data/icon/x" + fz + "/" + id + ".png";
+                    if (new File(fbPath).exists()) {
+                        path = fbPath;
+                        break;
+                    }
+                }
+            }
+            if (!new File(path).exists()) {
+                return;
+            }
+            final byte[] icon = FileIO.readFile(path);
 
             if (icon == null) {
                 return;

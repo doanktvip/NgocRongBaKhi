@@ -359,9 +359,9 @@ namespace Game1
 			tahoma_7_whiteSmall = tahoma_7_white;
 			tahoma_7b_greenSmall = tahoma_7b_green;
 			yAddFont = 1;
-			if (false)
+			if (mGraphics.zoomLevel == 1)
 			{
-				yAddFont = -3;
+				yAddFont = 0;
 			}
 		}
 
