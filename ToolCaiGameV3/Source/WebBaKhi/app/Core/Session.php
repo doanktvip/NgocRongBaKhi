@@ -86,4 +86,11 @@ class Session
             session_destroy();
         }
     }
+
+    public static function close(): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+    }
 }

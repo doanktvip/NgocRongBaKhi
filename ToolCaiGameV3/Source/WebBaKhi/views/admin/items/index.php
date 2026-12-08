@@ -447,7 +447,7 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
         }
     }
 
-    async function drawFlagBag(bagId) {
+    async function drawFlagBag(bagId, seq, signal) {
         stopEffectLoop();
         partWrap.hidden = false;
         partWrap.style.display = '';
@@ -458,7 +458,8 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
 
         const url = <?= json_encode(url('/admin/items/flag-bag/'), JSON_UNESCAPED_SLASHES) ?> + encodeURIComponent(String(bagId));
         try {
-            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            const res = await fetch(url, { headers: { 'Accept': 'application/json' }, signal: signal });
+            if (seq !== undefined && seq !== selectSeq) return;
             if (!res.ok) {
                 let errMsg = 'HTTP ' + res.status;
                 try {
@@ -469,6 +470,7 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                 return;
             }
             const data = await res.json();
+            if (seq !== undefined && seq !== selectSeq) return;
             const frames = Array.isArray(data.frames) ? data.frames : [];
             if (frames.length === 0) {
                 caption.textContent = 'flag_bag #' + bagId + ' chưa có icon_data';
@@ -476,13 +478,10 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
             }
 
             const imgs = await Promise.all(frames.map(function (iconId) {
-                return new Promise(function (resolve) {
-                    const img = new Image();
-                    img.onload = function () { resolve(img); };
-                    img.onerror = function () { resolve(null); };
-                    img.src = <?= json_encode(url('/admin/items/icon/'), JSON_UNESCAPED_SLASHES) ?> + encodeURIComponent(activeZoom) + '/' + encodeURIComponent(String(iconId));
-                });
+                const iconUrl = <?= json_encode(url('/admin/items/icon/'), JSON_UNESCAPED_SLASHES) ?> + encodeURIComponent(activeZoom) + '/' + encodeURIComponent(String(iconId));
+                return loadImg(iconUrl);
             }));
+            if (seq !== undefined && seq !== selectSeq) return;
 
             let f = 0;
             const renderFrame = function () {
@@ -504,18 +503,19 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                 effectTimer = setInterval(renderFrame, 180);
             }
         } catch (e) {
+            if (e && e.name === 'AbortError') return;
             caption.textContent = 'Lỗi tải flag_bag #' + bagId;
         }
     }
 
-    async function drawParts(item) {
+    async function drawParts(item, seq, signal) {
         stopAuto();
         stopEffectLoop();
         const type = Number(item.type);
         const partId = Number(item.part ?? -1);
         const hasBodyPart = Number(item.head ?? -1) >= 0 || Number(item.body ?? -1) >= 0 || Number(item.leg ?? -1) >= 0;
         if (type === 8 && partId >= 0) {
-            await drawFlagBag(partId);
+            await drawFlagBag(partId, seq, signal);
             return;
         }
         if (type === 9 && !hasBodyPart && partId >= 0) {
@@ -545,20 +545,54 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
             body: String(item.body ?? -1),
             leg: String(item.leg ?? -1)
         });
-        const res = await fetch(partBase + '?' + qs.toString(), { headers: { 'Accept': 'application/json' } });
-        if (!res.ok) {
-            caption.textContent = 'Không tải được dữ liệu part.';
-            return;
+        const cacheKey = qs.toString();
+        let partData = partCache.get(cacheKey);
+        if (!partData) {
+            try {
+                const res = await fetch(partBase + '?' + cacheKey, { headers: { 'Accept': 'application/json' }, signal: signal });
+                if (seq !== undefined && seq !== selectSeq) return;
+                if (!res.ok) {
+                    caption.textContent = 'Không tải được dữ liệu part.';
+                    return;
+                }
+                partData = await res.json();
+                partCache.set(cacheKey, partData);
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+                caption.textContent = 'Không tải được dữ liệu part.';
+                return;
+            }
         }
-        currentPartData = await res.json();
-        const urls = new Set();
+        if (seq !== undefined && seq !== selectSeq) return;
+        currentPartData = partData;
+
+        const standUrls = new Set();
+        const otherUrls = new Set();
+        const standFrames = new Set();
+        (POSES.stand || [0, 1]).forEach(function (f) {
+            const ci = (typeof CHAR_INFO !== 'undefined' && CHAR_INFO[f]) ? CHAR_INFO[f] : null;
+            if (ci) {
+                standFrames.add(ci[0][0]);
+                standFrames.add(ci[1][0]);
+                standFrames.add(ci[2][0]);
+            }
+        });
         ['head', 'body', 'leg'].forEach(function (partKey) {
-            (currentPartData[partKey] || []).forEach(function (pi) {
-                if (pi && pi.url) urls.add(pi.url);
+            (currentPartData[partKey] || []).forEach(function (pi, idx) {
+                if (!pi || !pi.url) return;
+                if (standFrames.size === 0 || standFrames.has(idx)) {
+                    standUrls.add(pi.url);
+                } else {
+                    otherUrls.add(pi.url);
+                }
             });
         });
-        await Promise.all(Array.from(urls).map(loadImg));
+        await Promise.all(Array.from(standUrls).map(loadImg));
+        if (seq !== undefined && seq !== selectSeq) return;
         startPoseLoop('stand');
+        if (otherUrls.size > 0) {
+            Promise.all(Array.from(otherUrls).map(loadImg));
+        }
     }
 
     const POSES = {
@@ -603,22 +637,53 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
         }
     });
 
+    const detailCache = new Map();
+    const partCache = new Map();
+    let selectSeq = 0;
+    let selectAbort = null;
+
     async function selectItem(itemId, rowEl) {
+        const seq = ++selectSeq;
+        if (selectAbort) {
+            selectAbort.abort();
+        }
+        selectAbort = new AbortController();
+        const signal = selectAbort.signal;
+
         document.querySelectorAll('.items-row.is-selected').forEach(function (el) {
             el.classList.remove('is-selected');
         });
         if (rowEl) rowEl.classList.add('is-selected');
 
-        const res = await fetch(detailBase + itemId + '/json', { headers: { 'Accept': 'application/json' } });
-        if (!res.ok) return;
-        const data = await res.json();
+        panelEmpty.hidden = true;
+        panelBody.hidden = false;
+        currentItemId = Number(itemId);
+        if (optStatusEl) optStatusEl.textContent = '';
+        document.getElementById('detail-title').textContent = '#' + itemId + ' — Đang tải...';
+        document.getElementById('detail-desc').textContent = 'Đang tải...';
+
+        const cacheKey = String(itemId);
+        let data = detailCache.get(cacheKey);
+        if (!data) {
+            try {
+                const res = await fetch(detailBase + itemId + '/json', {
+                    headers: { 'Accept': 'application/json' },
+                    signal: signal
+                });
+                if (seq !== selectSeq) return;
+                if (!res.ok) return;
+                data = await res.json();
+                detailCache.set(cacheKey, data);
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+                return;
+            }
+        }
+        if (seq !== selectSeq) return;
         const it = data.item;
         if (!it) return;
 
-        panelEmpty.hidden = true;
-        panelBody.hidden = false;
         currentItemId = Number(it.id);
-        if (optStatusEl) optStatusEl.textContent = '';
         document.getElementById('detail-title').textContent = '#' + it.id + ' — ' + it.name;
         document.getElementById('detail-full-edit').href = detailBase + it.id + '/edit';
         document.getElementById('detail-desc').textContent = it.description || '(Không có mô tả)';
@@ -630,7 +695,7 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
         document.getElementById('detail-up').textContent = Number(it.is_up_to_up) === 1 ? 'Có' : 'Không';
 
         renderOptions(data.options || []);
-        drawParts(it);
+        drawParts(it, seq, signal);
     }
 
     function escapeHtml(str) {
@@ -697,6 +762,12 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
             return;
         }
         if (optStatusEl) optStatusEl.textContent = data.message || 'Đã lưu.';
+        if (currentItemId !== null) {
+            const cached = detailCache.get(String(currentItemId));
+            if (cached) {
+                cached.options = data.options || [];
+            }
+        }
         renderOptions(data.options || []);
     }
 

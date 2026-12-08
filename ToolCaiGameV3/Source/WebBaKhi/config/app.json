@@ -73,7 +73,12 @@
         "forum_search_window_sec": 60,
         "exempt_prefixes": [
             "/admin/items/icon/",
-            "/admin/items/part-preview"
+            "/admin/items/part-preview",
+            "/admin/items/effect/",
+            "/admin/items/effect-data/",
+            "/admin/items/flag-bag/",
+            "/admin/items/img-by-name",
+            "/admin/items/icon-meta/"
         ]
     },
     "pagination": {

@@ -133,8 +133,7 @@ class AdminItemRepository
         $total = (int) $countStmt->fetchColumn();
 
         $sql = "SELECT it.id, it.type, it.gender, it.name, it.description, it.level, it.icon_id,
-                       it.part, it.is_up_to_up, it.head, it.body, it.leg,
-                       (SELECT COUNT(*) FROM item_template_option ito WHERE ito.item_id = it.id) AS option_count
+                       it.part, it.is_up_to_up, it.head, it.body, it.leg
                 FROM item_template it
                 {$where}
                 ORDER BY it.id ASC

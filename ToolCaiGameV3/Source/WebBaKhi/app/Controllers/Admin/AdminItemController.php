@@ -311,6 +311,7 @@ class AdminItemController extends Controller
 
     public function imgByName(string $name): void
     {
+        Session::close();
         $safe = preg_replace('/[^a-zA-Z0-9_\-]/', '', $name);
         if ($safe === '') {
             http_response_code(404);
@@ -335,6 +336,7 @@ class AdminItemController extends Controller
 
     public function imgByNameMeta(string $name): void
     {
+        Session::close();
         $safe = preg_replace('/[^a-zA-Z0-9_\-]/', '', $name);
         if ($safe === '') {
             $this->json(['ok' => false, 'n_frame' => 4]);
@@ -350,6 +352,7 @@ class AdminItemController extends Controller
 
     public function effectData(string $id): void
     {
+        Session::close();
         $effectId = ctype_digit($id) ? (int) $id : -1;
         if ($effectId <= 0) {
             $this->json(['ok' => false, 'message' => 'Invalid effect id'], 404);
@@ -421,6 +424,7 @@ class AdminItemController extends Controller
 
     public function effectImage(string $id): void
     {
+        Session::close();
         $effectId = ctype_digit($id) ? (int) $id : -1;
         if ($effectId <= 0) {
             http_response_code(404);
@@ -442,6 +446,7 @@ class AdminItemController extends Controller
 
     public function icon(string $zoom, string $id): void
     {
+        Session::close();
         if (!GameIconService::isValidZoom($zoom) || !ctype_digit($id)) {
             http_response_code(404);
             exit();
@@ -473,6 +478,7 @@ class AdminItemController extends Controller
 
     public function iconMeta(string $id): void
     {
+        Session::close();
         if (!ctype_digit($id)) {
             $this->json(['error' => 'Invalid icon id'], 400);
             return;
@@ -488,12 +494,14 @@ class AdminItemController extends Controller
 
     public function search(): void
     {
+        Session::close();
         $q = trim((string) Request::query('q', ''));
         $this->json(['items' => AdminItemRepository::searchQuick($q, 20)]);
     }
 
     public function detailJson(string $id): void
     {
+        Session::close();
         $itemId = ctype_digit($id) ? (int) $id : -1;
         $item   = $itemId >= 0 ? AdminItemRepository::findById($itemId) : null;
         if (!$item) {
@@ -508,6 +516,7 @@ class AdminItemController extends Controller
 
     public function flagBag(string $id): void
     {
+        Session::close();
         try {
             $bagId = (int) $id;
             $row = AdminItemRepository::findFlagBag($bagId);
@@ -544,6 +553,7 @@ class AdminItemController extends Controller
 
     public function partPreview(): void
     {
+        Session::close();
         $type   = (int) Request::query('type', 5);
         $gender = (int) Request::query('gender', 3);
         $head   = (int) Request::query('head', -1);
@@ -559,13 +569,17 @@ class AdminItemController extends Controller
 
         $parts = AdminItemRepository::getPartsByIds([$head, $body, $leg]);
 
-        $resolveZoom = static function (int $iconId): int {
+        $zoomCache = [];
+        $resolveZoom = static function (int $iconId) use (&$zoomCache): int {
+            if (isset($zoomCache[$iconId])) {
+                return $zoomCache[$iconId];
+            }
             foreach (['x4', 'x3', 'x2', 'x1'] as $z) {
                 if (GameIconService::resolveFile($z, $iconId) !== null) {
-                    return (int) substr($z, 1);
+                    return $zoomCache[$iconId] = (int) substr($z, 1);
                 }
             }
-            return 4;
+            return $zoomCache[$iconId] = 4;
         };
 
         $extractAll = static function (int $partId) use ($parts, $resolveZoom): array {
