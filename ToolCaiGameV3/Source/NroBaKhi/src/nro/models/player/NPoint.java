@@ -58,10 +58,10 @@ public class NPoint {
     public long tiemNang;                       // Tiềm năng nhân vật (dùng để cộng hpg, mpg, dameg, defg, critg)
 
     /*-----------------------Chỉ số gốc & Tổng sau tính toán-------------------*/
-    public int hp, hpMax, hpg;                  // hpg: HP gốc; hpMax: tổng HP sau khi cộng (hpg + hpAdd) * tlHp
-    public int mp, mpMax, mpg;                  // mpg: KI gốc; mpMax: tổng KI sau khi cộng (mpg + mpAdd) * tlMp
-    public int dame, dameg;                     // dameg: Sức đánh gốc; dame: tổng SĐ sau (dameg + dameAdd) * tlDame
-    public int def, defg;                       // defg: Giáp gốc; def: tổng giáp sau (defg*4 + defAdd)
+    public long hp, hpMax, hpg;                  // hpg: HP gốc; hpMax: tổng HP sau khi cộng (hpg + hpAdd) * tlHp
+    public long mp, mpMax, mpg;                  // mpg: KI gốc; mpMax: tổng KI sau khi cộng (mpg + mpAdd) * tlMp
+    public long dame, dameg;                     // dameg: Sức đánh gốc; dame: tổng SĐ sau (dameg + dameAdd) * tlDame
+    public long def, defg;                       // defg: Giáp gốc; def: tổng giáp sau (defg*4 + defAdd)
     public int crit, critg, critdragon;         // critg: Chí mạng gốc; crit: tổng % chí mạng sau (critg + critAdd + critdragon)
     public byte speed = 8;                      // Tốc độ di chuyển cơ bản
 
@@ -73,16 +73,16 @@ public class NPoint {
 
     /*-----------------------Nội tại kỹ năng (Intrinsic System)----------------*/
     private Intrinsic intrinsic;               // Nội tại
-    public int dameAfter;                       // Sát thương tạm thời sau khi tính hiệu ứng đòn đánh
+    public long dameAfter;                       // Sát thương tạm thời sau khi tính hiệu ứng đòn đánh
 
     /*-----------------------Chỉ số cộng thẳng từ Option (Flat Add Stats)------*/
-    public int dameAdd;                         // Tích lũy từ ConstOption.SUC_DANH (0)
-    public int hpAdd;                           // Tích lũy từ ConstOption.HP (7) & ConstOption.HP_KI (11)
-    public int mpAdd;                           // Tích lũy từ ConstOption.KI (9) & ConstOption.HP_KI (11)
-    public int defAdd;                          // Tích lũy từ ConstOption.GIAP (13)
+    public long dameAdd;                         // Tích lũy từ ConstOption.SUC_DANH (0)
+    public long hpAdd;                           // Tích lũy từ ConstOption.HP (7) & ConstOption.HP_KI (11)
+    public long mpAdd;                           // Tích lũy từ ConstOption.KI (9) & ConstOption.HP_KI (11)
+    public long defAdd;                          // Tích lũy từ ConstOption.GIAP (13)
     public int critAdd;                         // Tích lũy từ ConstOption.CHI_MANG_PERCENT (2)
-    public int hpHoiAdd;                        // Tích lũy từ ConstOption.HOI_PHUC_HP_30S (17)
-    public int mpHoiAdd;                        // Tích lũy từ ConstOption.HOI_PHUC_KI_30S (18)
+    public long hpHoiAdd;                        // Tích lũy từ ConstOption.HOI_PHUC_HP_30S (17)
+    public long mpHoiAdd;                        // Tích lũy từ ConstOption.HOI_PHUC_KI_30S (18)
 
     /*-----------------------Tỉ lệ phần trăm (Percentage Stats)----------------*/
     public int tlSucDanhChiMang;                // ConstOption.SUC_DANH_CHI_MANG_PERCENT (3)
@@ -91,7 +91,7 @@ public class NPoint {
     public int tlTNSM;                          // ConstOption.TNSM_PERCENT (50)
 
     /*-----------------------Hồi phục & Hút HP/MP------------------------------*/
-    public int hpHoi, mpHoi;                    // ConstOption.HOI_PHUC_HP_30S (17), ConstOption.HOI_PHUC_KI_30S (18)
+    public long hpHoi, mpHoi;                    // ConstOption.HOI_PHUC_HP_30S (17), ConstOption.HOI_PHUC_KI_30S (18)
     public int tlCuteHoiHpKi;                   // ConstOption.CUTE_HOI_HP_KI_PERCENT (95)
     public short tlHpHoi, tlMpHoi;              // ConstOption.HOI_PHUC_HP_PERCENT_30S (19), ConstOption.HOI_PHUC_KI_PERCENT_30S (20)
     public short tlHutHp, tlHutMp;              // ConstOption.HUT_HP (21), ConstOption.HUT_KI (22)

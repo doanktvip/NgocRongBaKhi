@@ -37,7 +37,7 @@ public final class MobPresenter {
         try {
             msg = new Message(-11);
             msg.writer().writeByte(mob.id);
-            msg.writer().writeInt(dame);
+            msg.writer().writeLong(dame);
             player.sendMessage(msg);
         } catch (Exception e) {
             log.warn("Loi sendMobAttackMe mobId={} playerId={}", mob.id, player.id, e);
@@ -60,7 +60,7 @@ public final class MobPresenter {
             msg = new Message(-10);
             msg.writer().writeByte(mob.id);
             msg.writer().writeInt((int) player.id);
-            msg.writer().writeInt(player.nPoint.hp);
+            msg.writer().writeLong(player.nPoint.hp);
             Service.gI().sendMessAnotherNotMeInMap(player, msg);
         } catch (Exception e) {
             log.warn("Loi sendMobAttackPlayer mobId={} playerId={}", mob.id, player.id, e);
@@ -84,7 +84,7 @@ public final class MobPresenter {
             msg.writer().writeByte(mob.id);
             msg.writer().writeByte(mob.tempId);
             msg.writer().writeByte(levelMob);
-            msg.writer().writeInt(mob.point.hp);
+            msg.writer().writeLong(mob.point.hp);
             Service.gI().sendMessAllPlayerInMap(mob.zone, msg);
             if (sendMaxHp) {
                 sendMobMaxHp(mob, mob.point.hp);
@@ -109,7 +109,7 @@ public final class MobPresenter {
         try {
             msg = new Message(-9);
             msg.writer().writeByte(mob.id);
-            msg.writer().writeInt(newHp);
+            msg.writer().writeLong(newHp);
             msg.writer().writeInt(deltaOrCurrent);
             msg.writer().writeBoolean(crit);
             msg.writer().writeByte(effectByte);
@@ -134,8 +134,8 @@ public final class MobPresenter {
         try {
             msg = new Message(-9);
             msg.writer().writeByte(mob.id);
-            msg.writer().writeInt(mob.point.gethp());
-            msg.writer().writeInt(dameHit);
+            msg.writer().writeLong(mob.point.gethp());
+            msg.writer().writeLong(dameHit);
             msg.writer().writeBoolean(crit);
             msg.writer().writeInt(-1);
             Service.gI().sendMessAllPlayerInMap(mob.zone, msg);
@@ -159,7 +159,7 @@ public final class MobPresenter {
         try {
             msg = new Message(-12);
             msg.writer().writeByte(mob.id);
-            msg.writer().writeInt(dameHit);
+            msg.writer().writeLong(dameHit);
             msg.writer().writeBoolean(plKill.nPoint.isCrit);
             msg.writer().writeByte(itemReward.size());
             for (ItemMap itemMap : itemReward) {
@@ -249,7 +249,7 @@ public final class MobPresenter {
         try {
             msg = new Message(87);
             msg.writer().writeByte(mob.id);
-            msg.writer().writeInt(maxHp);
+            msg.writer().writeLong(maxHp);
             Service.gI().sendMessAllPlayerInMap(mob.zone, msg);
         } catch (Exception e) {
             log.warn("Loi sendMobMaxHp mobId={}", mob.id, e);
@@ -310,7 +310,7 @@ public final class MobPresenter {
             msg.writer().writeByte(0);
             msg.writer().writeInt((int) player.id);
             msg.writer().writeShort((short) tempId);
-            msg.writer().writeInt(hp);
+            msg.writer().writeLong(hp);
             Service.gI().sendMessAllPlayerInMap(player, msg);
         } catch (Exception e) {
             log.warn("Loi sendMobMeSpawn player={}", player.id, e);
@@ -331,8 +331,8 @@ public final class MobPresenter {
             msg.writer().writeByte(2);
             msg.writer().writeInt(mobMeId);
             msg.writer().writeInt(targetId);
-            msg.writer().writeInt(dameHit);
-            msg.writer().writeInt(currentHp);
+            msg.writer().writeLong(dameHit);
+            msg.writer().writeLong(currentHp);
             Service.gI().sendMessAllPlayerInMap(player, msg);
         } catch (Exception e) {
             log.warn("Loi sendMobMeAttackPlayer mobMeId={}", mobMeId, e);
@@ -353,8 +353,8 @@ public final class MobPresenter {
             msg.writer().writeByte(3);
             msg.writer().writeInt(mobMeId);
             msg.writer().writeInt(targetMobId);
-            msg.writer().writeInt(targetHp);
-            msg.writer().writeInt(dame);
+            msg.writer().writeLong(targetHp);
+            msg.writer().writeLong(dame);
             Service.gI().sendMessAllPlayerInMap(player, msg);
         } catch (Exception e) {
             log.warn("Loi sendMobMeAttackMob mobMeId={}", mobMeId, e);

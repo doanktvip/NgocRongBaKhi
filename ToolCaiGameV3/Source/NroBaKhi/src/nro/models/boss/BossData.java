@@ -22,9 +22,9 @@ public class BossData {
 
     private short[] outfit;
 
-    private int dame;
+    private long dame;
 
-    private int[] hp;
+    private long[] hp;
 
     private int[] mapJoin;
 

@@ -184,11 +184,11 @@ public final class PlayerAppearancePresenter {
                 }
             }
 
-            msg.writer().writeInt(pl.pet.nPoint.hp);
-            msg.writer().writeInt(pl.pet.nPoint.hpMax);
-            msg.writer().writeInt(pl.pet.nPoint.mp);
-            msg.writer().writeInt(pl.pet.nPoint.mpMax);
-            msg.writer().writeInt(pl.pet.nPoint.dame);
+            msg.writer().writeLong(pl.pet.nPoint.hp);
+            msg.writer().writeLong(pl.pet.nPoint.hpMax);
+            msg.writer().writeLong(pl.pet.nPoint.mp);
+            msg.writer().writeLong(pl.pet.nPoint.mpMax);
+            msg.writer().writeLong(pl.pet.nPoint.dame);
             msg.writer().writeUTF(pl.pet.name);
             msg.writer().writeUTF(Service.gI().getCurrStrLevel(pl.pet));
             msg.writer().writeLong(pl.pet.nPoint.power);

@@ -38,7 +38,7 @@ namespace Game1
 
 		public static bool ModNotLogoGif = true;
 
-		public static bool isReadInt = true;
+		public static bool isReadInt = false;
 
 		public static bool isVietnamese = false;
 

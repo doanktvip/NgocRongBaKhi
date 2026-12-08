@@ -160,15 +160,15 @@ public class PlayerPointDAO {
             player.nPoint.tiemNang = Long.parseLong(String.valueOf(dataArray.get(2)));
             player.nPoint.stamina = Short.parseShort(String.valueOf(dataArray.get(3)));
             player.nPoint.maxStamina = Short.parseShort(String.valueOf(dataArray.get(4)));
-            player.nPoint.hpg = Integer.parseInt(String.valueOf(dataArray.get(5)));
-            player.nPoint.mpg = Integer.parseInt(String.valueOf(dataArray.get(6)));
-            player.nPoint.dameg = Integer.parseInt(String.valueOf(dataArray.get(7)));
-            player.nPoint.defg = Integer.parseInt(String.valueOf(dataArray.get(8)));
+            player.nPoint.hpg = Long.parseLong(String.valueOf(dataArray.get(5)));
+            player.nPoint.mpg = Long.parseLong(String.valueOf(dataArray.get(6)));
+            player.nPoint.dameg = Long.parseLong(String.valueOf(dataArray.get(7)));
+            player.nPoint.defg = Long.parseLong(String.valueOf(dataArray.get(8)));
             player.nPoint.critg = Byte.parseByte(String.valueOf(dataArray.get(9)));
             player.nPoint.critdragon = Byte.parseByte(String.valueOf(dataArray.get(10)));
             // dataArray.get(11): Năng động
-            player.nPoint.hp = Integer.parseInt(String.valueOf(dataArray.get(12)));
-            player.nPoint.mp = Integer.parseInt(String.valueOf(dataArray.get(13)));
+            player.nPoint.hp = Long.parseLong(String.valueOf(dataArray.get(12)));
+            player.nPoint.mp = Long.parseLong(String.valueOf(dataArray.get(13)));
         } catch (Exception e) {
             Logger.logException(PlayerPointDAO.class, e, "Lỗi load data_point player=" + player.name);
         }

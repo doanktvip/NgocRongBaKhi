@@ -45,7 +45,7 @@ public final class BigBossPresenter {
                     for (Player pl : players) {
                         int dame = pl.injured(null, mob.point.getDameAttack(), false, true);
                         msg.writer().writeInt((int) pl.id);
-                        msg.writer().writeInt(dame);
+                        msg.writer().writeLong(dame);
                         dir = pl.location.x < mob.location.x ? -1 : 1;
                     }
                     msg.writer().writeByte(dir);
@@ -73,7 +73,7 @@ public final class BigBossPresenter {
         try {
             msg = new Message(-9);
             msg.writer().writeByte(mobId);
-            msg.writer().writeInt(hp);
+            msg.writer().writeLong(hp);
             msg.writer().writeInt(1);
             Service.gI().sendMessAllPlayerInMap(zone, msg);
         } catch (Exception e) {
@@ -99,7 +99,7 @@ public final class BigBossPresenter {
                         msg.writer().writeByte(1);
                         int dame = player.injured(null, mob.point.getDameAttack(), false, true);
                         msg.writer().writeInt((int) player.id);
-                        msg.writer().writeInt(dame);
+                        msg.writer().writeLong(dame);
                     }
                     case 3 -> {
                         mob.location.x = (short) player.location.x;
@@ -112,7 +112,7 @@ public final class BigBossPresenter {
                             Player pl = zone.getPlayers().get(i);
                             int dame = pl.injured(null, mob.point.getDameAttack(), false, true);
                             msg.writer().writeInt((int) pl.id);
-                            msg.writer().writeInt(dame);
+                            msg.writer().writeLong(dame);
                         }
                     }
                 }
@@ -142,7 +142,7 @@ public final class BigBossPresenter {
             if (action == 3 || action == 4) {
                 msg.writer().writeByte(1);
                 msg.writer().writeInt((int) player.id);
-                msg.writer().writeInt(dame);
+                msg.writer().writeLong(dame);
             } else {
                 msg.writer().writeShort((short) x);
             }

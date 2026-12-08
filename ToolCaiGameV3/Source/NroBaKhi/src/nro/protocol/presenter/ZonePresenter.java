@@ -58,8 +58,8 @@ public final class ZonePresenter {
             msg.writer().writeByte(plInfo.gender);
             msg.writer().writeShort(plInfo.getHead());
             msg.writer().writeUTF(Service.gI().name(plInfo));
-            msg.writer().writeInt(plInfo.nPoint.hp);
-            msg.writer().writeInt(plInfo.nPoint.hpMax);
+            msg.writer().writeLong(plInfo.nPoint.hp);
+            msg.writer().writeLong(plInfo.nPoint.hpMax);
             msg.writer().writeShort(plInfo.getBody());
             msg.writer().writeShort(plInfo.getLeg());
             int flagbag = plInfo.getFlagBag();
@@ -171,9 +171,9 @@ public final class ZonePresenter {
                     msg.writer().writeBoolean(false);
                     msg.writer().writeByte(mob.tempId);
                     msg.writer().writeByte(0);
-                    msg.writer().writeInt(mob.point.gethp());
+                    msg.writer().writeLong(mob.point.gethp());
                     msg.writer().writeByte(mob.level);
-                    msg.writer().writeInt(mob.point.getHpFull());
+                    msg.writer().writeLong(mob.point.getHpFull());
                     msg.writer().writeShort(mob.location.x);
                     msg.writer().writeShort(mob.location.y);
                     msg.writer().writeByte(mob.status);
@@ -397,8 +397,8 @@ public final class ZonePresenter {
             msg.writer().writeByte(gauTuong.status);
             msg.writer().writeShort(gauTuong.location.x);
             msg.writer().writeShort(gauTuong.location.y);
-            msg.writer().writeInt(gauTuong.point.gethp());
-            msg.writer().writeInt(gauTuong.point.getHpFull());
+            msg.writer().writeLong(gauTuong.point.gethp());
+            msg.writer().writeLong(gauTuong.point.getHpFull());
             msg.writer().writeByte(0);
             msg.writer().writeInt(gauTuong.level);
             msg.writer().writeBoolean(true);
@@ -429,8 +429,8 @@ public final class ZonePresenter {
             msg.writer().writeByte(bot.gender);
             msg.writer().writeShort(bot.head);
             msg.writer().writeUTF(bot.name);
-            msg.writer().writeInt(bot.nPoint.hp);
-            msg.writer().writeInt(bot.nPoint.hpMax);
+            msg.writer().writeLong(bot.nPoint.hp);
+            msg.writer().writeLong(bot.nPoint.hpMax);
             msg.writer().writeShort(bot.body);
             msg.writer().writeShort(bot.leg);
             msg.writer().writeByte(bot.getFlagBag());
@@ -520,8 +520,8 @@ public final class ZonePresenter {
 
             msg = Service.gI().messageSubCommand((byte) 15);
             msg.writer().writeInt((int) pl.id);
-            msg.writer().writeInt(hp);
-            msg.writer().writeInt(mp);
+            msg.writer().writeLong(hp);
+            msg.writer().writeLong(mp);
             msg.writer().writeShort(pl.location.x);
             msg.writer().writeShort(pl.location.y);
             Service.gI().sendMessAllPlayerInMap(pl, msg);

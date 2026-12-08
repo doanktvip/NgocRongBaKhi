@@ -37,9 +37,9 @@ public final class CombatPresenter {
         try {
             msg = Service.gI().messageSubCommand((byte) 14);
             msg.writer().writeInt((int) pl.id);
-            msg.writer().writeInt(pl.nPoint.hp);
+            msg.writer().writeLong(pl.nPoint.hp);
             msg.writer().writeByte(0);
-            msg.writer().writeInt(pl.nPoint.hpMax);
+            msg.writer().writeLong(pl.nPoint.hpMax);
             Service.gI().sendMessAnotherNotMeInMap(pl, msg);
         } catch (Exception e) {
             log.warn("Loi gui thong tin mau nhan vat cho {}", pl.id, e);
@@ -100,8 +100,8 @@ public final class CombatPresenter {
         try {
             msg = Service.gI().messageSubCommand((byte) 9);
             msg.writer().writeInt((int) pl.id);
-            msg.writer().writeInt(pl.nPoint.hp);
-            msg.writer().writeInt(pl.nPoint.hpMax);
+            msg.writer().writeLong(pl.nPoint.hp);
+            msg.writer().writeLong(pl.nPoint.hpMax);
             Service.gI().sendMessAnotherNotMeInMap(pl, msg);
         } catch (Exception e) {
             log.warn("Loi reload HP nhan vat {}", pl.id, e);
@@ -251,7 +251,7 @@ public final class CombatPresenter {
             if (action != 6 && action != 7) {
                 msg.writer().writeByte(size);
                 msg.writer().writeInt(id);
-                msg.writer().writeInt(dame);
+                msg.writer().writeLong(dame);
             }
             Service.gI().sendMessAllPlayerInMap(zone, msg);
         } catch (Exception e) {
@@ -315,7 +315,7 @@ public final class CombatPresenter {
                 long rawDame = (long) player.nPoint.dame * 2 + ((long) plM.nPoint.hpMax * 15 / 100);
                 int damage = plM.injured(player, rawDame, false, false);
                 int dameDisplay = damage > 0 ? -damage : 0;
-                msg.writer().writeInt(dameDisplay);
+                msg.writer().writeLong(dameDisplay);
                 PlayerService.gI().sendInfoHpMp(plM);
             }
             Service.gI().sendMessAllPlayerInMap(player, msg);
@@ -602,7 +602,7 @@ public final class CombatPresenter {
             msg.writer().writeInt((int) target.id);
             msg.writer().writeByte(1);
             msg.writer().writeByte(0);
-            msg.writer().writeInt(dame);
+            msg.writer().writeLong(dame);
             msg.writer().writeBoolean(isDie);
             msg.writer().writeBoolean(isCrit);
             Service.gI().sendMessAllPlayerInMap(attacker, msg);
@@ -623,8 +623,8 @@ public final class CombatPresenter {
         try {
             msg = new Message(56);
             msg.writer().writeInt((int) attacker.id);
-            msg.writer().writeInt(hp);
-            msg.writer().writeInt(damePST);
+            msg.writer().writeLong(hp);
+            msg.writer().writeLong(damePST);
             msg.writer().writeBoolean(false);
             msg.writer().writeByte(36);
             Service.gI().sendMessAllPlayerInMap(attacker, msg);

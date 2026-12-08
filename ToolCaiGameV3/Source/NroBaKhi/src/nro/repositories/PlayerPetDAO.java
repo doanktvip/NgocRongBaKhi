@@ -172,13 +172,13 @@ public class PlayerPetDAO {
             pet.nPoint.tiemNang = Long.parseLong(String.valueOf(pointArray.get(2)));
             pet.nPoint.stamina = Short.parseShort(String.valueOf(pointArray.get(3)));
             pet.nPoint.maxStamina = Short.parseShort(String.valueOf(pointArray.get(4)));
-            pet.nPoint.hpg = Integer.parseInt(String.valueOf(pointArray.get(5)));
-            pet.nPoint.mpg = Integer.parseInt(String.valueOf(pointArray.get(6)));
-            pet.nPoint.dameg = Integer.parseInt(String.valueOf(pointArray.get(7)));
-            pet.nPoint.defg = Integer.parseInt(String.valueOf(pointArray.get(8)));
+            pet.nPoint.hpg = Long.parseLong(String.valueOf(pointArray.get(5)));
+            pet.nPoint.mpg = Long.parseLong(String.valueOf(pointArray.get(6)));
+            pet.nPoint.dameg = Long.parseLong(String.valueOf(pointArray.get(7)));
+            pet.nPoint.defg = Long.parseLong(String.valueOf(pointArray.get(8)));
             pet.nPoint.critg = Integer.parseInt(String.valueOf(pointArray.get(9)));
-            int hp = Integer.parseInt(String.valueOf(pointArray.get(10)));
-            int mp = Integer.parseInt(String.valueOf(pointArray.get(11)));
+            long hp = Long.parseLong(String.valueOf(pointArray.get(10)));
+            long mp = Long.parseLong(String.valueOf(pointArray.get(11)));
 
             // 3. Pet Items Body: [2]
             JSONArray bodyArray = (JSONArray) JSONValue.parse(String.valueOf(petData.get(2)));

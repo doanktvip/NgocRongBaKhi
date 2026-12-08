@@ -105,7 +105,7 @@ public final class BossPresenter {
             msg.writer().writeInt((int) target.id);
             msg.writer().writeByte(1);
             msg.writer().writeByte(1);
-            msg.writer().writeInt(dame);
+            msg.writer().writeLong(dame);
             msg.writer().writeBoolean(isDie);
             msg.writer().writeBoolean(isCrit);
             Service.gI().sendMessAllPlayerInMap(attacker, msg);
