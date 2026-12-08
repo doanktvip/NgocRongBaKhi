@@ -1,5 +1,7 @@
 package nro.services;
 
+import nro.protocol.presenter.CombatPresenter;
+
 import nro.consts.ConstPlayer;
 import nro.models.boss.Broly.Broly;
 import nro.models.boss.Broly.SuperBroly;
@@ -332,68 +334,7 @@ public class SkillService {
 
     // _______________________________NEW_SKILL_NOT_FOCUS_______________________________
     public void newSkillNotFocus(Player player, int status) {
-        Message msg = null;
-        try {
-            NewSkill newSkill = player.newSkill;
-            msg = new Message(-45);
-            msg.writer().writeByte(status);
-            msg.writer().writeInt((int) player.id);
-            msg.writer().writeShort(newSkill.skillSelect.template.id);
-            if (status == 20) {
-                byte typeFrame = 4;
-                switch (newSkill.skillSelect.template.id) {
-                    case Skill.SUPER_KAME ->
-                        typeFrame = 1;
-                    case Skill.LIEN_HOAN_CHUONG ->
-                        typeFrame = 2;
-                    case Skill.MA_PHONG_BA ->
-                        typeFrame = 3;
-                }
-                byte dir = newSkill.dir;
-                short timeGong = NewSkill.TIME_GONG;
-                boolean isFly = false;
-                byte typePaint = newSkill.typePaint;
-                byte typeItem = newSkill.typeItem;
-                msg.writer().writeByte(typeFrame);
-                msg.writer().writeByte(dir);
-                msg.writer().writeShort(timeGong);
-                msg.writer().writeByte((byte) (isFly ? 1 : 0));
-                msg.writer().writeByte(typePaint);
-                msg.writer().writeByte(typeItem);
-            } else if (status == 21) {
-                short pointX = (short) (newSkill._xPlayer + ((newSkill.dir == -1) ? (-newSkill._xObjTaget) : newSkill._xObjTaget));
-                short pointY = (short) newSkill._yPlayer;
-                short timeDame = NewSkill.TIME_GONG;
-                short rangeDame = newSkill._yObjTaget;
-                byte typePaint = newSkill.getTypePaint();
-                byte typeItem = newSkill.getTypeItem();
-                byte num = (byte) (player.newSkill.playersTaget.size() + player.newSkill.mobsTaget.size());
-                msg.writer().writeShort(pointX);
-                msg.writer().writeShort(pointY);
-                msg.writer().writeShort(timeDame);
-                msg.writer().writeShort(rangeDame);
-                msg.writer().writeByte(typePaint);
-                msg.writer().writeByte(num);
-                if (num > 0) {
-                    for (Player playerMap : player.newSkill.playersTaget) {
-                        msg.writer().writeByte(1);
-                        msg.writer().writeInt((int) playerMap.id);
-                    }
-                    for (Mob mobMap : player.newSkill.mobsTaget) {
-                        msg.writer().writeByte(0);
-                        msg.writer().writeByte(mobMap.id);
-                    }
-                }
-                msg.writer().writeByte(typeItem);
-            }
-            Service.gI().sendMessAllPlayerInMap(player, msg);
-        } catch (Exception e) {
-            log.warn("Loi gui newSkillNotFocus cho player {}", player.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombatPresenter.gI().sendNewSkill(player, status);
     }
 
     public void learSkillSpecial(Player player, byte skillID) {
@@ -903,13 +844,7 @@ public class SkillService {
                 }
                 for (Player pl : players) {
                     try {
-                        msg = new Message(-60);
-                        msg.writer().writeInt((int) player.id); //id pem
-                        msg.writer().writeByte(player.playerSkill.skillSelect.skillId); //skill pem
-                        msg.writer().writeByte(1); //số người pem
-                        msg.writer().writeInt((int) pl.id); //id ăn pem
-                        msg.writer().writeByte(0); //read continue
-                        Service.gI().sendMessAllPlayerInMap(pl, msg);
+                        CombatPresenter.gI().sendTriThuongHit(player, pl);
                         boolean isDie = pl.isDie();
                         player.nPoint.setHP(player.nPoint.getHP() + ((int) player.nPoint.hpMax * percentTriThuong / 100));
                         pl.nPoint.setHP(pl.nPoint.getHP() + ((int) pl.nPoint.hpMax * percentTriThuong / 100));
@@ -945,36 +880,21 @@ public class SkillService {
         if (plAtt != null) {
             int percentPST = plTarget.nPoint.tlPhanSatThuong;
             if (percentPST != 0) {
-                int damePST = (int) (long) (dame * percentPST / 100L);
-                Message msg = null;
-                try {
-                    msg = new Message(56);
-                    msg.writer().writeInt((int) plAtt.id);
-                    if (damePST >= plAtt.nPoint.hp) {
-                        damePST = plAtt.nPoint.hp - 1;
-                    }
-                    if (plAtt.isBoss && !(plAtt instanceof Broly || plAtt instanceof SuperBroly)) {
-                        if (damePST > plAtt.nPoint.hpMax / 100) {
-                            int giamdame = 0;
-                            if (plAtt.nPoint.hpMax / 200 > 1) {
-                                giamdame = Util.nextInt(plAtt.nPoint.hpMax / 200);
-                            }
-                            damePST = plAtt.nPoint.hpMax / 100 - giamdame;
+                long damePST = dame * percentPST / 100L;
+                if (damePST >= plAtt.nPoint.hp) {
+                    damePST = plAtt.nPoint.hp - 1;
+                }
+                if (plAtt.isBoss && !(plAtt instanceof Broly || plAtt instanceof SuperBroly)) {
+                    if (damePST > plAtt.nPoint.hpMax / 100) {
+                        long giamdame = 0;
+                        if (plAtt.nPoint.hpMax / 200 > 1) {
+                            giamdame = Util.nextInt((int) Math.min(Integer.MAX_VALUE, plAtt.nPoint.hpMax / 200));
                         }
-                    }
-                    damePST = plAtt.injured(plAtt, damePST, true, false);
-                    msg.writer().writeInt(plAtt.nPoint.hp);
-                    msg.writer().writeInt(damePST);
-                    msg.writer().writeBoolean(false);
-                    msg.writer().writeByte(36);
-                    Service.gI().sendMessAllPlayerInMap(plAtt, msg);
-                } catch (Exception e) {
-                    Logger.logException(SkillService.class, e);
-                } finally {
-                    if (msg != null) {
-                        msg.cleanup();
+                        damePST = plAtt.nPoint.hpMax / 100 - giamdame;
                     }
                 }
+                damePST = plAtt.injured(plAtt, damePST, true, false);
+                CombatPresenter.gI().sendPhanSatThuong(plAtt, plAtt.nPoint.hp, damePST);
             }
         }
     }
@@ -1032,19 +952,8 @@ public class SkillService {
                 return;
             }
         }
-        Message msg = null;
         try {
-            msg = new Message(-60);
-            msg.writer().writeInt((int) plAtt.id); //id pem
-            msg.writer().writeByte(plAtt.playerSkill.skillSelect.skillId); //skill pem
-            msg.writer().writeByte(1); //số người pem
-            msg.writer().writeInt((int) plInjure.id); //id ăn pem
-            msg.writer().writeByte(1); //read continue
-            msg.writer().writeByte(0); //type skill
-            msg.writer().writeInt(dameHit); //dame ăn
-            msg.writer().writeBoolean(plInjure.isDie()); //is die
-            msg.writer().writeBoolean(plAtt.nPoint.isCrit); //crit
-            Service.gI().sendMessAllPlayerInMap(plAtt, msg);
+            CombatPresenter.gI().sendPlayerAttackPlayer(plAtt, plInjure, dameHit);
             Service.gI().reload_HP_NV(plInjure);
             if (plAtt.isPl() && plInjure.isPl() && plAtt.typePk == ConstPlayer.PK_PVP_2 && plInjure.typePk == ConstPlayer.PK_PVP_2) {
                 long tnsm = plAtt.nPoint.calSucManhTiemNang(dameHit / 10) / (Math.abs(Service.gI().getCurrLevel(plAtt) - Service.gI().getCurrLevel(plInjure)) + 1);
@@ -1106,39 +1015,11 @@ public class SkillService {
     }
 
     public void sendPlayerPrepareSkill(Player player, int affterMiliseconds) {
-        Message msg = null;
-        try {
-            msg = new Message(-45);
-            msg.writer().writeByte(4);
-            msg.writer().writeInt((int) player.id);
-            msg.writer().writeShort(player.playerSkill.skillSelect.skillId);
-            msg.writer().writeShort(affterMiliseconds);
-            Service.gI().sendMessAllPlayerInMap(player, msg);
-        } catch (Exception e) {
-            log.warn("Loi gui newSkillNotFocus cho player {}", player.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombatPresenter.gI().sendPlayerPrepareSkill(player, (byte) 4, affterMiliseconds);
     }
 
     public void sendPlayerPrepareBom(Player player, int affterMiliseconds) {
-        Message msg = null;
-        try {
-            msg = new Message(-45);
-            msg.writer().writeByte(7);
-            msg.writer().writeInt((int) player.id);
-            msg.writer().writeShort(player.playerSkill.skillSelect.skillId);
-            msg.writer().writeShort(affterMiliseconds);
-            Service.gI().sendMessAllPlayerInMap(player, msg);
-        } catch (Exception e) {
-            log.warn("Loi gui newSkillNotFocus cho player {}", player.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombatPresenter.gI().sendPlayerPrepareSkill(player, (byte) 7, affterMiliseconds);
     }
 
     public boolean canUseSkillWithMana(Player player) {
@@ -1349,19 +1230,7 @@ public class SkillService {
     }
 
     private void sendPlayerAttackMob(Player plAtt, Mob mob) {
-        Message msg = null;
-        try {
-            msg = new Message(54);
-            msg.writer().writeInt((int) plAtt.id);
-            msg.writer().writeByte(plAtt.playerSkill.skillSelect.skillId);
-            msg.writer().writeByte(mob.id);
-            Service.gI().sendMessAllPlayerInMap(plAtt, msg);
-        } catch (IOException e) {
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombatPresenter.gI().sendPlayerAttackMob(plAtt, mob);
     }
 
     public void selectSkill(Player player, int skillId) {
