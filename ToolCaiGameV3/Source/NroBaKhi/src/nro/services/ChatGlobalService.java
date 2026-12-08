@@ -2,6 +2,7 @@ package nro.services;
 
 import java.awt.SystemColor;
 import nro.models.player.Player;
+import nro.protocol.presenter.ChatPresenter;
 import nro.network.Message;
 import nro.utils.Logger;
 import nro.utils.TimeUtil;
@@ -124,22 +125,7 @@ public class ChatGlobalService implements Runnable {
     }
 
     private void chatGlobal(ChatGlobal chat) {
-        Message msg;
-        try {
-            msg = new Message(92);
-            msg.writer().writeUTF(chat.playerName);
-            msg.writer().writeUTF("|5|" + chat.text);
-            msg.writer().writeInt((int) chat.playerId);
-            msg.writer().writeShort(chat.head);
-            msg.writer().writeShort(-1);
-            msg.writer().writeShort(chat.body);
-            msg.writer().writeShort(chat.bag); //bag
-            msg.writer().writeShort(chat.leg);
-            msg.writer().writeByte(0);
-            Service.gI().sendMessAllPlayer(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-        }
+        ChatPresenter.gI().sendGlobalChatMessage(chat.playerName, chat.text, chat.playerId, chat.head, chat.body, chat.bag, chat.leg);
     }
 
     public void chat(Player pl, SystemColor text) {

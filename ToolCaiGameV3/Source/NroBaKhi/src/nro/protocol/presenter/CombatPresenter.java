@@ -782,4 +782,44 @@ public final class CombatPresenter {
             }
         }
     }
+
+    public void sendThachDauInvite(Player pl, Player plMap, int type, int gold, String text) {
+        if (pl == null || plMap == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-59);
+            msg.writer().writeByte(type);
+            msg.writer().writeInt((int) pl.id);
+            msg.writer().writeInt(gold);
+            msg.writer().writeUTF(text);
+            plMap.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendThachDauInvite cho player {}", plMap.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendArenaTypePK(Player player, Player boss) {
+        if (player == null || boss == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = Service.gI().messageSubCommand((byte) 35);
+            msg.writer().writeInt((int) boss.id);
+            msg.writer().writeByte(3);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendArenaTypePK cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
 }

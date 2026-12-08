@@ -337,4 +337,43 @@ public final class NotificationPresenter {
             }
         }
     }
+
+    public void sendServerThongBao(String text) {
+        Message msg = null;
+        try {
+            msg = new Message(93);
+            msg.writer().writeUTF(text);
+            Service.gI().sendMessAllPlayer(msg);
+        } catch (Exception e) {
+            log.warn("Loi sendServerThongBao", e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendNotifyTab(Player player, java.util.List<String> notifies) {
+        if (player == null || notifies == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(50);
+            msg.writer().writeByte(10);
+            for (int i = 0; i < notifies.size(); i++) {
+                String[] arr = notifies.get(i).split("<>");
+                msg.writer().writeShort(i);
+                msg.writer().writeUTF(arr[0]);
+                msg.writer().writeUTF(arr[1]);
+            }
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi sendNotifyTab cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
 }

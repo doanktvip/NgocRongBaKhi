@@ -3,6 +3,7 @@ package nro.services;
 import nro.consts.ConstNpc;
 import nro.models.intrinsic.Intrinsic;
 import nro.models.player.Player;
+import nro.protocol.presenter.ProgressionPresenter;
 import nro.server.Manager;
 import nro.network.Message;
 import nro.services.map.NpcService;
@@ -48,35 +49,11 @@ public class IntrinsicService {
     }
 
     public void sendInfoIntrinsic(Player player) {
-        Message msg;
-        try {
-            msg = new Message(112);
-            msg.writer().writeByte(0);
-            msg.writer().writeShort(player.playerIntrinsic.intrinsic.icon);
-            msg.writer().writeUTF(player.playerIntrinsic.intrinsic.getName());
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-        }
+        ProgressionPresenter.sendInfoIntrinsic(player);
     }
 
     public void showAllIntrinsic(Player player) {
-        List<Intrinsic> listIntrinsic = getIntrinsics(player.gender);
-        Message msg;
-        try {
-            msg = new Message(112);
-            msg.writer().writeByte(1);
-            msg.writer().writeByte(1); //count tab
-            msg.writer().writeUTF("Nội tại");
-            msg.writer().writeByte(listIntrinsic.size() - 1);
-            for (int i = 1; i < listIntrinsic.size(); i++) {
-                msg.writer().writeShort(listIntrinsic.get(i).icon);
-                msg.writer().writeUTF(listIntrinsic.get(i).getDescription());
-            }
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-        }
+        ProgressionPresenter.showAllIntrinsic(player, getIntrinsics(player.gender));
     }
 
     public void showMenu(Player player) {

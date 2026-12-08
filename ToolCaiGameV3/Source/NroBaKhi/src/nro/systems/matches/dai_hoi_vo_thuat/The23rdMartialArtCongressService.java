@@ -52,15 +52,7 @@ public class The23rdMartialArtCongressService {
     }
 
     public void sendTypePK(Player player, Player boss) {
-        Message msg;
-        try {
-            msg = Service.gI().messageSubCommand((byte) 35);
-            msg.writer().writeInt((int) boss.id);
-            msg.writer().writeByte(3);
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-        }
+        nro.protocol.presenter.CombatPresenter.gI().sendArenaTypePK(player, boss);
     }
 
     public Zone getMapChallenge(int mapId) {

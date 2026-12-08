@@ -4,6 +4,7 @@ package nro.services.shenron;
 import nro.consts.ConstOption;
 import nro.services.shenron.SummonDragon;
 import nro.network.Message;
+import nro.protocol.presenter.ShenronPresenter;
 import nro.consts.ConstNpc;
 import nro.repositories.PlayerRepository;
 import nro.models.item.Item;
@@ -101,41 +102,16 @@ public class SummonDragonNamek {
     }
 
     private void activeShenron(Player pl, boolean appear, byte type) {
-        Message msg;
-        try {
-            msg = new Message(-83);
-            msg.writer().writeByte(appear ? 0 : (byte) 1);
-            if (appear) {
-                msg.writer().writeShort(pl.zone.map.mapId);
-                msg.writer().writeShort(pl.zone.map.bgId);
-                msg.writer().writeByte(pl.zone.zoneId);
-                msg.writer().writeInt((int) pl.id);
-                msg.writer().writeUTF("null");
-                msg.writer().writeShort(pl.location.x);
-                msg.writer().writeShort(pl.location.y);
-                msg.writer().writeByte(type);
-                isShenronAppear = true;
-            }
-            Service.gI().sendMessAllPlayer(msg);
-        } catch (Exception e) {
-            Logger.logException(SummonDragonNamek.class, e);
+        if (appear) {
+            isShenronAppear = true;
         }
+        ShenronPresenter.sendAppearShenron(pl, appear, type, "null", false);
     }
 
     private void sendNotifyShenronNamekAppear() {
-        Message msg = null;
-        try {
-            msg = new Message(-25);
-            msg.writer().writeUTF(playerSummonShenron.name + " vừa gọi rồng thần namek tại "
-                    + playerSummonShenron.zone.map.mapName + " khu vực " + playerSummonShenron.zone.zoneId);
-            Service.gI().sendMessAllPlayerIgnoreMe(playerSummonShenron, msg);
-        } catch (Exception e) {
-            Logger.logException(SummonDragonNamek.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        ShenronPresenter.sendSummonNotify(playerSummonShenron,
+                playerSummonShenron.name + " vừa gọi rồng thần namek tại "
+                        + playerSummonShenron.zone.map.mapName + " khu vực " + playerSummonShenron.zone.zoneId);
     }
 
     public void confirmWish() {

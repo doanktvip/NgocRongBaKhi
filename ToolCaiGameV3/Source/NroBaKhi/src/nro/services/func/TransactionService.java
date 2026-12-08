@@ -192,19 +192,7 @@ public class TransactionService implements Runnable {
         if(plReceive.isBot){
               ((Bot) plReceive).shop.activeTraDe(plInvite);
         }
-        Message msg = null;
-        try {
-            msg = new Message(-86);
-            msg.writer().writeByte(0);
-            msg.writer().writeInt((int) plInvite.id);
-            plReceive.sendMessage(msg);
-        } catch (Exception e) {
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-                msg = null;
-            }
-        }
+        nro.protocol.presenter.TradePresenter.gI().sendInviteTrade(plInvite, plReceive);
     }
 
     /**

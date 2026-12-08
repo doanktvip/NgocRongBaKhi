@@ -135,10 +135,7 @@ public class SkillAndPetHandler {
                             curSkill = SkillUtil.createSkill(SkillUtil.getTempSkillSkillByItemID(item.template.id), level);
                             SkillUtil.setSkill(pl, curSkill);
                             InventoryService.gI().subQuantityItemsBag(pl, item, 1);
-                            msg = Service.gI().messageSubCommand((byte) 23);
-                            msg.writer().writeShort(curSkill.skillId);
-                            pl.sendMessage(msg);
-                            msg.cleanup();
+                            nro.protocol.presenter.NpcPresenter.gI().sendLearnSkillNew(pl, curSkill.skillId);
                         } else { // neu chua hoc ma hoc lv cao
                             Skill skillNeed = SkillUtil.createSkill(SkillUtil.getTempSkillSkillByItemID(item.template.id), level);
                             Service.gI().sendThongBao(pl, "Vui lòng học " + skillNeed.template.name + " cấp " + skillNeed.point + " trước!");
@@ -150,10 +147,7 @@ public class SkillAndPetHandler {
                             //System.out.println(curSkill.template.name + " - " + curSkill.point);
                             SkillUtil.setSkill(pl, curSkill);
                             InventoryService.gI().subQuantityItemsBag(pl, item, 1);
-                            msg = Service.gI().messageSubCommand((byte) 62);
-                            msg.writer().writeShort(curSkill.skillId);
-                            pl.sendMessage(msg);
-                            msg.cleanup();
+                            nro.protocol.presenter.NpcPresenter.gI().sendLearnSkillSuccess(pl, curSkill.skillId);
                         } else {
                             Service.gI().sendThongBao(pl, "Vui lòng học " + curSkill.template.name + " cấp " + (curSkill.point + 1) + " trước!");
                         }

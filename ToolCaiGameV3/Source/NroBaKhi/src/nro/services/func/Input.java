@@ -576,42 +576,11 @@ public class Input {
     }
 
     public void createForm(Player pl, int typeInput, String title, SubInput... subInputs) {
-        pl.idMark.setTypeInput(typeInput);
-        Message msg = null;
-        try {
-            msg = new Message(-125);
-            msg.writer().writeUTF(title);
-            msg.writer().writeByte(subInputs.length);
-            for (SubInput si : subInputs) {
-                msg.writer().writeUTF(si.name);
-                msg.writer().writeByte(si.typeInput);
-            }
-            pl.sendMessage(msg);
-        } catch (Exception e) {
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        nro.protocol.presenter.NpcPresenter.gI().sendInputForm(pl, typeInput, title, subInputs);
     }
 
     public void createForm(ISession session, int typeInput, String title, SubInput... subInputs) {
-        Message msg = null;
-        try {
-            msg = new Message(-125);
-            msg.writer().writeUTF(title);
-            msg.writer().writeByte(subInputs.length);
-            for (SubInput si : subInputs) {
-                msg.writer().writeUTF(si.name);
-                msg.writer().writeByte(si.typeInput);
-            }
-            session.sendMessage(msg);
-        } catch (Exception e) {
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        nro.protocol.presenter.NpcPresenter.gI().sendInputForm(session, typeInput, title, subInputs);
     }
 
     public void createFormChangePassword(Player pl) {

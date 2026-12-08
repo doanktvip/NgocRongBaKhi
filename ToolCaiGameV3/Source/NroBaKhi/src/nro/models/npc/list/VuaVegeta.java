@@ -115,19 +115,13 @@ public class VuaVegeta extends Npc {
                 player.BoughtSkill.add((int) player.LearnSkill.ItemTemplateSkillId);
                 curSkill = SkillUtil.createSkill(SkillUtil.getTempSkillSkillByItemID(player.LearnSkill.ItemTemplateSkillId), level);
                 SkillUtil.setSkill(player, curSkill);
-                var msg = Service.gI().messageSubCommand((byte) 62);
-                msg.writer().writeShort(curSkill.skillId);
-                player.sendMessage(msg);
-                msg.cleanup();
+                nro.protocol.presenter.NpcPresenter.gI().sendLearnSkillSuccess(player, curSkill.skillId);
                 PlayerService.gI().sendInfoHpMpMoney(player);
             } else {
                 curSkill = SkillUtil.createSkill(SkillUtil.getTempSkillSkillByItemID(player.LearnSkill.ItemTemplateSkillId), level);
                 player.BoughtSkill.add((int) player.LearnSkill.ItemTemplateSkillId);
                 SkillUtil.setSkill(player, curSkill);
-                var msg = Service.gI().messageSubCommand((byte) 62);
-                msg.writer().writeShort(curSkill.skillId);
-                player.sendMessage(msg);
-                msg.cleanup();
+                nro.protocol.presenter.NpcPresenter.gI().sendLearnSkillSuccess(player, curSkill.skillId);
                 PlayerService.gI().sendInfoHpMpMoney(player);
             }
         } catch (Exception e) {

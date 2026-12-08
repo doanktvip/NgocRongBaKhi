@@ -131,4 +131,23 @@ public final class TradePresenter {
             }
         }
     }
+
+    public void sendInviteTrade(Player plInvite, Player plReceive) {
+        if (plInvite == null || plReceive == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-86);
+            msg.writer().writeByte(0);
+            msg.writer().writeInt((int) plInvite.id);
+            plReceive.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendInviteTrade cho player {}", plReceive.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
 }

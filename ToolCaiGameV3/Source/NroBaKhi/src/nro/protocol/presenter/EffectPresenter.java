@@ -403,4 +403,61 @@ public final class EffectPresenter {
             }
         }
     }
+
+    public void sendCanAutoPlay(Player player) {
+        if (player == null || player.itemTime == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-116);
+            msg.writer().writeByte(player.itemTime.isUseTDLT ? 1 : 0);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendCanAutoPlay cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendTextTime(Player player, byte id, String text, short seconds) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(65);
+            msg.writer().writeByte(id);
+            msg.writer().writeUTF(text == null ? "" : text);
+            msg.writer().writeShort(seconds);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendTextTime cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendItemTime(Player player, int itemId, int time) {
+        if (player == null || player.getSession() == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-106);
+            msg.writer().writeShort(itemId);
+            msg.writer().writeShort(time);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendItemTime cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
 }

@@ -633,4 +633,24 @@ public final class ZonePresenter {
             }
         }
     }
+
+    public static void sendPlayerMove(Player player) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-7);
+            msg.writer().writeInt((int) player.id);
+            msg.writer().writeShort(player.location.x);
+            msg.writer().writeShort(player.location.y);
+            Service.gI().sendMessAnotherNotMeInMap(player, msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendPlayerMove (-7) cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
 }

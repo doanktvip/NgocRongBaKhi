@@ -136,20 +136,7 @@ public class SubMenuService {
 //    }
 
     public void showSubMenu(Player player, SubMenu... subMenus) {
-        Message msg;
-        try {
-            msg = Service.gI().messageSubCommand((byte) 63);
-            msg.writer().writeByte(subMenus.length);
-            for (SubMenu subMenu : subMenus) {
-                msg.writer().writeUTF(subMenu.caption1);
-                msg.writer().writeUTF(subMenu.caption2);
-                msg.writer().writeShort((short) subMenu.id);
-            }
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            nro.utils.Logger.logException(SubMenuService.class, e);
-        }
+        nro.protocol.presenter.NpcPresenter.gI().sendSubMenu(player, subMenus);
     }
 
     public static class SubMenu {

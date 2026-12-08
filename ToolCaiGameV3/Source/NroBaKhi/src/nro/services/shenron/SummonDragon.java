@@ -15,6 +15,7 @@ import nro.models.player.Player;
 import nro.services.Service;
 import nro.utils.Util;
 import nro.network.Message;
+import nro.protocol.presenter.ShenronPresenter;
 import nro.services.ItemService;
 import nro.services.PlayerService;
 import nro.services.InventoryService;
@@ -209,27 +210,13 @@ public class SummonDragon {
     }
 
     private void activeShenron(Player pl, boolean appear, byte type) {
-        Message msg;
-        try {
-            msg = new Message(-83);
-            msg.writer().writeByte(appear ? 0 : (byte) 1);
-            if (appear) {
-                BadgesTaskService.updateCountBagesTask(pl, ConstTaskBadges.TRUM_UOC_RONG, 1);
-                msg.writer().writeShort(pl.zone.map.mapId);
-                msg.writer().writeShort(pl.zone.map.bgId);
-                msg.writer().writeByte(pl.zone.zoneId);
-                msg.writer().writeInt((int) pl.id);
-                msg.writer().writeUTF("null");
-                msg.writer().writeShort(pl.location.x);
-                msg.writer().writeShort(pl.location.y);
-                msg.writer().writeByte(type);
-                lastTimeShenronWait = System.currentTimeMillis();
-                isShenronAppear = true;
-                pl.idMark.setShenronType(-1);
-            }
-            Service.gI().sendMessAllPlayer(msg);
-        } catch (Exception e) {
+        if (appear) {
+            BadgesTaskService.updateCountBagesTask(pl, ConstTaskBadges.TRUM_UOC_RONG, 1);
+            lastTimeShenronWait = System.currentTimeMillis();
+            isShenronAppear = true;
+            pl.idMark.setShenronType(-1);
         }
+        ShenronPresenter.sendAppearShenron(pl, appear, type, "null", false);
     }
 
     private boolean checkShenronBall(Player pl) {
@@ -269,18 +256,9 @@ public class SummonDragon {
     }
 
     private void sendNotifyShenronAppear() {
-        Message msg = null;
-        try {
-            msg = new Message(-25);
-            msg.writer().writeUTF(playerSummonShenron.name + " vừa gọi rồng thần tại "
-                    + playerSummonShenron.zone.map.mapName + " khu vực " + playerSummonShenron.zone.zoneId);
-            Service.gI().sendMessAllPlayerIgnoreMe(playerSummonShenron, msg);
-        } catch (Exception e) {
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        ShenronPresenter.sendSummonNotify(playerSummonShenron,
+                playerSummonShenron.name + " vừa gọi rồng thần tại "
+                        + playerSummonShenron.zone.map.mapName + " khu vực " + playerSummonShenron.zone.zoneId);
     }
 
     public void confirmWish() {

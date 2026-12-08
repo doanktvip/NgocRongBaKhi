@@ -3,6 +3,7 @@ package nro.services.shenron;
 
 import nro.consts.ConstOption;
 import nro.network.Message;
+import nro.protocol.presenter.ShenronPresenter;
 import nro.consts.ConstNpc;
 import nro.consts.ConstPlayer;
 import nro.models.item.Item;
@@ -108,28 +109,14 @@ public class Shenron_Event {
     }
 
     public void activeShenron(boolean appear, byte type) {
-        Message msg;
-        try {
-            msg = new Message(-83);
-            msg.writer().writeByte(appear ? 0 : (byte) 1);
-            if (appear) {
-                msg.writer().writeShort(player.zone.map.mapId);
-                msg.writer().writeShort(player.zone.map.bgId);
-                msg.writer().writeByte(player.zone.zoneId);
-                msg.writer().writeInt((int) player.id);
-                msg.writer().writeUTF("null");
-                msg.writer().writeShort(player.location.x);
-                msg.writer().writeShort(player.location.y);
-                msg.writer().writeByte(type);
-                playerId = player.id;
-                shenronType = player.idMark.getShenronType();
-                zone.shenronType = shenronType;
-                lastTimeShenronWait = System.currentTimeMillis();
-                player.isShenronAppear = true;
-            }
-            Service.gI().sendMessAllPlayerInMap(player, msg);
-        } catch (Exception e) {
+        if (appear) {
+            playerId = player.id;
+            shenronType = player.idMark.getShenronType();
+            zone.shenronType = shenronType;
+            lastTimeShenronWait = System.currentTimeMillis();
+            player.isShenronAppear = true;
         }
+        ShenronPresenter.sendAppearShenron(player, appear, type, "null", true);
     }
 
     public void confirmWish() {

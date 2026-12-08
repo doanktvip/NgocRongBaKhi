@@ -1,6 +1,7 @@
 package nro.server;
 
 import nro.models.player.Player;
+import nro.protocol.presenter.NotificationPresenter;
 import nro.network.Message;
 import nro.services.Service;
 import nro.utils.Util;
@@ -62,14 +63,7 @@ public class ServerNotify extends Thread {
     }
 
     private void ThongBao(String text) {
-        Message msg;
-        try {
-            msg = new Message(93);
-            msg.writer().writeUTF(text);
-            Service.gI().sendMessAllPlayer(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-        }
+        NotificationPresenter.gI().sendServerThongBao(text);
     }
 
     public void notify(String text) {
@@ -77,19 +71,6 @@ public class ServerNotify extends Thread {
     }
 
      public void sendNotifyTab(Player player) {
-        Message msg;
-        try {
-            msg = new Message(50);
-            msg.writer().writeByte(10);
-            for (int i = 0; i < Manager.NOTIFY.size(); i++) {
-                String[] arr = Manager.NOTIFY.get(i).split("<>");
-                msg.writer().writeShort(i);
-                msg.writer().writeUTF(arr[0]);
-                msg.writer().writeUTF(arr[1]);
-            }
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception ignored) {
-        }
+        NotificationPresenter.gI().sendNotifyTab(player, Manager.NOTIFY);
     }
 }

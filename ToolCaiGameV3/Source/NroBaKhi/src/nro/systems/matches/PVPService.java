@@ -129,18 +129,8 @@ public class PVPService {
         plMap.idMark.setIdPlayThachDau(pl.id);
         plMap.idMark.setGoldThachDau(goldThachDau);
 
-        //Gửi message
-        Message msg = null;
-        try {
-            msg = new Message(-59);
-            msg.writer().writeByte(3);
-            msg.writer().writeInt((int) pl.id);
-            msg.writer().writeInt(goldThachDau);
-            msg.writer().writeUTF(pl.name + " (sức mạnh " + Util.numberToMoney(pl.nPoint.getFullTN()) + ") muốn thách đấu bạn với mức cược " + goldThachDau);
-            plMap.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-        }
+        CombatPresenter.gI().sendThachDauInvite(pl, plMap, 3, goldThachDau,
+                pl.name + " (sức mạnh " + Util.numberToMoney(pl.nPoint.getFullTN()) + ") muốn thách đấu bạn với mức cược " + goldThachDau);
     }
 
     public void sendInvitePVP(Player pl, Player plMap) {
@@ -162,18 +152,8 @@ public class PVPService {
 
         plMap.idMark.setIdPlayThachDau(pl.id);
 
-        //Gửi message
-        Message msg = null;
-        try {
-            msg = new Message(-59);
-            msg.writer().writeByte(4);
-            msg.writer().writeInt((int) pl.id);
-            msg.writer().writeInt(0);
-            msg.writer().writeUTF(pl.name + " (sức mạnh " + Util.numberToMoney(pl.nPoint.power) + ") muốn luyện tập với bạn");
-            plMap.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-        }
+        CombatPresenter.gI().sendThachDauInvite(pl, plMap, 4, 0,
+                pl.name + " (sức mạnh " + Util.numberToMoney(pl.nPoint.power) + ") muốn luyện tập với bạn");
     }
 
     private void acceptPVP(Player pl) {

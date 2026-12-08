@@ -96,4 +96,27 @@ public final class ChatPresenter {
         msg.writer().writeByte(1);
         return msg;
     }
+
+    public void sendGlobalChatMessage(String playerName, String text, long playerId, short head, short body, short bag, short leg) {
+        Message msg = null;
+        try {
+            msg = new Message(92);
+            msg.writer().writeUTF(playerName);
+            msg.writer().writeUTF("|5|" + text);
+            msg.writer().writeInt((int) playerId);
+            msg.writer().writeShort(head);
+            msg.writer().writeShort(-1);
+            msg.writer().writeShort(body);
+            msg.writer().writeShort(bag);
+            msg.writer().writeShort(leg);
+            msg.writer().writeByte(0);
+            Service.gI().sendMessAllPlayer(msg);
+        } catch (Exception e) {
+            Logger.logException(ChatPresenter.class, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
 }

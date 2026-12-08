@@ -5,6 +5,7 @@ import nro.models.mob.Mob;
 import nro.models.player.system.Template.AchievementTemplate;
 import nro.network.Message;
 import nro.models.player.Player;
+import nro.protocol.presenter.ProgressionPresenter;
 import nro.server.Manager;
 import nro.server.Client;
 import nro.models.skill.Skill;
@@ -32,27 +33,10 @@ public class AchievementService {
     }
 
     public void openAchievementUI(Player player) {
-        Message msg = null;
-        try {
-            msg = new Message(-76);
-            msg.writer().writeByte(0);
-            msg.writer().writeByte(Manager.ACHIEVEMENT_TEMPLATE.size());
-            for (int i = 0; i < Manager.ACHIEVEMENT_TEMPLATE.size(); i++) {
-                AchievementTemplate at = Manager.ACHIEVEMENT_TEMPLATE.get(i);
-                msg.writer().writeUTF(at.info1); // info 1
-                msg.writer().writeUTF(regex(player, at.info2) + " (" + numberToString(player.achievement.getCompleted(i)) + "/" + numberToString(at.maxCount) + ")"); // info 2
-                msg.writer().writeShort(at.money); // money
-                msg.writer().writeBoolean(player.achievement.isFinish(i, at.maxCount));// isFinish
-                msg.writer().writeBoolean(player.achievement.isRecieve(i)); // isRecieve
-            }
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(AchievementService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        ProgressionPresenter.openAchievementUI(player, Manager.ACHIEVEMENT_TEMPLATE, i -> {
+            AchievementTemplate at = Manager.ACHIEVEMENT_TEMPLATE.get(i);
+            return regex(player, at.info2) + " (" + numberToString(player.achievement.getCompleted(i)) + "/" + numberToString(at.maxCount) + ")";
+        });
     }
 
     public void confirmAchievement(Player player, byte select) {
@@ -70,19 +54,7 @@ public class AchievementService {
             Service.gI().sendThongBao(player, "Cần tối thiểu 1 ô trống hành trang để nhận thưởng");
             return;
         }
-        Message msg = null;
-        try {
-            msg = new Message(-76);
-            msg.writer().writeByte(1);
-            msg.writer().writeByte(select);
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(AchievementService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        ProgressionPresenter.confirmAchievement(player, select);
     }
 
     public String numberToString(long num) {

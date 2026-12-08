@@ -189,4 +189,22 @@ public final class InventoryPresenter {
             }
         }
     }
+
+    public void openBox(Player player) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-35);
+            msg.writer().writeByte(1);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
 }

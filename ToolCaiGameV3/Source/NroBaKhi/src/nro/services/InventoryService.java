@@ -561,15 +561,7 @@ public class InventoryService {
     }
 
     public void openBox(Player player) {
-        Message msg;
-        try {
-            msg = new Message(-35);
-            msg.writer().writeByte(1);
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(InventoryService.class, e);
-        }
+        nro.protocol.presenter.InventoryPresenter.gI().openBox(player);
     }
 
     private void __________________Thêm_vật_phẩm_vào_danh_sách______________() {

@@ -5,9 +5,12 @@ import nro.models.map.Map;
 import nro.models.map.Zone;
 import nro.models.npc.NpcFactory;
 import nro.models.player.Player;
+import nro.interfaces.ISession;
 import nro.network.Message;
 import nro.services.InventoryService;
 import nro.services.Service;
+import nro.services.SubMenuService.SubMenu;
+import nro.services.func.Input.SubInput;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -341,6 +344,112 @@ public final class NpcPresenter {
             player.sendMessage(msg);
         } catch (Exception e) {
             log.warn("Loi gui sendBigMessage cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendInputForm(Player pl, int typeInput, String title, SubInput... subInputs) {
+        if (pl == null) {
+            return;
+        }
+        pl.idMark.setTypeInput(typeInput);
+        Message msg = null;
+        try {
+            msg = new Message(-125);
+            msg.writer().writeUTF(title);
+            msg.writer().writeByte(subInputs.length);
+            for (SubInput si : subInputs) {
+                msg.writer().writeUTF(si.name);
+                msg.writer().writeByte(si.typeInput);
+            }
+            pl.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendInputForm cho player {}", pl.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendInputForm(ISession session, int typeInput, String title, SubInput... subInputs) {
+        if (session == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-125);
+            msg.writer().writeUTF(title);
+            msg.writer().writeByte(subInputs.length);
+            for (SubInput si : subInputs) {
+                msg.writer().writeUTF(si.name);
+                msg.writer().writeByte(si.typeInput);
+            }
+            session.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendInputForm cho session", e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendSubMenu(Player player, SubMenu... subMenus) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = Service.gI().messageSubCommand((byte) 63);
+            msg.writer().writeByte(subMenus.length);
+            for (SubMenu subMenu : subMenus) {
+                msg.writer().writeUTF(subMenu.caption1);
+                msg.writer().writeUTF(subMenu.caption2);
+                msg.writer().writeShort((short) subMenu.id);
+            }
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendSubMenu cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendLearnSkillSuccess(Player player, short skillId) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = Service.gI().messageSubCommand((byte) 62);
+            msg.writer().writeShort(skillId);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendLearnSkillSuccess cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendLearnSkillNew(Player player, short skillId) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = Service.gI().messageSubCommand((byte) 23);
+            msg.writer().writeShort(skillId);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendLearnSkillNew cho player {}", player.id, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();

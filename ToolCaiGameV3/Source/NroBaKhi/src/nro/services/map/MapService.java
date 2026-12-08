@@ -344,17 +344,7 @@ public class MapService {
     }
 
     public void sendPlayerMove(Player player) {
-        Message msg;
-        try {
-            msg = new Message(-7);
-            msg.writer().writeInt((int) player.id);
-            msg.writer().writeShort(player.location.x);
-            msg.writer().writeShort(player.location.y);
-            Service.gI().sendMessAnotherNotMeInMap(player, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(MapService.class, e);
-        }
+        nro.protocol.presenter.ZonePresenter.sendPlayerMove(player);
     }
 
     public boolean isMapOffline(int mapId) {

@@ -61,53 +61,45 @@ public class ItemMapService {
 
                             if (InventoryService.gI().addItemBag(player, item)) {
                                 int itemType = item.template.type;
-                                Message msg;
-                                try {
-                                    msg = new Message(-20);
-                                    msg.writer().writeShort(itemMapId);
-                                    switch (itemType) {
-                                        case 9, 10, 34 -> {
-                                            msg.writer().writeUTF(item.quantity > Short.MAX_VALUE ? "Bạn vừa nhận được " + Util.formatNumber(item.quantity) + " " + item.template.name : "");
-                                            PlayerService.gI().sendInfoHpMpMoney(player);
-                                        }
-                                        default -> {
-                                            switch (item.template.id) {
-                                                case 73 ->
-                                                    msg.writer().writeUTF("");
-                                                case 74 ->
-                                                    msg.writer().writeUTF("Bạn mới vừa ăn " + item.template.name);
-                                                case 78 ->
-                                                    msg.writer().writeUTF("Wow, một cậu bé dễ thương!");
-                                                default -> {
-                                                    if (item.template.type >= 0 && item.template.type < 5) {
-                                                        msg.writer().writeUTF("Bạn nhận được " + item.template.name);
-                                                    }
-                                                    if (item.template.id == 648) {
-                                                        InventoryService.gI().subQuantityItemsBag(player, InventoryService.gI().findItemBag(player, 649), 1);
-                                                    }
-                                                    InventoryService.gI().sendItemBags(player);
+                                String pickMsg = null;
+                                switch (itemType) {
+                                    case 9, 10, 34 -> {
+                                        pickMsg = item.quantity > Short.MAX_VALUE ? "Bạn vừa nhận được " + Util.formatNumber(item.quantity) + " " + item.template.name : "";
+                                        PlayerService.gI().sendInfoHpMpMoney(player);
+                                    }
+                                    default -> {
+                                        switch (item.template.id) {
+                                            case 73 ->
+                                                pickMsg = "";
+                                            case 74 ->
+                                                pickMsg = "Bạn mới vừa ăn " + item.template.name;
+                                            case 78 ->
+                                                pickMsg = "Wow, một cậu bé dễ thương!";
+                                            default -> {
+                                                if (item.template.type >= 0 && item.template.type < 5) {
+                                                    pickMsg = "Bạn nhận được " + item.template.name;
                                                 }
+                                                if (item.template.id == 648) {
+                                                    InventoryService.gI().subQuantityItemsBag(player, InventoryService.gI().findItemBag(player, 649), 1);
+                                                }
+                                                InventoryService.gI().sendItemBags(player);
                                             }
                                         }
                                     }
-                                    msg.writer().writeShort(item.quantity > Short.MAX_VALUE ? 9999 : item.quantity);
-                                    player.sendMessage(msg);
-                                    msg.cleanup();
-                                    Service.gI().sendToAntherMePickItem(player, itemMapId);
+                                }
+                                nro.protocol.presenter.ItemMapPresenter.gI().sendPickItem(player, itemMapId, pickMsg, item.quantity);
+                                Service.gI().sendToAntherMePickItem(player, itemMapId);
 
-                                    if (itemMap.itemTemplate != null && itemMap.itemTemplate.id != 74 && itemMap.itemTemplate.id != 78) {
-                                        itemMap.isPickedUp = true;
-                                    }
+                                if (itemMap.itemTemplate != null && itemMap.itemTemplate.id != 74 && itemMap.itemTemplate.id != 78) {
+                                    itemMap.isPickedUp = true;
+                                }
 
-                                    if (!(zone.map.mapId >= 21 && zone.map.mapId <= 23
+                                if (!(zone.map.mapId >= 21 && zone.map.mapId <= 23
                                             && itemMap.itemTemplate != null && itemMap.itemTemplate.id == 74
                                             || zone.map.mapId >= 42 && zone.map.mapId <= 44
                                             && itemMap.itemTemplate != null && itemMap.itemTemplate.id == 78)) {
                                         zone.removeItemMap(itemMap);
                                     }
-                                } catch (Exception e) {
-                                    Logger.logException(ItemMapService.class, e);
-                                }
                             } else {
                                 if (!isBlackBall(item.template.id) && !isNamecBall(item.template.id) && !isNamecBallStone(item.template.id)) {
                                     String text = "Hành trang không còn chỗ trống, không thể nhặt thêm";
@@ -160,18 +152,7 @@ public class ItemMapService {
     }
 
     public void sendItemMapDisappear(ItemMap itemMap) {
-        if (itemMap == null || itemMap.zone == null) {
-            return;
-        }
-        Message msg;
-        try {
-            msg = new Message(-21);
-            msg.writer().writeShort(itemMap.itemMapId);
-            Service.gI().sendMessAllPlayerInMap(itemMap.zone, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(ItemMapService.class, e);
-        }
+        nro.protocol.presenter.ItemMapPresenter.gI().sendItemMapDisappear(itemMap);
     }
 
     public void removeItemMap(ItemMap itemMap) {

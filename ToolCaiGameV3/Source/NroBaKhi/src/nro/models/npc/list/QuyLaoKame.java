@@ -180,10 +180,7 @@ public class QuyLaoKame extends Npc {
                 var curSkill = SkillUtil.createSkill(SkillUtil.getTempSkillSkillByItemID(player.LearnSkill.ItemTemplateSkillId), SkillUtil.getSkillByItemID(player, player.LearnSkill.ItemTemplateSkillId).point);
                 player.BoughtSkill.add((int) player.LearnSkill.ItemTemplateSkillId);
                 SkillUtil.setSkill(player, curSkill);
-                var msg = Service.gI().messageSubCommand((byte) 62);
-                msg.writer().writeShort(curSkill.skillId);
-                player.sendMessage(msg);
-                msg.cleanup();
+                nro.protocol.presenter.NpcPresenter.gI().sendLearnSkillSuccess(player, curSkill.skillId);
                 PlayerService.gI().sendInfoHpMpMoney(player);
             } catch (Exception e) {
                 Logger.log(e.toString());
@@ -217,10 +214,7 @@ public class QuyLaoKame extends Npc {
             Skill curSkill = SkillUtil.createSkill(SkillUtil.getTempSkillSkillByItemID(player.LearnSkill.ItemTemplateSkillId), level);
             player.BoughtSkill.add((int) player.LearnSkill.ItemTemplateSkillId);
             SkillUtil.setSkill(player, curSkill);
-            var msg = Service.gI().messageSubCommand((byte) 62);
-            msg.writer().writeShort(curSkill.skillId);
-            player.sendMessage(msg);
-            msg.cleanup();
+            nro.protocol.presenter.NpcPresenter.gI().sendLearnSkillSuccess(player, curSkill.skillId);
             PlayerService.gI().sendInfoHpMpMoney(player);
         } catch (Exception e) {
             Logger.log(e.toString());

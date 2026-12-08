@@ -178,14 +178,7 @@ public class ItemTimeService {
     }
 
     public void sendCanAutoPlay(Player player) {
-        Message msg;
-        try {
-            msg = new Message(-116);
-            msg.writer().writeByte(player.itemTime.isUseTDLT ? 1 : 0);
-            player.sendMessage(msg);
-        } catch (IOException e) {
-            Logger.logException(ItemTimeService.class, e);
-        }
+        nro.protocol.presenter.EffectPresenter.gI().sendCanAutoPlay(player);
     }
 
     public void sendTextDoanhTrai(Player player) {
@@ -297,33 +290,11 @@ public class ItemTimeService {
         if (player == null || player.getSession() == null) {
             return;
         }
-        Message msg;
-        try {
-            msg = new Message(65);
-            msg.writer().writeByte(id);
-            msg.writer().writeUTF(text == null ? "" : text);
-            msg.writer().writeShort(seconds);
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(ItemTimeService.class, e);
-        }
+        nro.protocol.presenter.EffectPresenter.gI().sendTextTime(player, id, text, (short) seconds);
     }
 
     public void sendItemTime(Player player, int itemId, int time) {
-        if (player == null || player.getSession() == null) {
-            return;
-        }
-        Message msg;
-        try {
-            msg = new Message(-106);
-            msg.writer().writeShort(itemId);
-            msg.writer().writeShort(time);
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(ItemTimeService.class, e);
-        }
+        nro.protocol.presenter.EffectPresenter.gI().sendItemTime(player, itemId, time);
     }
 
     public void removeItemTime(Player player, int itemTime) {

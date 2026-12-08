@@ -123,4 +123,44 @@ public final class ItemMapPresenter {
             }
         }
     }
+
+    public void sendPickItem(Player player, short itemMapId, String messageText, int quantity) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-20);
+            msg.writer().writeShort(itemMapId);
+            if (messageText != null) {
+                msg.writer().writeUTF(messageText);
+            }
+            msg.writer().writeShort(quantity > Short.MAX_VALUE ? 9999 : quantity);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendPickItem (-20) cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendItemMapDisappear(ItemMap itemMap) {
+        if (itemMap == null || itemMap.zone == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-21);
+            msg.writer().writeShort(itemMap.itemMapId);
+            Service.gI().sendMessAllPlayerInMap(itemMap.zone, msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendItemMapDisappear (-21)", e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
 }
