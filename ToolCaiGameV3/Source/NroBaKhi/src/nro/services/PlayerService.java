@@ -155,7 +155,7 @@ public class PlayerService {
                     } else if (player.nPoint != null && player.nPoint.isBayPhucHoiKI) {
                         hoiPhuc(player, 0, player.nPoint.mpMax / 100);
                     } else if (player.nPoint == null || !player.nPoint.isBayKhongTonKI) {
-                        int mp = player.nPoint.mpg / (100 * (player.effectSkill.isMonkey ? 2 : 1));
+                        int mp = (int) (player.nPoint.mpg / (100 * (player.effectSkill.isMonkey ? 2 : 1)));
                         hoiPhuc(player, 0, -mp);
                     }
                 }

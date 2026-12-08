@@ -208,7 +208,7 @@ public class BotAttackplayer extends Bot {
 
         int damePST = (int) (dame * percentPST / 100L);
         if (damePST >= attacker.nPoint.hp) {
-            damePST = attacker.nPoint.hp - 1;
+            damePST = (int) (attacker.nPoint.hp - 1);
         }
 
         damePST = attacker.injured(attacker, damePST, true, false);

@@ -577,9 +577,13 @@ public class ClanService {
     }
 
     public void sendListMemberClan(Player player, int clanId) {
-        Clan clan = getClanById(clanId);
-        if (clan != null) {
-            ClanPresenter.gI().sendListMemberClan(player, clan);
+        try {
+            Clan clan = getClanById(clanId);
+            if (clan != null) {
+                ClanPresenter.gI().sendListMemberClan(player, clan);
+            }
+        } catch (Exception e) {
+            Logger.logException(ClanService.class, e);
         }
     }
 

@@ -282,12 +282,12 @@ public class Trade {
         }
         state = (locked1 && locked2) ? TradeState.LOCKED_BOTH : TradeState.LOCKED_ONE;
         if (pl.equals(player1)) {
-            TradePresenter.gI().sendLockTrade(player1, player2, goldTrade1, itemsTrade1);
+            TradePresenter.gI().sendLockTrade(player2, goldTrade1, itemsTrade1);
             if (player2.isBot) {
                 ((Bot) player2).shop.CheckTraDe(itemsTrade1);
             }
         } else {
-            TradePresenter.gI().sendLockTrade(player2, player1, goldTrade2, itemsTrade2);
+            TradePresenter.gI().sendLockTrade(player1, goldTrade2, itemsTrade2);
         }
     }
 

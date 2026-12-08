@@ -141,9 +141,9 @@ public class SubMenuService {
 
     public static class SubMenu {
 
-        private int id;
-        private String caption1;
-        private String caption2;
+        public int id;
+        public String caption1;
+        public String caption2;
 
         public SubMenu(int id, String caption1, String caption2) {
             this.id = id;

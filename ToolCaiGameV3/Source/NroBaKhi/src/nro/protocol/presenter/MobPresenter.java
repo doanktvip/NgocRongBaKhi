@@ -101,7 +101,7 @@ public final class MobPresenter {
     /**
      * Sends mob HP change packet (-9) with effect or heal flag.
      */
-    public void sendMobHpDelta(Mob mob, int newHp, int deltaOrCurrent, boolean crit, int effectByte) {
+    public void sendMobHpDelta(Mob mob, long newHp, long deltaOrCurrent, boolean crit, int effectByte) {
         if (mob == null || mob.zone == null) {
             return;
         }
@@ -110,7 +110,7 @@ public final class MobPresenter {
             msg = new Message(-9);
             msg.writer().writeByte(mob.id);
             msg.writer().writeLong(newHp);
-            msg.writer().writeInt(deltaOrCurrent);
+            msg.writer().writeInt((int) deltaOrCurrent);
             msg.writer().writeBoolean(crit);
             msg.writer().writeByte(effectByte);
             Service.gI().sendMessAllPlayerInMap(mob.zone, msg);
@@ -241,7 +241,7 @@ public final class MobPresenter {
         }
     }
 
-    public void sendMobMaxHp(Mob mob, int maxHp) {
+    public void sendMobMaxHp(Mob mob, long maxHp) {
         if (mob == null || mob.zone == null) {
             return;
         }
@@ -300,7 +300,7 @@ public final class MobPresenter {
         }
     }
 
-    public void sendMobMeSpawn(Player player, int tempId, int hp) {
+    public void sendMobMeSpawn(Player player, int tempId, long hp) {
         if (player == null) {
             return;
         }
@@ -321,7 +321,7 @@ public final class MobPresenter {
         }
     }
 
-    public void sendMobMeAttackPlayer(Player player, int mobMeId, int targetId, int dameHit, int currentHp) {
+    public void sendMobMeAttackPlayer(Player player, int mobMeId, int targetId, long dameHit, long currentHp) {
         if (player == null) {
             return;
         }
@@ -343,7 +343,7 @@ public final class MobPresenter {
         }
     }
 
-    public void sendMobMeAttackMob(Player player, int mobMeId, int targetMobId, int targetHp, int dame) {
+    public void sendMobMeAttackMob(Player player, int mobMeId, int targetMobId, long targetHp, long dame) {
         if (player == null) {
             return;
         }

@@ -450,11 +450,11 @@ public class Service {
         return 0;
     }
 
-    public void hsChar(Player pl, int hp, int mp) {
+    public void hsChar(Player pl, long hp, long mp) {
         if (pl != null && pl.isPl() && pl.effectSkill != null && pl.effectSkill.isBodyChangeTechnique) {
             PlayerService.gI().changeAndSendTypePK(pl, 5);
         }
-        ZonePresenter.hsChar(pl, hp, mp);
+        ZonePresenter.hsChar(pl, (int) hp, (int) mp);
     }
 
     public void charDie(Player pl) {

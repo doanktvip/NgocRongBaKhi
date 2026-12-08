@@ -276,7 +276,7 @@ public final class PlayerStatsPresenter {
         Message msg = null;
         try {
             msg = Service.gI().messageSubCommand((byte) 5);
-            msg.writer().writeInt(player.nPoint.hp);
+            msg.writer().writeInt((int) player.nPoint.hp);
             player.sendMessage(msg);
         } catch (Exception e) {
             log.warn("Loi gui sendInfoHp cho player {}", player.id, e);
@@ -294,7 +294,7 @@ public final class PlayerStatsPresenter {
         Message msg = null;
         try {
             msg = Service.gI().messageSubCommand((byte) 6);
-            msg.writer().writeInt(player.nPoint.mp);
+            msg.writer().writeInt((int) player.nPoint.mp);
             player.sendMessage(msg);
         } catch (Exception e) {
             log.warn("Loi gui sendInfoMp cho player {}", player.id, e);
@@ -322,8 +322,8 @@ public final class PlayerStatsPresenter {
                 msg.writer().writeInt((int) player.inventory.gold);
             }
             msg.writer().writeInt(player.inventory.gem);
-            msg.writer().writeInt(player.nPoint.hp);
-            msg.writer().writeInt(player.nPoint.mp);
+            msg.writer().writeInt((int) player.nPoint.hp);
+            msg.writer().writeInt((int) player.nPoint.mp);
             msg.writer().writeInt(player.inventory.ruby);
             player.sendMessage(msg);
         } catch (Exception e) {

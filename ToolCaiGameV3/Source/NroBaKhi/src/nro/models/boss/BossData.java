@@ -26,6 +26,20 @@ public class BossData {
 
     private long[] hp;
 
+    public static class BossDataBuilder {
+        public BossDataBuilder hp(int[] hp) {
+            if (hp == null) {
+                this.hp = null;
+            } else {
+                this.hp = new long[hp.length];
+                for (int i = 0; i < hp.length; i++) {
+                    this.hp[i] = hp[i];
+                }
+            }
+            return this;
+        }
+    }
+
     private int[] mapJoin;
 
     private int[][] skillTemp;

@@ -169,7 +169,7 @@ public final class InventoryPresenter {
         }
     }
 
-    public void sendItemConfirmDialog(Player player, byte type, byte where, byte index, String text) {
+    public void sendItemConfirmDialog(Player player, int type, int where, int index, String text) {
         if (player == null) {
             return;
         }

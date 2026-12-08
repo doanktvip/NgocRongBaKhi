@@ -43,7 +43,7 @@ public class MobEffectSkill {
                     double param = playerUseMafuba.playerSkill.getSkillbyId(Skill.MA_PHONG_BA).point;
                     int subHp = (int) ((long) playerUseMafuba.nPoint.hpMax * param * (playerUseMafuba.effectSkill.typeBinh == 0 ? 1 : 2) / 100);
                     if (subHp >= this.mob.point.hp) {
-                        subHp = this.mob.point.hp - 1;
+                        subHp = (int) (this.mob.point.hp - 1);
                     }
                     this.mob.injured(null, subHp, false);
                 }

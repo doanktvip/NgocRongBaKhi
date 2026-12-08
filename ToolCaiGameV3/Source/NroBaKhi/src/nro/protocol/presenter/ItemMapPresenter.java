@@ -124,7 +124,7 @@ public final class ItemMapPresenter {
         }
     }
 
-    public void sendPickItem(Player player, short itemMapId, String messageText, int quantity) {
+    public void sendPickItem(Player player, int itemMapId, String messageText, int quantity) {
         if (player == null) {
             return;
         }

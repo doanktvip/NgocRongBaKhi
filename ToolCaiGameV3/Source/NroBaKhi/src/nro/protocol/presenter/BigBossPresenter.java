@@ -65,7 +65,7 @@ public final class BigBossPresenter {
         }
     }
 
-    public void sendBigBossHp(Zone zone, byte mobId, int hp) {
+    public void sendBigBossHp(Zone zone, byte mobId, long hp) {
         if (zone == null) {
             return;
         }

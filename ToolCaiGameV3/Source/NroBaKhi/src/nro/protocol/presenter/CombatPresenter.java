@@ -617,7 +617,7 @@ public final class CombatPresenter {
         }
     }
 
-    public void sendPhanSatThuong(Player attacker, int hp, int damePST) {
+    public void sendPhanSatThuong(Player attacker, long hp, long damePST) {
         if (attacker == null) {
             return;
         }

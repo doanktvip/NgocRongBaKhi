@@ -61,7 +61,7 @@ public class NinjaAoTim extends Boss {
     @Override
     public synchronized int injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
         if (!this.isDie()) {
-            int halfHp = this.nPoint.hpMax / 2;
+            long halfHp = this.nPoint.hpMax / 2;
             if (!this.calledNinja) {
                 if (this.nPoint.hp <= halfHp || this.nPoint.hp - damage <= halfHp) {
                     callNinjaClones();
@@ -100,8 +100,8 @@ public class NinjaAoTim extends Boss {
         int origY = this.location.y;
 
         int count = Util.nextInt(4, 6);
-        int hpClone = this.nPoint.hpMax;
-        int dameClone = this.nPoint.dame;
+        long hpClone = this.nPoint.hpMax;
+        long dameClone = this.nPoint.dame;
         int[] cloneIds = {
             BossID.NINJA_AO_TIM1,
             BossID.NINJA_AO_TIM2,
@@ -114,7 +114,7 @@ public class NinjaAoTim extends Boss {
         if (this.clan != null && this.clan.doanhTrai != null) {
             for (int i = 0; i < count; i++) {
                 try {
-                    NinjaClone clone = new NinjaClone(this.zone, this, dameClone, hpClone, cloneIds[i]);
+                    NinjaClone clone = new NinjaClone(this.zone, this, (int) dameClone, (int) hpClone, cloneIds[i]);
                     clone.joinMap();
                     this.clones.add(clone);
                     this.clan.doanhTrai.bosses.add(clone);

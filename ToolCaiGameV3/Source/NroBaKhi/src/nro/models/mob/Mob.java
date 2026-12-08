@@ -312,9 +312,9 @@ public class Mob {
                     }
                     if (Util.canDoWithTime(lastTimePhucHoi, 30000) && !isDie()) {
                         lastTimePhucHoi = System.currentTimeMillis();
-                        int hpMax = this.point.maxHp;
+                        long hpMax = this.point.maxHp;
                         if (this.point.hp < hpMax) {
-                            hoi_hp(hpMax / 10);
+                            hoi_hp((int) (hpMax / 10));
                         } else {
                             this.sendMobHoiSinh();
                         }
@@ -411,7 +411,7 @@ public class Mob {
             return;
         }
 
-        int dameMob = this.point.getDameAttack();
+        long dameMob = this.point.getDameAttack();
 
         if (player.charms != null && player.charms.tdDaTrau > System.currentTimeMillis()) {
             dameMob /= 2;
@@ -1159,11 +1159,11 @@ public class Mob {
         if (percentPST != 0) {
             int damePST = (int) (dame * percentPST / 100L);
             if (damePST >= this.point.hp) {
-                damePST = this.point.hp - 1;
+                damePST = (int) (this.point.hp - 1);
             }
-            int hpMob = this.point.hp;
+            long hpMob = this.point.hp;
             injured(null, damePST, true);
-            damePST = hpMob - this.point.hp;
+            damePST = (int) (hpMob - this.point.hp);
             MobPresenter.gI().sendMobHpDelta(this, this.point.hp, damePST, false, 36);
         }
     }

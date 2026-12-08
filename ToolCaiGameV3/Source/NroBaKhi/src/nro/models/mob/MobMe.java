@@ -38,7 +38,7 @@ public final class MobMe extends Mob {
 
     public void attack(Player pl, Mob mob, boolean miss) {
         if (pl != null) {
-            int dame = !miss ? this.point.dame : 0;
+            long dame = !miss ? this.point.dame : 0;
             if ((pl.nPoint.hp > dame && pl.nPoint.hp > pl.nPoint.hpMax * 0.05) || this.player.setClothes.pikkoroDaimao == 5) {
                 int dameHit = pl.injured(this.player, dame, true, true);
                 MobPresenter.gI().sendMobMeAttackPlayer(this.player, this.id, (int) pl.id, dameHit, pl.nPoint.hp);

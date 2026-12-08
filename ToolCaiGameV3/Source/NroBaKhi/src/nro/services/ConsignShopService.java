@@ -48,7 +48,7 @@ public class ConsignShopService {
         return Holder.INSTANCE;
     }
 
-    private List<ConsignItem> getItemKyGui2(Player pl, byte tab, byte to, byte max) {
+    public List<ConsignItem> getItemKyGui2(Player pl, byte tab, byte to, byte max) {
         List<ConsignItem> filtered = ConsignShopManager.gI().listItem.stream()
                 .filter(it -> it != null && it.tab == tab && !it.isBuy)
                 .sorted(Comparator.comparingInt((ConsignItem it) -> it.isUpTop).reversed())
@@ -61,7 +61,7 @@ public class ConsignShopService {
         return result;
     }
 
-    private List<ConsignItem> getItemKyGui(Player pl, byte tab, byte... max) {
+    public List<ConsignItem> getItemKyGui(Player pl, byte tab, byte... max) {
         List<ConsignItem> filtered = ConsignShopManager.gI().listItem.stream()
                 .filter(it -> it != null && it.tab == tab && !it.isBuy && it.player_sell != pl.id)
                 .sorted(Comparator.comparingInt((ConsignItem it) -> it.isUpTop).reversed())
@@ -212,7 +212,7 @@ public class ConsignShopService {
         }
         List<ConsignItem> items = getItemKyGui(pl, index);
         List<ConsignItem> itemsSend = getItemKyGui2(pl, index, (byte) (page * 20), (byte) (page * 20 + 20));
-        ConsignShopPresenter.gI().sendTabKyGui(pl, index, page, items, itemsSend);
+        ConsignShopPresenter.gI().sendTabKyGui(pl, index, (byte) page, items, itemsSend);
     }
 
     public void upItemToTop(Player pl, int id) {

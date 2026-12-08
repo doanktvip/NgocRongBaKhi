@@ -815,7 +815,7 @@ public class ShopService {
 
             String text = "Bạn có muốn bán\nx" + quantity
                     + " " + item.template.name + "\nvới giá là " + Util.numberToMoney(cost) + " vàng?";
-            ShopPresenter.gI().sendSellConfirm(pl, where, (short) index, text);
+            ShopPresenter.gI().sendSellConfirm(pl, (byte) where, (short) index, text);
         }
     }
 

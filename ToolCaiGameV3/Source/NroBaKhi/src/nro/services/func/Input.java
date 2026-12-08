@@ -711,8 +711,8 @@ public class Input {
 
     public static class SubInput {
 
-        private String name;
-        private byte typeInput;
+        public String name;
+        public byte typeInput;
 
         public SubInput(String name, byte typeInput) {
             this.name = name;
