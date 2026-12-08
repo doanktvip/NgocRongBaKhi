@@ -335,11 +335,16 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
 
     let effectTimer = null;
     let currentFlagBag = null;
+    function hideMountFrameSelect() {
+        const sel = document.getElementById('mount-frame-override');
+        if (sel) sel.style.display = 'none';
+    }
     function stopEffectLoop() {
         if (effectTimer) {
             clearInterval(effectTimer);
             effectTimer = null;
         }
+        hideMountFrameSelect();
     }
 
     async function drawImgByName(partId, seq, signal) {
@@ -361,7 +366,7 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
 
             const layersMeta = (meta && Array.isArray(meta.layers) && meta.layers.length > 0)
                 ? meta.layers
-                : [{ file: 'mount_' + partId + '_0', n_frame: (meta && meta.n_frame > 0) ? Number(meta.n_frame) : 4 }];
+                : [{ file: 'mount_' + partId + '_0', n_frame: (meta && meta.n_frame > 0) ? Number(meta.n_frame) : 1, from_db: false }];
 
             const layerImgs = await Promise.all(layersMeta.map(function (l) {
                 const u = baseUrl + '?zoom=' + encodeURIComponent(activeZoom) + '&file=' + encodeURIComponent(String(l.file));
@@ -372,22 +377,58 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
             const validLayers = [];
             layerImgs.forEach(function (img, idx) {
                 if (img && img.width && img.height) {
-                    validLayers.push({ img: img, n_frame: Math.max(1, Number(layersMeta[idx].n_frame || 4)) });
+                    const lm = layersMeta[idx] || {};
+                    validLayers.push({
+                        img: img,
+                        n_frame: Math.max(1, Number(lm.n_frame || 1)),
+                        from_db: lm.from_db !== false
+                    });
                 }
             });
             if (validLayers.length === 0) {
                 caption.textContent = 'Chưa có ảnh img_by_name/' + activeZoom + '/mount_' + partId + '_0.png';
                 return;
             }
-            const frames = validLayers[0].n_frame;
+            const missingDb = validLayers.some(function (l) { return !l.from_db; });
+            let overrideSel = document.getElementById('mount-frame-override');
+            if (missingDb) {
+                if (!overrideSel && caption && caption.parentNode) {
+                    overrideSel = document.createElement('select');
+                    overrideSel.id = 'mount-frame-override';
+                    overrideSel.className = 'form-input';
+                    overrideSel.style.cssText = 'display:inline-block;width:auto;padding:2px 6px;font-size:0.75rem;margin-left:8px;vertical-align:middle;';
+                    [1, 2, 3, 4, 5, 6, 8].forEach(function (n) {
+                        const opt = document.createElement('option');
+                        opt.value = String(n);
+                        opt.textContent = n + ' frame';
+                        overrideSel.appendChild(opt);
+                    });
+                    caption.parentNode.insertBefore(overrideSel, caption.nextSibling);
+                }
+                if (overrideSel) {
+                    overrideSel.value = String(validLayers[0].n_frame);
+                    overrideSel.style.display = 'inline-block';
+                    overrideSel.onchange = function () {
+                        const v = Math.max(1, Number(overrideSel.value || 1));
+                        validLayers.forEach(function (l) {
+                            if (!l.from_db) l.n_frame = v;
+                        });
+                        f = 0;
+                        renderMountFrame();
+                    };
+                }
+            } else {
+                hideMountFrameSelect();
+            }
+
             let f = 0;
             const renderMountFrame = function () {
+                const frames = Math.max.apply(null, validLayers.map(function (l) { return l.n_frame; }));
+                const maxFw = Math.max.apply(null, validLayers.map(function (l) { return l.img.width; }));
+                const maxFh = Math.max.apply(null, validLayers.map(function (l) { return Math.floor(l.img.height / l.n_frame); }));
+                const maxScale = Math.min(2.5, (canvas.width - 20) / maxFw, (canvas.height - 20) / maxFh);
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 ctx.imageSmoothingEnabled = false;
-                const ref = validLayers[0];
-                const refFw = ref.img.width;
-                const refFh = Math.floor(ref.img.height / ref.n_frame);
-                const maxScale = Math.min(2.5, (canvas.width - 20) / refFw, (canvas.height - 20) / refFh);
                 validLayers.forEach(function (layer) {
                     const fw = layer.img.width;
                     const fh = Math.floor(layer.img.height / layer.n_frame);
@@ -398,7 +439,8 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                     const lf = f % layer.n_frame;
                     ctx.drawImage(layer.img, 0, lf * fh, fw, fh, dx, dy, dw, dh);
                 });
-                caption.textContent = 'Frame ' + f + '/' + (frames - 1) + ' (img_by_name: ' + partId + ')';
+                const dbNote = missingDb ? ' — Chưa có trong img_by_name (mặc định 1 frame)' : '';
+                caption.textContent = 'Frame ' + f + '/' + (frames - 1) + ' (img_by_name: ' + partId + ')' + dbNote;
                 f = (f + 1) % frames;
             };
             renderMountFrame();

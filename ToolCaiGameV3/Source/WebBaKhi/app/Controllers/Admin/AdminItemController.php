@@ -394,12 +394,14 @@ class AdminItemController extends Controller
 
         $layers = [];
         foreach ($layerNames as $lname) {
+            $fromDb = isset($frameMap[$lname]);
             $layers[] = [
                 'file'    => $lname,
-                'n_frame' => $frameMap[$lname] ?? 4,
+                'n_frame' => $fromDb ? max(1, (int) $frameMap[$lname]) : 1,
+                'from_db' => $fromDb,
             ];
         }
-        $nFrame = !empty($layers) ? (int) $layers[0]['n_frame'] : (!empty($frameMap) ? (int) reset($frameMap) : 4);
+        $nFrame = !empty($layers) ? (int) $layers[0]['n_frame'] : (!empty($frameMap) ? max(1, (int) reset($frameMap)) : 1);
         $this->json(['ok' => true, 'n_frame' => $nFrame, 'layers' => $layers]);
     }
 
