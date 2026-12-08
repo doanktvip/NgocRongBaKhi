@@ -176,6 +176,13 @@ namespace Game1
 			Session_ME2.update();
 			if (Management.tab == TabType.Tab1 && Event.current.type.Equals(EventType.Repaint) && paintCount <= updateCount)
 			{
+				Matrix4x4 oldMatrix = GUI.matrix;
+				if (ScaleGUI.scaleScreen && ScaleGUI.WIDTH > 0f && ScaleGUI.HEIGHT > 0f)
+				{
+					float sx = (float)Screen.width / ScaleGUI.WIDTH;
+					float sy = (float)Screen.height / ScaleGUI.HEIGHT;
+					GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(sx, sy, 1f));
+				}
 				if (GameMidlet.gameCanvas != null)
 				{
 					GameMidlet.gameCanvas.paint(g);
@@ -185,6 +192,7 @@ namespace Game1
 				{
 					g.reset();
 				}
+				GUI.matrix = oldMatrix;
 			}
 		}
 
@@ -336,26 +344,34 @@ namespace Game1
         internal void checkInput()
         {
             if (Management.tab != TabType.Tab1) return;
+            float scaleX = (ScaleGUI.scaleScreen && Screen.width > 0) ? (ScaleGUI.WIDTH / (float)Screen.width) : 1f;
+            float scaleY = (ScaleGUI.scaleScreen && Screen.height > 0) ? (ScaleGUI.HEIGHT / (float)Screen.height) : 1f;
             if (Input.GetMouseButtonDown(0))
 			{
 				Vector3 mousePosition = Input.mousePosition;
-				GameMidlet.gameCanvas.pointerPressed((int)(mousePosition.x / (float)mGraphics.zoomLevel), (int)(((float)Screen.height - mousePosition.y) / (float)mGraphics.zoomLevel) + mGraphics.addYWhenOpenKeyBoard);
-				lastMousePos.x = mousePosition.x / (float)mGraphics.zoomLevel;
-				lastMousePos.y = mousePosition.y / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
+				float mx = mousePosition.x * scaleX / (float)mGraphics.zoomLevel;
+				float my = ((float)Screen.height - mousePosition.y) * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
+				GameMidlet.gameCanvas.pointerPressed((int)mx, (int)my);
+				lastMousePos.x = mx;
+				lastMousePos.y = mousePosition.y * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
 			}
 			if (Input.GetMouseButton(0))
 			{
 				Vector3 mousePosition2 = Input.mousePosition;
-				GameMidlet.gameCanvas.pointerDragged((int)(mousePosition2.x / (float)mGraphics.zoomLevel), (int)(((float)Screen.height - mousePosition2.y) / (float)mGraphics.zoomLevel) + mGraphics.addYWhenOpenKeyBoard);
-				lastMousePos.x = mousePosition2.x / (float)mGraphics.zoomLevel;
-				lastMousePos.y = mousePosition2.y / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
+				float mx = mousePosition2.x * scaleX / (float)mGraphics.zoomLevel;
+				float my = ((float)Screen.height - mousePosition2.y) * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
+				GameMidlet.gameCanvas.pointerDragged((int)mx, (int)my);
+				lastMousePos.x = mx;
+				lastMousePos.y = mousePosition2.y * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
 			}
 			if (Input.GetMouseButtonUp(0))
 			{
 				Vector3 mousePosition3 = Input.mousePosition;
-				lastMousePos.x = mousePosition3.x / (float)mGraphics.zoomLevel;
-				lastMousePos.y = mousePosition3.y / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
-				GameMidlet.gameCanvas.pointerReleased((int)(mousePosition3.x / (float)mGraphics.zoomLevel), (int)(((float)Screen.height - mousePosition3.y) / (float)mGraphics.zoomLevel) + mGraphics.addYWhenOpenKeyBoard);
+				float mx = mousePosition3.x * scaleX / (float)mGraphics.zoomLevel;
+				float my = ((float)Screen.height - mousePosition3.y) * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
+				lastMousePos.x = mx;
+				lastMousePos.y = mousePosition3.y * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
+				GameMidlet.gameCanvas.pointerReleased((int)mx, (int)my);
 			}
 			if (Input.anyKeyDown && Event.current.type == EventType.KeyDown)
 			{
