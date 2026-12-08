@@ -1,5 +1,7 @@
 package nro.services;
 
+import nro.protocol.presenter.ClanPresenter;
+
 import nro.repositories.ClanRepository;
 import java.util.List;
 import static nro.models.clan.Clan.DEPUTY;
@@ -292,16 +294,7 @@ public class ClanService {
                     return;
                 }
                 Service.gI().sendThongBao(player, "Đã gửi lời mời đến " + pl.name);
-                Message msg;
-                try {
-                    msg = new Message(-57);
-                    msg.writer().writeUTF(player.name + " mời bạn vào bang " + player.clan.name);
-                    msg.writer().writeInt(player.clan.id);
-                    msg.writer().writeInt(758435); //code
-                    pl.sendMessage(msg);
-                    msg.cleanup();
-                } catch (Exception e) {
-                }
+                ClanPresenter.gI().sendInviteClan(pl, player.name + " mời bạn vào bang " + player.clan.name, player.clan.id);
             } else {
                 Service.gI().sendThongBao(player, "Bang đã đủ thành viên, không thể mời thêm.");
             }
@@ -580,147 +573,22 @@ public class ClanService {
 
     //danh sách clan
     public void sendListClan(Player player, String name) {
-        Message msg;
-        try {
-            List<Clan> clans = getClans(name);
-            msg = new Message(-47);
-            msg.writer().writeByte(clans.size());
-            for (Clan clan : clans) {
-                msg.writer().writeInt(clan.id);
-                msg.writer().writeUTF(clan.name);
-                msg.writer().writeUTF(clan.slogan);
-                msg.writer().writeByte(clan.imgId);
-                msg.writer().writeUTF(String.valueOf(clan.powerPoint));
-                msg.writer().writeUTF(clan.getLeader().name);
-                msg.writer().writeByte(clan.getCurrMembers());
-                msg.writer().writeByte(clan.maxMember);
-                msg.writer().writeInt(clan.createTime);
-            }
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-
-        }
+        ClanPresenter.gI().sendListClan(player, getClans(name));
     }
 
     public void sendListMemberClan(Player player, int clanId) {
-        try {
-            Clan clan = getClanById(clanId);
-            if (clan != null) {
-                clan.reloadClanMember();
-                Message msg;
-                try {
-                    msg = new Message(-50);
-                    msg.writer().writeByte(clan.getCurrMembers());
-                    for (ClanMember cm : clan.getMembers()) {
-                        msg.writer().writeInt((int) cm.id);
-                        msg.writer().writeShort(cm.head);
-                        msg.writer().writeShort(-1);
-                        msg.writer().writeShort(cm.leg);
-                        msg.writer().writeShort(cm.body);
-                        msg.writer().writeUTF(cm.name);
-                        msg.writer().writeByte(cm.role);
-                        msg.writer().writeUTF(Util.numberToMoney(cm.powerPoint));
-                        msg.writer().writeInt(cm.donate);
-                        msg.writer().writeInt(cm.receiveDonate);
-                        msg.writer().writeInt(cm.clanPoint);
-                        msg.writer().writeInt(cm.joinTime);
-                    }
-                    player.sendMessage(msg);
-                    msg.cleanup();
-                } catch (Exception e) {
-                    Service.gI().sendThongBao(player, e.getMessage());
-                }
-            }
-        } catch (Exception ex) {
-            Service.gI().sendThongBao(player, ex.getMessage());
-
+        Clan clan = getClanById(clanId);
+        if (clan != null) {
+            ClanPresenter.gI().sendListMemberClan(player, clan);
         }
     }
 
     public void sendMyClan(Player player) {
-        Message msg;
-        try {
-            msg = new Message(-53);
-            if (player.clan == null) {
-                msg.writer().writeInt(-1);
-            } else {
-                msg.writer().writeInt(player.clan.id);
-                msg.writer().writeUTF(player.clan.name);
-                msg.writer().writeUTF(player.clan.slogan);
-                msg.writer().writeByte(player.clan.imgId);
-                msg.writer().writeUTF(String.valueOf(player.clan.powerPoint));
-                msg.writer().writeUTF(player.clan.getLeader().name);
-                msg.writer().writeByte(player.clan.getCurrMembers());
-                msg.writer().writeByte(player.clan.maxMember);
-                msg.writer().writeByte(player.clan.getRole(player));
-                msg.writer().writeInt((int) player.clan.capsuleClan);
-                msg.writer().writeByte(player.clan.level);
-                for (ClanMember cm : player.clan.getMembers()) {
-                    Player pl = Client.gI().getPlayer(cm.id);
-                    if (pl != null) {
-                        cm.powerPoint = pl.nPoint.power;
-                    }
-                    msg.writer().writeInt(cm.id);
-                    msg.writer().writeShort(cm.head);
-                    msg.writer().writeShort(-1);
-                    msg.writer().writeShort(cm.leg);
-                    msg.writer().writeShort(cm.body);
-                    msg.writer().writeUTF(cm.name);
-                    msg.writer().writeByte(cm.role);
-                    msg.writer().writeUTF(Util.numberToMoney(cm.powerPoint));
-                    msg.writer().writeInt(cm.donate);
-                    msg.writer().writeInt(cm.receiveDonate);
-                    msg.writer().writeInt(cm.clanPoint);
-                    msg.writer().writeInt(cm.memberPoint);
-                    msg.writer().writeInt(cm.joinTime);
-                }
-                List<ClanMessage> clanMessages = player.clan.getCurrClanMessages();
-                msg.writer().writeByte(clanMessages.size());
-                for (ClanMessage cmg : clanMessages) {
-                    msg.writer().writeByte(cmg.type);
-                    msg.writer().writeInt(cmg.id);
-                    msg.writer().writeInt(cmg.playerId);
-                    if (cmg.type == 2) {
-                        msg.writer().writeUTF(cmg.playerName + " (" + Util.numberToMoney(cmg.playerPower) + ")");
-                    } else {
-                        msg.writer().writeUTF(cmg.playerName);
-                    }
-                    msg.writer().writeByte(cmg.role);
-                    msg.writer().writeInt(cmg.time);
-                    if (cmg.type == 0) {
-                        String text = cmg.text;
-                        msg.writer().writeUTF(text == null ? "" : text);
-                        msg.writer().writeByte(cmg.color);
-                    } else if (cmg.type == 1) {
-                        msg.writer().writeByte(cmg.receiveDonate);
-                        msg.writer().writeByte(cmg.maxDonate);
-                        msg.writer().writeByte(cmg.isNewMessage);
-                    }
-                }
-            }
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(ClanService.class, e, "Lỗi send my clan " + player.clan.name + " - " + player.clan.id);
-        }
+        ClanPresenter.gI().sendMyClan(player);
     }
 
     public void sendClanId(Player player) {
-        Message msg;
-        try {
-            msg = new Message(-61);
-            msg.writer().writeInt((int) player.id);
-            if (player.clan == null) {
-                msg.writer().writeInt(-1);
-            } else {
-                msg.writer().writeInt(player.clan.id);
-            }
-            Service.gI().sendMessAllPlayerInMap(player, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(ClanService.class, e);
-        }
+        ClanPresenter.gI().sendClanId(player);
     }
 
     public void showMenuLeaveClan(Player player) {
