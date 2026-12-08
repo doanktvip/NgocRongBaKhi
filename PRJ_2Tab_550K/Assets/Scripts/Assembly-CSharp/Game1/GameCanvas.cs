@@ -2489,6 +2489,7 @@ namespace Game1
 
 		public static Image loadImageRMS(string path)
 		{
+			string rawPath = path;
 			path = Main.res + "/x" + mGraphics.zoomLevel + path;
 			path = cutPng(path);
 			Image result = null;
@@ -2510,6 +2511,35 @@ namespace Game1
 				catch (Exception)
 				{
 					Cout.LogError("Loi ham khong tim thay a: " + ex.ToString());
+				}
+			}
+			if (result == null)
+			{
+				int[] fallbackZooms = new int[] { 4, 2, 3, 1 };
+				for (int i = 0; i < fallbackZooms.Length; i++)
+				{
+					int fz = fallbackZooms[i];
+					if (fz == mGraphics.zoomLevel)
+					{
+						continue;
+					}
+					try
+					{
+						Image img = Image.createImage(cutPng(Main.res + "/x" + fz + rawPath));
+						if (img != null && img.texture != null)
+						{
+							int nw = Mathf.Max(1, Mathf.RoundToInt((float)img.texture.width * (float)mGraphics.zoomLevel / (float)fz));
+							int nh = Mathf.Max(1, Mathf.RoundToInt((float)img.texture.height * (float)mGraphics.zoomLevel / (float)fz));
+							img.texture = Resize(img.texture, nw, nh);
+							img.w = img.texture.width;
+							img.h = img.texture.height;
+							Image.setTextureQuality(img.texture);
+							return img;
+						}
+					}
+					catch (Exception)
+					{
+					}
 				}
 			}
 			return result;

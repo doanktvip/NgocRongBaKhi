@@ -289,29 +289,6 @@ namespace Game1
 				}
 				return;
 			}
-			if (mGraphics.zoomLevel == 1)
-			{
-				if (imgTile != null)
-				{
-					for (int j = 0; j < imgTile.Length; j++)
-					{
-						if (imgTile[j] != null)
-						{
-							imgTile[j].texture = null;
-							imgTile[j] = null;
-						}
-					}
-					mSystem.gcc();
-				}
-				imgTile = new Image[100];
-				string empty = string.Empty;
-				for (int k = 0; k < imgTile.Length; k++)
-				{
-					empty = ((k >= 9) ? ("/t/" + tileID + "/t_" + (k + 1)) : ("/t/" + tileID + "/t_0" + (k + 1)));
-					imgTile[k] = GameCanvas.loadImage(empty);
-				}
-				return;
-			}
 			Image image = GameCanvas.loadImageRMS("/t/" + tileID + "$1.png");
 			if (image != null)
 			{
