@@ -360,4 +360,45 @@ public class ConstItem {
     public static final int NGOC_RONG_BANG_7_SAO = 931; // Lv.0 - Ngọc rồng băng 7 sao
     public static final int NGOC_RONG_SIEU_CAP = 1015; // Lv.0 - Ngọc rồng Siêu Cấp
 
+    public static final int DAU_THAN_CAP_1_13 = 13;
+    public static final int VANG_188 = 188;
+    public static final int VANG_189 = 189;
+    public static final int VANG_190 = 190;
+    public static final int THOI_VANG = 457;
+    public static final int RUONG_GO = 570;
+    public static final int BAN_DO_KHO_BAU = 611;
+    public static final int MANH_LINH_DOC_NHAN = 837;
+    public static final int MANH_LINH_DOC_NHAN_838 = 838;
+    public static final int MANH_SOI_XAM = 839;
+    public static final int MANH_TRUNG_UY_TRANG = 840;
+    public static final int MANH_TRUNG_UY_XANH_LO = 841;
+    public static final int MANH_NINJA_AO_TIM = 842;
+    public static final int MANH_DOC_NHAN = 843;
+    public static final int MANH_DOI_TRUONG_VANG = 844;
+    public static final int HONG_NGOC = 861;
+    public static final int NHAN_THOI_KHONG_SAI_LECH = 992;
+
+    public static final int[][][] LIST_ITEM_CLOTHES = {
+        {
+            {0, 33, 3, 34, 136, 137, 138, 139, 230, 231, 232, 233, 555},
+            {6, 35, 9, 36, 140, 141, 142, 143, 242, 243, 244, 245, 556},
+            {21, 24, 37, 38, 144, 145, 146, 147, 254, 255, 256, 257, 562},
+            {27, 30, 39, 40, 148, 149, 150, 151, 266, 267, 268, 269, 563},
+            {12, 57, 58, 59, 184, 185, 186, 187, 278, 279, 280, 281, 561}
+        },
+        {
+            {1, 41, 4, 42, 152, 153, 154, 155, 234, 235, 236, 237, 557},
+            {7, 43, 10, 44, 156, 157, 158, 159, 246, 247, 248, 249, 558},
+            {22, 46, 25, 45, 160, 161, 162, 163, 258, 259, 260, 261, 564},
+            {28, 47, 31, 48, 164, 165, 166, 167, 270, 271, 272, 273, 565},
+            {12, 57, 58, 59, 184, 185, 186, 187, 278, 279, 280, 281, 561}
+        },
+        {
+            {2, 49, 5, 50, 168, 169, 170, 171, 238, 239, 240, 241, 559},
+            {8, 51, 11, 52, 172, 173, 174, 175, 250, 251, 252, 253, 560},
+            {23, 53, 26, 54, 176, 177, 178, 179, 262, 263, 264, 265, 566},
+            {29, 55, 32, 56, 180, 181, 182, 183, 274, 275, 276, 277, 567},
+            {12, 57, 58, 59, 184, 185, 186, 187, 278, 279, 280, 281, 561}
+        }
+    };
 }

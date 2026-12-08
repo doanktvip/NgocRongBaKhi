@@ -361,7 +361,7 @@ public class PlayerAppearanceService {
         if (!item.isNotNullItem()) {
             return -1;
         }
-        if (item.template.type == 24 || item.template.type == 23) {
+        if (item.template.type == BodySlot.THU_CUOI.slot) {
             if (item.template.gender == 3 || item.template.gender == player.gender) {
                 return item.template.id;
             } else {

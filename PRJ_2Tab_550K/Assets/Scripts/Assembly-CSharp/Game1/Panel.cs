@@ -11517,7 +11517,7 @@ else
                         SoundMn.gI().CaseAnalog();
                         break;
                     case 5:
-                        SoundMn.gI().CaseAnalog();
+                        SoundMn.gI().changeZoomOption();
                         break;
                 }
             }

@@ -350,7 +350,9 @@ public class InventoryService {
             }
         }
 
-        if (player.isPet && (slot == BodySlot.THU_CUOI || slot == BodySlot.GIAP_TAP_LUYEN)) {
+        if (player.isPet && (slot == BodySlot.THU_CUOI || slot == BodySlot.GIAP_TAP_LUYEN
+                || slot == BodySlot.SACH_TUYET_KY || slot == BodySlot.DANH_HIEU
+                || slot == BodySlot.NGOC_BOI || slot == BodySlot.CHAN_THIEN_TU)) {
             Player recipient = ((Pet) player).master;
             if (recipient == null) {
                 recipient = player;
@@ -388,16 +390,19 @@ public class InventoryService {
             sendItemBags(player);
             sendItemBody(player);
             Service.gI().Send_Caitrang(player);
+            if (item.template.type == 8) {
+                Service.gI().sendFlagBag(player);
+            }
         }
     }
 
     public void itemBodyToBag(Player player, int index) {
         Item item = player.inventory.itemsBody.get(index);
         if (item.isNotNullItem()) {
-            if (index == 12) {
+            if (index == BodySlot.PET_THEO_SAU.slot) {
                 Service.gI().sendPetFollow(player, (short) 0);
             }
-            if (index == 7 && !player.isPet && item.template.type != 25) {
+            if ((index == BodySlot.PET_THEO_SAU.slot || index == BodySlot.LINH_THU.slot) && !player.isPet) {
                 if (player.newPet != null) {
                     ChangeMapService.gI().exitMap(player.newPet);
                     player.newPet.dispose();

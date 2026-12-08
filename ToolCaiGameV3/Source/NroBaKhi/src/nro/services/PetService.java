@@ -1,5 +1,7 @@
 package nro.services;
 
+import nro.models.player.equipment.BodyEquipment;
+
 import java.util.concurrent.TimeUnit;
 import nro.consts.ConstPlayer;
 import nro.models.player.NewPet;
@@ -269,10 +271,7 @@ public class PetService {
         pet.nPoint.defg = data[3];
         pet.nPoint.critg = data[4];
 
-        int itemBodySize = 7;
-        if (pet.typePet == 2 || pet.typePet == 3 || pet.typePet == 4) {
-            itemBodySize = 9;
-        }
+        int itemBodySize = BodyEquipment.MAX_SLOTS;
         for (int i = 0; i < itemBodySize; i++) {
             pet.inventory.itemsBody.add(ItemService.gI().createItemNull());
         }

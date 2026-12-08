@@ -274,7 +274,7 @@ namespace Game1
 
 		public void doClearRMS()
 		{
-			if (isPC && Rms.loadRMSInt("lastZoomlevel") != mGraphics.zoomLevel)
+			if (Rms.loadRMSInt("lastZoomlevel") != mGraphics.zoomLevel)
 			{
 				Rms.saveRMSInt("lastZoomlevel", mGraphics.zoomLevel);
 				Rms.saveRMSInt("levelScreenKN", level);

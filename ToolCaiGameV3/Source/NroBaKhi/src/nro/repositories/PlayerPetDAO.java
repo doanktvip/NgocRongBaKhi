@@ -1,5 +1,7 @@
 package nro.repositories;
 
+import nro.models.player.equipment.BodyEquipment;
+
 import java.sql.ResultSet;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -216,17 +218,7 @@ public class PlayerPetDAO {
                 pet.inventory.itemsBody.add(item);
             }
 
-            int requiredSize;
-            switch (pet.typePet) {
-                case 2: // Uub
-                case 3: // kid beer
-                case 4: // kid jiren
-                    requiredSize = 9;
-                    break;
-                default:
-                    requiredSize = 7;
-                    break;
-            }
+            int requiredSize = BodyEquipment.MAX_SLOTS;
             while (pet.inventory.itemsBody.size() < requiredSize) {
                 pet.inventory.itemsBody.add(ItemFactory.createItemNull());
             }

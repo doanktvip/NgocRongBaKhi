@@ -33,9 +33,10 @@ public enum BodySlot {
     THU_CUOI(9, "Thú cưỡi"),
     LINH_THU(10, "Linh thú"),
     PET_THEO_SAU(11, "Pet theo sau"),
-    DANH_HIEU(12, "Danh hiệu"),
-    NGOC_BOI(13, "Ngọc bội"),
-    CHAN_THIEN_TU(14, "Chân thiên tử");
+    SACH_TUYET_KY(12, "Sách tuyệt kỹ"),
+    DANH_HIEU(13, "Danh hiệu"),
+    NGOC_BOI(14, "Ngọc bội"),
+    CHAN_THIEN_TU(15, "Chân thiên tử");
 
     public final int slot;
     public final String name;
@@ -78,9 +79,10 @@ public enum BodySlot {
             case 9: return THU_CUOI;
             case 10: return LINH_THU;
             case 11: return PET_THEO_SAU;
-            case 12: return DANH_HIEU;
-            case 13: return NGOC_BOI;
-            case 14: return CHAN_THIEN_TU;
+            case 12: return SACH_TUYET_KY;
+            case 13: return DANH_HIEU;
+            case 14: return NGOC_BOI;
+            case 15: return CHAN_THIEN_TU;
             default: return null;
         }
     }

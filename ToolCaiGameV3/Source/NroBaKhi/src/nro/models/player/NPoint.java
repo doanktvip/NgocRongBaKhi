@@ -8,6 +8,7 @@ import nro.consts.ConstRatio;
 import nro.models.intrinsic.Intrinsic;
 import nro.models.item.Item;
 import nro.models.item.Item.ItemOption;
+import nro.models.player.equipment.BodySlot;
 import nro.models.skill.Skill;
 import nro.server.Manager;
 import nro.services.EffectSkillService;
@@ -377,7 +378,7 @@ public class NPoint {
                     this.tlGiamSatThuong += ItemService.gI().getPercentTrainArmor(gtl);
                 } else {
                     if (this.player.inventory.trainArmor == null) {
-                        gtl = this.player.inventory.itemsBag.stream().filter(item -> item.isNotNullItem() && item.template.type == 32 && item.itemOptions != null
+                        gtl = this.player.inventory.itemsBag.stream().filter(item -> item.isNotNullItem() && item.template.type == BodySlot.GIAP_TAP_LUYEN.slot && item.itemOptions != null
                                 && item.itemOptions.stream().filter(io -> io.optionTemplate.id == 9 && io.param > 0).findFirst().orElse(null) != null).findFirst().orElse(null);
                         if (gtl == null) {
                             return;

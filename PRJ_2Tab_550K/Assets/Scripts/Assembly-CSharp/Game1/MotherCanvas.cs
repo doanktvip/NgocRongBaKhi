@@ -2,6 +2,10 @@ namespace Game1
 {
 	public class MotherCanvas
 	{
+		public const string RMS_USER_ZOOM = "userZoomLevel";
+
+		public static int maxSupportedZoom = 2;
+
 		public static MotherCanvas instance;
 
 		public GameCanvas tCanvas;
@@ -15,8 +19,29 @@ namespace Game1
 			checkZoomLevel(getWidth(), getHeight());
 		}
 
+		public static int getMaxSupportedZoom(int w, int h)
+		{
+			int ramMb = UnityEngine.SystemInfo.systemMemorySize;
+			if (w * h < 691200 || w < 960 || h < 540 || (ramMb > 0 && ramMb < 3072))
+			{
+				return 2;
+			}
+			if (w * h < 2073600 || (ramMb > 0 && ramMb < 4096))
+			{
+				return 3;
+			}
+			return 4;
+		}
+
 		public void checkZoomLevel(int w, int h)
 		{
+			maxSupportedZoom = getMaxSupportedZoom(w, h);
+			int savedZoom = Rms.loadRMSInt(RMS_USER_ZOOM);
+			if (savedZoom >= 1 && savedZoom <= 4)
+			{
+				mGraphics.zoomLevel = (savedZoom > maxSupportedZoom) ? maxSupportedZoom : savedZoom;
+				return;
+			}
 			if (Main.isWindowsPhone)
 			{
 				mGraphics.zoomLevel = 2;
@@ -55,6 +80,10 @@ namespace Game1
 				{
 					mGraphics.zoomLevel = 1;
 				}
+			}
+			if (mGraphics.zoomLevel > maxSupportedZoom)
+			{
+				mGraphics.zoomLevel = maxSupportedZoom;
 			}
 		}
 

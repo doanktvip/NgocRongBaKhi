@@ -256,15 +256,41 @@ namespace Game1
 				{
 					text3 = (GameScr.isPaintChatVip ? (text + mResources.serverchat_off) : (text2 + mResources.serverchat_off));
 				}
-				Panel.strCauhinh = new string[5]
+				int savedZoom = Rms.loadRMSInt(MotherCanvas.RMS_USER_ZOOM);
+				string zoomLabel = (savedZoom <= 0)
+					? ("Độ phân giải: Tự động (x" + mGraphics.zoomLevel + ")")
+					: ("Độ phân giải: x" + ((savedZoom > MotherCanvas.maxSupportedZoom) ? MotherCanvas.maxSupportedZoom : savedZoom));
+				Panel.strCauhinh = new string[6]
 				{
 					(!Char.isPaintAura) ? (text + mResources.aura_off.Trim()) : (text2 + mResources.aura_off.Trim()),
 					(!Char.isPaintAura2) ? (text + mResources.aura_off_2.Trim()) : (text2 + mResources.aura_off_2.Trim()),
 					(!GameCanvas.isPlaySound) ? (text2 + mResources.turnOffSound.Trim()) : (text + mResources.turnOffSound.Trim()),
 					(!GameCanvas.lowGraphic) ? (text2 + mResources.cauhinhthap.Trim()) : (text + mResources.cauhinhthap.Trim()),
-					text3
+					text3,
+					zoomLabel
 				};
 			}
+		}
+
+		public void changeZoomOption()
+		{
+			int maxZ = MotherCanvas.maxSupportedZoom;
+			if (maxZ < 1)
+			{
+				maxZ = 2;
+			}
+			int cur = Rms.loadRMSInt(MotherCanvas.RMS_USER_ZOOM);
+			if (cur < 0 || cur > maxZ)
+			{
+				cur = 0;
+			}
+			int nextVal = (cur + 1 > maxZ) ? 0 : (cur + 1);
+			Rms.saveRMSInt(MotherCanvas.RMS_USER_ZOOM, nextVal);
+			getStrOption();
+			string msg = (nextVal == 0)
+				? "Đã lưu độ phân giải: Tự động theo máy. Vui lòng khởi động lại game để áp dụng."
+				: ("Đã lưu độ phân giải x" + nextVal + ". Vui lòng khởi động lại game để áp dụng.");
+			GameCanvas.startOKDlg(msg);
 		}
 
 		public void GetStrModFunc()

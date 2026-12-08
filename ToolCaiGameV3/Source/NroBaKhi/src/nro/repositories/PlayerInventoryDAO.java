@@ -10,6 +10,7 @@ import nro.models.item.Item;
 import nro.models.item.ItemFactory;
 import nro.models.player.Inventory;
 import nro.models.player.Player;
+import nro.models.player.equipment.BodyEquipment;
 import nro.utils.Logger;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONValue;
@@ -133,7 +134,7 @@ public class PlayerInventoryDAO {
                     player.inventory.itemsBody.add(item);
                 }
             }
-            while (player.inventory.itemsBody.size() < 15) {
+            while (player.inventory.itemsBody.size() < BodyEquipment.MAX_SLOTS) {
                 player.inventory.itemsBody.add(ItemFactory.createItemNull());
             }
         } catch (Exception e) {

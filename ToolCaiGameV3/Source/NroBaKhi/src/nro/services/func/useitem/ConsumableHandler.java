@@ -83,7 +83,8 @@ public class ConsumableHandler {
         player.lastTimeEatPea = System.currentTimeMillis();
         Item pea = null;
         for (Item item : player.inventory.itemsBag) {
-            if (item.isNotNullItem() && item.template.type == 6) {
+            if (item.isNotNullItem() && (item.template.id == 13 || (item.template.id >= 60 && item.template.id <= 65)
+                    || item.template.id == 352 || item.template.id == 523 || item.template.id == 595)) {
                 pea = item;
                 break;
             }

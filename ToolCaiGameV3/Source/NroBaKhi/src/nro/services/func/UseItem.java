@@ -135,7 +135,7 @@ public class UseItem {
                             }
                             Item item = player.inventory.itemsBag.get(index);
                             if (item.isNotNullItem()) {
-                                if (item.template.type == 7) {
+                                if (item.template.type == 23) {
                                     msg = new Message(-43);
                                     msg.writer().writeByte(type);
                                     msg.writer().writeByte(where);
@@ -241,15 +241,20 @@ public class UseItem {
 
         switch (item.template.type) {
             case 33 -> SkillAndPetHandler.gI().UseCard(pl, item);
-            case 7 -> SkillAndPetHandler.gI().learnSkill(pl, item);
-            case 6 -> ConsumableHandler.gI().eatPea(pl);
-            case 12 -> TeleportAndRadarHandler.gI().controllerCallRongThan(pl, item);
-            case 23, 24, 25 -> InventoryService.gI().itemBagToBody(pl, indexBag);
-            case 11 -> {
+            case 23 -> SkillAndPetHandler.gI().learnSkill(pl, item);
+            case 22 -> TeleportAndRadarHandler.gI().controllerCallRongThan(pl, item);
+            case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 -> {
                 InventoryService.gI().itemBagToBody(pl, indexBag);
-                Service.gI().sendFlagBag(pl);
+                if (item.template.type == 8 || item.template.type == 11) {
+                    Service.gI().sendFlagBag(pl);
+                }
             }
             default -> {
+                if (item.template.id == 13 || (item.template.id >= 60 && item.template.id <= 65)
+                        || item.template.id == 352 || item.template.id == 523 || item.template.id == 595) {
+                    ConsumableHandler.gI().eatPea(pl);
+                    break;
+                }
                 if (MiniPetHandler.tryEquipMiniPet(pl, item.template.id, indexBag)) {
                     break;
                 }

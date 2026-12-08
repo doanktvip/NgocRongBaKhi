@@ -12,7 +12,7 @@ import nro.models.item.Item;
  */
 public class BodyEquipment {
 
-    public static final int MAX_SLOTS = 15;
+    public static final int MAX_SLOTS = 16;
     private final ArrayList<Item> items;
 
     public BodyEquipment() {
@@ -134,6 +134,9 @@ public class BodyEquipment {
 
     public Item getPetTheoSau() { return get(BodySlot.PET_THEO_SAU); }
     public void setPetTheoSau(Item item) { set(BodySlot.PET_THEO_SAU, item); }
+
+    public Item getSachTuyetKy() { return get(BodySlot.SACH_TUYET_KY); }
+    public void setSachTuyetKy(Item item) { set(BodySlot.SACH_TUYET_KY, item); }
 
     public Item getDanhHieu() { return get(BodySlot.DANH_HIEU); }
     public void setDanhHieu(Item item) { set(BodySlot.DANH_HIEU, item); }
