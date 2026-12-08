@@ -328,6 +328,34 @@ class AdminItemRepository
         return $stmt->fetchAll() ?: [];
     }
 
+    public static function getOptionsForItems(array $itemIds): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $itemIds), static fn(int $id): bool => $id >= 0)));
+        if (empty($ids)) {
+            return [];
+        }
+
+        $pdo = Database::getInstance();
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $stmt = $pdo->prepare(
+            "SELECT ito.item_id, ito.id, ito.option_id, ito.param, iot.name, iot.type
+             FROM item_template_option ito
+             LEFT JOIN item_option_template iot ON iot.id = ito.option_id
+             WHERE ito.item_id IN ({$placeholders})
+             ORDER BY ito.item_id ASC, ito.id ASC"
+        );
+        $stmt->execute($ids);
+
+        $map = [];
+        foreach ($stmt->fetchAll() ?: [] as $row) {
+            $itemId = (int) $row['item_id'];
+            unset($row['item_id']);
+            $map[$itemId][] = $row;
+        }
+
+        return $map;
+    }
+
     public static function getAllOptionTemplates(): array
     {
         $ttl = max(0, (int) config('cache.item_options_ttl_sec', 600));

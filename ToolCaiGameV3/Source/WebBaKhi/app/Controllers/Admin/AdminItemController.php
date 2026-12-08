@@ -7,6 +7,7 @@ use App\Core\Flash;
 use App\Core\Logger;
 use App\Core\Paginator;
 use App\Core\Request;
+use App\Core\Session;
 use App\Repositories\Admin\AdminItemRepository;
 use App\Services\GameIconService;
 use App\Services\GameServerBridge;
@@ -31,12 +32,15 @@ class AdminItemController extends Controller
 
         $perPage   = max(1, (int) config('pagination.admin_items_per_page', 25));
         $data      = AdminItemRepository::paginate($page, $perPage, $keyword, $type, $gender, $level);
+        $itemIds   = array_map(static fn(array $row): int => (int) ($row['id'] ?? -1), $data['items']);
+        $itemOptionsMap = AdminItemRepository::getOptionsForItems($itemIds);
         $paginator = new Paginator($data['total'], $page, $perPage);
         $iconDir   = GameIconService::baseDir();
 
         $this->view('admin/items/index', [
             'title'          => 'Quản lý Vật phẩm',
             'items'          => $data['items'],
+            'itemOptionsMap' => $itemOptionsMap,
             'total'          => $data['total'],
             'keyword'        => $keyword,
             'type'           => $type,

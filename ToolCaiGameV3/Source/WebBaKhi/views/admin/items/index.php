@@ -638,6 +638,20 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
     });
 
     const detailCache = new Map();
+    (function preloadPageItems() {
+        const pageItems = <?= json_encode($items ?? [], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+        const pageOptionsMap = <?= json_encode($itemOptionsMap ?? [], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+        if (Array.isArray(pageItems)) {
+            pageItems.forEach(function (it) {
+                if (!it || it.id === undefined) return;
+                const key = String(it.id);
+                detailCache.set(key, {
+                    item: it,
+                    options: Array.isArray(pageOptionsMap[key]) ? pageOptionsMap[key] : []
+                });
+            });
+        }
+    })();
     const partCache = new Map();
     let selectSeq = 0;
     let selectAbort = null;
