@@ -306,6 +306,26 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                 ctx.restore();
             }
         };
+        // Char.paintBag (behind body)
+        if (currentFlagBag && currentFlagBag.imgs && currentFlagBag.imgs.length > 0) {
+            const fbImg = currentFlagBag.imgs[currentFlagBag.frameIdx % currentFlagBag.imgs.length];
+            if (fbImg) {
+                const fbZoom = 4;
+                const fw = fbImg.naturalWidth * (k / fbZoom);
+                const fh = fbImg.naturalHeight * (k / fbZoom);
+                const fx = cx + (currentDir === 1 ? -8 * k : 8 * k);
+                const fy = cy - 17 * k;
+                if (currentDir === 1) {
+                    ctx.drawImage(fbImg, Math.round(fx - fw / 2), Math.round(fy - fh / 2), fw, fh);
+                } else {
+                    ctx.save();
+                    ctx.translate(Math.round(fx), Math.round(fy));
+                    ctx.scale(-1, 1);
+                    ctx.drawImage(fbImg, Math.round(-fw / 2), Math.round(-fh / 2), fw, fh);
+                    ctx.restore();
+                }
+            }
+        }
         // Char.paintCharBody: Head -> Leg -> Body
         drawPiece(headImg, headPi, info[0]);
         drawPiece(legImg, legPi, info[1]);
@@ -314,6 +334,7 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
     }
 
     let effectTimer = null;
+    let currentFlagBag = null;
     function stopEffectLoop() {
         if (effectTimer) {
             clearInterval(effectTimer);
@@ -321,52 +342,79 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
         }
     }
 
-    async function drawImgByName(partId) {
+    async function drawImgByName(partId, seq, signal) {
         stopEffectLoop();
         partWrap.hidden = false;
         partWrap.style.display = '';
         currentPartData = null;
+        currentFlagBag = null;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         caption.textContent = 'Đang tải img_by_name (' + partId + ')...';
         const activeZoom = <?= json_encode((string) ($zoom ?? 'x4')) ?>;
-        const url = <?= json_encode(url('/admin/items/img-by-name/'), JSON_UNESCAPED_SLASHES) ?> + encodeURIComponent(String(partId)) + '?zoom=' + encodeURIComponent(activeZoom);
-        const metaUrl = <?= json_encode(url('/admin/items/img-by-name-meta/'), JSON_UNESCAPED_SLASHES) ?> + encodeURIComponent(String(partId));
+        const baseUrl = <?= json_encode(url('/admin/items/img-by-name/'), JSON_UNESCAPED_SLASHES) ?> + encodeURIComponent(String(partId));
+        const metaUrl = <?= json_encode(url('/admin/items/img-by-name-meta/'), JSON_UNESCAPED_SLASHES) ?> + encodeURIComponent(String(partId)) + '?zoom=' + encodeURIComponent(activeZoom);
         try {
-            const [img, meta] = await Promise.all([
-                loadImg(url),
-                fetch(metaUrl, { headers: { 'Accept': 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-            ]);
-            if (!img || !img.width || !img.height) {
+            const meta = await fetch(metaUrl, { headers: { 'Accept': 'application/json' }, signal: signal })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .catch(function () { return null; });
+            if (seq !== undefined && seq !== selectSeq) return;
+
+            const layersMeta = (meta && Array.isArray(meta.layers) && meta.layers.length > 0)
+                ? meta.layers
+                : [{ file: 'mount_' + partId + '_0', n_frame: (meta && meta.n_frame > 0) ? Number(meta.n_frame) : 4 }];
+
+            const layerImgs = await Promise.all(layersMeta.map(function (l) {
+                const u = baseUrl + '?zoom=' + encodeURIComponent(activeZoom) + '&file=' + encodeURIComponent(String(l.file));
+                return loadImg(u);
+            }));
+            if (seq !== undefined && seq !== selectSeq) return;
+
+            const validLayers = [];
+            layerImgs.forEach(function (img, idx) {
+                if (img && img.width && img.height) {
+                    validLayers.push({ img: img, n_frame: Math.max(1, Number(layersMeta[idx].n_frame || 4)) });
+                }
+            });
+            if (validLayers.length === 0) {
                 caption.textContent = 'Chưa có ảnh img_by_name/' + activeZoom + '/mount_' + partId + '_0.png';
                 return;
             }
-            const frames = (meta && meta.n_frame > 0) ? Number(meta.n_frame) : 4;
-            const fw = img.width;
-            const fh = Math.floor(img.height / frames);
+            const frames = validLayers[0].n_frame;
             let f = 0;
             const renderMountFrame = function () {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                const maxScale = Math.min(2.5, (canvas.width - 20) / fw, (canvas.height - 20) / fh);
-                const dw = fw * maxScale;
-                const dh = fh * maxScale;
-                const dx = (canvas.width - dw) / 2;
-                const dy = (canvas.height - dh) / 2;
-                ctx.drawImage(img, 0, f * fh, fw, fh, dx, dy, dw, dh);
-                caption.textContent = 'Frame ' + f + '/3 (img_by_name: ' + partId + ')';
+                ctx.imageSmoothingEnabled = false;
+                const ref = validLayers[0];
+                const refFw = ref.img.width;
+                const refFh = Math.floor(ref.img.height / ref.n_frame);
+                const maxScale = Math.min(2.5, (canvas.width - 20) / refFw, (canvas.height - 20) / refFh);
+                validLayers.forEach(function (layer) {
+                    const fw = layer.img.width;
+                    const fh = Math.floor(layer.img.height / layer.n_frame);
+                    const dw = fw * maxScale;
+                    const dh = fh * maxScale;
+                    const dx = (canvas.width - dw) / 2;
+                    const dy = (canvas.height - dh) / 2;
+                    const lf = f % layer.n_frame;
+                    ctx.drawImage(layer.img, 0, lf * fh, fw, fh, dx, dy, dw, dh);
+                });
+                caption.textContent = 'Frame ' + f + '/' + (frames - 1) + ' (img_by_name: ' + partId + ')';
                 f = (f + 1) % frames;
             };
             renderMountFrame();
             effectTimer = setInterval(renderMountFrame, 120);
         } catch (e) {
+            if (e && e.name === 'AbortError') return;
             caption.textContent = 'Chưa có ảnh img_by_name/' + activeZoom + '/' + partId + '.png';
         }
     }
 
-    async function drawEffectPart(partId) {
+    async function drawEffectPart(partId, seq, signal) {
         stopEffectLoop();
         partWrap.hidden = false;
         partWrap.style.display = '';
         currentPartData = null;
+        currentFlagBag = null;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         caption.textContent = 'Đang tải DataEffect_' + partId + '...';
         const activeZoom = <?= json_encode((string) ($zoom ?? 'x4')) ?>;
@@ -376,8 +424,9 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
         try {
             const [img, metaRes] = await Promise.all([
                 loadImg(url),
-                fetch(dataUrl, { headers: { 'Accept': 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+                fetch(dataUrl, { headers: { 'Accept': 'application/json' }, signal: signal }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
             ]);
+            if (seq !== undefined && seq !== selectSeq) return;
             if (!img || !img.width || !img.height) {
                 caption.textContent = 'Chưa có ảnh ' + url;
                 return;
@@ -385,19 +434,13 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
             if (metaRes && metaRes.ok && Array.isArray(metaRes.frames) && metaRes.frames.length > 0) {
                 const imgInfo = metaRes.imgInfo || {};
                 const frames = metaRes.frames;
-                let f = 0;
-                const scale = 3;
-                const cx = Math.floor(canvas.width / 2);
-                const cy = Math.floor(canvas.height / 2);
-                const actualZoom = zoomFactor;
-                const renderBinaryFrame = function () {
-                    const parts = frames[f] || [];
-                    if (parts.length === 0) {
-                        f = (f + 1) % frames.length;
-                        return;
-                    }
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+                const frameSeq = (Array.isArray(metaRes.arrFrame) && metaRes.arrFrame.length > 0)
+                    ? metaRes.arrFrame
+                    : frames.map(function (_, i) { return i; });
+
+                let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+                frameSeq.forEach(function (fIdx) {
+                    const parts = frames[fIdx] || [];
                     parts.forEach(function (p) {
                         const info = imgInfo[p.idImg];
                         if (!info || info.w <= 0 || info.h <= 0) return;
@@ -406,8 +449,23 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                         if (p.dx + info.w > maxX) maxX = p.dx + info.w;
                         if (p.dy + info.h > maxY) maxY = p.dy + info.h;
                     });
-                    const ox = Number.isFinite(minX) ? cx - ((minX + maxX) / 2) * scale : cx;
-                    const oy = Number.isFinite(minY) ? cy - ((minY + maxY) / 2) * scale : cy;
+                });
+
+                const bw = Number.isFinite(minX) ? Math.max(1, maxX - minX) : 1;
+                const bh = Number.isFinite(minY) ? Math.max(1, maxY - minY) : 1;
+                const scale = Math.min(3, (canvas.width - 24) / bw, (canvas.height - 24) / bh);
+                const cx = Math.floor(canvas.width / 2);
+                const cy = Math.floor(canvas.height / 2);
+                const ox = Number.isFinite(minX) ? cx - ((minX + maxX) / 2) * scale : cx;
+                const oy = Number.isFinite(minY) ? cy - ((minY + maxY) / 2) * scale : cy;
+                const actualZoom = zoomFactor;
+
+                let seqIdx = 0;
+                const renderBinaryFrame = function () {
+                    const fIdx = frameSeq[seqIdx];
+                    const parts = frames[fIdx] || [];
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.imageSmoothingEnabled = false;
                     parts.forEach(function (p) {
                         const info = imgInfo[p.idImg];
                         if (!info || info.w <= 0 || info.h <= 0) return;
@@ -418,47 +476,52 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                             info.w * scale, info.h * scale
                         );
                     });
-                    caption.textContent = 'Frame ' + f + '/' + (frames.length - 1) + ' (DataEffect_' + partId + ')';
-                    f = (f + 1) % frames.length;
+                    caption.textContent = 'Frame ' + fIdx + '/' + (frames.length - 1) + ' (DataEffect_' + partId + ')';
+                    seqIdx = (seqIdx + 1) % frameSeq.length;
                 };
                 renderBinaryFrame();
                 effectTimer = setInterval(renderBinaryFrame, 100);
                 return;
             }
-            const frames = 10;
-            const fw = img.width;
-            const fh = Math.floor(img.height / frames);
-            let f = 0;
-            const renderFrame = function () {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                const scale = Math.min(2, (canvas.width - 20) / fw, (canvas.height - 20) / fh);
-                const dw = fw * scale;
-                const dh = fh * scale;
-                const dx = (canvas.width - dw) / 2;
-                const dy = (canvas.height - dh) / 2;
-                ctx.drawImage(img, 0, f * fh, fw, fh, dx, dy, dw, dh);
-                caption.textContent = 'Frame ' + f + ' (DataEffect_' + partId + ')';
-                f = (f + 1) % frames;
-            };
-            renderFrame();
-            effectTimer = setInterval(renderFrame, 100);
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.imageSmoothingEnabled = false;
+            const scale = Math.min(2, (canvas.width - 20) / img.width, (canvas.height - 20) / img.height);
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            ctx.drawImage(img, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
+            caption.textContent = 'Thiếu DataEffect_' + partId + ' (ảnh gốc)';
         } catch (e) {
+            if (e && e.name === 'AbortError') return;
             caption.textContent = 'Chưa có ảnh ' + url;
         }
     }
 
-    async function drawFlagBag(bagId, seq, signal) {
+    async function drawFlagBag(bagId, item, seq, signal) {
         stopEffectLoop();
         partWrap.hidden = false;
         partWrap.style.display = '';
         currentPartData = null;
+        currentFlagBag = null;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         caption.textContent = 'Đang tải flag_bag #' + bagId + '...';
         const activeZoom = <?= json_encode((string) ($zoom ?? 'x4')) ?>;
 
         const url = <?= json_encode(url('/admin/items/flag-bag/'), JSON_UNESCAPED_SLASHES) ?> + encodeURIComponent(String(bagId));
+        const bodyQs = new URLSearchParams({
+            type: '6',
+            gender: String(item ? (item.gender ?? 3) : 3),
+            head: '-1',
+            body: '-1',
+            leg: '-1'
+        });
         try {
-            const res = await fetch(url, { headers: { 'Accept': 'application/json' }, signal: signal });
+            const [res, bodyData] = await Promise.all([
+                fetch(url, { headers: { 'Accept': 'application/json' }, signal: signal }),
+                fetch(partBase + '?' + bodyQs.toString(), { headers: { 'Accept': 'application/json' }, signal: signal })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .catch(function () { return null; })
+            ]);
             if (seq !== undefined && seq !== selectSeq) return;
             if (!res.ok) {
                 let errMsg = 'HTTP ' + res.status;
@@ -483,15 +546,43 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
             }));
             if (seq !== undefined && seq !== selectSeq) return;
 
+            if (bodyData && (bodyData.head || bodyData.body || bodyData.leg)) {
+                const standUrls = new Set();
+                (POSES.stand || [0, 1]).forEach(function (f) {
+                    const ci = (typeof CHAR_INFO !== 'undefined' && CHAR_INFO[f]) ? CHAR_INFO[f] : null;
+                    if (ci) {
+                        ['head', 'leg', 'body'].forEach(function (pk, pIdx) {
+                            const pi = (bodyData[pk] || [])[ci[pIdx][0]] || (bodyData[pk] || [])[0];
+                            if (pi && pi.url) standUrls.add(pi.url);
+                        });
+                    }
+                });
+                await Promise.all(Array.from(standUrls).map(loadImg));
+                if (seq !== undefined && seq !== selectSeq) return;
+
+                currentPartData = bodyData;
+                currentFlagBag = { imgs: imgs, bagId: bagId, name: data.name || '', frameIdx: 0 };
+                startPoseLoop('stand');
+                if (frames.length > 1) {
+                    effectTimer = setInterval(function () {
+                        if (currentFlagBag) {
+                            currentFlagBag.frameIdx = (currentFlagBag.frameIdx + 1) % frames.length;
+                            renderPose(currentCf);
+                        }
+                    }, 180);
+                }
+                return;
+            }
+
             let f = 0;
             const renderFrame = function () {
                 const img = imgs[f];
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.imageSmoothingEnabled = false;
                 if (img) {
                     const scale = Math.min(3, Math.floor(Math.min((canvas.width - 40) / img.width, (canvas.height - 40) / img.height)) || 1);
                     const w = img.width * Math.max(1, scale);
                     const h = img.height * Math.max(1, scale);
-                    ctx.imageSmoothingEnabled = false;
                     ctx.drawImage(img, Math.round((canvas.width - w) / 2), Math.round((canvas.height - h) / 2), w, h);
                 }
                 caption.textContent = 'Frame ' + f + '/' + (frames.length - 1) + ' (flag_bag #' + bagId + ': ' + (data.name || '') + ')';
@@ -511,22 +602,24 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
     async function drawParts(item, seq, signal) {
         stopAuto();
         stopEffectLoop();
+        currentFlagBag = null;
         const type = Number(item.type);
         const partId = Number(item.part ?? -1);
         const hasBodyPart = Number(item.head ?? -1) >= 0 || Number(item.body ?? -1) >= 0 || Number(item.leg ?? -1) >= 0;
         if (type === 8 && partId >= 0) {
-            await drawFlagBag(partId, seq, signal);
+            await drawFlagBag(partId, item, seq, signal);
             return;
         }
         if (type === 9 && !hasBodyPart && partId >= 0) {
-            await drawImgByName(partId);
+            await drawImgByName(partId, seq, signal);
             return;
         }
-        if ((type === 10 || type === 13 || type === 15 || type === 16 || type === 31) && partId > 0) {
-            await drawEffectPart(partId);
+        if ((type === 10 || type === 13 || type === 15 || type === 16) && partId > 0) {
+            await drawEffectPart(partId, seq, signal);
             return;
         }
-        if (type !== 5 && type !== 6 && !((type === 11 || type === 9) && hasBodyPart)) {
+        const isWearable = (type === 0 && partId >= 0) || (type === 1 && partId >= 0);
+        if (!isWearable && type !== 5 && type !== 6 && !((type === 11 || type === 9) && hasBodyPart)) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             partWrap.hidden = true;
             partWrap.style.display = 'none';
@@ -541,6 +634,7 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
         const qs = new URLSearchParams({
             type: String(type),
             gender: String(item.gender ?? 3),
+            part: String(partId),
             head: String(item.head ?? -1),
             body: String(item.body ?? -1),
             leg: String(item.leg ?? -1)
