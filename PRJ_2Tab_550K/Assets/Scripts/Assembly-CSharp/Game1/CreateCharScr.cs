@@ -19,9 +19,9 @@ namespace Game1
 
 		public static int[][] hairID = new int[3][]
 		{
-			new int[3] { 106, 108, 127 },
-			new int[3] { 111, 112, 128 },
-			new int[3] { 105, 107, 126 }
+			new int[3] { 64, 30, 31 },
+			new int[3] { 9, 29, 32 },
+			new int[3] { 6, 27, 28 }
 		};
 
 		public static int[][] hairIDOld = new int[3][]
@@ -31,9 +31,9 @@ namespace Game1
 			new int[3] { 6, 27, 28 }
 		};
 
-		public static int[] defaultLeg = new int[3] { 158, 150, 152 };
+		public static int[] defaultLeg = new int[3] { 58, 60, 58 };
 
-		public static int[] defaultBody = new int[3] { 157, 149, 151 };
+		public static int[] defaultBody = new int[3] { 57, 59, 57 };
 
 		private int yButton;
 
@@ -213,6 +213,7 @@ namespace Game1
 			GameCanvas.menu.showMenu = false;
 			GameCanvas.endDlg();
 			GameCanvas.loadBG(1);
+			SmallImage.loadBigRMS();
 			base.switchToMe();
 			indexGender = Res.random(0, 3);
 			indexHair = Res.random(0, 3);
@@ -403,12 +404,18 @@ namespace Game1
 				Part part = null;
 				try
 				{
-					Part part2 = GameScr.parts[num2];
-					Part part3 = GameScr.parts[num3];
-					part = GameScr.parts[num4];
-					SmallImage.drawSmallImage(g, part2.pi[Char.CharInfo[cf][0][0]].id, cx + Char.CharInfo[cf][0][1] + part2.pi[Char.CharInfo[cf][0][0]].dx, cy - Char.CharInfo[cf][0][2] + part2.pi[Char.CharInfo[cf][0][0]].dy + dy, 0, 0);
-					SmallImage.drawSmallImage(g, part3.pi[Char.CharInfo[cf][1][0]].id, cx + Char.CharInfo[cf][1][1] + part3.pi[Char.CharInfo[cf][1][0]].dx, cy - Char.CharInfo[cf][1][2] + part3.pi[Char.CharInfo[cf][1][0]].dy + dy, 0, 0);
-					SmallImage.drawSmallImage(g, part.pi[Char.CharInfo[cf][2][0]].id, cx + Char.CharInfo[cf][2][1] + part.pi[Char.CharInfo[cf][2][0]].dx, cy - Char.CharInfo[cf][2][2] + part.pi[Char.CharInfo[cf][2][0]].dy + dy, 0, 0);
+					if (GameScr.parts != null
+						&& num2 >= 0 && num2 < GameScr.parts.Length
+						&& num3 >= 0 && num3 < GameScr.parts.Length
+						&& num4 >= 0 && num4 < GameScr.parts.Length)
+					{
+						Part part2 = GameScr.parts[num2];
+						Part part3 = GameScr.parts[num3];
+						part = GameScr.parts[num4];
+						SmallImage.drawSmallImage(g, part2.pi[Char.CharInfo[cf][0][0]].id, cx + Char.CharInfo[cf][0][1] + part2.pi[Char.CharInfo[cf][0][0]].dx, cy - Char.CharInfo[cf][0][2] + part2.pi[Char.CharInfo[cf][0][0]].dy + dy, 0, 0);
+						SmallImage.drawSmallImage(g, part3.pi[Char.CharInfo[cf][1][0]].id, cx + Char.CharInfo[cf][1][1] + part3.pi[Char.CharInfo[cf][1][0]].dx, cy - Char.CharInfo[cf][1][2] + part3.pi[Char.CharInfo[cf][1][0]].dy + dy, 0, 0);
+						SmallImage.drawSmallImage(g, part.pi[Char.CharInfo[cf][2][0]].id, cx + Char.CharInfo[cf][2][1] + part.pi[Char.CharInfo[cf][2][0]].dx, cy - Char.CharInfo[cf][2][2] + part.pi[Char.CharInfo[cf][2][0]].dy + dy, 0, 0);
+					}
 				}
 				catch (Exception ex)
 				{

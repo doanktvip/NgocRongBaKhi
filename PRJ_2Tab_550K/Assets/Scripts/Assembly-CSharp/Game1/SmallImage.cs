@@ -156,6 +156,18 @@ namespace Game1
 					{
 						g.drawRegion(imgbig[smallImg[id][0]], smallImg[id][1], smallImg[id][2], smallImg[id][3], smallImg[id][4], transform, x, y, anchor);
 					}
+					else
+					{
+						Small smallFallback = imgNew[id];
+						if (smallFallback == null)
+						{
+							createImage(id);
+						}
+						else
+						{
+							smallFallback.paint(g, transform, x, y, anchor);
+						}
+					}
 				}
 				else if (GameCanvas.currentScreen != GameScr.gI())
 				{
