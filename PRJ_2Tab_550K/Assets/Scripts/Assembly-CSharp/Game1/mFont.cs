@@ -223,8 +223,25 @@ namespace Game1
 				text = "staccato";
 			}
 			this.id = id;
-			text = "FontSys/x" + mGraphics.zoomLevel + "/" + text;
+			string fontName = text;
+			text = "FontSys/x" + mGraphics.zoomLevel + "/" + fontName;
 			myFont = (Font)Resources.Load(text);
+			fontLoadedZoom = mGraphics.zoomLevel;
+			if (myFont == null)
+			{
+				int[] fb = new int[] { 2, 4, 3 };
+				for (int i = 0; i < fb.Length; i++)
+				{
+					int fz = fb[i];
+					myFont = (Font)Resources.Load("FontSys/x" + fz + "/" + fontName);
+					if (myFont != null)
+					{
+						fontLoadedZoom = fz;
+						scaledFontSize = Mathf.Max(1, Mathf.RoundToInt((float)myFont.fontSize * (float)mGraphics.zoomLevel / (float)fz));
+						break;
+					}
+				}
+			}
 			if (id < 25)
 			{
 				color1 = setColorFont(id);
@@ -236,6 +253,19 @@ namespace Game1
 				color2 = bigColor(id);
 			}
 			wO = getWidthExactOf("o");
+		}
+
+		private int fontLoadedZoom = 0;
+
+		private int scaledFontSize = 0;
+
+		private void applyFontStyle(GUIStyle style)
+		{
+			style.font = myFont;
+			if (scaledFontSize > 0)
+			{
+				style.fontSize = scaledFontSize;
+			}
 		}
 
 		public static void init()
@@ -633,7 +663,7 @@ namespace Game1
 				return height / mGraphics.zoomLevel;
 			}
 			GUIStyle gUIStyle = new GUIStyle();
-			gUIStyle.font = myFont;
+			applyFontStyle(gUIStyle);
 			try
 			{
 				height = (int)gUIStyle.CalcSize(new GUIContent("Adg")).y + 2;
@@ -650,7 +680,7 @@ namespace Game1
 		{
 			y0 += yAddFont;
 			GUIStyle gUIStyle = new GUIStyle(GUI.skin.label);
-			gUIStyle.font = myFont;
+			applyFontStyle(gUIStyle);
 			float num = 0f;
 			float num2 = 0f;
 			switch (align)
