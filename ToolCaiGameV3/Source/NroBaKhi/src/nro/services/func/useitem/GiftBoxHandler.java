@@ -1,5 +1,7 @@
 package nro.services.func.useitem;
 
+
+import nro.consts.ConstOption;
 import nro.models.boss.Boss;
 import nro.models.boss.Boss_mini.SoiHecQuyn;
 import nro.services.shenron.SummonDragon;
@@ -273,14 +275,14 @@ public class GiftBoxHandler {
             icon[0] = item.template.iconID;
             if (index <= 3) {
                 pl.inventory.gold += Util.nextInt(gold[0][0], gold[0][1]);
-                if (pl.inventory.gold > Inventory.LIMIT_GOLD) {
-                    pl.inventory.gold = Inventory.LIMIT_GOLD;
+                if (pl.inventory.gold > pl.inventory.getLimitGold()) {
+                    pl.inventory.gold = pl.inventory.getLimitGold();
                 }
                 PlayerService.gI().sendInfoHpMpMoney(pl);
                 icon[1] = 930;
             } else {
                 Item it = ItemService.gI().createNewItem(temp[index]);
-                it.itemOptions.add(new ItemOption(73, 0));
+                it.itemOptions.add(new ItemOption(ConstOption.HSD_GIO, 0));
                 InventoryService.gI().addItemBag(pl, it);
                 icon[1] = it.template.iconID;
             }
@@ -315,27 +317,27 @@ public class GiftBoxHandler {
 
                 Item aotl = ItemService.gI().createNewItem(aoId);
                 RewardService.gI().initChiSoItem(aotl);
-                aotl.itemOptions.add(new ItemOption(30, 1));
+                aotl.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));
                 allPreInitializedItems.add(aotl);
 
                 Item wTl = ItemService.gI().createNewItem(quanId);
                 RewardService.gI().initChiSoItem(wTl);
-                wTl.itemOptions.add(new ItemOption(30, 1));
+                wTl.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));
                 allPreInitializedItems.add(wTl);
 
                 Item gTl = ItemService.gI().createNewItem(gangId);
                 RewardService.gI().initChiSoItem(gTl);
-                gTl.itemOptions.add(new ItemOption(30, 1));
+                gTl.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));
                 allPreInitializedItems.add(gTl);
 
                 Item jayTl = ItemService.gI().createNewItem(giayId);
                 RewardService.gI().initChiSoItem(jayTl);
-                jayTl.itemOptions.add(new ItemOption(30, 1));
+                jayTl.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));
                 allPreInitializedItems.add(jayTl);
 
                 Item RdTl = ItemService.gI().createNewItem(nhanId);
                 RewardService.gI().initChiSoItem(RdTl);
-                RdTl.itemOptions.add(new ItemOption(30, 1));
+                RdTl.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));
                 allPreInitializedItems.add(RdTl);
             }
 
@@ -362,16 +364,16 @@ public class GiftBoxHandler {
             Item newItem = ItemService.gI().createNewItem(randomItemId);
             RewardService.gI().initChiSoItem(newItem);
 
-            newItem.itemOptions.add(new ItemOption(50, 10));   // HP
-            newItem.itemOptions.add(new ItemOption(77, 10));   // KI
-            newItem.itemOptions.add(new ItemOption(103, 10)); // Sức đánh
-            newItem.itemOptions.add(new ItemOption(14, 10));  // May mắn
+            newItem.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 10));   // HP
+            newItem.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 10));   // KI
+            newItem.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 10)); // Sức đánh
+            newItem.itemOptions.add(new ItemOption(ConstOption.CHI_MANG_PERCENT, 10));  // May mắn
 
             int randomOption = (int) (Math.random() * 100);
             if (randomOption < 0.5) {
-                newItem.itemOptions.add(new ItemOption(93, 0));
+                newItem.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 0));
             } else {
-                newItem.itemOptions.add(new ItemOption(93, 3));
+                newItem.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 3));
             }
 
             InventoryService.gI().addItemBag(player, newItem);
@@ -405,13 +407,13 @@ public class GiftBoxHandler {
             int damage = randomInRange(5, 10);
             int hsd = randomInRange(0, 1);
 
-            newItem.itemOptions.add(new ItemOption(50, hp));
-            newItem.itemOptions.add(new ItemOption(5, ki));
-            newItem.itemOptions.add(new ItemOption(14, damage));
-            newItem.itemOptions.add(new ItemOption(30, hsd));
+            newItem.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, hp));
+            newItem.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_CHI_MANG_PERCENT, ki));
+            newItem.itemOptions.add(new ItemOption(ConstOption.CHI_MANG_PERCENT, damage));
+            newItem.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, hsd));
 
             int randomOption = (int) (Math.random() * 100);
-            newItem.itemOptions.add(new ItemOption(93, randomOption < 0.5 ? 0 : 15));
+            newItem.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, randomOption < 0.5 ? 0 : 15));
 
             InventoryService.gI().addItemBag(player, newItem);
             InventoryService.gI().subQuantityItemsBag(player, itemused, 1);
@@ -440,16 +442,16 @@ public class GiftBoxHandler {
             Item newItem = ItemService.gI().createNewItem(randomItemId);
             RewardService.gI().initChiSoItem(newItem);
 
-            newItem.itemOptions.add(new ItemOption(50, 25));   // HP
-            newItem.itemOptions.add(new ItemOption(77, 25));   // KI
-            newItem.itemOptions.add(new ItemOption(103, 25)); // Sức đánh
+            newItem.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 25));   // HP
+            newItem.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 25));   // KI
+            newItem.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 25)); // Sức đánh
             newItem.itemOptions.add(new ItemOption(236, 10));  // May mắn
 
             int randomOption = (int) (Math.random() * 100);
             if (randomOption < 0.5) {
-                newItem.itemOptions.add(new ItemOption(93, 0));
+                newItem.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 0));
             } else {
-                newItem.itemOptions.add(new ItemOption(93, 3));
+                newItem.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 3));
             }
 
             InventoryService.gI().addItemBag(player, newItem);
@@ -473,16 +475,16 @@ public class GiftBoxHandler {
             Item newItem = ItemService.gI().createNewItem(randomItemId);
             RewardService.gI().initChiSoItem(newItem);
 
-            newItem.itemOptions.add(new ItemOption(50, 25));   // HP
-            newItem.itemOptions.add(new ItemOption(77, 25));   // KI
-            newItem.itemOptions.add(new ItemOption(103, 25)); // Sức đánh
+            newItem.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 25));   // HP
+            newItem.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 25));   // KI
+            newItem.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 25)); // Sức đánh
             newItem.itemOptions.add(new ItemOption(210, 4));  // May mắn
 
             int randomOption = (int) (Math.random() * 100);
             if (randomOption < 0.5) {
-                newItem.itemOptions.add(new ItemOption(93, 0));
+                newItem.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 0));
             } else {
-                newItem.itemOptions.add(new ItemOption(93, 3));
+                newItem.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 3));
             }
 
             InventoryService.gI().addItemBag(player, newItem);
@@ -506,16 +508,16 @@ public class GiftBoxHandler {
             Item newItem = ItemService.gI().createNewItem(randomItemId);
             RewardService.gI().initChiSoItem(newItem);
 
-            newItem.itemOptions.add(new ItemOption(50, 20));   // HP
-            newItem.itemOptions.add(new ItemOption(77, 20));   // KI
-            newItem.itemOptions.add(new ItemOption(103, 20)); // Sức đánh
+            newItem.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 20));   // HP
+            newItem.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 20));   // KI
+            newItem.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 20)); // Sức đánh
             newItem.itemOptions.add(new ItemOption(210, 2));  // May mắn
 
             int randomOption = (int) (Math.random() * 100);
             if (randomOption < 0.5) {
-                newItem.itemOptions.add(new ItemOption(93, 0));
+                newItem.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 0));
             } else {
-                newItem.itemOptions.add(new ItemOption(93, 3));
+                newItem.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 3));
             }
 
             InventoryService.gI().addItemBag(player, newItem);
@@ -545,16 +547,16 @@ public class GiftBoxHandler {
             RewardService.gI().initChiSoItem(newItem);
 
             // Thêm các option cố định
-            newItem.itemOptions.add(new ItemOption(50, 27));   // HP
-            newItem.itemOptions.add(new ItemOption(77, 27));   // KI
-            newItem.itemOptions.add(new ItemOption(103, 27));  // Sức đánh
+            newItem.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 27));   // HP
+            newItem.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 27));   // KI
+            newItem.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 27));  // Sức đánh
             newItem.itemOptions.add(new ItemOption(210, 4));   // Chỉ số ẩn
 
             int randomOption = Util.nextInt(0, 30);
             if (randomOption < 50) {
-                newItem.itemOptions.add(new ItemOption(93, 0));
+                newItem.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 0));
             } else {
-                newItem.itemOptions.add(new ItemOption(93, 3));
+                newItem.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 3));
             }
 
             // Thêm vào túi và cập nhật
@@ -580,16 +582,16 @@ public class GiftBoxHandler {
             Item newItem = ItemService.gI().createNewItem(randomItemId);
             RewardService.gI().initChiSoItem(newItem);
 
-            newItem.itemOptions.add(new ItemOption(50, 27));   // HP
-            newItem.itemOptions.add(new ItemOption(77, 27));   // KI
-            newItem.itemOptions.add(new ItemOption(103, 27)); // Sức đánh
+            newItem.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 27));   // HP
+            newItem.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 27));   // KI
+            newItem.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 27)); // Sức đánh
             newItem.itemOptions.add(new ItemOption(210, 4));  // May mắn
 
             int randomOption = (int) (Math.random() * 100);
             if (randomOption < 0.5) {
-                newItem.itemOptions.add(new ItemOption(93, 0));
+                newItem.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 0));
             } else {
-                newItem.itemOptions.add(new ItemOption(93, 3));
+                newItem.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 3));
             }
 
             InventoryService.gI().addItemBag(player, newItem);
@@ -641,32 +643,32 @@ public class GiftBoxHandler {
                    # Item Cải Trang
                      */
                 } else if (temp[index] >= 387 && temp[index] <= 393) { // mu noel do
-                    it.itemOptions.add(new ItemOption(50, Util.nextInt(30, 40)));
-                    it.itemOptions.add(new ItemOption(77, Util.nextInt(30, 40)));
-                    it.itemOptions.add(new ItemOption(103, Util.nextInt(30, 40)));
+                    it.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, Util.nextInt(30, 40)));
+                    it.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, Util.nextInt(30, 40)));
+                    it.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, Util.nextInt(30, 40)));
                     it.itemOptions.add(new ItemOption(80, Util.nextInt(10, 20)));
-                    it.itemOptions.add(new ItemOption(106, 0));
-                    it.itemOptions.add(new ItemOption(93, Util.nextInt(1, 3)));
+                    it.itemOptions.add(new ItemOption(ConstOption.KHONG_LANH, 0));
+                    it.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, Util.nextInt(1, 3)));
                     it.itemOptions.add(new ItemOption(199, 0));
                     /*
                     # Item Pet
                   # Nếu Muốn Random Item Thì:  } else if (temp[index] == 936 && temp[index] == 936) {
                      */
                 } else if (temp[index] == 936) { // tuan loc
-                    it.itemOptions.add(new ItemOption(50, Util.nextInt(5, 10)));
-                    it.itemOptions.add(new ItemOption(77, Util.nextInt(5, 10)));
-                    it.itemOptions.add(new ItemOption(103, Util.nextInt(5, 10)));
-                    it.itemOptions.add(new ItemOption(93, Util.nextInt(3, 30)));
+                    it.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, Util.nextInt(5, 10)));
+                    it.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, Util.nextInt(5, 10)));
+                    it.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, Util.nextInt(5, 10)));
+                    it.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, Util.nextInt(3, 30)));
                     /*
                     # Item Flag
                     # Nếu Muốn Random Item Thì:  } else if (temp[index] == 822 && temp[index] == 822) {
                      */
                 } else if (temp[index] == 822) { // cay thong noel
-                    it.itemOptions.add(new ItemOption(50, Util.nextInt(10, 20)));
-                    it.itemOptions.add(new ItemOption(77, Util.nextInt(10, 20)));
-                    it.itemOptions.add(new ItemOption(103, Util.nextInt(10, 20)));
-                    it.itemOptions.add(new ItemOption(93, Util.nextInt(3, 30)));
-                    it.itemOptions.add(new ItemOption(30, 0));
+                    it.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, Util.nextInt(10, 20)));
+                    it.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, Util.nextInt(10, 20)));
+                    it.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, Util.nextInt(10, 20)));
+                    it.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, Util.nextInt(3, 30)));
+                    it.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
                     it.itemOptions.add(new ItemOption(74, 0));
                     /*
                       # Item VanBay
@@ -674,15 +676,15 @@ public class GiftBoxHandler {
                      */
                 } else if (temp[index] == 746) { // xe truot tuyet
                     it.itemOptions.add(new ItemOption(74, 0));
-                    it.itemOptions.add(new ItemOption(30, 0));
+                    it.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
                     if (Util.isTrue(99, 100)) {
-                        it.itemOptions.add(new ItemOption(93, Util.nextInt(30, 360)));
+                        it.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, Util.nextInt(30, 360)));
                     }
 
                 } else if (temp[index] == 821) {
-                    it.itemOptions.add(new ItemOption(30, 0));
+                    it.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
                 } else {
-                    it.itemOptions.add(new ItemOption(73, 0));
+                    it.itemOptions.add(new ItemOption(ConstOption.HSD_GIO, 0));
                 }
                 InventoryService.gI().subQuantityItemsBag(pl, item, 1);
                 icon[1] = it.template.iconID;
@@ -711,20 +713,20 @@ public class GiftBoxHandler {
                    # Item Cải Trang
                  */
                 if (temp[index] == 1503 && temp[index] == 1504) { //oy tiu nun
-                    it.itemOptions.add(new ItemOption(50, Util.nextInt(19, 25)));
-                    it.itemOptions.add(new ItemOption(77, Util.nextInt(18, 25)));
-                    it.itemOptions.add(new ItemOption(103, Util.nextInt(17, 25)));
-                    it.itemOptions.add(new ItemOption(47, Util.nextInt(13, 12)));
-                    it.itemOptions.add(new ItemOption(106, 0));
-                    it.itemOptions.add(new ItemOption(93, Util.nextInt(1, 7)));
+                    it.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, Util.nextInt(19, 25)));
+                    it.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, Util.nextInt(18, 25)));
+                    it.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, Util.nextInt(17, 25)));
+                    it.itemOptions.add(new ItemOption(ConstOption.GIAP, Util.nextInt(13, 12)));
+                    it.itemOptions.add(new ItemOption(ConstOption.KHONG_LANH, 0));
+                    it.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, Util.nextInt(1, 7)));
 
                 } else if (temp[index] == 681) { // tuan loc
-                    it.itemOptions.add(new ItemOption(50, Util.nextInt(19, 25)));
-                    it.itemOptions.add(new ItemOption(77, Util.nextInt(18, 25)));
-                    it.itemOptions.add(new ItemOption(103, Util.nextInt(17, 25)));
-                    it.itemOptions.add(new ItemOption(47, Util.nextInt(13, 12)));
-                    it.itemOptions.add(new ItemOption(106, 0));
-                    it.itemOptions.add(new ItemOption(93, Util.nextInt(1, 7)));
+                    it.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, Util.nextInt(19, 25)));
+                    it.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, Util.nextInt(18, 25)));
+                    it.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, Util.nextInt(17, 25)));
+                    it.itemOptions.add(new ItemOption(ConstOption.GIAP, Util.nextInt(13, 12)));
+                    it.itemOptions.add(new ItemOption(ConstOption.KHONG_LANH, 0));
+                    it.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, Util.nextInt(1, 7)));
                 }
                 InventoryService.gI().subQuantityItemsBag(pl, item, 1);
                 icon[1] = it.template.iconID;
@@ -753,20 +755,20 @@ public class GiftBoxHandler {
                    # Item Cải Trang
                  */
                 if (temp[index] == 1503 && temp[index] == 1504) { //oy tiu nun
-                    it.itemOptions.add(new ItemOption(50, Util.nextInt(19, 25)));
-                    it.itemOptions.add(new ItemOption(77, Util.nextInt(18, 25)));
-                    it.itemOptions.add(new ItemOption(103, Util.nextInt(17, 25)));
-                    it.itemOptions.add(new ItemOption(47, Util.nextInt(13, 12)));
-                    it.itemOptions.add(new ItemOption(106, 0));
-                    it.itemOptions.add(new ItemOption(93, Util.nextInt(1, 7)));
+                    it.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, Util.nextInt(19, 25)));
+                    it.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, Util.nextInt(18, 25)));
+                    it.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, Util.nextInt(17, 25)));
+                    it.itemOptions.add(new ItemOption(ConstOption.GIAP, Util.nextInt(13, 12)));
+                    it.itemOptions.add(new ItemOption(ConstOption.KHONG_LANH, 0));
+                    it.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, Util.nextInt(1, 7)));
 
                 } else if (temp[index] == 681) { // tuan loc
-                    it.itemOptions.add(new ItemOption(50, Util.nextInt(19, 25)));
-                    it.itemOptions.add(new ItemOption(77, Util.nextInt(18, 25)));
-                    it.itemOptions.add(new ItemOption(103, Util.nextInt(17, 25)));
-                    it.itemOptions.add(new ItemOption(47, Util.nextInt(13, 12)));
-                    it.itemOptions.add(new ItemOption(106, 0));
-                    it.itemOptions.add(new ItemOption(93, Util.nextInt(1, 7)));
+                    it.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, Util.nextInt(19, 25)));
+                    it.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, Util.nextInt(18, 25)));
+                    it.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, Util.nextInt(17, 25)));
+                    it.itemOptions.add(new ItemOption(ConstOption.GIAP, Util.nextInt(13, 12)));
+                    it.itemOptions.add(new ItemOption(ConstOption.KHONG_LANH, 0));
+                    it.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, Util.nextInt(1, 7)));
                 }
                 InventoryService.gI().subQuantityItemsBag(pl, item, 1);
                 icon[1] = it.template.iconID;
@@ -795,28 +797,28 @@ public class GiftBoxHandler {
             Item it = ItemService.gI().createNewItem((short) itemBlackGoku);
             if (itemBlackGoku == 746) { // Xe trượt tuyết
                 if (Util.isTrue(1, 100)) { // 1% ra HSD vĩnh viễn
-                    it.itemOptions.add(new ItemOption(73, 0)); // Option 73 với giá trị 0: HSD vĩnh viễn
+                    it.itemOptions.add(new ItemOption(ConstOption.HSD_GIO, 0)); // Option 73 với giá trị 0: HSD vĩnh viễn
                 } else {
-                    it.itemOptions.add(new ItemOption(93, Util.nextInt(7, 30))); // 99% ra HSD 7-30 ngày
+                    it.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, Util.nextInt(7, 30))); // 99% ra HSD 7-30 ngày
                 }
             } else if (itemBlackGoku == 1155 || itemBlackGoku == 1156 || itemBlackGoku == 1157
                     || itemBlackGoku == 1018 || itemBlackGoku == 1019 || itemBlackGoku == 1020) { // Cải trang Noel hoặc Broly
-                it.itemOptions.add(new ItemOption(50, 23));
-                it.itemOptions.add(new ItemOption(77, 23));
-                it.itemOptions.add(new ItemOption(103, 23));
+                it.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 23));
+                it.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 23));
+                it.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 23));
                 if (Util.isTrue(95, 100)) {
-                    it.itemOptions.add(new ItemOption(93, Util.nextInt(1, 3))); // 90% ra option 93
+                    it.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, Util.nextInt(1, 3))); // 90% ra option 93
                 } else {
-                    it.itemOptions.add(new ItemOption(73, 0)); // 10% ra option 73
+                    it.itemOptions.add(new ItemOption(ConstOption.HSD_GIO, 0)); // 10% ra option 73
                 }
             } else if (itemBlackGoku >= 1087 && itemBlackGoku <= 1191) { // Diệt Quỷ
-                it.itemOptions.add(new ItemOption(50, 22));
-                it.itemOptions.add(new ItemOption(77, 21));
-                it.itemOptions.add(new ItemOption(103, 21));
+                it.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 22));
+                it.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 21));
+                it.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 21));
                 if (Util.isTrue(95, 100)) {
-                    it.itemOptions.add(new ItemOption(93, Util.nextInt(1, 3))); // 90% ra HSD (1-3 ngày)
+                    it.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, Util.nextInt(1, 3))); // 90% ra HSD (1-3 ngày)
                 } else {
-                    it.itemOptions.add(new ItemOption(73, 0)); // 5% không ra HSD
+                    it.itemOptions.add(new ItemOption(ConstOption.HSD_GIO, 0)); // 5% không ra HSD
                 }
             }
 
@@ -836,17 +838,17 @@ public class GiftBoxHandler {
 
             int itemBlackGoku = itemList[Util.nextInt(0, itemList.length - 1)];
             Item it = ItemService.gI().createNewItem((short) itemBlackGoku);
-            it.itemOptions.add(new ItemOption(50, Util.nextInt(1, 16))); //
-            it.itemOptions.add(new ItemOption(77, Util.nextInt(1, 17))); // 
-            it.itemOptions.add(new ItemOption(103, Util.nextInt(1, 15))); // 
-            it.itemOptions.add(new ItemOption(95, Util.nextInt(1, 5))); //
-            it.itemOptions.add(new ItemOption(96, Util.nextInt(1, 5))); // 
+            it.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, Util.nextInt(1, 16))); //
+            it.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, Util.nextInt(1, 17))); // 
+            it.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, Util.nextInt(1, 15))); // 
+            it.itemOptions.add(new ItemOption(ConstOption.HUT_HP, Util.nextInt(1, 5))); //
+            it.itemOptions.add(new ItemOption(ConstOption.HUT_KI, Util.nextInt(1, 5))); // 
 
             int[] options = {94, 97, 108};
             int randomOption = options[Util.nextInt(0, options.length - 1)];
             it.itemOptions.add(new ItemOption(randomOption, Util.nextInt(3, 5)));
             if (Util.isTrue(98, 100)) {
-                it.itemOptions.add(new ItemOption(93, 5));
+                it.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 5));
             }
             // Cập nhật túi đồ
             InventoryService.gI().subQuantityItemsBag(pl, item, 1); // Trừ 1 Item Box
@@ -864,17 +866,17 @@ public class GiftBoxHandler {
 
             int itemBlackGoku = itemList[Util.nextInt(0, itemList.length - 1)];
             Item it = ItemService.gI().createNewItem((short) itemBlackGoku);
-            it.itemOptions.add(new ItemOption(50, Util.nextInt(1, 16))); //
-            it.itemOptions.add(new ItemOption(77, Util.nextInt(1, 17))); // 
-            it.itemOptions.add(new ItemOption(103, Util.nextInt(1, 15))); // 
-            it.itemOptions.add(new ItemOption(95, Util.nextInt(1, 5))); //
-            it.itemOptions.add(new ItemOption(96, Util.nextInt(1, 5))); // 
+            it.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, Util.nextInt(1, 16))); //
+            it.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, Util.nextInt(1, 17))); // 
+            it.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, Util.nextInt(1, 15))); // 
+            it.itemOptions.add(new ItemOption(ConstOption.HUT_HP, Util.nextInt(1, 5))); //
+            it.itemOptions.add(new ItemOption(ConstOption.HUT_KI, Util.nextInt(1, 5))); // 
 
             int[] options = {94, 97, 108};
             int randomOption = options[Util.nextInt(0, options.length - 1)];
             it.itemOptions.add(new ItemOption(randomOption, Util.nextInt(3, 5)));
             if (Util.isTrue(100, 100)) {
-                it.itemOptions.add(new ItemOption(93, 7));
+                it.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 7));
             }
             // Cập nhật túi đồ
             InventoryService.gI().subQuantityItemsBag(pl, item, 1); // Trừ 1 Item Box
@@ -898,17 +900,17 @@ public class GiftBoxHandler {
             Item it = ItemService.gI().createNewItem((short) itemBlackGoku);
 
             // Thêm các item options cố định
-            it.itemOptions.add(new ItemOption(50, 11)); // Option 50 = 11
-            it.itemOptions.add(new ItemOption(77, 13)); // Option 77 = 13
-            it.itemOptions.add(new ItemOption(103, 13)); // Option 103 = 13        
+            it.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 11)); // Option 50 = 11
+            it.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 13)); // Option 77 = 13
+            it.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 13)); // Option 103 = 13        
 
             int[] options = {94, 97, 108}; // Mảng chứa các option
             int randomOption = options[Util.nextInt(0, options.length - 1)]; // Chọn ngẫu nhiên một option từ mảng
             it.itemOptions.add(new ItemOption(randomOption, Util.nextInt(3, 5))); // Thêm option ngẫu nhiên
             if (Util.isTrue(98, 100)) {
-                it.itemOptions.add(new ItemOption(93, Util.nextInt(1, 3))); // 90% ra HSD (1-3 ngày)
+                it.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, Util.nextInt(1, 3))); // 90% ra HSD (1-3 ngày)
             } else {
-                it.itemOptions.add(new ItemOption(73, 0)); // 5% không ra HSD
+                it.itemOptions.add(new ItemOption(ConstOption.HSD_GIO, 0)); // 5% không ra HSD
             }
             InventoryService.gI().subQuantityItemsBag(pl, item, 1); // Trừ 1 Item Box
             InventoryService.gI().addItemBag(pl, it); // Thêm item vào túi
@@ -928,16 +930,16 @@ public class GiftBoxHandler {
 
             // Tạo vật phẩm
             Item it = ItemService.gI().createNewItem((short) itemBlackGoku);
-            it.itemOptions.add(new ItemOption(50, Util.nextInt(10, 20)));
+            it.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, Util.nextInt(10, 20)));
             it.itemOptions.add(new ItemOption(80, Util.nextInt(30, 50)));
-            it.itemOptions.add(new ItemOption(103, Util.nextInt(10, 20)));
-            it.itemOptions.add(new ItemOption(106, 1));
+            it.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, Util.nextInt(10, 20)));
+            it.itemOptions.add(new ItemOption(ConstOption.KHONG_LANH, 1));
 
             // 95% ra HSD 1-3 ngày, 5% ra vĩnh viễn
             if (Util.isTrue(95, 100)) {
-                it.itemOptions.add(new ItemOption(93, Util.nextInt(1, 3))); // 95% ra option 93
+                it.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, Util.nextInt(1, 3))); // 95% ra option 93
             } else {
-                it.itemOptions.add(new ItemOption(73, 0)); // 5% ra option 73
+                it.itemOptions.add(new ItemOption(ConstOption.HSD_GIO, 0)); // 5% ra option 73
             }
             // Cập nhật túi đồ
             InventoryService.gI().subQuantityItemsBag(pl, item, 1); // Trừ 1 Item Box

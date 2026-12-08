@@ -1,5 +1,7 @@
 package nro.services.func.useitem;
 
+
+import nro.consts.ConstOption;
 import nro.models.boss.Boss;
 import nro.models.boss.Boss_mini.SoiHecQuyn;
 import nro.services.shenron.SummonDragon;
@@ -145,8 +147,8 @@ public class ConsumableHandler {
         short[] icon = new short[2];
         icon[0] = item.template.iconID;
         pl.inventory.gold += Util.nextInt(gold[0][0], gold[0][1]);
-        if (pl.inventory.gold > Inventory.LIMIT_GOLD) {
-            pl.inventory.gold = Inventory.LIMIT_GOLD;
+        if (pl.inventory.gold > pl.inventory.getLimitGold()) {
+            pl.inventory.gold = pl.inventory.getLimitGold();
         }
         Service.gI().LogicEffect(pl, 62, 1, -1, 1, 1, 15000);
         Service.gI().LogicEffect(pl, 63, 1, -1, 1, 1, 5000);
@@ -173,8 +175,8 @@ public class ConsumableHandler {
         short[] icon = new short[2];
         icon[0] = item.template.iconID;
         pl.inventory.gold += Util.nextInt(gold[0][0], gold[0][1]);
-        if (pl.inventory.gold > Inventory.LIMIT_GOLD) {
-            pl.inventory.gold = Inventory.LIMIT_GOLD;
+        if (pl.inventory.gold > pl.inventory.getLimitGold()) {
+            pl.inventory.gold = pl.inventory.getLimitGold();
         }
         Service.gI().LogicEffect(pl, 62, 1, -1, 1, 1, 15000);
         Service.gI().LogicEffect(pl, 63, 1, -1, 1, 1, 5000);
@@ -221,13 +223,13 @@ public class ConsumableHandler {
             int ki = randomInRange(20, 30);
             int khongthegiaodich = randomInRange(0, 0);
 
-            newItem.itemOptions.add(new ItemOption(50, dame));
-            newItem.itemOptions.add(new ItemOption(77, hp));
-            newItem.itemOptions.add(new ItemOption(103, ki));
-            newItem.itemOptions.add(new ItemOption(30, khongthegiaodich));
+            newItem.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, dame));
+            newItem.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, hp));
+            newItem.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, ki));
+            newItem.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, khongthegiaodich));
 
             int randomOption = (int) (Math.random() * 100);
-            newItem.itemOptions.add(new ItemOption(93, randomOption < 0.5 ? 0 : 15));
+            newItem.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, randomOption < 0.5 ? 0 : 15));
 
             InventoryService.gI().addItemBag(player, newItem);
             InventoryService.gI().subQuantityItemsBag(player, itemused, 1);
@@ -269,12 +271,12 @@ public class ConsumableHandler {
             int ki = randomInRange(20, 25);
             int khongthegiaodich = 0;
 
-            newItem.itemOptions.add(new ItemOption(50, dame));
-            newItem.itemOptions.add(new ItemOption(77, hp));
-            newItem.itemOptions.add(new ItemOption(103, ki));
+            newItem.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, dame));
+            newItem.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, hp));
+            newItem.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, ki));
             newItem.itemOptions.add(new ItemOption(210, 4));
-            newItem.itemOptions.add(new ItemOption(30, khongthegiaodich));
-            newItem.itemOptions.add(new ItemOption(93, Math.random() < 0.5 ? 0 : 15));
+            newItem.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, khongthegiaodich));
+            newItem.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, Math.random() < 0.5 ? 0 : 15));
 
             InventoryService.gI().addItemBag(player, newItem);
             InventoryService.gI().subQuantityItemsBag(player, itemused, 1);
@@ -593,7 +595,7 @@ public class ConsumableHandler {
                             short idItem = 459; // Item 459
                             Item it = ItemService.gI().createNewItem(idItem);
                             it.itemOptions.add(new Item.ItemOption(112, 80));
-                            it.itemOptions.add(new Item.ItemOption(93, 90));
+                            it.itemOptions.add(new Item.ItemOption(ConstOption.HSD_NGAY, 90));
                             it.itemOptions.add(new Item.ItemOption(20, Util.nextInt(10000)));
                             if (InventoryService.gI().getCountEmptyBag(pl) > 0) {
                                 InventoryService.gI().addItemBag(pl, it);

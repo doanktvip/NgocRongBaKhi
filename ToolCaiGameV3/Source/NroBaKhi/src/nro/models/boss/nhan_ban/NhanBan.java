@@ -1,6 +1,8 @@
 package nro.models.boss.nhan_ban;
 
 
+
+import nro.consts.ConstOption;
 import nro.models.boss.Boss;
 import nro.models.boss.BossData;
 import nro.models.boss.Boss_Manager.BossManager;
@@ -34,8 +36,8 @@ public class NhanBan extends Boss {
     public void reward(Player plKill) {
         ItemMap it = new ItemMap(zone, 638, 1, this.location.x, this.location.y, plKill.id);
         it.options.clear();
-        it.options.add(new Item.ItemOption(93, 30));
-        it.options.add(new Item.ItemOption(30, 0));
+        it.options.add(new Item.ItemOption(ConstOption.HSD_NGAY, 30));
+        it.options.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
         Service.gI().dropItemMap(this.zone, it);
     }
 

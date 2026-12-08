@@ -1,5 +1,7 @@
 package nro.models.npc.list;
 
+
+import nro.consts.ConstOption;
 import nro.models.boss.BossID;
 import nro.consts.ConstNpc;
 import nro.models.item.Item;
@@ -67,8 +69,8 @@ public class Karin extends Npc {
                 if (player.winSTT && !Util.isAfterMidnight(player.lastTimeWinSTT)) {
                     int itemId = player.nPoint.power < 1_000_000_000 ? 727 : 728;
                     Item item = ItemService.gI().createNewItem(((short) itemId));
-                    item.itemOptions.add(new Item.ItemOption(30, 0));
-                    item.itemOptions.add(new Item.ItemOption(93, 1));
+                    item.itemOptions.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
+                    item.itemOptions.add(new Item.ItemOption(ConstOption.HSD_NGAY, 1));
                     if (InventoryService.gI().getCountEmptyBag(player) > 0) {
                         player.callBossPocolo = false;
                         player.winSTT = false;

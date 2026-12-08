@@ -1,5 +1,7 @@
 package nro.systems.combine;
 
+
+import nro.consts.ConstOption;
 import nro.consts.ConstNpc;
 import nro.models.item.Item;
 import nro.models.item.Item.ItemOption;
@@ -155,7 +157,7 @@ public class EpSaoTrangBi {
             if (optionStar != null) {
                 optionStar.param += 1;
             } else {
-                trangBi.itemOptions.add(new ItemOption(102, 1));
+                trangBi.itemOptions.add(new ItemOption(ConstOption.SAO_PHA_LE, 1));
             }
 
             InventoryService.gI().subQuantityItemsBag(player, daPhaLe, 1);

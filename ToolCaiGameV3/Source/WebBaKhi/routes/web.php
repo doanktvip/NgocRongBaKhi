@@ -121,6 +121,11 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::get('/items/create', [AdminItemController::class, 'create']);
     Router::post('/items', [AdminItemController::class, 'store'], [RateLimitMiddleware::sensitive()]);
     Router::get('/items/search', [AdminItemController::class, 'search']);
+    Router::get('/items/effect/{id}', [AdminItemController::class, 'effectImage']);
+    Router::get('/items/effect-data/{id}', [AdminItemController::class, 'effectData']);
+    Router::get('/items/flag-bag/{id}', [AdminItemController::class, 'flagBag']);
+    Router::get('/items/img-by-name/{name}', [AdminItemController::class, 'imgByName']);
+    Router::get('/items/img-by-name-meta/{name}', [AdminItemController::class, 'imgByNameMeta']);
     Router::get('/items/part-preview', [AdminItemController::class, 'partPreview']);
     Router::get('/items/icon/{zoom}/{id}', [AdminItemController::class, 'icon']);
     Router::get('/items/icon-meta/{id}', [AdminItemController::class, 'iconMeta']);

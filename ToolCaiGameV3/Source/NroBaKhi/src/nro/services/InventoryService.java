@@ -1,5 +1,7 @@
 package nro.services;
 
+
+import nro.consts.ConstOption;
 import nro.models.player.equipment.BodySlot;
 import nro.protocol.presenter.InventoryPresenter;
 import nro.models.item.Item;
@@ -618,7 +620,7 @@ public class InventoryService {
         //gold, gem, ruby
         switch (item.template.type) {
             case 9:
-                if (player.inventory.gold + item.quantity <= Inventory.LIMIT_GOLD) {
+                if (player.inventory.gold + item.quantity <= player.inventory.getLimitGold()) {
                     if (player.effectSkill.isChibi && player.typeChibi == 0) {
                         player.inventory.gold += item.quantity;
                     }
@@ -689,7 +691,7 @@ public class InventoryService {
 
     public boolean addItemList(List<Item> items, Item itemAdd) {
         if (itemAdd.itemOptions.isEmpty()) {
-            itemAdd.itemOptions.add(new Item.ItemOption(73, 0));
+            itemAdd.itemOptions.add(new Item.ItemOption(ConstOption.HSD_GIO, 0));
         }
 
         int[] idParam = isItemIncrementalOption(itemAdd);
@@ -1072,7 +1074,7 @@ public class InventoryService {
                 if (randomValue <= 0.99) {
                     int[] validParams = {3, 7, 15, 21};
                     int selectedParam = validParams[(int) (Math.random() * validParams.length)];
-                    item.itemOptions.add(new Item.ItemOption(93, selectedParam));
+                    item.itemOptions.add(new Item.ItemOption(ConstOption.HSD_NGAY, selectedParam));
                 }
                 break;
             }

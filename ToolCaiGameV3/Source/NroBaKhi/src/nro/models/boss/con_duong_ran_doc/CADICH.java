@@ -1,6 +1,8 @@
 package nro.models.boss.con_duong_ran_doc;
 
 
+
+import nro.consts.ConstOption;
 import nro.models.boss.Boss;
 import nro.models.boss.BossData;
 import nro.models.boss.BossID;
@@ -60,7 +62,7 @@ public class CADICH extends Boss {
             ItemMap it = new ItemMap(this.zone, 459, 1, this.location.x, this.zone.map.yPhysicInTop(this.location.x,
                     this.location.y - 24), plKill.id);
             it.options.add(new Item.ItemOption(112, 80));
-            it.options.add(new Item.ItemOption(93, 90));
+            it.options.add(new Item.ItemOption(ConstOption.HSD_NGAY, 90));
             it.options.add(new Item.ItemOption(20, Util.nextInt(10000)));
             Service.gI().dropItemMap(this.zone, it);
             ItemMap it2 = new ItemMap(this.zone, 706, 1, this.location.x, this.zone.map.yPhysicInTop(this.location.x,

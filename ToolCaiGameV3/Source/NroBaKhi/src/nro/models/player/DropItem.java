@@ -1,5 +1,7 @@
 package nro.models.player;
 
+
+import nro.consts.ConstOption;
 import java.util.ArrayList;
 import java.util.List;
 import nro.models.item.Item;
@@ -42,8 +44,8 @@ public class DropItem {
             int x = Util.nextInt(100, zone.map.mapWidth - 100);
             int y = zone.map.yPhysicInTop(x, 100);
             ItemMap it = new ItemMap(zone, 726, 1, x, y, player.id);
-            it.options.add(new Item.ItemOption(30, 0));
-            it.options.add(new Item.ItemOption(93, 1));
+            it.options.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
+            it.options.add(new Item.ItemOption(ConstOption.HSD_NGAY, 1));
             Service.gI().dropItemMapForMe(player, it);
         }
     }
@@ -191,10 +193,10 @@ public class DropItem {
         }
 
         /**
-         * Rơi trang bị Thần Linh (Cấp độ ConstItem.CAP_DO_THAN_LINH = 13).
+         * Rơi trang bị Thần Linh (Cấp độ ConstItem.DAU_THAN_CAP_1_13 = 13).
          */
         public DropBuilder thanLinh() {
-            return equipment(ConstItem.CAP_DO_THAN_LINH);
+            return equipment(ConstItem.DAU_THAN_CAP_1_13);
         }
 
         /**
@@ -521,10 +523,10 @@ public class DropItem {
         }
 
         /**
-         * Rơi trang bị Thần Linh (Cấp độ ConstItem.CAP_DO_THAN_LINH = 13).
+         * Rơi trang bị Thần Linh (Cấp độ ConstItem.DAU_THAN_CAP_1_13 = 13).
          */
         public PickOneBuilder thanLinh() {
-            return equipment(ConstItem.CAP_DO_THAN_LINH);
+            return equipment(ConstItem.DAU_THAN_CAP_1_13);
         }
 
         public PickOneBuilder equipment(int minLevel, int maxLevel) {

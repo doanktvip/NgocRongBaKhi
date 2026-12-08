@@ -1,5 +1,7 @@
 package nro.systems.combine;
 
+
+import nro.consts.ConstOption;
 import nro.consts.ConstFont;
 import nro.consts.ConstNpc;
 import nro.models.item.Item;
@@ -59,7 +61,7 @@ public class PhanRaSach {
         }
         InventoryService.gI().subQuantityItemsBag(player, sachTuyetKy, 1);
         Item cuonSachCu = ItemService.gI().createNewItem((short) 1283, 5);
-        cuonSachCu.itemOptions.add(new Item.ItemOption(30, 0));
+        cuonSachCu.itemOptions.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
         InventoryService.gI().addItemBag(player, cuonSachCu);
         CombineService.gI().sendEffectSuccessCombine(player);
         Service.gI().sendMoney(player);

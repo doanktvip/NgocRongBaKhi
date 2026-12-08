@@ -1,5 +1,7 @@
 package nro.services;
 
+
+import nro.consts.ConstOption;
 import nro.server.managers.GiftCodeManager;
 import nro.models.player.system.GiftCode;
 import nro.models.item.Item;
@@ -70,7 +72,7 @@ public class GiftCodeService {
                             if (itemGift.template.type == 0 || itemGift.template.type == 1 || itemGift.template.type == 2 || itemGift.template.type == 3
                                     || itemGift.template.type == 4 || itemGift.template.type == 5) {
                                 if (itemGift.template.id == 457) {
-                                    itemGift.itemOptions.add(new Item.ItemOption(30, 0));
+                                    itemGift.itemOptions.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
                                 } else {
                                     itemGift.itemOptions = giftcode.option.get(key);
                                     itemGift.quantity = quantity;

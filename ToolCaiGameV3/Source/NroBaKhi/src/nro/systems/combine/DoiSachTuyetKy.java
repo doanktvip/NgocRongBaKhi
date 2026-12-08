@@ -1,5 +1,7 @@
 package nro.systems.combine;
 
+
+import nro.consts.ConstOption;
 import nro.consts.ConstFont;
 import nro.consts.ConstNpc;
 import nro.models.item.Item;
@@ -147,7 +149,7 @@ public class DoiSachTuyetKy {
         }
 
         sach.itemOptions.add(new Item.ItemOption(21, 40));
-        sach.itemOptions.add(new Item.ItemOption(30, 0));
+        sach.itemOptions.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
         sach.itemOptions.add(new Item.ItemOption(87, 0));
         sach.itemOptions.add(new Item.ItemOption(219, 5));
         sach.itemOptions.add(new Item.ItemOption(212, 1000));

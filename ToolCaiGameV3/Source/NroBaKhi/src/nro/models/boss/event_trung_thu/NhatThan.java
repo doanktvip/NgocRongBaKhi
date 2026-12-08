@@ -1,6 +1,8 @@
 package nro.models.boss.event_trung_thu;
 
 
+
+import nro.consts.ConstOption;
 import nro.models.boss.Boss;
 import nro.models.boss.BossesData;
 import nro.models.boss.BossID;
@@ -44,13 +46,13 @@ public class NhatThan extends Boss {
         if (playerReward.isPl() && !isReward && this.zone != null) {
             ItemMap it = new ItemMap(this.zone, 2124, 1, this.location.x, this.zone.map.yPhysicInTop(this.location.x,
                     this.location.y - 24), playerReward.id);
-            it.options.add(new Item.ItemOption(77, Util.nextInt(10, 20)));
-            it.options.add(new Item.ItemOption(103, Util.nextInt(10, 20)));
-            it.options.add(new Item.ItemOption(50, Util.nextInt(10, 20)));
-            it.options.add(new Item.ItemOption(94, Util.nextInt(1, 10)));
-            it.options.add(new Item.ItemOption(14, Util.nextInt(1, 10)));
+            it.options.add(new Item.ItemOption(ConstOption.HP_PERCENT, Util.nextInt(10, 20)));
+            it.options.add(new Item.ItemOption(ConstOption.KI_PERCENT, Util.nextInt(10, 20)));
+            it.options.add(new Item.ItemOption(ConstOption.SUC_DANH_PERCENT, Util.nextInt(10, 20)));
+            it.options.add(new Item.ItemOption(ConstOption.GIAP_PERCENT, Util.nextInt(1, 10)));
+            it.options.add(new Item.ItemOption(ConstOption.CHI_MANG_PERCENT, Util.nextInt(1, 10)));
             it.options.add(new Item.ItemOption(154, 0));
-            it.options.add(new Item.ItemOption(93, Util.nextInt(1, 15)));
+            it.options.add(new Item.ItemOption(ConstOption.HSD_NGAY, Util.nextInt(1, 15)));
             Service.gI().dropItemMap(this.zone, it);
             isReward = true;
             lastTimeReward = System.currentTimeMillis();

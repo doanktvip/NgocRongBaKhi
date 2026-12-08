@@ -160,6 +160,16 @@ class AdminItemController extends Controller
         $itemId    = ctype_digit($id) ? (int) $id : -1;
         $type      = (int) Request::post('type', -1);
         $level     = (int) Request::post('level', -1);
+        $partRaw   = Request::post('part', null);
+        $part      = ($partRaw !== null && $partRaw !== '') ? (int) $partRaw : null;
+        $nameRaw   = Request::post('name', null);
+        $name      = ($nameRaw !== null && trim((string) $nameRaw) !== '') ? trim((string) $nameRaw) : null;
+        $iconRaw   = Request::post('icon_id', null);
+        $iconId    = ($iconRaw !== null && $iconRaw !== '') ? (int) $iconRaw : null;
+        $descRaw   = Request::post('description', null);
+        $description = $descRaw !== null ? trim((string) $descRaw) : null;
+        $upRaw     = Request::post('is_up_to_up', null);
+        $isUpToUp  = ($upRaw !== null && $upRaw !== '') ? ((int) $upRaw ? 1 : 0) : null;
         $returnUrl = (string) Request::post('return_url', '/admin/items');
         if (!str_starts_with($returnUrl, '/admin/items')) {
             $returnUrl = '/admin/items';
@@ -177,7 +187,7 @@ class AdminItemController extends Controller
             return;
         }
 
-        AdminItemRepository::quickUpdate($itemId, $type, $level);
+        AdminItemRepository::quickUpdate($itemId, $type, $level, $part, $name, $iconId, $description, $isUpToUp);
         Logger::warning('Admin cập nhật nhanh vật phẩm', [
             'item_id' => $itemId,
             'type'    => $type,
@@ -299,6 +309,137 @@ class AdminItemController extends Controller
         $this->redirect('/admin/items/' . $itemId . '/edit#options');
     }
 
+    public function imgByName(string $name): void
+    {
+        $safe = preg_replace('/[^a-zA-Z0-9_\-]/', '', $name);
+        if ($safe === '') {
+            http_response_code(404);
+            return;
+        }
+        $reqZoom = (string) ($_GET['zoom'] ?? 'x4');
+        if (!in_array($reqZoom, ['x1', 'x2', 'x3', 'x4'], true)) {
+            $reqZoom = 'x4';
+        }
+        $baseDir = dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'NroBaKhi' . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'img_by_name' . DIRECTORY_SEPARATOR . $reqZoom;
+        foreach (['mount_' . $safe . '_0.png', 'mount_' . $safe . '_1.png', $safe . '.png', 'mount_' . $safe . '.png'] as $fname) {
+            $filePath = $baseDir . DIRECTORY_SEPARATOR . $fname;
+            if (is_file($filePath)) {
+                header('Content-Type: image/png');
+                header('Cache-Control: public, max-age=86400');
+                readfile($filePath);
+                return;
+            }
+        }
+        http_response_code(404);
+    }
+
+    public function imgByNameMeta(string $name): void
+    {
+        $safe = preg_replace('/[^a-zA-Z0-9_\-]/', '', $name);
+        if ($safe === '') {
+            $this->json(['ok' => false, 'n_frame' => 4]);
+            return;
+        }
+        $pdo = \App\Core\Database::getInstance();
+        $stmt = $pdo->prepare('SELECT n_frame FROM img_by_name WHERE name IN (?, ?, ?) LIMIT 1');
+        $stmt->execute(['mount_' . $safe . '_0', 'mount_' . $safe . '_1', $safe]);
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        $nFrame = $row ? max(1, (int) $row['n_frame']) : 4;
+        $this->json(['ok' => true, 'n_frame' => $nFrame]);
+    }
+
+    public function effectData(string $id): void
+    {
+        $effectId = ctype_digit($id) ? (int) $id : -1;
+        if ($effectId <= 0) {
+            $this->json(['ok' => false, 'message' => 'Invalid effect id'], 404);
+            return;
+        }
+        $filePath = dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'NroBaKhi' . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'effdata' . DIRECTORY_SEPARATOR . 'DataEffect_' . $effectId;
+        if (!is_file($filePath)) {
+            $this->json(['ok' => false, 'message' => 'Not found'], 404);
+            return;
+        }
+        $bin = file_get_contents($filePath);
+        if ($bin === false || strlen($bin) < 3) {
+            $this->json(['ok' => false, 'message' => 'Invalid binary'], 500);
+            return;
+        }
+
+        $pos = 0;
+        $len = strlen($bin);
+        $readByte = static function () use ($bin, &$pos, $len): int {
+            if ($pos >= $len) return 0;
+            $v = ord($bin[$pos++]);
+            return $v > 127 ? $v - 256 : $v;
+        };
+        $readUByte = static function () use ($bin, &$pos, $len): int {
+            if ($pos >= $len) return 0;
+            return ord($bin[$pos++]);
+        };
+        $readShort = static function () use ($bin, &$pos, $len): int {
+            if ($pos + 1 >= $len) return 0;
+            $v = (ord($bin[$pos]) << 8) | ord($bin[$pos + 1]);
+            $pos += 2;
+            return $v > 32767 ? $v - 65536 : $v;
+        };
+
+        $imgCount = $readUByte();
+        $imgInfo = [];
+        for ($i = 0; $i < $imgCount; $i++) {
+            $imgId = $readByte();
+            $imgInfo[$imgId] = [
+                'id' => $imgId,
+                'x0' => $readUByte(),
+                'y0' => $readUByte(),
+                'w'  => $readUByte(),
+                'h'  => $readUByte(),
+            ];
+        }
+
+        $frameCount = $readShort();
+        $frames = [];
+        for ($j = 0; $j < $frameCount; $j++) {
+            $partCount = $readUByte();
+            $parts = [];
+            for ($k = 0; $k < $partCount; $k++) {
+                $parts[] = [
+                    'dx'    => $readShort(),
+                    'dy'    => $readShort(),
+                    'idImg' => $readByte(),
+                ];
+            }
+            $frames[] = $parts;
+        }
+
+        $this->json([
+            'ok'      => true,
+            'imgInfo' => $imgInfo,
+            'frames'  => $frames,
+        ]);
+    }
+
+    public function effectImage(string $id): void
+    {
+        $effectId = ctype_digit($id) ? (int) $id : -1;
+        if ($effectId <= 0) {
+            http_response_code(404);
+            return;
+        }
+        $reqZoom = (string) ($_GET['zoom'] ?? 'x4');
+        if (!in_array($reqZoom, ['x1', 'x2', 'x3', 'x4'], true)) {
+            $reqZoom = 'x4';
+        }
+        $filePath = dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'NroBaKhi' . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'effect' . DIRECTORY_SEPARATOR . $reqZoom . DIRECTORY_SEPARATOR . 'ImgEffect_' . $effectId . '.png';
+        if (is_file($filePath)) {
+            header('Content-Type: image/png');
+            header('Cache-Control: public, max-age=86400');
+            readfile($filePath);
+            return;
+        }
+        http_response_code(404);
+    }
+
     public function icon(string $zoom, string $id): void
     {
         if (!GameIconService::isValidZoom($zoom) || !ctype_digit($id)) {
@@ -363,6 +504,42 @@ class AdminItemController extends Controller
             'item'    => $item,
             'options' => AdminItemRepository::getOptionsForItem($itemId),
         ]);
+    }
+
+    public function flagBag(string $id): void
+    {
+        try {
+            $bagId = (int) $id;
+            $row = AdminItemRepository::findFlagBag($bagId);
+            if (!$row) {
+                $this->json(['error' => 'Not found'], 404);
+                return;
+            }
+
+            $raw = (string) ($row['icon_data'] ?? '');
+            $parts = preg_split('/[\s,]+/', trim($raw)) ?: [];
+            $frames = [];
+            foreach ($parts as $p) {
+                if ($p !== '' && is_numeric($p)) {
+                    $val = (int) $p;
+                    if ($val >= 0) {
+                        $frames[] = $val;
+                    }
+                }
+            }
+            if (empty($frames) && (int) ($row['icon_id'] ?? -1) >= 0) {
+                $frames[] = (int) $row['icon_id'];
+            }
+
+            $this->json([
+                'id'      => (int) $row['id'],
+                'name'    => (string) $row['name'],
+                'icon_id' => (int) $row['icon_id'],
+                'frames'  => $frames,
+            ]);
+        } catch (\Throwable $e) {
+            $this->json(['error' => $e->getMessage()], 500);
+        }
     }
 
     public function partPreview(): void

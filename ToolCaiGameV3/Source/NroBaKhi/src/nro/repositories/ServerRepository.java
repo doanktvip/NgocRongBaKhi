@@ -56,7 +56,7 @@ public class ServerRepository implements IServerRepository {
 
     @Override
     public ServerInfo findById(int serverId) {
-        String sql = "SELECT id, name, ip, port, admin_api_host, admin_api_port, exp_rate, max_player, is_active, is_maintenance "
+        String sql = "SELECT id, name, ip, port, exp_rate, max_player, is_active, is_maintenance "
                 + "FROM servers WHERE id = ? LIMIT 1";
         try (Connection con = LocalManager.getCommonConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -68,8 +68,8 @@ public class ServerRepository implements IServerRepository {
                             rs.getString("name"),
                             rs.getString("ip"),
                             rs.getInt("port"),
-                            rs.getString("admin_api_host"),
-                            rs.getInt("admin_api_port"),
+                            "127.0.0.1",
+                            14446,
                             rs.getInt("exp_rate"),
                             rs.getInt("max_player"),
                             rs.getBoolean("is_active"),

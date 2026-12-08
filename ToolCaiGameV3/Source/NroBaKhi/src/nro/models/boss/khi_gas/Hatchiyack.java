@@ -1,4 +1,6 @@
 package nro.models.boss.khi_gas;
+
+import nro.consts.ConstOption;
 import nro.models.boss.Boss;
 import nro.models.boss.BossData;
 import nro.models.boss.BossID;
@@ -109,12 +111,12 @@ public class Hatchiyack extends Boss {
         }
 
         int hsd = Util.nextInt(3, ParamMax);
-        it.options.add(new Item.ItemOption(50, ParamMax + Util.nextInt(8, 11)));
-        it.options.add(new Item.ItemOption(77, ParamMax + Util.nextInt(8, 11)));
-        it.options.add(new Item.ItemOption(103, ParamMax + Util.nextInt(8, 11)));
-        it.options.add(new Item.ItemOption(5, ParamMax + Util.nextInt(0, 3)));
-        it.options.add(new Item.ItemOption(93, hsd > 21 ? 21 : hsd));
-        it.options.add(new Item.ItemOption(30, 0));
+        it.options.add(new Item.ItemOption(ConstOption.SUC_DANH_PERCENT, ParamMax + Util.nextInt(8, 11)));
+        it.options.add(new Item.ItemOption(ConstOption.HP_PERCENT, ParamMax + Util.nextInt(8, 11)));
+        it.options.add(new Item.ItemOption(ConstOption.KI_PERCENT, ParamMax + Util.nextInt(8, 11)));
+        it.options.add(new Item.ItemOption(ConstOption.SUC_DANH_CHI_MANG_PERCENT, ParamMax + Util.nextInt(0, 3)));
+        it.options.add(new Item.ItemOption(ConstOption.HSD_NGAY, hsd > 21 ? 21 : hsd));
+        it.options.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
         Service.gI().dropItemMap(this.zone, it);
     }
 

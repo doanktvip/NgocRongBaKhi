@@ -1,5 +1,7 @@
 package nro.models.npc.list;
 
+
+import nro.consts.ConstOption;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import nro.consts.ConstNpc;
@@ -80,7 +82,7 @@ public class BoMong extends Npc {
                             player.inventory.gem += 10000;
                             Item item457 = ItemService.gI().createNewItem((short) 457);
                             item457.quantity = 100;
-                            item457.itemOptions.add(new Item.ItemOption(30, 0));
+                            item457.itemOptions.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
                             InventoryService.gI().addItemBag(player, item457);
                             PlayerService.gI().sendInfoHpMpMoney(player);
                             InventoryService.gI().sendItemBags(player);

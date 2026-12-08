@@ -1,5 +1,7 @@
 package nro.services;
 
+
+import nro.consts.ConstOption;
 import nro.consts.ConstAchievement;
 import nro.models.item.Item;
 import nro.models.player.Inventory;
@@ -708,9 +710,9 @@ public class ShopService {
         if (is.tabShop.id == 49) {
             Item item = ItemService.gI().createItemFromItemShop(is);
             if (Util.isTrue(5, 100)) {
-                item.itemOptions.add(new ItemOption(73, 0)); // HSD vĩnh viễn
+                item.itemOptions.add(new ItemOption(ConstOption.HSD_GIO, 0)); // HSD vĩnh viễn
             } else {
-                item.itemOptions.add(new ItemOption(93, Util.nextInt(3, 7))); // HSD 3-7 ngày
+                item.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, Util.nextInt(3, 7))); // HSD 3-7 ngày
             }
             InventoryService.gI().addItemBag(player, item);
             InventoryService.gI().sendItemBags(player);
@@ -1109,7 +1111,7 @@ public class ShopService {
                 }
                 long totalCost = (long) unitCost * quantity;
 
-                if (totalCost < 0 || pl.inventory.gold + totalCost > Inventory.LIMIT_GOLD) {
+                if (totalCost < 0 || pl.inventory.gold + totalCost > pl.inventory.getLimitGold()) {
                     Service.gI().sendThongBao(pl, "Vàng sau khi bán vượt quá giới hạn");
                     return;
                 }
@@ -1286,9 +1288,9 @@ public class ShopService {
                 }
             }
         } else {
-            itemoptions.add(new ItemOption(73, (short) 0));
+            itemoptions.add(new ItemOption(ConstOption.HSD_GIO, (short) 0));
         }
-        itemoptions.add(new ItemOption(30, (short) 0));
+        itemoptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, (short) 0));
         item.itemOptions.clear();
         item.itemOptions.addAll(itemoptions);
         InventoryService.gI().addItemBag(player, item);

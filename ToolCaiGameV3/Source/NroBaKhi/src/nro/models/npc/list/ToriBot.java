@@ -1,5 +1,7 @@
 package nro.models.npc.list;
 
+
+import nro.consts.ConstOption;
 import nro.models.item.Item;
 import nro.models.item.Item.ItemOption;
 import nro.models.npc.Npc;
@@ -162,22 +164,22 @@ public class ToriBot extends Npc {
         Item coupon = ItemService.gI().createNewItem((short) 459, 10);
 
         Item mount = ItemService.gI().createNewItem((short) 1252);
-        mount.itemOptions.add(new ItemOption(50, 10));
-        mount.itemOptions.add(new ItemOption(77, 10));
-        mount.itemOptions.add(new ItemOption(103, 10));
-        mount.itemOptions.add(new ItemOption(93, 30)); // HSD 30 ngày
+        mount.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 10));
+        mount.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 10));
+        mount.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 10));
+        mount.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 30)); // HSD 30 ngày
 
         Item pet = ItemService.gI().createNewItem((short) 1248);
-        pet.itemOptions.add(new ItemOption(50, 10));
-        pet.itemOptions.add(new ItemOption(77, 10));
-        pet.itemOptions.add(new ItemOption(103, 10));
-        pet.itemOptions.add(new ItemOption(93, 30)); // HSD 30 ngày
+        pet.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 10));
+        pet.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 10));
+        pet.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 10));
+        pet.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 30)); // HSD 30 ngày
 
         Item hammer = ItemService.gI().createNewItem((short) 1256);
-        hammer.itemOptions.add(new ItemOption(50, 10));
-        hammer.itemOptions.add(new ItemOption(77, 10));
-        hammer.itemOptions.add(new ItemOption(103, 10));
-        hammer.itemOptions.add(new ItemOption(93, 30)); // HSD 30 ngày
+        hammer.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 10));
+        hammer.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 10));
+        hammer.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 10));
+        hammer.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 30)); // HSD 30 ngày
 
         Item protectStone = ItemService.gI().createNewItem((short) 987, 5);
 
@@ -211,22 +213,22 @@ public class ToriBot extends Npc {
         Item coupon = ItemService.gI().createNewItem((short) 459, 10);
 
         Item mount = ItemService.gI().createNewItem((short) 1252);
-        mount.itemOptions.add(new ItemOption(50, 12));
-        mount.itemOptions.add(new ItemOption(77, 12));
-        mount.itemOptions.add(new ItemOption(103, 12));
-        mount.itemOptions.add(new ItemOption(93, 30)); // HSD 30 ngày
+        mount.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 12));
+        mount.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 12));
+        mount.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 12));
+        mount.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 30)); // HSD 30 ngày
 
         Item pet = ItemService.gI().createNewItem((short) 1248);
-        pet.itemOptions.add(new ItemOption(50, 12));
-        pet.itemOptions.add(new ItemOption(77, 12));
-        pet.itemOptions.add(new ItemOption(103, 12));
-        pet.itemOptions.add(new ItemOption(93, 30)); // HSD 30 ngày
+        pet.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 12));
+        pet.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 12));
+        pet.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 12));
+        pet.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 30)); // HSD 30 ngày
 
         Item hammer = ItemService.gI().createNewItem((short) 1254);
-        hammer.itemOptions.add(new ItemOption(50, 12));
-        hammer.itemOptions.add(new ItemOption(77, 12));
-        hammer.itemOptions.add(new ItemOption(103, 12));
-        hammer.itemOptions.add(new ItemOption(93, 30)); // HSD 30 ngày
+        hammer.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 12));
+        hammer.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 12));
+        hammer.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 12));
+        hammer.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 30)); // HSD 30 ngày
 
         Item protectStone = ItemService.gI().createNewItem((short) 987, 10);
 
@@ -234,10 +236,10 @@ public class ToriBot extends Npc {
             PetService.gI().createNormalPet(pl);
         }
         Item CaiTrang = ItemService.gI().createNewItem((short) 584);
-        CaiTrang.itemOptions.add(new ItemOption(50, 24));
-        CaiTrang.itemOptions.add(new ItemOption(77, 24));
+        CaiTrang.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 24));
+        CaiTrang.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 24));
         CaiTrang.itemOptions.add(new ItemOption(117, 15));
-        CaiTrang.itemOptions.add(new ItemOption(93, 30)); // HSD 30 ngày
+        CaiTrang.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 30)); // HSD 30 ngày
 
         InventoryService.gI().addItemBag(pl, gold);
         InventoryService.gI().addItemBag(pl, coupon);
@@ -265,19 +267,19 @@ public class ToriBot extends Npc {
         Item coupon = ItemService.gI().createNewItem((short) 459, 10);
 
         Item mount = ItemService.gI().createNewItem((short) 1252);
-        mount.itemOptions.add(new ItemOption(50, 12));
-        mount.itemOptions.add(new ItemOption(77, 12));
-        mount.itemOptions.add(new ItemOption(103, 12));
+        mount.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 12));
+        mount.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 12));
+        mount.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 12));
 
         Item pet = ItemService.gI().createNewItem((short) 1248);
-        pet.itemOptions.add(new ItemOption(50, 12));
-        pet.itemOptions.add(new ItemOption(77, 12));
-        pet.itemOptions.add(new ItemOption(103, 12));
+        pet.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 12));
+        pet.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 12));
+        pet.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 12));
 
         Item hammer = ItemService.gI().createNewItem((short) 1254);
-        hammer.itemOptions.add(new ItemOption(50, 12));
-        hammer.itemOptions.add(new ItemOption(77, 12));
-        hammer.itemOptions.add(new ItemOption(103, 12));
+        hammer.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 12));
+        hammer.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 12));
+        hammer.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 12));
 
         Item protectStone = ItemService.gI().createNewItem((short) 987, 30);
 
@@ -285,12 +287,12 @@ public class ToriBot extends Npc {
             PetService.gI().createNormalPet(pl);
         }
         Item CaiTrang = ItemService.gI().createNewItem((short) 584);
-        CaiTrang.itemOptions.add(new ItemOption(50, 24));
-        CaiTrang.itemOptions.add(new ItemOption(77, 24));
+        CaiTrang.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 24));
+        CaiTrang.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 24));
         CaiTrang.itemOptions.add(new ItemOption(117, 15));
 
         Item capsule = ItemService.gI().createNewItem((short) 1655, 2);
-        capsule.itemOptions.add(new ItemOption(30, 0));
+        capsule.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
         
         Item captainCard = ItemService.gI().createNewItem((short) 956, 10);
 
@@ -326,32 +328,32 @@ public class ToriBot extends Npc {
         Item protectStone = ItemService.gI().createNewItem((short) 987, 50);
 
         Item submarine = ItemService.gI().createNewItem((short) 1554); // tàu ngầm cam 19 vĩnh viễn
-        submarine.itemOptions.add(new ItemOption(50, 15));
-        submarine.itemOptions.add(new ItemOption(77, 15));
-        submarine.itemOptions.add(new ItemOption(103, 15));
-        submarine.itemOptions.add(new ItemOption(14, 10));
+        submarine.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 15));
+        submarine.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 15));
+        submarine.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 15));
+        submarine.itemOptions.add(new ItemOption(ConstOption.CHI_MANG_PERCENT, 10));
 
         Item petDragon = ItemService.gI().createNewItem((short) 1771); // pet rồng nhí vĩnh viễn
-        petDragon.itemOptions.add(new ItemOption(50, 18));
-        petDragon.itemOptions.add(new ItemOption(77, 18));
-        petDragon.itemOptions.add(new ItemOption(5, 18)); // Chí mạng
-        petDragon.itemOptions.add(new ItemOption(14, 10)); // Sức mạnh
+        petDragon.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 18));
+        petDragon.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 18));
+        petDragon.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_CHI_MANG_PERCENT, 18)); // Chí mạng
+        petDragon.itemOptions.add(new ItemOption(ConstOption.CHI_MANG_PERCENT, 10)); // Sức mạnh
         petDragon.itemOptions.add(new ItemOption(236, 15)); // Kháng tất cả
 
         Item hammer = ItemService.gI().createNewItem((short) 1772); // búa vĩnh viễn
-        hammer.itemOptions.add(new ItemOption(50, 15));
-        hammer.itemOptions.add(new ItemOption(77, 15));
-        hammer.itemOptions.add(new ItemOption(103, 15));
+        hammer.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 15));
+        hammer.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 15));
+        hammer.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, 15));
         hammer.itemOptions.add(new ItemOption(236, 15)); // Kháng tất cả
 
         Item CaiTrang = ItemService.gI().createNewItem((short) 1557);
-        CaiTrang.itemOptions.add(new ItemOption(50, 25));
-        CaiTrang.itemOptions.add(new ItemOption(77, 25));
+        CaiTrang.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, 25));
+        CaiTrang.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, 25));
         CaiTrang.itemOptions.add(new ItemOption(117, 25)); // HP
         CaiTrang.itemOptions.add(new ItemOption(236, 25)); // Kháng tất cả
 
         Item capsule = ItemService.gI().createNewItem((short) 1655, 5); // 5 viên capsule kích hoạt
-        capsule.itemOptions.add(new ItemOption(30, 0));
+        capsule.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
 
         Item dragonCard = ItemService.gI().createNewItem((short) 1204, 20); // 20 thẻ rồng thần
 

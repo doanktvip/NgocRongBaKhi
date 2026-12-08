@@ -1,5 +1,7 @@
 package nro.models.mob;
 
+
+import nro.consts.ConstOption;
 import nro.services.InventoryService;
 import nro.services.Service;
 import nro.services.TaskService;
@@ -766,7 +768,7 @@ public class Mob {
                         it.options.add(new Item.ItemOption(opId, 0));
                     }
                 }
-                it.options.add(new Item.ItemOption(30, 0));
+                it.options.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
                 list.add(it);
 
                 //  ChatGlobalService.gI().ThongBaoRoiDo(player, player.name + " vừa nhặt được " + it.itemTemplate.name + " sét kích hoạt tại " + this.zone.map.mapName + " khu " + this.zone.zoneId);
@@ -813,7 +815,7 @@ public class Mob {
                         it.options.add(new Item.ItemOption(opId, 0));
                     }
                 }
-                it.options.add(new Item.ItemOption(30, 0));
+                it.options.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
                 list.add(it);
 
                 //  ChatGlobalService.gI().ThongBaoRoiDo(player, player.name + " vừa nhặt được " + it.itemTemplate.name + " sét kích hoạt tại " + this.zone.map.mapName + " khu " + this.zone.zoneId);

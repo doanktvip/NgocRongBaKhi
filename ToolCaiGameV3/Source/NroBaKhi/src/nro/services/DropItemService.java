@@ -454,7 +454,7 @@ public class DropItemService {
         }
 
         public DropBuilder thanLinh() {
-            return equipment(ConstItem.CAP_DO_THAN_LINH);
+            return equipment(ConstItem.DAU_THAN_CAP_1_13);
         }
 
         public DropBuilder gold(int amount) {

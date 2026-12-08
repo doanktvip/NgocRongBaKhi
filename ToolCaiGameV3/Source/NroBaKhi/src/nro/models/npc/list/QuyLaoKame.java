@@ -1,5 +1,7 @@
 package nro.models.npc.list;
 
+
+import nro.consts.ConstOption;
 import nro.consts.ConstNpc;
 import nro.models.item.Item;
 import nro.models.map.phoban.BanDoKhoBau;
@@ -575,30 +577,30 @@ public class QuyLaoKame extends Npc {
 
     private List<Item.ItemOption> getPetBackpackOptions(int itemId) {
         List<Item.ItemOption> options = new ArrayList<>();
-        options.add(new Item.ItemOption(73, 0));
+        options.add(new Item.ItemOption(ConstOption.HSD_GIO, 0));
 
         switch (itemId) {
             case 1360:
-                options.add(new Item.ItemOption(77, 13));
-                options.add(new Item.ItemOption(103, 13));
-                options.add(new Item.ItemOption(50, 13));
-                options.add(new Item.ItemOption(101, 20));
-                options.add(new Item.ItemOption(30, 1));
-                options.add(new Item.ItemOption(93, 90));
+                options.add(new Item.ItemOption(ConstOption.HP_PERCENT, 13));
+                options.add(new Item.ItemOption(ConstOption.KI_PERCENT, 13));
+                options.add(new Item.ItemOption(ConstOption.SUC_DANH_PERCENT, 13));
+                options.add(new Item.ItemOption(ConstOption.TNSM_PERCENT, 20));
+                options.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));
+                options.add(new Item.ItemOption(ConstOption.HSD_NGAY, 90));
                 break;
             case 1654:
-                options.add(new Item.ItemOption(50, 16));
-                options.add(new Item.ItemOption(77, 15));
-                options.add(new Item.ItemOption(103, 15));
-                options.add(new Item.ItemOption(106, 0));
-                options.add(new Item.ItemOption(30, 1));
-                options.add(new Item.ItemOption(93, 30));
+                options.add(new Item.ItemOption(ConstOption.SUC_DANH_PERCENT, 16));
+                options.add(new Item.ItemOption(ConstOption.HP_PERCENT, 15));
+                options.add(new Item.ItemOption(ConstOption.KI_PERCENT, 15));
+                options.add(new Item.ItemOption(ConstOption.KHONG_LANH, 0));
+                options.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));
+                options.add(new Item.ItemOption(ConstOption.HSD_NGAY, 30));
                 break;
             case 1797:
-                options.add(new Item.ItemOption(50, 25));
-                options.add(new Item.ItemOption(103, 30));
-                options.add(new Item.ItemOption(30, 1));
-                options.add(new Item.ItemOption(93, 90));
+                options.add(new Item.ItemOption(ConstOption.SUC_DANH_PERCENT, 25));
+                options.add(new Item.ItemOption(ConstOption.KI_PERCENT, 30));
+                options.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));
+                options.add(new Item.ItemOption(ConstOption.HSD_NGAY, 90));
                 break;
             default:
                 return null;

@@ -1,5 +1,7 @@
 package nro.services;
 
+
+import nro.consts.ConstOption;
 import nro.consts.ConstMob;
 import nro.consts.ConstNpc;
 import nro.consts.ConstPlayer;
@@ -779,7 +781,7 @@ public class TaskService {
         if (taskId > 0 && taskId < 25) {
             Service.gI().addSMTN(player, (byte) 2, 500L * (taskId + 1), false);
             long goldReward = (taskId < 5) ? 100_000L * (taskId + 1) : 500_000L;
-            player.inventory.gold = Math.min(Inventory.LIMIT_GOLD, player.inventory.gold + goldReward);
+            player.inventory.gold = Math.min(player.inventory.getLimitGold(), player.inventory.gold + goldReward);
             Service.gI().sendMoney(player);
         }
     }
@@ -984,13 +986,13 @@ public class TaskService {
                         cT.itemOptions.add(new Item.ItemOption(24, 0));
                         cT.itemOptions.add(new Item.ItemOption(110, Util.nextInt(118, 126)));
                         cT.itemOptions.add(new Item.ItemOption(110, Util.nextInt(110, 113)));
-                        cT.itemOptions.add(new Item.ItemOption(93, 30));
+                        cT.itemOptions.add(new Item.ItemOption(ConstOption.HSD_NGAY, 30));
                         BadgesTaskService.updateCountBagesTask(player, ConstTaskBadges.NONG_DAN_CHAM_CHI, 1);
                         InventoryService.gI().addItemBag(player, cT);
                         Service.gI().sendThongBao(player, "Bạn nhận được " + cT.template.name);
                     } else {
                         Item bi = ItemService.gI().createNewItem((short) ngocBi);
-                        bi.itemOptions.add(new Item.ItemOption(93, 30));
+                        bi.itemOptions.add(new Item.ItemOption(ConstOption.HSD_NGAY, 30));
                         InventoryService.gI().addItemBag(player, bi);
                         BadgesTaskService.updateCountBagesTask(player, ConstTaskBadges.NONG_DAN_CHAM_CHI, 1);
                         Service.gI().sendThongBao(player, "Bạn nhận được " + bi.template.name);

@@ -212,7 +212,7 @@ public class Input {
 
                             switch (idItemBuff) {
                                 case -1:
-                                    pBuffItem.inventory.gold = Math.min(pBuffItem.inventory.gold + (long) slItemBuff, Inventory.LIMIT_GOLD);
+                                    pBuffItem.inventory.gold = Math.min(pBuffItem.inventory.gold + (long) slItemBuff, pBuffItem.inventory.getLimitGold());
                                     txtBuff += slItemBuff + " vàng\b";
                                     Service.gI().sendMoney(pBuffItem);
                                     ServerLog.logAdmin(pBuffItem.name, slItemBuff);
@@ -495,8 +495,8 @@ public class Input {
                         if (ThoiVang.quantity < sltv) {
                             Service.gI().sendThongBao(player, "Bạn chỉ có " + ThoiVang.quantity + " Thỏi vàng");
                         } else {
-                            if (player.inventory.gold + cost > Inventory.LIMIT_GOLD) {
-                                int slban = (int) ((Inventory.LIMIT_GOLD - player.inventory.gold) / 37000000);
+                            if (player.inventory.gold + cost > player.inventory.getLimitGold()) {
+                                int slban = (int) ((player.inventory.getLimitGold() - player.inventory.gold) / 37000000);
                                 if (slban < 1) {
                                     Service.gI().sendThongBao(player, "Vàng sau khi bán vượt quá giới hạn");
                                 } else if (slban < 2) {

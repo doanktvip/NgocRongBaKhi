@@ -1,5 +1,7 @@
 package nro.services;
 
+
+import nro.consts.ConstOption;
 import nro.models.shop.ky_gui.ConsignItem;
 import nro.models.shop.ky_gui.ConsignShopManager;
 import java.io.IOException;
@@ -221,7 +223,7 @@ public class ConsignShopService {
                 Item it = ItemService.gI().createNewItem(itk.itemId);
                 it.itemOptions.clear();
                 if (itk.options.isEmpty()) {
-                    it.itemOptions.add(new ItemOption(73, 0));
+                    it.itemOptions.add(new ItemOption(ConstOption.HSD_GIO, 0));
                 } else {
                     it.itemOptions.addAll(itk.options);
                 }
@@ -496,7 +498,7 @@ public class ConsignShopService {
                         Item it = ItemService.gI().createNewItem(itk.itemId);
                         it.itemOptions.clear();
                         if (itk.options.isEmpty()) {
-                            it.itemOptions.add(new ItemOption(73, 0));
+                            it.itemOptions.add(new ItemOption(ConstOption.HSD_GIO, 0));
                         } else {
                             it.itemOptions.addAll(itk.options);
                         }
@@ -533,7 +535,7 @@ public class ConsignShopService {
                         Item it = ItemService.gI().createNewItem(itk.itemId);
                         it.itemOptions.clear();
                         if (itk.options.isEmpty()) {
-                            it.itemOptions.add(new ItemOption(73, 0));
+                            it.itemOptions.add(new ItemOption(ConstOption.HSD_GIO, 0));
                         } else {
                             it.itemOptions.addAll(itk.options);
                         }

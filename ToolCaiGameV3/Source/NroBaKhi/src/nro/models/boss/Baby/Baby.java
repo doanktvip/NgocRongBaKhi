@@ -1,5 +1,7 @@
 package nro.models.boss.Baby;
 
+
+import nro.consts.ConstOption;
 import java.util.List;
 import nro.consts.ConstPlayer;
 import nro.models.boss.Boss;
@@ -40,14 +42,14 @@ public class Baby extends Boss {
 
             ItemMap itemMap = new ItemMap(this.zone, costumeId, 1, x, y, plKill.id);
 
-            itemMap.options.add(new Item.ItemOption(50, Util.nextInt(30, 40)));
-            itemMap.options.add(new Item.ItemOption(77, Util.nextInt(30, 40)));
-            itemMap.options.add(new Item.ItemOption(103, Util.nextInt(30, 40)));
-            itemMap.options.add(new Item.ItemOption(94, Util.nextInt(10, 20)));
-            itemMap.options.add(new Item.ItemOption(5, Util.nextInt(10, 20)));
+            itemMap.options.add(new Item.ItemOption(ConstOption.SUC_DANH_PERCENT, Util.nextInt(30, 40)));
+            itemMap.options.add(new Item.ItemOption(ConstOption.HP_PERCENT, Util.nextInt(30, 40)));
+            itemMap.options.add(new Item.ItemOption(ConstOption.KI_PERCENT, Util.nextInt(30, 40)));
+            itemMap.options.add(new Item.ItemOption(ConstOption.GIAP_PERCENT, Util.nextInt(10, 20)));
+            itemMap.options.add(new Item.ItemOption(ConstOption.SUC_DANH_CHI_MANG_PERCENT, Util.nextInt(10, 20)));
             itemMap.options.add(new Item.ItemOption(204, Util.nextInt(10, 20)));
-            itemMap.options.add(new Item.ItemOption(30, 0));
-            itemMap.options.add(new Item.ItemOption(93, Util.nextInt(2, 5)));
+            itemMap.options.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
+            itemMap.options.add(new Item.ItemOption(ConstOption.HSD_NGAY, Util.nextInt(2, 5)));
 
             Service.gI().dropItemMap(this.zone, itemMap);
         }

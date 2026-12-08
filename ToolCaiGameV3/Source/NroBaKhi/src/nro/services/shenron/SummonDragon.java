@@ -1,5 +1,7 @@
 package nro.services.shenron;
 
+
+import nro.consts.ConstOption;
 import java.util.HashMap;
 import java.util.Map;
 import nro.models.item.Item;
@@ -360,8 +362,8 @@ public class SummonDragon {
                             byte gender = this.playerSummonShenron.gender;
                             Item avtVip = ItemService.gI().createNewItem((short) (gender == ConstPlayer.TRAI_DAT ? 227
                                     : gender == ConstPlayer.NAMEC ? 228 : 229));
-                            avtVip.itemOptions.add(new ItemOption(97, Util.nextInt(5, 10)));
-                            avtVip.itemOptions.add(new ItemOption(77, Util.nextInt(10, 20)));
+                            avtVip.itemOptions.add(new ItemOption(ConstOption.PHAN_SAT_THUONG, Util.nextInt(5, 10)));
+                            avtVip.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, Util.nextInt(10, 20)));
                             InventoryService.gI().addItemBag(playerSummonShenron, avtVip);
                             InventoryService.gI().sendItemBags(playerSummonShenron);
                         } else {
@@ -431,7 +433,7 @@ public class SummonDragon {
                         break;
                     case 2: //2 tr vàng
                         if (this.playerSummonShenron.inventory.gold > 1800000000) {
-                            this.playerSummonShenron.inventory.gold = Inventory.LIMIT_GOLD;
+                            this.playerSummonShenron.inventory.gold = this.playerSummonShenron.inventory.getLimitGold();
                         } else {
                             this.playerSummonShenron.inventory.gold += 200000000;
                         }
@@ -450,7 +452,7 @@ public class SummonDragon {
                         break;
                     case 2: //200k vàng
                         if (this.playerSummonShenron.inventory.gold > (2000000000 - 20000000)) {
-                            this.playerSummonShenron.inventory.gold = Inventory.LIMIT_GOLD;
+                            this.playerSummonShenron.inventory.gold = this.playerSummonShenron.inventory.getLimitGold();
                         } else {
                             this.playerSummonShenron.inventory.gold += 20000000;
                         }

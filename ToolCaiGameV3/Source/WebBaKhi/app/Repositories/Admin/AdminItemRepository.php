@@ -42,6 +42,7 @@ class AdminItemRepository
             27 => 'Nguyên liệu',
             28 => 'Nhiệm vụ',
             29 => 'Sự kiện',
+            30 => 'Cờ PK'
         ],
         'Khác' => [
             99 => 'Rác',
@@ -255,11 +256,60 @@ class AdminItemRepository
         return $map;
     }
 
-    public static function quickUpdate(int $id, int $type, int $level): bool
+    public static function findFlagBag(int $id): ?array
+    {
+        if ($id < 0) {
+            return null;
+        }
+        $pdo = Database::getInstance();
+        try {
+            $stmt = $pdo->prepare('SELECT id, name, icon_id, icon_data FROM flag_bag WHERE id = ? LIMIT 1');
+            $stmt->execute([$id]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($row) {
+                return $row;
+            }
+        } catch (\Throwable $e) {
+            // Fallback sang nrobakhi_common.flag_bag bên dưới
+        }
+        try {
+            $stmt = $pdo->prepare('SELECT id, name, icon_id, icon_data FROM nrobakhi_common.flag_bag WHERE id = ? LIMIT 1');
+            $stmt->execute([$id]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            return $row ?: null;
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    public static function quickUpdate(int $id, int $type, int $level, ?int $part = null, ?string $name = null, ?int $iconId = null, ?string $description = null, ?int $isUpToUp = null): bool
     {
         $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('UPDATE item_template SET type = ?, level = ? WHERE id = ?');
-        $stmt->execute([$type, $level, $id]);
+        $sets = ['type = ?', 'level = ?'];
+        $params = [$type, $level];
+        if ($part !== null) {
+            $sets[] = 'part = ?';
+            $params[] = $part;
+        }
+        if ($name !== null && $name !== '') {
+            $sets[] = 'name = ?';
+            $params[] = $name;
+        }
+        if ($iconId !== null && $iconId >= 0) {
+            $sets[] = 'icon_id = ?';
+            $params[] = $iconId;
+        }
+        if ($description !== null) {
+            $sets[] = 'description = ?';
+            $params[] = $description;
+        }
+        if ($isUpToUp !== null) {
+            $sets[] = 'is_up_to_up = ?';
+            $params[] = $isUpToUp;
+        }
+        $params[] = $id;
+        $stmt = $pdo->prepare('UPDATE item_template SET ' . implode(', ', $sets) . ' WHERE id = ?');
+        $stmt->execute($params);
 
         return $stmt->rowCount() >= 0;
     }

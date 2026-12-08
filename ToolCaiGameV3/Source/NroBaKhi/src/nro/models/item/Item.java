@@ -1,5 +1,7 @@
 package nro.models.item;
 
+
+import nro.consts.ConstOption;
 import nro.models.player.system.Template;
 import nro.models.player.system.Template.ItemTemplate;
 import nro.services.ItemService;
@@ -228,26 +230,26 @@ public class Item {
     public ItemOption getOptionDaPhaLe() {
         return switch (template.id) {
             case 20 ->
-                new ItemOption(77, 5);
+                new ItemOption(ConstOption.HP_PERCENT, 5);
             case 19 ->
-                new ItemOption(103, 5);
+                new ItemOption(ConstOption.KI_PERCENT, 5);
             case 18 ->
                 new ItemOption(80, 5);
             case 17 ->
                 new ItemOption(81, 5);
             case 16 ->
-                new ItemOption(50, 3);
+                new ItemOption(ConstOption.SUC_DANH_PERCENT, 3);
             case 15 ->
-                new ItemOption(94, 2);
+                new ItemOption(ConstOption.GIAP_PERCENT, 2);
             case 14 ->
-                new ItemOption(108, 2);
+                new ItemOption(ConstOption.NE_DON_PERCENT, 2);
 
             case 441 ->
-                new ItemOption(95, 5);
+                new ItemOption(ConstOption.HUT_HP, 5);
             case 442 ->
-                new ItemOption(96, 5);
+                new ItemOption(ConstOption.HUT_KI, 5);
             case 443 ->
-                new ItemOption(97, 5);
+                new ItemOption(ConstOption.PHAN_SAT_THUONG, 5);
             case 444 ->
                 new ItemOption(98, 5);
             case 445 ->
@@ -255,14 +257,14 @@ public class Item {
             case 446 ->
                 new ItemOption(100, 5);
             case 447 ->
-                new ItemOption(101, 5);
+                new ItemOption(ConstOption.TNSM_PERCENT, 5);
 
             case 1416 ->
-                new ItemOption(95, 5);
+                new ItemOption(ConstOption.HUT_HP, 5);
             case 1417 ->
-                new ItemOption(96, 5);
+                new ItemOption(ConstOption.HUT_KI, 5);
             case 1418 ->
-                new ItemOption(97, 5);
+                new ItemOption(ConstOption.PHAN_SAT_THUONG, 5);
             case 1419 ->
                 new ItemOption(98, 5);
             case 1420 ->
@@ -270,14 +272,14 @@ public class Item {
             case 1421 ->
                 new ItemOption(100, 5);
             case 1422 ->
-                new ItemOption(101, 5);
+                new ItemOption(ConstOption.TNSM_PERCENT, 5);
 
             case 1426 ->
-                new ItemOption(95, 5);
+                new ItemOption(ConstOption.HUT_HP, 5);
             case 1427 ->
-                new ItemOption(96, 5);
+                new ItemOption(ConstOption.HUT_KI, 5);
             case 1428 ->
-                new ItemOption(97, 5);
+                new ItemOption(ConstOption.PHAN_SAT_THUONG, 5);
             case 1429 ->
                 new ItemOption(98, 5);
             case 1430 ->
@@ -285,7 +287,7 @@ public class Item {
             case 1431 ->
                 new ItemOption(100, 5);
             case 1432 ->
-                new ItemOption(101, 5);
+                new ItemOption(ConstOption.TNSM_PERCENT, 5);
             case 1433 ->
                 new ItemOption(153, 5);
             case 1434 ->

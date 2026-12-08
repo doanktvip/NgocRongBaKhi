@@ -1,5 +1,7 @@
 package nro.services.shenron;
 
+
+import nro.consts.ConstOption;
 import nro.services.shenron.SummonDragon;
 import nro.network.Message;
 import nro.consts.ConstNpc;
@@ -186,7 +188,7 @@ public class SummonDragonNamek {
                                         optionid_v2 = option_v2[Util.nextInt(option_v2.length)];
                                         it.itemOptions.add(new Item.ItemOption(optionid_v2, param));
                                     }
-                                    it.itemOptions.add(new Item.ItemOption(30, 0));
+                                    it.itemOptions.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
                                     it.quantity = 1;
                                     InventoryService.gI().addItemBag(p, it);
                                     InventoryService.gI().sendItemBags(p);
@@ -207,7 +209,7 @@ public class SummonDragonNamek {
                                             optionid_v2 = option_v2[Util.nextInt(option_v2.length)];
                                             it.itemOptions.add(new Item.ItemOption(optionid_v2, param));
                                         }
-                                        it.itemOptions.add(new Item.ItemOption(30, 0));
+                                        it.itemOptions.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
                                         it.quantity = 1;
                                         InventoryService.gI().addItemBag(p, it);
                                         PlayerRepository.updatePlayer(p);
@@ -229,7 +231,7 @@ public class SummonDragonNamek {
                                 optionid_v2 = option_v2[Util.nextInt(option_v2.length)];
                                 it.itemOptions.add(new Item.ItemOption(optionid_v2, param));
                             }
-                            it.itemOptions.add(new Item.ItemOption(30, 0));
+                            it.itemOptions.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
                             it.quantity = 1;
                             InventoryService.gI().addItemBag(playerSummonShenron, it);
                             InventoryService.gI().sendItemBags(playerSummonShenron);

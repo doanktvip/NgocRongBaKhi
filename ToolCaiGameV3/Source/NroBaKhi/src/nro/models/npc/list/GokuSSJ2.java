@@ -1,5 +1,7 @@
 package nro.models.npc.list;
 
+
+import nro.consts.ConstOption;
 import nro.consts.ConstNpc;
 import nro.models.item.Item;
 import nro.models.npc.Npc;
@@ -36,9 +38,9 @@ public class GokuSSJ2 extends Npc {
                 if (soluong >= 9999) {
                     InventoryService.gI().subParamItemsBag(player, 590, 31, 9999);
                     Item yardart = ItemService.gI().createNewItem((short) (player.gender + 592));
-                    yardart.itemOptions.add(new Item.ItemOption(47, 400));
-                    yardart.itemOptions.add(new Item.ItemOption(97, 10));
-                    yardart.itemOptions.add(new Item.ItemOption(14, 10));
+                    yardart.itemOptions.add(new Item.ItemOption(ConstOption.GIAP, 400));
+                    yardart.itemOptions.add(new Item.ItemOption(ConstOption.PHAN_SAT_THUONG, 10));
+                    yardart.itemOptions.add(new Item.ItemOption(ConstOption.CHI_MANG_PERCENT, 10));
                     InventoryService.gI().addItemBag(player, yardart);
                     InventoryService.gI().sendItemBags(player);
                     Service.gI().sendThongBao(player, "Bạn nhận được võ phục của người Yardrat");

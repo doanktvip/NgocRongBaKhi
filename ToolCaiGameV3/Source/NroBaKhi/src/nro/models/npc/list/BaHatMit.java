@@ -1,5 +1,7 @@
 package nro.models.npc.list;
 
+
+import nro.consts.ConstOption;
 import nro.consts.ConstNpc;
 import nro.models.item.Item;
 import nro.systems.matches.dai_hoi_vo_thuat.DeathOrAliveArena;
@@ -202,7 +204,7 @@ public class BaHatMit extends Npc {
                                 case 0 -> {
                                     if (InventoryService.gI().getCountEmptyBag(player) > 0) {
                                         Item item = ItemService.gI().createNewItem((short) (Util.nextInt(342, 345)));
-                                        item.itemOptions.add(new Item.ItemOption(93, 30));
+                                        item.itemOptions.add(new Item.ItemOption(ConstOption.HSD_NGAY, 30));
                                         InventoryService.gI().addItemBag(player, item);
                                         InventoryService.gI().sendItemBags(player);
                                         Service.gI().sendThongBao(player, "Bạn nhận được " + item.template.name);

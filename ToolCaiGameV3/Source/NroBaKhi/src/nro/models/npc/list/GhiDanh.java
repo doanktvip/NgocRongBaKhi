@@ -1,5 +1,7 @@
 package nro.models.npc.list;
 
+
+import nro.consts.ConstOption;
 import nro.consts.ConstNpc;
 import nro.models.item.Item;
 import nro.systems.matches.dai_hoi_vo_thuat.The23rdMartialArtCongressService;
@@ -156,7 +158,7 @@ public class GhiDanh extends Npc {
                                 if (InventoryService.gI().getCountEmptyBag(player) > 0) {
                                     Item it = ItemService.gI().createNewItem((short) 570);
                                     it.itemOptions.add(new Item.ItemOption(72, player.woodChest.level));
-                                    it.itemOptions.add(new Item.ItemOption(30, 0));
+                                    it.itemOptions.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
                                     it.createTime = System.currentTimeMillis();
                                     InventoryService.gI().addItemBag(player, it);
                                     InventoryService.gI().sendItemBags(player);

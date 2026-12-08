@@ -98,7 +98,6 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                         <th>Tên &amp; Mô tả</th>
                         <th>Loại</th>
                         <th>Level</th>
-                        <th>Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -123,15 +122,15 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                             </td>
                             <td class="tabular">
                                 <strong>#<?= $itemId ?></strong>
-                                <div class="text-muted" style="font-size: 0.76rem;">Icon #<?= $iconId ?></div>
+                                <div style="margin-top: 2px;">
+                                    <input class="form-input" type="number" name="icon_id" min="0" form="<?= e($formId) ?>" value="<?= $iconId ?>" title="Icon ID" style="width: 76px; padding: 3px 6px; font-size: 0.76rem;">
+                                </div>
                             </td>
                             <td>
-                                <strong><?= e((string) $it['name']) ?></strong>
-                                <?php if (!empty($it['description'])): ?>
-                                    <div class="text-muted" style="font-size: 0.78rem; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                        <?= e((string) $it['description']) ?>
-                                    </div>
-                                <?php endif; ?>
+                                <input class="form-input" type="text" name="name" required form="<?= e($formId) ?>" value="<?= e((string) $it['name']) ?>" title="Tên vật phẩm" style="width: 100%; min-width: 150px; max-width: 220px; padding: 4px 6px; font-size: 0.82rem; font-weight: 600;">
+                                <div style="margin-top: 4px;">
+                                    <input class="form-input" type="text" name="description" form="<?= e($formId) ?>" value="<?= e((string) ($it['description'] ?? '')) ?>" placeholder="Mô tả..." title="Mô tả vật phẩm" style="width: 100%; min-width: 150px; max-width: 220px; padding: 3px 6px; font-size: 0.76rem;">
+                                </div>
                             </td>
                             <td>
                                 <select class="form-input" name="type" form="<?= e($formId) ?>" style="min-width: 120px; padding: 4px 6px; font-size: 0.8rem;">
@@ -146,8 +145,13 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                                     <?php endforeach; ?>
                                 </select>
                             </td>
-                            <td class="tabular">
-                                <input class="form-input" type="number" name="level" min="0" required form="<?= e($formId) ?>" value="<?= (int) $it['level'] ?>" style="width: 60px; padding: 4px 6px; font-size: 0.8rem;">
+                            <td class="tabular" style="display: flex; gap: 6px; align-items: center;">
+                                <input class="form-input" type="number" name="level" min="0" required form="<?= e($formId) ?>" value="<?= (int) $it['level'] ?>" title="Level" style="width: 60px; padding: 4px 6px; font-size: 0.8rem;">
+                                <input class="form-input" type="number" name="part" form="<?= e($formId) ?>" value="<?= (int) $it['part'] ?>" title="Part (DataEffect ID)" placeholder="Part" style="width: 72px; padding: 4px 6px; font-size: 0.8rem;">
+                                <select class="form-input" name="is_up_to_up" form="<?= e($formId) ?>" title="Cộng dồn" style="width: 82px; padding: 4px 6px; font-size: 0.78rem;">
+                                    <option value="0" <?= (int) ($it['is_up_to_up'] ?? 0) === 0 ? 'selected' : '' ?>>Không</option>
+                                    <option value="1" <?= (int) ($it['is_up_to_up'] ?? 0) === 1 ? 'selected' : '' ?>>Cộng dồn</option>
+                                </select>
                             </td>
                             <td style="display: flex; gap: 6px; align-items: center;">
                                 <form id="<?= e($formId) ?>" method="POST" action="<?= e(url('/admin/items/' . $itemId . '/quick-update')) ?>" style="margin: 0;">
@@ -309,15 +313,228 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
         caption.textContent = 'Frame ' + currentCf + (currentDir === -1 ? ' (Lật)' : '');
     }
 
+    let effectTimer = null;
+    function stopEffectLoop() {
+        if (effectTimer) {
+            clearInterval(effectTimer);
+            effectTimer = null;
+        }
+    }
+
+    async function drawImgByName(partId) {
+        stopEffectLoop();
+        partWrap.hidden = false;
+        partWrap.style.display = '';
+        currentPartData = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        caption.textContent = 'Đang tải img_by_name (' + partId + ')...';
+        const activeZoom = <?= json_encode((string) ($zoom ?? 'x4')) ?>;
+        const url = <?= json_encode(url('/admin/items/img-by-name/'), JSON_UNESCAPED_SLASHES) ?> + encodeURIComponent(String(partId)) + '?zoom=' + encodeURIComponent(activeZoom);
+        const metaUrl = <?= json_encode(url('/admin/items/img-by-name-meta/'), JSON_UNESCAPED_SLASHES) ?> + encodeURIComponent(String(partId));
+        try {
+            const [img, meta] = await Promise.all([
+                loadImg(url),
+                fetch(metaUrl, { headers: { 'Accept': 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+            ]);
+            if (!img || !img.width || !img.height) {
+                caption.textContent = 'Chưa có ảnh img_by_name/' + activeZoom + '/mount_' + partId + '_0.png';
+                return;
+            }
+            const frames = (meta && meta.n_frame > 0) ? Number(meta.n_frame) : 4;
+            const fw = img.width;
+            const fh = Math.floor(img.height / frames);
+            let f = 0;
+            const renderMountFrame = function () {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const maxScale = Math.min(2.5, (canvas.width - 20) / fw, (canvas.height - 20) / fh);
+                const dw = fw * maxScale;
+                const dh = fh * maxScale;
+                const dx = (canvas.width - dw) / 2;
+                const dy = (canvas.height - dh) / 2;
+                ctx.drawImage(img, 0, f * fh, fw, fh, dx, dy, dw, dh);
+                caption.textContent = 'Frame ' + f + '/3 (img_by_name: ' + partId + ')';
+                f = (f + 1) % frames;
+            };
+            renderMountFrame();
+            effectTimer = setInterval(renderMountFrame, 120);
+        } catch (e) {
+            caption.textContent = 'Chưa có ảnh img_by_name/' + activeZoom + '/' + partId + '.png';
+        }
+    }
+
+    async function drawEffectPart(partId) {
+        stopEffectLoop();
+        partWrap.hidden = false;
+        partWrap.style.display = '';
+        currentPartData = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        caption.textContent = 'Đang tải DataEffect_' + partId + '...';
+        const activeZoom = <?= json_encode((string) ($zoom ?? 'x4')) ?>;
+        const zoomFactor = activeZoom === 'x4' ? 4 : (activeZoom === 'x3' ? 3 : (activeZoom === 'x2' ? 2 : 1));
+        const url = <?= json_encode(url('/admin/items/effect/'), JSON_UNESCAPED_SLASHES) ?> + partId + '?zoom=' + encodeURIComponent(activeZoom);
+        const dataUrl = <?= json_encode(url('/admin/items/effect-data/'), JSON_UNESCAPED_SLASHES) ?> + partId;
+        try {
+            const [img, metaRes] = await Promise.all([
+                loadImg(url),
+                fetch(dataUrl, { headers: { 'Accept': 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+            ]);
+            if (!img || !img.width || !img.height) {
+                caption.textContent = 'Chưa có ảnh ' + url;
+                return;
+            }
+            if (metaRes && metaRes.ok && Array.isArray(metaRes.frames) && metaRes.frames.length > 0) {
+                const imgInfo = metaRes.imgInfo || {};
+                const frames = metaRes.frames;
+                let f = 0;
+                const scale = 3;
+                const cx = Math.floor(canvas.width / 2);
+                const cy = Math.floor(canvas.height / 2);
+                const actualZoom = zoomFactor;
+                const renderBinaryFrame = function () {
+                    const parts = frames[f] || [];
+                    if (parts.length === 0) {
+                        f = (f + 1) % frames.length;
+                        return;
+                    }
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+                    parts.forEach(function (p) {
+                        const info = imgInfo[p.idImg];
+                        if (!info || info.w <= 0 || info.h <= 0) return;
+                        if (p.dx < minX) minX = p.dx;
+                        if (p.dy < minY) minY = p.dy;
+                        if (p.dx + info.w > maxX) maxX = p.dx + info.w;
+                        if (p.dy + info.h > maxY) maxY = p.dy + info.h;
+                    });
+                    const ox = Number.isFinite(minX) ? cx - ((minX + maxX) / 2) * scale : cx;
+                    const oy = Number.isFinite(minY) ? cy - ((minY + maxY) / 2) * scale : cy;
+                    parts.forEach(function (p) {
+                        const info = imgInfo[p.idImg];
+                        if (!info || info.w <= 0 || info.h <= 0) return;
+                        ctx.drawImage(
+                            img,
+                            info.x0 * actualZoom, info.y0 * actualZoom, info.w * actualZoom, info.h * actualZoom,
+                            ox + p.dx * scale, oy + p.dy * scale,
+                            info.w * scale, info.h * scale
+                        );
+                    });
+                    caption.textContent = 'Frame ' + f + '/' + (frames.length - 1) + ' (DataEffect_' + partId + ')';
+                    f = (f + 1) % frames.length;
+                };
+                renderBinaryFrame();
+                effectTimer = setInterval(renderBinaryFrame, 100);
+                return;
+            }
+            const frames = 10;
+            const fw = img.width;
+            const fh = Math.floor(img.height / frames);
+            let f = 0;
+            const renderFrame = function () {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const scale = Math.min(2, (canvas.width - 20) / fw, (canvas.height - 20) / fh);
+                const dw = fw * scale;
+                const dh = fh * scale;
+                const dx = (canvas.width - dw) / 2;
+                const dy = (canvas.height - dh) / 2;
+                ctx.drawImage(img, 0, f * fh, fw, fh, dx, dy, dw, dh);
+                caption.textContent = 'Frame ' + f + ' (DataEffect_' + partId + ')';
+                f = (f + 1) % frames;
+            };
+            renderFrame();
+            effectTimer = setInterval(renderFrame, 100);
+        } catch (e) {
+            caption.textContent = 'Chưa có ảnh ' + url;
+        }
+    }
+
+    async function drawFlagBag(bagId) {
+        stopEffectLoop();
+        partWrap.hidden = false;
+        partWrap.style.display = '';
+        currentPartData = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        caption.textContent = 'Đang tải flag_bag #' + bagId + '...';
+        const activeZoom = <?= json_encode((string) ($zoom ?? 'x4')) ?>;
+
+        const url = <?= json_encode(url('/admin/items/flag-bag/'), JSON_UNESCAPED_SLASHES) ?> + encodeURIComponent(String(bagId));
+        try {
+            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            if (!res.ok) {
+                let errMsg = 'HTTP ' + res.status;
+                try {
+                    const errData = await res.json();
+                    if (errData && errData.error) errMsg += ': ' + errData.error;
+                } catch (_) {}
+                caption.textContent = 'Không tìm thấy flag_bag #' + bagId + ' (' + errMsg + ')';
+                return;
+            }
+            const data = await res.json();
+            const frames = Array.isArray(data.frames) ? data.frames : [];
+            if (frames.length === 0) {
+                caption.textContent = 'flag_bag #' + bagId + ' chưa có icon_data';
+                return;
+            }
+
+            const imgs = await Promise.all(frames.map(function (iconId) {
+                return new Promise(function (resolve) {
+                    const img = new Image();
+                    img.onload = function () { resolve(img); };
+                    img.onerror = function () { resolve(null); };
+                    img.src = <?= json_encode(url('/admin/items/icon/'), JSON_UNESCAPED_SLASHES) ?> + encodeURIComponent(activeZoom) + '/' + encodeURIComponent(String(iconId));
+                });
+            }));
+
+            let f = 0;
+            const renderFrame = function () {
+                const img = imgs[f];
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                if (img) {
+                    const scale = Math.min(3, Math.floor(Math.min((canvas.width - 40) / img.width, (canvas.height - 40) / img.height)) || 1);
+                    const w = img.width * Math.max(1, scale);
+                    const h = img.height * Math.max(1, scale);
+                    ctx.imageSmoothingEnabled = false;
+                    ctx.drawImage(img, Math.round((canvas.width - w) / 2), Math.round((canvas.height - h) / 2), w, h);
+                }
+                caption.textContent = 'Frame ' + f + '/' + (frames.length - 1) + ' (flag_bag #' + bagId + ': ' + (data.name || '') + ')';
+                f = (f + 1) % frames.length;
+            };
+
+            renderFrame();
+            if (frames.length > 1) {
+                effectTimer = setInterval(renderFrame, 180);
+            }
+        } catch (e) {
+            caption.textContent = 'Lỗi tải flag_bag #' + bagId;
+        }
+    }
+
     async function drawParts(item) {
         stopAuto();
+        stopEffectLoop();
         const type = Number(item.type);
-        if (type !== 5 && type !== 6) {
+        const partId = Number(item.part ?? -1);
+        const hasBodyPart = Number(item.head ?? -1) >= 0 || Number(item.body ?? -1) >= 0 || Number(item.leg ?? -1) >= 0;
+        if (type === 8 && partId >= 0) {
+            await drawFlagBag(partId);
+            return;
+        }
+        if (type === 9 && !hasBodyPart && partId >= 0) {
+            await drawImgByName(partId);
+            return;
+        }
+        if ((type === 10 || type === 13 || type === 15 || type === 16 || type === 31) && partId > 0) {
+            await drawEffectPart(partId);
+            return;
+        }
+        if (type !== 5 && type !== 6 && !((type === 11 || type === 9) && hasBodyPart)) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
             partWrap.hidden = true;
+            partWrap.style.display = 'none';
             currentPartData = null;
             return;
         }
         partWrap.hidden = false;
+        partWrap.style.display = '';
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         caption.textContent = 'Đang tải part...';
 
@@ -462,11 +679,16 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
         if (optStatusEl) optStatusEl.textContent = 'Đang lưu...';
         const fd = new URLSearchParams();
         fd.set('_csrf', csrfToken);
+        fd.set('_token', csrfToken);
         Object.keys(bodyObj || {}).forEach(function (k) { fd.set(k, String(bodyObj[k])); });
 
         const res = await fetch(urlPath, {
             method: 'POST',
-            headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                'X-CSRF-TOKEN': csrfToken
+            },
             body: fd.toString()
         });
         const data = await res.json().catch(function () { return null; });

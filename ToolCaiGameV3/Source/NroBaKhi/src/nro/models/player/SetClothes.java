@@ -1,5 +1,7 @@
 package nro.models.player;
 
+
+import nro.consts.ConstOption;
 import java.util.List;
 import nro.models.item.Item;
 import nro.models.item.Item.ItemOption;
@@ -286,7 +288,7 @@ public class SetClothes {
                             this.set200++;
                             if (!option200CriticalDisplayAdded) {
                                 if (!item.isHaveOption(5)) {
-                                    item.itemOptions.add(new ItemOption(5, 0));
+                                    item.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_CHI_MANG_PERCENT, 0));
                                 }
                                 option200CriticalDisplayAdded = true;
                             } else {

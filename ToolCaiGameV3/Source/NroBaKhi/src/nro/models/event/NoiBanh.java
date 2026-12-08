@@ -1,5 +1,7 @@
 package nro.models.event;
 
+
+import nro.consts.ConstOption;
 import nro.consts.ConstNpc;
 import nro.models.item.Item;
 import nro.models.item.Item.ItemOption;
@@ -51,7 +53,7 @@ public class NoiBanh extends Npc {
                                 InventoryService.gI().subQuantityItemsBag(pl, muoitieu, 10);
                                 InventoryService.gI().subQuantityItemsBag(pl, chalua, 1);
                                 Item banh_day = ItemService.gI().createNewItem((short) 1542);
-                                banh_day.itemOptions.add(new ItemOption(93, 30));
+                                banh_day.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 30));
                                 InventoryService.gI().addItemBag(pl, banh_day);
                                 InventoryService.gI().sendItemBags(pl);
                                 Service.gI().sendThongBao(pl, "Bạn nhận được Bánh dày");
@@ -68,7 +70,7 @@ public class NoiBanh extends Npc {
                                 InventoryService.gI().subQuantityItemsBag(pl, dauxanh, 99);
                                 InventoryService.gI().subQuantityItemsBag(pl, thittuoi, 99);
                                 Item banh_chung = ItemService.gI().createNewItem((short) 1556);
-                                banh_chung.itemOptions.add(new ItemOption(93, 30));
+                                banh_chung.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, 30));
                                 InventoryService.gI().addItemBag(pl, banh_chung);
                                 InventoryService.gI().sendItemBags(pl);
                                 Service.gI().sendThongBao(pl, "Bạn nhận được Bánh chưng");

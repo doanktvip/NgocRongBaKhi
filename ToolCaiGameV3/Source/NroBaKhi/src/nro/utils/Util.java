@@ -1,5 +1,7 @@
 package nro.utils;
 
+
+import nro.consts.ConstOption;
 import nro.models.item.Item;
 import nro.models.boss.Boss_Manager.BossManager;
 import java.text.NumberFormat;
@@ -559,13 +561,13 @@ public class Util {
         int spl5 = 446;
         int spl6 = 447;
         if (spl == tempId) {
-            it.options.add(new Item.ItemOption(95, 5));
+            it.options.add(new Item.ItemOption(ConstOption.HUT_HP, 5));
         }
         if (spl1 == tempId) {
-            it.options.add(new Item.ItemOption(96, 5));
+            it.options.add(new Item.ItemOption(ConstOption.HUT_KI, 5));
         }
         if (spl2 == tempId) {
-            it.options.add(new Item.ItemOption(97, 5));
+            it.options.add(new Item.ItemOption(ConstOption.PHAN_SAT_THUONG, 5));
         }
         if (spl3 == tempId) {
             it.options.add(new Item.ItemOption(99, 3));
@@ -577,7 +579,7 @@ public class Util {
             it.options.add(new Item.ItemOption(100, 5));
         }
         if (spl6 == tempId) {
-            it.options.add(new Item.ItemOption(101, 5));
+            it.options.add(new Item.ItemOption(ConstOption.TNSM_PERCENT, 5));
         }
         return it;
     }

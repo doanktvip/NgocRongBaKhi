@@ -1,5 +1,7 @@
 package nro.models.boss.Golden_fireza;
 
+
+import nro.consts.ConstOption;
 import nro.services.SkillService;
 import nro.services.Service;
 import nro.services.EffectSkillService;
@@ -43,11 +45,11 @@ public class GoldenFrieza extends Boss {
         plKill.event.addEventPoint(diem);
         Service.gI().sendThongBao(plKill, "+5 Point");
         ItemMap CaiTrangFideVang = new ItemMap(zone, 629,1, this.location.x + Util.nextInt(-50, 50), this.zone.map.yPhysicInTop(this.location.x, this.location.y - 24), plKill.id);
-        CaiTrangFideVang.options.add(new Item.ItemOption(30, 1));
-        CaiTrangFideVang.options.add(new Item.ItemOption(50, 20));
-        CaiTrangFideVang.options.add(new Item.ItemOption(77, 20));
-        CaiTrangFideVang.options.add(new Item.ItemOption(103, 20));
-        CaiTrangFideVang.options.add(new Item.ItemOption(93, 20));
+        CaiTrangFideVang.options.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));
+        CaiTrangFideVang.options.add(new Item.ItemOption(ConstOption.SUC_DANH_PERCENT, 20));
+        CaiTrangFideVang.options.add(new Item.ItemOption(ConstOption.HP_PERCENT, 20));
+        CaiTrangFideVang.options.add(new Item.ItemOption(ConstOption.KI_PERCENT, 20));
+        CaiTrangFideVang.options.add(new Item.ItemOption(ConstOption.HSD_NGAY, 20));
         Service.gI().dropItemMap(this.zone, CaiTrangFideVang);
     }
 

@@ -1,5 +1,7 @@
 package nro.services.func.useitem;
 
+
+import nro.consts.ConstOption;
 import nro.models.boss.Boss;
 import nro.models.boss.Boss_mini.SoiHecQuyn;
 import nro.services.shenron.SummonDragon;
@@ -95,13 +97,13 @@ public class TeleportAndRadarHandler {
             int ki = randomInRange(10, 17);
             int khongthegiaodich = randomInRange(0, 0);
 
-            newItem.itemOptions.add(new ItemOption(50, dame));
-            newItem.itemOptions.add(new ItemOption(77, hp));
-            newItem.itemOptions.add(new ItemOption(103, ki));
-            newItem.itemOptions.add(new ItemOption(30, khongthegiaodich));
+            newItem.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, dame));
+            newItem.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, hp));
+            newItem.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, ki));
+            newItem.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, khongthegiaodich));
 
             int randomOption = (int) (Math.random() * 100);
-            newItem.itemOptions.add(new ItemOption(93, randomOption < 0.5 ? 0 : 15));
+            newItem.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, randomOption < 0.5 ? 0 : 15));
 
             InventoryService.gI().addItemBag(player, newItem);
             InventoryService.gI().subQuantityItemsBag(player, itemused, 1);
@@ -133,14 +135,14 @@ public class TeleportAndRadarHandler {
             int ki = randomInRange(10, 20);
             int khongthegiaodich = randomInRange(0, 0);
 
-            newItem.itemOptions.add(new ItemOption(50, dame));
-            newItem.itemOptions.add(new ItemOption(77, hp));
-            newItem.itemOptions.add(new ItemOption(103, ki));
+            newItem.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, dame));
+            newItem.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, hp));
+            newItem.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, ki));
             newItem.itemOptions.add(new ItemOption(210, 3));
-            newItem.itemOptions.add(new ItemOption(30, khongthegiaodich));
+            newItem.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, khongthegiaodich));
 
             int randomOption = (int) (Math.random() * 100);
-            newItem.itemOptions.add(new ItemOption(93, randomOption < 0.5 ? 0 : 15));
+            newItem.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, randomOption < 0.5 ? 0 : 15));
 
             InventoryService.gI().addItemBag(player, newItem);
             InventoryService.gI().subQuantityItemsBag(player, itemused, 1);
@@ -172,14 +174,14 @@ public class TeleportAndRadarHandler {
             int ki = randomInRange(10, 15);
             int khongthegiaodich = randomInRange(0, 0);
 
-            newItem.itemOptions.add(new ItemOption(50, dame));
-            newItem.itemOptions.add(new ItemOption(77, hp));
-            newItem.itemOptions.add(new ItemOption(103, ki));
+            newItem.itemOptions.add(new ItemOption(ConstOption.SUC_DANH_PERCENT, dame));
+            newItem.itemOptions.add(new ItemOption(ConstOption.HP_PERCENT, hp));
+            newItem.itemOptions.add(new ItemOption(ConstOption.KI_PERCENT, ki));
             newItem.itemOptions.add(new ItemOption(210, 2));
-            newItem.itemOptions.add(new ItemOption(30, khongthegiaodich));
+            newItem.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, khongthegiaodich));
 
             int randomOption = (int) (Math.random() * 100);
-            newItem.itemOptions.add(new ItemOption(93, randomOption < 0.5 ? 0 : 15));
+            newItem.itemOptions.add(new ItemOption(ConstOption.HSD_NGAY, randomOption < 0.5 ? 0 : 15));
 
             InventoryService.gI().addItemBag(player, newItem);
             InventoryService.gI().subQuantityItemsBag(player, itemused, 1);

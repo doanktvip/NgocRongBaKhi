@@ -463,9 +463,9 @@ public class Trade {
             }
 
             byte tradeStatus = SUCCESS;
-            if ((long) player1.inventory.gold + goldTrade2 > Inventory.LIMIT_GOLD) {
+            if ((long) player1.inventory.gold + goldTrade2 > player1.inventory.getLimitGold()) {
                 tradeStatus = FAIL_MAX_GOLD_PLAYER1;
-            } else if ((long) player2.inventory.gold + goldTrade1 > Inventory.LIMIT_GOLD) {
+            } else if ((long) player2.inventory.gold + goldTrade1 > player2.inventory.getLimitGold()) {
                 tradeStatus = FAIL_MAX_GOLD_PLAYER2;
             }
 

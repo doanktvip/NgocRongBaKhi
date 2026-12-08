@@ -1,5 +1,7 @@
 package nro.services;
 
+
+import nro.consts.ConstOption;
 import nro.systems.combine.CombineService;
 import nro.models.player.system.Template;
 import nro.models.player.system.Template.ItemOptionTemplate;
@@ -113,7 +115,7 @@ public class ItemService {
         item.createTime = System.currentTimeMillis();
         if (item.template.type == 0) {
             item.itemOptions.add(new ItemOption(21, 80));
-            item.itemOptions.add(new ItemOption(47, Util.nextInt(2000, 2500)));
+            item.itemOptions.add(new ItemOption(ConstOption.GIAP, Util.nextInt(2000, 2500)));
         }
         if (item.template.type == 1) {
             item.itemOptions.add(new ItemOption(21, 80));
@@ -121,7 +123,7 @@ public class ItemService {
         }
         if (item.template.type == 2) {
             item.itemOptions.add(new ItemOption(21, 80));
-            item.itemOptions.add(new ItemOption(0, Util.nextInt(18000, 20000)));
+            item.itemOptions.add(new ItemOption(ConstOption.SUC_DANH, Util.nextInt(18000, 20000)));
         }
         if (item.template.type == 3) {
             item.itemOptions.add(new ItemOption(21, 80));
@@ -129,7 +131,7 @@ public class ItemService {
         }
         if (item.template.type == 4) {
             item.itemOptions.add(new ItemOption(21, 80));
-            item.itemOptions.add(new ItemOption(14, Util.nextInt(20, 25)));
+            item.itemOptions.add(new ItemOption(ConstOption.CHI_MANG_PERCENT, Util.nextInt(20, 25)));
         }
         item.content = item.getContent();
         item.info = item.getInfo();
@@ -281,7 +283,7 @@ public class ItemService {
             for (int subId : getOptionIdsBySKH(skhId)) {
                 item.itemOptions.add(new Item.ItemOption(subId, 1));
             }
-            item.itemOptions.add(new Item.ItemOption(30, 1));
+            item.itemOptions.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));
         }
         return item;
     }
@@ -550,11 +552,11 @@ public class ItemService {
     public Item caitrang2011(boolean rating) {
         Item item = createItemSetKichHoat(680, 1);
         item.itemOptions.add(new Item.ItemOption(76, 1));//VIP
-        item.itemOptions.add(new Item.ItemOption(77, 24));//hp 28%
-        item.itemOptions.add(new Item.ItemOption(103, 25));//ki 25%
+        item.itemOptions.add(new Item.ItemOption(ConstOption.HP_PERCENT, 24));//hp 28%
+        item.itemOptions.add(new Item.ItemOption(ConstOption.KI_PERCENT, 25));//ki 25%
         item.itemOptions.add(new Item.ItemOption(147, 24));//sd 26%
         if (Util.isTrue(995, 1000) && rating) {// tỉ lệ ra hsd
-            item.itemOptions.add(new Item.ItemOption(93, new Random().nextInt(3) + 1));//hsd
+            item.itemOptions.add(new Item.ItemOption(ConstOption.HSD_NGAY, new Random().nextInt(3) + 1));//hsd
         }
         return item;
     }
@@ -562,14 +564,14 @@ public class ItemService {
     //Cải trang sự kiện giáng sinh
     public Item caitrangChristmas(boolean rating) {
         Item item = createItemSetKichHoat(Util.nextInt(386, 394), 1);
-        item.itemOptions.add(new Item.ItemOption(77, Util.nextInt(15, 20)));
-        item.itemOptions.add(new Item.ItemOption(103, Util.nextInt(15, 20)));
+        item.itemOptions.add(new Item.ItemOption(ConstOption.HP_PERCENT, Util.nextInt(15, 20)));
+        item.itemOptions.add(new Item.ItemOption(ConstOption.KI_PERCENT, Util.nextInt(15, 20)));
         item.itemOptions.add(new Item.ItemOption(147, Util.nextInt(15, 20)));
-        item.itemOptions.add(new Item.ItemOption(95, Util.nextInt(1, 10)));
-        item.itemOptions.add(new Item.ItemOption(5, Util.nextInt(1, 30)));
-        item.itemOptions.add(new Item.ItemOption(106, 0));//sd 26%
+        item.itemOptions.add(new Item.ItemOption(ConstOption.HUT_HP, Util.nextInt(1, 10)));
+        item.itemOptions.add(new Item.ItemOption(ConstOption.SUC_DANH_CHI_MANG_PERCENT, Util.nextInt(1, 30)));
+        item.itemOptions.add(new Item.ItemOption(ConstOption.KHONG_LANH, 0));//sd 26%
         if (Util.isTrue(995, 1000) && rating) {// tỉ lệ ra hsd
-            item.itemOptions.add(new Item.ItemOption(93, new Random().nextInt(3) + 1));//hsd
+            item.itemOptions.add(new Item.ItemOption(ConstOption.HSD_NGAY, new Random().nextInt(3) + 1));//hsd
         }
         return item;
     }
@@ -578,30 +580,30 @@ public class ItemService {
     //Phụ kiện bó hoa 20/11
     public Item phuKien2011(boolean rating) {
         Item item = createItemSetKichHoat(954, 1);
-        item.itemOptions.add(new Item.ItemOption(77, new Random().nextInt(5) + 5));
-        item.itemOptions.add(new Item.ItemOption(103, new Random().nextInt(5) + 5));
+        item.itemOptions.add(new Item.ItemOption(ConstOption.HP_PERCENT, new Random().nextInt(5) + 5));
+        item.itemOptions.add(new Item.ItemOption(ConstOption.KI_PERCENT, new Random().nextInt(5) + 5));
         item.itemOptions.add(new Item.ItemOption(147, new Random().nextInt(5) + 5));
         if (Util.isTrue(1, 100)) {
             item.itemOptions.get(Util.nextInt(item.itemOptions.size() - 1)).param = 10;
         }
-        item.itemOptions.add(new Item.ItemOption(30, 1));//ko the gd
+        item.itemOptions.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));//ko the gd
         if (Util.isTrue(995, 1000) && rating) {// tỉ lệ ra hsd
-            item.itemOptions.add(new Item.ItemOption(93, new Random().nextInt(3) + 1));//hsd
+            item.itemOptions.add(new Item.ItemOption(ConstOption.HSD_NGAY, new Random().nextInt(3) + 1));//hsd
         }
         return item;
     }
 
     public Item phuKienChristmas(boolean rating) {
         Item item = createItemSetKichHoat(745, 1);
-        item.itemOptions.add(new Item.ItemOption(77, new Random().nextInt(5) + 5));
-        item.itemOptions.add(new Item.ItemOption(103, new Random().nextInt(5) + 5));
+        item.itemOptions.add(new Item.ItemOption(ConstOption.HP_PERCENT, new Random().nextInt(5) + 5));
+        item.itemOptions.add(new Item.ItemOption(ConstOption.KI_PERCENT, new Random().nextInt(5) + 5));
         item.itemOptions.add(new Item.ItemOption(147, new Random().nextInt(5) + 5));
         if (Util.isTrue(1, 100)) {
             item.itemOptions.get(Util.nextInt(item.itemOptions.size() - 1)).param = 10;
         }
-        item.itemOptions.add(new Item.ItemOption(30, 1));//ko the gd
+        item.itemOptions.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));//ko the gd
         if (Util.isTrue(995, 1000) && rating) {// tỉ lệ ra hsd
-            item.itemOptions.add(new Item.ItemOption(93, new Random().nextInt(3) + 1));//hsd
+            item.itemOptions.add(new Item.ItemOption(ConstOption.HSD_NGAY, new Random().nextInt(3) + 1));//hsd
         }
         return item;
     }
@@ -609,16 +611,16 @@ public class ItemService {
     public Item vanBay2011(boolean rating) {
         Item item = createItemSetKichHoat(795, 1);
         item.itemOptions.add(new Item.ItemOption(89, 1));
-        item.itemOptions.add(new Item.ItemOption(30, 1));//ko the gd
+        item.itemOptions.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));//ko the gd
         if (Util.isTrue(950, 1000) && rating) {// tỉ lệ ra hsd
-            item.itemOptions.add(new Item.ItemOption(93, new Random().nextInt(3) + 1));//hsd
+            item.itemOptions.add(new Item.ItemOption(ConstOption.HSD_NGAY, new Random().nextInt(3) + 1));//hsd
         }
         return item;
     }
 
     public Item daBaoVe() {
         Item item = createItemSetKichHoat(987, 1);
-        item.itemOptions.add(new Item.ItemOption(30, 1));//ko the gd
+        item.itemOptions.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));//ko the gd
         return item;
     }
 
@@ -647,9 +649,9 @@ public class ItemService {
     public Item vanBayChrimas(boolean rating) {
         Item item = createItemSetKichHoat(746, 1);
         item.itemOptions.add(new Item.ItemOption(89, 1));
-        item.itemOptions.add(new Item.ItemOption(30, 1));//ko the gd
+        item.itemOptions.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));//ko the gd
         if (Util.isTrue(950, 1000) && rating) {// tỉ lệ ra hsd
-            item.itemOptions.add(new Item.ItemOption(93, new Random().nextInt(3) + 1));//hsd
+            item.itemOptions.add(new Item.ItemOption(ConstOption.HSD_NGAY, new Random().nextInt(3) + 1));//hsd
         }
         return item;
     }
@@ -688,9 +690,9 @@ public class ItemService {
             lt.itemOptions.add(new Item.ItemOption(optionid_v2, param));
         }
         if (Util.isTrue(999, 1000) && hsd) {
-            lt.itemOptions.add(new Item.ItemOption(93, Util.nextInt(1, 7)));
+            lt.itemOptions.add(new Item.ItemOption(ConstOption.HSD_NGAY, Util.nextInt(1, 7)));
         }
-        lt.itemOptions.add(new Item.ItemOption(30, 0));
+        lt.itemOptions.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
         return lt;
     }
 
@@ -887,19 +889,19 @@ public class ItemService {
 
         switch (idTempTL) {
             case 555:
-                itemoptions.add(new ItemOption(47, 800 * tiLe / 100));
+                itemoptions.add(new ItemOption(ConstOption.GIAP, 800 * tiLe / 100));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(206, tiLe - 100)); // Vật phẩm hiếm rơi từ quái
                 }
                 break;
             case 557: // Áo Thần Linh NM
-                itemoptions.add(new ItemOption(47, 850 * tiLe / 100));
+                itemoptions.add(new ItemOption(ConstOption.GIAP, 850 * tiLe / 100));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(206, tiLe - 100));
                 }
                 break;
             case 559: // Áo Thần Linh XD
-                itemoptions.add(new ItemOption(47, 900 * tiLe / 100));
+                itemoptions.add(new ItemOption(ConstOption.GIAP, 900 * tiLe / 100));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(206, tiLe - 100));
                 }
@@ -929,19 +931,19 @@ public class ItemService {
                 }
                 break;
             case 562: // Găng tay Thần Linh TD
-                itemoptions.add(new ItemOption(0, 4400 * tiLe / 100));
+                itemoptions.add(new ItemOption(ConstOption.SUC_DANH, 4400 * tiLe / 100));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(206, tiLe - 100));
                 }
                 break;
             case 564: // Găng tay Thần Linh NM
-                itemoptions.add(new ItemOption(0, 4300 * tiLe / 100));
+                itemoptions.add(new ItemOption(ConstOption.SUC_DANH, 4300 * tiLe / 100));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(206, tiLe - 100));
                 }
                 break;
             case 566: // Găng tay Thần Linh
-                itemoptions.add(new ItemOption(0, 4500 * tiLe / 100));
+                itemoptions.add(new ItemOption(ConstOption.SUC_DANH, 4500 * tiLe / 100));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(206, tiLe - 100));
                 }
@@ -971,7 +973,7 @@ public class ItemService {
                 }
                 break;
             case 561: // Nhẫn Thần Linh
-                itemoptions.add(new ItemOption(14, 14 * tiLe / 100));
+                itemoptions.add(new ItemOption(ConstOption.CHI_MANG_PERCENT, 14 * tiLe / 100));
                 break;
             default:
                 break;
@@ -1017,19 +1019,19 @@ public class ItemService {
         // Tùy chỉnh chỉ số cho từng ID trang bị cụ thể
         switch (idTempTL) {
             case 555: // Áo Thần Linh TD
-                itemoptions.add(new ItemOption(47, 800 * tiLe / 100));
+                itemoptions.add(new ItemOption(ConstOption.GIAP, 800 * tiLe / 100));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(207, tiLe - 100)); // Vật phẩm hiếm rơi từ quái
                 }
                 break;
             case 557: // Áo Thần Linh NM
-                itemoptions.add(new ItemOption(47, 850 * tiLe / 100));
+                itemoptions.add(new ItemOption(ConstOption.GIAP, 850 * tiLe / 100));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(207, tiLe - 100));
                 }
                 break;
             case 559: // Áo Thần Linh XD
-                itemoptions.add(new ItemOption(47, 900 * tiLe / 100));
+                itemoptions.add(new ItemOption(ConstOption.GIAP, 900 * tiLe / 100));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(207, tiLe - 100));
                 }
@@ -1059,19 +1061,19 @@ public class ItemService {
                 }
                 break;
             case 562: // Găng tay Thần Linh TD
-                itemoptions.add(new ItemOption(0, 4400 * tiLe / 100));
+                itemoptions.add(new ItemOption(ConstOption.SUC_DANH, 4400 * tiLe / 100));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(207, tiLe - 100));
                 }
                 break;
             case 564: // Găng tay Thần Linh NM
-                itemoptions.add(new ItemOption(0, 4300 * tiLe / 100));
+                itemoptions.add(new ItemOption(ConstOption.SUC_DANH, 4300 * tiLe / 100));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(207, tiLe - 100));
                 }
                 break;
             case 566: // Găng tay Thần Linh
-                itemoptions.add(new ItemOption(0, 4500 * tiLe / 100));
+                itemoptions.add(new ItemOption(ConstOption.SUC_DANH, 4500 * tiLe / 100));
                 if (tiLe > 100) {
                     itemoptions.add(new ItemOption(207, tiLe - 100));
                 }
@@ -1101,7 +1103,7 @@ public class ItemService {
                 }
                 break;
             case 561: // Nhẫn Thần Linh
-                itemoptions.add(new ItemOption(14, 14 * tiLe / 100));
+                itemoptions.add(new ItemOption(ConstOption.CHI_MANG_PERCENT, 14 * tiLe / 100));
                 break;
             default:
                 break;
@@ -1131,7 +1133,7 @@ public class ItemService {
         List<Integer> nhan = Arrays.asList(1060, 1061, 1062);
         //áo
         if (ao.contains(itemId)) {
-            dots.itemOptions.add(new ItemOption(47, Util.highlightsItem(gender == 2, new Random().nextInt(1201) + 2800))); // áo từ 2800-4000 giáp
+            dots.itemOptions.add(new ItemOption(ConstOption.GIAP, Util.highlightsItem(gender == 2, new Random().nextInt(1201) + 2800))); // áo từ 2800-4000 giáp
         }
         //quần
         if (Util.isTrue(80, 100)) {
@@ -1146,11 +1148,11 @@ public class ItemService {
         //găng
         if (Util.isTrue(80, 100)) {
             if (gang.contains(itemId)) {
-                dots.itemOptions.add(new ItemOption(0, Util.highlightsItem(gender == 2, new Random().nextInt(651) + 10350))); // 9350-10000
+                dots.itemOptions.add(new ItemOption(ConstOption.SUC_DANH, Util.highlightsItem(gender == 2, new Random().nextInt(651) + 10350))); // 9350-10000
             }
         } else {
             if (gang.contains(itemId)) {
-                dots.itemOptions.add(new ItemOption(0, Util.highlightsItem(gender == 2, new Random().nextInt(1001) + 10500))); // gang 15% 10-11k -xayda 12k1
+                dots.itemOptions.add(new ItemOption(ConstOption.SUC_DANH, Util.highlightsItem(gender == 2, new Random().nextInt(1001) + 10500))); // gang 15% 10-11k -xayda 12k1
             }
         }
         //giày
@@ -1164,10 +1166,10 @@ public class ItemService {
             }
         }
         if (nhan.contains(itemId)) {
-            dots.itemOptions.add(new ItemOption(14, Util.highlightsItem(gender == 1, new Random().nextInt(3) + 18))); // nhẫn 18-20%
+            dots.itemOptions.add(new ItemOption(ConstOption.CHI_MANG_PERCENT, Util.highlightsItem(gender == 1, new Random().nextInt(3) + 18))); // nhẫn 18-20%
         }
         dots.itemOptions.add(new ItemOption(21, 30));
-        dots.itemOptions.add(new ItemOption(30, 1));
+        dots.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));
         return dots;
     }
 
@@ -1182,7 +1184,7 @@ public class ItemService {
     private void Option_All(List<ItemOption> item, int skhId) {
         item.add(new ItemOption(skhId, 1));
         item.add(new ItemOption(ID(skhId), 1));
-        item.add(new ItemOption(30, 1));
+        item.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));
     }
 
     public int ID(int skhId) {
