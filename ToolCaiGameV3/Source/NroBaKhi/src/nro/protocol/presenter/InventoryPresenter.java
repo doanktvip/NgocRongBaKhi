@@ -168,4 +168,25 @@ public final class InventoryPresenter {
         } catch (Exception e) {
         }
     }
+
+    public void sendItemConfirmDialog(Player player, byte type, byte where, byte index, String text) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-43);
+            msg.writer().writeByte(type);
+            msg.writer().writeByte(where);
+            msg.writer().writeByte(index);
+            msg.writer().writeUTF(text);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
 }

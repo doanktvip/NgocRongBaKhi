@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import nro.models.player.Player;
 import nro.network.Message;
+import nro.protocol.presenter.LuckyRoundPresenter;
 import nro.services.RewardService;
 import nro.services.Service;
 import java.util.List;
@@ -43,46 +44,12 @@ public class LuckyRound {
 
     public void openCrackBallUI(Player pl, byte type) {
         pl.idMark.setTypeLuckyRound(type);
-        Message msg = null;
-        try {
-            msg = new Message(-127);
-            msg.writer().writeByte(0);
-            msg.writer().writeByte(7);
-            for (int i = 0; i < 7; i++) {
-                msg.writer().writeShort(419 + i);
-            }
-            msg.writer().writeByte(type);
-            msg.writer().writeInt(type == USING_GEM ? PRICE_GEM : PRICE_GOLD);
-            msg.writer().writeShort(-1);
-            pl.sendMessage(msg);
-        } catch (IOException e) {
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        LuckyRoundPresenter.sendOpenCrackBallUI(pl, type, type == USING_GEM ? PRICE_GEM : PRICE_GOLD, false);
     }
 
     public void openCrackBallVipUI(Player pl, byte type) {
         pl.idMark.setTypeLuckyRound(type);
-        Message msg = null;
-        try {
-            msg = new Message(-127);
-            msg.writer().writeByte(0);
-            msg.writer().writeByte(7);
-            for (int i = 0; i < 7; i++) {
-                msg.writer().writeShort(419);
-            }
-            msg.writer().writeByte(type);
-            msg.writer().writeInt(type == USING_GEM ? PRICE_GEM : PRICE_GOLD);
-            msg.writer().writeShort(-1);
-            pl.sendMessage(msg);
-        } catch (IOException e) {
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        LuckyRoundPresenter.sendOpenCrackBallUI(pl, type, type == USING_GEM ? PRICE_GEM : PRICE_GOLD, true);
     }
 
     public void readOpenBall(Player player, Message msg) {
@@ -167,21 +134,7 @@ public class LuckyRound {
     }
 
     private void sendReward(Player player, List<Item> items) {
-        Message msg = null;
-        try {
-            msg = new Message(-127);
-            msg.writer().writeByte(1);
-            msg.writer().writeByte(items.size());
-            for (Item item : items) {
-                msg.writer().writeShort(item.template.iconID);
-            }
-            player.sendMessage(msg);
-        } catch (IOException e) {
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        LuckyRoundPresenter.sendReward(player, items);
     }
 
     private void addItemToBox(Player player, List<Item> items) {

@@ -4,6 +4,7 @@ import nro.consts.ConstNpc;
 import nro.models.player.Enemy;
 import nro.models.player.Friend;
 import nro.models.player.Player;
+import nro.protocol.presenter.SocialPresenter;
 import nro.systems.matches.PVPService;
 import nro.network.Message;
 import nro.server.Client;
@@ -139,52 +140,12 @@ public class FriendAndEnemyService {
 
     private void openListFriend(Player player) {
         reloadFriend(player);
-        Message msg;
-        try {
-            msg = new Message(-80);
-            msg.writer().writeByte(OPEN_LIST);
-            msg.writer().writeByte(player.friends.size());
-            for (Friend f : player.friends) {
-                msg.writer().writeInt(f.id);
-                msg.writer().writeShort(f.head);
-                msg.writer().writeShort(-1);
-                msg.writer().writeShort(f.body);
-                msg.writer().writeShort(f.leg);
-                msg.writer().writeByte(f.bag);
-                msg.writer().writeUTF(f.name);
-                msg.writer().writeBoolean(Client.gI().getPlayer((int) f.id) != null);
-                msg.writer().writeUTF(Util.numberToMoney(f.power));
-            }
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(FriendAndEnemyService.class, e);
-        }
+        SocialPresenter.sendFriendList(player, OPEN_LIST);
     }
 
     private void openListEnemy(Player player) {
         reloadEnemy(player);
-        Message msg;
-        try {
-            msg = new Message(-99);
-            msg.writer().writeByte(OPEN_LIST);
-            msg.writer().writeByte(player.enemies.size());
-            for (Enemy e : player.enemies) {
-                msg.writer().writeInt(e.id);
-                msg.writer().writeShort(e.head);
-                msg.writer().writeShort(-1);
-                msg.writer().writeShort(e.body);
-                msg.writer().writeShort(e.leg);
-                msg.writer().writeShort(e.bag);
-                msg.writer().writeUTF(e.name);
-                msg.writer().writeUTF(Util.numberToMoney(e.power));
-                msg.writer().writeBoolean(Client.gI().getPlayer((int) e.id) != null);
-            }
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(FriendAndEnemyService.class, e);
-        }
+        SocialPresenter.sendEnemyList(player, OPEN_LIST);
     }
 
     private void makeFriend(Player player, int playerId) {
@@ -215,16 +176,7 @@ public class FriendAndEnemyService {
             if (player.friends.get(i).id == playerId) {
                 Service.gI().sendThongBao(player, "Đã xóa thành công "
                         + player.friends.get(i).name + " khỏi danh sách bạn");
-                Message msg;
-                try {
-                    msg = new Message(-80);
-                    msg.writer().writeByte(REMOVE_FRIEND);
-                    msg.writer().writeInt((int) player.friends.get(i).id);
-                    player.sendMessage(msg);
-                    msg.cleanup();
-                } catch (Exception e) {
-                    Logger.logException(FriendAndEnemyService.class, e);
-                }
+                SocialPresenter.sendRemoveFriend(player, REMOVE_FRIEND, (int) player.friends.get(i).id);
                 player.friends.remove(i);
                 break;
             }

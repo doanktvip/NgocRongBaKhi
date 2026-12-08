@@ -7,6 +7,7 @@ import nro.consts.ConstNpc;
 import nro.models.item.Item;
 import nro.services.map.NpcService;
 import nro.network.Message;
+import nro.protocol.presenter.InventoryPresenter;
 import nro.network.MySession;
 import nro.models.npc.MabuEgg;
 import nro.models.player.Player;
@@ -136,35 +137,20 @@ public class UseItem {
                             Item item = player.inventory.itemsBag.get(index);
                             if (item.isNotNullItem()) {
                                 if (item.template.type == 23) {
-                                    msg = new Message(-43);
-                                    msg.writer().writeByte(type);
-                                    msg.writer().writeByte(where);
-                                    msg.writer().writeByte(index);
-                                    msg.writer().writeUTF("Bạn chắc chắn học " + item.template.name + "?");
-                                    player.sendMessage(msg);
+                                    InventoryPresenter.gI().sendItemConfirmDialog(player, type, where, index, "Bạn chắc chắn học " + item.template.name + "?");
                                 } else if (item.template.id == ConstItem.RUONG_GO) {
                                     long lastReward = player.woodChest != null ? player.woodChest.lastTimeReward : 0L;
                                     if (!Util.isAfterMidnight(lastReward)) {
                                         Service.gI().sendThongBao(player, "Hãy chờ đến ngày mai");
                                         return;
                                     }
-                                    msg = new Message(-43);
-                                    msg.writer().writeByte(type);
-                                    msg.writer().writeByte(where);
-                                    msg.writer().writeByte(index);
-                                    msg.writer().writeUTF("Bạn chắc muốn mở\n" + item.template.name + " ?");
-                                    player.sendMessage(msg);
+                                    InventoryPresenter.gI().sendItemConfirmDialog(player, type, where, index, "Bạn chắc muốn mở\n" + item.template.name + " ?");
                                 } else if (item.template.type == 22) {
                                     if (!canPlaceSatellite(player)) {
                                         Service.gI().sendThongBaoOK(player, "Mỗi map chỉ đặt được 3 Vệ Tinh");
                                         return;
                                     }
-                                    msg = new Message(-43);
-                                    msg.writer().writeByte(type);
-                                    msg.writer().writeByte(where);
-                                    msg.writer().writeByte(index);
-                                    msg.writer().writeUTF("Bạn chắc muốn dùng\n" + item.template.name + " ?");
-                                    player.sendMessage(msg);
+                                    InventoryPresenter.gI().sendItemConfirmDialog(player, type, where, index, "Bạn chắc muốn dùng\n" + item.template.name + " ?");
                                 } else {
                                     this.useItem(player, item, index);
                                 }
@@ -191,12 +177,7 @@ public class UseItem {
                         if (!item.isNotNullItem()) {
                             return;
                         }
-                        msg = new Message(-43);
-                        msg.writer().writeByte(type);
-                        msg.writer().writeByte(where);
-                        msg.writer().writeByte(index);
-                        msg.writer().writeUTF("Bạn chắc chắn muốn vứt " + item.template.name + "?");
-                        player.sendMessage(msg);
+                        InventoryPresenter.gI().sendItemConfirmDialog(player, type, where, index, "Bạn chắc chắn muốn vứt " + item.template.name + "?");
                     } else {
                         Service.gI().sendThongBao(player, "Không thể thực hiện");
                     }

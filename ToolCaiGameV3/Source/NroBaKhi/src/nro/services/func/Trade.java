@@ -281,56 +281,13 @@ public class Trade {
             locked2 = true;
         }
         state = (locked1 && locked2) ? TradeState.LOCKED_BOTH : TradeState.LOCKED_ONE;
-        Message msg = null;
-        try {
-            msg = new Message(-86);
-            msg.writer().writeByte(6);
-            if (pl.equals(player1)) {
-                msg.writer().writeInt(goldTrade1);
-                msg.writer().writeByte(itemsTrade1.size());
-                for (Item item : itemsTrade1) {
-                    msg.writer().writeShort(item.template.id);
-                    if (player1.getSession().version < 222) {
-                        msg.writer().writeByte(item.quantity > Byte.MAX_VALUE ? Byte.MAX_VALUE : item.quantity);
-                    } else {
-                        msg.writer().writeInt(item.quantity);
-                    }
-                    msg.writer().writeByte(item.itemOptions.size());
-                    for (Item.ItemOption io : item.itemOptions) {
-                        msg.writer().writeByte(io.optionTemplate.id);
-                        msg.writer().writeShort(io.param);
-                    }
-                }
-                player2.sendMessage(msg);
-            } else {
-                msg.writer().writeInt(goldTrade2);
-                msg.writer().writeByte(itemsTrade2.size());
-                for (Item item : itemsTrade2) {
-                    msg.writer().writeShort(item.template.id);
-                    if (player2.getSession().version < 222) {
-                        msg.writer().writeByte(item.quantity > Byte.MAX_VALUE ? Byte.MAX_VALUE : item.quantity);
-                    } else {
-                        msg.writer().writeInt(item.quantity);
-                    }
-                    msg.writer().writeByte(item.itemOptions.size());
-                    for (Item.ItemOption io : item.itemOptions) {
-                        msg.writer().writeByte(io.optionTemplate.id);
-                        msg.writer().writeShort(io.param);
-                    }
-                }
-                player1.sendMessage(msg);
-            }
-        } catch (Exception e) {
-            Logger.logException(Trade.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
+        if (pl.equals(player1)) {
+            TradePresenter.gI().sendLockTrade(player1, player2, goldTrade1, itemsTrade1);
             if (player2.isBot) {
-                if (pl.equals(player1)) {
-                    ((Bot) player2).shop.CheckTraDe(itemsTrade1);
-                }
+                ((Bot) player2).shop.CheckTraDe(itemsTrade1);
             }
+        } else {
+            TradePresenter.gI().sendLockTrade(player2, player1, goldTrade2, itemsTrade2);
         }
     }
 

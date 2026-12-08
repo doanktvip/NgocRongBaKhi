@@ -9,8 +9,8 @@ import nro.systems.matches.dai_hoi_vo_thuat.SuperRank;
 import nro.models.super_rank.SuperRankBuilder;
 import nro.models.map.Map;
 import nro.models.map.Zone;
-import nro.network.Message;
 import nro.models.player.Player;
+import nro.protocol.presenter.RankPresenter;
 import nro.server.Client;
 import nro.services.map.MapService;
 import nro.services.Service;
@@ -86,41 +86,16 @@ public class SuperRankService {
     }
 
     public void topList(Player player, int type) {
-        long st = System.currentTimeMillis();
         player.idMark.setMenuType(type);
-        Message msg = null;
         try {
             List<SuperRankBuilder> list = type == 0 ? SuperRankRepository.getPlayerListInRank(player.superRank.rank, 100) : SuperRankRepository.getPlayerListInRankRange(player.superRank.rank, 11);
-            msg = new Message(-96);
-            msg.writer().writeByte(0);
-            msg.writer().writeUTF("Top 100 Cao Thủ");
-            msg.writer().writeByte(list.size());
-            for (int i = 0; i < list.size(); i++) {
-                SuperRankBuilder sb = list.get(i);
-                msg.writer().writeInt(sb.getRank());
-                msg.writer().writeInt((int) sb.getId());
-                msg.writer().writeShort(sb.getHead());
-                if (214 < player.getSession().version) {
-                    msg.writer().writeShort(-1);
-                }
-                msg.writer().writeShort(sb.getBody());
-                msg.writer().writeShort(sb.getLeg());
-                msg.writer().writeUTF(sb.getName());
-                msg.writer().writeUTF(textStatus(sb));
-                msg.writer().writeUTF(sb.getInfo());
-            }
-            player.sendMessage(msg);
-            msg.cleanup();
+            RankPresenter.sendSuperRankTopList(player, list, this::textStatus);
             for (SuperRankBuilder sb : list) {
                 sb.dispose();
             }
             list.clear();
         } catch (Exception e) {
             e.printStackTrace();
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
         }
     }
 
