@@ -1,7 +1,7 @@
 package nro.services;
 
 import nro.models.player.Player;
-import nro.network.Message;
+import nro.protocol.presenter.FlagPresenter;
 import nro.services.map.MapService;
 import nro.utils.Logger;
 import nro.utils.TimeUtil;
@@ -28,98 +28,23 @@ public class FlagService {
     }
 
     public void openFlagUI(Player pl) {
-        if (pl == null) return;
-        Message msg = null;
-        try {
-            msg = new Message(-103);
-            msg.writer().writeByte(0);
-            msg.writer().writeByte(flagTempId.length);
-            for (int i = 0; i < flagTempId.length; i++) {
-                msg.writer().writeShort(flagTempId[i]);
-                msg.writer().writeByte(1);
-                switch (flagTempId[i]) {
-                    case 363:
-                        msg.writer().writeByte(73);
-                        msg.writer().writeShort(0);
-                        break;
-                    case 371:
-                        msg.writer().writeByte(88);
-                        msg.writer().writeShort(10);
-                        break;
-                    default:
-                        msg.writer().writeByte(88);
-                        msg.writer().writeShort(5);
-                        break;
-                }
-            }
-            pl.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(FlagService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        FlagPresenter.gI().openFlagUI(pl, flagTempId);
     }
 
     public void changeFlag(Player pl, int index) {
         if (pl == null || index < 0 || index >= flagIconId.length) return;
-        try {
-            pl.cFlag = (byte) index;
-            Message msg = new Message(-103);
-            msg.writer().writeByte(1);
-            msg.writer().writeInt((int) pl.id);
-            msg.writer().writeByte(index);
-            Service.gI().sendMessAllPlayerInMap(pl, msg);
-            msg.cleanup();
-
-            msg = new Message(-103);
-            msg.writer().writeByte(2);
-            msg.writer().writeByte(index);
-            msg.writer().writeShort(flagIconId[index]);
-            Service.gI().sendMessAllPlayerInMap(pl, msg);
-            msg.cleanup();
-
-            if (pl.pet != null) {
-                pl.pet.cFlag = (byte) index;
-                msg = new Message(-103);
-                msg.writer().writeByte(1);
-                msg.writer().writeInt((int) pl.pet.id);
-                msg.writer().writeByte(index);
-                Service.gI().sendMessAllPlayerInMap(pl.pet, msg);
-                msg.cleanup();
-
-                msg = new Message(-103);
-                msg.writer().writeByte(2);
-                msg.writer().writeByte(index);
-                msg.writer().writeShort(index > -1 ? flagIconId[index] : index);
-                Service.gI().sendMessAllPlayerInMap(pl.pet, msg);
-                msg.cleanup();
-            }
-            if (pl.idMark != null) {
-                pl.idMark.setLastTimeChangeFlag(System.currentTimeMillis());
-            }
-        } catch (Exception e) {
-            Logger.logException(FlagService.class, e);
+        pl.cFlag = (byte) index;
+        if (pl.pet != null) {
+            pl.pet.cFlag = (byte) index;
+        }
+        FlagPresenter.gI().changeFlag(pl, index, flagIconId);
+        if (pl.idMark != null) {
+            pl.idMark.setLastTimeChangeFlag(System.currentTimeMillis());
         }
     }
 
     public void sendFlagPlayerToMe(Player me, Player pl) {
-        if (me == null || pl == null) return;
-        Message msg = null;
-        try {
-            msg = new Message(-103);
-            msg.writer().writeByte(2);
-            msg.writer().writeByte(pl.cFlag);
-            msg.writer().writeShort(flagIconId[pl.cFlag]);
-            me.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(FlagService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        FlagPresenter.gI().sendFlagPlayerToMe(me, pl, flagIconId);
     }
 
     public void chooseFlag(Player pl, int index) {

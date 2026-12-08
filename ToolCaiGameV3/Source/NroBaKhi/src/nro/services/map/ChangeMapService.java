@@ -1,6 +1,7 @@
 package nro.services.map;
 
 import nro.consts.ConstMap;
+import nro.protocol.presenter.MapTransitionPresenter;
 import nro.consts.ConstNpc;
 import nro.consts.ConstPlayer;
 import nro.consts.ConstTask;
@@ -59,54 +60,7 @@ public class ChangeMapService {
      * Mở tab chuyển map
      */
     public void openChangeMapTab(Player pl) {
-        List<Zone> list = null;
-        Message msg = null;
-        try {
-            msg = new Message(-91);
-            switch (pl.idMark.getTypeChangeMap()) {
-                case ConstMap.CHANGE_CAPSULE:
-                    list = (pl.mapCapsule = MapService.gI().getMapCapsule(pl));
-                    msg.writer().writeByte(list.size());
-                    for (int i = 0; i < pl.mapCapsule.size(); i++) {
-                        Zone zone = pl.mapCapsule.get(i);
-                        if (i == 0 && pl.mapBeforeCapsule != null) {
-                            msg.writer().writeUTF("Về chỗ cũ: " + zone.map.mapName);
-                        } else if (zone.map.mapName.equals("Nhà Broly") || zone.map.mapName.equals("Nhà Gôhan")
-                                || zone.map.mapName.equals("Nhà Moori")) {
-                            msg.writer().writeUTF("Về nhà");
-                        } else {
-                            msg.writer().writeUTF(zone.map.mapName);
-                        }
-                        msg.writer().writeUTF(zone.map.planetName);
-                    }
-                    break;
-                case ConstMap.CHANGE_BLACK_BALL:
-                    list = (pl.mapBlackBall != null ? pl.mapBlackBall
-                            : (pl.mapBlackBall = MapService.gI().getMapBlackBall()));
-                    msg.writer().writeByte(list.size());
-                    for (Zone zone : list) {
-                        msg.writer().writeUTF(zone.map.mapName);
-                        msg.writer().writeUTF(zone.map.planetName);
-                    }
-                    break;
-                case ConstMap.CHANGE_MAP_MA_BU:
-                    list = (pl.mapMaBu != null ? pl.mapMaBu
-                            : (pl.mapMaBu = MapService.gI().getMapMaBu()));
-                    msg.writer().writeByte(list.size());
-                    for (Zone zone : list) {
-                        msg.writer().writeUTF(zone.map.mapName);
-                        msg.writer().writeUTF(zone.map.planetName);
-                    }
-                    break;
-            }
-            pl.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(ChangeMapService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        MapTransitionPresenter.gI().openChangeMapTab(pl);
     }
 
     /**
@@ -126,34 +80,7 @@ public class ChangeMapService {
             Service.gI().sendThongBaoOK(pl, "Không thể đổi khu vực trong map này");
             return;
         }
-        Message msg = null;
-        try {
-            msg = new Message(29);
-            msg.writer().writeByte(pl.zone.map.zones.size());
-            for (Zone zone : pl.zone.map.zones) {
-                msg.writer().writeByte(zone.zoneId);
-                int numPlayers = zone.getNumOfPlayers();
-                msg.writer().writeByte((numPlayers < 5 ? 0 : (numPlayers < 8 ? 1 : 2)));
-                msg.writer().writeByte(numPlayers);
-                msg.writer().writeByte(zone.maxPlayer);
-                if (zone.isCompeting) {
-                    msg.writer().writeByte(1);
-                    msg.writer().writeUTF(zone.rankName1);
-                    msg.writer().writeInt(zone.rank1);
-                    msg.writer().writeUTF(zone.rankName2);
-                    msg.writer().writeInt(zone.rank2);
-                } else {
-                    msg.writer().writeByte(0);
-                }
-            }
-            pl.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(ChangeMapService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        MapTransitionPresenter.gI().openZoneUI(pl);
     }
 
     /**
@@ -579,188 +506,15 @@ public class ChangeMapService {
     }
 
     private void sendEffectMeToMap(Player player) {
-        Message msg = null;
-        try {
-            if (player.effectSkill.isShielding) {
-                msg = new Message(-124);
-                msg.writer().writeByte(1);
-                msg.writer().writeByte(0);
-                msg.writer().writeByte(33);
-                msg.writer().writeInt((int) player.id);
-                Service.gI().sendMessAnotherNotMeInMap(player, msg);
-                msg.cleanup();
-            }
-
-            if (player.mobMe != null) {
-                msg = new Message(-95);
-                msg.writer().writeByte(0);//type
-                msg.writer().writeInt((int) player.id);
-                msg.writer().writeShort(player.mobMe.tempId);
-                msg.writer().writeInt(player.mobMe.point.gethp());// hp mob
-                Service.gI().sendMessAnotherNotMeInMap(player, msg);
-                msg.cleanup();
-            }
-            if (player.pet != null && player.pet.mobMe != null) {
-                msg = new Message(-95);
-                msg.writer().writeByte(0);//type
-                msg.writer().writeInt((int) player.pet.mobMe.id);
-                msg.writer().writeShort(player.pet.mobMe.tempId);
-                msg.writer().writeInt(player.pet.mobMe.point.gethp());// hp mob
-                Service.gI().sendMessAnotherNotMeInMap(player, msg);
-                msg.cleanup();
-            }
-        } catch (Exception e) {
-            Logger.logException(ChangeMapService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        MapTransitionPresenter.gI().sendEffectMeToMap(player);
     }
 
     private void sendEffectMapToMe(Player player) {
-        Message msg = null;
-        try {
-            for (Mob mob : player.zone.mobs) {
-                if (mob.isDie()) {
-                    continue;
-                }
-                if (mob.effectSkill.isThoiMien) {
-                    msg = new Message(-124);
-                    msg.writer().writeByte(1); //b5
-                    msg.writer().writeByte(1); //b6
-                    msg.writer().writeByte(41); //num6
-                    msg.writer().writeByte(mob.id); //b7
-                    player.sendMessage(msg);
-                    msg.cleanup();
-                }
-                if (mob.effectSkill.isSocola) {
-                    msg = new Message(-112);
-                    msg.writer().writeByte(1);
-                    msg.writer().writeByte(mob.id); //b4
-                    msg.writer().writeShort(4133);//b5
-                    player.sendMessage(msg);
-                    msg.cleanup();
-                }
-                if (mob.effectSkill.isStun || mob.effectSkill.isBlindDCTT) {
-                    msg = new Message(-124);
-                    msg.writer().writeByte(1);
-                    msg.writer().writeByte(1);
-                    msg.writer().writeByte(40);
-                    msg.writer().writeByte(mob.id);
-                    player.sendMessage(msg);
-                    msg.cleanup();
-                }
-            }
-        } catch (Exception e) {
-            Logger.logException(ChangeMapService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-                msg = null;
-            }
-        }
-        try {
-            List<Player> players = player.zone.getHumanoids();
-            for (Player pl : players) {
-                if (!player.equals(pl)) {
-
-                    if (pl.effectSkill.isShielding) {
-                        msg = new Message(-124);
-                        msg.writer().writeByte(1);
-                        msg.writer().writeByte(0);
-                        msg.writer().writeByte(33);
-                        msg.writer().writeInt((int) pl.id);
-                        player.sendMessage(msg);
-                        msg.cleanup();
-                    }
-                    if (pl.effectSkill.isThoiMien) {
-                        msg = new Message(-124);
-                        msg.writer().writeByte(1); //b5
-                        msg.writer().writeByte(0); //b6
-                        msg.writer().writeByte(41); //num3
-                        msg.writer().writeInt((int) pl.id); //num4
-                        player.sendMessage(msg);
-                        msg.cleanup();
-                    }
-                    if (pl.effectSkill.isBlindDCTT || pl.effectSkill.isStun) {
-                        msg = new Message(-124);
-                        msg.writer().writeByte(1);
-                        msg.writer().writeByte(0);
-                        msg.writer().writeByte(40);
-                        msg.writer().writeInt((int) pl.id);
-                        msg.writer().writeByte(0);
-                        msg.writer().writeByte(32);
-                        player.sendMessage(msg);
-                        msg.cleanup();
-                    }
-
-                    if (pl.effectSkill.useTroi) {
-                        if (pl.effectSkill.plAnTroi != null) {
-                            msg = new Message(-124);
-                            msg.writer().writeByte(1); //b5
-                            msg.writer().writeByte(0);//b6
-                            msg.writer().writeByte(32);//num3
-                            msg.writer().writeInt((int) pl.effectSkill.plAnTroi.id);//num4
-                            msg.writer().writeInt((int) pl.id);//num9
-                            player.sendMessage(msg);
-                            msg.cleanup();
-                        }
-                        if (pl.effectSkill.mobAnTroi != null) {
-                            msg = new Message(-124);
-                            msg.writer().writeByte(1); //b4
-                            msg.writer().writeByte(1);//b5
-                            msg.writer().writeByte(32);//num8
-                            msg.writer().writeByte(pl.effectSkill.mobAnTroi.id);//b6
-                            msg.writer().writeInt((int) pl.id);//num9
-                            player.sendMessage(msg);
-                            msg.cleanup();
-                        }
-                    }
-                    if (pl.mobMe != null) {
-                        msg = new Message(-95);
-                        msg.writer().writeByte(0);//type
-                        msg.writer().writeInt((int) pl.id);
-                        msg.writer().writeShort(pl.mobMe.tempId);
-                        msg.writer().writeInt(pl.mobMe.point.gethp());// hp mob
-                        player.sendMessage(msg);
-                        msg.cleanup();
-                    }
-                }
-            }
-        } catch (Exception e) {
-            Logger.logException(ChangeMapService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        MapTransitionPresenter.gI().sendEffectMapToMe(player);
     }
 
     public void spaceShipArrive(Player player, byte typeSendMSG, byte typeSpace) {
-        Message msg = null;
-        try {
-            msg = new Message(-65);
-            msg.writer().writeInt((int) player.id);
-            msg.writer().writeByte(typeSpace);
-            switch (typeSendMSG) {
-                case 0: //cho tất cả
-                    Service.gI().sendMessAllPlayerInMap(player, msg);
-                    break;
-                case 1: //cho bản thân
-                    player.sendMessage(msg);
-                    break;
-                case 2: //cho người chơi trong map
-                    Service.gI().sendMessAnotherNotMeInMap(player, msg);
-                    break;
-            }
-        } catch (Exception e) {
-            Logger.logException(ChangeMapService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        MapTransitionPresenter.gI().spaceShipArrive(player, typeSendMSG, typeSpace);
     }
 
     public void goToMap(Player player, Zone zoneJoin) {
@@ -811,19 +565,7 @@ public class ChangeMapService {
             }
             player.zone.removePlayer(player);
             if (!MapService.gI().isMapOffline(player.zone.map.mapId)) {
-                Message msg = null;
-                try {
-                    msg = new Message(-6);
-                    msg.writer().writeInt((int) player.id);
-                    Service.gI().sendMessAnotherNotMeInMap(player, msg);
-                    player.zone = null;
-                } catch (Exception e) {
-                    Logger.logException(ChangeMapService.class, e);
-                } finally {
-                    if (msg != null) {
-                        msg.cleanup();
-                    }
-                }
+                MapTransitionPresenter.gI().sendExitMap(player);
             }
         }
     }
@@ -885,19 +627,7 @@ public class ChangeMapService {
     }
 
     private void effectChangeMap(Player player, int seconds, byte type) {
-        Message msg = null;
-        try {
-            msg = new Message(-105);
-            msg.writer().writeShort(seconds);
-            msg.writer().writeByte(type);
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(ChangeMapService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        MapTransitionPresenter.gI().effectChangeMap(player, seconds, type);
     }
 
     public Zone checkMapCanJoin(Player player, Zone zoneJoin) {

@@ -1,5 +1,7 @@
 package nro.services.func;
 
+import nro.protocol.presenter.TradePresenter;
+
 import nro.repositories.PlayerRepository;
 import nro.models.item.Item;
 import nro.models.player.Inventory;
@@ -83,24 +85,7 @@ public class Trade {
         player2.idMark.setAcpTrade(true);
         this.lastTimeStart = System.currentTimeMillis();
         this.start = true;
-        Message msg = null;
-        try {
-            msg = new Message(-86);
-            msg.writer().writeByte(1);
-            msg.writer().writeInt((int) player1.id);
-            player2.sendMessage(msg);
-            msg.cleanup();
-            msg = new Message(-86);
-            msg.writer().writeByte(1);
-            msg.writer().writeInt((int) player2.id);
-            player1.sendMessage(msg);
-        } catch (Exception e) {
-            log.warn("Khong the mo tab giao dich giua {} va {}", player1 != null ? player1.id : -1, player2 != null ? player2.id : -1, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        TradePresenter.gI().openTabTrade(player1, player2);
     }
 
     public synchronized void addItemTrade(Player pl, byte index, int quantity) {
@@ -191,57 +176,16 @@ public class Trade {
     }
 
     private void sendUpdateGoldTrade(Player pl) {
-        Message msg = null;
-        try {
-            msg = new Message(-86);
-            msg.writer().writeByte(5); // Mã lệnh để cập nhật vàng giao dịch
-            if (pl.equals(player1)) {
-                msg.writer().writeInt(0); // Đặt vàng về 0
-            } else {
-                msg.writer().writeInt(0); // Đặt vàng về 0
-            }
-            pl.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(Trade.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        TradePresenter.gI().sendUpdateGoldTrade(pl);
     }
-    
-    // Các phương thức khác giữ nguyên
+
     private void removeItemTrade(Player pl, byte index) {
-        Message msg = null;
-        try {
-            msg = new Message(-86);
-            msg.writer().writeByte(2);
-            msg.writer().write(index);
-            pl.sendMessage(msg);
-            Service.gI().sendThongBao(pl, "Không thể giao dịch vật phẩm này");
-        } catch (Exception e) {
-            Logger.logException(Trade.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        TradePresenter.gI().removeItemTrade(pl, index);
+        Service.gI().sendThongBao(pl, "Không thể giao dịch vật phẩm này");
     }
 
     private void removeItemTrade2(Player pl, byte index) {
-        Message msg = null;
-        try {
-            msg = new Message(-86);
-            msg.writer().writeByte(2);
-            msg.writer().write(index);
-            pl.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(Trade.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        TradePresenter.gI().removeItemTrade(pl, index);
     }
 
     private boolean isItemCannotTran(Item item) {
@@ -297,23 +241,7 @@ public class Trade {
     }
 
     private void closeTab() {
-        Message msg = null;
-        try {
-            msg = new Message(-86);
-            msg.writer().writeByte(7);
-            if (player1 != null) {
-                player1.sendMessage(msg);
-            }
-            if (player2 != null) {
-                player2.sendMessage(msg);
-            }
-        } catch (Exception e) {
-            Logger.logException(Trade.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        TradePresenter.gI().closeTab(player1, player2);
     }
 
     public synchronized void dispose() {

@@ -1,5 +1,7 @@
 package nro.systems.combine;
 
+import nro.protocol.presenter.CombinePresenter;
+
 import nro.consts.ConstNpc;
 import nro.models.item.Item;
 import nro.models.item.Item.ItemOption;
@@ -183,70 +185,15 @@ public class CombineService {
      */
     public void openTabCombine(Player player, int type) {
         player.combineNew.setTypeCombine(type);
-        Message msg = null;
-        try {
-            msg = new Message(-81);
-            msg.writer().writeByte(OPEN_TAB_COMBINE);
-            msg.writer().writeUTF(getTextInfoTabCombine(type));
-            msg.writer().writeUTF(getTextTopTabCombine(type));
-            if (player.idMark.getNpcChose() != null) {
-                msg.writer().writeShort(player.idMark.getNpcChose().tempId);
-            }
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            log.warn("Loi mo tab combine cho player {}", player.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombinePresenter.gI().openTabCombine(player, OPEN_TAB_COMBINE, getTextInfoTabCombine(type), getTextTopTabCombine(type));
     }
 
-    /**
-     * Hiệu ứng mở item
-     *
-     * @param player
-     * @param icon1
-     * @param icon2
-     */
     public void sendAddItemCombine(Player player, int npcId, Item... items) {
-        Message msg;
-        try {
-            msg = new Message(-81);
-            msg.writer().writeByte(0);
-            msg.writer().writeUTF("null");
-            msg.writer().writeUTF("null");
-            msg.writer().writeShort(npcId);
-            player.sendMessage(msg);
-            msg.cleanup();
-            msg = new Message(-81);
-            msg.writer().writeByte(1);
-            msg.writer().writeByte(items.length);
-            for (Item item : items) {
-                msg.writer().writeByte(InventoryService.gI().getIndexItemBag(player, item));
-            }
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (IOException e) {
-            log.warn("Loi gui danh sach item combine cho player {}", player.id, e);
-        }
+        CombinePresenter.gI().sendAddItemCombine(player, npcId, items);
     }
-    
+
     public void sendEffectOpenItem(Player player, short icon1, short icon2) {
-        Message msg = null;
-        try {
-            msg = new Message(-81);
-            msg.writer().writeByte(OPEN_ITEM);
-            msg.writer().writeShort(icon1);
-            msg.writer().writeShort(icon2);
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            log.warn("Loi gui hieu ung mo item combine cho player {}", player.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombinePresenter.gI().sendEffectOpenItem(player, OPEN_ITEM, icon1, icon2);
     }
     
     public void sendEffectCombineItem(Player player, byte type, short icon1, short icon2) {
@@ -409,113 +356,27 @@ public class CombineService {
     }
     
     public void sendEffSuccessVip(Player player, int iconID) {
-        Message msg;
-        try {
-            msg = new Message(-81);
-            msg.writer().writeByte(7);
-            msg.writer().writeShort(iconID);
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (IOException e) {
-            log.warn("Loi gui hieu ung combine VIP cho player {}", player.id, e);
-        }
+        CombinePresenter.gI().sendEffSuccessVip(player, iconID);
     }
-    
+
     public void sendEffectSuccessCombine(Player player) {
-        Message msg = null;
-        try {
-            msg = new Message(-81);
-            msg.writer().writeByte(COMBINE_SUCCESS);
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            log.warn("Loi mo tab combine cho player {}", player.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombinePresenter.gI().sendSimpleCombineAction(player, COMBINE_SUCCESS);
     }
 
-    /**
-     * Hiệu ứng đập đồ thất bại
-     *
-     * @param player
-     */
     public void sendEffFailVip(Player player) {
-        try {
-            Message msg;
-            msg = new Message(-81);
-            msg.writer().writeByte(8);
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (IOException e) {
-            log.warn("Loi gui hieu ung combine VIP cho player {}", player.id, e);
-        }
+        CombinePresenter.gI().sendSimpleCombineAction(player, (byte) 8);
     }
-    
+
     public void sendEffectFailCombine(Player player) {
-        Message msg = null;
-        try {
-            msg = new Message(-81);
-            msg.writer().writeByte(COMBINE_FAIL);
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            log.warn("Loi mo tab combine cho player {}", player.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombinePresenter.gI().sendSimpleCombineAction(player, COMBINE_FAIL);
     }
 
-    /**
-     * Gửi lại danh sách đồ trong tab combine
-     *
-     * @param player
-     */
     public void reOpenItemCombine(Player player) {
-        Message msg = null;
-        try {
-            msg = new Message(-81);
-            msg.writer().writeByte(REOPEN_TAB_COMBINE);
-            msg.writer().writeByte(player.combineNew.itemsCombine.size());
-            for (Item it : player.combineNew.itemsCombine) {
-                for (int j = 0; j < player.inventory.itemsBag.size(); j++) {
-                    if (it == player.inventory.itemsBag.get(j)) {
-                        msg.writer().writeByte(j);
-                    }
-                }
-            }
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            log.warn("Loi mo tab combine cho player {}", player.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombinePresenter.gI().reOpenItemCombine(player, REOPEN_TAB_COMBINE);
     }
 
-    /**
-     * Hiệu ứng ghép ngọc rồng
-     *
-     * @param player
-     * @param icon
-     */
     public void sendEffectCombineDB(Player player, short icon) {
-        Message msg = null;
-        try {
-            msg = new Message(-81);
-            msg.writer().writeByte(COMBINE_DRAGON_BALL);
-            msg.writer().writeShort(icon);
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            log.warn("Loi mo tab combine cho player {}", player.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombinePresenter.gI().sendEffectCombineDB(player, COMBINE_DRAGON_BALL, icon);
     }
     
     private String getTextTopTabCombine(int type) {

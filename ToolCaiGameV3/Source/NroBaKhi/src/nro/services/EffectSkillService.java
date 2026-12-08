@@ -1,5 +1,7 @@
 package nro.services;
 
+import nro.protocol.presenter.EffectPresenter;
+
 import nro.models.mob.Mob;
 import nro.models.player.Player;
 import nro.models.skill.Skill;
@@ -40,53 +42,15 @@ public class EffectSkillService {
 
     public void sendEffectUseSkill(Player player, byte skillId) {
         Skill skill = SkillUtil.getSkillbyId(player, skillId);
-        Message msg;
-        try {
-            msg = new Message(-45);
-            msg.writer().writeByte(8);
-            msg.writer().writeInt((int) player.id);
-            msg.writer().writeShort(skill.skillId);
-            Service.gI().sendMessAnotherNotMeInMap(player, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            nro.utils.Logger.logException(EffectSkillService.class, e);
-        }
+        EffectPresenter.gI().sendEffectUseSkill(player, skill.skillId);
     }
 
     public void sendEffectPlayer(Player plUseSkill, Player plTarget, byte toggle, byte effect) {
-        Message msg;
-        try {
-            msg = new Message(-124);
-            msg.writer().writeByte(toggle); //0: hủy hiệu ứng, 1: bắt đầu hiệu ứng
-            msg.writer().writeByte(0); //0: vào phần phayer, 1: vào phần mob
-            if (toggle == TURN_OFF_ALL_EFFECT) {
-                msg.writer().writeInt((int) plTarget.id);
-            } else {
-                msg.writer().writeByte(effect); //loại hiệu ứng
-                msg.writer().writeInt((int) plTarget.id); //id player dính effect
-                msg.writer().writeInt((int) plUseSkill.id); //id player dùng skill
-            }
-            Service.gI().sendMessAllPlayerInMap(plUseSkill, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            nro.utils.Logger.logException(EffectSkillService.class, e);
-        }
+        EffectPresenter.gI().sendEffectPlayer(plUseSkill, plTarget, toggle, effect, TURN_OFF_ALL_EFFECT);
     }
 
     public void sendEffectMob(Player plUseSkill, Mob mobTarget, byte toggle, byte effect) {
-        Message msg;
-        try {
-            msg = new Message(-124);
-            msg.writer().writeByte(toggle); //0: hủy hiệu ứng, 1: bắt đầu hiệu ứng
-            msg.writer().writeByte(1); //0: vào phần phayer, 1: vào phần mob
-            msg.writer().writeByte(effect); //loại hiệu ứng
-            msg.writer().writeByte(mobTarget.id); //id mob dính effect
-            msg.writer().writeInt((int) plUseSkill.id); //id player dùng skill
-            Service.gI().sendMessAllPlayerInMap(mobTarget.zone, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            nro.utils.Logger.logException(EffectSkillService.class, e);
-        }
+        EffectPresenter.gI().sendEffectMob(plUseSkill, mobTarget, toggle, effect);
     }
 
     public void removeUseTroi(Player player) {
@@ -166,18 +130,8 @@ public class EffectSkillService {
     }
 
     public void sendMobToSocola(Player player, Mob mob, int timeSocola) {
-        Message msg;
-        try {
-            msg = new Message(-112);
-            msg.writer().writeByte(1);
-            msg.writer().writeByte(mob.id); //mob id
-            msg.writer().writeShort(4133); //icon socola
-            Service.gI().sendMessAllPlayerInMap(player, msg);
-            msg.cleanup();
-            mob.effectSkill.setSocola(System.currentTimeMillis(), timeSocola);
-        } catch (Exception e) {
-            nro.utils.Logger.logException(EffectSkillService.class, e);
-        }
+        EffectPresenter.gI().sendMobToSocola(player, mob);
+        mob.effectSkill.setSocola(System.currentTimeMillis(), timeSocola);
     }
 
     public void setBlindDCTT(Player player, long lastTimeDCTT, int timeBlindDCTT) {
@@ -506,99 +460,30 @@ public class EffectSkillService {
     }
 
     public void sendEffectBlindThaiDuongHaSan(Player plUseSkill, List<Player> players, List<Mob> mobs, int timeStun) {
-        Message msg;
-        try {
-            msg = new Message(-45);
-            msg.writer().writeByte(0);
-            msg.writer().writeInt((int) plUseSkill.id);
-            msg.writer().writeShort(plUseSkill.playerSkill.skillSelect.skillId);
-            msg.writer().writeByte(mobs.size());
-            for (Mob mob : mobs) {
-                msg.writer().writeByte(mob.id);
-                msg.writer().writeByte(timeStun / 1000);
-            }
-            msg.writer().writeByte(players.size());
-            for (Player pl : players) {
-                msg.writer().writeInt((int) pl.id);
-                msg.writer().writeByte(timeStun / 1000);
-            }
-            Service.gI().sendMessAllPlayerInMap(plUseSkill, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            nro.utils.Logger.logException(EffectSkillService.class, e);
-        }
+        EffectPresenter.gI().sendEffectBlindThaiDuongHaSan(plUseSkill, players, mobs, timeStun);
     }
 
     public void sendEffectStartCharge(Player player) {
         Skill skill = SkillUtil.getSkillbyId(player, Skill.TAI_TAO_NANG_LUONG);
-        Message msg;
-        try {
-            msg = new Message(-45);
-            msg.writer().writeByte(6);
-            msg.writer().writeInt((int) player.id);
-            msg.writer().writeShort(skill.skillId);
-            Service.gI().sendMessAllPlayerInMap(player, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            nro.utils.Logger.logException(EffectSkillService.class, e);
-        }
+        EffectPresenter.gI().sendEffectSkillAction(player, (byte) 6, skill.skillId);
     }
 
     public void sendEffectCharge(Player player) {
         Skill skill = SkillUtil.getSkillbyId(player, Skill.TAI_TAO_NANG_LUONG);
-        Message msg;
-        try {
-            msg = new Message(-45);
-            msg.writer().writeByte(1);
-            msg.writer().writeInt((int) player.id);
-            msg.writer().writeShort(skill.skillId);
-            Service.gI().sendMessAllPlayerInMap(player, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            nro.utils.Logger.logException(EffectSkillService.class, e);
-        }
+        EffectPresenter.gI().sendEffectSkillAction(player, (byte) 1, skill.skillId);
     }
 
     public void sendEffectStopCharge(Player player) {
-        try {
-            Message msg = new Message(-45);
-            msg.writer().writeByte(3);
-            msg.writer().writeInt((int) player.id);
-            msg.writer().writeShort(-1);
-            Service.gI().sendMessAllPlayerInMap(player, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            nro.utils.Logger.logException(EffectSkillService.class, e);
-        }
+        EffectPresenter.gI().sendEffectSkillAction(player, (byte) 3, (short) -1);
     }
 
     public void sendEffectEndCharge(Player player) {
-        Message msg;
-        try {
-            msg = new Message(-45);
-            msg.writer().writeByte(5);
-            msg.writer().writeInt((int) player.id);
-            msg.writer().writeShort(player.playerSkill.skillSelect.skillId);
-            Service.gI().sendMessAllPlayerInMap(player, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            nro.utils.Logger.logException(EffectSkillService.class, e);
-        }
+        EffectPresenter.gI().sendEffectSkillAction(player, (byte) 5, player.playerSkill.skillSelect.skillId);
     }
 
     public void sendEffectMonkey(Player player) {
         Skill skill = SkillUtil.getSkillbyId(player, Skill.BIEN_KHI);
-        Message msg;
-        try {
-            msg = new Message(-45);
-            msg.writer().writeByte(6);
-            msg.writer().writeInt((int) player.id);
-            msg.writer().writeShort(skill.skillId);
-            Service.gI().sendMessAllPlayerInMap(player, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            nro.utils.Logger.logException(EffectSkillService.class, e);
-        }
+        EffectPresenter.gI().sendEffectSkillAction(player, (byte) 6, skill.skillId);
     }
 
     public void setIsBodyChangeTechnique(Player player) {

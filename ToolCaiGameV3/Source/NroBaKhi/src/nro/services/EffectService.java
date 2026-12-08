@@ -1,17 +1,13 @@
 package nro.services;
 
 import nro.models.player.Player;
-import nro.network.Message;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import nro.protocol.presenter.EffectPresenter;
 
 /**
  * Service chuyên trách gửi các Gói tin Hiệu ứng, Pet theo sau, Cải trang, Chibi và Huy hiệu
  * Tách độc lập từ Service.java - Chuẩn hóa các gói tin cmd 24, 31, -128
  */
 public class EffectService {
-
-    private static final Logger log = LoggerFactory.getLogger(EffectService.class);
 
     private EffectService() {
     }
@@ -25,52 +21,11 @@ public class EffectService {
     }
 
     public void sendPetFollow(Player player, short smallId) {
-        if (player == null) return;
-        Message msg = null;
-        try {
-            msg = new Message(31);
-            msg.writer().writeInt((int) player.id);
-            if (smallId == 0) {
-                msg.writer().writeByte(0);
-            } else {
-                msg.writer().writeByte(1);
-                msg.writer().writeShort(smallId);
-                msg.writer().writeByte(1);
-                int[] fr = new int[]{0, 1, 2, 3, 4, 5, 6, 7};
-                msg.writer().writeByte(fr.length);
-                for (int value : fr) {
-                    msg.writer().writeByte(value);
-                }
-                msg.writer().writeShort(smallId == 15067 ? 65 : 75);
-                msg.writer().writeShort(smallId == 15067 ? 65 : 75);
-            }
-            Service.gI().sendMessAllPlayerInMap(player, msg);
-        } catch (Exception e) {
-            log.warn("Loi gui goi tin EffectService cho player {}", player.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        EffectPresenter.gI().sendPetFollow(player, smallId);
     }
 
     public void sendBadgesPlayer(Player player, int sec, int idImg) {
-        if (player == null) return;
-        Message msg = null;
-        try {
-            msg = new Message(24);
-            msg.writer().writeByte(2);
-            msg.writer().writeInt((int) player.id);
-            msg.writer().writeByte(sec);
-            msg.writer().writeShort(idImg);
-            Service.gI().sendMessAllPlayerInMap(player, msg);
-        } catch (Exception e) {
-            log.warn("Loi gui goi tin EffectService cho player {}", player.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        EffectPresenter.gI().sendBadgesPlayer(player, sec, idImg);
     }
 
     public void sendChibi(Player player) {
@@ -80,59 +35,13 @@ public class EffectService {
             sendPetFollow(player, smallId);
             return;
         }
-        Message msg = null;
-        try {
-            msg = new Message(31);
-            msg.writer().writeInt((int) player.id);
-            if (smallId == 0) {
-                msg.writer().writeByte(0);
-            } else {
-                msg.writer().writeByte(1);
-                msg.writer().writeShort(smallId);
-                msg.writer().writeByte(1);
-                int[] fr = new int[]{0, 1, 2};
-                msg.writer().writeByte(fr.length);
-                for (int value : fr) {
-                    msg.writer().writeByte(value);
-                }
-                msg.writer().writeShort(32);
-                msg.writer().writeShort(32);
-            }
-            Service.gI().sendMessAllPlayerInMap(player, msg);
-        } catch (Exception e) {
-            log.warn("Loi gui goi tin EffectService cho player {}", player.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        EffectPresenter.gI().sendChibi(player, smallId);
     }
 
     public void sendChibiFollowToMe(Player me, Player pl) {
         if (me == null || pl == null || pl.effectSkill == null) return;
         short smallId = (short) (pl.effectSkill.isChibi ? pl.typeChibi + 5000 : 0);
-        Message msg = null;
-        try {
-            msg = new Message(31);
-            msg.writer().writeInt((int) pl.id);
-            msg.writer().writeByte(1);
-            msg.writer().writeShort(smallId);
-            msg.writer().writeByte(1);
-            int[] fr = new int[]{0, 1, 2};
-            msg.writer().writeByte(fr.length);
-            for (int value : fr) {
-                msg.writer().writeByte(value);
-            }
-            msg.writer().writeShort(32);
-            msg.writer().writeShort(32);
-            me.sendMessage(msg);
-        } catch (Exception e) {
-            log.warn("Loi gui hieu ung chibi cho player {}", me.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        EffectPresenter.gI().sendChibiFollowToMe(me, pl, smallId);
     }
 
     public void sendHaveChibiFollowToAllMap(Player pl) {
@@ -146,47 +55,11 @@ public class EffectService {
     }
 
     public void sendEffPlayer(Player pl, Player plReceive, int idEff, int layer, int loop, int loopCount) {
-        if (pl == null || plReceive == null) return;
-        Message msg = null;
-        try {
-            msg = new Message(-128);
-            msg.writer().writeByte(0);
-            msg.writer().writeInt((int) pl.id);
-            msg.writer().writeShort(idEff);
-            msg.writer().writeByte(layer);
-            msg.writer().writeByte(loop);
-            msg.writer().writeShort(loopCount);
-            msg.writer().writeByte(0);
-            plReceive.sendMessage(msg);
-        } catch (Exception e) {
-            log.warn("Loi gui hieu ung nhan vat cho player {}", plReceive.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        EffectPresenter.gI().sendEffPlayer(pl, plReceive, idEff, layer, loop, loopCount);
     }
 
     public void sendEffAllPlayer(Player pl, int idEff, int layer, int loop, int loopCount) {
-        if (pl == null || pl.zone == null) return;
-        Message msg = null;
-        try {
-            msg = new Message(-128);
-            msg.writer().writeByte(0);
-            msg.writer().writeInt((int) pl.id);
-            msg.writer().writeShort(idEff);
-            msg.writer().writeByte(layer);
-            msg.writer().writeByte(loop);
-            msg.writer().writeShort(loopCount);
-            msg.writer().writeByte(0);
-            Service.gI().sendMessAllPlayerInMap(pl.zone, msg);
-        } catch (Exception e) {
-            log.warn("Loi gui hieu ung trong zone cho player {}", pl.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        EffectPresenter.gI().sendEffAllPlayer(pl, idEff, layer, loop, loopCount);
     }
 
     public void sendEffCaiTrang(Player pl, int costumeId) {
@@ -206,60 +79,16 @@ public class EffectService {
         int[] effIds = {headEffId, bodyEffId, legEffId};
         for (int i = 0; i < effIds.length; i++) {
             if (effIds[i] == -1) continue;
-            Message msg = null;
-            try {
-                msg = new Message(-128);
-                msg.writer().writeByte(0);
-                msg.writer().writeInt((int) pl.id);
-                msg.writer().writeShort(effIds[i]);
-                msg.writer().writeByte(i);
-                msg.writer().writeByte(0);
-                msg.writer().writeShort(0);
-                msg.writer().writeByte(0);
-                Service.gI().sendMessAllPlayerInMap(pl.zone, msg);
-            } catch (Exception e) {
-                e.printStackTrace();
-            } finally {
-                if (msg != null) {
-                    msg.cleanup();
-                }
-            }
+            EffectPresenter.gI().sendEffAllPlayer(pl, effIds[i], i, 0, 0);
         }
     }
 
     public void removeEffAllPlayer(Player pl) {
-        if (pl == null || pl.zone == null) return;
-        Message msg = null;
-        try {
-            msg = new Message(-128);
-            msg.writer().writeByte(2);
-            msg.writer().writeInt((int) pl.id);
-            Service.gI().sendMessAllPlayerInMap(pl.zone, msg);
-        } catch (Exception e) {
-            log.warn("Loi gui hieu ung trong zone cho player {}", pl.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        EffectPresenter.gI().removeEffAllPlayer(pl);
     }
 
     public void removeEffPlayer(Player pl, int idEff) {
-        if (pl == null || pl.zone == null) return;
-        Message msg = null;
-        try {
-            msg = new Message(-128);
-            msg.writer().writeByte(1);
-            msg.writer().writeInt((int) pl.id);
-            msg.writer().writeShort(idEff);
-            Service.gI().sendMessAllPlayerInMap(pl.zone, msg);
-        } catch (Exception e) {
-            log.warn("Loi gui hieu ung trong zone cho player {}", pl.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        EffectPresenter.gI().removeEffPlayer(pl, idEff);
     }
 
     public void sendEffPlayer(Player pl) {
