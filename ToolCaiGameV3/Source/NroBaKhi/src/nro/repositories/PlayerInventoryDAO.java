@@ -225,6 +225,7 @@ public class PlayerInventoryDAO {
     }
 
     public static void loadItemsBoxCaiTrang(Player player, String strBoxCaiTrang) {
+        player.inventory.itemsBoxCaiTrang.clear();
         if (strBoxCaiTrang == null || strBoxCaiTrang.isEmpty()) {
             while (player.inventory.itemsBoxCaiTrang.size() < Inventory.MIN_ITEMS_BOX_CAI_TRANG) {
                 player.inventory.itemsBoxCaiTrang.add(ItemFactory.createItemNull());

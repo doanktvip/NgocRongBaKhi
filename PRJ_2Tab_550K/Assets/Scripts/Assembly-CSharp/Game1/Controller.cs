@@ -561,13 +561,13 @@ namespace Game1
 				}
 				case -92:
 					Main.typeClient = msg.reader().readByte();
-					if (Rms.loadRMSString("ResVersion") == null)
+					if (Rms.loadRMSString("ResVersion_x" + mGraphics.zoomLevel) == null)
 					{
 						Rms.clearAll();
 					}
 					Rms.saveRMSInt("clienttype", Main.typeClient);
 					Rms.saveRMSInt("lastZoomlevel", mGraphics.zoomLevel);
-					if (Rms.loadRMSString("ResVersion") == null)
+					if (Rms.loadRMSString("ResVersion_x" + mGraphics.zoomLevel) == null)
 					{
 						GameCanvas.startOK(mResources.plsRestartGame, 8885, null);
 					}
@@ -1138,7 +1138,7 @@ namespace Game1
 					if (b42 == 0)
 					{
 						int num150 = msg.reader().readInt();
-						string text5 = Rms.loadRMSString("ResVersion");
+						string text5 = Rms.loadRMSString("ResVersion_x" + mGraphics.zoomLevel);
 						int num151 = ((text5 == null || !(text5 != string.Empty)) ? (-1) : int.Parse(text5));
 						if (Session_ME.gI().isCompareIPConnect())
 						{
@@ -1196,7 +1196,7 @@ namespace Game1
 						Rms.saveRMSInt("musicSize", ModFunc.musicCount);
 						ModFunc.InitMusic();
 						isLoadingData = false;
-						Rms.saveRMSString("ResVersion", msg.reader().readInt() + string.Empty);
+						Rms.saveRMSString("ResVersion_x" + mGraphics.zoomLevel, msg.reader().readInt() + string.Empty);
 						Service.gI().getResource(3, null);
 						GameCanvas.endDlg();
 						SmallImage.loadBigRMS();

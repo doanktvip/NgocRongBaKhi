@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 namespace Game1
@@ -744,7 +744,7 @@ namespace Game1
 			initCommand();
 			isWait = false;
 			GameCanvas.loginScr = null;
-			string text = Rms.loadRMSString("ResVersion");
+			string text = Rms.loadRMSString("ResVersion_x" + mGraphics.zoomLevel);
 			if (((text == null || !(text != string.Empty)) ? (-1) : int.Parse(text)) > 0)
 			{
 				loadScreen = true;
@@ -771,7 +771,7 @@ namespace Game1
 			initCommand();
 			isWait = false;
 			GameCanvas.loginScr = null;
-			string text = Rms.loadRMSString("ResVersion");
+			string text = Rms.loadRMSString("ResVersion_x" + mGraphics.zoomLevel);
 			if (((text == null || !(text != string.Empty)) ? (-1) : int.Parse(text)) > 0)
 			{
 				loadScreen = true;

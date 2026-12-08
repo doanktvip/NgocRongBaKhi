@@ -329,7 +329,7 @@ namespace Game1
 			tahoma_7_whiteSmall = tahoma_7_white;
 			tahoma_7b_greenSmall = tahoma_7b_green;
 			yAddFont = 1;
-			if (mGraphics.zoomLevel == 1)
+			if (false)
 			{
 				yAddFont = -3;
 			}
@@ -414,7 +414,7 @@ namespace Game1
 
 		public void drawString(mGraphics g, string st, int x, int y, int align)
 		{
-			if (mGraphics.zoomLevel == 1)
+			if (false)
 			{
 				int length = st.Length;
 				int num = align switch
@@ -454,7 +454,7 @@ namespace Game1
 
 		public void drawStringBorder(mGraphics g, string st, int x, int y, int align)
 		{
-			if (mGraphics.zoomLevel == 1)
+			if (false)
 			{
 				drawString(g, st, x, y, align);
 			}
@@ -466,7 +466,7 @@ namespace Game1
 
 		public void drawStringBorder(mGraphics g, string st, int x, int y, int align, mFont font2)
 		{
-			if (mGraphics.zoomLevel == 1)
+			if (false)
 			{
 				drawString(g, st, x, y, align, font2);
 			}
@@ -491,7 +491,7 @@ namespace Game1
 
 		public void drawString(mGraphics g, string st, int x, int y, int align, mFont font)
 		{
-			if (mGraphics.zoomLevel == 1)
+			if (false)
 			{
 				int length = st.Length;
 				int num = align switch
@@ -584,7 +584,7 @@ namespace Game1
 
 		public int getWidth(string s)
 		{
-			if (mGraphics.zoomLevel == 1)
+			if (false)
 			{
 				int num = 0;
 				for (int i = 0; i < s.Length; i++)
@@ -624,7 +624,7 @@ namespace Game1
 
 		public int getHeight()
 		{
-			if (mGraphics.zoomLevel == 1)
+			if (false)
 			{
 				return height;
 			}
@@ -681,7 +681,7 @@ namespace Game1
 
 		public void reloadImage()
 		{
-			if (mGraphics.zoomLevel == 1)
+			if (false)
 			{
 				imgFont = GameCanvas.loadImage(pathImage);
 			}

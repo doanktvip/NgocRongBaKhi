@@ -2515,6 +2515,8 @@ namespace Game1
 			}
 			if (result == null)
 			{
+				string[] rawParts = Res.split(cutPng(rawPath), "/", 0);
+				string fileName = rawParts[rawParts.Length - 1];
 				int[] fallbackZooms = new int[] { 4, 2, 3, 1 };
 				for (int i = 0; i < fallbackZooms.Length; i++)
 				{
@@ -2525,7 +2527,22 @@ namespace Game1
 					}
 					try
 					{
-						Image img = Image.createImage(cutPng(Main.res + "/x" + fz + rawPath));
+						Image img = null;
+						try
+						{
+							img = Image.createImage(cutPng(Main.res + "/x" + fz + rawPath));
+						}
+						catch (Exception)
+						{
+						}
+						if (img == null)
+						{
+							sbyte[] fbData = Rms.loadRMS("x" + fz + fileName);
+							if (fbData != null)
+							{
+								img = Image.createImage(fbData, 0, fbData.Length);
+							}
+						}
 						if (img != null && img.texture != null)
 						{
 							int nw = Mathf.Max(1, Mathf.RoundToInt((float)img.texture.width * (float)mGraphics.zoomLevel / (float)fz));
