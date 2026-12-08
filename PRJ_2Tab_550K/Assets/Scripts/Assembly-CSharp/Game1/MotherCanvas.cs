@@ -6,6 +6,8 @@ namespace Game1
 
 		public static int maxSupportedZoom = 2;
 
+		public static int currentBaseZoom = 2;
+
 		public static MotherCanvas instance;
 
 		public GameCanvas tCanvas;
@@ -19,14 +21,37 @@ namespace Game1
 			checkZoomLevel(getWidth(), getHeight());
 		}
 
+		public static int getDefaultZoom(int w, int h)
+		{
+			if (Main.isWindowsPhone)
+			{
+				if (w * h >= 2073600) return 4;
+				if (w * h > 384000) return 3;
+				return 2;
+			}
+			if (!Main.isPC || Main.isIPhone)
+			{
+				if (Main.isIpod) return 2;
+				if (w * h >= 2073600) return 4;
+				if (w * h >= 691200) return 3;
+				if (w * h > 153600) return 2;
+				return 1;
+			}
+			if (w * h < 480000)
+			{
+				return 1;
+			}
+			return 2;
+		}
+
 		public static int getMaxSupportedZoom(int w, int h)
 		{
 			int ramMb = UnityEngine.SystemInfo.systemMemorySize;
-			if (w * h < 691200 || w < 960 || h < 540 || (ramMb > 0 && ramMb < 3072))
+			if ((ramMb > 0 && ramMb < 3072) || w * h < 384000)
 			{
 				return 2;
 			}
-			if (w * h < 2073600 || (ramMb > 0 && ramMb < 4096))
+			if (ramMb > 0 && ramMb < 4096)
 			{
 				return 3;
 			}
@@ -35,56 +60,25 @@ namespace Game1
 
 		public void checkZoomLevel(int w, int h)
 		{
+			currentBaseZoom = getDefaultZoom(w, h);
+			if (currentBaseZoom < 1)
+			{
+				currentBaseZoom = 1;
+			}
 			maxSupportedZoom = getMaxSupportedZoom(w, h);
 			int savedZoom = Rms.loadRMSInt(RMS_USER_ZOOM);
 			if (savedZoom >= 1 && savedZoom <= 4)
 			{
 				mGraphics.zoomLevel = (savedZoom > maxSupportedZoom) ? maxSupportedZoom : savedZoom;
-				return;
-			}
-			if (Main.isWindowsPhone)
-			{
-				mGraphics.zoomLevel = 2;
-				if (w * h >= 2073600)
-				{
-					mGraphics.zoomLevel = 4;
-				}
-				else if (w * h > 384000)
-				{
-					mGraphics.zoomLevel = 3;
-				}
-			}
-			else if (!Main.isPC || Main.isIPhone)
-			{
-				if (Main.isIpod)
-				{
-					mGraphics.zoomLevel = 2;
-				}
-				else if (w * h >= 2073600)
-				{
-					mGraphics.zoomLevel = 4;
-				}
-				else if (w * h >= 691200)
-				{
-					mGraphics.zoomLevel = 3;
-				}
-				else if (w * h > 153600)
-				{
-					mGraphics.zoomLevel = 2;
-				}
 			}
 			else
 			{
-				mGraphics.zoomLevel = 2;
-				if (w * h < 480000)
-				{
-					mGraphics.zoomLevel = 1;
-				}
+				mGraphics.zoomLevel = (currentBaseZoom > maxSupportedZoom) ? maxSupportedZoom : currentBaseZoom;
 			}
-			if (mGraphics.zoomLevel > maxSupportedZoom)
-			{
-				mGraphics.zoomLevel = maxSupportedZoom;
-			}
+			float ratio = (float)mGraphics.zoomLevel / (float)currentBaseZoom;
+			ScaleGUI.WIDTH = (float)UnityEngine.Screen.width * ratio;
+			ScaleGUI.HEIGHT = (float)UnityEngine.Screen.height * ratio;
+			ScaleGUI.scaleScreen = (mGraphics.zoomLevel != currentBaseZoom);
 		}
 
 		public int getWidth()

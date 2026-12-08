@@ -192,6 +192,10 @@ namespace Game1
 		{
 			if (!isRun)
 			{
+				Screen.autorotateToPortrait = false;
+				Screen.autorotateToPortraitUpsideDown = false;
+				Screen.autorotateToLandscapeLeft = true;
+				Screen.autorotateToLandscapeRight = true;
 				Screen.orientation = ScreenOrientation.AutoRotation;
 				Application.runInBackground = true;
 				base.useGUILayout = false;
@@ -430,6 +434,9 @@ namespace Game1
 
 		public static void exit()
 		{
+#if UNITY_EDITOR
+			UnityEditor.EditorApplication.isPlaying = false;
+#endif
 			if (isPC)
 			{
 				main.OnApplicationQuit();

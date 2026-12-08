@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Game1
 {
-	public class SoundMn
+	public class SoundMn : IActionListener
 	{
 		public static bool IsDelAcc;
 
@@ -260,12 +260,11 @@ namespace Game1
 				string zoomLabel = (savedZoom <= 0)
 					? ("Độ phân giải: Tự động (x" + mGraphics.zoomLevel + ")")
 					: ("Độ phân giải: x" + ((savedZoom > MotherCanvas.maxSupportedZoom) ? MotherCanvas.maxSupportedZoom : savedZoom));
-				Panel.strCauhinh = new string[6]
+				Panel.strCauhinh = new string[5]
 				{
 					(!Char.isPaintAura) ? (text + mResources.aura_off.Trim()) : (text2 + mResources.aura_off.Trim()),
 					(!Char.isPaintAura2) ? (text + mResources.aura_off_2.Trim()) : (text2 + mResources.aura_off_2.Trim()),
 					(!GameCanvas.isPlaySound) ? (text2 + mResources.turnOffSound.Trim()) : (text + mResources.turnOffSound.Trim()),
-					(!GameCanvas.lowGraphic) ? (text2 + mResources.cauhinhthap.Trim()) : (text + mResources.cauhinhthap.Trim()),
 					text3,
 					zoomLabel
 				};
@@ -275,22 +274,50 @@ namespace Game1
 		public void changeZoomOption()
 		{
 			int maxZ = MotherCanvas.maxSupportedZoom;
-			if (maxZ < 1)
+			if (maxZ < 2)
 			{
 				maxZ = 2;
 			}
-			int cur = Rms.loadRMSInt(MotherCanvas.RMS_USER_ZOOM);
-			if (cur < 0 || cur > maxZ)
+			int curSaved = Rms.loadRMSInt(MotherCanvas.RMS_USER_ZOOM);
+			if (curSaved < 0 || curSaved > maxZ)
 			{
-				cur = 0;
+				curSaved = 0;
 			}
-			int nextVal = (cur + 1 > maxZ) ? 0 : (cur + 1);
-			Rms.saveRMSInt(MotherCanvas.RMS_USER_ZOOM, nextVal);
-			getStrOption();
-			string msg = (nextVal == 0)
-				? "Đã lưu độ phân giải: Tự động theo máy. Vui lòng khởi động lại game để áp dụng."
-				: ("Đã lưu độ phân giải x" + nextVal + ". Vui lòng khởi động lại game để áp dụng.");
-			GameCanvas.startOKDlg(msg);
+			MyVector v = new MyVector();
+			v.addElement(new Command((curSaved == 0 ? "[x] " : string.Empty) + "Tự động", this, 9900, 0));
+			for (int z = 1; z <= maxZ; z++)
+			{
+				v.addElement(new Command((curSaved == z ? "[x] " : string.Empty) + "Độ phân giải x" + z, this, 9900, z));
+			}
+			GameCanvas.panel.hide();
+			GameCanvas.menu.startAt(v, 3);
+		}
+
+		public void perform(int idAction, object p)
+		{
+			if (idAction == 9900)
+			{
+				int chosen = (int)p;
+				Rms.saveRMSInt(MotherCanvas.RMS_USER_ZOOM, chosen);
+				getStrOption();
+				if (Main.isPC && !UnityEngine.Application.isEditor)
+				{
+					try
+					{
+						string exePath = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName;
+						if (!string.IsNullOrEmpty(exePath))
+						{
+							System.Diagnostics.Process.Start(exePath);
+							GameMidlet.instance.exit();
+							return;
+						}
+					}
+					catch (Exception)
+					{
+					}
+				}
+				GameCanvas.startOK(mResources.plsRestartGame, 8885, null);
+			}
 		}
 
 		public void GetStrModFunc()
