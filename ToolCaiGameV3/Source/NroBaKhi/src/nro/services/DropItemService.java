@@ -8,7 +8,7 @@ import nro.models.item.Item.ItemOption;
 import nro.models.map.ItemMap;
 import nro.models.map.Zone;
 import nro.services.map.ItemMapService;
-import nro.network.packet.ItemMapPacket;
+import nro.protocol.presenter.ItemMapPresenter;
 import nro.models.player.Location;
 import nro.models.player.Pet;
 import nro.models.player.Player;
@@ -713,9 +713,9 @@ public class DropItemService {
                 }
 
                 if (dropType == DropType.FOR_ME && player != null) {
-                    ItemMapPacket.gI().dropItemMapForMe(player, itemMap);
+                    ItemMapPresenter.gI().dropItemMapForMe(player, itemMap);
                 } else {
-                    ItemMapPacket.gI().dropItemMap(zone, itemMap);
+                    ItemMapPresenter.gI().dropItemMap(zone, itemMap);
                 }
                 result.add(itemMap);
 

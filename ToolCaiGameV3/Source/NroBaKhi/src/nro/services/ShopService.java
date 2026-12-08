@@ -1,5 +1,7 @@
 package nro.services;
 
+import nro.protocol.presenter.ShopPresenter;
+
 
 import nro.consts.ConstOption;
 import nro.consts.ConstAchievement;
@@ -1057,20 +1059,7 @@ public class ShopService {
 
             String text = "Bạn có muốn bán\nx" + quantity
                     + " " + item.template.name + "\nvới giá là " + Util.numberToMoney(cost) + " vàng?";
-            Message msg = null;
-            try {
-                msg = new Message(7);
-                msg.writer().writeByte(where);
-                msg.writer().writeShort(index);
-                msg.writer().writeUTF(text);
-                pl.sendMessage(msg);
-            } catch (Exception e) {
-                Logger.logException(ShopService.class, e, "Loi xac nhan ban item cho player " + pl.id);
-            } finally {
-                if (msg != null) {
-                    msg.cleanup();
-                }
-            }
+            ShopPresenter.gI().sendSellConfirm(pl, where, (short) index, text);
         }
     }
 
