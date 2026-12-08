@@ -60,9 +60,9 @@ public final class CombatPresenter {
         try {
             msg = Service.gI().messageSubCommand((byte) 14);
             msg.writer().writeInt((int) pl.id);
-            msg.writer().writeInt(pl.nPoint.hp);
+            msg.writer().writeInt((int) pl.nPoint.hp);
             msg.writer().writeByte(2);
-            msg.writer().writeInt(pl.nPoint.hpMax);
+            msg.writer().writeInt((int) pl.nPoint.hpMax);
             Service.gI().sendMessAnotherNotMeInMap(pl, msg);
         } catch (Exception e) {
             log.warn("Loi gui thong tin nhan sat thuong cho {}", pl.id, e);
@@ -81,9 +81,9 @@ public final class CombatPresenter {
         try {
             msg = Service.gI().messageSubCommand((byte) 14);
             msg.writer().writeInt((int) pl.id);
-            msg.writer().writeInt(pl.nPoint.hp);
+            msg.writer().writeInt((int) pl.nPoint.hp);
             msg.writer().writeByte(1);
-            msg.writer().writeInt(pl.nPoint.hpMax);
+            msg.writer().writeInt((int) pl.nPoint.hpMax);
             Service.gI().sendMessAnotherNotMeInMap(pl, msg);
         } catch (Exception e) {
             log.warn("Loi gui thong tin an dau cho {}", pl.id, e);

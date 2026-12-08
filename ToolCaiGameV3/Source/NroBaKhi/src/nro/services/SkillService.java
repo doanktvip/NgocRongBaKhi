@@ -334,7 +334,7 @@ public class SkillService {
 
     // _______________________________NEW_SKILL_NOT_FOCUS_______________________________
     public void newSkillNotFocus(Player player, int status) {
-        CombatPresenter.gI().sendNewSkill(player, status);
+        CombatPresenter.gI().sendNewSkill(player, (byte) status);
     }
 
     public void learSkillSpecial(Player player, byte skillID) {
@@ -425,7 +425,7 @@ public class SkillService {
     }
 
     private void executeKaioken(Player player, Player plTarget, Mob mobTarget, boolean miss) {
-        int hpUse = player.nPoint.hpMax / 100 * 10;
+        long hpUse = player.nPoint.hpMax / 100 * 10;
         if (player.setClothes.thanVuTruKaio == 4) {
             hpUse = player.nPoint.hpMax / 100 * 5;
         } else if (player.setClothes.thanVuTruKaio == 5) {
@@ -894,7 +894,7 @@ public class SkillService {
                     }
                 }
                 damePST = plAtt.injured(plAtt, damePST, true, false);
-                CombatPresenter.gI().sendPhanSatThuong(plAtt, plAtt.nPoint.hp, damePST);
+                CombatPresenter.gI().sendPhanSatThuong(plAtt, (int) plAtt.nPoint.hp, (int) damePST);
             }
         }
     }
@@ -944,7 +944,7 @@ public class SkillService {
         hutHPMP(plAtt, dameHit, plInjure, null);
         if (plInjure instanceof Yardart) {
             if (plInjure.nPoint.hp < dameHit) {
-                dameHit = plInjure.nPoint.hp - 1;
+                dameHit = (int) (plInjure.nPoint.hp - 1);
                 if (dameHit == 0) {
                     return;
                 }
@@ -964,10 +964,6 @@ public class SkillService {
             }
         } catch (Exception e) {
             Logger.logException(SkillService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
         }
     }
 
@@ -1041,7 +1037,7 @@ public class SkillService {
                     return player.nPoint.mp >= player.playerSkill.skillSelect.manaUse;
                 }
                 case 1 -> {
-                    int mpUse = (player.nPoint.mpMax * player.playerSkill.skillSelect.manaUse / 100);
+                    long mpUse = (player.nPoint.mpMax * player.playerSkill.skillSelect.manaUse / 100);
                     return player.nPoint.mp >= mpUse;
                 }
                 case 2 -> {

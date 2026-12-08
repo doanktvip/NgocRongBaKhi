@@ -197,7 +197,7 @@ public final class PlayerAppearancePresenter {
             msg.writer().writeShort(pl.pet.nPoint.stamina);
             msg.writer().writeShort(pl.pet.nPoint.maxStamina);
             msg.writer().writeByte(pl.pet.nPoint.crit);
-            msg.writer().writeShort(pl.pet.nPoint.def);
+            msg.writer().writeShort((int) pl.pet.nPoint.def);
             int sizeSkill = pl.pet.playerSkill.skills.size();
             msg.writer().writeByte(5); // count pet skill
             for (int i = 0; i < sizeSkill; i++) {
@@ -290,6 +290,93 @@ public final class PlayerAppearancePresenter {
             Service.gI().sendMessAllPlayerInMap(master, msg);
         } catch (Exception e) {
             log.warn("Loi sendFusionEffect 125 master={}", master.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void playerInfoUpdate(Player pl, Player plR, String plName, int plHead, int plBody, int plLeg) {
+        if (pl == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = Service.gI().messageSubCommand((byte) 7);
+            msg.writer().writeInt((int) pl.id);
+            if (pl.clan != null) {
+                msg.writer().writeInt(pl.clan.id);
+            } else if (pl.isCopy) {
+                msg.writer().writeInt(-2);
+            } else {
+                msg.writer().writeInt(-1);
+            }
+            msg.writer().writeByte(Service.gI().getCurrLevel(pl));
+            msg.writer().writeBoolean(false);
+            msg.writer().writeByte(pl.typePk);
+            msg.writer().writeByte(pl.gender);
+            msg.writer().writeByte(pl.gender);
+            msg.writer().writeShort(plHead);
+            msg.writer().writeUTF(plName);
+            msg.writer().writeInt((int) pl.nPoint.hp);
+            msg.writer().writeInt((int) pl.nPoint.hpMax);
+            msg.writer().writeShort(plBody);
+            msg.writer().writeShort(plLeg);
+            int flagbag = pl.getFlagBag();
+            if (pl.isPl() && plR.getSession().version >= 220) {
+                switch (flagbag) {
+                    case 83 ->
+                        flagbag = 205;
+                }
+            }
+            msg.writer().writeByte(flagbag); //bag
+            msg.writer().writeByte(-1);
+            msg.writer().writeShort(pl.location.x);
+            msg.writer().writeShort(pl.location.y);
+            msg.writer().writeShort(0);
+            msg.writer().writeShort(0);
+            msg.writer().writeByte(0);
+            msg.writer().writeShort(pl.getAura()); //idauraeff
+            msg.writer().writeByte(pl.getEffFront()); //seteff
+            msg.writer().writeShort(pl.getHat()); //id hat
+            plR.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi playerInfoUpdate pl={} plR={}", pl.id, plR != null ? plR.id : -1, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendPlayerInfo(Player player) {
+        if (player == null || player.session == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = Service.gI().messageSubCommand((byte) 7);
+            msg.writer().writeInt((int) player.id);
+            msg.writer().writeInt(player.clan != null ? player.clan.id : -1);
+            msg.writer().writeByte(player.typePk);
+            msg.writer().writeByte(player.gender);
+            msg.writer().writeShort(player.getHead());
+            msg.writer().writeUTF(player.name);
+            msg.writer().writeInt((int) player.nPoint.hp);
+            msg.writer().writeInt((int) player.nPoint.hpMax);
+            msg.writer().writeShort(player.getBody());
+            msg.writer().writeShort(player.getLeg());
+            msg.writer().writeByte(player.getFlagBag());
+            msg.writer().writeByte(-1);
+            msg.writer().writeShort(player.location.x);
+            msg.writer().writeShort(player.location.y);
+            msg.writer().writeShort(0);
+            msg.writer().writeShort(0);
+            msg.writer().writeByte(0);
+            Service.gI().sendMessAllPlayer(msg);
+        } catch (Exception e) {
+            log.warn("Loi sendPlayerInfo player={}", player.id, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();

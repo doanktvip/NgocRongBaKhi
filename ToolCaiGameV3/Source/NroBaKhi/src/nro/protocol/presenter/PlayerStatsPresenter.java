@@ -1,6 +1,13 @@
 package nro.protocol.presenter;
 
+import java.util.ArrayList;
+import java.util.List;
+import nro.consts.ConstPlayer;
+import nro.data.DataGame;
+import nro.models.item.Item;
+import nro.models.item.Item.ItemOption;
 import nro.models.player.Player;
+import nro.models.skill.Skill;
 import nro.network.Message;
 import nro.services.Service;
 import org.slf4j.Logger;
@@ -128,6 +135,114 @@ public final class PlayerStatsPresenter {
             player.sendMessage(msg);
         } catch (Exception e) {
             log.warn("Loi gui skill shortcut cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void player(Player pl) {
+        if (pl == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = Service.gI().messageSubCommand((byte) 0);
+            msg.writer().writeInt((int) pl.id);
+            msg.writer().writeByte(pl.playerTask.taskMain.id);
+            msg.writer().writeByte(pl.gender);
+            msg.writer().writeShort(pl.head);
+            msg.writer().writeUTF(pl.name);
+            msg.writer().writeByte(0); //cPK
+            msg.writer().writeByte(pl.typePk);
+            msg.writer().writeLong(pl.nPoint.power);
+            msg.writer().writeShort(0);
+            msg.writer().writeShort(0);
+            msg.writer().writeByte(pl.gender);
+            ArrayList<Skill> skills = (ArrayList<Skill>) pl.playerSkill.skills;
+            msg.writer().writeByte(pl.playerSkill.getSizeSkill());
+            for (Skill skill : skills) {
+                if (skill.skillId != -1) {
+                    msg.writer().writeShort(skill.skillId);
+                }
+            }
+            if (pl.getSession().version >= 214) {
+                msg.writer().writeLong(pl.inventory.gold);
+            } else {
+                msg.writer().writeInt((int) pl.inventory.gold);
+            }
+            msg.writer().writeInt(pl.inventory.ruby);
+            msg.writer().writeInt(pl.inventory.gem);
+            ArrayList<Item> itemsBody = (ArrayList<Item>) pl.inventory.itemsBody;
+            msg.writer().writeByte(itemsBody.size());
+            for (Item item : itemsBody) {
+                if (!item.isNotNullItem()) {
+                    msg.writer().writeShort(-1);
+                } else {
+                    msg.writer().writeShort(item.template.id);
+                    msg.writer().writeInt(item.quantity);
+                    msg.writer().writeUTF(item.getInfo());
+                    msg.writer().writeUTF(item.getContent());
+                    List<ItemOption> itemOptions = item.itemOptions;
+                    msg.writer().writeByte(itemOptions.size());
+                    for (ItemOption itemOption : itemOptions) {
+                        msg.writer().writeByte(itemOption.optionTemplate.id);
+                        msg.writer().writeShort(itemOption.param);
+                    }
+                }
+            }
+            ArrayList<Item> itemsBag = (ArrayList<Item>) pl.inventory.itemsBag;
+            msg.writer().writeByte(itemsBag.size());
+            for (int i = 0; i < itemsBag.size(); i++) {
+                Item item = itemsBag.get(i);
+                if (!item.isNotNullItem()) {
+                    msg.writer().writeShort(-1);
+                } else {
+                    msg.writer().writeShort(item.template.id);
+                    msg.writer().writeInt(item.quantity);
+                    msg.writer().writeUTF(item.getInfo());
+                    msg.writer().writeUTF(item.getContent());
+                    List<ItemOption> itemOptions = item.itemOptions;
+                    msg.writer().writeByte(itemOptions.size());
+                    for (ItemOption itemOption : itemOptions) {
+                        msg.writer().writeByte(itemOption.optionTemplate.id);
+                        msg.writer().writeShort(itemOption.param);
+                    }
+                }
+            }
+            ArrayList<Item> itemsBox = (ArrayList<Item>) pl.inventory.itemsBox;
+            msg.writer().writeByte(itemsBox.size());
+            for (int i = 0; i < itemsBox.size(); i++) {
+                Item item = itemsBox.get(i);
+                if (!item.isNotNullItem()) {
+                    msg.writer().writeShort(-1);
+                } else {
+                    msg.writer().writeShort(item.template.id);
+                    msg.writer().writeInt(item.quantity);
+                    msg.writer().writeUTF(item.getInfo());
+                    msg.writer().writeUTF(item.getContent());
+                    List<ItemOption> itemOptions = item.itemOptions;
+                    msg.writer().writeByte(itemOptions.size());
+                    for (ItemOption itemOption : itemOptions) {
+                        msg.writer().writeByte(itemOption.optionTemplate.id);
+                        msg.writer().writeShort(itemOption.param);
+                    }
+                }
+            }
+            DataGame.sendHeadAvatar(msg);
+            msg.writer().writeShort(514);
+            msg.writer().writeShort(515);
+            msg.writer().writeShort(537);
+            msg.writer().writeByte(pl.fusion.typeFusion != ConstPlayer.NON_FUSION ? 1 : 0);
+            msg.writer().writeInt(pl.deltaTime);
+            msg.writer().writeByte(pl.isNewMember ? 1 : 0);
+            msg.writer().writeShort(pl.getAura());
+            msg.writer().writeByte(pl.getEffFront());
+            msg.writer().writeShort(pl.getHat());
+            pl.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui player subcommand 0 cho player {}", pl.id, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();

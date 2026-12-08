@@ -102,6 +102,13 @@
 
 ## 4. Lịch Sử Thực Thi Gần Nhất (Completed Tasks Log)
 
+* **[2026-12-08] Tách Toàn Bộ Hàm Ghi Gói Tin `msg.writer()` Khỏi `Service.java` Sang `*Presenter`**:
+  * **Các file đã chỉnh sửa**:
+    - [PlayerStatsPresenter.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/protocol/presenter/PlayerStatsPresenter.java): Thêm `player(Player pl)` (subcommand `0`).
+    - [NotificationPresenter.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/protocol/presenter/NotificationPresenter.java): Thêm `sendMessageServer(String data)` (`messageReadOpt(4)`).
+    - [PlayerAppearancePresenter.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/protocol/presenter/PlayerAppearancePresenter.java): Thêm `playerInfoUpdate(...)` và `sendPlayerInfo(Player player)` (subcommand `7`).
+    - [Service.java](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/services/Service.java): Chuyển 4 hàm trên thành wrapper ủy quyền sang `*Presenter.gI().*`; xác nhận 0 dòng `msg.writer()` còn lại trong `Service.java`.
+
 * **[2026-12-01] Tối Ưu Cache `Ranking::topPower`, Vá `AuthController` & Tách `home.css`**:
   * **Các file đã tạo & chỉnh sửa**:
     - [Ranking.php](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/app/Models/Ranking.php) & [config/app.json](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/config/app.json): Thêm cache file `storage/cache/ranking_*.json` (`cache_ttl_sec = 60`) với `LOCK_EX` cho `topPower()`.

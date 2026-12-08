@@ -54,7 +54,10 @@ public class BossData {
         this.gender = gender;
         this.outfit = outfit;
         this.dame = dame;
-        this.hp = hp;
+        this.hp = new long[hp.length];
+        for (int i = 0; i < hp.length; i++) {
+            this.hp[i] = hp[i];
+        }
         this.mapJoin = mapJoin;
         this.skillTemp = skillTemp;
         this.textS = textS;

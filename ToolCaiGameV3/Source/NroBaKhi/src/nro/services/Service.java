@@ -318,110 +318,7 @@ public class Service {
     }
 
     public void player(Player pl) {
-        if (pl == null) {
-            return;
-        }
-        Message msg;
-        try {
-            msg = messageSubCommand((byte) 0);
-            msg.writer().writeInt((int) pl.id);
-            msg.writer().writeByte(pl.playerTask.taskMain.id);
-            msg.writer().writeByte(pl.gender);
-            msg.writer().writeShort(pl.head);
-            msg.writer().writeUTF(pl.name);
-            msg.writer().writeByte(0); //cPK
-            msg.writer().writeByte(pl.typePk);
-            msg.writer().writeLong(pl.nPoint.power);
-            msg.writer().writeShort(0);
-            msg.writer().writeShort(0);
-            msg.writer().writeByte(pl.gender);
-            ArrayList<Skill> skills = (ArrayList<Skill>) pl.playerSkill.skills;
-            msg.writer().writeByte(pl.playerSkill.getSizeSkill());
-            for (Skill skill : skills) {
-                if (skill.skillId != -1) {
-                    msg.writer().writeShort(skill.skillId);
-                }
-            }
-            if (pl.getSession().version >= 214) {
-                msg.writer().writeLong(pl.inventory.gold);
-            } else {
-                msg.writer().writeInt((int) pl.inventory.gold);
-            }
-            msg.writer().writeInt(pl.inventory.ruby);
-            msg.writer().writeInt(pl.inventory.gem);
-            ArrayList<Item> itemsBody = (ArrayList<Item>) pl.inventory.itemsBody;
-            msg.writer().writeByte(itemsBody.size());
-            for (Item item : itemsBody) {
-                if (!item.isNotNullItem()) {
-                    msg.writer().writeShort(-1);
-                } else {
-                    msg.writer().writeShort(item.template.id);
-                    msg.writer().writeInt(item.quantity);
-                    msg.writer().writeUTF(item.getInfo());
-                    msg.writer().writeUTF(item.getContent());
-                    List<ItemOption> itemOptions = item.itemOptions;
-                    msg.writer().writeByte(itemOptions.size());
-                    for (ItemOption itemOption : itemOptions) {
-                        msg.writer().writeByte(itemOption.optionTemplate.id);
-                        msg.writer().writeShort(itemOption.param);
-                    }
-                }
-
-            }
-            ArrayList<Item> itemsBag = (ArrayList<Item>) pl.inventory.itemsBag;
-            msg.writer().writeByte(itemsBag.size());
-            for (int i = 0; i < itemsBag.size(); i++) {
-                Item item = itemsBag.get(i);
-                if (!item.isNotNullItem()) {
-                    msg.writer().writeShort(-1);
-                } else {
-                    msg.writer().writeShort(item.template.id);
-                    msg.writer().writeInt(item.quantity);
-                    msg.writer().writeUTF(item.getInfo());
-                    msg.writer().writeUTF(item.getContent());
-                    List<ItemOption> itemOptions = item.itemOptions;
-                    msg.writer().writeByte(itemOptions.size());
-                    for (ItemOption itemOption : itemOptions) {
-                        msg.writer().writeByte(itemOption.optionTemplate.id);
-                        msg.writer().writeShort(itemOption.param);
-                    }
-                }
-
-            }
-            ArrayList<Item> itemsBox = (ArrayList<Item>) pl.inventory.itemsBox;
-            msg.writer().writeByte(itemsBox.size());
-            for (int i = 0; i < itemsBox.size(); i++) {
-                Item item = itemsBox.get(i);
-                if (!item.isNotNullItem()) {
-                    msg.writer().writeShort(-1);
-                } else {
-                    msg.writer().writeShort(item.template.id);
-                    msg.writer().writeInt(item.quantity);
-                    msg.writer().writeUTF(item.getInfo());
-                    msg.writer().writeUTF(item.getContent());
-                    List<ItemOption> itemOptions = item.itemOptions;
-                    msg.writer().writeByte(itemOptions.size());
-                    for (ItemOption itemOption : itemOptions) {
-                        msg.writer().writeByte(itemOption.optionTemplate.id);
-                        msg.writer().writeShort(itemOption.param);
-                    }
-                }
-            }
-            DataGame.sendHeadAvatar(msg);
-            msg.writer().writeShort(514);
-            msg.writer().writeShort(515);
-            msg.writer().writeShort(537);
-            msg.writer().writeByte(pl.fusion.typeFusion != ConstPlayer.NON_FUSION ? 1 : 0);
-            msg.writer().writeInt(pl.deltaTime);
-            msg.writer().writeByte(pl.isNewMember ? 1 : 0);
-            msg.writer().writeShort(pl.getAura());
-            msg.writer().writeByte(pl.getEffFront());
-            msg.writer().writeShort(pl.getHat());
-            pl.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(Service.class, e);
-        }
+        PlayerStatsPresenter.gI().player(pl);
     }
 
     public Message messageNotLogin(byte command) throws IOException {
@@ -1022,14 +919,7 @@ public class Service {
     }
 
     public void sendMessageServer(String data) {
-        Message msg;
-        try {
-            msg = messageReadOpt((byte) 4);
-            msg.writer().writeUTF(data);
-            sendMessAllPlayer(msg);
-        } catch (Exception e) {
-            Logger.logException(Service.class, e);
-        }
+        NotificationPresenter.gI().sendMessageServer(data);
     }
 
     public void sendHideNpc(Player player, int npcId, boolean isHide) {
@@ -1063,56 +953,7 @@ public class Service {
 
     // Get Top
     public void playerInfoUpdate(Player pl, Player plR, String plName, int plHead, int plBody, int plLeg) {
-        if (pl == null) {
-            return;
-        }
-        Message msg = null;
-        try {
-            msg = messageSubCommand((byte) 7);
-            msg.writer().writeInt((int) pl.id);
-            if (pl.clan != null) {
-                msg.writer().writeInt(pl.clan.id);
-            } else if (pl.isCopy) {
-                msg.writer().writeInt(-2);
-            } else {
-                msg.writer().writeInt(-1);
-            }
-            msg.writer().writeByte(Service.gI().getCurrLevel(pl));
-            msg.writer().writeBoolean(false);
-            msg.writer().writeByte(pl.typePk);
-            msg.writer().writeByte(pl.gender);
-            msg.writer().writeByte(pl.gender);
-            msg.writer().writeShort(plHead);
-            msg.writer().writeUTF(plName);
-            msg.writer().writeInt(pl.nPoint.hp);
-            msg.writer().writeInt(pl.nPoint.hpMax);
-            msg.writer().writeShort(plBody);
-            msg.writer().writeShort(plLeg);
-            int flagbag = pl.getFlagBag();
-            if (pl.isPl() && plR.getSession().version >= 220) {
-                switch (flagbag) {
-                    case 83 ->
-                        flagbag = 205;
-                }
-            }
-            msg.writer().writeByte(flagbag); //bag
-            msg.writer().writeByte(-1);
-            msg.writer().writeShort(pl.location.x);
-            msg.writer().writeShort(pl.location.y);
-            msg.writer().writeShort(0);
-            msg.writer().writeShort(0);
-            msg.writer().writeByte(0);
-            msg.writer().writeShort(pl.getAura()); //idauraeff
-            msg.writer().writeByte(pl.getEffFront()); //seteff
-            msg.writer().writeShort(pl.getHat()); //id hat
-            plR.sendMessage(msg);
-        } catch (IOException e) {
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
-
+        PlayerAppearancePresenter.gI().playerInfoUpdate(pl, plR, plName, plHead, plBody, plLeg);
     }
 
     public void sendLoginFail(MySession session, boolean isLoggingIn) {
@@ -1181,38 +1022,7 @@ public class Service {
     }
 
     public void sendPlayerInfo(Player player) {
-        if (player == null || player.session == null) {
-            return;
-        }
-
-        Message msg = null;
-        try {
-            msg = messageSubCommand((byte) 7);
-            msg.writer().writeInt((int) player.id);
-            msg.writer().writeInt(player.clan != null ? player.clan.id : -1);
-            msg.writer().writeByte(player.typePk);
-            msg.writer().writeByte(player.gender);
-            msg.writer().writeShort(player.getHead());
-            msg.writer().writeUTF(player.name);
-            msg.writer().writeInt(player.nPoint.hp);
-            msg.writer().writeInt(player.nPoint.hpMax);
-            msg.writer().writeShort(player.getBody());
-            msg.writer().writeShort(player.getLeg());
-            msg.writer().writeByte(player.getFlagBag());
-            msg.writer().writeByte(-1);
-            msg.writer().writeShort(player.location.x);
-            msg.writer().writeShort(player.location.y);
-            msg.writer().writeShort(0);
-            msg.writer().writeShort(0);
-            msg.writer().writeByte(0);
-            sendMessAllPlayer(msg);
-        } catch (Exception e) {
-            Logger.logException(Service.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        PlayerAppearancePresenter.gI().sendPlayerInfo(player);
     }
 
     public void loadMob(Player p, GauTuongCuop gauTuong) {

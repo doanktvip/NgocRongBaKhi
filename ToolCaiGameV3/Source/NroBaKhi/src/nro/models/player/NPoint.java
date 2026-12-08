@@ -687,7 +687,7 @@ public class NPoint {
     }
 
     public int getHP() {
-        return Math.min(this.hp, this.hpMax);
+        return (int) Math.min(this.hp, this.hpMax);
     }
 
     public void setHP(long hp) {
@@ -699,7 +699,7 @@ public class NPoint {
     }
 
     public int getMP() {
-        return Math.min(this.mp, this.mpMax);
+        return (int) Math.min(this.mp, this.mpMax);
     }
 
     public void setMP(long mp) {

@@ -135,7 +135,7 @@ public class ChangeMapService {
             changeMap(pl, null, mapId, zone, x, 5, AUTO_SPACE_SHIP);
             if (pl.isDie()) {
                 if (pl.haveTennisSpaceShip) {
-                    Service.gI().hsChar(pl, pl.nPoint.hpMax, pl.nPoint.mpMax);
+                    Service.gI().hsChar(pl, (int) pl.nPoint.hpMax, (int) pl.nPoint.mpMax);
                 } else {
                     Service.gI().hsChar(pl, 1, 1);
                 }
@@ -151,7 +151,7 @@ public class ChangeMapService {
     public void changeMapBySpaceShip(Player pl, Zone zoneJoin, int x) {
         if (pl.isDie()) {
             if (pl.haveTennisSpaceShip) {
-                Service.gI().hsChar(pl, pl.nPoint.hpMax, pl.nPoint.mpMax);
+                Service.gI().hsChar(pl, (int) pl.nPoint.hpMax, (int) pl.nPoint.mpMax);
             } else {
                 Service.gI().hsChar(pl, 1, 1);
             }

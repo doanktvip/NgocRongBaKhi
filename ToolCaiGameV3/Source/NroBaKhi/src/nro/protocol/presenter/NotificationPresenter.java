@@ -7,6 +7,7 @@ import nro.network.Message;
 import nro.network.MySession;
 import nro.server.Client;
 import nro.services.PlayerService;
+import nro.services.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -320,5 +321,20 @@ public final class NotificationPresenter {
         Message ms = new Message(24);
         ms.writer().writeByte(command);
         return ms;
+    }
+
+    public void sendMessageServer(String data) {
+        Message msg = null;
+        try {
+            msg = messageReadOpt((byte) 4);
+            msg.writer().writeUTF(data);
+            Service.gI().sendMessAllPlayer(msg);
+        } catch (Exception e) {
+            log.warn("Loi sendMessageServer", e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
     }
 }
