@@ -197,50 +197,7 @@ public class CombineService {
     }
     
     public void sendEffectCombineItem(Player player, byte type, short icon1, short icon2) {
-        Message msg = null;
-        try {
-            msg = new Message(-81);
-            msg.writer().writeByte(type);
-            switch (type) {
-                case 0:
-                    msg.writer().writeUTF("");
-                    msg.writer().writeUTF("");
-                    break;
-                case 1:
-                    msg.writer().writeByte(0);
-                    msg.writer().writeByte(-1);
-                    break;
-                case 2: // success 0 eff 0
-                case 3: // success 1 eff 0
-                    break;
-                case 4: // success 0 eff 1
-                    msg.writer().writeShort(icon1);
-                    break;
-                case 5: // success 0 eff 2
-                    msg.writer().writeShort(icon1);
-                    break;
-                case 6: // success 0 eff 3
-                    msg.writer().writeShort(icon1);
-                    msg.writer().writeShort(icon2);
-                    break;
-                case 7: // success 0 eff 4
-                    msg.writer().writeShort(icon1);
-                    break;
-                case 8: // success 1 eff 4
-                    // Lam do ts
-                    break;
-            }
-            msg.writer().writeShort(-1); // id npc
-            msg.writer().writeShort(-1); // x
-            msg.writer().writeShort(-1); // y
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            log.warn("Loi mo tab combine cho player {}", player.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        CombinePresenter.gI().sendEffectCombineItem(player, type, icon1, icon2);
     }
     
     private int getTempIdItemC0(int gender, int type) {

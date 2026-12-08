@@ -120,7 +120,15 @@ public final class CombinePresenter {
                     msg.writer().writeShort(icon1);
                     msg.writer().writeShort(icon2);
                     break;
+                case 7:
+                    msg.writer().writeShort(icon1);
+                    break;
+                case 8:
+                    break;
             }
+            msg.writer().writeShort(-1);
+            msg.writer().writeShort(-1);
+            msg.writer().writeShort(-1);
             player.sendMessage(msg);
         } catch (Exception e) {
             log.warn("Loi gui hieu ung combine cho player {}", player.id, e);
