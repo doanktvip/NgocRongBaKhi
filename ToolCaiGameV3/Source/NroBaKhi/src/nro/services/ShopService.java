@@ -179,54 +179,7 @@ public class ShopService {
         if (shop != null) {
             player.idMark.setShopOpen(shop);
             player.idMark.setTagNameShop(shop.tagName);
-            Message msg = null;
-            try {
-                msg = new Message(-44);
-                msg.writer().writeByte(NORMAL_SHOP);
-                msg.writer().writeByte(shop.tabShops.size());
-                for (TabShop tab : shop.tabShops) {
-                    msg.writer().writeUTF(tab.name);
-                    msg.writer().writeByte(tab.itemShops.size());
-                    for (ItemShop itemShop : tab.itemShops) {
-                        msg.writer().writeShort(itemShop.temp.id);
-                        if (itemShop.typeSell == COST_GOLD) {
-                            msg.writer().writeInt(itemShop.cost);
-                            msg.writer().writeInt(0);
-                        } else if (itemShop.typeSell == COST_GEM) {
-                            msg.writer().writeInt(0);
-                            msg.writer().writeInt(itemShop.cost);
-                        } else if (itemShop.typeSell == COST_RUBY) {
-                            msg.writer().writeInt(0);
-                            msg.writer().writeInt(itemShop.cost);
-                        } else if (itemShop.typeSell == COST_COUPON) {
-                            msg.writer().writeInt(0);
-                            msg.writer().writeInt(itemShop.cost);
-                        }
-                        msg.writer().writeByte(itemShop.options.size());
-                        for (Item.ItemOption option : itemShop.options) {
-                            msg.writer().writeByte(option.optionTemplate.id);
-                            msg.writer().writeShort(option.param);
-                        }
-                        msg.writer().writeByte(itemShop.isNew ? 1 : 0);
-                        if (itemShop.temp.type == 5) {
-                            msg.writer().writeByte(1);
-                            msg.writer().writeShort(itemShop.temp.head);
-                            msg.writer().writeShort(itemShop.temp.body);
-                            msg.writer().writeShort(itemShop.temp.leg);
-                            msg.writer().writeShort(-1);
-                        } else {
-                            msg.writer().writeByte(0);
-                        }
-                    }
-                }
-                player.sendMessage(msg);
-            } catch (Exception e) {
-                Logger.logException(ShopService.class, e);
-            } finally {
-                if (msg != null) {
-                    msg.cleanup();
-                }
-            }
+            ShopPresenter.gI().openShopType0(player, shop, NORMAL_SHOP, COST_GOLD, COST_GEM, COST_RUBY, COST_COUPON);
         }
     }
 
@@ -234,55 +187,7 @@ public class ShopService {
         if (shop != null) {
             player.idMark.setShopOpen(shop);
             player.idMark.setTagNameShop(shop.tagName);
-            Message msg = null;
-            try {
-                msg = new Message(-44);
-                msg.writer().writeByte(NORMAL_SHOP);
-                msg.writer().writeByte(2);
-                for (TabShop tab : shop.tabShops) {
-                    msg.writer().writeUTF(tab.name);
-                    msg.writer().writeByte(tab.itemShops.size());
-                    for (ItemShop itemShop : tab.itemShops) {
-                        msg.writer().writeShort(itemShop.temp.id);
-                        if (itemShop.typeSell == COST_GOLD) {
-                            msg.writer().writeInt(itemShop.cost);
-                            msg.writer().writeInt(0);
-                        } else if (itemShop.typeSell == COST_GEM) {
-                            msg.writer().writeInt(0);
-                            msg.writer().writeInt(itemShop.cost);
-                        } else if (itemShop.typeSell == COST_RUBY) {
-                            msg.writer().writeInt(0);
-                            msg.writer().writeInt(itemShop.cost);
-                        } else if (itemShop.typeSell == COST_COUPON) {
-                            msg.writer().writeInt(0);
-                            msg.writer().writeInt(itemShop.cost);
-                        }
-                        msg.writer().writeByte(itemShop.options.size());
-                        for (Item.ItemOption option : itemShop.options) {
-                            msg.writer().writeByte(option.optionTemplate.id);
-                            msg.writer().writeShort(option.param);
-                        }
-                        msg.writer().writeByte(itemShop.isNew ? 1 : 0);
-                        if (itemShop.temp.type == 5) {
-                            msg.writer().writeByte(1);
-                            msg.writer().writeShort(itemShop.temp.head);
-                            msg.writer().writeShort(itemShop.temp.body);
-                            msg.writer().writeShort(itemShop.temp.leg);
-                            msg.writer().writeShort(-1);
-                        } else {
-                            msg.writer().writeByte(0);
-                        }
-                    }
-
-                }
-                player.sendMessage(msg);
-            } catch (Exception e) {
-                Logger.logException(ShopService.class, e);
-            } finally {
-                if (msg != null) {
-                    msg.cleanup();
-                }
-            }
+            ShopPresenter.gI().openShopDanhHieu(player, shop, NORMAL_SHOP, COST_GOLD, COST_GEM, COST_RUBY, COST_COUPON);
         }
     }
 
@@ -290,46 +195,7 @@ public class ShopService {
         if (shop != null) {
             player.idMark.setShopOpen(shop);
             player.idMark.setTagNameShop(shop.tagName);
-            Message msg = null;
-            try {
-                msg = new Message(-44);
-                msg.writer().writeByte(KINANG_SHOP);
-                msg.writer().writeByte(shop.tabShops.size());
-                for (TabShop tab : shop.tabShops) {
-                    msg.writer().writeUTF(tab.name);
-                    msg.writer().writeByte(tab.itemShops.size());
-                    for (ItemShop itemShop : tab.itemShops) {
-                        msg.writer().writeShort(itemShop.temp.id);
-                        String[] subName = itemShop.temp.name.split("");
-                        byte level = Byte.parseByte(subName[subName.length - 1]);
-
-                        var skillTemplateId = SkillUtil.getTempSkillSkillByItemID(itemShop.temp.id);
-                        var costPotential = SkillUtil.findSkillTemplate(skillTemplateId).skillss.stream()
-                                .filter(s -> s.point == level)
-                                .findFirst()
-                                .map(s -> (int) s.powRequire) // Ép kiểu Long -> int
-                                .orElse(0); // Giá trị mặc định là int
-                        msg.writer().writeLong(costPotential);
-
-                        msg.writer().writeByte(itemShop.options.size());
-                        for (Item.ItemOption option : itemShop.options) {
-                            msg.writer().writeByte(option.optionTemplate.id);
-                            msg.writer().writeShort(option.param);
-                        }
-                        msg.writer().writeByte(itemShop.isNew ? 1 : 0);
-
-                        msg.writer().writeByte(0);
-
-                    }
-                }
-                player.sendMessage(msg);
-            } catch (Exception e) {
-                Logger.logException(ShopService.class, e);
-            } finally {
-                if (msg != null) {
-                    msg.cleanup();
-                }
-            }
+            ShopPresenter.gI().openShopType1(player, shop, KINANG_SHOP);
         }
     }
 
@@ -337,43 +203,7 @@ public class ShopService {
         player.idMark.setShopOpen(shop);
         player.idMark.setTagNameShop(shop.tagName);
         if (shop != null) {
-            Message msg = null;
-            try {
-                msg = new Message(-44);
-                msg.writer().writeByte(SPEC_SHOP);
-                msg.writer().writeByte(shop.tabShops.size());
-                for (TabShop tab : shop.tabShops) {
-                    msg.writer().writeUTF(tab.name);
-                    msg.writer().writeByte(tab.itemShops.size());
-                    for (ItemShop itemShop : tab.itemShops) {
-                        msg.writer().writeShort(itemShop.temp.id);
-                        msg.writer().writeShort(itemShop.iconSpec);
-                        msg.writer().writeInt(itemShop.cost);
-                        msg.writer().writeByte(itemShop.options.size());
-                        for (Item.ItemOption option : itemShop.options) {
-                            msg.writer().writeByte(option.optionTemplate.id);
-                            msg.writer().writeShort(option.param);
-                        }
-                        msg.writer().writeByte(itemShop.isNew ? 1 : 0);
-                        if (itemShop.temp.type == 5) {
-                            msg.writer().writeByte(1);
-                            msg.writer().writeShort(itemShop.temp.head);
-                            msg.writer().writeShort(itemShop.temp.body);
-                            msg.writer().writeShort(itemShop.temp.leg);
-                            msg.writer().writeShort(-1);
-                        } else {
-                            msg.writer().writeByte(0);
-                        }
-                    }
-                }
-                player.sendMessage(msg);
-            } catch (Exception e) {
-                Logger.logException(ShopService.class, e);
-            } finally {
-                if (msg != null) {
-                    msg.cleanup();
-                }
-            }
+            ShopPresenter.gI().openShopType3(player, shop, SPEC_SHOP);
         }
     }
 
@@ -382,44 +212,7 @@ public class ShopService {
             return;
         }
         player.idMark.setTagNameShop(tagName);
-        Message msg = null;
-        try {
-            msg = new Message(-44);
-            msg.writer().writeByte(4);
-            msg.writer().writeByte(1);
-            msg.writer().writeUTF("Phần\nthưởng");
-            msg.writer().writeByte(items.size());
-            for (Item item : items) {
-                msg.writer().writeShort(item.template.id);
-                msg.writer().writeUTF("|7| LUCKY REWARD");
-                msg.writer().writeByte(item.itemOptions.size() + 1);
-                for (Item.ItemOption io : item.itemOptions) {
-                    msg.writer().writeByte(io.optionTemplate.id);
-                    msg.writer().writeShort(io.param);
-                }
-                //số lượng
-                msg.writer().writeByte(31);
-                msg.writer().writeShort(item.quantity);
-                //
-                msg.writer().writeByte(1);
-                if (item.template.type == 5) {
-                    msg.writer().writeByte(1);
-                    msg.writer().writeShort(item.template.head);
-                    msg.writer().writeShort(item.template.body);
-                    msg.writer().writeShort(item.template.leg);
-                    msg.writer().writeShort(-1);
-                } else {
-                    msg.writer().writeByte(0);
-                }
-            }
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(ShopService.class, e, "Loi mo shop cho player " + player.id);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        ShopPresenter.gI().openShopType4(player, items);
     }
 
     private void openShopType8(Player player, String tagName, List<Item> items) {
@@ -427,44 +220,7 @@ public class ShopService {
             return;
         }
         player.idMark.setTagNameShop(tagName);
-        Message msg = null;
-        try {
-            msg = new Message(-44);
-            msg.writer().writeByte(8);
-            msg.writer().writeByte(1);
-            msg.writer().writeUTF("Mua lại");
-            msg.writer().writeByte(items.size());
-            for (Item item : items) {
-                int giamualaingoc = item.template.gem / 2;
-                int giamualaivang = giamualaingoc == 0 ? (int) item.template.gold / 2 > 0 ? (int) item.template.gold / 2 : item.quantity * 100 : 0;
-                msg.writer().writeShort(item.template.id);
-                msg.writer().writeInt(giamualaivang);
-                msg.writer().writeInt(giamualaingoc);
-                msg.writer().writeInt(item.quantity);
-                msg.writer().writeByte(item.itemOptions.size());
-                for (Item.ItemOption io : item.itemOptions) {
-                    msg.writer().writeByte(io.optionTemplate.id);
-                    msg.writer().writeShort(io.param);
-                }
-                msg.writer().writeByte(0);
-                if (item.template.type == 5) {
-                    msg.writer().writeByte(1);
-                    msg.writer().writeShort(item.template.head);
-                    msg.writer().writeShort(item.template.body);
-                    msg.writer().writeShort(item.template.leg);
-                    msg.writer().writeShort(-1);
-                } else {
-                    msg.writer().writeByte(0);
-                }
-            }
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(ShopService.class, e, "Loi mo shop cho player " + player.id);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        ShopPresenter.gI().openShopType8(player, items);
     }
 
     public void takeItem(Player player, byte type, int tempId) {
