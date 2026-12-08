@@ -1,5 +1,7 @@
 package nro.services;
 
+import nro.protocol.presenter.ConsignShopPresenter;
+
 
 import nro.consts.ConstOption;
 import nro.models.shop.ky_gui.ConsignItem;
@@ -208,52 +210,9 @@ public class ConsignShopService {
         if (page > getItemKyGui(pl, index).size()) {
             return;
         }
-        Message msg = null;
-        try {
-            msg = new Message(-100);
-            msg.writer().writeByte(index);
-            List<ConsignItem> items = getItemKyGui(pl, index);
-            List<ConsignItem> itemsSend = getItemKyGui2(pl, index, (byte) (page * 20), (byte) (page * 20 + 20));
-            byte tab = (byte) (items.size() / 20 > 0 ? (items.size() / 20) + 1 : 1);
-            msg.writer().writeByte(tab); // max page
-            msg.writer().writeByte(page);
-            msg.writer().writeByte(itemsSend.size());
-            for (int j = 0; j < itemsSend.size(); j++) {
-                ConsignItem itk = itemsSend.get(j);
-                Item it = ItemService.gI().createNewItem(itk.itemId);
-                it.itemOptions.clear();
-                if (itk.options.isEmpty()) {
-                    it.itemOptions.add(new ItemOption(ConstOption.HSD_GIO, 0));
-                } else {
-                    it.itemOptions.addAll(itk.options);
-                }
-                msg.writer().writeShort(it.template.id);
-                msg.writer().writeShort(itk.id);
-                msg.writer().writeInt(itk.goldSell);
-                msg.writer().writeInt(itk.gemSell);
-                msg.writer().writeByte(0); // buy type
-                if (pl.getSession().version >= 222) {
-                    msg.writer().writeInt(itk.quantity);
-                } else {
-                    msg.writer().writeByte(itk.quantity);
-                }
-                msg.writer().writeByte(itk.player_sell == pl.id ? 1 : 0); // isMe
-                msg.writer().writeByte(it.itemOptions.size());
-                for (int a = 0; a < it.itemOptions.size(); a++) {
-                    msg.writer().writeByte(it.itemOptions.get(a).optionTemplate.id);
-                    msg.writer().writeShort(it.itemOptions.get(a).param);
-                }
-                msg.writer().writeByte(0);
-            }
-            pl.sendMessage(msg);
-        } catch (IOException e) {
-            log.warn("Loi gui danh sach ky gui cho player {}", pl.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-                msg = null;
-            }
-        }
+        List<ConsignItem> items = getItemKyGui(pl, index);
+        List<ConsignItem> itemsSend = getItemKyGui2(pl, index, (byte) (page * 20), (byte) (page * 20 + 20));
+        ConsignShopPresenter.gI().sendTabKyGui(pl, index, page, items, itemsSend);
     }
 
     public void upItemToTop(Player pl, int id) {
@@ -480,90 +439,6 @@ public class ConsignShopService {
     }
 
     public void openShopKyGui(Player pl) {
-        Message msg = null;
-        try {
-            msg = new Message(-44);
-            msg.writer().writeByte(2);
-            msg.writer().writeByte(5);
-            for (byte i = 0; i < 5; i++) {
-                if (i == 4) {
-                    msg.writer().writeUTF(ConsignShopManager.gI().tabName[i]);
-                    msg.writer().writeByte(0);
-                    msg.writer().writeByte(getItemCanKiGui(pl).size());
-                    for (int j = 0; j < getItemCanKiGui(pl).size(); j++) {
-                        ConsignItem itk = getItemCanKiGui(pl).get(j);
-                        if (itk == null) {
-                            continue;
-                        }
-                        Item it = ItemService.gI().createNewItem(itk.itemId);
-                        it.itemOptions.clear();
-                        if (itk.options.isEmpty()) {
-                            it.itemOptions.add(new ItemOption(ConstOption.HSD_GIO, 0));
-                        } else {
-                            it.itemOptions.addAll(itk.options);
-                        }
-                        msg.writer().writeShort(it.template.id);
-                        msg.writer().writeShort(itk.id);
-                        msg.writer().writeInt(itk.goldSell);
-                        msg.writer().writeInt(itk.gemSell);
-                        if (getItemBuy(pl, itk.id) == null) {
-                            msg.writer().writeByte(0); // buy type
-                        } else if (itk.isBuy) {
-                            msg.writer().writeByte(2);
-                        } else {
-                            msg.writer().writeByte(1);
-                        }
-                        msg.writer().writeInt(itk.quantity);
-                        msg.writer().writeByte(1); // isMe
-                        msg.writer().writeByte(it.itemOptions.size());
-                        for (int a = 0; a < it.itemOptions.size(); a++) {
-                            msg.writer().writeByte(it.itemOptions.get(a).optionTemplate.id);
-                            msg.writer().writeShort(it.itemOptions.get(a).param);
-                        }
-                        msg.writer().writeByte(0);
-                        msg.writer().writeByte(0);
-                    }
-                } else {
-                    List<ConsignItem> items = getItemKyGui(pl, i);
-                    List<ConsignItem> itemsSend = getItemKyGui2(pl, i, (byte) 0, (byte) 20);
-                    msg.writer().writeUTF(ConsignShopManager.gI().tabName[i]);
-                    byte tab = (byte) (items.size() / 20 > 0 ? (items.size() / 20) + 1 : 1);
-                    msg.writer().writeByte(tab); // max page
-                    msg.writer().writeByte(itemsSend.size());
-                    for (int j = 0; j < itemsSend.size(); j++) {
-                        ConsignItem itk = itemsSend.get(j);
-                        Item it = ItemService.gI().createNewItem(itk.itemId);
-                        it.itemOptions.clear();
-                        if (itk.options.isEmpty()) {
-                            it.itemOptions.add(new ItemOption(ConstOption.HSD_GIO, 0));
-                        } else {
-                            it.itemOptions.addAll(itk.options);
-                        }
-                        msg.writer().writeShort(it.template.id);
-                        msg.writer().writeShort(itk.id);
-                        msg.writer().writeInt(itk.goldSell);
-                        msg.writer().writeInt(itk.gemSell);
-                        msg.writer().writeByte(0); // buy type
-                        msg.writer().writeInt(itk.quantity);
-                        msg.writer().writeByte(itk.player_sell == pl.id ? 1 : 0); // isMe     
-                        msg.writer().writeByte(it.itemOptions.size());
-                        for (int a = 0; a < it.itemOptions.size(); a++) {
-                            msg.writer().writeByte(it.itemOptions.get(a).optionTemplate.id);
-                            msg.writer().writeShort(it.itemOptions.get(a).param);
-                        }
-                        msg.writer().writeByte(0);
-                        msg.writer().writeByte(0);
-                    }
-                }
-            }
-            pl.sendMessage(msg);
-        } catch (IOException e) {
-            log.warn("Loi gui danh sach ky gui cho player {}", pl.id, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-                msg = null;
-            }
-        }
+        ConsignShopPresenter.gI().openShopKyGui(pl, this);
     }
 }
