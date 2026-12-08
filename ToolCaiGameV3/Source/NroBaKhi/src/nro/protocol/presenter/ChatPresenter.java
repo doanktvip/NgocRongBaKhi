@@ -1,7 +1,10 @@
 package nro.protocol.presenter;
 
 import nro.models.player.Player;
+import nro.network.Message;
 import nro.services.ChatService;
+import nro.services.Service;
+import nro.utils.Logger;
 
 /**
  * Presenter responsible for routing chat packets and speech bubble rendering.
@@ -38,5 +41,59 @@ public final class ChatPresenter {
      */
     public void chatJustForMe(Player me, Player plChat, String text) {
         ChatService.gI().chatJustForMe(me, plChat, text);
+    }
+
+    public void sendChatInMap(Player player, String text) {
+        if (player == null || text == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(44);
+            msg.writer().writeInt((int) player.id);
+            msg.writer().writeUTF(text);
+            Service.gI().sendMessAllPlayerInMap(player, msg);
+        } catch (Exception e) {
+            Logger.logException(ChatPresenter.class, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendChatJustForMe(Player me, Player plChat, String text) {
+        if (me == null || plChat == null || text == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(44);
+            msg.writer().writeInt((int) plChat.id);
+            msg.writer().writeUTF(text);
+            me.sendMessage(msg);
+        } catch (Exception e) {
+            Logger.logException(ChatPresenter.class, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public Message createPrivateChatMessage(Player sender, Player receiver, String text) throws Exception {
+        Message msg = new Message(92);
+        msg.writer().writeUTF(sender.name);
+        msg.writer().writeUTF("|5|" + text);
+        msg.writer().writeInt((int) sender.id);
+        msg.writer().writeShort(sender.getHead());
+        if (receiver.getSession() != null && receiver.getSession().version > 214) {
+            msg.writer().writeShort(-1);
+        }
+        msg.writer().writeShort(sender.getBody());
+        msg.writer().writeShort(sender.getFlagBag());
+        msg.writer().writeShort(sender.getLeg());
+        msg.writer().writeByte(1);
+        return msg;
     }
 }

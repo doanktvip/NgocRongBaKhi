@@ -2,9 +2,7 @@ package nro.services.map;
 
 import nro.models.map.Zone;
 import nro.models.player.Player;
-import nro.network.Message;
-import nro.services.Service;
-import nro.utils.Logger;
+import nro.protocol.presenter.EffectPresenter;
 
 /**
  * Service quản lý hiệu ứng thời tiết, bão tuyết, mưa, lá bay trên Map
@@ -24,63 +22,15 @@ public class EffectMapService {
     }
 
     public void sendEffectMapToPlayer(Player player, int id, int layer, int loop, int x, int y, int delay) {
-        Message msg = null;
-        try {
-            msg = new Message(113);
-            msg.writer().writeByte(loop);
-            msg.writer().writeByte(layer);
-            msg.writer().writeByte(id);
-            msg.writer().writeShort(x);
-            msg.writer().writeShort(y);
-            msg.writer().writeShort(delay);
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(EffectMapService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        EffectPresenter.gI().sendEffectMapToPlayer(player, id, layer, loop, x, y, delay);
     }
 
     public void sendEffectMapToAllInMap(Zone zone, int id, int layer, int loop, int x, int y, int delay) {
-        Message msg = null;
-        try {
-            msg = new Message(113);
-            msg.writer().writeByte(loop);
-            msg.writer().writeByte(layer);
-            msg.writer().writeByte(id);
-            msg.writer().writeShort(x);
-            msg.writer().writeShort(y);
-            msg.writer().writeShort(delay);
-            Service.gI().sendMessAllPlayerInMap(zone, msg);
-        } catch (Exception e) {
-            Logger.logException(EffectMapService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        EffectPresenter.gI().sendEffectMapToAllInMap(zone, id, layer, loop, x, y, delay);
     }
 
     public void sendEffectMapToAllInMap(Player player, int id, int layer, int loop, int x, int y, int delay) {
-        Message msg = null;
-        try {
-            msg = new Message(113);
-            msg.writer().writeByte(loop);
-            msg.writer().writeByte(layer);
-            msg.writer().writeByte(id);
-            msg.writer().writeShort(x);
-            msg.writer().writeShort(y);
-            msg.writer().writeShort(delay);
-            Service.gI().sendMessAllPlayerInMap(player, msg);
-        } catch (Exception e) {
-            Logger.logException(EffectMapService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        EffectPresenter.gI().sendEffectMapToAllInMap(player, id, layer, loop, x, y, delay);
     }
 
 }

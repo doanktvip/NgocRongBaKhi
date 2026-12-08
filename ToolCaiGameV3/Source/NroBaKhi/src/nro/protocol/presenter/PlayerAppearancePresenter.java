@@ -4,6 +4,8 @@ import java.util.List;
 import nro.models.item.Item;
 import nro.models.item.Item.ItemOption;
 import nro.models.mob.Mob;
+import java.util.List;
+import nro.models.player.system.Template.FlagBag;
 import nro.models.player.Player;
 import nro.network.Message;
 import nro.network.MySession;
@@ -377,6 +379,76 @@ public final class PlayerAppearancePresenter {
             Service.gI().sendMessAllPlayer(msg);
         } catch (Exception e) {
             log.warn("Loi sendPlayerInfo player={}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendIconFlagChoose(Player player, FlagBag fb) {
+        if (player == null || fb == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-62);
+            msg.writer().writeByte(fb.id);
+            msg.writer().writeByte(fb.iconEffect.length + 1);
+            msg.writer().writeShort(fb.iconId);
+            for (Short iconId : fb.iconEffect) {
+                msg.writer().writeShort(iconId);
+            }
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendIconFlagChoose cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendIconEffectFlag(Player player, FlagBag fb) {
+        if (player == null || fb == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-63);
+            msg.writer().writeByte(fb.id);
+            msg.writer().writeByte(fb.iconEffect.length);
+            for (Short iconId : fb.iconEffect) {
+                msg.writer().writeShort(iconId);
+            }
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendIconEffectFlag cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendListFlagClan(Player pl, List<FlagBag> list) {
+        if (pl == null || list == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-46);
+            msg.writer().writeByte(1);
+            msg.writer().writeByte(list.size());
+            for (FlagBag fb : list) {
+                msg.writer().writeByte(fb.id);
+                msg.writer().writeUTF(fb.name);
+                msg.writer().writeInt(fb.gold);
+                msg.writer().writeInt(fb.gem);
+            }
+            pl.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendListFlagClan cho player {}", pl.id, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();

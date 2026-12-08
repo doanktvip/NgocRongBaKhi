@@ -4,9 +4,8 @@ import nro.consts.ConstNpc;
 import nro.models.npc.Npc;
 import nro.models.npc.NpcFactory;
 import nro.models.player.Player;
+import nro.protocol.presenter.NpcPresenter;
 import nro.server.Manager;
-import nro.network.Message;
-import nro.utils.Logger;
 
 /**
  *
@@ -44,56 +43,15 @@ public class NpcService {
         if (player == null || !player.isPl() || player.idMark == null) {
             return;
         }
-        Message msg;
-        try {
-            player.idMark.setIndexMenu(indexMenu);
-            msg = new Message(32);
-            msg.writer().writeShort(npcTempId);
-            msg.writer().writeUTF(npcSay);
-            msg.writer().writeByte(menuSelect.length);
-            for (String menu : menuSelect) {
-                msg.writer().writeUTF(menu);
-            }
-            if (avatar != -1) {
-                msg.writer().writeShort(avatar);
-            }
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(NpcService.class, e);
-        }
+        NpcPresenter.gI().openMenu(player, npcTempId, indexMenu, avatar, npcSay, menuSelect);
     }
 
     public void createTutorial(Player player, int avatar, String npcSay) {
-        Message msg;
-        try {
-            msg = new Message(38);
-            msg.writer().writeShort(ConstNpc.CON_MEO);
-            msg.writer().writeUTF(npcSay);
-            if (avatar != -1) {
-                msg.writer().writeShort(avatar);
-            }
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(NpcService.class, e);
-        }
+        NpcPresenter.gI().sendTutorial(player, ConstNpc.CON_MEO, avatar, npcSay);
     }
 
     public void createTutorial(Player player, int tempId, int avatar, String npcSay) {
-        Message msg;
-        try {
-            msg = new Message(38);
-            msg.writer().writeShort(tempId);
-            msg.writer().writeUTF(npcSay);
-            if (avatar != -1) {
-                msg.writer().writeShort(avatar);
-            }
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(NpcService.class, e);
-        }
+        NpcPresenter.gI().sendTutorial(player, tempId, avatar, npcSay);
     }
 
     public int getAvatar(int npcId) {
@@ -106,20 +64,6 @@ public class NpcService {
     }
     
     public void createBigMessage(Player player, int avatar, String npcSay, byte type, String select, String confirn) {
-        Message msg;
-        try {
-            msg = new Message(-70);
-            msg.writer().writeShort(avatar);
-            msg.writer().writeUTF(npcSay);
-            msg.writer().writeByte(type);
-            if (type == 1) {
-                msg.writer().writeUTF(confirn);// select
-                msg.writer().writeUTF(select);// string Select
-            }
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception ex) {
-            Logger.logException(NpcService.class, ex);
-        }
+        NpcPresenter.gI().sendBigMessage(player, avatar, npcSay, type, select, confirn);
     }
 }

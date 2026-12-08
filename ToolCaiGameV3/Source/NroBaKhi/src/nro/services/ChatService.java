@@ -3,6 +3,7 @@ package nro.services;
 import nro.data.DataGame;
 import nro.models.player.Player;
 import nro.network.Message;
+import nro.protocol.presenter.ChatPresenter;
 import nro.network.MySession;
 import nro.repositories.AccountRepository;
 import nro.server.Manager;
@@ -69,53 +70,16 @@ public class ChatService {
         if (isMessageContainsThang(text)) {
             player.setLastChatMessage(text);
         } else {
-            Message msg = null;
-            try {
-                msg = new Message(44);
-                msg.writer().writeInt((int) player.id);
-                msg.writer().writeUTF(text);
-                Service.gI().sendMessAllPlayerInMap(player, msg);
-            } catch (Exception e) {
-                Logger.logException(ChatService.class, e);
-            } finally {
-                if (msg != null) {
-                    msg.cleanup();
-                }
-            }
+            ChatPresenter.gI().sendChatInMap(player, text);
         }
     }
 
     public void chatJustForMe(Player me, Player plChat, String text) {
-        if (me == null || plChat == null || text == null) return;
-        Message msg = null;
-        try {
-            msg = new Message(44);
-            msg.writer().writeInt((int) plChat.id);
-            msg.writer().writeUTF(text);
-            me.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(ChatService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        ChatPresenter.gI().sendChatJustForMe(me, plChat, text);
     }
 
     private Message createPrivateChatMessage(Player sender, Player receiver, String text) throws Exception {
-        Message msg = new Message(92);
-        msg.writer().writeUTF(sender.name);
-        msg.writer().writeUTF("|5|" + text);
-        msg.writer().writeInt((int) sender.id);
-        msg.writer().writeShort(sender.getHead());
-        if (receiver.getSession() != null && receiver.getSession().version > 214) {
-            msg.writer().writeShort(-1);
-        }
-        msg.writer().writeShort(sender.getBody());
-        msg.writer().writeShort(sender.getFlagBag());
-        msg.writer().writeShort(sender.getLeg());
-        msg.writer().writeByte(1);
-        return msg;
+        return ChatPresenter.gI().createPrivateChatMessage(sender, receiver, text);
     }
 
     public void chatPrivate(Player plChat, Player plReceive, String text) {

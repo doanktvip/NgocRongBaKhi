@@ -3,8 +3,8 @@ package nro.services;
 import nro.models.player.system.Template.FlagBag;
 import java.util.List;
 import nro.models.player.Player;
+import nro.protocol.presenter.PlayerAppearancePresenter;
 import nro.server.Manager;
-import nro.network.Message;
 import java.util.ArrayList;
 import nro.utils.Logger;
 
@@ -29,62 +29,15 @@ public class FlagBagService {
     }
 
     public void sendIconFlagChoose(Player player, int id) {
-        FlagBag fb = getFlagBag(id);
-        if (fb != null) {
-            Message msg;
-            try {
-                msg = new Message(-62);
-                msg.writer().writeByte(fb.id);
-                msg.writer().writeByte(fb.iconEffect.length + 1);
-                msg.writer().writeShort(fb.iconId);
-                for (Short iconId : fb.iconEffect) {
-                    msg.writer().writeShort(iconId);
-                }
-                player.sendMessage(msg);
-                msg.cleanup();
-            } catch (Exception e) {
-                Logger.logException(FlagBagService.class, e);
-            }
-        }
+        PlayerAppearancePresenter.gI().sendIconFlagChoose(player, getFlagBag(id));
     }
 
     public void sendIconEffectFlag(Player player, int id) {
-        FlagBag fb = getFlagBag(id);
-        if (fb != null) {
-            Message msg;
-            try {
-                msg = new Message(-63);
-                msg.writer().writeByte(fb.id);
-                msg.writer().writeByte(fb.iconEffect.length);
-                for (Short iconId : fb.iconEffect) {
-                    msg.writer().writeShort(iconId);
-                }
-                player.sendMessage(msg);
-                msg.cleanup();
-            } catch (Exception e) {
-                Logger.logException(FlagBagService.class, e);
-            }
-        }
+        PlayerAppearancePresenter.gI().sendIconEffectFlag(player, getFlagBag(id));
     }
 
     public void sendListFlagClan(Player pl) {
-        List<FlagBag> list = getFlagsForChooseClan();
-        Message msg;
-        try {
-            msg = new Message(-46);
-            msg.writer().writeByte(1); //type
-            msg.writer().writeByte(list.size());
-            for (FlagBag fb : list) {
-                msg.writer().writeByte(fb.id);
-                msg.writer().writeUTF(fb.name);
-                msg.writer().writeInt(fb.gold);
-                msg.writer().writeInt(fb.gem);
-            }
-            pl.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(FlagBagService.class, e);
-        }
+        PlayerAppearancePresenter.gI().sendListFlagClan(pl, getFlagsForChooseClan());
     }
 
     public FlagBag getFlagBag(int id) {

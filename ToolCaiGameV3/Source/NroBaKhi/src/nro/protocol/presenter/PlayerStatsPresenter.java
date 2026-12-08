@@ -249,4 +249,144 @@ public final class PlayerStatsPresenter {
             }
         }
     }
+
+    public void sendTNSM(Player player, byte type, long param) {
+        if (player == null || param <= 0) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-3);
+            msg.writer().writeByte(type);
+            msg.writer().writeInt((int) param);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendTNSM cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendInfoHp(Player player) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = Service.gI().messageSubCommand((byte) 5);
+            msg.writer().writeInt(player.nPoint.hp);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendInfoHp cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendInfoMp(Player player) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = Service.gI().messageSubCommand((byte) 6);
+            msg.writer().writeInt(player.nPoint.mp);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendInfoMp cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendInfoHpMpMoney(Player player) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = Service.gI().messageSubCommand((byte) 4);
+            try {
+                if (player.getSession().version >= 214) {
+                    msg.writer().writeLong(player.inventory.gold);
+                } else {
+                    msg.writer().writeInt((int) player.inventory.gold);
+                }
+            } catch (Exception e) {
+                msg.writer().writeInt((int) player.inventory.gold);
+            }
+            msg.writer().writeInt(player.inventory.gem);
+            msg.writer().writeInt(player.nPoint.hp);
+            msg.writer().writeInt(player.nPoint.mp);
+            msg.writer().writeInt(player.inventory.ruby);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendInfoHpMpMoney cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendCurrentStamina(Player player) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-68);
+            msg.writer().writeShort(player.nPoint.stamina);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendCurrentStamina cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendMaxStamina(Player player) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-69);
+            msg.writer().writeShort(player.nPoint.maxStamina);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendMaxStamina cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendTypePk(Player player) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = Service.gI().messageSubCommand((byte) 35);
+            msg.writer().writeInt((int) player.id);
+            msg.writer().writeByte(player.typePk);
+            Service.gI().sendMessAllPlayerInMap(player, msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendTypePk cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
 }

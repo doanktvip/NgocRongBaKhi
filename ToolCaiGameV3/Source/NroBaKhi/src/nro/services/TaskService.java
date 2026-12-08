@@ -6,6 +6,7 @@ import nro.consts.ConstMob;
 import nro.consts.ConstNpc;
 import nro.consts.ConstPlayer;
 import nro.models.player.Player;
+import nro.protocol.presenter.ProgressionPresenter;
 import nro.consts.ConstTask;
 import nro.models.boss.Boss;
 import nro.models.boss.BossID;
@@ -192,36 +193,7 @@ public class TaskService {
     }
 
     public void sendTaskMain(Player player) {
-        Message msg = null;
-        try {
-            msg = new Message(40);
-            msg.writer().writeShort(player.playerTask.taskMain.id);
-            msg.writer().writeByte(player.playerTask.taskMain.index);
-            msg.writer().writeUTF(player.playerTask.taskMain.name);
-            msg.writer().writeUTF(player.playerTask.taskMain.detail);
-            msg.writer().writeByte(player.playerTask.taskMain.subTasks.size());
-            for (SubTaskMain stm : player.playerTask.taskMain.subTasks) {
-                msg.writer().writeUTF(stm.name);
-                msg.writer().writeByte(stm.npcId);
-                msg.writer().writeShort(stm.mapId);
-                if (stm.notify.isEmpty()) {
-                    msg.writer().writeUTF("");
-                } else {
-                    msg.writer().writeUTF(stm.notify);
-                }
-            }
-            msg.writer().writeShort(player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).count);
-            for (SubTaskMain stm : player.playerTask.taskMain.subTasks) {
-                msg.writer().writeShort(stm.maxCount);
-            }
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(TaskService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        ProgressionPresenter.sendTaskMain(player);
     }
 
     public void sendNextTaskMain(Player player) {
@@ -255,18 +227,7 @@ public class TaskService {
     }
 
     public void sendUpdateCountSubTask(Player player) {
-        Message msg = null;
-        try {
-            msg = new Message(43);
-            msg.writer().writeShort(player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).count);
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(TaskService.class, e);
-        } finally {
-            if (msg != null) {
-                msg.cleanup();
-            }
-        }
+        ProgressionPresenter.sendUpdateCountSubTask(player);
     }
 
     public void sendNextSubTask(Player player) {

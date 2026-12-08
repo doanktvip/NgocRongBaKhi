@@ -274,4 +274,77 @@ public final class NpcPresenter {
             }
         }
     }
+
+    public void openMenu(Player player, int npcTempId, int indexMenu, int avatar, String npcSay, String... menuSelect) {
+        if (player == null) {
+            return;
+        }
+        player.idMark.setIndexMenu(indexMenu);
+        Message msg = null;
+        try {
+            msg = new Message(32);
+            msg.writer().writeShort(npcTempId);
+            msg.writer().writeUTF(npcSay);
+            msg.writer().writeByte(menuSelect.length);
+            for (String menu : menuSelect) {
+                msg.writer().writeUTF(menu);
+            }
+            if (avatar != -1) {
+                msg.writer().writeShort(avatar);
+            }
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui openMenu(avatar) cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendTutorial(Player player, int tempId, int avatar, String npcSay) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(38);
+            msg.writer().writeShort(tempId);
+            msg.writer().writeUTF(npcSay);
+            if (avatar != -1) {
+                msg.writer().writeShort(avatar);
+            }
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendTutorial cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendBigMessage(Player player, int avatar, String npcSay, byte type, String select, String confirn) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(-70);
+            msg.writer().writeShort(avatar);
+            msg.writer().writeUTF(npcSay);
+            msg.writer().writeByte(type);
+            if (type == 1) {
+                msg.writer().writeUTF(confirn);
+                msg.writer().writeUTF(select);
+            }
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendBigMessage cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
 }

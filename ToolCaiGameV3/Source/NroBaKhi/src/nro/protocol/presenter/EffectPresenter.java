@@ -1,6 +1,7 @@
 package nro.protocol.presenter;
 
 import java.util.List;
+import nro.models.map.Zone;
 import nro.models.mob.Mob;
 import nro.models.player.Player;
 import nro.models.skill.Skill;
@@ -330,6 +331,72 @@ public final class EffectPresenter {
             Service.gI().sendMessAllPlayerInMap(player, msg);
         } catch (Exception e) {
             log.warn("Loi gui sendEffectSkillAction ({}) cho player {}", type, player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendEffectMapToPlayer(Player player, int id, int layer, int loop, int x, int y, int delay) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(113);
+            msg.writer().writeByte(loop);
+            msg.writer().writeByte(layer);
+            msg.writer().writeByte(id);
+            msg.writer().writeShort(x);
+            msg.writer().writeShort(y);
+            msg.writer().writeShort(delay);
+            player.sendMessage(msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendEffectMapToPlayer cho player {}", player.id, e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendEffectMapToAllInMap(Zone zone, int id, int layer, int loop, int x, int y, int delay) {
+        Message msg = null;
+        try {
+            msg = new Message(113);
+            msg.writer().writeByte(loop);
+            msg.writer().writeByte(layer);
+            msg.writer().writeByte(id);
+            msg.writer().writeShort(x);
+            msg.writer().writeShort(y);
+            msg.writer().writeShort(delay);
+            Service.gI().sendMessAllPlayerInMap(zone, msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendEffectMapToAllInMap(Zone)", e);
+        } finally {
+            if (msg != null) {
+                msg.cleanup();
+            }
+        }
+    }
+
+    public void sendEffectMapToAllInMap(Player player, int id, int layer, int loop, int x, int y, int delay) {
+        if (player == null) {
+            return;
+        }
+        Message msg = null;
+        try {
+            msg = new Message(113);
+            msg.writer().writeByte(loop);
+            msg.writer().writeByte(layer);
+            msg.writer().writeByte(id);
+            msg.writer().writeShort(x);
+            msg.writer().writeShort(y);
+            msg.writer().writeShort(delay);
+            Service.gI().sendMessAllPlayerInMap(player, msg);
+        } catch (Exception e) {
+            log.warn("Loi gui sendEffectMapToAllInMap(Player) cho player {}", player.id, e);
         } finally {
             if (msg != null) {
                 msg.cleanup();

@@ -10,6 +10,7 @@ import nro.models.map.Map;
 import nro.models.map.Zone;
 import nro.models.player.Player;
 import nro.network.Message;
+import nro.protocol.presenter.PlayerStatsPresenter;
 import nro.server.Client;
 import nro.services.EffectSkillService;
 import nro.services.Service;
@@ -43,18 +44,7 @@ public class PlayerService {
     }
 
     public void sendTNSM(Player player, byte type, long param) {
-        if (param > 0) {
-            Message msg;
-            try {
-                msg = new Message(-3);
-                msg.writer().writeByte(type);
-                msg.writer().writeInt((int) param);
-                player.sendMessage(msg);
-                msg.cleanup();
-            } catch (Exception e) {
-                Logger.logException(PlayerService.class, e);
-            }
-        }
+        PlayerStatsPresenter.gI().sendTNSM(player, type, param);
     }
 
     public void sendMessageAllPlayer(Message msg) {
@@ -76,27 +66,11 @@ public class PlayerService {
     }
 
     public void sendInfoHp(Player player) {
-        Message msg;
-        try {
-            msg = Service.gI().messageSubCommand((byte) 5);
-            msg.writer().writeInt(player.nPoint.hp);
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(PlayerService.class, e);
-        }
+        PlayerStatsPresenter.gI().sendInfoHp(player);
     }
 
     public void sendInfoMp(Player player) {
-        Message msg;
-        try {
-            msg = Service.gI().messageSubCommand((byte) 6);
-            msg.writer().writeInt(player.nPoint.mp);
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(PlayerService.class, e);
-        }
+        PlayerStatsPresenter.gI().sendInfoMp(player);
     }
 
     public void sendInfoHpMp(Player player) {
@@ -122,26 +96,7 @@ public class PlayerService {
         if (player == null || !player.isPl()) {
             return;
         }
-        Message msg;
-        try {
-            msg = Service.gI().messageSubCommand((byte) 4);
-            try {
-                if (player.getSession().version >= 214) {
-                    msg.writer().writeLong(player.inventory.gold);
-                } else {
-                    msg.writer().writeInt((int) player.inventory.gold);
-                }
-            } catch (Exception e) {
-                msg.writer().writeInt((int) player.inventory.gold);
-            }
-            msg.writer().writeInt(player.inventory.gem);//luong
-            msg.writer().writeInt(player.nPoint.hp);//chp
-            msg.writer().writeInt(player.nPoint.mp);//cmp
-            msg.writer().writeInt(player.inventory.ruby);//ruby
-            player.sendMessage(msg);
-        } catch (Exception e) {
-            Logger.logException(PlayerService.class, e);
-        }
+        PlayerStatsPresenter.gI().sendInfoHpMpMoney(player);
     }
 
     public void playerMove(Player player, int x, int y) {
@@ -211,27 +166,11 @@ public class PlayerService {
     }
 
     public void sendCurrentStamina(Player player) {
-        Message msg;
-        try {
-            msg = new Message(-68);
-            msg.writer().writeShort(player.nPoint.stamina);
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(PlayerService.class, e);
-        }
+        PlayerStatsPresenter.gI().sendCurrentStamina(player);
     }
 
     public void sendMaxStamina(Player player) {
-        Message msg;
-        try {
-            msg = new Message(-69);
-            msg.writer().writeShort(player.nPoint.maxStamina);
-            player.sendMessage(msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(PlayerService.class, e);
-        }
+        PlayerStatsPresenter.gI().sendMaxStamina(player);
     }
 
     public void changeAndSendTypePK(Player player, int type) {
@@ -244,16 +183,7 @@ public class PlayerService {
     }
 
     public void sendTypePk(Player player) {
-        Message msg;
-        try {
-            msg = Service.gI().messageSubCommand((byte) 35);
-            msg.writer().writeInt((int) player.id);
-            msg.writer().writeByte(player.typePk);
-            Service.gI().sendMessAllPlayerInMap(player, msg);
-            msg.cleanup();
-        } catch (Exception e) {
-            Logger.logException(PlayerService.class, e);
-        }
+        PlayerStatsPresenter.gI().sendTypePk(player);
     }
 
     public void banPlayer(Player playerBaned) {
