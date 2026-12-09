@@ -149,7 +149,7 @@ namespace Game1
 
 		public static int planet = 0;
 
-		private mGraphics g = new mGraphics();
+		public mGraphics g = new mGraphics();
 
 		public static MyHashTable danhHieu = new MyHashTable();
 

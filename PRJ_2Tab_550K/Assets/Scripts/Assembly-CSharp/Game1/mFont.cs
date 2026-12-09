@@ -635,10 +635,9 @@ namespace Game1
 		{
 			try
 			{
-				return (int)new GUIStyle
-				{
-					font = myFont
-				}.CalcSize(new GUIContent(s)).x / mGraphics.zoomLevel;
+				GUIStyle gUIStyle = new GUIStyle();
+				applyFontStyle(gUIStyle);
+				return (int)gUIStyle.CalcSize(new GUIContent(s)).x / mGraphics.zoomLevel;
 			}
 			catch (Exception ex)
 			{

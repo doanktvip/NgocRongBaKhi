@@ -213,7 +213,7 @@ namespace Game1
 				{
 					g.reset();
 				}
-				GameCanvas.g?.reset();
+				GameMidlet.gameCanvas?.g?.reset();
 				GUI.matrix = oldMatrix;
 			}
 		}
