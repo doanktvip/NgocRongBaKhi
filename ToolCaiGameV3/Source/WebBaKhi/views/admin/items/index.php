@@ -14,6 +14,11 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
     $merged = array_filter(array_merge($baseArgs, $override), static fn ($v) => $v !== null && $v !== '');
     return url('/admin/items' . (!empty($merged) ? '?' . http_build_query($merged) : ''));
 };
+
+$currentListUrl = '/admin/items' . (!empty($baseArgs)
+    ? '?' . http_build_query(array_merge($baseArgs, ['page' => $paginator->page()]))
+    : ($paginator->page() > 1 ? '?page=' . $paginator->page() : ''));
+$returnQuery = $currentListUrl !== '/admin/items' ? '?return_url=' . rawurlencode($currentListUrl) : '';
 ?>
 
 <p class="text-muted" style="margin: 0 0 12px; font-size: 0.85rem;">
@@ -83,7 +88,7 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                 <?php endforeach; ?>
             </div>
         </div>
-        <a href="<?= e(url('/admin/items/create')) ?>" class="btn btn--primary">+ Thêm vật phẩm</a>
+        <a href="<?= e(url('/admin/items/create' . $returnQuery)) ?>" class="btn btn--primary">+ Thêm vật phẩm</a>
     </div>
 
     <?php if (empty($items)): ?>
@@ -103,7 +108,6 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                 <tbody>
                     <?php
                     $isPix = in_array($zoom, ['x1', 'x2'], true);
-                    $currentListUrl = '/admin/items' . (!empty($baseArgs) ? '?' . http_build_query(array_merge($baseArgs, ['page' => $paginator->page()])) : '?page=' . $paginator->page());
                     ?>
                     <?php foreach ($items as $it): ?>
                         <?php
@@ -159,7 +163,7 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
                                     <input type="hidden" name="return_url" value="<?= e($currentListUrl) ?>">
                                     <button class="btn btn--primary" type="submit" style="padding: 4px 8px; font-size: 0.78rem;">Lưu</button>
                                 </form>
-                                <a href="<?= e(url('/admin/items/' . $itemId . '/edit')) ?>" class="btn btn--ghost js-item-inspect" data-item-id="<?= $itemId ?>" style="padding: 4px 8px; font-size: 0.78rem;">Xem</a>
+                                <a href="<?= e(url('/admin/items/' . $itemId . '/edit' . $returnQuery)) ?>" class="btn btn--ghost js-item-inspect" data-item-id="<?= $itemId ?>" style="padding: 4px 8px; font-size: 0.78rem;">Xem</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -239,6 +243,10 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
 
     const ctx = canvas.getContext('2d');
     const detailBase = <?= json_encode(url('/admin/items/')) ?>;
+    const currentListUrl = <?= json_encode($currentListUrl, JSON_UNESCAPED_SLASHES) ?>;
+    const editReturnQuery = currentListUrl !== '/admin/items'
+        ? '?return_url=' + encodeURIComponent(currentListUrl)
+        : '';
     const partBase = <?= json_encode(url('/admin/items/part-preview')) ?>;
     const csrfToken = <?= json_encode(\App\Core\Csrf::token()) ?>;
     const optListEl = document.getElementById('detail-options-list');
@@ -835,7 +843,7 @@ $buildUrl = static function (array $override = []) use ($baseArgs): string {
 
         currentItemId = Number(it.id);
         document.getElementById('detail-title').textContent = '#' + it.id + ' — ' + it.name;
-        document.getElementById('detail-full-edit').href = detailBase + it.id + '/edit';
+        document.getElementById('detail-full-edit').href = detailBase + it.id + '/edit' + editReturnQuery;
         document.getElementById('detail-desc').textContent = it.description || '(Không có mô tả)';
         document.getElementById('detail-icon').textContent = '#' + it.icon_id;
         document.getElementById('detail-part').textContent = it.part;

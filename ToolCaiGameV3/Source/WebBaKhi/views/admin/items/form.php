@@ -1,13 +1,14 @@
 <?php
 use App\Repositories\Admin\AdminItemRepository;
 
+$backUrl = $returnUrl ?? '/admin/items';
 $actionUrl = $isEdit
     ? url('/admin/items/' . (int) $item['id'] . '/update')
     : url('/admin/items');
 ?>
 
 <div style="margin-bottom: 14px;">
-    <a href="<?= e(url('/admin/items')) ?>" class="btn btn--ghost">&larr; Quay lại danh sách vật phẩm</a>
+    <a href="<?= e(url($backUrl)) ?>" class="btn btn--ghost">&larr; Quay lại danh sách vật phẩm</a>
 </div>
 
 <div class="card" style="margin-bottom: 18px;">
@@ -39,6 +40,7 @@ $actionUrl = $isEdit
     <h2 class="card__title"><?= $isEdit ? ('Chỉnh sửa vật phẩm #' . (int) $item['id']) : 'Thông tin vật phẩm mới' ?></h2>
     <form method="POST" action="<?= e($actionUrl) ?>" class="stack stack--md">
         <?= \App\Core\Csrf::field() ?>
+        <input type="hidden" name="return_url" value="<?= e($backUrl) ?>">
 
         <div class="grid grid--4" style="gap: 12px;">
             <div class="form-group">

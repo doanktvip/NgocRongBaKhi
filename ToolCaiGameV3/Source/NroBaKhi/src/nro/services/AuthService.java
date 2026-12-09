@@ -116,6 +116,8 @@ public final class AuthService {
                 // Nạp nhân vật từ kho lưu trữ sau khi flush hoàn tất
                 Player player = PlayerRepository.loadByAccountId(session.userId);
                 if (player == null) {
+                    DataGame.sendSmallVersion(session);
+                    DataGame.sendBgItemVersion(session);
                     DataGame.sendVersionGame(session);
                     DataGame.sendDataItemBG(session);
                     Service.gI().switchToCreateChar(session);

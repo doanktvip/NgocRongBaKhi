@@ -53,8 +53,34 @@ class AdminItemController extends Controller
         ], 'layouts/admin');
     }
 
+    private function sanitizeReturnUrl(?string $raw): string
+    {
+        $raw = trim((string) $raw);
+        if ($raw === '' || str_contains($raw, "\r") || str_contains($raw, "\n")) {
+            return '/admin/items';
+        }
+        $parts = parse_url($raw);
+        if ($parts === false || isset($parts['scheme']) || isset($parts['host'])) {
+            return '/admin/items';
+        }
+        if (($parts['path'] ?? '') !== '/admin/items') {
+            return '/admin/items';
+        }
+        return '/admin/items' . (isset($parts['query']) && $parts['query'] !== '' ? '?' . $parts['query'] : '');
+    }
+
+    private function appendReturnUrl(string $target, string $returnUrl): string
+    {
+        if ($returnUrl === '/admin/items') {
+            return $target;
+        }
+        $sep = str_contains($target, '?') ? '&' : '?';
+        return $target . $sep . 'return_url=' . rawurlencode($returnUrl);
+    }
+
     public function create(): void
     {
+        $returnUrl   = $this->sanitizeReturnUrl((string) Request::query('return_url', '/admin/items'));
         $suggestedId = AdminItemRepository::nextSuggestedId();
         $item = [
             'id'           => $suggestedId,
@@ -78,16 +104,18 @@ class AdminItemController extends Controller
             'iconZooms'       => GameIconService::inspectAllZooms(0),
             'options'         => [],
             'optionTemplates' => [],
+            'returnUrl'       => $returnUrl,
         ], 'layouts/admin');
     }
 
     public function store(): void
     {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::post('return_url', '/admin/items'));
         $data = $this->readPayload(true);
         $err  = $this->validatePayload($data, true);
         if ($err !== null) {
             Flash::error($err);
-            $this->redirect('/admin/items/create');
+            $this->redirect($this->appendReturnUrl('/admin/items/create', $returnUrl));
             return;
         }
 
@@ -96,7 +124,7 @@ class AdminItemController extends Controller
         } catch (\PDOException $e) {
             if ((string) $e->getCode() === '23000') {
                 Flash::error('ID vật phẩm #' . $data['id'] . ' đã tồn tại.');
-                $this->redirect('/admin/items/create');
+                $this->redirect($this->appendReturnUrl('/admin/items/create', $returnUrl));
                 return;
             }
             throw $e;
@@ -108,16 +136,17 @@ class AdminItemController extends Controller
         ]);
         $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/items', ['bump_vs_item' => true]);
         Flash::success('Đã tạo vật phẩm #' . $data['id'] . ' thành công. (' . $sync['message'] . ')');
-        $this->redirect('/admin/items/' . $data['id'] . '/edit');
+        $this->redirect($this->appendReturnUrl('/admin/items/' . $data['id'] . '/edit', $returnUrl));
     }
 
     public function edit(string $id): void
     {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::query('return_url', '/admin/items'));
         $itemId = ctype_digit($id) ? (int) $id : -1;
         $item   = $itemId >= 0 ? AdminItemRepository::findById($itemId) : null;
         if (!$item) {
             Flash::error('Không tìm thấy vật phẩm.');
-            $this->redirect('/admin/items');
+            $this->redirect($returnUrl);
             return;
         }
 
@@ -128,15 +157,17 @@ class AdminItemController extends Controller
             'iconZooms'       => GameIconService::inspectAllZooms((int) $item['icon_id']),
             'options'         => AdminItemRepository::getOptionsForItem($itemId),
             'optionTemplates' => AdminItemRepository::getAllOptionTemplates(),
+            'returnUrl'       => $returnUrl,
         ], 'layouts/admin');
     }
 
     public function update(string $id): void
     {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::post('return_url', '/admin/items'));
         $itemId = ctype_digit($id) ? (int) $id : -1;
         if ($itemId < 0 || !AdminItemRepository::existsById($itemId)) {
             Flash::error('Không tìm thấy vật phẩm.');
-            $this->redirect('/admin/items');
+            $this->redirect($returnUrl);
             return;
         }
 
@@ -144,7 +175,7 @@ class AdminItemController extends Controller
         $err  = $this->validatePayload($data, false);
         if ($err !== null) {
             Flash::error($err);
-            $this->redirect('/admin/items/' . $itemId . '/edit');
+            $this->redirect($this->appendReturnUrl('/admin/items/' . $itemId . '/edit', $returnUrl));
             return;
         }
 
@@ -156,7 +187,7 @@ class AdminItemController extends Controller
         ]);
         $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/items', ['bump_vs_item' => true]);
         Flash::success('Đã cập nhật vật phẩm #' . $itemId . '. (' . $sync['message'] . ')');
-        $this->redirect('/admin/items/' . $itemId . '/edit');
+        $this->redirect($this->appendReturnUrl('/admin/items/' . $itemId . '/edit', $returnUrl));
     }
 
     public function quickUpdate(string $id): void
@@ -174,10 +205,7 @@ class AdminItemController extends Controller
         $description = $descRaw !== null ? trim((string) $descRaw) : null;
         $upRaw     = Request::post('is_up_to_up', null);
         $isUpToUp  = ($upRaw !== null && $upRaw !== '') ? ((int) $upRaw ? 1 : 0) : null;
-        $returnUrl = (string) Request::post('return_url', '/admin/items');
-        if (!str_starts_with($returnUrl, '/admin/items')) {
-            $returnUrl = '/admin/items';
-        }
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::post('return_url', '/admin/items'));
 
         if ($itemId < 0 || !AdminItemRepository::existsById($itemId)) {
             Flash::error('Không tìm thấy vật phẩm.');

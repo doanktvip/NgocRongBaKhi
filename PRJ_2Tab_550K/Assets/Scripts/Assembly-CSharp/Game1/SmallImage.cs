@@ -134,8 +134,30 @@ namespace Game1
 			}
 		}
 
+		private static bool ensureImgNew(int id)
+		{
+			if (id < 0)
+			{
+				return false;
+			}
+			if (imgNew == null)
+			{
+				int size = (maxSmall > id) ? maxSmall : ((id + 1 > 32767) ? (id + 1) : 32767);
+				imgNew = new Small[size];
+			}
+			else if (id >= imgNew.Length)
+			{
+				return false;
+			}
+			return true;
+		}
+
 		public static void drawSmallImage(mGraphics g, int id, int x, int y, int transform, int anchor)
 		{
+			if (!ensureImgNew(id))
+			{
+				return;
+			}
 			if (imgbig != null)
 			{
 				if (smallImg != null)
@@ -198,6 +220,10 @@ namespace Game1
 
 		public static void drawSmallImage(mGraphics g, int id, int f, int x, int y, int w, int h, int transform, int anchor)
 		{
+			if (!ensureImgNew(id))
+			{
+				return;
+			}
 			if (imgbig == null)
 			{
 				Small small = imgNew[id];
