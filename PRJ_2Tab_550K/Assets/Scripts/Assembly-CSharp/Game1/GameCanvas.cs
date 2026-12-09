@@ -2503,6 +2503,10 @@ namespace Game1
 				{
 					string[] array = Res.split(path, "/", 0);
 					sbyte[] array2 = Rms.loadRMS("x" + mGraphics.zoomLevel + array[array.Length - 1]);
+					if (array2 == null)
+					{
+						array2 = Rms.loadRMS("x" + mGraphics.zoomLevel + array[array.Length - 1] + ".png");
+					}
 					if (array2 != null)
 					{
 						result = Image.createImage(array2, 0, array2.Length);
@@ -2538,6 +2542,10 @@ namespace Game1
 						if (img == null)
 						{
 							sbyte[] fbData = Rms.loadRMS("x" + fz + fileName);
+							if (fbData == null)
+							{
+								fbData = Rms.loadRMS("x" + fz + fileName + ".png");
+							}
 							if (fbData != null)
 							{
 								img = Image.createImage(fbData, 0, fbData.Length);

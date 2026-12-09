@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Net.NetworkInformation;
 using System.Threading;
 using UnityEngine;
@@ -18,6 +19,10 @@ namespace Game1
             DontDestroyOnLoad(gameObject);
         }
         public static Main main;
+
+        private readonly Queue<Action> _inputQueue = new Queue<Action>();
+
+        private readonly HashSet<KeyCode> _heldKeys = new HashSet<KeyCode>();
 
 		public static mGraphics g;
 
@@ -323,6 +328,10 @@ namespace Game1
 				setsizeChange();
 				updateCount++;
 				ipKeyboard.update();
+				while (_inputQueue.Count > 0)
+				{
+					_inputQueue.Dequeue()?.Invoke();
+				}
 				if (GameMidlet.gameCanvas != null)
 				{
 					GameMidlet.gameCanvas.update();
@@ -359,16 +368,20 @@ namespace Game1
 				Vector3 mousePosition = Input.mousePosition;
 				float mx = mousePosition.x * scaleX / (float)mGraphics.zoomLevel;
 				float my = ((float)Screen.height - mousePosition.y) * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
-				GameMidlet.gameCanvas.pointerPressed((int)mx, (int)my);
+				int px = (int)mx;
+				int py = (int)my;
+				_inputQueue.Enqueue(() => GameMidlet.gameCanvas?.pointerPressed(px, py));
 				lastMousePos.x = mx;
 				lastMousePos.y = mousePosition.y * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
 			}
-			if (Input.GetMouseButton(0))
+			else if (Input.GetMouseButton(0))
 			{
 				Vector3 mousePosition2 = Input.mousePosition;
 				float mx = mousePosition2.x * scaleX / (float)mGraphics.zoomLevel;
 				float my = ((float)Screen.height - mousePosition2.y) * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
-				GameMidlet.gameCanvas.pointerDragged((int)mx, (int)my);
+				int px = (int)mx;
+				int py = (int)my;
+				_inputQueue.Enqueue(() => GameMidlet.gameCanvas?.pointerDragged(px, py));
 				lastMousePos.x = mx;
 				lastMousePos.y = mousePosition2.y * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
 			}
@@ -377,9 +390,11 @@ namespace Game1
 				Vector3 mousePosition3 = Input.mousePosition;
 				float mx = mousePosition3.x * scaleX / (float)mGraphics.zoomLevel;
 				float my = ((float)Screen.height - mousePosition3.y) * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
+				int px = (int)mx;
+				int py = (int)my;
 				lastMousePos.x = mx;
 				lastMousePos.y = mousePosition3.y * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
-				GameMidlet.gameCanvas.pointerReleased((int)mx, (int)my);
+				_inputQueue.Enqueue(() => GameMidlet.gameCanvas?.pointerReleased(px, py));
 			}
 			if (isPC)
 			{
@@ -395,33 +410,47 @@ namespace Game1
 		private void checkKeyInput()
 		{
 			if (Management.tab != TabType.Tab1) return;
-			if (Input.anyKeyDown && Event.current.type == EventType.KeyDown)
+			if (Event.current.type == EventType.KeyDown && Event.current.keyCode != KeyCode.None)
 			{
-				int num = MyKeyMap.map(Event.current.keyCode);
-				if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
+				if (_heldKeys.Add(Event.current.keyCode))
 				{
-					switch (Event.current.keyCode)
+					int num = MyKeyMap.map(Event.current.keyCode);
+					if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
 					{
-					case KeyCode.Alpha2:
-						num = 64;
-						break;
-					case KeyCode.Minus:
-						num = 95;
-						break;
+						switch (Event.current.keyCode)
+						{
+						case KeyCode.Alpha2:
+							num = 64;
+							break;
+						case KeyCode.Minus:
+							num = 95;
+							break;
+						}
+					}
+					if (num != 0)
+					{
+						_inputQueue.Enqueue(() => GameMidlet.gameCanvas?.keyPressedz(num));
 					}
 				}
-				if (num != 0)
-				{
-					GameMidlet.gameCanvas.keyPressedz(num);
-				}
 			}
-			if (Event.current.type == EventType.KeyUp)
+			if (Event.current.type == EventType.KeyUp && Event.current.keyCode != KeyCode.None)
 			{
+				_heldKeys.Remove(Event.current.keyCode);
 				int num2 = MyKeyMap.map(Event.current.keyCode);
 				if (num2 != 0)
 				{
-					GameMidlet.gameCanvas.keyReleasedz(num2);
+					_inputQueue.Enqueue(() => GameMidlet.gameCanvas?.keyReleasedz(num2));
 				}
+			}
+		}
+
+		private void OnApplicationFocus(bool hasFocus)
+		{
+			if (!hasFocus)
+			{
+				_heldKeys.Clear();
+				_inputQueue.Clear();
+				GameCanvas.clearKeyHold();
 			}
 		}
 

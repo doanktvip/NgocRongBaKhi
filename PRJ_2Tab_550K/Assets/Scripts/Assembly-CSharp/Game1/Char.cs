@@ -4853,7 +4853,7 @@ namespace Game1
 
 		public virtual void paint(mGraphics g)
 		{
-			if (ModFunc.AnPlayer || isHide)
+			if ((ModFunc.AnPlayer && !me) || isHide)
 			{
 				return;
 			}

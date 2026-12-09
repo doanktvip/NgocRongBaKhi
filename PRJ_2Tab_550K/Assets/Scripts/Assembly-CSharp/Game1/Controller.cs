@@ -1180,7 +1180,7 @@ namespace Game1
 							ServerListScreen.demPercent++;
 							ServerListScreen.percent = ServerListScreen.demPercent * 100 / ServerListScreen.nBig;
 							string[] array14 = Res.split(msg.reader().readUTF(), "/", 0);
-							string filename = "x" + mGraphics.zoomLevel + array14[array14.Length - 1];
+							string filename = "x" + mGraphics.zoomLevel + GameCanvas.cutPng(array14[array14.Length - 1]);
 							int num152 = msg.reader().readInt();
 							sbyte[] data3 = new sbyte[num152];
 							msg.reader().read(ref data3, 0, num152);
@@ -1283,10 +1283,20 @@ namespace Game1
 					{
 						sbyte[] arr = NinjaUtil.readByteArray(msg);
 						Image image = createImage(arr);
-						SmallImage.imgNew[num59].img = image;
-						if (mGraphics.zoomLevel > 1)
+						if (image != null && num59 >= 0 && SmallImage.imgNew != null && num59 < SmallImage.imgNew.Length)
 						{
-							SmallImage.imageRaw.Add(num59, image);
+							if (SmallImage.imgNew[num59] == null)
+							{
+								SmallImage.imgNew[num59] = new Small(image, num59);
+							}
+							else
+							{
+								SmallImage.imgNew[num59].img = image;
+							}
+							if (mGraphics.zoomLevel > 1)
+							{
+								SmallImage.imageRaw[num59] = image;
+							}
 						}
 					}
 					catch (Exception)
@@ -5253,8 +5263,8 @@ namespace Game1
 						TileMap.types = null;
 						mSystem.gcc();
 						GameCanvas.debug("SA99", 2);
-						TileMap.tmw = msg.reader().readByte();
-						TileMap.tmh = msg.reader().readByte();
+						TileMap.tmw = msg.reader().readUnsignedByte();
+						TileMap.tmh = msg.reader().readUnsignedByte();
 						TileMap.maps = new int[TileMap.tmw * TileMap.tmh];
 						Res.err("   M apsize= " + TileMap.tmw * TileMap.tmh);
 						for (int i = 0; i < TileMap.maps.Length; i++)

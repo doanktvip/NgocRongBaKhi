@@ -191,7 +191,7 @@ namespace Game1
 						}
 					}
 				}
-				else if (GameCanvas.currentScreen != GameScr.gI())
+				else
 				{
 					Small small2 = imgNew[id];
 					if (small2 == null)
@@ -238,17 +238,14 @@ namespace Game1
 			}
 			else if (smallImg == null)
 			{
-				if (GameCanvas.currentScreen != GameScr.gI())
+				Small small2 = imgNew[id];
+				if (small2 == null)
 				{
-					Small small2 = imgNew[id];
-					if (small2 == null)
-					{
-						createImage(id);
-					}
-					else
-					{
-						small2.paint(g, transform, f, x, y, w, h, anchor);
-					}
+					createImage(id);
+				}
+				else
+				{
+					small2.paint(g, transform, f, x, y, w, h, anchor);
 				}
 			}
 			else if (id >= smallImg.Length || smallImg[id] == null || smallImg[id][1] >= 256 || smallImg[id][3] >= 256 || smallImg[id][2] >= 256 || smallImg[id][4] >= 256)
