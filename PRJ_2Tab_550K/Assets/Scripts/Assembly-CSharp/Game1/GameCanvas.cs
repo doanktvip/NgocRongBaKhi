@@ -2617,20 +2617,30 @@ namespace Game1
 
 		public static Texture2D Resize(Texture2D texture2D, int targetX, int targetY)
 		{
-			RenderTexture dest = (RenderTexture.active = new RenderTexture(targetX, targetY, 24));
-			Graphics.Blit(texture2D, dest);
-			Texture2D texture2D2 = new Texture2D(targetX, targetY);
-			texture2D2.ReadPixels(new Rect(0f, 0f, targetX, targetY), 0, 0);
-			texture2D2.Apply();
-			return texture2D2;
+			targetX = Mathf.Max(1, targetX);
+			targetY = Mathf.Max(1, targetY);
+			RenderTexture prev = RenderTexture.active;
+			RenderTexture dest = RenderTexture.GetTemporary(targetX, targetY, 0, RenderTextureFormat.ARGB32);
+			try
+			{
+				RenderTexture.active = dest;
+				Graphics.Blit(texture2D, dest);
+				Texture2D texture2D2 = new Texture2D(targetX, targetY);
+				texture2D2.ReadPixels(new Rect(0f, 0f, targetX, targetY), 0, 0);
+				texture2D2.Apply();
+				return texture2D2;
+			}
+			finally
+			{
+				RenderTexture.active = prev;
+				RenderTexture.ReleaseTemporary(dest);
+			}
 		}
 
 		public static void resizeImage(Image img)
 		{
-			int num = img.w / 4;
-			int num2 = img.h / 4;
-			int targetX = num * mGraphics.zoomLevel;
-			int targetY = num2 * mGraphics.zoomLevel;
+			int targetX = Mathf.Max(1, Mathf.RoundToInt((float)img.w * mGraphics.zoomLevel / 4f));
+			int targetY = Mathf.Max(1, Mathf.RoundToInt((float)img.h * mGraphics.zoomLevel / 4f));
 			img.texture = Resize(img.texture, targetX, targetY);
 			img.w = img.texture.width;
 			img.h = img.texture.height;

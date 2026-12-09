@@ -321,8 +321,8 @@ public final class PlayerAppearancePresenter {
             msg.writer().writeByte(pl.gender);
             msg.writer().writeShort(plHead);
             msg.writer().writeUTF(plName);
-            msg.writer().writeInt((int) pl.nPoint.hp);
-            msg.writer().writeInt((int) pl.nPoint.hpMax);
+            msg.writer().writeLong(pl.nPoint.hp);
+            msg.writer().writeLong(pl.nPoint.hpMax);
             msg.writer().writeShort(plBody);
             msg.writer().writeShort(plLeg);
             int flagbag = pl.getFlagBag();
@@ -365,8 +365,8 @@ public final class PlayerAppearancePresenter {
             msg.writer().writeByte(player.gender);
             msg.writer().writeShort(player.getHead());
             msg.writer().writeUTF(player.name);
-            msg.writer().writeInt((int) player.nPoint.hp);
-            msg.writer().writeInt((int) player.nPoint.hpMax);
+            msg.writer().writeLong(player.nPoint.hp);
+            msg.writer().writeLong(player.nPoint.hpMax);
             msg.writer().writeShort(player.getBody());
             msg.writer().writeShort(player.getLeg());
             msg.writer().writeByte(player.getFlagBag());

@@ -171,7 +171,7 @@ namespace Game1
 				timefps = mSystem.currentTimeMillis();
 			}
 			fps++;
-			checkInput();
+			checkKeyInput();
 			Session_ME.update();
 			Session_ME2.update();
 			if (Management.tab == TabType.Tab1 && Event.current.type.Equals(EventType.Repaint) && paintCount <= updateCount)
@@ -341,6 +341,14 @@ namespace Game1
 			}
 		}
 
+        private void Update()
+        {
+            if (count >= 10 && Management.tab == TabType.Tab1)
+            {
+                checkInput();
+            }
+        }
+
         internal void checkInput()
         {
             if (Management.tab != TabType.Tab1) return;
@@ -373,6 +381,20 @@ namespace Game1
 				lastMousePos.y = mousePosition3.y * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
 				GameMidlet.gameCanvas.pointerReleased((int)mx, (int)my);
 			}
+			if (isPC)
+			{
+				GameMidlet.gameCanvas.scrollMouse((int)(Input.GetAxis("Mouse ScrollWheel") * 10f));
+				float num3 = Input.mousePosition.x * scaleX;
+				float y = ((float)Screen.height - Input.mousePosition.y) * scaleY;
+				int x = (int)(num3 / (float)mGraphics.zoomLevel);
+				int y2 = (int)(y / (float)mGraphics.zoomLevel);
+				GameMidlet.gameCanvas.pointerMouse(x, y2);
+			}
+		}
+
+		private void checkKeyInput()
+		{
+			if (Management.tab != TabType.Tab1) return;
 			if (Input.anyKeyDown && Event.current.type == EventType.KeyDown)
 			{
 				int num = MyKeyMap.map(Event.current.keyCode);
@@ -400,15 +422,6 @@ namespace Game1
 				{
 					GameMidlet.gameCanvas.keyReleasedz(num2);
 				}
-			}
-			if (isPC)
-			{
-				GameMidlet.gameCanvas.scrollMouse((int)(Input.GetAxis("Mouse ScrollWheel") * 10f));
-				int num3 = (int)Input.mousePosition.x;
-				float y = Input.mousePosition.y;
-				int x = num3 / mGraphics.zoomLevel;
-				int y2 = (Screen.height - (int)y) / mGraphics.zoomLevel;
-				GameMidlet.gameCanvas.pointerMouse(x, y2);
 			}
 		}
 

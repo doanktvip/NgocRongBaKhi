@@ -213,7 +213,7 @@ namespace Game1
 				}
 				else
 				{
-					g.drawRegion(small3, 0, 0, mGraphics.getImageWidth(small3.img), mGraphics.getImageHeight(small3.img), transform, x, y, anchor);
+					small3.paint(g, transform, x, y, anchor);
 				}
 			}
 		}

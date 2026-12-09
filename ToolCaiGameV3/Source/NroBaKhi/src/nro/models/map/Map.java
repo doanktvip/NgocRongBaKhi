@@ -497,7 +497,7 @@ public class Map implements Runnable {
             }
             return new int[]{
                 player.location.x,
-                ysd
+                ysd * SIZE
             };
         }
         if (LastY(player.location.x, player.location.y) >= pxh - 24) {
@@ -508,7 +508,7 @@ public class Map implements Runnable {
         }
         return new int[]{
             player.location.x,
-            ysd
+            ysd * SIZE
         };
     }
 
@@ -535,6 +535,11 @@ public class Map implements Runnable {
                 }
             }
             this.types = new int[this.maps.length];
+            for (int i = 0; i < this.maps.length; i++) {
+                if (isTileTop(this.maps[i])) {
+                    this.types[i] |= 2;
+                }
+            }
             return;
         }
 
@@ -557,6 +562,11 @@ public class Map implements Runnable {
                 }
             }
             this.types = new int[this.maps.length];
+            for (int i = 0; i < this.maps.length; i++) {
+                if (isTileTop(this.maps[i])) {
+                    this.types[i] |= 2;
+                }
+            }
         } catch (IOException e) {
             Logger.logException(Map.class, e, "Lỗi đọc tile_map_data: " + mapId);
         }

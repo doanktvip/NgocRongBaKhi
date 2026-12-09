@@ -62,7 +62,7 @@ public final class PlayerStatsPresenter {
                 msg.writer().writeByte(player.nPoint.crit);
                 msg.writer().writeLong(player.nPoint.tiemNang);
                 msg.writer().writeShort(100);
-                msg.writer().writeShort((int) player.nPoint.defg);
+                msg.writer().writeInt((int) player.nPoint.defg);
                 msg.writer().writeByte(player.nPoint.critg);
                 player.sendMessage(msg);
                 msg.cleanup();
@@ -258,7 +258,7 @@ public final class PlayerStatsPresenter {
         try {
             msg = new Message(-3);
             msg.writer().writeByte(type);
-            msg.writer().writeInt((int) param);
+            msg.writer().writeLong(param);
             player.sendMessage(msg);
         } catch (Exception e) {
             log.warn("Loi gui sendTNSM cho player {}", player.id, e);
@@ -276,7 +276,7 @@ public final class PlayerStatsPresenter {
         Message msg = null;
         try {
             msg = Service.gI().messageSubCommand((byte) 5);
-            msg.writer().writeInt((int) player.nPoint.hp);
+            msg.writer().writeLong(player.nPoint.hp);
             player.sendMessage(msg);
         } catch (Exception e) {
             log.warn("Loi gui sendInfoHp cho player {}", player.id, e);
@@ -294,7 +294,7 @@ public final class PlayerStatsPresenter {
         Message msg = null;
         try {
             msg = Service.gI().messageSubCommand((byte) 6);
-            msg.writer().writeInt((int) player.nPoint.mp);
+            msg.writer().writeLong(player.nPoint.mp);
             player.sendMessage(msg);
         } catch (Exception e) {
             log.warn("Loi gui sendInfoMp cho player {}", player.id, e);
@@ -322,8 +322,8 @@ public final class PlayerStatsPresenter {
                 msg.writer().writeInt((int) player.inventory.gold);
             }
             msg.writer().writeInt(player.inventory.gem);
-            msg.writer().writeInt((int) player.nPoint.hp);
-            msg.writer().writeInt((int) player.nPoint.mp);
+            msg.writer().writeLong(player.nPoint.hp);
+            msg.writer().writeLong(player.nPoint.mp);
             msg.writer().writeInt(player.inventory.ruby);
             player.sendMessage(msg);
         } catch (Exception e) {
