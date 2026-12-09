@@ -80,7 +80,9 @@ public class Controller implements IMessageHandler {
         MySession _session = (MySession) s;
         Player player = _session != null ? _session.player : null;
         try {
-            PacketRouter.gI().dispatch(_session, _msg);
+            if (!PacketRouter.gI().dispatch(_session, _msg)) {
+                Logger.warning("Unhandled packet cmd=" + _msg.command + "\n");
+            }
         } catch (Exception e) {
             if (errors < 5) {
                 errors++;
@@ -219,6 +221,13 @@ public class Controller implements IMessageHandler {
                         short point = _msg.reader().readShort();
                         if (player != null && player.nPoint != null) {
                             player.nPoint.increasePoint(type, point);
+                        }
+                        break;
+                    case 18:
+                        byte typePet = _msg.reader().readByte();
+                        short pointPet = _msg.reader().readShort();
+                        if (player != null && player.pet != null && player.pet.nPoint != null) {
+                            player.pet.nPoint.increasePoint(typePet, pointPet);
                         }
                         break;
                     case 64:

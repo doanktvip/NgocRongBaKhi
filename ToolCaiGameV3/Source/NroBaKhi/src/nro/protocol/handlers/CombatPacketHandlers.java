@@ -82,5 +82,26 @@ public final class CombatPacketHandlers {
                 player.playerSkill.sendSkillShortCut();
             }
         });
+
+        // Cmd 67 & -4: Đánh chiêu trúng cùng lúc cả quái và người chơi
+        router.register((byte) 67, true, (session, msg) -> handleAttackMobAndPlayer(session.player, msg));
+        router.register((byte) -4, true, (session, msg) -> handleAttackMobAndPlayer(session.player, msg));
+    }
+
+    private static void handleAttackMobAndPlayer(Player player, nro.network.Message msg) throws IOException {
+        if (player == null) {
+            return;
+        }
+        int mobSize = msg.reader().readByte();
+        for (int i = 0; i < mobSize; i++) {
+            int mobId = msg.reader().readByte();
+            Service.gI().attackMob(player, mobId, false, -1);
+        }
+        while (msg.reader().available() >= 4) {
+            int targetPlayerId = msg.reader().readInt();
+            if (targetPlayerId != -1) {
+                Service.gI().attackPlayer(player, targetPlayerId);
+            }
+        }
     }
 }

@@ -5387,6 +5387,21 @@ namespace Game1
 			{
 				switch (msg.reader().readByte())
 				{
+				case -1:
+				{
+					sbyte action = msg.reader().readByte();
+					sbyte mobId = msg.reader().readByte();
+					if (action == 1)
+					{
+						Mob mob = GameScr.findMobInMap(mobId);
+						if (mob != null)
+						{
+							mob.injureThenDie = true;
+							mob.hp = 0;
+						}
+					}
+					break;
+				}
 				case 0:
 				{
 					RadarScr.list = new MyVector();
@@ -6249,6 +6264,21 @@ namespace Game1
 			{
 				switch (msg.reader().readByte())
 				{
+				case -1:
+				{
+					sbyte action = msg.reader().readByte();
+					sbyte mobId = msg.reader().readByte();
+					if (action == 1)
+					{
+						Mob mob = GameScr.findMobInMap(mobId);
+						if (mob != null)
+						{
+							mob.injureThenDie = true;
+							mob.hp = 0;
+						}
+					}
+					break;
+				}
 				case 0:
 				{
 					short idmapPaint = msg.reader().readShort();
@@ -6322,6 +6352,21 @@ namespace Game1
 			{
 				switch (msg.reader().readByte())
 				{
+				case -1:
+				{
+					sbyte action = msg.reader().readByte();
+					sbyte mobId = msg.reader().readByte();
+					if (action == 1)
+					{
+						Mob mob = GameScr.findMobInMap(mobId);
+						if (mob != null)
+						{
+							mob.injureThenDie = true;
+							mob.hp = 0;
+						}
+					}
+					break;
+				}
 				case 0:
 				{
 					short idHat = msg.reader().readShort();
