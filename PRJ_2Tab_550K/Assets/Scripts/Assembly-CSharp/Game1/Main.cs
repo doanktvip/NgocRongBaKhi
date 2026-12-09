@@ -20,7 +20,23 @@ namespace Game1
         }
         public static Main main;
 
-        private readonly Queue<Action> _inputQueue = new Queue<Action>();
+        private enum QueuedInputKind
+        {
+            PointerDown,
+            PointerDrag,
+            PointerUp,
+            KeyDown,
+            KeyUp
+        }
+
+        private struct QueuedInput
+        {
+            public QueuedInputKind Kind;
+            public int KeyCode;
+            public Action Callback;
+        }
+
+        private readonly Queue<QueuedInput> _inputQueue = new Queue<QueuedInput>();
 
         private readonly HashSet<KeyCode> _heldKeys = new HashSet<KeyCode>();
 
@@ -197,6 +213,7 @@ namespace Game1
 				{
 					g.reset();
 				}
+				GameCanvas.g?.reset();
 				GUI.matrix = oldMatrix;
 			}
 		}
@@ -328,9 +345,33 @@ namespace Game1
 				setsizeChange();
 				updateCount++;
 				ipKeyboard.update();
+				bool hasPointerDown = false;
+				HashSet<int> keysDownThisTick = null;
 				while (_inputQueue.Count > 0)
 				{
-					_inputQueue.Dequeue()?.Invoke();
+					QueuedInput next = _inputQueue.Peek();
+					if (next.Kind == QueuedInputKind.PointerUp && hasPointerDown)
+					{
+						break;
+					}
+					if (next.Kind == QueuedInputKind.KeyUp && keysDownThisTick != null && keysDownThisTick.Contains(next.KeyCode))
+					{
+						break;
+					}
+					_inputQueue.Dequeue();
+					if (next.Kind == QueuedInputKind.PointerDown)
+					{
+						hasPointerDown = true;
+					}
+					else if (next.Kind == QueuedInputKind.KeyDown)
+					{
+						if (keysDownThisTick == null)
+						{
+							keysDownThisTick = new HashSet<int>();
+						}
+						keysDownThisTick.Add(next.KeyCode);
+					}
+					next.Callback?.Invoke();
 				}
 				if (GameMidlet.gameCanvas != null)
 				{
@@ -370,7 +411,11 @@ namespace Game1
 				float my = ((float)Screen.height - mousePosition.y) * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
 				int px = (int)mx;
 				int py = (int)my;
-				_inputQueue.Enqueue(() => GameMidlet.gameCanvas?.pointerPressed(px, py));
+				_inputQueue.Enqueue(new QueuedInput
+				{
+					Kind = QueuedInputKind.PointerDown,
+					Callback = () => GameMidlet.gameCanvas?.pointerPressed(px, py)
+				});
 				lastMousePos.x = mx;
 				lastMousePos.y = mousePosition.y * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
 			}
@@ -381,7 +426,11 @@ namespace Game1
 				float my = ((float)Screen.height - mousePosition2.y) * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
 				int px = (int)mx;
 				int py = (int)my;
-				_inputQueue.Enqueue(() => GameMidlet.gameCanvas?.pointerDragged(px, py));
+				_inputQueue.Enqueue(new QueuedInput
+				{
+					Kind = QueuedInputKind.PointerDrag,
+					Callback = () => GameMidlet.gameCanvas?.pointerDragged(px, py)
+				});
 				lastMousePos.x = mx;
 				lastMousePos.y = mousePosition2.y * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
 			}
@@ -394,7 +443,11 @@ namespace Game1
 				int py = (int)my;
 				lastMousePos.x = mx;
 				lastMousePos.y = mousePosition3.y * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
-				_inputQueue.Enqueue(() => GameMidlet.gameCanvas?.pointerReleased(px, py));
+				_inputQueue.Enqueue(new QueuedInput
+				{
+					Kind = QueuedInputKind.PointerUp,
+					Callback = () => GameMidlet.gameCanvas?.pointerReleased(px, py)
+				});
 			}
 			if (isPC)
 			{
@@ -429,7 +482,12 @@ namespace Game1
 					}
 					if (num != 0)
 					{
-						_inputQueue.Enqueue(() => GameMidlet.gameCanvas?.keyPressedz(num));
+						_inputQueue.Enqueue(new QueuedInput
+						{
+							Kind = QueuedInputKind.KeyDown,
+							KeyCode = num,
+							Callback = () => GameMidlet.gameCanvas?.keyPressedz(num)
+						});
 					}
 				}
 			}
@@ -439,7 +497,12 @@ namespace Game1
 				int num2 = MyKeyMap.map(Event.current.keyCode);
 				if (num2 != 0)
 				{
-					_inputQueue.Enqueue(() => GameMidlet.gameCanvas?.keyReleasedz(num2));
+					_inputQueue.Enqueue(new QueuedInput
+					{
+						Kind = QueuedInputKind.KeyUp,
+						KeyCode = num2,
+						Callback = () => GameMidlet.gameCanvas?.keyReleasedz(num2)
+					});
 				}
 			}
 		}

@@ -468,17 +468,11 @@ namespace Game1
 		{
 			switch (key)
 			{
-			case 97:
-				MoveTo(Char.myCharz().cx - 100, Char.myCharz().cy);
-				return true;
 			case 98:
 				GameScr.gI().onChatFromMe("boss", string.Empty);
 				return true;
 			case 99:
 				UseItem(194);
-				return true;
-			case 100:
-				MoveTo(Char.myCharz().cx + 100, Char.myCharz().cy);
 				return true;
 			case 101:
 				Service.gI().friend(0, -1);
@@ -515,17 +509,11 @@ namespace Game1
 				PickMob.IsAutoPickItems = !PickMob.IsAutoPickItems;
 				GameScr.info1.addInfo("Tự động nhặt: " + (PickMob.IsAutoPickItems ? "Bật" : "Tắt"), 0);
 				return true;
-			case 115:
-				MoveTo(Char.myCharz().cx, Char.myCharz().cy + 100);
-				return true;
 			case 116:
 				UseItem(521);
 				return true;
 			case 117:
 				perform(42, null);
-				return true;
-			case 119:
-				MoveTo(Char.myCharz().cx, Char.myCharz().cy - 100);
 				return true;
 			case 120:
 				OpenMenu();
@@ -1797,7 +1785,7 @@ namespace Game1
 				break;
 			case 58:
 				changeStatusEffectInven();
-				GiamDungLuong = !GiamDungLuong;
+				changeStatusBackground();
 				GameScr.info1.addInfo("Giảm Dung Lượng " + (GiamDungLuong ? "[Bật]" : "[Tắt]"), 0);
 				break;
 			case 55:

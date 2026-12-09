@@ -136,6 +136,10 @@ public class PlayerService {
                     }
                     break;
             }
+            if (player.zone.map.mapWidth > 0 && player.zone.map.mapHeight > 0) {
+                player.location.x = Math.max(0, Math.min(player.location.x, player.zone.map.mapWidth - 1));
+                player.location.y = Math.max(0, Math.min(player.location.y, player.zone.map.mapHeight - 1));
+            }
             if (player.pet != null) {
                 player.pet.followMaster();
             }
@@ -143,11 +147,13 @@ public class PlayerService {
                 player.newPet.followMaster();
             }
             if (player.isPl()) {
-                try {
-                    int type = player.zone.map.tileMap[player.location.y / 24][player.location.x / 24];
-                    player.isFly = type == 0;
-                } catch (Exception e) {
-                    Logger.logException(PlayerService.class, e);
+                int[][] tileMap = player.zone.map.tileMap;
+                if (tileMap != null && tileMap.length > 0 && tileMap[0] != null) {
+                    int tileY = Math.max(0, Math.min(player.location.y / 24, tileMap.length - 1));
+                    int tileX = Math.max(0, Math.min(player.location.x / 24, tileMap[0].length - 1));
+                    player.isFly = tileMap[tileY][tileX] == 0;
+                } else {
+                    player.isFly = false;
                 }
                 if (player.isFly && player.getMount() == -1) {
                     if (player.nPoint != null && player.nPoint.isBayPhucHoiHpKi) {
