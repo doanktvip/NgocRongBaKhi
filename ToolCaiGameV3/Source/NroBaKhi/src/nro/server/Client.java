@@ -15,6 +15,7 @@ import nro.services.shenron.SummonDragon;
 import nro.services.func.TransactionService;
 import nro.services.dungeon.NgocRongNamecService;
 import nro.shared.concurrency.GameScheduler;
+import nro.shared.concurrency.PlayerLockManager;
 import nro.utils.Functions;
 import nro.utils.Logger;
 import java.util.List;
@@ -66,15 +67,29 @@ public class Client implements Runnable {
     }
 
     private void remove(MySession session) {
-        if (session.player != null) {
-            this.remove(session.player);
-            session.player.dispose();
+        if (session == null) {
+            return;
         }
-        if (session.joinedGame) {
-            session.joinedGame = false;
-            AccountRepository.gI().updateLastTimeLogout(session.userId);
+        int accountId = session.userId;
+        Runnable cleanup = () -> {
+            Player pl = session.player;
+            if (pl != null) {
+                session.player = null;
+                this.remove(pl);
+                pl.dispose();
+            }
+            if (session.joinedGame) {
+                session.joinedGame = false;
+                AccountRepository.gI().updateLastTimeLogout(accountId);
+            }
+            ServerManager.gI().disconnect(session);
+        };
+
+        if (accountId > 0) {
+            PlayerLockManager.gI().withAccountLock(accountId, cleanup);
+        } else {
+            cleanup.run();
         }
-        ServerManager.gI().disconnect(session);
     }
 
     private synchronized void remove(Player player) {

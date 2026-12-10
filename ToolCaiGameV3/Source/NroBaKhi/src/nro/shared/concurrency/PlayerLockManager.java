@@ -5,11 +5,8 @@ import java.util.function.Supplier;
 import nro.models.map.Zone;
 
 /**
- * Striped lock coordinator preventing race conditions and deadlocks across:
- * - Individual player economic/inventory operations
- * - Two-player interactions (Trade) via strictly ordered locking
- * - Account login/logout critical sections
- * - Zone-to-zone player transfers (ChangeMap)
+ * Strict Lock Ordering (NEVER reverse to prevent deadlocks):
+ *   accountLock -> playerLock -> zoneLock
  */
 public final class PlayerLockManager {
 
@@ -69,6 +66,16 @@ public final class PlayerLockManager {
         lock.lock();
         try {
             return action.get();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public void withAccountLock(int accountId, Runnable action) {
+        ReentrantLock lock = accountLocks[stripeIndex(accountId)];
+        lock.lock();
+        try {
+            action.run();
         } finally {
             lock.unlock();
         }

@@ -9,8 +9,7 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import nro.utils.Logger;
 
 /**
  * Bộ lập lịch và điều phối luồng tập trung cho toàn bộ Server (GameScheduler).
@@ -20,8 +19,6 @@ import org.slf4j.LoggerFactory;
  * @author By Antigravity (Modular Monolith Blueprint - Phase 0)
  */
 public final class GameScheduler {
-
-    private static final Logger log = LoggerFactory.getLogger(GameScheduler.class);
     private static final GameScheduler INSTANCE = new GameScheduler();
 
     private final ScheduledExecutorService scheduler;
@@ -46,7 +43,7 @@ public final class GameScheduler {
                 10,
                 new NamedThreadFactory("GameScheduler-DB")
         );
-        log.info("GameScheduler khoi tao thanh cong voi Virtual Thread Executor va Bounded DB Pool.");
+        Logger.info("GameScheduler khoi tao thanh cong voi Virtual Thread Executor va Bounded DB Pool.");
     }
 
     public static GameScheduler gI() {
@@ -58,7 +55,7 @@ public final class GameScheduler {
      */
     public ScheduledFuture<?> scheduleAtFixedRate(Runnable task, long initialDelay, long period, TimeUnit unit) {
         if (isShutdown) {
-            log.warn("Tu choi schedule task vi GameScheduler dang shutdown.");
+            Logger.warningln("Tu choi schedule task vi GameScheduler dang shutdown.");
             return null;
         }
         return scheduler.scheduleAtFixedRate(wrapSafe(task), initialDelay, period, unit);
@@ -69,7 +66,7 @@ public final class GameScheduler {
      */
     public ScheduledFuture<?> scheduleWithFixedDelay(Runnable task, long initialDelay, long delay, TimeUnit unit) {
         if (isShutdown) {
-            log.warn("Tu choi schedule task vi GameScheduler dang shutdown.");
+            Logger.warningln("Tu choi schedule task vi GameScheduler dang shutdown.");
             return null;
         }
         return scheduler.scheduleWithFixedDelay(wrapSafe(task), initialDelay, delay, unit);
@@ -80,7 +77,7 @@ public final class GameScheduler {
      */
     public ScheduledFuture<?> schedule(Runnable task, long delay, TimeUnit unit) {
         if (isShutdown) {
-            log.warn("Tu choi schedule task vi GameScheduler dang shutdown.");
+            Logger.warningln("Tu choi schedule task vi GameScheduler dang shutdown.");
             return null;
         }
         return scheduler.schedule(wrapSafe(task), delay, unit);
@@ -91,7 +88,7 @@ public final class GameScheduler {
      */
     public void execute(Runnable task) {
         if (isShutdown) {
-            log.warn("Tu choi execute task vi GameScheduler dang shutdown.");
+            Logger.warningln("Tu choi execute task vi GameScheduler dang shutdown.");
             return;
         }
         asyncWorkerPool.execute(wrapSafe(task));
@@ -102,7 +99,7 @@ public final class GameScheduler {
      */
     public void executeDb(Runnable task) {
         if (isShutdown) {
-            log.warn("Tu choi executeDb task vi GameScheduler dang shutdown.");
+            Logger.warningln("Tu choi executeDb task vi GameScheduler dang shutdown.");
             return;
         }
         dbExecutor.execute(wrapSafe(task));
@@ -113,15 +110,14 @@ public final class GameScheduler {
      */
     public <T> Future<T> submit(Callable<T> task) {
         if (isShutdown) {
-            log.warn("Tu choi submit task vi GameScheduler dang shutdown.");
+            Logger.warningln("Tu choi submit task vi GameScheduler dang shutdown.");
             return null;
         }
         return asyncWorkerPool.submit(() -> {
             try {
                 return task.call();
             } catch (Throwable t) {
-                log.error("Loi ngoai le trong GameScheduler callable task: ", t);
-                throw t;
+                Logger.logException(GameScheduler.class, t, "Loi ngoai le trong GameScheduler callable task:");                throw t;
             }
         });
     }
@@ -134,7 +130,7 @@ public final class GameScheduler {
             return;
         }
         isShutdown = true;
-        log.info("Dang tat GameScheduler...");
+        Logger.info("Dang tat GameScheduler...");
         scheduler.shutdown();
         asyncWorkerPool.shutdown();
         dbExecutor.shutdown();
@@ -148,7 +144,7 @@ public final class GameScheduler {
             if (!dbExecutor.awaitTermination(10, TimeUnit.SECONDS)) {
                 dbExecutor.shutdownNow();
             }
-            log.info("GameScheduler da tat hoan toan.");
+            Logger.info("GameScheduler da tat hoan toan.");
         } catch (InterruptedException e) {
             scheduler.shutdownNow();
             asyncWorkerPool.shutdownNow();
@@ -165,7 +161,7 @@ public final class GameScheduler {
             try {
                 runnable.run();
             } catch (Throwable t) {
-                log.error("Loi khong duoc bat trong GameScheduler task: ", t);
+                Logger.logException(GameScheduler.class, t, "Loi khong duoc bat trong GameScheduler task:");
             }
         };
     }
