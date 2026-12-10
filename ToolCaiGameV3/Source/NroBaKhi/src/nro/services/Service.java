@@ -985,15 +985,11 @@ public class Service {
     }
 
     public void updatePlayerTotalDamage(Player pl) {
-        if (pl != null) {
-            PlayerRepository.updateTotalDamageMayDam(pl.id, pl.total_damage_maydam);
-        }
-    }
+    // Duy trì trong RAM player
+}
 
     public void updatePlayerPointMayDam(Player pl) {
-        if (pl != null) {
-            PlayerRepository.updatePointMayDam(pl.id, pl.point_maydam);
-        }
+        // Duy trì trong RAM player
     }
 
     public void sendDanhQuaiNhanNgoc(Player player) {

@@ -2,7 +2,7 @@ package nro.services.func;
 
 import nro.protocol.presenter.TradePresenter;
 
-import nro.repositories.PlayerRepository;
+import nro.repositories.TransactionHistoryRepository;
 import nro.models.item.Item;
 import nro.models.player.Inventory;
 import nro.models.player.Player;
@@ -398,7 +398,7 @@ public class Trade {
                 PlayerService.gI().sendInfoHpMpMoney(player1);
                 PlayerService.gI().sendInfoHpMpMoney(player2);
 
-                PlayerRepository.gI().logTransaction(player1, player2, goldTrade1, goldTrade2, itemsTrade1, itemsTrade2,
+                TransactionHistoryRepository.gI().logTransaction(player1, player2, goldTrade1, goldTrade2, itemsTrade1, itemsTrade2,
                         bag1Before, bag2Before, this.player1.inventory.itemsBag, this.player2.inventory.itemsBag,
                         gold1Before, gold2Before, this.player1.inventory.gold, this.player2.inventory.gold);
                 state = TradeState.COMPLETED;

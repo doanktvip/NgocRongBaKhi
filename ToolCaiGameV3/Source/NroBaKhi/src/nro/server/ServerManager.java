@@ -11,7 +11,7 @@ import nro.shared.event.MobKilledEvent;
 import nro.shared.event.TaskCompletedEvent;
 import nro.services.AchievementService;
 import nro.repositories.LeaderboardRepository;
-import nro.repositories.PlayerRepository;
+import nro.repositories.TransactionHistoryRepository;
 import nro.repositories.PlayerSaveQueue;
 import nro.repositories.ShopRepository;
 import nro.models.boss.Boss_Manager.BossManager;
@@ -101,7 +101,7 @@ public class ServerManager {
         InMemoryEventBus.gI().subscribe(ServerLifecycleEvent.class, evt ->
                 log.info("ServerLifecycle phase={} at={}", evt.phase(), evt.occurredAt()));
         Manager.gI();
-        PlayerRepository.gI().deleteTransactionHistory();
+        TransactionHistoryRepository.gI().deleteOlderThanDays(3);
         InMemoryEventBus.gI().publishAsync(new ServerLifecycleEvent("INITIALIZED", System.currentTimeMillis()));
     }
 
