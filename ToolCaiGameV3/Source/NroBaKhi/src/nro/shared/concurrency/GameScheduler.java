@@ -117,7 +117,8 @@ public final class GameScheduler {
             try {
                 return task.call();
             } catch (Throwable t) {
-                Logger.logException(GameScheduler.class, t, "Loi ngoai le trong GameScheduler callable task:");                throw t;
+                Logger.logException(GameScheduler.class, t, "Loi ngoai le trong GameScheduler callable task:");
+                throw t;
             }
         });
     }
