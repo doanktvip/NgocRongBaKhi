@@ -11,16 +11,13 @@ import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 import nro.data.LocalManager;
 import nro.data.LocalResultSet;
-import nro.models.player.Player;
 import nro.repositories.interfaces.IAccountRepository;
-import nro.server.Manager;
 import nro.utils.Logger;
 
 /**
- * Repository chuyên trách quản lý dữ liệu bảng `account` trong MySQL.
- * Phục vụ chuẩn hóa kiến trúc dữ liệu theo Repository Pattern.
- * 
- * @author NgocRongBaKhi
+ * Repository chuyên trách quản lý dữ liệu bảng `account` trong MySQL (`nrobakhi_common`).
+ * Thuần tầng Persistence: chỉ nhận/trả dữ liệu nguyên thủy hoặc AccountRecord,
+ * không phụ thuộc Player, MySession hay ServerManager.
  */
 public class AccountRepository implements IAccountRepository {
 
@@ -29,7 +26,7 @@ public class AccountRepository implements IAccountRepository {
             boolean isAdmin,
             long lastTimeLogout,
             boolean active,
-            int thoiVang,
+            int hongNgoc,
             int vnd,
             int tongnap,
             long lastTimeLogin,
@@ -41,16 +38,15 @@ public class AccountRepository implements IAccountRepository {
     ) {}
 
     private static final AccountRepository INSTANCE = new AccountRepository();
+    private static final String PBKDF2_PREFIX = "pbkdf2$";
+
+    private AccountRepository() {
+    }
 
     public static AccountRepository gI() {
         return INSTANCE;
     }
 
-    private static final String PBKDF2_PREFIX = "pbkdf2$";
-
-    /**
-     * Truy vấn thông tin tài khoản theo username và xác thực mật khẩu (hỗ trợ PBKDF2 & plaintext cũ).
-     */
     public boolean verifyPin(String rawPin, String storedPinHash) {
         if (rawPin == null || storedPinHash == null || storedPinHash.isEmpty()) {
             return false;
@@ -58,7 +54,31 @@ public class AccountRepository implements IAccountRepository {
         return verifyPassword(rawPin, storedPinHash);
     }
 
+    public boolean verifyPasswordById(int accountId, String rawPassword) {
+        if (accountId <= 0 || rawPassword == null) {
+            return false;
+        }
+        LocalResultSet rs = null;
+        try {
+            rs = LocalManager.executeCommonQuery("SELECT password FROM account WHERE id = ? LIMIT 1", accountId);
+            if (!rs.first()) {
+                return false;
+            }
+            return verifyPassword(rawPassword, rs.getString("password"));
+        } catch (Exception e) {
+            Logger.logException(AccountRepository.class, e, "Loi verifyPasswordById accountId=" + accountId);
+            return false;
+        } finally {
+            if (rs != null) {
+                rs.dispose();
+            }
+        }
+    }
+
     public void updatePinUnlocked(int accountId, boolean unlocked) {
+        if (accountId <= 0) {
+            return;
+        }
         try {
             LocalManager.executeCommonUpdate(
                     "UPDATE account SET pin_unlocked = ? WHERE id = ?",
@@ -66,7 +86,7 @@ public class AccountRepository implements IAccountRepository {
                     accountId
             );
         } catch (Exception e) {
-            Logger.logException(AccountRepository.class, e);
+            Logger.logException(AccountRepository.class, e, "Loi updatePinUnlocked accountId=" + accountId);
         }
     }
 
@@ -102,7 +122,7 @@ public class AccountRepository implements IAccountRepository {
                     rs.getBoolean("pin_unlocked")
             );
         } catch (Exception e) {
-            Logger.logException(AccountRepository.class, e, "Lỗi findByCredentials username=" + username);
+            Logger.logException(AccountRepository.class, e, "Loi findByCredentials username=" + username);
             return null;
         } finally {
             if (rs != null) {
@@ -129,7 +149,7 @@ public class AccountRepository implements IAccountRepository {
                 byte[] computedHash = skf.generateSecret(spec).getEncoded();
                 return MessageDigest.isEqual(expectedHash, computedHash);
             } catch (Exception e) {
-                Logger.logException(AccountRepository.class, e, "Lỗi xác thực PBKDF2");
+                Logger.logException(AccountRepository.class, e, "Loi xac thuc PBKDF2");
                 return false;
             }
         }
@@ -139,144 +159,120 @@ public class AccountRepository implements IAccountRepository {
         );
     }
 
-    /**
-     * Cập nhật mật khẩu tài khoản
-     */
     public boolean updatePassword(int accountId, String username, String newPassword) {
+        if (accountId <= 0 || newPassword == null) {
+            return false;
+        }
         try {
             int updated = LocalManager.executeCommonUpdate(
                     "UPDATE account SET password = ? WHERE id = ? AND username = ?",
                     newPassword, accountId, username);
             return updated > 0;
         } catch (Exception ex) {
-            Logger.logException(AccountRepository.class, ex, "Lỗi update password account id=" + accountId);
+            Logger.logException(AccountRepository.class, ex, "Loi updatePassword accountId=" + accountId);
             return false;
         }
     }
 
-    /**
-     * Cập nhật thời điểm đăng xuất cuối cùng và giải phóng server_login.
-     */
     public void updateLastTimeLogout(int accountId) {
+        if (accountId <= 0) {
+            return;
+        }
         try {
             LocalManager.executeCommonUpdate(
                     "UPDATE account SET last_time_logout = ?, server_login = -1, pin_unlocked = 0 WHERE id = ?",
                     new Timestamp(System.currentTimeMillis()), accountId);
         } catch (Exception e) {
-            Logger.logException(AccountRepository.class, e, "Lỗi update last_time_logout account id=" + accountId);
+            Logger.logException(AccountRepository.class, e, "Loi updateLastTimeLogout accountId=" + accountId);
         }
     }
 
-    /**
-     * Cập nhật thời điểm đăng nhập cuối cùng, IP và server đang online.
-     */
-    public void updateLastTimeLogin(int accountId, String ipAddress) {
+    public void updateLastTimeLogin(int accountId, String ipAddress, int serverId) {
+        if (accountId <= 0) {
+            return;
+        }
         try {
             LocalManager.executeCommonUpdate(
                     "UPDATE account SET last_time_login = ?, ip_address = ?, server_login = ? WHERE id = ?",
-                    new Timestamp(System.currentTimeMillis()), ipAddress, (int) Manager.SERVER, accountId);
+                    new Timestamp(System.currentTimeMillis()), ipAddress, serverId, accountId);
         } catch (Exception e) {
-            Logger.logException(AccountRepository.class, e, "Lỗi update last_time_login account id=" + accountId);
+            Logger.logException(AccountRepository.class, e, "Loi updateLastTimeLogin accountId=" + accountId);
         }
     }
 
-    /**
-     * Giải phóng các phiên bị kẹt server_login của server hiện tại khi khởi động lại.
-     */
     public void resetServerLoginOnBoot(int serverId) {
         try {
             LocalManager.executeCommonUpdate(
                     "UPDATE account SET server_login = -1 WHERE server_login = ?",
                     serverId);
         } catch (Exception e) {
-            Logger.logException(AccountRepository.class, e, "Lỗi resetServerLoginOnBoot serverId=" + serverId);
+            Logger.logException(AccountRepository.class, e, "Loi resetServerLoginOnBoot serverId=" + serverId);
         }
     }
 
-    /**
-     * Khóa tài khoản
-     */
     public void banAccount(int accountId, String username) {
+        if (accountId <= 0) {
+            return;
+        }
         try {
             LocalManager.executeCommonUpdate(
                     "UPDATE account SET ban = 1 WHERE id = ? AND username = ?",
                     accountId, username);
         } catch (Exception e) {
-            Logger.logException(AccountRepository.class, e, "Lỗi ban account id=" + accountId);
+            Logger.logException(AccountRepository.class, e, "Loi banAccount accountId=" + accountId);
         }
     }
 
-    /**
-     * Mở khóa tài khoản
-     */
     public void unbanAccount(int accountId, String username) {
+        if (accountId <= 0) {
+            return;
+        }
         try {
             LocalManager.executeCommonUpdate(
                     "UPDATE account SET ban = 0 WHERE id = ? AND username = ?",
                     accountId, username);
         } catch (Exception e) {
-            Logger.logException(AccountRepository.class, e, "Lỗi unban account id=" + accountId);
+            Logger.logException(AccountRepository.class, e, "Loi unbanAccount accountId=" + accountId);
         }
     }
 
-    /**
-     * Trừ tiền VNĐ trong tài khoản
-     */
-    public boolean subVnd(Player player, int num) {
-        if (player == null || player.getSession() == null || num <= 0) {
-            return false;
-        }
-        if (player.getSession().vnd < num) {
+    @Override
+    public boolean subVnd(int accountId, int amount) {
+        if (accountId <= 0 || amount <= 0) {
             return false;
         }
         try (Connection con = LocalManager.getCommonConnection();
              PreparedStatement ps = con.prepareStatement("UPDATE account SET vnd = vnd - ? WHERE id = ? AND vnd >= ?")) {
-            ps.setInt(1, num);
-            ps.setInt(2, player.getSession().userId);
-            ps.setInt(3, num);
-            int updated = ps.executeUpdate();
-            if (updated > 0) {
-                player.getSession().vnd -= num;
-                return true;
-            }
+            ps.setInt(1, amount);
+            ps.setInt(2, accountId);
+            ps.setInt(3, amount);
+            return ps.executeUpdate() > 0;
         } catch (Exception e) {
-            Logger.logException(AccountRepository.class, e, "Lỗi trừ vnd player=" + player.name);
-        }
-        return false;
-    }
-
-    /**
-     * Kích hoạt mở thành viên
-     */
-    public boolean buyMembership(Player player, int num) {
-        if (player == null || player.getSession() == null || num <= 0) {
+            Logger.logException(AccountRepository.class, e, "Loi subVnd accountId=" + accountId);
             return false;
         }
-        if (player.getSession().vnd < num) {
+    }
+
+    @Override
+    public boolean buyMembership(int accountId, int amount) {
+        if (accountId <= 0 || amount <= 0) {
             return false;
         }
         try (Connection con = LocalManager.getCommonConnection();
-             PreparedStatement ps = con.prepareStatement("UPDATE account SET vnd = (vnd - ?), active = 1 WHERE id = ? AND vnd >= ?")) {
-            ps.setInt(1, num);
-            ps.setInt(2, player.getSession().userId);
-            ps.setInt(3, num);
-            int updated = ps.executeUpdate();
-            if (updated > 0) {
-                player.getSession().vnd -= num;
-                player.getSession().actived = true;
-                return true;
-            }
+             PreparedStatement ps = con.prepareStatement("UPDATE account SET vnd = vnd - ?, active = 1 WHERE id = ? AND vnd >= ?")) {
+            ps.setInt(1, amount);
+            ps.setInt(2, accountId);
+            ps.setInt(3, amount);
+            return ps.executeUpdate() > 0;
         } catch (Exception e) {
-            Logger.logException(AccountRepository.class, e, "Lỗi mở thành viên player=" + player.name);
+            Logger.logException(AccountRepository.class, e, "Loi buyMembership accountId=" + accountId);
+            return false;
         }
-        return false;
     }
 
-    /**
-     * Kiểm tra thời điểm đăng xuất so với đăng nhập
-     */
+    @Override
     public boolean checkLogout(Connection con, int accountId) {
-        if (accountId <= 0) {
+        if (con == null || accountId <= 0) {
             return false;
         }
         long lastTimeLogout = 0;
@@ -305,17 +301,9 @@ public class AccountRepository implements IAccountRepository {
         try (Connection con = LocalManager.getCommonConnection()) {
             return checkLogout(con, accountId);
         } catch (Exception e) {
-            Logger.logException(AccountRepository.class, e);
+            Logger.logException(AccountRepository.class, e, "Loi checkLogout accountId=" + accountId);
             return false;
         }
-    }
-
-    @Override
-    public boolean checkLogout(Player player) {
-        if (player == null || player.getSession() == null) {
-            return false;
-        }
-        return checkLogout(player.getSession().userId);
     }
 
     public boolean adjustVnd(int accountId, int delta) {

@@ -86,8 +86,8 @@ public class TransactionService implements Runnable {
                                 int tradeDelayMs = Manager.TRADE_DELAY_MS;
                                 if (Util.canDoWithTime(pl.idMark.getLastTimeTrade(), tradeDelayMs)
                                         && Util.canDoWithTime(plMap.idMark.getLastTimeTrade(), tradeDelayMs)) {
-                                    boolean checkLogout1 = AccountRepository.gI().checkLogout(pl);
-                                    boolean checkLogout2 = AccountRepository.gI().checkLogout(plMap);
+                                    boolean checkLogout1 = pl.getSession() != null && AccountRepository.gI().checkLogout(pl.getSession().userId);
+                                    boolean checkLogout2 = plMap.getSession() != null && AccountRepository.gI().checkLogout(plMap.getSession().userId);
                                     if (checkLogout1) {
                                         Client.gI().kickSession(pl.getSession());
                                         break;

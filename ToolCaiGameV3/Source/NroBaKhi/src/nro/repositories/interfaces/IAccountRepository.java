@@ -1,15 +1,13 @@
 package nro.repositories.interfaces;
 
 import java.sql.Connection;
-import nro.models.player.Player;
 
 /**
- * Interface chuẩn cho AccountRepository
+ * Interface chuẩn cho AccountRepository (thuần tầng Persistence, không phụ thuộc Player/Session).
  */
 public interface IAccountRepository {
-    boolean subVnd(Player player, int num);
-    boolean buyMembership(Player player, int num);
-    boolean checkLogout(Connection con, int userId);
-    boolean checkLogout(int userId);
-    boolean checkLogout(Player player);
+    boolean subVnd(int accountId, int amount);
+    boolean buyMembership(int accountId, int amount);
+    boolean checkLogout(Connection con, int accountId);
+    boolean checkLogout(int accountId);
 }

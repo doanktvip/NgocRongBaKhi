@@ -615,21 +615,6 @@ public class PlayerRepository implements IPlayerRepository {
         }
     }
 
-    public static boolean checkLogout(Connection con, Player player) {
-        if (player == null || player.getSession() == null) {
-            return false;
-        }
-        return AccountRepository.gI().checkLogout(con, player.getSession().userId);
-    }
-
-    public static boolean subvnd(Player player, int num) {
-        return AccountRepository.gI().subVnd(player, num);
-    }
-
-    public static boolean MuaThanhVien(Player player, int num) {
-        return AccountRepository.gI().buyMembership(player, num);
-    }
-
     /**
      * Kiểm tra tên nhân vật đã tồn tại trong CSDL hay chưa
      */

@@ -66,7 +66,7 @@ public final class AuthService {
             session.pinUnlocked = !acc.isAdmin() && acc.pinUnlocked();
             session.lastTimeLogout = acc.lastTimeLogout();
             session.actived = acc.active();
-            session.goldBar = acc.thoiVang();
+            session.goldBar = acc.hongNgoc();
             session.luotquay = 0;
             session.gold = 0L;
             session.eventPoint = 0;
@@ -135,7 +135,7 @@ public final class AuthService {
                 player.total_damage_maydam = 0L;
                 player.isNewMember = !Util.isTimeDifferenceGreaterThanNDays(createTime, 35);
 
-                AccountRepository.gI().updateLastTimeLogin(session.userId, session.ipAddress);
+                AccountRepository.gI().updateLastTimeLogin(session.userId, session.ipAddress, Manager.SERVER);
 
                 PlayerService.gI().dailyLogin(player);
 
