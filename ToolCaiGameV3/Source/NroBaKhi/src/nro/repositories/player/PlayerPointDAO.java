@@ -1,6 +1,5 @@
-package nro.repositories;
+package nro.repositories.player;
 
-import java.sql.ResultSet;
 import nro.data.LocalResultSet;
 import nro.models.npc.MagicTree;
 import nro.models.player.Location;
@@ -12,12 +11,13 @@ import org.json.simple.JSONArray;
 import org.json.simple.JSONValue;
 
 /**
- * Sub-DAO chuyên trách nạp và tuần tự hóa (serialize) dữ liệu Tọa độ, Chỉ số & Cây đậu thần:
- * - data_location: Tọa độ map, x, y
- * - data_point: 14 chỉ số sức mạnh, tiềm năng, hp, mp, dame, giáp...
- * - data_magic_tree: Đậu thần (cấp độ, số hạt, thời gian thu hoạch/nâng cấp)
+ * Codec chuyển đổi JSON <-> Object cho Tọa độ, Chỉ số & Cây đậu thần:
+ * - data_location, data_point, data_magic_tree
  */
-public class PlayerPointDAO {
+public final class PlayerPointDAO {
+
+    private PlayerPointDAO() {
+    }
 
     private static boolean isTemporaryMap(int mapId) {
         return mapId == 51 || (mapId >= 53 && mapId <= 62) || (mapId >= 85 && mapId <= 91)
@@ -145,7 +145,7 @@ public class PlayerPointDAO {
 
             player.location.mapId = mapId;
         } catch (Exception e) {
-            Logger.logException(PlayerPointDAO.class, e, "Lỗi load data_location player=" + player.name);
+            Logger.logException(PlayerPointDAO.class, e, "Loi load data_location player=" + player.name);
         }
     }
 
@@ -166,11 +166,10 @@ public class PlayerPointDAO {
             player.nPoint.defg = Long.parseLong(String.valueOf(dataArray.get(8)));
             player.nPoint.critg = Byte.parseByte(String.valueOf(dataArray.get(9)));
             player.nPoint.critdragon = Byte.parseByte(String.valueOf(dataArray.get(10)));
-            // dataArray.get(11): Năng động
             player.nPoint.hp = Long.parseLong(String.valueOf(dataArray.get(12)));
             player.nPoint.mp = Long.parseLong(String.valueOf(dataArray.get(13)));
         } catch (Exception e) {
-            Logger.logException(PlayerPointDAO.class, e, "Lỗi load data_point player=" + player.name);
+            Logger.logException(PlayerPointDAO.class, e, "Loi load data_point player=" + player.name);
         }
     }
 
@@ -187,17 +186,7 @@ public class PlayerPointDAO {
             long lastTimeUpgrade = Long.parseLong(String.valueOf(dataArray.get(4)));
             player.magicTree = new MagicTree(player, level, currPea, lastTimeHarvest, isUpgrade, lastTimeUpgrade);
         } catch (Exception e) {
-            Logger.logException(PlayerPointDAO.class, e, "Lỗi load data_magic_tree player=" + player.name);
-        }
-    }
-
-    public static void loadAll(Player player, ResultSet rs) {
-        try {
-            loadLocation(player, rs.getString("data_location"));
-            loadPoint(player, rs.getString("data_point"));
-            loadMagicTree(player, rs.getString("data_magic_tree"));
-        } catch (Exception e) {
-            Logger.logException(PlayerPointDAO.class, e, "Lỗi loadAll Point & Location player=" + (player != null ? player.name : "null"));
+            Logger.logException(PlayerPointDAO.class, e, "Loi load data_magic_tree player=" + player.name);
         }
     }
 
@@ -207,7 +196,7 @@ public class PlayerPointDAO {
             loadPoint(player, rs.getString("data_point"));
             loadMagicTree(player, rs.getString("data_magic_tree"));
         } catch (Exception e) {
-            Logger.logException(PlayerPointDAO.class, e, "Lỗi loadAll Point & Location player=" + (player != null ? player.name : "null"));
+            Logger.logException(PlayerPointDAO.class, e, "Loi loadAll Point & Location player=" + (player != null ? player.name : "null"));
         }
     }
 }

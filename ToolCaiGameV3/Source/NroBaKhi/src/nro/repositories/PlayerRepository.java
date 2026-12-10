@@ -18,6 +18,7 @@ import java.util.logging.Level;
 import nro.consts.ConstPlayer;
 import nro.data.LocalManager;
 import nro.data.LocalResultSet;
+import nro.repositories.player.*;
 import nro.models.clan.Clan;
 import nro.models.clan.ClanMember;
 import nro.models.intrinsic.IntrinsicPlayer;
@@ -144,7 +145,7 @@ public class PlayerRepository implements IPlayerRepository {
     }
 
     public static String serializeItemsBoxCaiTrang(List<Item> items) {
-        return PlayerInventoryDAO.serializeItemsBoxCaiTrang(items);
+        return PlayerInventoryDAO.serializeItems(items);
     }
 
     public static String serializeFriends(List<Friend> friends) {
@@ -335,7 +336,7 @@ public class PlayerRepository implements IPlayerRepository {
         String itemsBody = PlayerInventoryDAO.serializeItems(player.inventory.itemsBody);
         String itemsBag = PlayerInventoryDAO.serializeItems(player.inventory.itemsBag);
         String itemsBox = PlayerInventoryDAO.serializeItems(player.inventory.itemsBox);
-        String itemsBoxCaiTrang = PlayerInventoryDAO.serializeItemsBoxCaiTrang(player.inventory.itemsBoxCaiTrang);
+        String itemsBoxCaiTrang = PlayerInventoryDAO.serializeItems(player.inventory.itemsBoxCaiTrang);
         String itemsBoxLuckyRound = PlayerInventoryDAO.serializeItems(player.inventory.itemsBoxLuckyRound);
         String itemsDaBan = PlayerInventoryDAO.serializeItems(player.inventory.itemsDaBan);
 

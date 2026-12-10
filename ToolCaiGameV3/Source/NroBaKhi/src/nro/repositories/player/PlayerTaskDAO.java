@@ -1,6 +1,5 @@
-package nro.repositories;
+package nro.repositories.player;
 
-import java.sql.ResultSet;
 import java.util.Date;
 import nro.data.LocalResultSet;
 import nro.models.player.Player;
@@ -10,6 +9,7 @@ import nro.models.task.ClanTask;
 import nro.models.task.SideTask;
 import nro.models.task.TaskMain;
 import nro.models.task.TaskPlayer;
+import nro.repositories.TaskRepository;
 import nro.utils.Logger;
 import nro.utils.TimeUtil;
 import org.json.simple.JSONArray;
@@ -17,14 +17,13 @@ import org.json.simple.JSONObject;
 import org.json.simple.JSONValue;
 
 /**
- * Sub-DAO chuyên trách nạp và tuần tự hóa (serialize) dữ liệu Nhiệm vụ & Thành tựu của người chơi:
- * - data_task: Nhiệm vụ chính
- * - data_side_task: Nhiệm vụ hàng ngày
- * - data_clan_task: Nhiệm vụ bang hội
- * - dataTaskBadges: Nhiệm vụ danh hiệu
- * - data_achievement: Thành tựu
+ * Codec chuyển đổi JSON <-> Object cho Nhiệm vụ & Thành tựu:
+ * - data_task, data_side_task, data_clan_task, dataTaskBadges, data_achievement
  */
-public class PlayerTaskDAO {
+public final class PlayerTaskDAO {
+
+    private PlayerTaskDAO() {
+    }
 
     public static String serializeTask(TaskPlayer tp) {
         JSONArray arr = new JSONArray();
@@ -126,7 +125,7 @@ public class PlayerTaskDAO {
                 }
             }
         } catch (Exception e) {
-            Logger.logException(PlayerTaskDAO.class, e, "Lỗi nạp data_task player=" + player.name);
+            Logger.logException(PlayerTaskDAO.class, e, "Loi nap data_task player=" + player.name);
         }
     }
 
@@ -139,8 +138,7 @@ public class PlayerTaskDAO {
             if (dataArray != null && dataArray.size() >= 6) {
                 String format = "dd-MM-yyyy";
                 long receivedTime = Long.parseLong(String.valueOf(dataArray.get(1)));
-                Date date = new Date(receivedTime);
-                if (TimeUtil.formatTime(date, format).equals(TimeUtil.formatTime(new Date(), format))) {
+                if (TimeUtil.formatTime(new Date(receivedTime), format).equals(TimeUtil.formatTime(new Date(), format))) {
                     player.playerTask.sideTask.template = TaskRepository.gI().getSideTaskTemplateById(Integer.parseInt(String.valueOf(dataArray.get(0))));
                     player.playerTask.sideTask.count = Integer.parseInt(String.valueOf(dataArray.get(2)));
                     player.playerTask.sideTask.maxCount = Integer.parseInt(String.valueOf(dataArray.get(3)));
@@ -150,7 +148,7 @@ public class PlayerTaskDAO {
                 }
             }
         } catch (Exception e) {
-            Logger.logException(PlayerTaskDAO.class, e, "Lỗi nạp data_side_task player=" + player.name);
+            Logger.logException(PlayerTaskDAO.class, e, "Loi nap data_side_task player=" + player.name);
         }
     }
 
@@ -163,8 +161,7 @@ public class PlayerTaskDAO {
             if (dataArray != null && dataArray.size() >= 6) {
                 String format = "dd-MM-yyyy";
                 long receivedTime = Long.parseLong(String.valueOf(dataArray.get(1)));
-                Date date = new Date(receivedTime);
-                if (TimeUtil.formatTime(date, format).equals(TimeUtil.formatTime(new Date(), format))) {
+                if (TimeUtil.formatTime(new Date(receivedTime), format).equals(TimeUtil.formatTime(new Date(), format))) {
                     player.playerTask.clanTask.template = TaskRepository.gI().getClanTaskTemplateById(Integer.parseInt(String.valueOf(dataArray.get(0))));
                     player.playerTask.clanTask.count = Integer.parseInt(String.valueOf(dataArray.get(2)));
                     player.playerTask.clanTask.maxCount = Integer.parseInt(String.valueOf(dataArray.get(3)));
@@ -174,7 +171,7 @@ public class PlayerTaskDAO {
                 }
             }
         } catch (Exception e) {
-            Logger.logException(PlayerTaskDAO.class, e, "Lỗi nạp data_clan_task player=" + player.name);
+            Logger.logException(PlayerTaskDAO.class, e, "Loi nap data_clan_task player=" + player.name);
         }
     }
 
@@ -195,7 +192,7 @@ public class PlayerTaskDAO {
                 player.achievement.add(aq);
             }
         } catch (Exception e) {
-            Logger.logException(PlayerTaskDAO.class, e, "Lỗi nạp data_achievement player=" + player.name);
+            Logger.logException(PlayerTaskDAO.class, e, "Loi nap data_achievement player=" + player.name);
         }
     }
 
@@ -220,17 +217,6 @@ public class PlayerTaskDAO {
         } catch (Exception ex) {
             TaskRepository.gI().createDefaultBadgesTasks(player.dataTaskBadges);
         }
-    }
-
-    /**
-     * Nạp toàn bộ dữ liệu Nhiệm vụ & Thành tựu từ ResultSet
-     */
-    public static void loadTasks(Player player, ResultSet rs) throws Exception {
-        loadMainTask(player, rs.getString("data_task"));
-        loadSideTask(player, rs.getString("data_side_task"));
-        loadClanTask(player, rs.getString("data_clan_task"));
-        loadAchievements(player, rs.getString("data_achievement"));
-        loadBadgesTask(player, rs.getString("dataTaskBadges"));
     }
 
     public static void loadTasks(Player player, LocalResultSet rs) throws Exception {

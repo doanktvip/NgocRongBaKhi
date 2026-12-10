@@ -1,6 +1,5 @@
-package nro.repositories;
+package nro.repositories.player;
 
-import java.sql.ResultSet;
 import nro.data.LocalResultSet;
 import nro.models.intrinsic.Intrinsic;
 import nro.models.intrinsic.IntrinsicPlayer;
@@ -12,12 +11,13 @@ import org.json.simple.JSONArray;
 import org.json.simple.JSONValue;
 
 /**
- * Sub-DAO chuyên trách nạp và tuần tự hóa (serialize) dữ liệu Bùa ngải & Thời gian hiệu ứng vật phẩm:
- * - data_intrinsic: Nội tại nhân vật
- * - data_item_time: 32 mốc thời gian bùa/vật phẩm ăn
- * - data_charm: 10 mốc thời gian bùa chú Hạt Mít
+ * Codec chuyển đổi JSON <-> Object cho Nội tại, Bùa ngải & Thời gian hiệu ứng:
+ * - data_intrinsic, data_item_time, data_charm
  */
-public class PlayerItemTimeDAO {
+public final class PlayerItemTimeDAO {
+
+    private PlayerItemTimeDAO() {
+    }
 
     public static String serializeIntrinsic(IntrinsicPlayer ip) {
         JSONArray arr = new JSONArray();
@@ -118,7 +118,7 @@ public class PlayerItemTimeDAO {
                 }
             }
         } catch (Exception e) {
-            Logger.logException(PlayerItemTimeDAO.class, e, "Lỗi nạp data_intrinsic player=" + player.name);
+            Logger.logException(PlayerItemTimeDAO.class, e, "Loi nap data_intrinsic player=" + player.name);
         }
     }
 
@@ -163,35 +163,36 @@ public class PlayerItemTimeDAO {
             long timeNuocMia3 = dataArray.size() > 27 ? Long.parseLong(String.valueOf(dataArray.get(27))) : 0;
             long timeKilis = dataArray.size() > 28 ? Long.parseLong(String.valueOf(dataArray.get(28))) : 0;
 
-            player.itemTime.lastTimeBoHuyet = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeBoHuyet);
-            player.itemTime.lastTimeBoHuyet2 = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeBoHuyet2);
-            player.itemTime.lastTimeBoKhi = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeBoKhi);
-            player.itemTime.lastTimeBoKhi2 = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeBoKhi2);
-            player.itemTime.lastTimeGiapXen = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeGiapXen);
-            player.itemTime.lastTimeGiapXen2 = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeGiapXen2);
-            player.itemTime.lastTimeCuongNo = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeCuongNo);
-            player.itemTime.lastTimeCuongNo2 = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeCuongNo2);
-            player.itemTime.lastTimeAnDanh = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeAnDanh);
-            player.itemTime.lastTimeAnDanh2 = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeAnDanh2);
-            player.itemTime.lastTimeOpenPower = System.currentTimeMillis() - (ItemTime.TIME_OPEN_POWER - timeOpenPower);
-            player.itemTime.lastTimeUseMayDo = System.currentTimeMillis() - (ItemTime.TIME_MAY_DO - timeMayDo);
-            player.itemTime.lastTimeUseCoBonLa = System.currentTimeMillis() - (ItemTime.TIME_CO_BON_LA - timeCoBonLa);
-            player.itemTime.lastTimeUseKhoBauX2 = System.currentTimeMillis() - (ItemTime.TIME_MAY_DO - timeKhoBauX2);
-            player.itemTime.lastTimeBuaSanta = System.currentTimeMillis() - (ItemTime.TIME_BUA_SANTA - timeBuaSanta);
-            player.itemTime.lastTimeEatMeal = System.currentTimeMillis() - (ItemTime.TIME_EAT_MEAL - timeMeal);
+            long now = System.currentTimeMillis();
+            player.itemTime.lastTimeBoHuyet = now - (ItemTime.TIME_ITEM - timeBoHuyet);
+            player.itemTime.lastTimeBoHuyet2 = now - (ItemTime.TIME_ITEM - timeBoHuyet2);
+            player.itemTime.lastTimeBoKhi = now - (ItemTime.TIME_ITEM - timeBoKhi);
+            player.itemTime.lastTimeBoKhi2 = now - (ItemTime.TIME_ITEM - timeBoKhi2);
+            player.itemTime.lastTimeGiapXen = now - (ItemTime.TIME_ITEM - timeGiapXen);
+            player.itemTime.lastTimeGiapXen2 = now - (ItemTime.TIME_ITEM - timeGiapXen2);
+            player.itemTime.lastTimeCuongNo = now - (ItemTime.TIME_ITEM - timeCuongNo);
+            player.itemTime.lastTimeCuongNo2 = now - (ItemTime.TIME_ITEM - timeCuongNo2);
+            player.itemTime.lastTimeAnDanh = now - (ItemTime.TIME_ITEM - timeAnDanh);
+            player.itemTime.lastTimeAnDanh2 = now - (ItemTime.TIME_ITEM - timeAnDanh2);
+            player.itemTime.lastTimeOpenPower = now - (ItemTime.TIME_OPEN_POWER - timeOpenPower);
+            player.itemTime.lastTimeUseMayDo = now - (ItemTime.TIME_MAY_DO - timeMayDo);
+            player.itemTime.lastTimeUseCoBonLa = now - (ItemTime.TIME_CO_BON_LA - timeCoBonLa);
+            player.itemTime.lastTimeUseKhoBauX2 = now - (ItemTime.TIME_MAY_DO - timeKhoBauX2);
+            player.itemTime.lastTimeBuaSanta = now - (ItemTime.TIME_BUA_SANTA - timeBuaSanta);
+            player.itemTime.lastTimeEatMeal = now - (ItemTime.TIME_EAT_MEAL - timeMeal);
             player.itemTime.timeTDLT = timeUseTDLT * 60 * 1000;
-            player.itemTime.lastTimeUseTDLT = System.currentTimeMillis();
-            player.itemTime.lastTimeUseCMS = System.currentTimeMillis() - (ItemTime.TIME_CMS - timeUseCMS);
-            player.itemTime.lastTimeUseGTPT = System.currentTimeMillis() - (ItemTime.TIME_ITEM - timeUseGTPT);
-            player.itemTime.lastTimeUseDK = System.currentTimeMillis() - (ItemTime.TIME_DK - timeUseDK);
+            player.itemTime.lastTimeUseTDLT = now;
+            player.itemTime.lastTimeUseCMS = now - (ItemTime.TIME_CMS - timeUseCMS);
+            player.itemTime.lastTimeUseGTPT = now - (ItemTime.TIME_ITEM - timeUseGTPT);
+            player.itemTime.lastTimeUseDK = now - (ItemTime.TIME_DK - timeUseDK);
             player.itemTime.timeRX = timeUseRX * 60 * 1000;
-            player.itemTime.lastTimeUseRX = System.currentTimeMillis();
-            player.itemTime.lastTimeEatMeal2 = System.currentTimeMillis() - (ItemTime.TIME_EAT_MEAL - timeMeal2);
-            player.itemTime.lastTimeUseNCD = System.currentTimeMillis() - (ItemTime.TIME_NCD - timeUseNCD);
-            player.itemTime.lastTimeUseNuocMia1 = System.currentTimeMillis() - (ItemTime.TIME_NUOC_MIA1 - timeNuocMia1);
-            player.itemTime.lastTimeUseNuocMia2 = System.currentTimeMillis() - (ItemTime.TIME_NUOC_MIA2 - timeNuocMia2);
-            player.itemTime.lastTimeUseNuocMia3 = System.currentTimeMillis() - (ItemTime.TIME_NUOC_MIA3 - timeNuocMia3);
-            player.itemTime.lastTimeUseKilis = System.currentTimeMillis() - (ItemTime.TIME_KILIS - timeKilis);
+            player.itemTime.lastTimeUseRX = now;
+            player.itemTime.lastTimeEatMeal2 = now - (ItemTime.TIME_EAT_MEAL - timeMeal2);
+            player.itemTime.lastTimeUseNCD = now - (ItemTime.TIME_NCD - timeUseNCD);
+            player.itemTime.lastTimeUseNuocMia1 = now - (ItemTime.TIME_NUOC_MIA1 - timeNuocMia1);
+            player.itemTime.lastTimeUseNuocMia2 = now - (ItemTime.TIME_NUOC_MIA2 - timeNuocMia2);
+            player.itemTime.lastTimeUseNuocMia3 = now - (ItemTime.TIME_NUOC_MIA3 - timeNuocMia3);
+            player.itemTime.lastTimeUseKilis = now - (ItemTime.TIME_KILIS - timeKilis);
 
             player.itemTime.iconMeal = iconMeal;
             player.itemTime.iconMeal2 = iconMeal2;
@@ -223,7 +224,7 @@ public class PlayerItemTimeDAO {
             player.itemTime.isUseNuocMia2 = timeNuocMia2 != 0;
             player.itemTime.isUseNuocMia3 = timeNuocMia3 != 0;
         } catch (Exception e) {
-            Logger.logException(PlayerItemTimeDAO.class, e, "Lỗi nạp data_item_time player=" + player.name);
+            Logger.logException(PlayerItemTimeDAO.class, e, "Loi nap data_item_time player=" + player.name);
         }
     }
 
@@ -246,17 +247,8 @@ public class PlayerItemTimeDAO {
                 player.charms.tdTriTue4 = Long.parseLong(String.valueOf(dataArray.get(9)));
             }
         } catch (Exception e) {
-            Logger.logException(PlayerItemTimeDAO.class, e, "Lỗi nạp data_charm player=" + player.name);
+            Logger.logException(PlayerItemTimeDAO.class, e, "Loi nap data_charm player=" + player.name);
         }
-    }
-
-    /**
-     * Nạp toàn bộ dữ liệu Bùa ngải & Thời gian hiệu ứng từ ResultSet
-     */
-    public static void loadAll(Player player, ResultSet rs) throws Exception {
-        loadIntrinsic(player, rs.getString("data_intrinsic"));
-        loadItemTime(player, rs.getString("data_item_time"));
-        loadCharms(player, rs.getString("data_charm"));
     }
 
     public static void loadAll(Player player, LocalResultSet rs) throws Exception {
