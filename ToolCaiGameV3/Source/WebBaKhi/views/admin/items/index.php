@@ -293,9 +293,49 @@ $returnQuery = $currentListUrl !== '/admin/items' ? '?return_url=' . rawurlencod
 
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.imageSmoothingEnabled = false;
-        const cx = 130;
-        const cy = 235;
-        const k = 4;
+
+        // Tính bounding box tự động (tọa độ gốc x1) để không bị cắt mất rìa cánh/cải trang to
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        const addBox = function (x0, y0, w0, h0) {
+            if (x0 < minX) minX = x0;
+            if (y0 < minY) minY = y0;
+            if (x0 + w0 > maxX) maxX = x0 + w0;
+            if (y0 + h0 > maxY) maxY = y0 + h0;
+        };
+        const measurePiece = function (img, pi, ci) {
+            if (!img || !pi) return;
+            const zoom = Number(pi.zoom || 4);
+            const w0 = img.naturalWidth / zoom;
+            const h0 = img.naturalHeight / zoom;
+            const y0 = -ci[2] + Number(pi.dy || 0);
+            const x0 = currentDir === 1 ? (ci[1] + Number(pi.dx || 0)) : -(ci[1] + Number(pi.dx || 0)) - w0;
+            addBox(x0, y0, w0, h0);
+        };
+        measurePiece(headImg, headPi, info[0]);
+        measurePiece(legImg, legPi, info[1]);
+        measurePiece(bodyImg, bodyPi, info[2]);
+
+        let fbImg = null;
+        let fbZoom = 4;
+        if (currentFlagBag && currentFlagBag.imgs && currentFlagBag.imgs.length > 0) {
+            fbImg = currentFlagBag.imgs[currentFlagBag.frameIdx % currentFlagBag.imgs.length];
+            fbZoom = Number(currentFlagBag.zoomFactor || 4);
+            if (fbImg) {
+                const fw0 = fbImg.naturalWidth / fbZoom;
+                const fh0 = fbImg.naturalHeight / fbZoom;
+                const fx0 = (currentDir === 1 ? -8 : 8) - fw0 / 2;
+                const fy0 = -17 - fh0 / 2;
+                addBox(fx0, fy0, fw0, fh0);
+            }
+        }
+
+        const pad = 16;
+        const bw = Number.isFinite(minX) ? Math.max(1, maxX - minX) : 40;
+        const bh = Number.isFinite(minY) ? Math.max(1, maxY - minY) : 50;
+        const k = Math.min(4, (canvas.width - pad * 2) / bw, (canvas.height - pad * 2) / bh);
+        const cx = Number.isFinite(minX) ? (canvas.width / 2 - ((minX + maxX) / 2) * k) : 130;
+        const cy = Number.isFinite(minY) ? (canvas.height / 2 - ((minY + maxY) / 2) * k) : 235;
+
         const drawPiece = function (img, pi, ci) {
             if (!img || !pi) return;
             const zoom = Number(pi.zoom || 4);
@@ -315,23 +355,19 @@ $returnQuery = $currentListUrl !== '/admin/items' ? '?return_url=' . rawurlencod
             }
         };
         // Char.paintBag (behind body)
-        if (currentFlagBag && currentFlagBag.imgs && currentFlagBag.imgs.length > 0) {
-            const fbImg = currentFlagBag.imgs[currentFlagBag.frameIdx % currentFlagBag.imgs.length];
-            if (fbImg) {
-                const fbZoom = 4;
-                const fw = fbImg.naturalWidth * (k / fbZoom);
-                const fh = fbImg.naturalHeight * (k / fbZoom);
-                const fx = cx + (currentDir === 1 ? -8 * k : 8 * k);
-                const fy = cy - 17 * k;
-                if (currentDir === 1) {
-                    ctx.drawImage(fbImg, Math.round(fx - fw / 2), Math.round(fy - fh / 2), fw, fh);
-                } else {
-                    ctx.save();
-                    ctx.translate(Math.round(fx), Math.round(fy));
-                    ctx.scale(-1, 1);
-                    ctx.drawImage(fbImg, Math.round(-fw / 2), Math.round(-fh / 2), fw, fh);
-                    ctx.restore();
-                }
+        if (fbImg) {
+            const fw = fbImg.naturalWidth * (k / fbZoom);
+            const fh = fbImg.naturalHeight * (k / fbZoom);
+            const fx = cx + (currentDir === 1 ? -8 * k : 8 * k);
+            const fy = cy - 17 * k;
+            if (currentDir === 1) {
+                ctx.drawImage(fbImg, Math.round(fx - fw / 2), Math.round(fy - fh / 2), fw, fh);
+            } else {
+                ctx.save();
+                ctx.translate(Math.round(fx), Math.round(fy));
+                ctx.scale(-1, 1);
+                ctx.drawImage(fbImg, Math.round(-fw / 2), Math.round(-fh / 2), fw, fh);
+                ctx.restore();
             }
         }
         // Char.paintCharBody: Head -> Leg -> Body
@@ -590,11 +626,17 @@ $returnQuery = $currentListUrl !== '/admin/items' ? '?return_url=' . rawurlencod
                 return;
             }
 
-            const imgs = await Promise.all(frames.map(function (iconId) {
+            const fbZoomFactor = activeZoom === 'x4' ? 4 : (activeZoom === 'x3' ? 3 : (activeZoom === 'x2' ? 2 : 1));
+            const rawImgs = await Promise.all(frames.map(function (iconId) {
                 const iconUrl = <?= json_encode(url('/admin/items/icon/'), JSON_UNESCAPED_SLASHES) ?> + encodeURIComponent(activeZoom) + '/' + encodeURIComponent(String(iconId));
                 return loadImg(iconUrl);
             }));
             if (seq !== undefined && seq !== selectSeq) return;
+            const imgs = rawImgs.filter(Boolean);
+            if (imgs.length === 0) {
+                caption.textContent = 'Không tải được ảnh frame của flag_bag #' + bagId;
+                return;
+            }
 
             if (bodyData && (bodyData.head || bodyData.body || bodyData.leg)) {
                 const standUrls = new Set();
@@ -611,12 +653,12 @@ $returnQuery = $currentListUrl !== '/admin/items' ? '?return_url=' . rawurlencod
                 if (seq !== undefined && seq !== selectSeq) return;
 
                 currentPartData = bodyData;
-                currentFlagBag = { imgs: imgs, bagId: bagId, name: data.name || '', frameIdx: 0 };
+                currentFlagBag = { imgs: imgs, bagId: bagId, name: data.name || '', frameIdx: 0, zoomFactor: fbZoomFactor };
                 startPoseLoop('stand');
-                if (frames.length > 1) {
+                if (imgs.length > 1) {
                     effectTimer = setInterval(function () {
                         if (currentFlagBag) {
-                            currentFlagBag.frameIdx = (currentFlagBag.frameIdx + 1) % frames.length;
+                            currentFlagBag.frameIdx = (currentFlagBag.frameIdx + 1) % imgs.length;
                             renderPose(currentCf);
                         }
                     }, 180);
@@ -670,6 +712,30 @@ $returnQuery = $currentListUrl !== '/admin/items' ? '?return_url=' . rawurlencod
         }
         const isWearable = (type === 0 && partId >= 0) || (type === 1 && partId >= 0);
         if (!isWearable && type !== 5 && type !== 6 && !((type === 11 || type === 9) && hasBodyPart)) {
+            const iconId = Number(item.icon_id ?? -1);
+            if (iconId >= 0) {
+                partWrap.hidden = false;
+                partWrap.style.display = '';
+                currentPartData = null;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const activeZoom = <?= json_encode((string) ($zoom ?? 'x4')) ?>;
+                const iconUrl = <?= json_encode(url('/admin/items/icon/'), JSON_UNESCAPED_SLASHES) ?> + encodeURIComponent(activeZoom) + '/' + encodeURIComponent(String(iconId));
+                caption.textContent = 'Đang tải icon #' + iconId + '...';
+                const img = await loadImg(iconUrl);
+                if (seq !== undefined && seq !== selectSeq) return;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.imageSmoothingEnabled = false;
+                if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+                    const scale = Math.min(3, (canvas.width - 32) / img.naturalWidth, (canvas.height - 32) / img.naturalHeight);
+                    const dw = Math.round(img.naturalWidth * scale);
+                    const dh = Math.round(img.naturalHeight * scale);
+                    ctx.drawImage(img, Math.round((canvas.width - dw) / 2), Math.round((canvas.height - dh) / 2), dw, dh);
+                    caption.textContent = 'Icon #' + iconId + ' (' + img.naturalWidth + '×' + img.naturalHeight + ')';
+                } else {
+                    caption.textContent = 'Chưa có ảnh icon #' + iconId;
+                }
+                return;
+            }
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             partWrap.hidden = true;
             partWrap.style.display = 'none';

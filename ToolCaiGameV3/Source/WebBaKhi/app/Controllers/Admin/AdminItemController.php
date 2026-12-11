@@ -557,12 +557,16 @@ class AdminItemController extends Controller
         if (!in_array($reqZoom, ['x1', 'x2', 'x3', 'x4'], true)) {
             $reqZoom = 'x4';
         }
-        $filePath = dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'NroBaKhi' . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'effect' . DIRECTORY_SEPARATOR . $reqZoom . DIRECTORY_SEPARATOR . 'ImgEffect_' . $effectId . '.png';
-        if (is_file($filePath)) {
-            header('Content-Type: image/png');
-            header('Cache-Control: public, max-age=86400');
-            readfile($filePath);
-            return;
+        $zoomOrder = array_values(array_unique([$reqZoom, 'x4', 'x3', 'x2', 'x1']));
+        foreach ($zoomOrder as $z) {
+            $filePath = dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'NroBaKhi' . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'effect' . DIRECTORY_SEPARATOR . $z . DIRECTORY_SEPARATOR . 'ImgEffect_' . $effectId . '.png';
+            if (is_file($filePath)) {
+                header('Content-Type: image/png');
+                header('X-Actual-Zoom: ' . $z);
+                header('Cache-Control: public, max-age=86400');
+                readfile($filePath);
+                return;
+            }
         }
         http_response_code(404);
     }
@@ -576,6 +580,17 @@ class AdminItemController extends Controller
         }
 
         $file = GameIconService::resolveFile($zoom, (int) $id);
+        if ($file === null && empty($_GET['strict'])) {
+            foreach (['x4', 'x3', 'x2', 'x1'] as $fallbackZoom) {
+                if ($fallbackZoom === $zoom) {
+                    continue;
+                }
+                $file = GameIconService::resolveFile($fallbackZoom, (int) $id);
+                if ($file !== null) {
+                    break;
+                }
+            }
+        }
         if ($file === null) {
             http_response_code(404);
             exit();
