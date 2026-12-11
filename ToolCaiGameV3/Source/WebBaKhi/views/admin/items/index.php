@@ -252,7 +252,7 @@ $returnQuery = $currentListUrl !== '/admin/items' ? '?return_url=' . rawurlencod
     const optListEl = document.getElementById('detail-options-list');
     const optStatusEl = document.getElementById('detail-opt-status');
     const addOptForm = document.getElementById('detail-add-option-form');
-    let currentItemId = 0;
+    let currentItemId = null;
 
     const CHAR_INFO = [[[0,-13,34],[1,-8,10],[1,-9,16]],[[0,-13,35],[1,-8,10],[1,-9,17]],[[1,-10,33],[2,-10,11],[2,-8,16]],[[1,-10,32],[3,-12,10],[3,-11,15]],[[1,-10,34],[4,-8,11],[4,-7,17]],[[1,-10,34],[5,-12,11],[5,-9,17]],[[1,-10,33],[6,-10,10],[6,-8,16]],[[0,-9,36],[7,-5,17],[7,-11,25]],[[0,-7,35],[0,-18,22],[7,-10,25]],[[1,-11,35],[10,-3,25],[12,-10,26]],[[1,-11,37],[11,-3,25],[12,-11,27]],[[0,-14,34],[12,-8,21],[9,-7,31]],[[0,-12,35],[8,-5,14],[8,-15,29]],[[1,-9,34],[9,-12,9],[10,-7,19]],[[1,-13,34],[9,-12,9],[11,-10,19]],[[1,-8,32],[9,-12,9],[2,-6,15]],[[1,-8,32],[9,-12,9],[13,-12,16]],[[0,-10,31],[9,-12,9],[7,-13,20]],[[0,-11,32],[9,-12,9],[8,-15,26]],[[0,-9,33],[9,-12,9],[14,-8,18]],[[0,-11,33],[9,-12,9],[15,-6,19]],[[0,-16,31],[9,-12,9],[9,-8,28]],[[0,-14,34],[1,-8,10],[8,-16,28]],[[0,-8,36],[7,-5,17],[0,-5,25]],[[0,-9,31],[9,-12,9],[0,-6,20]],[[2,-9,36],[13,-5,17],[16,-11,25]],[[1,-9,34],[8,-5,13],[10,-7,19]],[[1,-13,34],[8,-5,13],[11,-10,19]],[[1,-8,32],[8,-5,13],[2,-6,15]],[[1,-8,32],[8,-5,13],[13,-12,16]],[[0,-9,33],[8,-5,13],[14,-8,18]],[[0,-11,33],[8,-5,13],[15,-6,19]],[[0,-16,32],[8,-5,13],[9,-8,29]]];
     let currentPartData = null;
@@ -932,7 +932,7 @@ $returnQuery = $currentListUrl !== '/admin/items' ? '?return_url=' . rawurlencod
     if (addOptForm) {
         addOptForm.addEventListener('submit', function (e) {
             e.preventDefault();
-            if (!currentItemId) return;
+            if (currentItemId === null || Number.isNaN(currentItemId)) return;
             const optId = document.getElementById('detail-opt-select').value;
             const param = document.getElementById('detail-opt-param').value;
             postOptionAction(detailBase + currentItemId + '/options', { option_id: optId, param: param });
@@ -942,7 +942,7 @@ $returnQuery = $currentListUrl !== '/admin/items' ? '?return_url=' . rawurlencod
     if (optListEl) {
         optListEl.addEventListener('click', function (e) {
             const t = e.target instanceof Element ? e.target : null;
-            if (!t || !currentItemId) return;
+            if (!t || currentItemId === null || Number.isNaN(currentItemId)) return;
             const saveBtn = t.closest('.js-opt-save');
             if (saveBtn) {
                 const rowId = saveBtn.getAttribute('data-opt-id');

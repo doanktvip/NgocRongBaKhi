@@ -309,7 +309,15 @@ public class ConstItem {
     public static final int CHAN_THIEN_TU_SIEU_CAP = 536; // Lv.7 - Chân thiên tử siêu cấp
     public static final int CHAN_THIEN_TU_SIEU_THAN = 596; // Lv.8 - Chân thiên tử siêu thần
     public static final int CHAN_THIEN_TU_THAN_THOAI = 597; // Lv.9 - Chân thiên tử thần thoại
-
+    // =========================================================================
+    // TYPE 16: VPVV
+    // =========================================================================
+    public static final int VIEN_CAPSULE_DAC_BIET = 194;
+    public static final int CHIEN_THUYEN_TENNIS = 453;
+    public static final int BONG_TAI_PORATA = 454;
+    public static final int BONG_TAI_PORATA_CAP_2 = 921;
+    public static final int NHAN_THOI_KHONG_SAI_LECH = 992;
+    public static final int BONG_TAI_PORATA_CAP_3 = 1819;
     // =========================================================================
     // TYPE 30: CỜ PK
     // =========================================================================
@@ -337,6 +345,7 @@ public class ConstItem {
     public static final int NGOC_RONG_5_SAO = 18; // Lv.0 - Ngọc Rồng 5 sao
     public static final int NGOC_RONG_6_SAO = 19; // Lv.0 - Ngọc Rồng 6 sao
     public static final int NGOC_RONG_7_SAO = 20; // Lv.0 - Ngọc Rồng 7 sao
+    public static final int NGOC_DEN_SIEU_CAP = 397; // Lv.0 - Ngọc Rồng Đen Siêu Cấp
     public static final int BI_NGO_1_SAO = 702; // Lv.0 - Bí ngô 1 sao
     public static final int BI_NGO_2_SAO = 703; // Lv.0 - Bí ngô 2 sao
     public static final int BI_NGO_3_SAO = 704; // Lv.0 - Bí ngô 3 sao
@@ -360,6 +369,9 @@ public class ConstItem {
     public static final int NGOC_RONG_BANG_7_SAO = 931; // Lv.0 - Ngọc rồng băng 7 sao
     public static final int NGOC_RONG_SIEU_CAP = 1015; // Lv.0 - Ngọc rồng Siêu Cấp
 
+
+
+
     public static final int DAU_THAN_CAP_1_13 = 13;
     public static final int VANG_188 = 188;
     public static final int VANG_189 = 189;
@@ -376,7 +388,6 @@ public class ConstItem {
     public static final int MANH_DOC_NHAN = 843;
     public static final int MANH_DOI_TRUONG_VANG = 844;
     public static final int HONG_NGOC = 861;
-    public static final int NHAN_THOI_KHONG_SAI_LECH = 992;
 
     public static final int[][][] LIST_ITEM_CLOTHES = {
         {
