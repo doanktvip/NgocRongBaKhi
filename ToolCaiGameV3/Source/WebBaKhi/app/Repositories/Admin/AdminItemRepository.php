@@ -262,7 +262,12 @@ class AdminItemRepository
         }
         $pdo = Database::getInstance();
         try {
-            $stmt = $pdo->prepare('SELECT id, name, icon_id, icon_data FROM flag_bag WHERE id = ? LIMIT 1');
+            $stmt = $pdo->prepare(
+                "SELECT fb.id, fb.icon_data, COALESCE(cf.name, '') AS name, COALESCE(cf.icon_id, -1) AS icon_id
+                 FROM flag_bag fb
+                 LEFT JOIN clan_flag cf ON cf.flag_bag_id = fb.id
+                 WHERE fb.id = ? LIMIT 1"
+            );
             $stmt->execute([$id]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             if ($row) {
@@ -272,7 +277,12 @@ class AdminItemRepository
             // Fallback sang nrobakhi_common.flag_bag bên dưới
         }
         try {
-            $stmt = $pdo->prepare('SELECT id, name, icon_id, icon_data FROM nrobakhi_common.flag_bag WHERE id = ? LIMIT 1');
+            $stmt = $pdo->prepare(
+                "SELECT fb.id, fb.icon_data, COALESCE(cf.name, '') AS name, COALESCE(cf.icon_id, -1) AS icon_id
+                 FROM nrobakhi_common.flag_bag fb
+                 LEFT JOIN nrobakhi_common.clan_flag cf ON cf.flag_bag_id = fb.id
+                 WHERE fb.id = ? LIMIT 1"
+            );
             $stmt->execute([$id]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             return $row ?: null;
