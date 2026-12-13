@@ -316,25 +316,63 @@ public class ConstItem {
     public static final int CHIEN_THUYEN_TENNIS = 453;
     public static final int BONG_TAI_PORATA = 454;
     public static final int BONG_TAI_PORATA_CAP_2 = 921;
-    public static final int NHAN_THOI_KHONG_SAI_LECH = 992;
     public static final int BONG_TAI_PORATA_CAP_3 = 1819;
+    public static final int NHAN_THOI_KHONG_SAI_LECH = 992;
     // =========================================================================
-    // TYPE 30: CỜ PK
+    // TYPE 19: HỆ THỐNG
     // =========================================================================
-    public static final int THAO_CO = 363; // Lv.1 - Tháo cờ
-    public static final int CO_XANH = 364; // Lv.1 - Cờ xanh
-    public static final int CO_DO = 365; // Lv.1 - Cờ đỏ
-    public static final int CO_TIM = 366; // Lv.1 - Cờ tím
-    public static final int CO_VANG = 367; // Lv.1 - Cờ vàng
-    public static final int CO_LUC = 368; // Lv.1 - Cờ lục
-    public static final int CO_HONG = 369; // Lv.1 - Cờ hồng
-    public static final int CO_CAM = 370; // Lv.1 - Cờ cam
-    public static final int CO_XAM = 371; // Lv.1 - Cờ xám
-    public static final int CO_KAIO = 519; // Lv.1 - Cờ Kaiô
-    public static final int CO_MABU = 520; // Lv.1 - Cờ Mabư
-    public static final int CO_XANH_DUONG = 747; // Lv.1 - Cờ xanh dương
-    public static final int CO_TRANG = 960; // Lv.1 - Cờ trắng
-    public static final int CO_DEN = 961; // Lv.1 - Cờ đen
+    public static final int VANG_76 = 76;
+    public static final int VANG_188 = 188;
+    public static final int VANG_189 = 189;
+    public static final int VANG_190 = 190;
+    public static final int NGOC_XANH = 77;
+    public static final int CAPSULE_BANG = 360;
+    public static final int HONG_NGOC = 861;
+    // =========================================================================
+    // TYPE 21: ĐÁ & SAO PHA LÊ
+    // =========================================================================
+    public static final int DA_LUC_BAO = 220; // Lv.0 - Đá lục bảo
+    public static final int DA_SAPHIA = 221; // Lv.0 - Đá Saphia
+    public static final int DA_RUBY = 222; // Lv.0 - Đá Ruby
+    public static final int DA_TITAN = 223; // Lv.0 - Đá Titan
+    public static final int DA_THACH_ANH_TIM = 224; // Lv.0 - Đá thạch anh tím
+    public static final int DA_LINH_HON_PHONG_HOA = 362; // Lv.0 - Đá Linh Hồn phong hóa
+    public static final int DA_KHONG_GIAN_PHONG_HOA = 569; // Lv.0 - Đá Không Gian phong hóa
+    public static final int DA_THOI_GIAN_PHONG_HOA = 589; // Lv.0 - Đá Thời Gian phong hóa
+    public static final int DA_SUC_MANH_PHONG_HOA = 712; // Lv.0 - Đá Sức Mạnh phong hóa
+    public static final int DA_HIEN_THUC_PHONG_HOA = 714; // Lv.0 - Đá Hiện Thực phong hóa
+    public static final int DA_LINH_HON = 543; // Lv.0 - Đá Linh Hồn
+    public static final int DA_KHONG_GIAN = 585; // Lv.0 - Đá Không Gian
+    public static final int DA_THOI_GIAN = 670; // Lv.0 - Đá Thời Gian
+    public static final int DA_SUC_MANH = 713; // Lv.0 - Đá Sức Mạnh
+    public static final int DA_HIEN_THUC = 715; // Lv.0 - Đá Hiện Thực
+    public static final int SAO_PHA_LE_DO = 441; // Lv.0 - Sao pha lê đỏ
+    public static final int SAO_PHA_LE_LAM = 442; // Lv.0 - Sao pha lê lam
+    public static final int SAO_PHA_LE_HONG = 443; // Lv.0 - Sao pha lê hồng
+    public static final int SAO_PHA_LE_TIM = 444; // Lv.0 - Sao pha lê tím
+    public static final int SAO_PHA_LE_CAM = 445; // Lv.0 - Sao pha lê cam
+    public static final int SAO_PHA_LE_VANG = 446; // Lv.0 - Sao pha lê vàng
+    public static final int SAO_PHA_LE_LUC = 447; // Lv.0 - Sao pha lê lục
+    public static final int SAO_PHA_LE_DEN = 964; // Lv.0 - Sao pha lê đen
+    public static final int SAO_PHA_LE_TRANG = 965; // Lv.0 - Sao pha lê trắng
+    public static final int SAO_PHA_LE_DO_CAP_2 = 1416; // Lv.0 - Sao pha lê đỏ cấp 2
+    public static final int SAO_PHA_LE_LAM_CAP_2 = 1417; // Lv.0 - Sao pha lê lam cấp 2
+    public static final int SAO_PHA_LE_HONG_CAP_2 = 1418; // Lv.0 - Sao pha lê hồng cấp 2
+    public static final int SAO_PHA_LE_TIM_CAP_2 = 1419; // Lv.0 - Sao pha lê tím cấp 2
+    public static final int SAO_PHA_LE_CAM_CAP_2 = 1420; // Lv.0 - Sao pha lê cam cấp 2
+    public static final int SAO_PHA_LE_VANG_CAP_2 = 1421; // Lv.0 - Sao pha lê vàng cấp 2
+    public static final int SAO_PHA_LE_LUC_CAP_2 = 1422; // Lv.0 - Sao pha lê lục cấp 2
+    public static final int SAO_PHA_LE_TRANG_CAP_2 = 1826; // Lv.0 - Sao pha lê trắng cấp 2
+    public static final int SAO_PHA_LE_DEN_CAP_2 = 1827; // Lv.0 - Sao pha lê đen cấp 2
+    public static final int SAO_PHA_LE_DO_LAP_LANH = 1426; // Lv.0 - Sao pha lê đỏ lấp lánh
+    public static final int SAO_PHA_LE_LAM_LAP_LANH = 1427; // Lv.0 - Sao pha lê lam lấp lánh
+    public static final int SAO_PHA_LE_HONG_LAP_LANH = 1428; // Lv.0 - Sao pha lê hồng lấp lánh
+    public static final int SAO_PHA_LE_TIM_LAP_LANH = 1429; // Lv.0 - Sao pha lê tím lấp lánh
+    public static final int SAO_PHA_LE_CAM_LAP_LANH = 1430; // Lv.0 - Sao pha lê cam lấp lánh
+    public static final int SAO_PHA_LE_VANG_LAP_LANH = 1431; // Lv.0 - Sao pha lê vàng lấp lánh
+    public static final int SAO_PHA_LE_LUC_LAP_LANH = 1432; // Lv.0 - Sao pha lê lục lấp lánh
+    public static final int SAO_PHA_LE_DEN_LAP_LANH = 1433; // Lv.0 - Sao pha lê đen lấp lánh
+    public static final int SAO_PHA_LE_TRANG_LAP_LANH = 1434; // Lv.0 - Sao pha lê trắng lấp lánh
     // =========================================================================
     // TYPE 22: NGỌC RỒNG
     // =========================================================================
@@ -368,14 +406,27 @@ public class ConstItem {
     public static final int NGOC_RONG_BANG_6_SAO = 930; // Lv.0 - Ngọc rồng băng 6 sao
     public static final int NGOC_RONG_BANG_7_SAO = 931; // Lv.0 - Ngọc rồng băng 7 sao
     public static final int NGOC_RONG_SIEU_CAP = 1015; // Lv.0 - Ngọc rồng Siêu Cấp
-
+    // =========================================================================
+    // TYPE 30: CỜ PK
+    // =========================================================================
+    public static final int THAO_CO = 363; // Lv.1 - Tháo cờ
+    public static final int CO_XANH = 364; // Lv.1 - Cờ xanh
+    public static final int CO_DO = 365; // Lv.1 - Cờ đỏ
+    public static final int CO_TIM = 366; // Lv.1 - Cờ tím
+    public static final int CO_VANG = 367; // Lv.1 - Cờ vàng
+    public static final int CO_LUC = 368; // Lv.1 - Cờ lục
+    public static final int CO_HONG = 369; // Lv.1 - Cờ hồng
+    public static final int CO_CAM = 370; // Lv.1 - Cờ cam
+    public static final int CO_XAM = 371; // Lv.1 - Cờ xám
+    public static final int CO_KAIO = 519; // Lv.1 - Cờ Kaiô
+    public static final int CO_MABU = 520; // Lv.1 - Cờ Mabư
+    public static final int CO_XANH_DUONG = 747; // Lv.1 - Cờ xanh dương
+    public static final int CO_TRANG = 960; // Lv.1 - Cờ trắng
+    public static final int CO_DEN = 961; // Lv.1 - Cờ đen
 
 
 
     public static final int DAU_THAN_CAP_1_13 = 13;
-    public static final int VANG_188 = 188;
-    public static final int VANG_189 = 189;
-    public static final int VANG_190 = 190;
     public static final int THOI_VANG = 457;
     public static final int RUONG_GO = 570;
     public static final int BAN_DO_KHO_BAU = 611;
@@ -387,7 +438,6 @@ public class ConstItem {
     public static final int MANH_NINJA_AO_TIM = 842;
     public static final int MANH_DOC_NHAN = 843;
     public static final int MANH_DOI_TRUONG_VANG = 844;
-    public static final int HONG_NGOC = 861;
 
     public static final int[][][] LIST_ITEM_CLOTHES = {
         {
