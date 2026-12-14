@@ -264,6 +264,15 @@ public class ConstItem {
     public static final int MEO_NAU_MAT_VANG = 1829; // Lv.1 - Mèo Nâu Mắt Vàng
     public static final int DAU_LAU_HON_MA = 1830; // Lv.1 - Đầu Lâu Hồn Ma
     // =========================================================================
+    // TYPE 12: SACH TUYET KY
+    // =========================================================================
+    public static final int SACH_TUYET_KY_1_1044 = 1044;
+    public static final int SACH_TUYET_KY_1_1211 = 1211;
+    public static final int SACH_TUYET_KY_1_1212 = 1212;
+    public static final int SACH_TUYET_KY_2_1278 = 1278;
+    public static final int SACH_TUYET_KY_2_1279 = 1279;
+    public static final int SACH_TUYET_KY_2_1280 = 1280;
+    // =========================================================================
     // TYPE 13: DANH HIỆU
     // =========================================================================
     public static final int MUA_DONG_KHONG_LANH = 673; // Lv.1 - Mùa đông không lạnh
@@ -328,6 +337,25 @@ public class ConstItem {
     public static final int NGOC_XANH = 77;
     public static final int CAPSULE_BANG = 360;
     public static final int HONG_NGOC = 861;
+    // =========================================================================
+    // TYPE 20: BÙA
+    // =========================================================================
+    public static final int BUA_TRI_TUE = 213; // Lv.0 - Bùa Trí Tuệ
+    public static final int BUA_MANH_ME = 214; // Lv.0 - Bùa Mạnh Mẽ
+    public static final int BUA_DA_TRAU = 215; // Lv.0 - Bùa Da Trâu
+    public static final int BUA_OAI_HUNG = 216; // Lv.0 - Bùa Oai Hùng
+    public static final int BUA_BAT_TU = 217; // Lv.0 - Bùa Bất Tử
+    public static final int BUA_DEO_DAI = 218; // Lv.0 - Bùa Dẻo Dai
+    public static final int BUA_THU_HUT = 219; // Lv.0 - Bùa Thu Hút
+    public static final int BUA_DE_TU = 522; // Lv.0 - Bùa Đệ Tử
+    public static final int BUA_DE_TU_X2 = 671; // Lv.0 - Bùa Đệ Tử x2
+    public static final int BUA_TRI_TUE_X2 = 672; // Lv.0 - Bùa Trí Tuệ x2
+    public static final int BUA_TRI_TUE_BANG_HOI = 797; // Lv.0 - Bùa Trí Tuệ Bang Hội
+    public static final int BUA_SUC_DANH_BANG_HOI = 798; // Lv.0 - Bùa Sức Đánh Bang Hội
+    public static final int BUA_SINH_LUC_BANG_HOI = 799; // Lv.0 - Bùa Sinh Lực Bang Hội
+    public static final int BUA_DE_TU_BANG_HOI = 1522; // Lv.0 - Bùa Đệ Tử Bang Hội
+    public static final int BUA_NOI_LUC_BANG_HOI = 1691; // Lv.0 - Bùa Nội Lực Bang Hội
+    public static final int BUA_CHI_MANG_BANG_HOI = 1692; // Lv.0 - Bùa Chí Mạng Bang Hội
     // =========================================================================
     // TYPE 21: ĐÁ & SAO PHA LÊ
     // =========================================================================
@@ -407,6 +435,272 @@ public class ConstItem {
     public static final int NGOC_RONG_BANG_7_SAO = 931; // Lv.0 - Ngọc rồng băng 7 sao
     public static final int NGOC_RONG_SIEU_CAP = 1015; // Lv.0 - Ngọc rồng Siêu Cấp
     // =========================================================================
+    // TYPE 23: SÁCH VÕ CÔNG
+    // =========================================================================
+    public static final int SACH_DAM_DRAGON_LV1 = 66; // Lv.1 - Sách đấm Dragon lv1
+    public static final int SACH_DAM_DRAGON_LV2 = 67; // Lv.2 - Sách đấm Dragon lv2
+    public static final int SACH_DAM_DRAGON_LV3 = 68; // Lv.3 - Sách đấm Dragon lv3
+    public static final int SACH_DAM_DRAGON_LV4 = 69; // Lv.4 - Sách đấm Dragon lv4
+    public static final int SACH_DAM_DRAGON_LV5 = 70; // Lv.5 - Sách đấm Dragon lv5
+    public static final int SACH_DAM_DRAGON_LV6 = 71; // Lv.6 - Sách đấm Dragon lv6
+    public static final int SACH_DAM_DRAGON_LV7 = 72; // Lv.7 - Sách đấm Dragon lv7
+    public static final int SACH_DAM_DEMON_LV1 = 79; // Lv.1 - Sách đấm Demon lv1
+    public static final int SACH_DAM_DEMON_LV2 = 80; // Lv.2 - Sách đấm Demon lv2
+    public static final int SACH_DAM_DEMON_LV3 = 81; // Lv.3 - Sách đấm Demon lv3
+    public static final int SACH_DAM_DEMON_LV4 = 82; // Lv.4 - Sách đấm Demon lv4
+    public static final int SACH_DAM_DEMON_LV5 = 83; // Lv.5 - Sách đấm Demon lv5
+    public static final int SACH_DAM_DEMON_LV6 = 84; // Lv.6 - Sách đấm Demon lv6
+    public static final int SACH_DAM_DEMON_LV7 = 86; // Lv.7 - Sách đấm Demon lv7
+    public static final int SACH_DAM_GALICK_LV1 = 87; // Lv.1 - Sách đấm Galick lv1
+    public static final int SACH_DAM_GALICK_LV2 = 88; // Lv.2 - Sách đấm Galick lv2
+    public static final int SACH_DAM_GALICK_LV3 = 89; // Lv.3 - Sách đấm Galick lv3
+    public static final int SACH_DAM_GALICK_LV4 = 90; // Lv.4 - Sách đấm Galick lv4
+    public static final int SACH_DAM_GALICK_LV5 = 91; // Lv.5 - Sách đấm Galick lv5
+    public static final int SACH_DAM_GALICK_LV6 = 92; // Lv.6 - Sách đấm Galick lv6
+    public static final int SACH_DAM_GALICK_LV7 = 93; // Lv.7 - Sách đấm Galick lv7
+    public static final int SACH_KAMEJOKO_LV1 = 94; // Lv.1 - Sách Kamejoko lv1
+    public static final int SACH_KAMEJOKO_LV2 = 95; // Lv.2 - Sách Kamejoko lv2
+    public static final int SACH_KAMEJOKO_LV3 = 96; // Lv.3 - Sách Kamejoko lv3
+    public static final int SACH_KAMEJOKO_LV4 = 97; // Lv.4 - Sách Kamejoko lv4
+    public static final int SACH_KAMEJOKO_LV5 = 98; // Lv.5 - Sách Kamejoko lv5
+    public static final int SACH_KAMEJOKO_LV6 = 99; // Lv.6 - Sách Kamejoko lv6
+    public static final int SACH_KAMEJOKO_LV7 = 100; // Lv.7 - Sách Kamejoko lv7
+    public static final int SACH_MASENKO_LV1 = 101; // Lv.1 - Sách Masenko lv1
+    public static final int SACH_MASENKO_LV2 = 102; // Lv.2 - Sách Masenko lv2
+    public static final int SACH_MASENKO_LV3 = 103; // Lv.3 - Sách Masenko lv3
+    public static final int SACH_MASENKO_LV4 = 104; // Lv.4 - Sách Masenko lv4
+    public static final int SACH_MASENKO_LV5 = 105; // Lv.5 - Sách Masenko lv5
+    public static final int SACH_MASENKO_LV6 = 106; // Lv.6 - Sách Masenko lv6
+    public static final int SACH_MASENKO_LV7 = 107; // Lv.7 - Sách Masenko lv7
+    public static final int SACH_ANTOMIC_LV1 = 108; // Lv.1 - Sách Antomic lv1
+    public static final int SACH_ANTOMIC_LV2 = 109; // Lv.2 - Sách Antomic lv2
+    public static final int SACH_ANTOMIC_LV3 = 110; // Lv.3 - Sách Antomic lv3
+    public static final int SACH_ANTOMIC_LV4 = 111; // Lv.4 - Sách Antomic lv4
+    public static final int SACH_ANTOMIC_LV5 = 112; // Lv.5 - Sách Antomic lv5
+    public static final int SACH_ANTOMIC_LV6 = 113; // Lv.6 - Sách Antomic lv6
+    public static final int SACH_ANTOMIC_LV7 = 114; // Lv.7 - Sách Antomic lv7
+    public static final int THAI_DUONG_HA_SAN_LV1 = 115; // Lv.1 - Thái Dương Hạ San lv1
+    public static final int THAI_DUONG_HA_SAN_LV2 = 116; // Lv.2 - Thái Dương Hạ San lv2
+    public static final int THAI_DUONG_HA_SAN_LV3 = 117; // Lv.3 - Thái Dương Hạ San lv3
+    public static final int THAI_DUONG_HA_SAN_LV4 = 118; // Lv.4 - Thái Dương Hạ San lv4
+    public static final int THAI_DUONG_HA_SAN_LV5 = 119; // Lv.5 - Thái Dương Hạ San lv5
+    public static final int THAI_DUONG_HA_SAN_LV6 = 120; // Lv.6 - Thái Dương Hạ San lv6
+    public static final int THAI_DUONG_HA_SAN_LV7 = 121; // Lv.7 - Thái Dương Hạ San lv7
+    public static final int SACH_HOC_TRI_THUONG_LV1 = 122; // Lv.1 - Sách học Trị thương lv1
+    public static final int SACH_HOC_TRI_THUONG_LV2 = 123; // Lv.2 - Sách học Trị thương lv2
+    public static final int SACH_HOC_TRI_THUONG_LV3 = 124; // Lv.3 - Sách học Trị thương lv3
+    public static final int SACH_HOC_TRI_THUONG_LV4 = 125; // Lv.4 - Sách học Trị thương lv4
+    public static final int SACH_HOC_TRI_THUONG_LV5 = 126; // Lv.5 - Sách học Trị thương lv5
+    public static final int SACH_HOC_TRI_THUONG_LV6 = 127; // Lv.6 - Sách học Trị thương lv6
+    public static final int SACH_HOC_TRI_THUONG_LV7 = 128; // Lv.7 - Sách học Trị thương lv7
+    public static final int TAI_TAO_NANG_LUONG_LV1 = 129; // Lv.1 - Tái tạo năng lượng lv1
+    public static final int TAI_TAO_NANG_LUONG_LV2 = 130; // Lv.2 - Tái tạo năng lượng lv2
+    public static final int TAI_TAO_NANG_LUONG_LV3 = 131; // Lv.3 - Tái tạo năng lượng lv3
+    public static final int TAI_TAO_NANG_LUONG_LV4 = 132; // Lv.4 - Tái tạo năng lượng lv4
+    public static final int TAI_TAO_NANG_LUONG_LV5 = 133; // Lv.5 - Tái tạo năng lượng lv5
+    public static final int TAI_TAO_NANG_LUONG_LV6 = 134; // Lv.6 - Tái tạo năng lượng lv6
+    public static final int TAI_TAO_NANG_LUONG_LV7 = 135; // Lv.7 - Tái tạo năng lượng lv7
+    public static final int KAIOKEN_LV1 = 300; // Lv.1 - Kaioken lv1
+    public static final int KAIOKEN_LV2 = 301; // Lv.2 - Kaioken lv2
+    public static final int KAIOKEN_LV3 = 302; // Lv.3 - Kaioken lv3
+    public static final int KAIOKEN_LV4 = 303; // Lv.4 - Kaioken lv4
+    public static final int KAIOKEN_LV5 = 304; // Lv.5 - Kaioken lv5
+    public static final int KAIOKEN_LV6 = 305; // Lv.6 - Kaioken lv6
+    public static final int KAIOKEN_LV7 = 306; // Lv.7 - Kaioken lv7
+    public static final int QUA_CAU_KENH_KHI_LV1 = 307; // Lv.1 - Quả cầu Kênh Khi lv1
+    public static final int QUA_CAU_KENH_KHI_LV2 = 308; // Lv.2 - Quả cầu Kênh Khi lv2
+    public static final int QUA_CAU_KENH_KHI_LV3 = 309; // Lv.3 - Quả cầu Kênh Khi lv3
+    public static final int QUA_CAU_KENH_KHI_LV4 = 310; // Lv.4 - Quả cầu Kênh Khi lv4
+    public static final int QUA_CAU_KENH_KHI_LV5 = 311; // Lv.5 - Quả cầu Kênh Khi lv5
+    public static final int QUA_CAU_KENH_KHI_LV6 = 312; // Lv.6 - Quả cầu Kênh Khi lv6
+    public static final int QUA_CAU_KENH_KHI_LV7 = 313; // Lv.7 - Quả cầu Kênh Khi lv7
+    public static final int HOA_KHI_KHONG_LO_LV1 = 314; // Lv.1 - Hóa khỉ khổng lồ lv1
+    public static final int HOA_KHI_KHONG_LO_LV2 = 315; // Lv.2 - Hóa khỉ khổng lồ lv2
+    public static final int HOA_KHI_KHONG_LO_LV3 = 316; // Lv.3 - Hóa khỉ khổng lồ lv3
+    public static final int HOA_KHI_KHONG_LO_LV4 = 317; // Lv.4 - Hóa khỉ khổng lồ lv4
+    public static final int HOA_KHI_KHONG_LO_LV5 = 318; // Lv.5 - Hóa khỉ khổng lồ lv5
+    public static final int HOA_KHI_KHONG_LO_LV6 = 319; // Lv.6 - Hóa khỉ khổng lồ lv6
+    public static final int HOA_KHI_KHONG_LO_LV7 = 320; // Lv.7 - Hóa khỉ khổng lồ lv7
+    public static final int BOM_HI_SINH_LV1 = 321; // Lv.1 - Bom hi sinh lv1
+    public static final int BOM_HI_SINH_LV2 = 322; // Lv.2 - Bom hi sinh lv2
+    public static final int BOM_HI_SINH_LV3 = 323; // Lv.3 - Bom hi sinh lv3
+    public static final int BOM_HI_SINH_LV4 = 324; // Lv.4 - Bom hi sinh lv4
+    public static final int BOM_HI_SINH_LV5 = 325; // Lv.5 - Bom hi sinh lv5
+    public static final int BOM_HI_SINH_LV6 = 326; // Lv.6 - Bom hi sinh lv6
+    public static final int BOM_HI_SINH_LV7 = 327; // Lv.7 - Bom hi sinh lv7
+    public static final int MAKANKOSAPPO_LV1 = 328; // Lv.1 - Makankosappo lv1
+    public static final int MAKANKOSAPPO_LV2 = 329; // Lv.2 - Makankosappo lv2
+    public static final int MAKANKOSAPPO_LV3 = 330; // Lv.3 - Makankosappo lv3
+    public static final int MAKANKOSAPPO_LV4 = 331; // Lv.4 - Makankosappo lv4
+    public static final int MAKANKOSAPPO_LV5 = 332; // Lv.5 - Makankosappo lv5
+    public static final int MAKANKOSAPPO_LV6 = 333; // Lv.6 - Makankosappo lv6
+    public static final int MAKANKOSAPPO_LV7 = 334; // Lv.7 - Makankosappo lv7
+    public static final int DE_TRUNG_LV1 = 335; // Lv.1 - Đẻ trứng lv1
+    public static final int DE_TRUNG_LV2 = 336; // Lv.2 - Đẻ trứng lv2
+    public static final int DE_TRUNG_LV3 = 337; // Lv.3 - Đẻ trứng lv3
+    public static final int DE_TRUNG_LV4 = 338; // Lv.4 - Đẻ trứng lv4
+    public static final int DE_TRUNG_LV5 = 339; // Lv.5 - Đẻ trứng lv5
+    public static final int DE_TRUNG_LV6 = 340; // Lv.6 - Đẻ trứng lv6
+    public static final int DE_TRUNG_LV7 = 341; // Lv.7 - Đẻ trứng lv7
+    public static final int KHIEN_NANG_LUONG_LV1 = 434; // Lv.1 - Khiên năng lượng lv1
+    public static final int KHIEN_NANG_LUONG_LV2 = 435; // Lv.2 - Khiên năng lượng lv2
+    public static final int KHIEN_NANG_LUONG_LV3 = 436; // Lv.3 - Khiên năng lượng lv3
+    public static final int KHIEN_NANG_LUONG_LV4 = 437; // Lv.4 - Khiên năng lượng lv4
+    public static final int KHIEN_NANG_LUONG_LV5 = 438; // Lv.5 - Khiên năng lượng lv5
+    public static final int KHIEN_NANG_LUONG_LV6 = 439; // Lv.6 - Khiên năng lượng lv6
+    public static final int KHIEN_NANG_LUONG_LV7 = 440; // Lv.7 - Khiên năng lượng lv7
+    public static final int SACH_BIEN_SOCOLA_LV1 = 474; // Lv.1 - Sách Biến Sôcôla lv1
+    public static final int SACH_BIEN_SOCOLA_LV2 = 475; // Lv.2 - Sách Biến Sôcôla lv2
+    public static final int SACH_BIEN_SOCOLA_LV3 = 476; // Lv.3 - Sách Biến Sôcôla lv3
+    public static final int SACH_BIEN_SOCOLA_LV4 = 477; // Lv.4 - Sách Biến Sôcôla lv4
+    public static final int SACH_BIEN_SOCOLA_LV5 = 478; // Lv.5 - Sách Biến Sôcôla lv5
+    public static final int SACH_BIEN_SOCOLA_LV6 = 479; // Lv.6 - Sách Biến Sôcôla lv6
+    public static final int SACH_BIEN_SOCOLA_LV7 = 480; // Lv.7 - Sách Biến Sôcôla lv7
+    public static final int SACH_LIEN_HOAN_LV1 = 481; // Lv.1 - Sách Liên hoàn lv1
+    public static final int SACH_LIEN_HOAN_LV2 = 482; // Lv.2 - Sách Liên hoàn lv2
+    public static final int SACH_LIEN_HOAN_LV3 = 483; // Lv.3 - Sách Liên hoàn lv3
+    public static final int SACH_LIEN_HOAN_LV4 = 484; // Lv.4 - Sách Liên hoàn lv4
+    public static final int SACH_LIEN_HOAN_LV5 = 485; // Lv.5 - Sách Liên hoàn lv5
+    public static final int SACH_LIEN_HOAN_LV6 = 486; // Lv.6 - Sách Liên hoàn lv6
+    public static final int SACH_LIEN_HOAN_LV7 = 487; // Lv.7 - Sách Liên hoàn lv7
+    public static final int SACH_DICH_CHUYEN_LV1 = 488; // Lv.1 - Sách Dịch Chuyển lv1
+    public static final int SACH_DICH_CHUYEN_LV2 = 489; // Lv.2 - Sách Dịch Chuyển lv2
+    public static final int SACH_DICH_CHUYEN_LV3 = 490; // Lv.3 - Sách Dịch Chuyển lv3
+    public static final int SACH_DICH_CHUYEN_LV4 = 491; // Lv.4 - Sách Dịch Chuyển lv4
+    public static final int SACH_DICH_CHUYEN_LV5 = 492; // Lv.5 - Sách Dịch Chuyển lv5
+    public static final int SACH_DICH_CHUYEN_LV6 = 493; // Lv.6 - Sách Dịch Chuyển lv6
+    public static final int SACH_DICH_CHUYEN_LV7 = 494; // Lv.7 - Sách Dịch Chuyển lv7
+    public static final int SACH_THOI_MIEN_LV1 = 495; // Lv.1 - Sách Thôi Miên lv1
+    public static final int SACH_THOI_MIEN_LV2 = 496; // Lv.2 - Sách Thôi Miên lv2
+    public static final int SACH_THOI_MIEN_LV3 = 497; // Lv.3 - Sách Thôi Miên lv3
+    public static final int SACH_THOI_MIEN_LV4 = 498; // Lv.4 - Sách Thôi Miên lv4
+    public static final int SACH_THOI_MIEN_LV5 = 499; // Lv.5 - Sách Thôi Miên lv5
+    public static final int SACH_THOI_MIEN_LV6 = 500; // Lv.6 - Sách Thôi Miên lv6
+    public static final int SACH_THOI_MIEN_LV7 = 501; // Lv.7 - Sách Thôi Miên lv7
+    public static final int SACH_TROI_LV1 = 502; // Lv.1 - Sách Trói lv1
+    public static final int SACH_TROI_LV2 = 503; // Lv.2 - Sách Trói lv2
+    public static final int SACH_TROI_LV3 = 504; // Lv.3 - Sách Trói lv3
+    public static final int SACH_TROI_LV4 = 505; // Lv.4 - Sách Trói lv4
+    public static final int SACH_TROI_LV5 = 506; // Lv.5 - Sách Trói lv5
+    public static final int SACH_TROI_LV6 = 507; // Lv.6 - Sách Trói lv6
+    public static final int SACH_TROI_LV7 = 508; // Lv.7 - Sách Trói lv7
+    public static final int SACH_HUYT_SAO_LV1 = 509; // Lv.1 - Sách Huýt Sáo lv1
+    public static final int SACH_HUYT_SAO_LV2 = 510; // Lv.2 - Sách Huýt Sáo lv2
+    public static final int SACH_HUYT_SAO_LV3 = 511; // Lv.3 - Sách Huýt Sáo lv3
+    public static final int SACH_HUYT_SAO_LV4 = 512; // Lv.4 - Sách Huýt Sáo lv4
+    public static final int SACH_HUYT_SAO_LV5 = 513; // Lv.5 - Sách Huýt Sáo lv5
+    public static final int SACH_HUYT_SAO_LV6 = 514; // Lv.6 - Sách Huýt Sáo lv6
+    public static final int SACH_HUYT_SAO_LV7 = 515; // Lv.7 - Sách Huýt Sáo lv7
+    // =========================================================================
+    // TYPE 24: THẺ SƯU TẬP
+    // =========================================================================
+    public static final int MANH_KHUNG_LONG = 828; // Lv.0 - Mảnh Khủng long
+    public static final int MANH_LON_LOI = 829; // Lv.0 - Mảnh Lợn lòi
+    public static final int MANH_QUY_DAT = 830; // Lv.0 - Mảnh Quỷ đất
+    public static final int MANH_KHUNG_LONG_ME = 831; // Lv.0 - Mảnh Khủng long mẹ
+    public static final int MANH_LON_LOI_ME = 832; // Lv.0 - Mảnh Lợn lòi mẹ
+    public static final int MANH_QUY_DAT_ME = 833; // Lv.0 - Mảnh Quỷ đất mẹ
+    public static final int MANH_THAN_LAN_BAY = 834; // Lv.0 - Mảnh Thằn lằn bay
+    public static final int MANH_PHI_LONG = 835; // Lv.0 - Mảnh Phi long
+    public static final int MANH_QUY_BAY = 836; // Lv.0 - Mảnh Quỷ bay
+    public static final int MANH_LINH_HEO_RUNG = 837; // Lv.0 - Mảnh Lính heo rừng
+    public static final int MANH_LINH_DOC_NHAN = 838; // Lv.0 - Mảnh Lính độc nhãn
+    public static final int MANH_SOI_XAM = 839; // Lv.0 - Mảnh Sói xám
+    public static final int MANH_TRUNG_UY_TRANG = 840; // Lv.0 - Mảnh Trung úy Trắng
+    public static final int MANH_NINJA_AO_TIM = 841; // Lv.0 - Mảnh Ninja Áo Tím
+    public static final int MANH_TRUNG_UY_XANH_LO = 842; // Lv.0 - Mảnh Trung úy Xanh Lơ
+    public static final int MANH_DOC_NHAN = 859; // Lv.0 - Mảnh Độc Nhãn
+    public static final int MANH_DOI_TRUONG_VANG = 956; // Lv.0 - Mảnh Đội trưởng Vàng
+    public static final int MANH_RONG_THAN_NAMEC = 1204; // Lv.0 - Mảnh Rồng thần Namếc
+    public static final int MANH_KHI_OORAZU = 1791; // Lv.0 - Mảnh khỉ Oorazu
+    public static final int MANH_KHI_OORAZU_1 = 1792; // Lv.0 - Mảnh khỉ Oorazu 1
+    public static final int MANH_KHI_OORAZU_2 = 1793; // Lv.0 - Mảnh khỉ Oorazu 2
+    // =========================================================================
+    // TYPE 25: TIỀN TỆ
+    // =========================================================================
+    public static final int THOI_VANG = 457;
+    public static final int CU_CA_ROT = 462;
+    public static final int SOCOLA = 516;
+    public static final int DUOI_KHI = 579;
+    public static final int DUA_HAU = 669;
+    public static final int HUY_CHUONG_DONG = 979;
+    public static final int HUY_CHUONG_BAC = 980;
+    public static final int HUY_CHUONG_VANG = 981;
+    public static final int PHIEU_THUC_AN = 1805;
+    // =========================================================================
+    // TYPE 26: VÉ VÀ THẺ DỊCH VỤ
+    // =========================================================================
+    public static final int PHIEU_GIAM_GIA = 459;
+    public static final int CHU_GIAI = 537;
+    public static final int CHU_KHAI = 538;
+    public static final int CHU_PHONG = 539;
+    public static final int CHU_AN = 540;
+    public static final int QUA_HONG_DAO = 541;
+    public static final int QUA_HONG_DAO_CHIN = 542;
+    public static final int BI_KIEP = 590;
+    public static final int BAN_DO_KHO_BAU = 611;
+    public static final int VE_QUAY_NGOC_DEN = 820;
+    public static final int VE_QUAY_NGOC_VANG = 821;
+    public static final int BI_KIEP_TUYET_KY = 1229;
+    public static final int TEM_CHUNG_NHAN_MAI_AN_TIEM = 1558;
+    public static final int VE_RIENG_TU = 1787;
+    public static final int VE_NHIEM_VU_KOL_VIP = 1825;
+    // =========================================================================
+    // TYPE 27: NGUYÊN LIỆU
+    // =========================================================================
+    public static final int BINH_NUOC_PHEP = 226; // Lv.0 - Bình nước phép
+    public static final int DA_NGU_SAC = 674; // Lv.0 - Đá ngũ sắc
+    public static final int TINH_THE = 699; // Lv.0 - Tinh thể
+    public static final int MA_QUAI = 700; // Lv.0 - Ma quái
+    public static final int MANH_VO_BONG_TAI = 933; // Lv.0 - Mảnh vỡ bông tai
+    public static final int MANH_HON_BONG_TAI = 934; // Lv.0 - Mảnh hồn bông tai
+    public static final int DA_XANH_LAM = 935; // Lv.0 - Đá xanh lam
+    public static final int DA_BAO_VE = 987; // Lv.0 - Đá bảo vệ
+    public static final int LO_NUOC_PHEP = 1029; // Lv.0 - Lọ nước phép
+    public static final int MANH_AO = 1066; // Lv.0 - Mảnh áo
+    public static final int MANH_QUAN = 1067; // Lv.0 - Mảnh quần
+    public static final int MANH_GIAY = 1068; // Lv.0 - Mảnh giầy
+    public static final int MANH_NHAN = 1069; // Lv.0 - Mảnh nhẫn
+    public static final int MANH_GANG_TAY = 1070; // Lv.0 - Mảnh găng tay
+    public static final int CONG_THUC = 1071; // Lv.0 - Công thức
+    public static final int CONG_THUC_1072 = 1072; // Lv.0 - Công thức
+    public static final int CONG_THUC_1073 = 1073; // Lv.0 - Công thức
+    public static final int DA_NANG_CAP_CAP_1 = 1074; // Lv.0 - Đá nâng cấp cấp 1
+    public static final int DA_NANG_CAP_CAP_2 = 1075; // Lv.0 - Đá nâng cấp cấp 2
+    public static final int DA_NANG_CAP_CAP_3 = 1076; // Lv.0 - Đá nâng cấp cấp 3
+    public static final int DA_NANG_CAP_CAP_4 = 1077; // Lv.0 - Đá nâng cấp cấp 4
+    public static final int DA_NANG_CAP_CAP_5 = 1078; // Lv.0 - Đá nâng cấp cấp 5
+    public static final int DA_MAY_MAN_CAP_1 = 1079; // Lv.0 - Đá may mắn cấp 1
+    public static final int DA_MAY_MAN_CAP_2 = 1080; // Lv.0 - Đá may mắn cấp 2
+    public static final int DA_MAY_MAN_CAP_3 = 1081; // Lv.0 - Đá may mắn cấp 3
+    public static final int DA_MAY_MAN_CAP_4 = 1082; // Lv.0 - Đá may mắn cấp 4
+    public static final int DA_MAY_MAN_CAP_5 = 1083; // Lv.0 - Đá may mắn cấp 5
+    public static final int CONG_THUC_VIP = 1084; // Lv.0 - Công thức VIP
+    public static final int CONG_THUC_VIP_1085 = 1085; // Lv.0 - Công thức VIP
+    public static final int CONG_THUC_VIP_1086 = 1086; // Lv.0 - Công thức VIP
+    public static final int TRANG_SACH_CU = 1281; // Lv.0 - Trang sách cũ
+    public static final int BIA_SACH = 1282; // Lv.0 - Bìa sách
+    public static final int CUON_SACH_CU = 1283; // Lv.0 - Cuốn sách cũ
+    public static final int BUA_GIAM_DINH = 1284; // Lv.0 - Bùa giám định
+    public static final int KIM_BAM_GIAY = 1285; // Lv.0 - Kìm bấm giấy
+    public static final int LOI_HOA_LONG = 1386; // Lv.0 - Lõi Hỏa Long
+    public static final int HEMATITE = 1423; // Lv.0 - Hematite
+    public static final int DUI_DUC = 1438; // Lv.0 - Dùi đục
+    public static final int DA_MAI = 1439; // Lv.0 - Đá mài
+    public static final int LOI_BANG_LONG = 1456; // Lv.0 - Lõi Băng Long
+    public static final int LOI_KIM_LONG = 1467; // Lv.0 - Lõi Kim Long
+    public static final int CAPSULE_VO = 1634; // Lv.0 - Capsule Vỡ
+    public static final int KHOANG_TAI_CHE = 1656; // Lv.0 - Khoáng tái chế
+    public static final int CON_DAU = 1794; // Lv.0 - Con dấu
+    public static final int MANH_VO_BONG_TAI_CAP_3 = 1820; // Lv.0 - Mảnh vỡ bông tai cấp 3
+    // =========================================================================
+    // TYPE 28: NHIỆM VỤ
+    // =========================================================================
+    public static final int DUI_GA = 73;
+    public static final int TRUYEN_TRANH = 85;
+    public static final int RUA_CON = 874;
+    public static final int GIO_THUC_AN = 993;
+    // =========================================================================
     // TYPE 30: CỜ PK
     // =========================================================================
     public static final int THAO_CO = 363; // Lv.1 - Tháo cờ
@@ -427,17 +721,9 @@ public class ConstItem {
 
 
     public static final int DAU_THAN_CAP_1_13 = 13;
-    public static final int THOI_VANG = 457;
     public static final int RUONG_GO = 570;
-    public static final int BAN_DO_KHO_BAU = 611;
-    public static final int MANH_LINH_DOC_NHAN = 837;
     public static final int MANH_LINH_DOC_NHAN_838 = 838;
-    public static final int MANH_SOI_XAM = 839;
-    public static final int MANH_TRUNG_UY_TRANG = 840;
-    public static final int MANH_TRUNG_UY_XANH_LO = 841;
-    public static final int MANH_NINJA_AO_TIM = 842;
-    public static final int MANH_DOC_NHAN = 843;
-    public static final int MANH_DOI_TRUONG_VANG = 844;
+
 
     public static final int[][][] LIST_ITEM_CLOTHES = {
         {
