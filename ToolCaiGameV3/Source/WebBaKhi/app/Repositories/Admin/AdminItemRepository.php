@@ -512,4 +512,55 @@ class AdminItemRepository
             'total' => $total,
         ];
     }
+
+    /**
+     * @param array<int, int> $ids
+     * @return array<int, array{id: int, name: string, icon_id: int, type: int}>
+     */
+    public static function getItemSummariesByIds(array $ids): array
+    {
+        if (empty($ids)) {
+            return [];
+        }
+        $idList = array_values(array_unique(array_map('intval', $ids)));
+        $placeholders = implode(',', array_fill(0, count($idList), '?'));
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare("SELECT id, name, icon_id, type FROM item_template WHERE id IN ({$placeholders})");
+        foreach ($idList as $idx => $val) {
+            $stmt->bindValue($idx + 1, $val, PDO::PARAM_INT);
+        }
+        $stmt->execute();
+
+        $map = [];
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $iid = (int) $row['id'];
+            $map[$iid] = [
+                'id'      => $iid,
+                'name'    => (string) $row['name'],
+                'icon_id' => (int) $row['icon_id'],
+                'type'    => (int) $row['type'],
+            ];
+        }
+        return $map;
+    }
+
+    /**
+     * @param array<int, string> $names
+     * @return array<string, int>
+     */
+    public static function getImgByNameFrames(array $names): array
+    {
+        if (empty($names)) {
+            return [];
+        }
+        $pdo = Database::getInstance();
+        $placeholders = implode(',', array_fill(0, count($names), '?'));
+        $stmt = $pdo->prepare("SELECT name, n_frame FROM img_by_name WHERE name IN ({$placeholders})");
+        $stmt->execute(array_values($names));
+        $frameMap = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
+            $frameMap[(string) $row['name']] = max(1, (int) $row['n_frame']);
+        }
+        return $frameMap;
+    }
 }

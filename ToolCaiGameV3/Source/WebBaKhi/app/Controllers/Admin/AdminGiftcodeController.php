@@ -180,26 +180,7 @@ class AdminGiftcodeController extends Controller
             return [];
         }
 
-        $idList       = array_values($ids);
-        $placeholders = implode(',', array_fill(0, count($idList), '?'));
-        $pdo          = Database::getInstance();
-        $stmt         = $pdo->prepare("SELECT id, name, icon_id, type FROM item_template WHERE id IN ({$placeholders})");
-        foreach ($idList as $idx => $val) {
-            $stmt->bindValue($idx + 1, $val, PDO::PARAM_INT);
-        }
-        $stmt->execute();
-
-        $map = [];
-        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $iid       = (int) $row['id'];
-            $map[$iid] = [
-                'id'      => $iid,
-                'name'    => (string) $row['name'],
-                'icon_id' => (int) $row['icon_id'],
-                'type'    => (int) $row['type'],
-            ];
-        }
-        return $map;
+        return \App\Repositories\Admin\AdminItemRepository::getItemSummariesByIds($ids);
     }
 
     private function parseExpired(string $raw): ?string

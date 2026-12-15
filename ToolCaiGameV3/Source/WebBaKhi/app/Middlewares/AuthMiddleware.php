@@ -2,12 +2,12 @@
 
 namespace App\Middlewares;
 
-use App\Core\Database;
 use App\Contracts\MiddlewareInterface;
 use App\Core\Flash;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
+use App\Repositories\AccountRepository;
 use App\Services\AuthService;
 
 class AuthMiddleware implements MiddlewareInterface
@@ -25,15 +25,7 @@ class AuthMiddleware implements MiddlewareInterface
             return false;
         }
 
-        $pdo = Database::getInstance();
-        $stmt = $pdo->prepare(
-            'SELECT id, username, email, ban, is_admin, active, vnd, hong_ngoc, tongnap, server_login
-             FROM account
-             WHERE id = ?
-             LIMIT 1'
-        );
-        $stmt->execute([(int) $user['id']]);
-        $account = $stmt->fetch();
+        $account = AccountRepository::findSessionAccountById((int) $user['id']);
 
         if (!$account || (int) $account['ban'] === 1) {
             AuthService::logout();

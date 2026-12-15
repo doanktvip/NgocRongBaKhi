@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Core\Database;
 use App\Core\Logger;
+use App\Repositories\ServerRepository;
 use Throwable;
 
 class GameServerBridge
@@ -15,10 +15,7 @@ class GameServerBridge
         }
 
         try {
-            $pdo = Database::getInstance();
-            $stmt = $pdo->prepare('SELECT id, name, admin_api_host, admin_api_port, is_active FROM servers WHERE id = ? LIMIT 1');
-            $stmt->execute([$serverId]);
-            $sv = $stmt->fetch();
+            $sv = ServerRepository::findById($serverId);
             if (!$sv) {
                 return ['synced' => false, 'message' => "Không tìm thấy máy chủ #{$serverId}.", 'data' => []];
             }
@@ -43,9 +40,7 @@ class GameServerBridge
         }
 
         try {
-            $pdo = Database::getInstance();
-            $stmt = $pdo->query('SELECT id, name, admin_api_host, admin_api_port FROM servers WHERE is_active = 1 ORDER BY sort_order ASC, id ASC');
-            $servers = $stmt ? ($stmt->fetchAll() ?: []) : [];
+            $servers = ServerRepository::getActiveServers();
             if (empty($servers)) {
                 return ['synced' => false, 'message' => 'Không có máy chủ nào đang bật.', 'data' => []];
             }

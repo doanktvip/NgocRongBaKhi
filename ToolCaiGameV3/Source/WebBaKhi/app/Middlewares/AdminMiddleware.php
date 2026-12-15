@@ -2,12 +2,12 @@
 
 namespace App\Middlewares;
 
-use App\Core\Database;
 use App\Contracts\MiddlewareInterface;
 use App\Core\Flash;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
+use App\Repositories\AccountRepository;
 use App\Services\AuthService;
 
 class AdminMiddleware implements MiddlewareInterface
@@ -34,10 +34,7 @@ class AdminMiddleware implements MiddlewareInterface
             && (time() - (int) ($cache['ts'] ?? 0)) < 30;
 
         if (!$cacheValid) {
-            $pdo = Database::getInstance();
-            $stmt = $pdo->prepare('SELECT id, ban, is_admin, pin FROM account WHERE id = ? LIMIT 1');
-            $stmt->execute([$userId]);
-            $account = $stmt->fetch();
+            $account = AccountRepository::findAdminAuthById($userId);
 
             if (!$account || (int) $account['ban'] === 1) {
                 Session::remove('_admin_auth_cache');

@@ -250,4 +250,33 @@ class AccountRepository
             return $upd->rowCount() > 0 ? 'ok' : 'insufficient_balance';
         });
     }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public static function findAdminAuthById(int $id): ?array
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('SELECT id, ban, is_admin, pin FROM account WHERE id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        return is_array($row) ? $row : null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public static function findSessionAccountById(int $id): ?array
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare(
+            'SELECT id, username, email, ban, is_admin, active, vnd, hong_ngoc, tongnap, server_login
+             FROM account
+             WHERE id = ?
+             LIMIT 1'
+        );
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        return is_array($row) ? $row : null;
+    }
 }
