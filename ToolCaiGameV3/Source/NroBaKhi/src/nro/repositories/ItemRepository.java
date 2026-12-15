@@ -264,20 +264,19 @@ public class ItemRepository implements IItemRepository {
     }
 
     /**
-     * Nạp bảng flag_bag (6 cột: id, name, gold, gem, icon_id, icon_data)
+     * Nạp bảng flag_bag (2 cột: id, icon_data)
      */
     public void loadFlagBags(Connection con) throws SQLException {
-        String sql = "SELECT id, name, gold, gem, icon_id, icon_data FROM flag_bag";
+        String sql = "SELECT id, icon_data FROM flag_bag";
         try (PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+            ResultSet rs = ps.executeQuery()) {
             FLAGS_BAGS.clear();
             while (rs.next()) {
                 FlagBag flagBag = new FlagBag();
                 flagBag.id = rs.getInt("id");
-                flagBag.name = rs.getString("name");
-                flagBag.gold = rs.getInt("gold");
-                flagBag.gem = rs.getInt("gem");
-                flagBag.iconId = rs.getShort("icon_id");
+                flagBag.name = "Cờ " + flagBag.id;
+                flagBag.gold = 0;
+                flagBag.gem = 0;
                 String iconDataStr = rs.getString("icon_data");
                 if (iconDataStr != null && !iconDataStr.trim().isEmpty()) {
                     String[] iconData = iconDataStr.split(",");
@@ -285,8 +284,10 @@ public class ItemRepository implements IItemRepository {
                     for (int j = 0; j < iconData.length; j++) {
                         flagBag.iconEffect[j] = Short.parseShort(iconData[j].trim());
                     }
+                    flagBag.iconId = flagBag.iconEffect.length > 0 ? flagBag.iconEffect[0] : 0;
                 } else {
                     flagBag.iconEffect = new short[0];
+                    flagBag.iconId = 0;
                 }
                 FLAGS_BAGS.add(flagBag);
             }

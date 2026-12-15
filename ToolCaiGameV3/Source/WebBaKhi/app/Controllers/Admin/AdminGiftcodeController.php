@@ -3,13 +3,16 @@
 namespace App\Controllers\Admin;
 
 use App\Core\Controller;
+use App\Core\Database;
 use App\Core\Flash;
 use App\Core\Logger;
 use App\Core\Paginator;
 use App\Core\Request;
 use App\Repositories\Admin\AdminGiftcodeRepository;
+use App\Repositories\Admin\AdminItemRepository;
 use App\Services\GameServerBridge;
 use DateTimeImmutable;
+use PDO;
 
 class AdminGiftcodeController extends Controller
 {
@@ -22,11 +25,15 @@ class AdminGiftcodeController extends Controller
         $data      = AdminGiftcodeRepository::paginate($page, $perPage, $keyword);
         $paginator = new Paginator($data['total'], $page, $perPage);
 
+        $itemMetaMap = $this->loadItemMetaMap($data['items']);
+
         $this->view('admin/giftcodes/index', [
-            'title'     => 'Quản lý Giftcode',
-            'giftcodes' => $data['items'],
-            'keyword'   => $keyword,
-            'paginator' => $paginator,
+            'title'           => 'Quản lý Giftcode',
+            'giftcodes'       => $data['items'],
+            'keyword'         => $keyword,
+            'paginator'       => $paginator,
+            'optionTemplates' => AdminItemRepository::getAllOptionTemplates(),
+            'itemMetaMap'     => $itemMetaMap,
         ], 'layouts/admin');
     }
 
@@ -153,6 +160,48 @@ class AdminGiftcodeController extends Controller
         $this->redirect('/admin/giftcodes');
     }
 
+    private function loadItemMetaMap(array $giftcodes): array
+    {
+        $ids = [];
+        foreach ($giftcodes as $gc) {
+            $decoded = json_decode((string) ($gc['detail'] ?? ''), true);
+            if (!is_array($decoded)) {
+                continue;
+            }
+            foreach ($decoded as $entry) {
+                $iid = isset($entry['id']) ? (int) $entry['id'] : -1;
+                if ($iid >= 0) {
+                    $ids[$iid] = $iid;
+                }
+            }
+        }
+
+        if (empty($ids)) {
+            return [];
+        }
+
+        $idList       = array_values($ids);
+        $placeholders = implode(',', array_fill(0, count($idList), '?'));
+        $pdo          = Database::getInstance();
+        $stmt         = $pdo->prepare("SELECT id, name, icon_id, type FROM item_template WHERE id IN ({$placeholders})");
+        foreach ($idList as $idx => $val) {
+            $stmt->bindValue($idx + 1, $val, PDO::PARAM_INT);
+        }
+        $stmt->execute();
+
+        $map = [];
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $iid       = (int) $row['id'];
+            $map[$iid] = [
+                'id'      => $iid,
+                'name'    => (string) $row['name'],
+                'icon_id' => (int) $row['icon_id'],
+                'type'    => (int) $row['type'],
+            ];
+        }
+        return $map;
+    }
+
     private function parseExpired(string $raw): ?string
     {
         $dt = DateTimeImmutable::createFromFormat('Y-m-d\TH:i', $raw);
@@ -167,7 +216,7 @@ class AdminGiftcodeController extends Controller
         if ($raw === '') {
             return false;
         }
-        json_decode($raw, true);
-        return json_last_error() === JSON_ERROR_NONE;
+        $decoded = json_decode($raw, true);
+        return json_last_error() === JSON_ERROR_NONE && is_array($decoded) && !empty($decoded);
     }
 }
