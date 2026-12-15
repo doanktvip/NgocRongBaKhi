@@ -106,7 +106,6 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 12px;
 }
 .gc-preview-chip {
     display: inline-flex;
@@ -123,6 +122,119 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
     height: 24px;
     object-fit: contain;
     image-rendering: pixelated;
+}
+.gc-quick-exp {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+.gc-quick-exp button {
+    padding: 3px 9px;
+    font-size: 0.74rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: #cbd5e1;
+    cursor: pointer;
+}
+.gc-quick-exp button:hover {
+    border-color: rgba(249, 115, 22, 0.55);
+    color: #fff;
+}
+.gc-edit-panel {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.12);
+}
+.gc-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.2s, background 0.2s;
+    width: fit-content;
+}
+.gc-switch:hover {
+    border-color: rgba(249, 115, 22, 0.45);
+    background: rgba(249, 115, 22, 0.06);
+}
+.gc-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.gc-switch__track {
+    position: relative;
+    width: 38px;
+    height: 22px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: background 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+}
+.gc-switch__track::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s;
+}
+.gc-switch input:checked + .gc-switch__track {
+    background: #f97316;
+    border-color: #fb923c;
+}
+.gc-switch input:checked + .gc-switch__track::after {
+    transform: translateX(16px);
+}
+.gc-switch__text {
+    font-size: 0.85rem;
+    color: #e2e8f0;
+}
+.gc-pub-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: rgba(148, 163, 184, 0.1);
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.gc-pub-btn::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #64748b;
+}
+.gc-pub-btn.is-on {
+    background: rgba(34, 197, 94, 0.14);
+    border-color: rgba(34, 197, 94, 0.45);
+    color: #86efac;
+}
+.gc-pub-btn.is-on::before {
+    background: #22c55e;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
+}
+.gc-pub-btn:hover {
+    filter: brightness(1.12);
 }
 </style>
 
@@ -141,7 +253,12 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
             </div>
             <div class="form-group">
                 <label class="form-label" for="gc-expired">Hết hạn lúc</label>
-                <input id="gc-expired" class="form-input" type="datetime-local" name="expired" required value="<?= e($defaultExpired) ?>">
+                <input id="gc-expired" class="form-input js-exp-input" type="datetime-local" name="expired" required value="<?= e($defaultExpired) ?>">
+                <div class="gc-quick-exp">
+                    <button type="button" class="js-exp-preset" data-days="7">+7 ngày</button>
+                    <button type="button" class="js-exp-preset" data-days="30">+30 ngày</button>
+                    <button type="button" class="js-exp-preset" data-forever="1">Vĩnh viễn</button>
+                </div>
             </div>
         </div>
 
@@ -161,9 +278,10 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
             <textarea id="gc-detail" class="form-input js-detail-json" name="detail" rows="2" required hidden style="margin-top: 8px; font-family: monospace; font-size: 0.82rem;" placeholder='[{"id":457,"quantity":10,"options":[[30,0]]}]'></textarea>
         </div>
 
-        <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
+        <label class="gc-switch">
             <input type="checkbox" name="is_public" value="1">
-            <span>Hiển thị công khai trên <code>/giftcode</code></span>
+            <span class="gc-switch__track"></span>
+            <span class="gc-switch__text">Hiển thị công khai trên <code>/giftcode</code></span>
         </label>
         <div>
             <button class="btn btn--primary" type="submit">Tạo Giftcode</button>
@@ -187,38 +305,42 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
             <?php $now = time(); ?>
             <?php foreach ($giftcodes as $gc): ?>
                 <?php
-                $expTs     = strtotime((string) ($gc['expired'] ?? '')) ?: 0;
-                $isExpired = $expTs > 0 && $expTs <= $now;
-                $isOut     = (int) ($gc['count_left'] ?? 0) <= 0;
-                $expLocal  = $expTs > 0 ? date('Y-m-d\TH:i', $expTs) : '';
-                $rewards   = json_decode((string) ($gc['detail'] ?? ''), true);
-                $rewards   = is_array($rewards) ? $rewards : [];
+                $expTs       = strtotime((string) ($gc['expired'] ?? '')) ?: 0;
+                $expYear     = $expTs > 0 ? (int) date('Y', $expTs) : 0;
+                $isPermanent = $expYear >= 2099;
+                $isExpired   = !$isPermanent && $expTs > 0 && $expTs <= $now;
+                $isOut       = (int) ($gc['count_left'] ?? 0) <= 0;
+                $expLocal    = $expTs > 0 ? date('Y-m-d\TH:i', $expTs) : '';
+                $rewards     = json_decode((string) ($gc['detail'] ?? ''), true);
+                $rewards     = is_array($rewards) ? $rewards : [];
+                $isPub       = (int) ($gc['is_public'] ?? 0) === 1;
                 ?>
-                <div style="border: 1px solid var(--border); border-radius: 10px; padding: 14px;">
+                <div class="js-gc-item" style="border: 1px solid var(--border); border-radius: 10px; padding: 14px;">
                     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
-                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                             <strong>#<?= (int) $gc['id'] ?> &mdash; <code><?= e((string) $gc['code']) ?></code></strong>
                             <?php if ($isExpired): ?>
                                 <span class="badge badge--orange">Hết hạn</span>
                             <?php elseif ($isOut): ?>
                                 <span class="badge badge--orange">Hết lượt</span>
                             <?php else: ?>
-                                <span class="badge badge--gold">Còn hiệu lực</span>
+                                <span class="badge badge--gold">Còn <?= number_format((int) $gc['count_left']) ?> lượt</span>
                             <?php endif; ?>
-                            <?php if ((int) ($gc['is_public'] ?? 0) === 1): ?>
-                                <span class="badge badge--gold">Công khai</span>
-                            <?php else: ?>
-                                <span class="badge">Riêng tư</span>
+                            <?php if ($isPermanent): ?>
+                                <span class="badge">Vĩnh viễn</span>
+                            <?php elseif ($expTs > 0): ?>
+                                <span class="badge">HSD: <?= e(date('d/m/Y H:i', $expTs)) ?></span>
                             <?php endif; ?>
-                            <span class="text-muted" style="font-size: 0.82rem;">Tạo: <?= e((string) $gc['datecreate']) ?></span>
+                            <span class="text-muted" style="font-size: 0.8rem;">Tạo: <?= e((string) $gc['datecreate']) ?></span>
                         </div>
-                        <div style="display: flex; gap: 6px;">
+                        <div style="display: flex; align-items: center; gap: 6px;">
                             <form method="POST" action="<?= e(url('/admin/giftcodes/' . (int) $gc['id'] . '/toggle-public')) ?>">
                                 <?= \App\Core\Csrf::field() ?>
-                                <button class="btn btn--ghost" type="submit" style="padding: 4px 10px; font-size: 0.8rem;">
-                                    <?= (int) ($gc['is_public'] ?? 0) === 1 ? 'Ẩn' : 'Công khai' ?>
+                                <button class="gc-pub-btn <?= $isPub ? 'is-on' : '' ?>" type="submit" title="Bấm để đổi trạng thái hiển thị trên /giftcode">
+                                    <?= $isPub ? 'Đang công khai' : 'Đang ẩn' ?>
                                 </button>
                             </form>
+                            <button type="button" class="btn btn--ghost js-toggle-edit" style="padding: 4px 10px; font-size: 0.8rem;">Sửa</button>
                             <form method="POST" action="<?= e(url('/admin/giftcodes/' . (int) $gc['id'] . '/delete')) ?>" data-confirm="Xóa Giftcode <?= e((string) $gc['code']) ?>?">
                                 <?= \App\Core\Csrf::field() ?>
                                 <button class="btn btn--danger" type="submit" style="padding: 4px 10px; font-size: 0.8rem;">Xóa</button>
@@ -241,7 +363,7 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
                                     <?php if ($rIcon > 0): ?>
                                         <img src="<?= e(url("/admin/items/icon/x2/{$rIcon}")) ?>" alt="#<?= $rid ?>">
                                     <?php endif; ?>
-                                    <span><strong><?= e($rName) ?></strong> <span class="text-muted">(#<?= $rid ?>)</span> &times;<?= $qty ?></span>
+                                    <span><strong><?= e($rName) ?></strong> <span class="text-muted">(#<?= $rid ?>)</span> &times;<?= number_format($qty) ?></span>
                                     <?php if (!empty($opts)): ?>
                                         <span class="badge" style="font-size: 0.72rem;"><?= count($opts) ?> opt</span>
                                     <?php endif; ?>
@@ -250,41 +372,50 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
                         </div>
                     <?php endif; ?>
 
-                    <form method="POST" action="<?= e(url('/admin/giftcodes/' . (int) $gc['id'] . '/update')) ?>" class="stack stack--sm js-gc-form">
-                        <?= \App\Core\Csrf::field() ?>
-                        <div class="grid grid--2" style="gap: 10px;">
-                            <div class="form-group">
-                                <label class="form-label">Số lượt còn lại</label>
-                                <input class="form-input" type="number" name="count_left" min="0" required value="<?= (int) $gc['count_left'] ?>">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Hết hạn lúc</label>
-                                <input class="form-input" type="datetime-local" name="expired" required value="<?= e($expLocal) ?>">
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                <label class="form-label" style="margin: 0;">Phần thưởng</label>
-                                <button type="button" class="btn btn--ghost js-toggle-json" style="padding: 3px 10px; font-size: 0.78rem;">Xem / Sửa JSON</button>
-                            </div>
-                            <div class="gc-builder js-gc-builder">
-                                <div class="gc-search-wrap">
-                                    <input type="search" class="form-input js-item-search" placeholder="Tìm vật phẩm theo ID hoặc tên để thêm...">
-                                    <div class="gc-search-results js-search-results" hidden></div>
+                    <div class="gc-edit-panel js-edit-panel" hidden>
+                        <form method="POST" action="<?= e(url('/admin/giftcodes/' . (int) $gc['id'] . '/update')) ?>" class="stack stack--sm js-gc-form">
+                            <?= \App\Core\Csrf::field() ?>
+                            <div class="grid grid--2" style="gap: 10px;">
+                                <div class="form-group">
+                                    <label class="form-label">Số lượt còn lại</label>
+                                    <input class="form-input" type="number" name="count_left" min="0" required value="<?= (int) $gc['count_left'] ?>">
                                 </div>
-                                <div class="gc-reward-list js-reward-list"></div>
-                                <div class="text-muted js-empty-hint" style="font-size: 0.82rem; margin-top: 8px;">Chưa có vật phẩm nào.</div>
+                                <div class="form-group">
+                                    <label class="form-label">Hết hạn lúc</label>
+                                    <input class="form-input js-exp-input" type="datetime-local" name="expired" required value="<?= e($expLocal) ?>">
+                                    <div class="gc-quick-exp">
+                                        <button type="button" class="js-exp-preset" data-days="7">+7 ngày</button>
+                                        <button type="button" class="js-exp-preset" data-days="30">+30 ngày</button>
+                                        <button type="button" class="js-exp-preset" data-forever="1">Vĩnh viễn</button>
+                                    </div>
+                                </div>
                             </div>
-                            <textarea class="form-input js-detail-json" name="detail" rows="2" required hidden style="margin-top: 8px; font-family: monospace; font-size: 0.82rem;"><?= e((string) $gc['detail']) ?></textarea>
-                        </div>
-                        <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
-                            <input type="checkbox" name="is_public" value="1" <?= (int) ($gc['is_public'] ?? 0) === 1 ? 'checked' : '' ?>>
-                            <span>Hiển thị công khai trên <code>/giftcode</code></span>
-                        </label>
-                        <div>
-                            <button class="btn btn--primary" type="submit" style="padding: 6px 14px; font-size: 0.85rem;">Lưu thay đổi</button>
-                        </div>
-                    </form>
+                            <div class="form-group">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                    <label class="form-label" style="margin: 0;">Phần thưởng</label>
+                                    <button type="button" class="btn btn--ghost js-toggle-json" style="padding: 3px 10px; font-size: 0.78rem;">Xem / Sửa JSON</button>
+                                </div>
+                                <div class="gc-builder js-gc-builder">
+                                    <div class="gc-search-wrap">
+                                        <input type="search" class="form-input js-item-search" placeholder="Tìm vật phẩm theo ID hoặc tên để thêm...">
+                                        <div class="gc-search-results js-search-results" hidden></div>
+                                    </div>
+                                    <div class="gc-reward-list js-reward-list"></div>
+                                    <div class="text-muted js-empty-hint" style="font-size: 0.82rem; margin-top: 8px;">Chưa có vật phẩm nào.</div>
+                                </div>
+                                <textarea class="form-input js-detail-json" name="detail" rows="2" required hidden style="margin-top: 8px; font-family: monospace; font-size: 0.82rem;"><?= e((string) $gc['detail']) ?></textarea>
+                            </div>
+                            <label class="gc-switch">
+                                <input type="checkbox" name="is_public" value="1" <?= $isPub ? 'checked' : '' ?>>
+                                <span class="gc-switch__track"></span>
+                                <span class="gc-switch__text">Hiển thị công khai trên <code>/giftcode</code></span>
+                            </label>
+                            <div style="display: flex; gap: 8px;">
+                                <button class="btn btn--primary" type="submit" style="padding: 6px 14px; font-size: 0.85rem;">Lưu thay đổi</button>
+                                <button class="btn btn--ghost js-cancel-edit" type="button" style="padding: 6px 14px; font-size: 0.85rem;">Thu gọn</button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             <?php endforeach; ?>
         </div>
@@ -316,36 +447,78 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
         return iconBase + encodeURIComponent(String(iconId || 0));
     }
 
+    function formatLocalDatetime(d) {
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+            + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    document.querySelectorAll('.js-gc-item').forEach(function (card) {
+        const toggleBtn = card.querySelector('.js-toggle-edit');
+        const cancelBtn = card.querySelector('.js-cancel-edit');
+        const panel     = card.querySelector('.js-edit-panel');
+        if (!toggleBtn || !panel) return;
+        const setOpen = function (open) {
+            panel.hidden = !open;
+            toggleBtn.textContent = open ? 'Đóng' : 'Sửa';
+        };
+        toggleBtn.addEventListener('click', function () {
+            setOpen(panel.hidden);
+        });
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', function () {
+                setOpen(false);
+            });
+        }
+    });
+
     function initGiftcodeForm(form) {
         const jsonEl     = form.querySelector('.js-detail-json');
         const toggleBtn  = form.querySelector('.js-toggle-json');
-        const builderEl  = form.querySelector('.js-gc-builder');
         const searchEl   = form.querySelector('.js-item-search');
         const resultsEl  = form.querySelector('.js-search-results');
         const listEl     = form.querySelector('.js-reward-list');
         const emptyHint  = form.querySelector('.js-empty-hint');
+        const expInput   = form.querySelector('.js-exp-input');
+
+        form.querySelectorAll('.js-exp-preset').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                if (!expInput) return;
+                if (btn.getAttribute('data-forever') === '1') {
+                    expInput.value = '9999-09-09T23:59';
+                    return;
+                }
+                const days = Number(btn.getAttribute('data-days') || 30);
+                const d = new Date();
+                d.setDate(d.getDate() + days);
+                expInput.value = formatLocalDatetime(d);
+            });
+        });
 
         let items = [];
-        try {
-            const parsed = JSON.parse(jsonEl.value || '[]');
-            if (Array.isArray(parsed)) {
-                items = parsed.map(function (it) {
-                    const id = Number(it.id || 0);
-                    const meta = itemMetaMap[id] || null;
-                    return {
-                        id: id,
-                        name: meta ? meta.name : ('Item #' + id),
-                        icon_id: meta ? Number(meta.icon_id || 0) : 0,
-                        quantity: Math.max(1, Number(it.quantity || 1)),
-                        options: Array.isArray(it.options) ? it.options.map(function (o) {
-                            return [Number(o[0] || 0), Number(o[1] || 0)];
-                        }) : []
-                    };
-                });
+        function parseFromJson() {
+            try {
+                const parsed = JSON.parse(jsonEl.value || '[]');
+                if (Array.isArray(parsed)) {
+                    items = parsed.map(function (it) {
+                        const id = Number(it.id || 0);
+                        const meta = itemMetaMap[id] || null;
+                        return {
+                            id: id,
+                            name: meta ? meta.name : ('Item #' + id),
+                            icon_id: meta ? Number(meta.icon_id || 0) : 0,
+                            quantity: Math.max(1, Number(it.quantity || 1)),
+                            options: Array.isArray(it.options) ? it.options.map(function (o) {
+                                return [Number(o[0] || 0), Number(o[1] || 0)];
+                            }) : []
+                        };
+                    });
+                }
+            } catch (e) {
+                items = [];
             }
-        } catch (e) {
-            items = [];
         }
+        parseFromJson();
 
         function syncJson() {
             const payload = items.map(function (it) {
@@ -405,7 +578,6 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
                     + '</div>';
             }).join('');
 
-            // Restore selected option values reliably
             listEl.querySelectorAll('.gc-reward-card').forEach(function (card) {
                 const idx = Number(card.getAttribute('data-idx'));
                 card.querySelectorAll('.gc-opt-row').forEach(function (row) {
@@ -420,7 +592,6 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
             syncJson();
         }
 
-        // Event delegation inside reward list
         listEl.addEventListener('input', function (e) {
             const card = e.target.closest('.gc-reward-card');
             if (!card) return;
@@ -482,7 +653,6 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
             }
         });
 
-        // Search autocomplete
         let timer = null;
         searchEl.addEventListener('input', function () {
             clearTimeout(timer);
@@ -539,6 +709,10 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
         });
 
         toggleBtn.addEventListener('click', function () {
+            if (!jsonEl.hidden) {
+                parseFromJson();
+                render();
+            }
             jsonEl.hidden = !jsonEl.hidden;
             toggleBtn.textContent = jsonEl.hidden ? 'Xem / Sửa JSON' : 'Ẩn JSON';
         });

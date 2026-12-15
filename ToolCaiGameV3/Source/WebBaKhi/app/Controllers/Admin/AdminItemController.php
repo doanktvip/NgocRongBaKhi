@@ -7,6 +7,7 @@ use App\Core\Flash;
 use App\Core\Logger;
 use App\Core\Paginator;
 use App\Core\Request;
+use App\Core\Response;
 use App\Core\Session;
 use App\Repositories\Admin\AdminItemRepository;
 use App\Services\GameIconService;
@@ -355,11 +356,11 @@ class AdminItemController extends Controller
         }
         $baseDir = dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'NroBaKhi' . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'img_by_name' . DIRECTORY_SEPARATOR . $reqZoom;
         $candidates = [];
-        $reqFile = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string) ($_GET['file'] ?? ''));
+        $reqFile = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string) Request::query('file', ''));
         if ($reqFile !== '') {
             $candidates[] = $reqFile . '.png';
         }
-        $reqLayer = (string) ($_GET['layer'] ?? '');
+        $reqLayer = (string) Request::query('layer', '');
         if ($reqLayer === '0' || $reqLayer === '1') {
             $candidates[] = 'mount_' . $safe . '_' . $reqLayer . '.png';
         }
@@ -372,9 +373,10 @@ class AdminItemController extends Controller
         foreach ($candidates as $fname) {
             $filePath = $baseDir . DIRECTORY_SEPARATOR . $fname;
             if (is_file($filePath)) {
-                header('Content-Type: image/png');
-                header('Cache-Control: public, max-age=86400');
-                readfile($filePath);
+                Response::file($filePath, [
+                    'Content-Type' => 'image/png',
+                    'Cache-Control' => 'public, max-age=86400',
+                ]);
                 return;
             }
         }
@@ -561,26 +563,27 @@ class AdminItemController extends Controller
         foreach ($zoomOrder as $z) {
             $filePath = dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'NroBaKhi' . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'effect' . DIRECTORY_SEPARATOR . $z . DIRECTORY_SEPARATOR . 'ImgEffect_' . $effectId . '.png';
             if (is_file($filePath)) {
-                header('Content-Type: image/png');
-                header('X-Actual-Zoom: ' . $z);
-                header('Cache-Control: public, max-age=86400');
-                readfile($filePath);
+                Response::file($filePath, [
+                    'Content-Type' => 'image/png',
+                    'X-Actual-Zoom' => $z,
+                    'Cache-Control' => 'public, max-age=86400',
+                ]);
                 return;
             }
         }
-        http_response_code(404);
+        Response::abort(404);
     }
 
     public function icon(string $zoom, string $id): void
     {
-        Session::close();
+        Session::releaseLock();
         if (!GameIconService::isValidZoom($zoom) || !ctype_digit($id)) {
-            http_response_code(404);
-            exit();
+            Response::abort(404);
+            return;
         }
 
         $file = GameIconService::resolveFile($zoom, (int) $id);
-        if ($file === null && empty($_GET['strict'])) {
+        if ($file === null && empty(Request::query('strict'))) {
             foreach (['x4', 'x3', 'x2', 'x1'] as $fallbackZoom) {
                 if ($fallbackZoom === $zoom) {
                     continue;
@@ -592,8 +595,8 @@ class AdminItemController extends Controller
             }
         }
         if ($file === null) {
-            http_response_code(404);
-            exit();
+            Response::abort(404);
+            return;
         }
 
         $mtime = (int) (@filemtime($file) ?: 0);
@@ -601,17 +604,17 @@ class AdminItemController extends Controller
         $etag  = '"' . md5($file . '|' . $mtime . '|' . $size) . '"';
 
         if (Request::header('If-None-Match') === $etag) {
-            http_response_code(304);
-            exit();
+            Response::notModified();
+            return;
         }
 
         $maxAge = max(0, (int) config('cache.icon_http_max_age_sec', 86400));
-        header('Content-Type: image/png');
-        header('Cache-Control: private, max-age=' . $maxAge);
-        header('ETag: ' . $etag);
-        header('Content-Length: ' . $size);
-        readfile($file);
-        exit();
+        Response::file($file, [
+            'Content-Type' => 'image/png',
+            'Cache-Control' => 'private, max-age=' . $maxAge,
+            'ETag' => $etag,
+            'Content-Length' => (string) $size,
+        ]);
     }
 
     public function iconMeta(string $id): void

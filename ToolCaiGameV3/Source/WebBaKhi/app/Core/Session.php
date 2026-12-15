@@ -93,4 +93,9 @@ class Session
             session_write_close();
         }
     }
+
+    public static function releaseLock(): void
+    {
+        self::close();
+    }
 }

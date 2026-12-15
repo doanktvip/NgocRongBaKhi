@@ -1,9 +1,52 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Core;
 
 class Response
 {
+    /**
+     * @param array<string, string> $headers
+     */
+    public static function withHeaders(array $headers): void
+    {
+        if (headers_sent()) {
+            return;
+        }
+        foreach ($headers as $name => $value) {
+            header($name . ': ' . $value);
+        }
+    }
+
+    /**
+     * @param array<string, string> $headers
+     */
+    public static function file(string $path, array $headers = []): void
+    {
+        if (!is_file($path) || !is_readable($path)) {
+            self::abort(404);
+            return;
+        }
+        http_response_code(200);
+        self::withHeaders($headers);
+        readfile($path);
+        exit();
+    }
+
+    /**
+     * @param array<string, string> $headers
+     */
+    public static function notModified(array $headers = []): void
+    {
+        http_response_code(304);
+        self::withHeaders($headers);
+        exit();
+    }
+
+    /**
+     * @param array<mixed> $data
+     */
     public static function json(array $data, int $status = 200): void
     {
         http_response_code($status);

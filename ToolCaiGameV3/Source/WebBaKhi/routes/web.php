@@ -58,7 +58,7 @@ Router::get('/pin-reset/cancel', [AccountController::class, 'showCancelPinResetE
 Router::post('/pin-reset/cancel', [AccountController::class, 'processCancelPinResetEmail'], [RateLimitMiddleware::sensitive()]);
 Router::get('/reset-password', [AuthController::class, 'showResetPassword']);
 Router::post('/reset-password', [AuthController::class, 'resetPassword'], [RateLimitMiddleware::sensitive()]);
-
+Router::get('/giftcode/icon/{id}', [GiftcodeController::class, 'icon']);
 Router::post('/logout', [AuthController::class, 'logout'], [AuthMiddleware::class]);
 
 // Hồ sơ tài khoản

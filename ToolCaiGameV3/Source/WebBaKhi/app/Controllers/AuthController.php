@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Core\Controller;
 use App\Core\Flash;
 use App\Core\Request;
+use App\Core\Response;
 use App\Core\Session;
 use App\Core\Validator;
 use App\Core\View;
@@ -385,7 +386,7 @@ class AuthController extends Controller
     public function confirmResetPassword(): void
     {
         if (!headers_sent()) {
-            header('Referrer-Policy: no-referrer');
+            Response::withHeaders(['Referrer-Policy' => 'no-referrer']);
         }
 
         $uid   = (string) Request::query('uid', '');
@@ -416,7 +417,7 @@ class AuthController extends Controller
     public function processConfirmResetPassword(): void
     {
         if (!headers_sent()) {
-            header('Referrer-Policy: no-referrer');
+            Response::withHeaders(['Referrer-Policy' => 'no-referrer']);
         }
 
         $uid   = (string) Request::post('uid', '');
@@ -453,7 +454,7 @@ class AuthController extends Controller
     public function showCancelResetPassword(): void
     {
         if (!headers_sent()) {
-            header('Referrer-Policy: no-referrer');
+            Response::withHeaders(['Referrer-Policy' => 'no-referrer']);
         }
 
         $uid   = (string) Request::query('uid', '');
@@ -514,7 +515,7 @@ class AuthController extends Controller
     public function showResetPassword(): void
     {
         if (!headers_sent()) {
-            header('Referrer-Policy: no-referrer');
+            Response::withHeaders(['Referrer-Policy' => 'no-referrer']);
         }
 
         $uid   = (string) Request::query('uid', '');
@@ -552,7 +553,7 @@ class AuthController extends Controller
     public function resetPassword(): void
     {
         if (!headers_sent()) {
-            header('Referrer-Policy: no-referrer');
+            Response::withHeaders(['Referrer-Policy' => 'no-referrer']);
         }
 
         $uid      = (string) Request::post('uid', '');

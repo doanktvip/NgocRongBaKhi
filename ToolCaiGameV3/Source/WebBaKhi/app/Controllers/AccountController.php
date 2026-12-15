@@ -7,6 +7,7 @@ use App\Core\Database;
 use App\Core\Flash;
 use App\Core\Logger;
 use App\Core\Request;
+use App\Core\Response;
 use App\Core\Session;
 use App\Core\Validator;
 use App\Core\View;
@@ -410,7 +411,7 @@ class AccountController extends Controller
     public function confirmResetPin(): void
     {
         if (!headers_sent()) {
-            header('Referrer-Policy: no-referrer');
+            Response::withHeaders(['Referrer-Policy' => 'no-referrer']);
         }
 
         $uid   = (string) Request::query('uid', '');
@@ -437,7 +438,7 @@ class AccountController extends Controller
     public function processConfirmResetPin(): void
     {
         if (!headers_sent()) {
-            header('Referrer-Policy: no-referrer');
+            Response::withHeaders(['Referrer-Policy' => 'no-referrer']);
         }
 
         $res = PinService::confirmReset((string) Request::post('uid', ''), (string) Request::post('token', ''));
@@ -462,7 +463,7 @@ class AccountController extends Controller
     public function showResetPin(): void
     {
         if (!headers_sent()) {
-            header('Referrer-Policy: no-referrer');
+            Response::withHeaders(['Referrer-Policy' => 'no-referrer']);
         }
 
         $uid   = (string) Request::query('uid', '');
@@ -485,7 +486,7 @@ class AccountController extends Controller
     public function processResetPin(): void
     {
         if (!headers_sent()) {
-            header('Referrer-Policy: no-referrer');
+            Response::withHeaders(['Referrer-Policy' => 'no-referrer']);
         }
 
         $uid   = (string) Request::post('uid', '');
@@ -527,7 +528,7 @@ class AccountController extends Controller
     public function showCancelPinResetEmail(): void
     {
         if (!headers_sent()) {
-            header('Referrer-Policy: no-referrer');
+            Response::withHeaders(['Referrer-Policy' => 'no-referrer']);
         }
 
         $uid   = (string) Request::query('uid', '');

@@ -9,9 +9,9 @@ use PDO;
 class GiftcodeRepository
 {
     private const SPECIAL_CURRENCY = [
-        -1 => 'Vàng',
-        -2 => 'Ngọc',
-        -3 => 'Hồng ngọc',
+        -1 => ['name' => 'Vàng', 'icon_id' => 0],
+        -2 => ['name' => 'Ngọc', 'icon_id' => 0],
+        -3 => ['name' => 'Hồng ngọc', 'icon_id' => 0],
     ];
 
     public static function getPublicActive(): array
@@ -56,7 +56,7 @@ class GiftcodeRepository
                 }
             }
 
-            $itemMap   = self::fetchNameMap($pdo, 'item_template', array_keys($itemIds));
+            $itemMap   = self::fetchItemMap($pdo, array_keys($itemIds));
             $optionMap = self::fetchNameMap($pdo, 'item_option_template', array_keys($optionIds));
 
             foreach ($rows as &$row) {
@@ -69,9 +69,14 @@ class GiftcodeRepository
                     $qty    = max(1, (int) ($it['quantity'] ?? 1));
 
                     if (isset(self::SPECIAL_CURRENCY[$itemId])) {
-                        $name = self::SPECIAL_CURRENCY[$itemId];
+                        $name   = self::SPECIAL_CURRENCY[$itemId]['name'];
+                        $iconId = self::SPECIAL_CURRENCY[$itemId]['icon_id'];
+                    } elseif (isset($itemMap[$itemId])) {
+                        $name   = $itemMap[$itemId]['name'];
+                        $iconId = $itemMap[$itemId]['icon_id'];
                     } else {
-                        $name = $itemMap[$itemId] ?? ("Vật phẩm #{$itemId}");
+                        $name   = "Vật phẩm #{$itemId}";
+                        $iconId = 0;
                     }
 
                     $opts = [];
@@ -88,6 +93,7 @@ class GiftcodeRepository
                     $rewards[] = [
                         'id'       => $itemId,
                         'name'     => $name,
+                        'icon_id'  => $iconId,
                         'quantity' => $qty,
                         'options'  => $opts,
                     ];
@@ -98,6 +104,29 @@ class GiftcodeRepository
 
             return $rows;
         });
+    }
+
+    private static function fetchItemMap(PDO $pdo, array $ids): array
+    {
+        if (empty($ids)) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $stmt = $pdo->prepare("SELECT id, name, icon_id FROM item_template WHERE id IN ({$placeholders})");
+        foreach (array_values($ids) as $i => $id) {
+            $stmt->bindValue($i + 1, (int) $id, PDO::PARAM_INT);
+        }
+        $stmt->execute();
+
+        $map = [];
+        foreach ($stmt->fetchAll() ?: [] as $r) {
+            $map[(int) $r['id']] = [
+                'name'    => (string) $r['name'],
+                'icon_id' => (int) $r['icon_id'],
+            ];
+        }
+        return $map;
     }
 
     private static function fetchNameMap(PDO $pdo, string $table, array $ids): array
