@@ -41,6 +41,7 @@ class ItemCrudController extends Controller
 
         $this->view('admin/items/index', [
             'title'          => 'Quản lý Vật phẩm',
+            'scripts'        => ['js/pages/admin-items.js'],
             'items'          => $data['items'],
             'itemOptionsMap' => $itemOptionsMap,
             'total'          => $data['total'],
@@ -101,6 +102,7 @@ class ItemCrudController extends Controller
 
         $this->view('admin/items/form', [
             'title'           => 'Thêm vật phẩm mới',
+            'scripts'         => ['js/pages/admin-item-form.js'],
             'isEdit'          => false,
             'item'            => $item,
             'iconZooms'       => GameIconService::inspectAllZooms(0),
@@ -154,6 +156,7 @@ class ItemCrudController extends Controller
 
         $this->view('admin/items/form', [
             'title'           => 'Sửa vật phẩm #' . $itemId,
+            'scripts'         => ['js/pages/admin-item-form.js'],
             'isEdit'          => true,
             'item'            => $item,
             'iconZooms'       => GameIconService::inspectAllZooms((int) $item['icon_id']),

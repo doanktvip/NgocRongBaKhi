@@ -43,4 +43,12 @@
             });
         });
     }
+
+    document.addEventListener('change', (e) => {
+        const target = e.target;
+        if (target instanceof HTMLElement && target.classList.contains('js-auto-submit')) {
+            const form = target.closest('form');
+            if (form) form.submit();
+        }
+    });
 })();

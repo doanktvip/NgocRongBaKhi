@@ -47,7 +47,7 @@ use App\Services\PlayerJsonParser;
                     <?php if ($activeCategory !== null): ?>
                         <input type="hidden" name="cat" value="<?= (int) $activeCategory ?>">
                     <?php endif; ?>
-                    <select class="form-input" name="sort" onchange="this.form.submit()" style="min-width: 155px;">
+                    <select class="form-input js-auto-submit" name="sort" style="min-width: 155px;">
                         <option value="latest" <?= $sort === 'latest' ? 'selected' : '' ?>>Mới nhất</option>
                         <option value="popular" <?= $sort === 'popular' ? 'selected' : '' ?>>Nổi bật nhất</option>
                         <option value="most_commented" <?= $sort === 'most_commented' ? 'selected' : '' ?>>Nhiều bình luận</option>

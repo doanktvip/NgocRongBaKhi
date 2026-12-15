@@ -13,7 +13,7 @@ $actionUrl = $isEdit
 
 <div class="card" style="margin-bottom: 18px;">
     <h2 class="card__title">Kiểm tra ảnh Icon 4 cấp độ (x1 &ndash; x2 &ndash; x3 &ndash; x4)</h2>
-    <div id="icon-zoom-grid" class="icon-zoom-grid">
+    <div id="icon-zoom-grid" data-meta-base="<?= e(url('/admin/items/icon-meta/')) ?>" class="icon-zoom-grid">
         <?php foreach ($iconZooms as $z): ?>
             <?php $isPix = in_array($z['zoom'], ['x1', 'x2'], true); ?>
             <div class="icon-zoom-card" data-zoom="<?= e($z['zoom']) ?>">
@@ -126,48 +126,3 @@ $actionUrl = $isEdit
     </form>
 </div>
 
-<script>
-(function () {
-    const iconInput = document.getElementById('f-icon-id');
-    const grid = document.getElementById('icon-zoom-grid');
-    if (!iconInput || !grid) return;
-
-    const metaBase = <?= json_encode(url('/admin/items/icon-meta/')) ?>;
-    let timer = null;
-
-    iconInput.addEventListener('input', function () {
-        clearTimeout(timer);
-        const val = iconInput.value.trim();
-        if (!/^\d+$/.test(val)) return;
-
-        timer = setTimeout(function () {
-            fetch(metaBase + encodeURIComponent(val), { headers: { 'Accept': 'application/json' } })
-                .then(function (res) { return res.ok ? res.json() : null; })
-                .then(function (data) {
-                    if (!data || !Array.isArray(data.zooms)) return;
-                    data.zooms.forEach(function (z) {
-                        const card = grid.querySelector('[data-zoom="' + z.zoom + '"]');
-                        if (!card) return;
-                        const preview = card.querySelector('.icon-zoom-card__preview');
-                        const info = card.querySelector('.text-muted');
-                        const badge = card.querySelector('.badge');
-                        const isPix = z.zoom === 'x1' || z.zoom === 'x2';
-
-                        if (preview) {
-                            preview.innerHTML = z.exists
-                                ? '<img src="' + z.url + '" alt="' + z.zoom + '" class="' + (isPix ? 'icon-thumb--pixelated' : '') + '">'
-                                : '<span class="text-muted" style="font-size: 0.75rem;">N/A</span>';
-                        }
-                        if (info) {
-                            info.textContent = z.exists ? (z.width + ' × ' + z.height + ' px · ' + z.size_label) : '0 × 0 px';
-                        }
-                        if (badge) {
-                            badge.className = 'badge ' + (z.exists ? 'badge--gold' : 'badge--orange');
-                            badge.textContent = z.exists ? 'Có ảnh' : 'Thiếu file';
-                        }
-                    });
-                });
-        }, 300);
-    });
-})();
-</script>

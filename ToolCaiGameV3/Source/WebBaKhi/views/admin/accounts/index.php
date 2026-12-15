@@ -1,7 +1,7 @@
 <div class="card">
     <form class="admin-toolbar" method="GET" action="<?= e(url('/admin/accounts')) ?>">
         <input class="form-input" type="search" name="q" value="<?= e($keyword) ?>" placeholder="Tìm username hoặc email..." style="max-width: 260px;">
-        <select class="form-input" name="filter" onchange="this.form.submit()" style="max-width: 180px;">
+        <select class="form-input js-auto-submit" name="filter" style="max-width: 180px;">
             <option value="all" <?= $filter === 'all' ? 'selected' : '' ?>>Tất cả</option>
             <option value="online" <?= $filter === 'online' ? 'selected' : '' ?>>Đang Online</option>
             <option value="banned" <?= $filter === 'banned' ? 'selected' : '' ?>>Bị khóa (Ban)</option>

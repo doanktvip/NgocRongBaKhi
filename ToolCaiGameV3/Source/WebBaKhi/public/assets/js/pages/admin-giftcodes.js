@@ -1,0 +1,304 @@
+(function () {
+    const cfgEl       = document.getElementById('giftcodes-page-config');
+    const cfg         = cfgEl ? JSON.parse(cfgEl.textContent || '{}') : {};
+    const searchUrl   = cfg.searchUrl || '/admin/items/search';
+    const iconBase    = cfg.iconBase || '/admin/items/icon/x2/';
+    const detailBase  = cfg.detailBase || '/admin/items/';
+    const itemMetaMap = cfg.itemMetaMap || {};
+    const optHtml     = (document.getElementById('gc-opt-template') || {}).innerHTML || '';
+
+    function esc(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function iconUrl(iconId) {
+        return iconBase + encodeURIComponent(String(iconId || 0));
+    }
+
+    function formatLocalDatetime(d) {
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+            + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    document.querySelectorAll('.js-gc-item').forEach(function (card) {
+        const toggleBtn = card.querySelector('.js-toggle-edit');
+        const cancelBtn = card.querySelector('.js-cancel-edit');
+        const panel     = card.querySelector('.js-edit-panel');
+        if (!toggleBtn || !panel) return;
+        const setOpen = function (open) {
+            panel.hidden = !open;
+            toggleBtn.textContent = open ? 'Đóng' : 'Sửa';
+        };
+        toggleBtn.addEventListener('click', function () {
+            setOpen(panel.hidden);
+        });
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', function () {
+                setOpen(false);
+            });
+        }
+    });
+
+    function initGiftcodeForm(form) {
+        const jsonEl     = form.querySelector('.js-detail-json');
+        const toggleBtn  = form.querySelector('.js-toggle-json');
+        const searchEl   = form.querySelector('.js-item-search');
+        const resultsEl  = form.querySelector('.js-search-results');
+        const listEl     = form.querySelector('.js-reward-list');
+        const emptyHint  = form.querySelector('.js-empty-hint');
+        const expInput   = form.querySelector('.js-exp-input');
+
+        form.querySelectorAll('.js-exp-preset').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                if (!expInput) return;
+                if (btn.getAttribute('data-forever') === '1') {
+                    expInput.value = '9999-09-09T23:59';
+                    return;
+                }
+                const days = Number(btn.getAttribute('data-days') || 30);
+                const d = new Date();
+                d.setDate(d.getDate() + days);
+                expInput.value = formatLocalDatetime(d);
+            });
+        });
+
+        let items = [];
+        function parseFromJson() {
+            try {
+                const parsed = JSON.parse(jsonEl.value || '[]');
+                if (Array.isArray(parsed)) {
+                    items = parsed.map(function (it) {
+                        const id = Number(it.id || 0);
+                        const meta = itemMetaMap[id] || null;
+                        return {
+                            id: id,
+                            name: meta ? meta.name : ('Item #' + id),
+                            icon_id: meta ? Number(meta.icon_id || 0) : 0,
+                            quantity: Math.max(1, Number(it.quantity || 1)),
+                            options: Array.isArray(it.options) ? it.options.map(function (o) {
+                                return [Number(o[0] || 0), Number(o[1] || 0)];
+                            }) : []
+                        };
+                    });
+                }
+            } catch (e) {
+                items = [];
+            }
+        }
+        parseFromJson();
+
+        function syncJson() {
+            const payload = items.map(function (it) {
+                return {
+                    id: Number(it.id),
+                    quantity: Math.max(1, Number(it.quantity || 1)),
+                    options: (it.options || []).map(function (o) {
+                        return [Number(o[0] || 0), Number(o[1] || 0)];
+                    })
+                };
+            });
+            jsonEl.value = JSON.stringify(payload);
+        }
+
+        function buildOptSelect(selectedId) {
+            const sel = document.createElement('select');
+            sel.className = 'form-input js-opt-id';
+            sel.style.cssText = 'flex: 1; min-width: 180px; padding: 4px 8px; font-size: 0.8rem;';
+            sel.innerHTML = optHtml;
+            sel.value = String(selectedId);
+            return sel.outerHTML;
+        }
+
+        function render() {
+            emptyHint.hidden = items.length > 0;
+            listEl.innerHTML = items.map(function (it, idx) {
+                const imgHtml = it.icon_id > 0
+                    ? '<img src="' + esc(iconUrl(it.icon_id)) + '" alt="#' + esc(it.id) + '">'
+                    : '<span class="text-muted" style="font-size:0.7rem;">#' + esc(it.id) + '</span>';
+
+                const optsRows = (it.options || []).map(function (opt, oIdx) {
+                    return '<div class="gc-opt-row" data-opt-idx="' + oIdx + '">'
+                        + buildOptSelect(opt[0])
+                        + '<input type="number" class="form-input js-opt-param" value="' + esc(opt[1]) + '" placeholder="Chỉ số" style="width: 90px; padding: 4px 8px; font-size: 0.8rem;">'
+                        + '<button type="button" class="btn btn--danger js-del-opt" style="padding: 4px 8px; font-size: 0.76rem;">Xóa</button>'
+                        + '</div>';
+                }).join('');
+
+                return '<div class="gc-reward-card" data-idx="' + idx + '">'
+                    + '<div class="gc-reward-head">'
+                    +   '<div class="gc-reward-info">'
+                    +     '<div class="gc-icon-box">' + imgHtml + '</div>'
+                    +     '<div>'
+                    +       '<div><strong>' + esc(it.name) + '</strong> <span class="text-muted tabular">(#' + esc(it.id) + ')</span></div>'
+                    +       '<div class="text-muted" style="font-size: 0.76rem;">Icon #' + esc(it.icon_id) + '</div>'
+                    +     '</div>'
+                    +   '</div>'
+                    +   '<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">'
+                    +     '<label class="text-muted" style="font-size: 0.78rem;">SL:</label>'
+                    +     '<input type="number" min="1" class="form-input js-qty" value="' + esc(it.quantity) + '" style="width: 78px; padding: 4px 8px; font-size: 0.82rem;">'
+                    +     '<button type="button" class="btn btn--ghost js-load-def-opt" style="padding: 4px 8px; font-size: 0.76rem;" title="Nạp option mặc định từ item_template_option">Option mặc định</button>'
+                    +     '<button type="button" class="btn btn--ghost js-add-opt" style="padding: 4px 8px; font-size: 0.76rem;">+ Option</button>'
+                    +     '<button type="button" class="btn btn--danger js-del-item" style="padding: 4px 8px; font-size: 0.76rem;">Xóa</button>'
+                    +   '</div>'
+                    + '</div>'
+                    + (optsRows ? '<div class="gc-reward-opts">' + optsRows + '</div>' : '')
+                    + '</div>';
+            }).join('');
+
+            listEl.querySelectorAll('.gc-reward-card').forEach(function (card) {
+                const idx = Number(card.getAttribute('data-idx'));
+                card.querySelectorAll('.gc-opt-row').forEach(function (row) {
+                    const oIdx = Number(row.getAttribute('data-opt-idx'));
+                    const sel  = row.querySelector('.js-opt-id');
+                    if (sel && items[idx] && items[idx].options[oIdx]) {
+                        sel.value = String(items[idx].options[oIdx][0]);
+                    }
+                });
+            });
+
+            syncJson();
+        }
+
+        listEl.addEventListener('input', function (e) {
+            const card = e.target.closest('.gc-reward-card');
+            if (!card) return;
+            const idx = Number(card.getAttribute('data-idx'));
+            if (e.target.classList.contains('js-qty')) {
+                items[idx].quantity = Math.max(1, Number(e.target.value || 1));
+                syncJson();
+            } else if (e.target.classList.contains('js-opt-param')) {
+                const row = e.target.closest('.gc-opt-row');
+                const oIdx = Number(row.getAttribute('data-opt-idx'));
+                items[idx].options[oIdx][1] = Number(e.target.value || 0);
+                syncJson();
+            }
+        });
+
+        listEl.addEventListener('change', function (e) {
+            if (!e.target.classList.contains('js-opt-id')) return;
+            const card = e.target.closest('.gc-reward-card');
+            const row  = e.target.closest('.gc-opt-row');
+            if (!card || !row) return;
+            const idx  = Number(card.getAttribute('data-idx'));
+            const oIdx = Number(row.getAttribute('data-opt-idx'));
+            items[idx].options[oIdx][0] = Number(e.target.value || 0);
+            syncJson();
+        });
+
+        listEl.addEventListener('click', async function (e) {
+            const card = e.target.closest('.gc-reward-card');
+            if (!card) return;
+            const idx = Number(card.getAttribute('data-idx'));
+
+            if (e.target.classList.contains('js-del-item')) {
+                items.splice(idx, 1);
+                render();
+            } else if (e.target.classList.contains('js-add-opt')) {
+                const firstOpt = Number((optHtml.match(/value="(\d+)"/) || [0, 30])[1]);
+                items[idx].options.push([firstOpt, 0]);
+                render();
+            } else if (e.target.classList.contains('js-del-opt')) {
+                const row  = e.target.closest('.gc-opt-row');
+                const oIdx = Number(row.getAttribute('data-opt-idx'));
+                items[idx].options.splice(oIdx, 1);
+                render();
+            } else if (e.target.classList.contains('js-load-def-opt')) {
+                try {
+                    const res  = await fetch(detailBase + items[idx].id + '/detail-json', { headers: { 'Accept': 'application/json' } });
+                    const data = await res.json();
+                    if (Array.isArray(data.options) && data.options.length > 0) {
+                        items[idx].options = data.options.map(function (o) {
+                            return [Number(o.option_id || 0), Number(o.param || 0)];
+                        });
+                        render();
+                    } else {
+                        alert('Vật phẩm #' + items[idx].id + ' chưa có option mặc định.');
+                    }
+                } catch (err) {
+                    alert('Không tải được option mặc định.');
+                }
+            }
+        });
+
+        let timer = null;
+        searchEl.addEventListener('input', function () {
+            clearTimeout(timer);
+            const q = searchEl.value.trim();
+            if (!q) {
+                resultsEl.hidden = true;
+                resultsEl.innerHTML = '';
+                return;
+            }
+            timer = setTimeout(async function () {
+                try {
+                    const res  = await fetch(searchUrl + '?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } });
+                    const data = await res.json();
+                    const rows = Array.isArray(data.items) ? data.items : [];
+                    if (!rows.length) {
+                        resultsEl.innerHTML = '<div class="text-muted" style="padding: 10px; font-size: 0.82rem;">Không tìm thấy vật phẩm phù hợp.</div>';
+                        resultsEl.hidden = false;
+                        return;
+                    }
+                    resultsEl.innerHTML = rows.map(function (r) {
+                        itemMetaMap[Number(r.id)] = r;
+                        return '<button type="button" class="gc-search-item" data-id="' + esc(r.id) + '" data-name="' + esc(r.name) + '" data-icon="' + esc(r.icon_id) + '">'
+                            + '<div class="gc-icon-box"><img src="' + esc(iconUrl(r.icon_id)) + '" alt="#' + esc(r.id) + '"></div>'
+                            + '<div><div><strong>' + esc(r.name) + '</strong> <span class="text-muted tabular">(#' + esc(r.id) + ')</span></div>'
+                            + '<div class="text-muted" style="font-size: 0.75rem;">Icon #' + esc(r.icon_id) + '</div></div>'
+                            + '</button>';
+                    }).join('');
+                    resultsEl.hidden = false;
+                } catch (err) {
+                    resultsEl.hidden = true;
+                }
+            }, 220);
+        });
+
+        resultsEl.addEventListener('click', function (e) {
+            const btn = e.target.closest('.gc-search-item');
+            if (!btn) return;
+            items.push({
+                id: Number(btn.getAttribute('data-id')),
+                name: btn.getAttribute('data-name') || '',
+                icon_id: Number(btn.getAttribute('data-icon') || 0),
+                quantity: 1,
+                options: []
+            });
+            searchEl.value = '';
+            resultsEl.hidden = true;
+            render();
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.gc-search-wrap')) {
+                resultsEl.hidden = true;
+            }
+        });
+
+        toggleBtn.addEventListener('click', function () {
+            if (!jsonEl.hidden) {
+                parseFromJson();
+                render();
+            }
+            jsonEl.hidden = !jsonEl.hidden;
+            toggleBtn.textContent = jsonEl.hidden ? 'Xem / Sửa JSON' : 'Ẩn JSON';
+        });
+
+        form.addEventListener('submit', function (e) {
+            if (jsonEl.hidden) {
+                syncJson();
+            }
+            if (!items.length && jsonEl.hidden) {
+                e.preventDefault();
+                alert('Vui lòng thêm ít nhất 1 vật phẩm phần thưởng.');
+            }
+        });
+
+        render();
+    }
+
+    document.querySelectorAll('.js-gc-form').forEach(initGiftcodeForm);
+})();

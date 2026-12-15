@@ -69,7 +69,7 @@ $emailPassErr = $emailErrors['email_current_password'][0] ?? null;
                     <form
                         method="POST"
                         action="<?= url('/account/activate') ?>"
-                        onsubmit="return confirm('Xác nhận mở thành viên với giá <?= e($costFormatted) ?>?');"
+                        data-confirm="Xác nhận mở thành viên với giá <?= e($costFormatted) ?>?"
                     >
                         <?= csrf_field() ?>
                         <button type="submit" class="btn btn--primary">Mở thành viên (<?= e($costFormatted) ?>)</button>

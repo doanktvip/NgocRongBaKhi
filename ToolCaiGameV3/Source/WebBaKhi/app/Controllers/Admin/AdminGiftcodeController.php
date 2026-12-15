@@ -29,6 +29,7 @@ class AdminGiftcodeController extends Controller
 
         $this->view('admin/giftcodes/index', [
             'title'           => 'Quản lý Giftcode',
+            'scripts'         => ['js/pages/admin-giftcodes.js'],
             'giftcodes'       => $data['items'],
             'keyword'         => $keyword,
             'paginator'       => $paginator,

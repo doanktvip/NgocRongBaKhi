@@ -8,6 +8,10 @@
     <link rel="stylesheet" href="<?= asset('css/base.css') ?>">
     <link rel="stylesheet" href="<?= asset('css/components.css') ?>">
     <link rel="stylesheet" href="<?= asset('css/pages/admin.css') ?>">
+    <script src="<?= asset('js/favicon.js') ?>" data-base="<?= e(url('assets/img/')) ?>" data-count="<?= (int) config('ui.favicon_count', 7) ?>" data-interval="<?= (int) config('ui.favicon_interval_ms', 1000) ?>"></script>
+    <?php foreach ($styles ?? [] as $css): ?>
+        <link rel="stylesheet" href="<?= asset($css) ?>">
+    <?php endforeach; ?>
 </head>
 <body class="admin-body">
 <?php
@@ -78,6 +82,10 @@ $isNavActive = static function (string $prefix) use ($currentPath): bool {
     </div>
 </div>
 
+<script src="<?= asset('js/app.js') ?>" defer></script>
 <script src="<?= asset('js/confirm-modal.js') ?>"></script>
+<?php foreach ($scripts ?? [] as $js): ?>
+    <script src="<?= asset($js) ?>" defer></script>
+<?php endforeach; ?>
 </body>
 </html>

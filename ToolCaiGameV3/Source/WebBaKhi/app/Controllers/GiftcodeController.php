@@ -13,9 +13,10 @@ class GiftcodeController extends Controller
         $giftcodes = GiftcodeRepository::getPublicActive();
 
         $this->view('giftcode/index', [
-            'title'     => 'Giftcode - ' . setting('ServerName', config('brand.name', 'Ngọc Rồng Bá Khí')),
+            'title'     => 'Giftcode',
             'giftcodes' => $giftcodes,
             'styles'    => ['css/pages/giftcode.css'],
+            'scripts'   => ['js/pages/giftcode.js'],
         ]);
     }
 

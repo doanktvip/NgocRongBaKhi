@@ -350,6 +350,7 @@ class AuthController extends Controller
             'title'  => 'Chờ xác nhận email',
             'email'  => (string) $watch['email'],
             'styles' => ['css/pages/auth.css'],
+            'scripts' => ['js/pages/forgot-waiting.js'],
         ]);
     }
 

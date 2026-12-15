@@ -108,6 +108,7 @@ class ForumController extends Controller
             'isAdmin' => $user !== null && (int) ($user['is_admin'] ?? 0) === 1,
             'isOwner' => $user !== null && (int) $user['id'] === (int) $post['account_id'],
             'styles' => ['css/pages/forum.css'],
+            'scripts' => ['js/pages/forum-show.js'],
         ]);
     }
 
