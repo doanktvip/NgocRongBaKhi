@@ -138,7 +138,7 @@ public class UseItem {
                             if (item.isNotNullItem()) {
                                 if (item.template.type == 23) {
                                     InventoryPresenter.gI().sendItemConfirmDialog(player, type, where, index, "Bạn chắc chắn học " + item.template.name + "?");
-                                } else if (item.template.id == ConstItem.RUONG_GO) {
+                                } else if (item.template.id == 570) {
                                     long lastReward = player.woodChest != null ? player.woodChest.lastTimeReward : 0L;
                                     if (!Util.isAfterMidnight(lastReward)) {
                                         Service.gI().sendThongBao(player, "Hãy chờ đến ngày mai");
@@ -170,7 +170,7 @@ public class UseItem {
                         Item item = (where == 0)
                                 ? player.inventory.body.get(index)
                                 : player.inventory.itemsBag.get(index);
-                        if (item.isNotNullItem() && item.template.id == ConstItem.RUONG_GO) {
+                        if (item.isNotNullItem() && item.template.id == 570) {
                             Service.gI().sendThongBao(player, "Không thể bỏ vật phẩm này.");
                             return;
                         }
@@ -206,7 +206,7 @@ public class UseItem {
         if (pl == null || item == null || !item.isNotNullItem()) {
             return;
         }
-        if (item.template.id == ConstItem.RUONG_GO) {
+        if (item.template.id == 570) {
             long lastReward = pl.woodChest != null ? pl.woodChest.lastTimeReward : 0L;
             if (!Util.isAfterMidnight(lastReward)) {
                 Service.gI().sendThongBao(pl, "Hãy chờ đến ngày mai");

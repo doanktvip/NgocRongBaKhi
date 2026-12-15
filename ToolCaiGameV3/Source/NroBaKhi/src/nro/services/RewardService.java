@@ -689,7 +689,7 @@ public class RewardService {
      * Tạo đối tượng Item Thần Linh hoàn chỉnh (Cấp độ ConstItem.DAU_THAN_CAP_1_13 = 13).
      */
     public Item randItemDoThanLinh() {
-        return randItemDoCap(ConstItem.DAU_THAN_CAP_1_13);
+        return randItemDoCap(13);
     }
 
 }

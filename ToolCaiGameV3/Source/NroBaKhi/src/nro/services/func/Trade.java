@@ -117,7 +117,7 @@ public class Trade {
                 if (item == null || !item.isNotNullItem()) {
                     return;
                 }
-                if (item.template.id == ConstItem.RUONG_GO) {
+                if (item.template.id == 570) {
                     Service.gI().sendThongBao(pl, "Không thể giao dịch Rương Gỗ");
                     return;
                 }

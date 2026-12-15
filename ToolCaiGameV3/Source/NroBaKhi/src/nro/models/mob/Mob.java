@@ -703,8 +703,8 @@ public class Mob {
         }
         if (MapService.gI().isMapDoanhTrai(mapid)) {
             int cardId = switch (this.tempId) {
-                case ConstMob.LINH_DOC_NHAN -> ConstItem.MANH_LINH_DOC_NHAN;
-                case ConstMob.LINH_DOC_NHAN2 -> ConstItem.MANH_LINH_DOC_NHAN_838;
+                case ConstMob.LINH_DOC_NHAN -> ConstItem.MANH_LINH_HEO_RUNG;
+                case ConstMob.LINH_DOC_NHAN2 -> ConstItem.MANH_LINH_DOC_NHAN;
                 case ConstMob.SOI_XAM -> ConstItem.MANH_SOI_XAM;
                 default -> -1;
             };

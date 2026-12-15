@@ -268,12 +268,12 @@ public class RedRibbonHQ extends AbstractClanDungeon {
         }
         int numLinh1 = Util.nextInt(2, 5);
         for (int i = 0; i < numLinh1; i++) {
-            dropSingleCardFragment(ConstItem.MANH_LINH_DOC_NHAN);
+            dropSingleCardFragment(ConstItem.MANH_LINH_HEO_RUNG);
         }
 
         int numLinh2 = Util.nextInt(2, 5);
         for (int i = 0; i < numLinh2; i++) {
-            dropSingleCardFragment(ConstItem.MANH_LINH_DOC_NHAN_838);
+            dropSingleCardFragment(ConstItem.MANH_LINH_DOC_NHAN);
         }
 
         int numSoi = Util.nextInt(2, 5);

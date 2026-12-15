@@ -196,7 +196,7 @@ public class DropItem {
          * Rơi trang bị Thần Linh (Cấp độ ConstItem.DAU_THAN_CAP_1_13 = 13).
          */
         public DropBuilder thanLinh() {
-            return equipment(ConstItem.DAU_THAN_CAP_1_13);
+            return equipment(13);
         }
 
         /**
@@ -526,7 +526,7 @@ public class DropItem {
          * Rơi trang bị Thần Linh (Cấp độ ConstItem.DAU_THAN_CAP_1_13 = 13).
          */
         public PickOneBuilder thanLinh() {
-            return equipment(ConstItem.DAU_THAN_CAP_1_13);
+            return equipment(13);
         }
 
         public PickOneBuilder equipment(int minLevel, int maxLevel) {
