@@ -13,7 +13,19 @@
     function closeModal() {
         backdrop.hidden = true;
         pendingForm = null;
+        cancelBtn.hidden = false;
+        okBtn.textContent = 'Xác nhận';
     }
+
+    window.showAlertModal = function (message, title) {
+        pendingForm = null;
+        titleEl.textContent = title || 'Thông báo';
+        bodyEl.textContent = message;
+        cancelBtn.hidden = true;
+        okBtn.textContent = 'Đóng';
+        backdrop.hidden = false;
+        okBtn.focus();
+    };
 
     document.addEventListener('submit', function (e) {
         const form = e.target;
@@ -25,6 +37,8 @@
         pendingForm = form;
         titleEl.textContent = form.dataset.confirmTitle || 'Xác nhận thao tác';
         bodyEl.textContent = message;
+        cancelBtn.hidden = false;
+        okBtn.textContent = 'Xác nhận';
         backdrop.hidden = false;
         okBtn.focus();
     });

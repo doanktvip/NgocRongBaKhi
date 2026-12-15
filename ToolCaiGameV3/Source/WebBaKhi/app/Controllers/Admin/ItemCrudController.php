@@ -9,6 +9,7 @@ use App\Core\Flash;
 use App\Core\Logger;
 use App\Core\Paginator;
 use App\Core\Request;
+use App\Core\Session;
 use App\Http\Requests\StoreItemRequest;
 use App\Repositories\Admin\AdminItemRepository;
 use App\Services\GameIconService;

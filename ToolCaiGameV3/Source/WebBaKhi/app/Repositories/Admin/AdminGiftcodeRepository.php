@@ -8,20 +8,28 @@ use PDO;
 
 class AdminGiftcodeRepository
 {
-    public static function paginate(int $page, int $perPage = 15, string $keyword = ''): array
+    public static function paginate(int $page, int $perPage = 15, string $keyword = '', string $visibility = 'all'): array
     {
         $pdo = Database::getInstance();
         $page = max(1, $page);
         $perPage = max(1, min(50, $perPage));
         $offset = ($page - 1) * $perPage;
 
-        $where = '';
+        $conditions = [];
         $params = [];
         if ($keyword !== '') {
             $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $keyword);
-            $where = "WHERE code LIKE ? ESCAPE '\\\\'";
+            $conditions[] = "code LIKE ? ESCAPE '\\\\'";
             $params[] = '%' . $escaped . '%';
         }
+        if ($visibility === 'public') {
+            $conditions[] = 'is_public = 1';
+        } elseif ($visibility === 'private') {
+            $conditions[] = 'is_public = 0';
+        } elseif ($visibility === 'active') {
+            $conditions[] = 'count_left > 0 AND expired > NOW()';
+        }
+        $where = !empty($conditions) ? ('WHERE ' . implode(' AND ', $conditions)) : '';
 
         $countStmt = $pdo->prepare("SELECT COUNT(*) FROM giftcode {$where}");
         $countStmt->execute($params);
@@ -68,6 +76,60 @@ class AdminGiftcodeRepository
 
         return (int) $pdo->lastInsertId();
     }
+
+    /**
+     * @param string[] $codes
+     * @return string[]
+     */
+    public static function getExistingCodes(array $codes): array
+    {
+        if (empty($codes)) {
+            return [];
+        }
+        $pdo = Database::getInstance();
+        $placeholders = implode(',', array_fill(0, count($codes), '?'));
+        $stmt = $pdo->prepare("SELECT code FROM giftcode WHERE code IN ({$placeholders})");
+        $stmt->execute(array_values($codes));
+
+        return $stmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
+    }
+
+    /**
+     * @param string[] $codes
+     */
+    public static function createBatch(array $codes, string $detailJson, string $expired): int
+    {
+        if (empty($codes)) {
+            return 0;
+        }
+        $pdo = Database::getInstance();
+        $pdo->beginTransaction();
+        try {
+            $rowPlaceholders = implode(', ', array_fill(0, count($codes), '(?, 1, ?, NOW(), ?, 0)'));
+            $stmt = $pdo->prepare(
+                "INSERT INTO giftcode (code, count_left, detail, datecreate, expired, is_public)
+                 VALUES {$rowPlaceholders}"
+            );
+            $params = [];
+            foreach ($codes as $code) {
+                $params[] = $code;
+                $params[] = $detailJson;
+                $params[] = $expired;
+            }
+            $stmt->execute($params);
+            $count = $stmt->rowCount();
+            $pdo->commit();
+            self::clearPublicCache();
+
+            return $count;
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
+
 
     public static function update(int $id, int $countLeft, string $detailJson, string $expired, int $isPublic = 0): bool
     {

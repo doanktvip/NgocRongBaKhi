@@ -1,21 +1,67 @@
 <?php
 $optionTemplates = $optionTemplates ?? [];
 $itemMetaMap     = $itemMetaMap ?? [];
+$batchCodes      = $batchCodes ?? [];
+$visibility      = $visibility ?? 'all';
 $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
 ?>
+<?php if (!empty($batchCodes)): ?>
+<div class="card gc-batch-result" style="margin-bottom: 18px;">
+    <div class="gc-batch-result__head">
+        <div>
+            <h2 class="card__title" style="margin: 0;">Đã tạo <?= count($batchCodes) ?> Giftcode riêng (dùng 1 lần)</h2>
+            <p class="text-muted" style="margin: 4px 0 0; font-size: 0.84rem;">Sao chép hoặc tải file ngay — danh sách này chỉ hiển thị một lần sau khi tạo.</p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn--primary js-copy-batch">Sao chép tất cả</button>
+            <button type="button" class="btn btn--ghost js-download-batch">Tải file .txt</button>
+        </div>
+    </div>
+    <textarea id="gc-batch-output" class="form-input gc-batch-result__box" rows="6" readonly><?= e(implode("\n", $batchCodes)) ?></textarea>
+</div>
+<?php endif; ?>
+
 <div class="card" style="margin-bottom: 18px;">
-    <h2 class="card__title">Tạo Giftcode mới</h2>
-    <form method="POST" action="<?= e(url('/admin/giftcodes')) ?>" class="stack stack--sm js-gc-form">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;">
+        <h2 class="card__title" style="margin: 0;">Tạo Giftcode mới</h2>
+        <div class="gc-mode-tabs" role="tablist">
+            <button type="button" class="gc-mode-tab is-active js-gc-mode-btn" data-mode="single">Tạo 1 mã</button>
+            <button type="button" class="gc-mode-tab js-gc-mode-btn" data-mode="batch">Tạo lô riêng (1 lần)</button>
+        </div>
+    </div>
+    <form method="POST"
+          action="<?= e(url('/admin/giftcodes')) ?>"
+          data-single-action="<?= e(url('/admin/giftcodes')) ?>"
+          data-batch-action="<?= e(url('/admin/giftcodes/batch')) ?>"
+          class="stack stack--sm js-gc-form js-gc-create-form">
         <?= \App\Core\Csrf::field() ?>
         <div class="grid grid--3" style="gap: 12px;">
-            <div class="form-group">
+            <div class="form-group js-single-only">
                 <label class="form-label" for="gc-code">Mã Giftcode</label>
                 <input id="gc-code" class="form-input" type="text" name="code" required minlength="3" maxlength="50" placeholder="VD: BAKHI2026">
             </div>
-            <div class="form-group">
+            <div class="form-group js-single-only">
                 <label class="form-label" for="gc-count">Số lượt sử dụng</label>
                 <input id="gc-count" class="form-input" type="number" name="count_left" min="0" required value="100">
             </div>
+
+            <div class="form-group js-batch-only" hidden>
+                <label class="form-label" for="gc-prefix">Tiền tố (Prefix)</label>
+                <input id="gc-prefix" class="form-input" type="text" name="prefix" maxlength="20" value="BK-" placeholder="VD: VIP-" disabled>
+            </div>
+            <div class="form-group js-batch-only" hidden>
+                <label class="form-label" for="gc-qty">Số lượng mã (1–200) &amp; độ dài</label>
+                <div style="display: flex; gap: 8px;">
+                    <input id="gc-qty" class="form-input" type="number" name="quantity" min="1" max="200" value="20" disabled title="Số lượng mã cần tạo">
+                    <select id="gc-rand-len" class="form-input" name="random_length" disabled style="max-width: 110px;" title="Độ dài phần ngẫu nhiên">
+                        <option value="6">6 ký tự</option>
+                        <option value="8" selected>8 ký tự</option>
+                        <option value="10">10 ký tự</option>
+                        <option value="12">12 ký tự</option>
+                    </select>
+                </div>
+            </div>
+
             <div class="form-group">
                 <label class="form-label" for="gc-expired">Hết hạn lúc</label>
                 <input id="gc-expired" class="form-input js-exp-input" type="datetime-local" name="expired" required value="<?= e($defaultExpired) ?>">
@@ -43,13 +89,16 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
             <textarea id="gc-detail" class="form-input js-detail-json" name="detail" rows="2" required hidden style="margin-top: 8px; font-family: monospace; font-size: 0.82rem;" placeholder='[{"id":457,"quantity":10,"options":[[30,0]]}]'></textarea>
         </div>
 
-        <label class="gc-switch">
+        <label class="gc-switch js-single-only">
             <input type="checkbox" name="is_public" value="1">
             <span class="gc-switch__track"></span>
             <span class="gc-switch__text">Hiển thị công khai trên <code>/giftcode</code></span>
         </label>
+        <p class="text-muted js-batch-only" hidden style="margin: 0; font-size: 0.84rem;">
+            Mỗi mã được sinh ra sẽ tự động đặt <strong>1 lượt sử dụng</strong> và ở chế độ <strong>Riêng tư</strong> (không hiện trên <code>/giftcode</code>).
+        </p>
         <div>
-            <button class="btn btn--primary" type="submit">Tạo Giftcode</button>
+            <button class="btn btn--primary js-gc-submit-btn" type="submit">Tạo Giftcode</button>
         </div>
     </form>
 </div>
@@ -57,7 +106,13 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
 <div class="card">
     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;">
         <h2 class="card__title" style="margin: 0;">Danh sách Giftcode</h2>
-        <form method="GET" action="<?= e(url('/admin/giftcodes')) ?>" style="display: flex; gap: 8px;">
+        <form method="GET" action="<?= e(url('/admin/giftcodes')) ?>" style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <select class="form-input js-auto-submit" name="visibility" style="width: auto;">
+                <option value="all" <?= $visibility === 'all' ? 'selected' : '' ?>>Tất cả</option>
+                <option value="public" <?= $visibility === 'public' ? 'selected' : '' ?>>Công khai</option>
+                <option value="private" <?= $visibility === 'private' ? 'selected' : '' ?>>Riêng tư</option>
+                <option value="active" <?= $visibility === 'active' ? 'selected' : '' ?>>Còn lượt &amp; hạn</option>
+            </select>
             <input class="form-input" type="search" name="q" value="<?= e($keyword ?? '') ?>" placeholder="Tìm theo mã code...">
             <button class="btn btn--ghost" type="submit">Tìm</button>
         </form>
@@ -184,7 +239,14 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
                 </div>
             <?php endforeach; ?>
         </div>
-        <?= $paginator->render(url('/admin/giftcodes' . ($keyword !== '' ? '?q=' . urlencode($keyword) : ''))) ?>
+        <?php
+        $pagParams = array_filter([
+            'q'          => ($keyword ?? '') !== '' ? $keyword : null,
+            'visibility' => ($visibility ?? 'all') !== 'all' ? $visibility : null,
+        ], static fn($v) => $v !== null);
+        $pagBase = url('/admin/giftcodes' . (!empty($pagParams) ? '?' . http_build_query($pagParams) : ''));
+        ?>
+        <?= $paginator->render($pagBase) ?>
     <?php endif; ?>
 </div>
 

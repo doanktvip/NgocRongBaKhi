@@ -112,6 +112,7 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
 
     Router::get('/giftcodes', [AdminGiftcodeController::class, 'index']);
     Router::post('/giftcodes', [AdminGiftcodeController::class, 'store'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/giftcodes/batch', [AdminGiftcodeController::class, 'storeBatch'], [RateLimitMiddleware::sensitive()]);
     Router::post('/giftcodes/{id}/update', [AdminGiftcodeController::class, 'update'], [RateLimitMiddleware::sensitive()]);
     Router::post('/giftcodes/{id}/toggle-public', [AdminGiftcodeController::class, 'togglePublic'], [RateLimitMiddleware::sensitive()]);
     Router::post('/giftcodes/{id}/delete', [AdminGiftcodeController::class, 'delete'], [RateLimitMiddleware::sensitive()]);

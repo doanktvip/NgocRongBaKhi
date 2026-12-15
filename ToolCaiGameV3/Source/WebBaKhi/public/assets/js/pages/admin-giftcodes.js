@@ -7,6 +7,14 @@
     const itemMetaMap = cfg.itemMetaMap || {};
     const optHtml     = (document.getElementById('gc-opt-template') || {}).innerHTML || '';
 
+    function notify(msg, title) {
+        if (typeof window.showAlertModal === 'function') {
+            window.showAlertModal(msg, title || 'Thông báo');
+        } else {
+            alert(msg);
+        }
+    }
+
     function esc(s) {
         return String(s == null ? '' : s)
             .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -215,10 +223,10 @@
                         });
                         render();
                     } else {
-                        alert('Vật phẩm #' + items[idx].id + ' chưa có option mặc định.');
+                        notify('Vật phẩm #' + items[idx].id + ' chưa có option mặc định.');
                     }
                 } catch (err) {
-                    alert('Không tải được option mặc định.');
+                    notify('Không tải được option mặc định.');
                 }
             }
         });
@@ -293,7 +301,7 @@
             }
             if (!items.length && jsonEl.hidden) {
                 e.preventDefault();
-                alert('Vui lòng thêm ít nhất 1 vật phẩm phần thưởng.');
+                notify('Vui lòng thêm ít nhất 1 vật phẩm phần thưởng.');
             }
         });
 
@@ -301,4 +309,74 @@
     }
 
     document.querySelectorAll('.js-gc-form').forEach(initGiftcodeForm);
+
+    // === Mode switcher (1 code vs Batch 1-use codes) & Batch Copy/Download ===
+    const createForm = document.querySelector('.js-gc-create-form');
+    const modeBtns = document.querySelectorAll('.js-gc-mode-btn');
+    if (createForm && modeBtns.length) {
+        const singleEls = createForm.querySelectorAll('.js-single-only');
+        const batchEls = createForm.querySelectorAll('.js-batch-only');
+        const submitBtn = createForm.querySelector('.js-gc-submit-btn');
+
+        const setMode = (mode) => {
+            const isBatch = mode === 'batch';
+            createForm.action = isBatch
+                ? (createForm.dataset.batchAction || '/admin/giftcodes/batch')
+                : (createForm.dataset.singleAction || '/admin/giftcodes');
+
+            modeBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.mode === mode));
+            singleEls.forEach((el) => {
+                el.hidden = isBatch;
+                el.querySelectorAll('input, select').forEach((inp) => { inp.disabled = isBatch; });
+            });
+            batchEls.forEach((el) => {
+                el.hidden = !isBatch;
+                el.querySelectorAll('input, select').forEach((inp) => { inp.disabled = !isBatch; });
+            });
+            if (submitBtn) {
+                submitBtn.textContent = isBatch ? 'Tạo lô Giftcode 1 lần' : 'Tạo Giftcode';
+            }
+        };
+
+        modeBtns.forEach((btn) => {
+            btn.addEventListener('click', () => setMode(btn.dataset.mode || 'single'));
+        });
+    }
+
+    const batchOut = document.getElementById('gc-batch-output');
+    const copyBatchBtn = document.querySelector('.js-copy-batch');
+    const dlBatchBtn = document.querySelector('.js-download-batch');
+    if (batchOut && copyBatchBtn) {
+        copyBatchBtn.addEventListener('click', () => {
+            const text = batchOut.value || '';
+            if (!text) return;
+            const done = () => {
+                const orig = copyBatchBtn.textContent;
+                copyBatchBtn.textContent = 'Đã sao chép ✓';
+                setTimeout(() => { copyBatchBtn.textContent = orig; }, 2000);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done);
+            } else {
+                batchOut.select();
+                document.execCommand('copy');
+                done();
+            }
+        });
+    }
+    if (batchOut && dlBatchBtn) {
+        dlBatchBtn.addEventListener('click', () => {
+            const text = batchOut.value || '';
+            if (!text) return;
+            const blob = new Blob([text + '\n'], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'giftcodes-' + new Date().toISOString().slice(0, 10) + '.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+    }
 })();
