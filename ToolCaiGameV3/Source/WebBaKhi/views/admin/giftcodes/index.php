@@ -47,7 +47,7 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
 
             <div class="form-group js-batch-only" hidden>
                 <label class="form-label" for="gc-prefix">Tiền tố (Prefix)</label>
-                <input id="gc-prefix" class="form-input" type="text" name="prefix" maxlength="20" value="BK-" placeholder="VD: VIP-" disabled>
+                <input id="gc-prefix" class="form-input" type="text" name="prefix" maxlength="20" placeholder="VD: VIP-" disabled>
             </div>
             <div class="form-group js-batch-only" hidden>
                 <label class="form-label" for="gc-qty">Số lượng mã (1–200) &amp; độ dài</label>

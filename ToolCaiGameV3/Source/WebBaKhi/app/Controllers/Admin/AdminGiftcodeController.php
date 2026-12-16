@@ -8,6 +8,7 @@ use App\Core\Flash;
 use App\Core\Logger;
 use App\Core\Paginator;
 use App\Core\Request;
+use App\Core\Session;
 use App\Repositories\Admin\AdminGiftcodeRepository;
 use App\Repositories\Admin\AdminItemRepository;
 use App\Services\GameServerBridge;
@@ -18,12 +19,21 @@ class AdminGiftcodeController extends Controller
 {
     public function index(): void
     {
-        $page    = max(1, (int) Request::query('page', 1));
-        $keyword = trim((string) Request::query('q', ''));
+        $page       = max(1, (int) Request::query('page', 1));
+        $keyword    = trim((string) Request::query('q', ''));
+        $visibility = (string) Request::query('visibility', 'all');
+        if (!in_array($visibility, ['all', 'public', 'private', 'active'], true)) {
+            $visibility = 'all';
+        }
         $perPage = max(1, (int) config('pagination.admin_giftcodes_per_page', 15));
 
-        $data      = AdminGiftcodeRepository::paginate($page, $perPage, $keyword);
+        $data      = AdminGiftcodeRepository::paginate($page, $perPage, $keyword, $visibility);
         $paginator = new Paginator($data['total'], $page, $perPage);
+
+        $batchCodes = Session::get('_batch_giftcodes', []);
+        if (!empty($batchCodes)) {
+            Session::remove('_batch_giftcodes');
+        }
 
         $itemMetaMap = $this->loadItemMetaMap($data['items']);
 
@@ -32,6 +42,8 @@ class AdminGiftcodeController extends Controller
             'scripts'         => ['js/pages/admin-giftcodes.js'],
             'giftcodes'       => $data['items'],
             'keyword'         => $keyword,
+            'visibility'      => $visibility,
+            'batchCodes'      => is_array($batchCodes) ? $batchCodes : [],
             'paginator'       => $paginator,
             'optionTemplates' => AdminItemRepository::getAllOptionTemplates(),
             'itemMetaMap'     => $itemMetaMap,
@@ -86,6 +98,101 @@ class AdminGiftcodeController extends Controller
         $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/giftcodes');
         Flash::success('Đã tạo Giftcode mới. (' . $sync['message'] . ')');
         $this->redirect('/admin/giftcodes');
+    }
+
+    public function storeBatch(): void
+    {
+        $prefix     = strtoupper(trim((string) Request::post('prefix', '')));
+        $quantity   = (int) Request::post('quantity', 0);
+        $randomLen  = (int) Request::post('random_length', 8);
+        $expiredIn  = trim((string) Request::post('expired', ''));
+        $detail     = trim((string) Request::post('detail', ''));
+
+        if ($prefix !== '' && !preg_match('/^[A-Z0-9_-]{1,20}$/', $prefix)) {
+            Flash::error('Tiền tố tối đa 20 ký tự, chỉ gồm chữ, số, _ hoặc -.');
+            $this->redirect('/admin/giftcodes');
+            return;
+        }
+        if ($quantity < 1 || $quantity > 200) {
+            Flash::error('Số lượng mã tạo mỗi đợt phải từ 1 đến 200.');
+            $this->redirect('/admin/giftcodes');
+            return;
+        }
+        $randomLen = max(6, min(16, $randomLen));
+
+        $expiredAt = $this->parseExpired($expiredIn);
+        if ($expiredAt === null) {
+            Flash::error('Thời gian hết hạn không hợp lệ.');
+            $this->redirect('/admin/giftcodes');
+            return;
+        }
+        if (!$this->isValidJson($detail)) {
+            Flash::error('Nội dung phần thưởng (detail) phải là chuỗi JSON hợp lệ.');
+            $this->redirect('/admin/giftcodes');
+            return;
+        }
+
+        $codes = $this->generateUniqueCodes($prefix, $quantity, $randomLen);
+        if (count($codes) < $quantity) {
+            Flash::error('Không thể sinh đủ số mã không trùng. Vui lòng thử lại hoặc tăng độ dài mã.');
+            $this->redirect('/admin/giftcodes');
+            return;
+        }
+
+        $created = AdminGiftcodeRepository::createBatch($codes, $detail, $expiredAt);
+        Logger::warning('Admin tạo lô giftcode riêng 1 lần', [
+            'prefix'   => $prefix,
+            'quantity' => $created,
+            'expired'  => $expiredAt,
+            'admin'    => auth()['username'] ?? '',
+        ]);
+
+        Session::set('_batch_giftcodes', $codes);
+        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/giftcodes');
+        Flash::success('Đã tạo ' . $created . ' giftcode riêng dùng 1 lần. (' . $sync['message'] . ')');
+        $this->redirect('/admin/giftcodes?visibility=private');
+    }
+
+    /**
+     * @return string[]
+     */
+    private function generateUniqueCodes(string $prefix, int $quantity, int $randomLen): array
+    {
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $maxIdx   = strlen($alphabet) - 1;
+        $result   = [];
+        $attempts = 0;
+
+        while (count($result) < $quantity && $attempts < 10) {
+            $attempts++;
+            $need = ($quantity - count($result)) + 10;
+            $candidates = [];
+            for ($i = 0; $i < $need; $i++) {
+                $rand = '';
+                for ($j = 0; $j < $randomLen; $j++) {
+                    $rand .= $alphabet[random_int(0, $maxIdx)];
+                }
+                $code = $prefix . $rand;
+                if (!isset($result[$code])) {
+                    $candidates[$code] = $code;
+                }
+            }
+
+            if (empty($candidates)) {
+                continue;
+            }
+            $existing = array_flip(AdminGiftcodeRepository::getExistingCodes(array_values($candidates)));
+            foreach ($candidates as $code) {
+                if (!isset($existing[$code])) {
+                    $result[$code] = $code;
+                    if (count($result) >= $quantity) {
+                        break;
+                    }
+                }
+            }
+        }
+
+        return array_values($result);
     }
 
     public function update(string $id): void
