@@ -104,17 +104,42 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
 </div>
 
 <div class="card">
-    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;">
-        <h2 class="card__title" style="margin: 0;">Danh sách Giftcode</h2>
-        <form method="GET" action="<?= e(url('/admin/giftcodes')) ?>" style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <select class="form-input js-auto-submit" name="visibility" style="width: auto;">
+    <div class="gc-list-header">
+        <div>
+            <h2 class="card__title" style="margin: 0;">Danh sách Giftcode</h2>
+            <?php
+            $totalGc  = count($giftcodes ?? []);
+            $publicGc = 0;
+            $activeGc = 0;
+            $nowCheck = time();
+            foreach (($giftcodes ?? []) as $gItem) {
+                if ((int) ($gItem['is_public'] ?? 0) === 1) {
+                    $publicGc++;
+                }
+                $eTs = strtotime((string) ($gItem['expired'] ?? '')) ?: 0;
+                $eYr = $eTs > 0 ? (int) date('Y', $eTs) : 0;
+                $okTime = ($eYr >= 2099 || $eTs <= 0 || $eTs > $nowCheck);
+                if ($okTime && (int) ($gItem['count_left'] ?? 0) > 0) {
+                    $activeGc++;
+                }
+            }
+            ?>
+            <div class="gc-stats-inline">
+                <span>Đang hiển thị: <strong><?= $totalGc ?></strong></span>
+                <span>Công khai: <strong><?= $publicGc ?></strong></span>
+                <span>Còn hiệu lực: <strong><?= $activeGc ?></strong></span>
+            </div>
+        </div>
+
+        <form method="GET" action="<?= e(url('/admin/giftcodes')) ?>" class="gc-filter-bar">
+            <select class="form-input js-auto-submit" name="visibility">
                 <option value="all" <?= $visibility === 'all' ? 'selected' : '' ?>>Tất cả</option>
                 <option value="public" <?= $visibility === 'public' ? 'selected' : '' ?>>Công khai</option>
                 <option value="private" <?= $visibility === 'private' ? 'selected' : '' ?>>Riêng tư</option>
                 <option value="active" <?= $visibility === 'active' ? 'selected' : '' ?>>Còn lượt &amp; hạn</option>
             </select>
-            <input class="form-input" type="search" name="q" value="<?= e($keyword ?? '') ?>" placeholder="Tìm theo mã code...">
-            <button class="btn btn--ghost" type="submit">Tìm</button>
+            <input class="form-input gc-filter-bar__search" type="search" name="q" value="<?= e($keyword ?? '') ?>" placeholder="Tìm theo mã code...">
+            <button class="btn btn--primary" type="submit">Tìm</button>
         </form>
     </div>
 
@@ -135,10 +160,12 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
                 $rewards     = is_array($rewards) ? $rewards : [];
                 $isPub       = (int) ($gc['is_public'] ?? 0) === 1;
                 ?>
-                <div class="js-gc-item" style="border: 1px solid var(--border); border-radius: 10px; padding: 14px;">
-                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
-                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                            <strong>#<?= (int) $gc['id'] ?> &mdash; <code><?= e((string) $gc['code']) ?></code></strong>
+                <div class="js-gc-item">
+                    <div class="gc-item-top">
+                        <div class="gc-item-meta">
+                            <span class="gc-id-tag">#<?= (int) $gc['id'] ?></span>
+                            <code class="gc-code-pill"><?= e((string) $gc['code']) ?></code>
+                            <button type="button" class="gc-mini-copy js-copy-single" data-code="<?= e((string) $gc['code']) ?>" title="Copy mã">Copy</button>
                             <?php if ($isExpired): ?>
                                 <span class="badge badge--orange">Hết hạn</span>
                             <?php elseif ($isOut): ?>
@@ -153,24 +180,24 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
                             <?php endif; ?>
                             <span class="text-muted" style="font-size: 0.8rem;">Tạo: <?= e((string) $gc['datecreate']) ?></span>
                         </div>
-                        <div style="display: flex; align-items: center; gap: 6px;">
+                        <div class="gc-item-actions">
                             <form method="POST" action="<?= e(url('/admin/giftcodes/' . (int) $gc['id'] . '/toggle-public')) ?>">
                                 <?= \App\Core\Csrf::field() ?>
                                 <button class="gc-pub-btn <?= $isPub ? 'is-on' : '' ?>" type="submit" title="Bấm để đổi trạng thái hiển thị trên /giftcode">
                                     <?= $isPub ? 'Đang công khai' : 'Đang ẩn' ?>
                                 </button>
                             </form>
-                            <button type="button" class="btn btn--ghost js-toggle-edit" style="padding: 4px 10px; font-size: 0.8rem;">Sửa</button>
+                            <button type="button" class="btn btn--ghost js-toggle-edit" style="padding: 4px 10px; font-size: 0.8rem; height: 32px;">Sửa</button>
                             <form method="POST" action="<?= e(url('/admin/giftcodes/' . (int) $gc['id'] . '/delete')) ?>" data-confirm="Xóa Giftcode <?= e((string) $gc['code']) ?>?">
                                 <?= \App\Core\Csrf::field() ?>
-                                <button class="btn btn--danger" type="submit" style="padding: 4px 10px; font-size: 0.8rem;">Xóa</button>
+                                <button class="btn btn--danger" type="submit" style="padding: 4px 10px; font-size: 0.8rem; height: 32px;">Xóa</button>
                             </form>
                         </div>
                     </div>
 
                     <?php if (!empty($rewards)): ?>
                         <div class="gc-preview-chips">
-                            <?php foreach ($rewards as $rw): ?>
+                            <?php foreach (array_slice($rewards, 0, 5) as $rw): ?>
                                 <?php
                                 $rid   = (int) ($rw['id'] ?? -1);
                                 $qty   = (int) ($rw['quantity'] ?? 1);
@@ -189,6 +216,9 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
                                     <?php endif; ?>
                                 </div>
                             <?php endforeach; ?>
+                            <?php if (count($rewards) > 5): ?>
+                                <span class="gc-chip-more">+<?= count($rewards) - 5 ?> vật phẩm khác</span>
+                            <?php endif; ?>
                         </div>
                     <?php endif; ?>
 
@@ -255,7 +285,6 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
         <option value="<?= (int) $tpl['id'] ?>">#<?= (int) $tpl['id'] ?> &mdash; <?= e((string) $tpl['name']) ?></option>
     <?php endforeach; ?>
 </template>
-
 
 <script type="application/json" id="giftcodes-page-config"><?= json_encode([
     'searchUrl'   => url('/admin/items/search'),

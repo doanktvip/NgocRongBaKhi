@@ -2,10 +2,12 @@
     const cfgEl       = document.getElementById('giftcodes-page-config');
     const cfg         = cfgEl ? JSON.parse(cfgEl.textContent || '{}') : {};
     const searchUrl   = cfg.searchUrl || '/admin/items/search';
-    const iconBase    = cfg.iconBase || '/admin/items/icon/x2/';
+    const iconBase    = cfg.iconBase || '/admin/items/icon/x4/';
     const detailBase  = cfg.detailBase || '/admin/items/';
     const itemMetaMap = cfg.itemMetaMap || {};
     const optHtml     = (document.getElementById('gc-opt-template') || {}).innerHTML || '';
+
+    const MODE_STORAGE_KEY = 'admin_giftcode_create_mode';
 
     function notify(msg, title) {
         if (typeof window.showAlertModal === 'function') {
@@ -74,6 +76,8 @@
         });
 
         let items = [];
+        let lastSearchRows = [];
+
         function parseFromJson() {
             try {
                 const parsed = JSON.parse(jsonEl.value || '[]');
@@ -111,6 +115,22 @@
             jsonEl.value = JSON.stringify(payload);
         }
 
+        function addOrIncrementItem(itemObj) {
+            const id = Number(itemObj.id);
+            const existing = items.find(function (it) { return Number(it.id) === id; });
+            if (existing) {
+                existing.quantity = Math.max(1, Number(existing.quantity || 1)) + 1;
+            } else {
+                items.push({
+                    id: id,
+                    name: String(itemObj.name || ('Item #' + id)),
+                    icon_id: Number(itemObj.icon_id || 0),
+                    quantity: 1,
+                    options: []
+                });
+            }
+        }
+
         function buildOptSelect(selectedId) {
             const sel = document.createElement('select');
             sel.className = 'form-input js-opt-id';
@@ -118,6 +138,49 @@
             sel.innerHTML = optHtml;
             sel.value = String(selectedId);
             return sel.outerHTML;
+        }
+
+        function updateDropdownStates() {
+            const qtyMap = {};
+            items.forEach(function (it) {
+                qtyMap[Number(it.id)] = Number(it.quantity || 1);
+            });
+            resultsEl.querySelectorAll('.gc-search-item').forEach(function (btn) {
+                const rid = Number(btn.getAttribute('data-id'));
+                const q = qtyMap[rid] || 0;
+                btn.classList.toggle('is-picked', q > 0);
+                const badge = btn.querySelector('.js-pick-badge');
+                if (badge) {
+                    badge.className = 'js-pick-badge ' + (q > 0 ? 'gc-search-picked' : 'gc-search-add');
+                    badge.innerHTML = q > 0 ? ('✓ &times;' + q) : '+';
+                }
+            });
+        }
+
+        function renderSearchDropdown() {
+            if (!lastSearchRows.length) return;
+            const qtyMap = {};
+            items.forEach(function (it) {
+                qtyMap[Number(it.id)] = Number(it.quantity || 1);
+            });
+
+            resultsEl.innerHTML = lastSearchRows.map(function (r) {
+                const rid = Number(r.id);
+                const selectedQty = qtyMap[rid] || 0;
+                const badge = selectedQty > 0
+                    ? '<span class="js-pick-badge gc-search-picked">✓ &times;' + selectedQty + '</span>'
+                    : '<span class="js-pick-badge gc-search-add">+</span>';
+
+                return '<button type="button" class="gc-search-item' + (selectedQty > 0 ? ' is-picked' : '') + '"'
+                    + ' data-id="' + esc(r.id) + '" data-name="' + esc(r.name) + '" data-icon="' + esc(r.icon_id) + '">'
+                    + '<div class="gc-icon-box"><img src="' + esc(iconUrl(r.icon_id)) + '" alt="#' + esc(r.id) + '"></div>'
+                    + '<div class="gc-search-item__info">'
+                    +   '<div class="gc-search-item__name"><strong>' + esc(r.name) + '</strong> <span class="text-muted tabular">(#' + esc(r.id) + ')</span></div>'
+                    +   '<div class="text-muted" style="font-size: 0.74rem;">Icon #' + esc(r.icon_id) + '</div>'
+                    + '</div>'
+                    + badge
+                    + '</button>';
+            }).join('');
         }
 
         function render() {
@@ -167,6 +230,9 @@
                 });
             });
 
+            if (!resultsEl.hidden) {
+                updateDropdownStates();
+            }
             syncJson();
         }
 
@@ -177,6 +243,9 @@
             if (e.target.classList.contains('js-qty')) {
                 items[idx].quantity = Math.max(1, Number(e.target.value || 1));
                 syncJson();
+                if (!resultsEl.hidden) {
+                    updateDropdownStates();
+                }
             } else if (e.target.classList.contains('js-opt-param')) {
                 const row = e.target.closest('.gc-opt-row');
                 const oIdx = Number(row.getAttribute('data-opt-idx'));
@@ -236,6 +305,7 @@
             clearTimeout(timer);
             const q = searchEl.value.trim();
             if (!q) {
+                lastSearchRows = [];
                 resultsEl.hidden = true;
                 resultsEl.innerHTML = '';
                 return;
@@ -245,19 +315,14 @@
                     const res  = await fetch(searchUrl + '?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } });
                     const data = await res.json();
                     const rows = Array.isArray(data.items) ? data.items : [];
+                    lastSearchRows = rows;
                     if (!rows.length) {
-                        resultsEl.innerHTML = '<div class="text-muted" style="padding: 10px; font-size: 0.82rem;">Không tìm thấy vật phẩm phù hợp.</div>';
+                        resultsEl.innerHTML = '<div class="text-muted gc-search-empty">Không tìm thấy vật phẩm phù hợp.</div>';
                         resultsEl.hidden = false;
                         return;
                     }
-                    resultsEl.innerHTML = rows.map(function (r) {
-                        itemMetaMap[Number(r.id)] = r;
-                        return '<button type="button" class="gc-search-item" data-id="' + esc(r.id) + '" data-name="' + esc(r.name) + '" data-icon="' + esc(r.icon_id) + '">'
-                            + '<div class="gc-icon-box"><img src="' + esc(iconUrl(r.icon_id)) + '" alt="#' + esc(r.id) + '"></div>'
-                            + '<div><div><strong>' + esc(r.name) + '</strong> <span class="text-muted tabular">(#' + esc(r.id) + ')</span></div>'
-                            + '<div class="text-muted" style="font-size: 0.75rem;">Icon #' + esc(r.icon_id) + '</div></div>'
-                            + '</button>';
-                    }).join('');
+                    rows.forEach(function (r) { itemMetaMap[Number(r.id)] = r; });
+                    renderSearchDropdown();
                     resultsEl.hidden = false;
                 } catch (err) {
                     resultsEl.hidden = true;
@@ -265,23 +330,34 @@
             }, 220);
         });
 
+        searchEl.addEventListener('focus', function () {
+            if (searchEl.value.trim() && lastSearchRows.length) {
+                updateDropdownStates();
+                resultsEl.hidden = false;
+            }
+        });
+
+        searchEl.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                resultsEl.hidden = true;
+                searchEl.blur();
+            }
+        });
+
         resultsEl.addEventListener('click', function (e) {
+            e.stopPropagation();
             const btn = e.target.closest('.gc-search-item');
             if (!btn) return;
-            items.push({
+            addOrIncrementItem({
                 id: Number(btn.getAttribute('data-id')),
                 name: btn.getAttribute('data-name') || '',
-                icon_id: Number(btn.getAttribute('data-icon') || 0),
-                quantity: 1,
-                options: []
+                icon_id: Number(btn.getAttribute('data-icon') || 0)
             });
-            searchEl.value = '';
-            resultsEl.hidden = true;
             render();
         });
 
         document.addEventListener('click', function (e) {
-            if (!e.target.closest('.gc-search-wrap')) {
+            if (e.target instanceof Element && !e.target.closest('.gc-search-wrap')) {
                 resultsEl.hidden = true;
             }
         });
@@ -310,15 +386,16 @@
 
     document.querySelectorAll('.js-gc-form').forEach(initGiftcodeForm);
 
-    // === Mode switcher (1 code vs Batch 1-use codes) & Batch Copy/Download ===
+    // === Mode switcher (1 code vs Batch 1-use codes) + Nhớ tab khi reload ===
     const createForm = document.querySelector('.js-gc-create-form');
     const modeBtns = document.querySelectorAll('.js-gc-mode-btn');
+
     if (createForm && modeBtns.length) {
         const singleEls = createForm.querySelectorAll('.js-single-only');
         const batchEls = createForm.querySelectorAll('.js-batch-only');
         const submitBtn = createForm.querySelector('.js-gc-submit-btn');
 
-        const setMode = (mode) => {
+        const setMode = (mode, persist = true) => {
             const isBatch = mode === 'batch';
             createForm.action = isBatch
                 ? (createForm.dataset.batchAction || '/admin/giftcodes/batch')
@@ -336,12 +413,52 @@
             if (submitBtn) {
                 submitBtn.textContent = isBatch ? 'Tạo lô Giftcode 1 lần' : 'Tạo Giftcode';
             }
+            if (persist) {
+                try {
+                    localStorage.setItem(MODE_STORAGE_KEY, isBatch ? 'batch' : 'single');
+                } catch (_) {}
+            }
         };
 
         modeBtns.forEach((btn) => {
-            btn.addEventListener('click', () => setMode(btn.dataset.mode || 'single'));
+            btn.addEventListener('click', () => setMode(btn.dataset.mode || 'single', true));
         });
+
+        let savedMode = 'single';
+        try {
+            savedMode = localStorage.getItem(MODE_STORAGE_KEY) || 'single';
+        } catch (_) {}
+        if (document.getElementById('gc-batch-output')) {
+            savedMode = 'batch';
+        }
+        setMode(savedMode === 'batch' ? 'batch' : 'single', false);
     }
+
+    // Copy nhanh 1 mã ở danh sách Admin
+    document.addEventListener('click', (e) => {
+        const btn = e.target instanceof Element ? e.target.closest('.js-copy-single') : null;
+        if (!btn) return;
+        const code = btn.getAttribute('data-code') || '';
+        if (!code) return;
+        const done = () => {
+            const orig = btn.textContent;
+            btn.textContent = 'Đã copy ✓';
+            setTimeout(() => { btn.textContent = orig; }, 1500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(done);
+        } else {
+            const ta = document.createElement('textarea');
+            ta.value = code;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+        }
+    });
 
     const batchOut = document.getElementById('gc-batch-output');
     const copyBatchBtn = document.querySelector('.js-copy-batch');

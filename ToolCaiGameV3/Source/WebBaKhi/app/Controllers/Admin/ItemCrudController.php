@@ -242,7 +242,7 @@ class ItemCrudController extends Controller
     {
         Session::close();
         $q = trim((string) Request::query('q', ''));
-        $this->json(['items' => AdminItemRepository::searchQuick($q, 20)]);
+        $this->json(['items' => AdminItemRepository::searchQuick($q, 120)]);
     }
 
     public function detailJson(string $id): void

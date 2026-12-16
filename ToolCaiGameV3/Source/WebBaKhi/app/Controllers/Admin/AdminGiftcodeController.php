@@ -102,14 +102,14 @@ class AdminGiftcodeController extends Controller
 
     public function storeBatch(): void
     {
-        $prefix     = strtoupper(trim((string) Request::post('prefix', '')));
+        $prefix     = strtolower(trim((string) Request::post('prefix', '')));
         $quantity   = (int) Request::post('quantity', 0);
         $randomLen  = (int) Request::post('random_length', 8);
         $expiredIn  = trim((string) Request::post('expired', ''));
         $detail     = trim((string) Request::post('detail', ''));
 
-        if ($prefix !== '' && !preg_match('/^[A-Z0-9_-]{1,20}$/', $prefix)) {
-            Flash::error('Tiền tố tối đa 20 ký tự, chỉ gồm chữ, số, _ hoặc -.');
+        if ($prefix !== '' && !preg_match('/^[a-z0-9_-]{1,20}$/', $prefix)) {
+            Flash::error('Tiền tố tối đa 20 ký tự, chỉ gồm chữ thường, số, _ hoặc -.');
             $this->redirect('/admin/giftcodes');
             return;
         }
@@ -158,7 +158,7 @@ class AdminGiftcodeController extends Controller
      */
     private function generateUniqueCodes(string $prefix, int $quantity, int $randomLen): array
     {
-        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
         $maxIdx   = strlen($alphabet) - 1;
         $result   = [];
         $attempts = 0;
@@ -173,18 +173,22 @@ class AdminGiftcodeController extends Controller
                     $rand .= $alphabet[random_int(0, $maxIdx)];
                 }
                 $code = $prefix . $rand;
-                if (!isset($result[$code])) {
-                    $candidates[$code] = $code;
+                $key  = strtolower($code);
+                if (!isset($result[$key])) {
+                    $candidates[$key] = $code;
                 }
             }
 
             if (empty($candidates)) {
                 continue;
             }
-            $existing = array_flip(AdminGiftcodeRepository::getExistingCodes(array_values($candidates)));
-            foreach ($candidates as $code) {
-                if (!isset($existing[$code])) {
-                    $result[$code] = $code;
+
+            $existingRows = AdminGiftcodeRepository::getExistingCodes(array_values($candidates));
+            $existingMap  = array_flip(array_map('strtolower', $existingRows));
+
+            foreach ($candidates as $key => $code) {
+                if (!isset($existingMap[$key])) {
+                    $result[$key] = $code;
                     if (count($result) >= $quantity) {
                         break;
                     }

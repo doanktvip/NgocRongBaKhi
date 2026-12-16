@@ -412,10 +412,10 @@ class AdminItemRepository
         return $stmt->rowCount() > 0;
     }
 
-    public static function searchQuick(string $keyword, int $limit = 20): array
+    public static function searchQuick(string $keyword, int $limit = 120): array
     {
         $pdo = Database::getInstance();
-        $limit = max(1, min(50, $limit));
+        $limit = max(1, min(200, $limit));
         $keyword = trim($keyword);
 
         if ($keyword === '') {
@@ -425,31 +425,47 @@ class AdminItemRepository
             return $stmt->fetchAll() ?: [];
         }
 
-        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $keyword);
-        $like = '%' . $escaped . '%';
+        $escapeLike = static fn(string $s): string => str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $s);
+
         if (ctype_digit($keyword)) {
+            $like = '%' . $escapeLike($keyword) . '%';
             $stmt = $pdo->prepare(
                 'SELECT id, name, type, gender, icon_id
                  FROM item_template
                  WHERE id = ? OR name LIKE ? ESCAPE \'\\\\\'
-                 ORDER BY id ASC
+                 ORDER BY (id = ?) DESC, id ASC
                  LIMIT ?'
             );
             $stmt->bindValue(1, (int) $keyword, PDO::PARAM_INT);
             $stmt->bindValue(2, $like, PDO::PARAM_STR);
-            $stmt->bindValue(3, $limit, PDO::PARAM_INT);
-        } else {
-            $stmt = $pdo->prepare(
-                'SELECT id, name, type, gender, icon_id
-                 FROM item_template
-                 WHERE name LIKE ? ESCAPE \'\\\\\'
-                 ORDER BY id ASC
-                 LIMIT ?'
-            );
-            $stmt->bindValue(1, $like, PDO::PARAM_STR);
-            $stmt->bindValue(2, $limit, PDO::PARAM_INT);
+            $stmt->bindValue(3, (int) $keyword, PDO::PARAM_INT);
+            $stmt->bindValue(4, $limit, PDO::PARAM_INT);
+            $stmt->execute();
+            return $stmt->fetchAll() ?: [];
         }
 
+        $tokens = preg_split('/\s+/u', $keyword, -1, PREG_SPLIT_NO_EMPTY) ?: [$keyword];
+        $whereParts = [];
+        $params = [];
+        foreach ($tokens as $tok) {
+            $whereParts[] = 'name LIKE ? ESCAPE \'\\\\\'';
+            $params[] = '%' . $escapeLike($tok) . '%';
+        }
+
+        $prefixLike = $escapeLike($keyword) . '%';
+        $sql = 'SELECT id, name, type, gender, icon_id
+                FROM item_template
+                WHERE ' . implode(' AND ', $whereParts) . '
+                ORDER BY (name LIKE ? ESCAPE \'\\\\\') DESC, id ASC
+                LIMIT ?';
+
+        $stmt = $pdo->prepare($sql);
+        $pos = 1;
+        foreach ($params as $p) {
+            $stmt->bindValue($pos++, $p, PDO::PARAM_STR);
+        }
+        $stmt->bindValue($pos++, $prefixLike, PDO::PARAM_STR);
+        $stmt->bindValue($pos, $limit, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll() ?: [];
     }
