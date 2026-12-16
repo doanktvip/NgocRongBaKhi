@@ -474,7 +474,8 @@ class AdminItemRepository
         int $page,
         int $perPage = 30,
         string $keyword = '',
-        ?int $type = null
+        ?int $type = null,
+        string $sort = 'id_asc'
     ): array {
         $pdo = Database::getInstance();
         $page = max(1, $page);
@@ -504,6 +505,13 @@ class AdminItemRepository
 
         $where = empty($conditions) ? '' : ('WHERE ' . implode(' AND ', $conditions));
 
+        $orderBy = match ($sort) {
+            'id_desc'      => 'iot.id DESC',
+            'popular_desc' => 'item_count DESC, iot.id ASC',
+            'unused_first' => 'item_count ASC, iot.id ASC',
+            default        => 'iot.id ASC',
+        };
+
         $countStmt = $pdo->prepare("SELECT COUNT(*) FROM item_option_template iot {$where}");
         $countStmt->execute($params);
         $total = (int) $countStmt->fetchColumn();
@@ -512,7 +520,7 @@ class AdminItemRepository
                        (SELECT COUNT(*) FROM item_template_option ito WHERE ito.option_id = iot.id) AS item_count
                 FROM item_option_template iot
                 {$where}
-                ORDER BY iot.id ASC
+                ORDER BY {$orderBy}
                 LIMIT ? OFFSET ?";
         $stmt = $pdo->prepare($sql);
         $idx = 1;
@@ -527,6 +535,93 @@ class AdminItemRepository
             'items' => $stmt->fetchAll() ?: [],
             'total' => $total,
         ];
+    }
+
+    /**
+     * @return array<int, array{type: int, cnt: int}>
+     */
+    public static function getOptionTemplateTypes(): array
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->query('SELECT type, COUNT(*) AS cnt FROM item_option_template GROUP BY type ORDER BY type ASC');
+        return $stmt ? ($stmt->fetchAll() ?: []) : [];
+    }
+
+    public static function nextOptionTemplateId(): int
+    {
+        $pdo = Database::getInstance();
+        return (int) $pdo->query('SELECT COALESCE(MAX(id), -1) + 1 FROM item_option_template')->fetchColumn();
+    }
+
+    public static function findOptionTemplateById(int $id): ?array
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('SELECT id, name, type FROM item_option_template WHERE id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
+    public static function createOptionTemplate(int $id, string $name, int $type): void
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('INSERT INTO item_option_template (id, name, type) VALUES (?, ?, ?)');
+        $stmt->execute([$id, $name, $type]);
+        self::clearOptionTemplateCache();
+    }
+
+    public static function updateOptionTemplate(int $id, string $name, int $type): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('UPDATE item_option_template SET name = ?, type = ? WHERE id = ?');
+        $stmt->execute([$name, $type, $id]);
+        self::clearOptionTemplateCache();
+        return $stmt->rowCount() > 0 || self::optionTemplateExists($id);
+    }
+
+    public static function deleteOptionTemplate(int $id): string
+    {
+        $pdo = Database::getInstance();
+        $cntStmt = $pdo->prepare('SELECT COUNT(*) FROM item_template_option WHERE option_id = ?');
+        $cntStmt->execute([$id]);
+        if ((int) $cntStmt->fetchColumn() > 0) {
+            return 'in_use';
+        }
+
+        $delStmt = $pdo->prepare('DELETE FROM item_option_template WHERE id = ?');
+        $delStmt->execute([$id]);
+        if ($delStmt->rowCount() <= 0) {
+            return 'not_found';
+        }
+
+        self::clearOptionTemplateCache();
+        return 'ok';
+    }
+
+    /**
+     * @return array<int, array{id: int, name: string, icon_id: int, type: int, param: int}>
+     */
+    public static function getItemsUsingOption(int $optionId, int $limit = 60): array
+    {
+        $pdo = Database::getInstance();
+        $limit = max(1, min(200, $limit));
+        $stmt = $pdo->prepare(
+            'SELECT it.id, it.name, it.icon_id, it.type, ito.param
+             FROM item_template_option ito
+             INNER JOIN item_template it ON it.id = ito.item_id
+             WHERE ito.option_id = ?
+             ORDER BY it.id ASC
+             LIMIT ?'
+        );
+        $stmt->bindValue(1, $optionId, PDO::PARAM_INT);
+        $stmt->bindValue(2, $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll() ?: [];
+    }
+
+    public static function clearOptionTemplateCache(): void
+    {
+        (new FileCache())->forget('admin_item_option_templates');
     }
 
     /**

@@ -52,14 +52,14 @@ class AdminGiftcodeController extends Controller
 
     public function store(): void
     {
-        $code      = strtoupper(trim((string) Request::post('code', '')));
+        $code      = strtolower(trim((string) Request::post('code', '')));
         $countLeft = (int) Request::post('count_left', -1);
         $expiredIn = trim((string) Request::post('expired', ''));
         $detail    = trim((string) Request::post('detail', ''));
         $isPublic  = (int) Request::post('is_public', 0) === 1 ? 1 : 0;
 
-        if (!preg_match('/^[A-Za-z0-9_-]{3,50}$/', $code)) {
-            Flash::error('Mã Giftcode phải dài 3–50 ký tự, chỉ gồm chữ, số, _ hoặc -.');
+        if (!preg_match('/^[a-z0-9]{3,50}$/', $code)) {
+            Flash::error('Mã Giftcode phải dài 3–50 ký tự, chỉ gồm chữ thường (a-z) và số (0-9), không dấu, không ký tự đặc biệt.');
             $this->redirect('/admin/giftcodes');
             return;
         }
@@ -108,8 +108,8 @@ class AdminGiftcodeController extends Controller
         $expiredIn  = trim((string) Request::post('expired', ''));
         $detail     = trim((string) Request::post('detail', ''));
 
-        if ($prefix !== '' && !preg_match('/^[a-z0-9_-]{1,20}$/', $prefix)) {
-            Flash::error('Tiền tố tối đa 20 ký tự, chỉ gồm chữ thường, số, _ hoặc -.');
+        if ($prefix !== '' && !preg_match('/^[a-z0-9]{1,20}$/', $prefix)) {
+            Flash::error('Tiền tố tối đa 20 ký tự, chỉ gồm chữ thường (a-z) và số (0-9), không dấu, không ký tự đặc biệt.');
             $this->redirect('/admin/giftcodes');
             return;
         }

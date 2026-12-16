@@ -38,7 +38,7 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
         <div class="grid grid--3" style="gap: 12px;">
             <div class="form-group js-single-only">
                 <label class="form-label" for="gc-code">Mã Giftcode</label>
-                <input id="gc-code" class="form-input" type="text" name="code" required minlength="3" maxlength="50" placeholder="VD: BAKHI2026">
+                <input id="gc-code" class="form-input" type="text" name="code" required minlength="3" maxlength="50" pattern="[a-z0-9]{3,50}" title="Chỉ gồm chữ thường (a-z) và số (0-9)" placeholder="vd: bakhi2026">
             </div>
             <div class="form-group js-single-only">
                 <label class="form-label" for="gc-count">Số lượt sử dụng</label>
@@ -47,7 +47,7 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
 
             <div class="form-group js-batch-only" hidden>
                 <label class="form-label" for="gc-prefix">Tiền tố (Prefix)</label>
-                <input id="gc-prefix" class="form-input" type="text" name="prefix" maxlength="20" placeholder="VD: VIP-" disabled>
+                <input id="gc-prefix" class="form-input" type="text" name="prefix" maxlength="20" pattern="[a-z0-9]{0,20}" title="Chỉ gồm chữ thường (a-z) và số (0-9)" placeholder="vd: vip2026" disabled>
             </div>
             <div class="form-group js-batch-only" hidden>
                 <label class="form-label" for="gc-qty">Số lượng mã (1–200) &amp; độ dài</label>

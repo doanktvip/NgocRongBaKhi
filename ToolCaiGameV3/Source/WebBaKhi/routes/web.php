@@ -141,6 +141,10 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::post('/items/{id}/options/{optId}/update', [ItemOptionController::class, 'updateOption'], [RateLimitMiddleware::sensitive()]);
     Router::post('/items/{id}/options/{optId}/delete', [ItemOptionController::class, 'deleteOption'], [RateLimitMiddleware::sensitive()]);
     Router::get('/item-options', [ItemOptionController::class, 'optionTemplates']);
+    Router::post('/item-options', [ItemOptionController::class, 'storeTemplate'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/item-options/{id}/update', [ItemOptionController::class, 'updateTemplate'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/item-options/{id}/delete', [ItemOptionController::class, 'deleteTemplate'], [RateLimitMiddleware::sensitive()]);
+    Router::get('/item-options/{id}/items', [ItemOptionController::class, 'itemsUsingTemplate']);
 });
 
 // Diễn đàn

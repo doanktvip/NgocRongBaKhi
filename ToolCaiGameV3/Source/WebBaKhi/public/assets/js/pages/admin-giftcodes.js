@@ -2,7 +2,7 @@
     const cfgEl       = document.getElementById('giftcodes-page-config');
     const cfg         = cfgEl ? JSON.parse(cfgEl.textContent || '{}') : {};
     const searchUrl   = cfg.searchUrl || '/admin/items/search';
-    const iconBase    = cfg.iconBase || '/admin/items/icon/x4/';
+    const iconBase    = cfg.iconBase || '/admin/items/icon/x2/';
     const detailBase  = cfg.detailBase || '/admin/items/';
     const itemMetaMap = cfg.itemMetaMap || {};
     const optHtml     = (document.getElementById('gc-opt-template') || {}).innerHTML || '';
@@ -284,7 +284,7 @@
                 render();
             } else if (e.target.classList.contains('js-load-def-opt')) {
                 try {
-                    const res  = await fetch(detailBase + items[idx].id + '/detail-json', { headers: { 'Accept': 'application/json' } });
+                    const res  = await fetch(detailBase + items[idx].id + '/json', { headers: { 'Accept': 'application/json' } });
                     const data = await res.json();
                     if (Array.isArray(data.options) && data.options.length > 0) {
                         items[idx].options = data.options.map(function (o) {
@@ -385,6 +385,24 @@
     }
 
     document.querySelectorAll('.js-gc-form').forEach(initGiftcodeForm);
+
+    // === Chỉ cho phép chữ thường a-z và số 0-9 ở ô Mã Giftcode & Tiền tố ===
+    ['gc-code', 'gc-prefix'].forEach((id) => {
+        const inp = document.getElementById(id);
+        if (!inp) return;
+        inp.addEventListener('input', () => {
+            const cleaned = inp.value
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .replace(/Đ/g, 'd')
+                .toLowerCase()
+                .replace(/[^a-z0-9]/g, '');
+            if (inp.value !== cleaned) {
+                inp.value = cleaned;
+            }
+        });
+    });
 
     // === Mode switcher (1 code vs Batch 1-use codes) + Nhớ tab khi reload ===
     const createForm = document.querySelector('.js-gc-create-form');

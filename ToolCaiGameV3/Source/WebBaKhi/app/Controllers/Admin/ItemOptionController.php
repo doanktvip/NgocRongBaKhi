@@ -130,18 +130,143 @@ class ItemOptionController extends Controller
         $keyword = trim((string) Request::query('q', ''));
         $typeRaw = trim((string) Request::query('type', ''));
         $type    = ($typeRaw !== '' && ctype_digit($typeRaw)) ? (int) $typeRaw : null;
+        $sort    = (string) Request::query('sort', 'id_asc');
+        if (!in_array($sort, ['id_asc', 'id_desc', 'popular_desc', 'unused_first'], true)) {
+            $sort = 'id_asc';
+        }
 
         $perPage   = max(1, (int) config('pagination.admin_item_options_per_page', 30));
-        $data      = AdminItemRepository::paginateOptionTemplates($page, $perPage, $keyword, $type);
+        $data      = AdminItemRepository::paginateOptionTemplates($page, $perPage, $keyword, $type, $sort);
         $paginator = new Paginator($data['total'], $page, $perPage);
 
         $this->view('admin/items/options', [
             'title'     => 'Danh sách Chỉ số (Option Template)',
+            'scripts'   => ['js/pages/admin-item-options.js'],
             'options'   => $data['items'],
             'total'     => $data['total'],
+            'typeList'  => AdminItemRepository::getOptionTemplateTypes(),
+            'nextId'    => AdminItemRepository::nextOptionTemplateId(),
             'keyword'   => $keyword,
             'type'      => $type,
+            'sort'      => $sort,
             'paginator' => $paginator,
         ], 'layouts/admin');
+    }
+
+    public function storeTemplate(): void
+    {
+        $idRaw = trim((string) Request::post('id', ''));
+        $id    = ctype_digit($idRaw) ? (int) $idRaw : -1;
+        $name  = trim((string) Request::post('name', ''));
+        $type  = (int) Request::post('type', 0);
+
+        if ($id < 0) {
+            Flash::error('ID chỉ số phải là số nguyên >= 0.');
+            $this->redirect('/admin/item-options');
+            return;
+        }
+        if ($name === '' || mb_strlen($name) > 150) {
+            Flash::error('Tên hiển thị chỉ số phải dài từ 1 đến 150 ký tự.');
+            $this->redirect('/admin/item-options');
+            return;
+        }
+        if ($type < 0) {
+            Flash::error('Loại (type) phải >= 0.');
+            $this->redirect('/admin/item-options');
+            return;
+        }
+        if (AdminItemRepository::optionTemplateExists($id)) {
+            Flash::error("Option ID #{$id} đã tồn tại.");
+            $this->redirect('/admin/item-options');
+            return;
+        }
+
+        AdminItemRepository::createOptionTemplate($id, $name, $type);
+        Logger::info('Admin tạo option template mới', [
+            'id'    => $id,
+            'name'  => $name,
+            'type'  => $type,
+            'admin' => auth()['username'] ?? '',
+        ]);
+        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/item-options');
+        Flash::success("Đã thêm chỉ số #{$id}. (" . $sync['message'] . ')');
+        $this->redirect('/admin/item-options');
+    }
+
+    public function updateTemplate(string $id): void
+    {
+        $optId = ctype_digit($id) ? (int) $id : -1;
+        $name  = trim((string) Request::post('name', ''));
+        $type  = (int) Request::post('type', 0);
+
+        if ($optId < 0 || !AdminItemRepository::optionTemplateExists($optId)) {
+            Flash::error('Không tìm thấy chỉ số cần cập nhật.');
+            $this->redirect('/admin/item-options');
+            return;
+        }
+        if ($name === '' || mb_strlen($name) > 150) {
+            Flash::error('Tên hiển thị chỉ số phải dài từ 1 đến 150 ký tự.');
+            $this->redirect('/admin/item-options');
+            return;
+        }
+        if ($type < 0) {
+            Flash::error('Loại (type) phải >= 0.');
+            $this->redirect('/admin/item-options');
+            return;
+        }
+
+        AdminItemRepository::updateOptionTemplate($optId, $name, $type);
+        Logger::info('Admin cập nhật option template', [
+            'id'    => $optId,
+            'name'  => $name,
+            'type'  => $type,
+            'admin' => auth()['username'] ?? '',
+        ]);
+        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/item-options');
+        Flash::success("Đã cập nhật chỉ số #{$optId}. (" . $sync['message'] . ')');
+        $this->redirect('/admin/item-options');
+    }
+
+    public function deleteTemplate(string $id): void
+    {
+        $optId = ctype_digit($id) ? (int) $id : -1;
+        if ($optId < 0) {
+            Flash::error('ID chỉ số không hợp lệ.');
+            $this->redirect('/admin/item-options');
+            return;
+        }
+
+        $res = AdminItemRepository::deleteOptionTemplate($optId);
+        if ($res === 'in_use') {
+            Flash::error("Không thể xóa #{$optId} vì đang có vật phẩm sử dụng chỉ số này.");
+        } elseif ($res === 'not_found') {
+            Flash::error('Không tìm thấy chỉ số cần xóa.');
+        } else {
+            Logger::warning('Admin xóa option template', [
+                'id'    => $optId,
+                'admin' => auth()['username'] ?? '',
+            ]);
+            $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/item-options');
+            Flash::success("Đã xóa chỉ số #{$optId}. (" . $sync['message'] . ')');
+        }
+
+        $this->redirect('/admin/item-options');
+    }
+
+    public function itemsUsingTemplate(string $id): void
+    {
+        $optId = ctype_digit($id) ? (int) $id : -1;
+        $opt   = $optId >= 0 ? AdminItemRepository::findOptionTemplateById($optId) : null;
+        if (!$opt) {
+            $this->json(['ok' => false, 'message' => 'Không tìm thấy chỉ số.'], 404);
+            return;
+        }
+
+        $items = AdminItemRepository::getItemsUsingOption($optId, 80);
+        $this->json([
+            'ok'     => true,
+            'option' => $opt,
+            'items'  => $items,
+        ]);
     }
 }
