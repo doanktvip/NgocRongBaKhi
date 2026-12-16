@@ -19,6 +19,8 @@ public class TaskMain {
 
     public String detail;
 
+    public Integer nextTaskId = null;
+
     public List<SubTaskMain> subTasks;
 
     public long lastTime;
@@ -32,6 +34,7 @@ public class TaskMain {
         this.index = taskMain.index;
         this.name = taskMain.name;
         this.detail = taskMain.detail;
+        this.nextTaskId = taskMain.nextTaskId;
         this.subTasks = new ArrayList<>();
         for (SubTaskMain stm : taskMain.subTasks) {
             this.subTasks.add(new SubTaskMain(stm));

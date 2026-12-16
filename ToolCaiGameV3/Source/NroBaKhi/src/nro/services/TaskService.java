@@ -210,7 +210,20 @@ public class TaskService {
                 player.playerTask.taskMain = TaskService.gI().getTaskMainById(player, 7);
                 break;
             default:
-                player.playerTask.taskMain = TaskService.gI().getTaskMainById(player, player.playerTask.taskMain.id + 1);
+                Integer configuredNext = player.playerTask.taskMain.nextTaskId;
+                if (configuredNext != null && configuredNext < 0) {
+                    Service.gI().sendThongBao(player, "Bạn đã hoàn thành toàn bộ nhiệm vụ hiện tại!");
+                    return;
+                }
+                int nextId = configuredNext != null
+                        ? configuredNext
+                        : (player.playerTask.taskMain.id + 1);
+                TaskMain nextTask = TaskService.gI().getTaskMainById(player, nextId);
+                if (nextTask == null) {
+                    Service.gI().sendThongBao(player, "Bạn đã hoàn thành toàn bộ nhiệm vụ hiện tại!");
+                    return;
+                }
+                player.playerTask.taskMain = nextTask;
                 break;
         }
         if (player.playerTask.taskMain != null) {

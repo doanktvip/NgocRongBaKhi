@@ -12,6 +12,7 @@ use App\Controllers\Admin\ItemMediaController;
 use App\Controllers\Admin\ItemOptionController;
 use App\Controllers\Admin\AdminServerController;
 use App\Controllers\Admin\AdminSettingsController;
+use App\Controllers\Admin\AdminTaskController;
 use App\Controllers\Admin\AdminTransferController;
 use App\Controllers\AuthController;
 use App\Controllers\DownloadController;
@@ -141,6 +142,15 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::post('/items/{id}/options/{optId}/update', [ItemOptionController::class, 'updateOption'], [RateLimitMiddleware::sensitive()]);
     Router::post('/items/{id}/options/{optId}/delete', [ItemOptionController::class, 'deleteOption'], [RateLimitMiddleware::sensitive()]);
     Router::get('/item-options', [ItemOptionController::class, 'optionTemplates']);
+
+    Router::get('/tasks', [AdminTaskController::class, 'index']);
+    Router::post('/tasks/main', [AdminTaskController::class, 'storeMain'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/tasks/main/{id}/update', [AdminTaskController::class, 'updateMain'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/tasks/main/{id}/delete', [AdminTaskController::class, 'deleteMain'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/tasks/main/{id}/subs', [AdminTaskController::class, 'storeSub'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/tasks/subs/{id}/update', [AdminTaskController::class, 'updateSub'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/tasks/subs/{id}/delete', [AdminTaskController::class, 'deleteSub'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/tasks/subs/{id}/move', [AdminTaskController::class, 'moveSub'], [RateLimitMiddleware::sensitive()]);
     Router::post('/item-options', [ItemOptionController::class, 'storeTemplate'], [RateLimitMiddleware::sensitive()]);
     Router::post('/item-options/{id}/update', [ItemOptionController::class, 'updateTemplate'], [RateLimitMiddleware::sensitive()]);
     Router::post('/item-options/{id}/delete', [ItemOptionController::class, 'deleteTemplate'], [RateLimitMiddleware::sensitive()]);

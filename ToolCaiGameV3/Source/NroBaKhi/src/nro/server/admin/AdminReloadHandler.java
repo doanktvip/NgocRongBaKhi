@@ -10,6 +10,7 @@ import nro.repositories.EventRepository;
 import nro.repositories.ItemRepository;
 import nro.repositories.ShopRepository;
 import nro.repositories.SkillAndClassRepository;
+import nro.repositories.TaskRepository;
 import nro.server.admin.LocalAdminApi.ApiResponse;
 import nro.server.managers.GiftCodeManager;
 
@@ -79,6 +80,15 @@ public final class AdminReloadHandler {
         try (Connection con = LocalManager.getCommonConnection()) {
             int count = SkillAndClassRepository.gI().reloadNotifies(con);
             return ApiResponse.ok("RELOADED_NOTIFIES", Map.of("notifies", count));
+        } catch (Exception e) {
+            return ApiResponse.error(500, "RELOAD_FAILED: " + e.getMessage());
+        }
+    }
+
+    public static ApiResponse reloadTasks() {
+        try (Connection con = LocalManager.getCommonConnection()) {
+            TaskRepository.gI().loadMainTasks(con);
+            return ApiResponse.ok("RELOADED_TASKS", Map.of("tasks", TaskRepository.TASKS.size()));
         } catch (Exception e) {
             return ApiResponse.error(500, "RELOAD_FAILED: " + e.getMessage());
         }

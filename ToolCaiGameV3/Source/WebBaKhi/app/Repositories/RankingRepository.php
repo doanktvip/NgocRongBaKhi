@@ -63,7 +63,7 @@ class RankingRepository
     }
 
     /**
-     * Top Nhiệm vụ lọc theo server (ưu tiên người hoàn thành sớm nhất nếu cùng nhiệm vụ).
+     * Top Nhiệm vụ lọc theo server (sắp xếp theo đúng chuỗi next_task_id, ưu tiên hoàn thành sớm nhất).
      */
     public static function topTask(int $serverId, int $limit = 20): array
     {
@@ -73,14 +73,15 @@ class RankingRepository
             $bannedMap = self::getBannedAccountMap();
             $taskNames = self::getTaskNameMap();
             $subTaskNames = self::getSubTaskNameMap();
+            $orderExpr = self::buildTaskOrderSql(self::getTaskOrderMap());
 
             $pdo = Database::serverConnection($serverId);
             $fetchLimit = $limit + count($bannedMap);
             $stmt = $pdo->prepare(
-                'SELECT account_id, name, gender, firstTimeLogin, task_id, sub_task, task_time
+                "SELECT account_id, name, gender, firstTimeLogin, task_id, sub_task, task_time
                  FROM player
-                 ORDER BY task_id DESC, sub_task DESC, task_time ASC, id ASC
-                 LIMIT ?'
+                 ORDER BY {$orderExpr} DESC, sub_task DESC, task_time ASC, id ASC
+                 LIMIT ?"
             );
             $stmt->bindValue(1, $fetchLimit, PDO::PARAM_INT);
             $stmt->execute();
@@ -134,7 +135,7 @@ class RankingRepository
     }
 
     /**
-     * Top Bang hội lọc theo server và theo từng phó bản (BDKB, Khí Gas, CDRD).
+     * Top Bang hội theo Tổng lực hoặc Phó bản (BDKB, Khí Gas, Con Đường Rắn Độc).
      */
     public static function topClan(int $serverId, string $dungeon = 'power', int $limit = 20): array
     {
@@ -145,88 +146,169 @@ class RankingRepository
 
         return self::remember("clan_s{$serverId}_{$dungeon}_l{$limit}", static function () use ($serverId, $dungeon, $limit): array {
             $pdo = Database::serverConnection($serverId);
-            if ($dungeon === 'power') {
-                $sql = 'SELECT id, NAME, NAME_2, LEVEL, power_point, max_member, thongTinLeader, members, dungeon_data
-                        FROM clan
-                        ORDER BY LEVEL DESC, power_point DESC, id ASC
-                        LIMIT ?';
-            } else {
-                $levelPath = '$.' . $dungeon . '.level_done';
-                $timePath  = '$.' . $dungeon . '.time_done';
-                $sql = "SELECT id, NAME, NAME_2, LEVEL, power_point, max_member, thongTinLeader, members, dungeon_data,
+
+            try {
+                if ($dungeon === 'power') {
+                    $stmt = $pdo->prepare(
+                        'SELECT id, NAME AS name, LEVEL AS level, power_point, clan_point,
+                                img_id, members, max_member, create_time
+                         FROM clan
+                         ORDER BY LEVEL DESC, power_point DESC, id ASC
+                         LIMIT ?'
+                    );
+                } else {
+                    $levelPath = '$.' . $dungeon . '.level';
+                    $timePath = '$.' . $dungeon . '.time';
+                    $stmt = $pdo->prepare(
+                        "SELECT id, NAME AS name, LEVEL AS level, power_point, clan_point,
+                                img_id, members, max_member,
                                CAST(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(dungeon_data, '{$levelPath}')), '0') AS UNSIGNED) AS dungeon_level,
                                CAST(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(dungeon_data, '{$timePath}')), '0') AS UNSIGNED) AS dungeon_time
-                        FROM clan
+                         FROM clan
                         WHERE CAST(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(dungeon_data, '{$levelPath}')), '0') AS UNSIGNED) > 0
                         ORDER BY dungeon_level DESC,
                                  CASE WHEN dungeon_time > 0 THEN 0 ELSE 1 END ASC,
                                  dungeon_time ASC,
-                                 LEVEL DESC,
+                                 power_point DESC,
                                  id ASC
-                        LIMIT ?";
+                        LIMIT ?"
+                    );
+                }
+
+                $stmt->bindValue(1, $limit, PDO::PARAM_INT);
+                $stmt->execute();
+                $rows = $stmt->fetchAll() ?: [];
+
+                foreach ($rows as &$row) {
+                    $row['member_count'] = PlayerJsonParser::countClanMembers((string) ($row['members'] ?? ''));
+                    unset($row['members']);
+                }
+                unset($row);
+
+                return $rows;
+            } catch (Throwable $e) {
+                Logger::warning("Lỗi truy vấn topClan ({$dungeon}) server #{$serverId}: " . $e->getMessage());
+                return [];
             }
-
-            $stmt = $pdo->prepare($sql);
-            $stmt->bindValue(1, $limit, PDO::PARAM_INT);
-            $stmt->execute();
-            $rows = $stmt->fetchAll() ?: [];
-
-            foreach ($rows as &$row) {
-                $membersArr = json_decode((string) ($row['members'] ?? ''), true);
-                $row['member_count'] = is_array($membersArr) ? count($membersArr) : 0;
-                $row['leader_name'] = self::extractClanLeaderName(
-                    (string) ($row['thongTinLeader'] ?? ''),
-                    is_array($membersArr) ? $membersArr : []
-                );
-            }
-            unset($row);
-
-            return $rows;
         });
     }
 
-    private static function extractClanLeaderName(string $leaderRaw, array $membersArr): string
-    {
-        $leaderArr = json_decode($leaderRaw, true);
-        if (is_array($leaderArr) && isset($leaderArr[1]) && trim((string) $leaderArr[1]) !== '') {
-            return (string) $leaderArr[1];
-        }
-
-        foreach ($membersArr as $member) {
-            if (is_array($member) && (int) ($member['role'] ?? -1) === 0 && !empty($member['name'])) {
-                return (string) $member['name'];
-            }
-        }
-
-        if (preg_match('/^\[\s*\d+\s*,\s*"?([^",\]]+)"?/', $leaderRaw, $m)) {
-            $name = trim($m[1]);
-            if ($name !== '') {
-                return $name;
-            }
-        }
-
-        return '—';
-    }
-
     /**
+     * Lấy danh sách account_id bị khóa hoặc là Admin để loại khỏi BXH.
+     *
      * @return array<int, true>
      */
     private static function getBannedAccountMap(): array
     {
-        return (new FileCache())->remember('accounts:banned_map', 300, static function (): array {
+        return self::remember('banned_accounts_map', static function (): array {
             try {
                 $pdo = Database::getInstance();
                 $stmt = $pdo->query('SELECT id FROM account WHERE ban = 1 OR is_admin = 1');
-                $ids = $stmt ? ($stmt->fetchAll(PDO::FETCH_COLUMN) ?: []) : [];
+                $rows = $stmt ? ($stmt->fetchAll() ?: []) : [];
                 $map = [];
-                foreach ($ids as $id) {
-                    $map[(int) $id] = true;
+                foreach ($rows as $r) {
+                    $map[(int) $r['id']] = true;
                 }
                 return $map;
             } catch (Throwable) {
                 return [];
             }
         });
+    }
+
+    /**
+     * Tính thứ tự tiến trình thực tế của từng task_id dựa trên chuỗi next_task_id.
+     *
+     * @return array<int, int> [task_id => order_rank]
+     */
+    private static function getTaskOrderMap(): array
+    {
+        return (new FileCache())->remember('ranking:task_order_map', 86400, static function (): array {
+            try {
+                $pdo = Database::getInstance();
+                try {
+                    $stmt = $pdo->query('SELECT id, next_task_id FROM task_main_template ORDER BY id ASC');
+                } catch (Throwable) {
+                    $stmt = $pdo->query('SELECT id, NULL AS next_task_id FROM task_main_template ORDER BY id ASC');
+                }
+                $rows = $stmt ? ($stmt->fetchAll() ?: []) : [];
+                if (empty($rows)) {
+                    return [];
+                }
+
+                $nextById = [];
+                foreach ($rows as $r) {
+                    $id = (int) $r['id'];
+                    $nextById[$id] = $r['next_task_id'] !== null ? (int) $r['next_task_id'] : null;
+                }
+
+                $orderMap = [];
+                $visited = [];
+                $startId = array_key_exists(0, $nextById) ? 0 : (int) array_key_first($nextById);
+
+                // BFS theo chuỗi next_task_id để các nhánh đồng cấp (#4, #5, #6 sau #3) có cùng thứ hạng
+                $queue = [[$startId, 0]];
+                $visited[$startId] = true;
+                $maxRank = 0;
+
+                while (!empty($queue)) {
+                    [$tid, $rank] = array_shift($queue);
+                    $orderMap[$tid] = $rank;
+                    if ($rank > $maxRank) {
+                        $maxRank = $rank;
+                    }
+
+                    $explicitNext = $nextById[$tid] ?? null;
+                    if ($explicitNext !== null && $explicitNext < 0) {
+                        $children = [];
+                    } elseif ($tid === 3 && $explicitNext === null) {
+                        $children = [4, 5, 6];
+                    } else {
+                        $children = [$explicitNext !== null ? $explicitNext : ($tid + 1)];
+                    }
+
+                    foreach ($children as $childId) {
+                        if (array_key_exists($childId, $nextById) && !isset($visited[$childId])) {
+                            $visited[$childId] = true;
+                            $queue[] = [$childId, $rank + 1];
+                        }
+                    }
+                }
+
+                // Các nhiệm vụ rời rạc (nếu có) gán tiếp sau chuỗi chính theo id tăng dần
+                foreach (array_keys($nextById) as $id) {
+                    if (!isset($orderMap[$id])) {
+                        $maxRank++;
+                        $orderMap[$id] = $maxRank;
+                    }
+                }
+
+                return $orderMap;
+            } catch (Throwable) {
+                return [];
+            }
+        });
+    }
+
+    /**
+     * Sinh biểu thức SQL CASE ánh xạ task_id sang thứ tự tiến trình thực tế.
+     *
+     * @param array<int, int> $orderMap
+     */
+    private static function buildTaskOrderSql(array $orderMap): string
+    {
+        if (empty($orderMap)) {
+            return 'task_id';
+        }
+
+        $parts = [];
+        foreach ($orderMap as $tid => $rank) {
+            $tidInt = (int) $tid;
+            $rankInt = (int) $rank;
+            $parts[] = "WHEN {$tidInt} THEN {$rankInt}";
+        }
+
+        return 'CASE task_id ' . implode(' ', $parts) . ' ELSE task_id END';
     }
 
     /**
@@ -412,11 +494,15 @@ class RankingRepository
             }
             $tid = (int) ($me['task_id'] ?? 0);
             $sub = (int) ($me['sub_task'] ?? 0);
+            $orderMap = self::getTaskOrderMap();
+            $orderExpr = self::buildTaskOrderSql($orderMap);
+            $myOrder = $orderMap[$tid] ?? $tid;
+
             $cntStmt = $pdo->prepare(
                 "SELECT COUNT(*) + 1 FROM player
-                 WHERE (task_id > ? OR (task_id = ? AND sub_task > ?)){$notInSql}"
+                 WHERE (({$orderExpr}) > ? OR (({$orderExpr}) = ? AND sub_task > ?)){$notInSql}"
             );
-            $cntStmt->execute([$tid, $tid, $sub]);
+            $cntStmt->execute([$myOrder, $myOrder, $sub]);
             return ['rank' => (int) $cntStmt->fetchColumn(), 'row' => $me, 'in_top' => false];
         });
 

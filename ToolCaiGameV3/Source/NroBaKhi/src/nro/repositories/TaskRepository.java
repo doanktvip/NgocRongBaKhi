@@ -241,7 +241,7 @@ public class TaskRepository implements ITaskRepository {
      * Nạp chuỗi nhiệm vụ chính tuyến và các bước con (chuẩn theo step ASC)
      */
     public void loadMainTasks(Connection con) throws SQLException {
-        String sql = "SELECT task_main_template.id, task_main_template.name, detail, "
+        String sql = "SELECT task_main_template.id, task_main_template.name, detail, next_task_id, "
                 + "task_sub_template.name AS 'sub_name', max_count, notify, npc_id, map "
                 + "FROM task_main_template JOIN task_sub_template ON task_main_template.id = "
                 + "task_sub_template.task_main_id ORDER BY task_main_template.id ASC, task_sub_template.step ASC";
@@ -259,6 +259,8 @@ public class TaskRepository implements ITaskRepository {
                     task.id = taskId;
                     task.name = rs.getString("name");
                     task.detail = rs.getString("detail");
+                    Object nextObj = rs.getObject("next_task_id");
+                    task.nextTaskId = nextObj != null ? ((Number) nextObj).intValue() : null;
                     TASKS.add(task);
                 }
                 SubTaskMain subTask = new SubTaskMain();
