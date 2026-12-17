@@ -12,6 +12,8 @@ use App\Services\AuthService;
 
 class AuthMiddleware implements MiddlewareInterface
 {
+    private const SESSION_REFRESH_TTL_SEC = 15;
+
     public function handle(?Request $request = null): bool
     {
         $user = Session::get('user');
@@ -25,9 +27,20 @@ class AuthMiddleware implements MiddlewareInterface
             return false;
         }
 
-        $account = AccountRepository::findSessionAccountById((int) $user['id']);
+        $userId = (int) $user['id'];
+        $isGet = Request::method() === 'GET';
+        $lastSync = (int) Session::get('_auth_sync_ts', 0);
+
+        // Với request GET, chỉ đồng bộ lại từ DB tối đa mỗi 15 giây để giảm tải query lặp.
+        // Các request thay đổi dữ liệu (POST/PUT/DELETE/PATCH) luôn kiểm tra trực tiếp DB.
+        if ($isGet && $lastSync > 0 && (time() - $lastSync) < self::SESSION_REFRESH_TTL_SEC) {
+            return true;
+        }
+
+        $account = AccountRepository::findSessionAccountById($userId);
 
         if (!$account || (int) $account['ban'] === 1) {
+            Session::remove('_auth_sync_ts');
             AuthService::logout();
             $msg = !$account
                 ? 'Tài khoản không còn tồn tại trên hệ thống.'
@@ -44,17 +57,18 @@ class AuthMiddleware implements MiddlewareInterface
 
         // Đồng bộ lại thông tin mới nhất vào session
         Session::set('user', array_merge($user, [
-            'id'        => (int) $account['id'],
-            'username'  => $account['username'],
-            'email'     => $account['email'],
-            'ban'       => (int) $account['ban'],
-            'is_admin'  => (int) $account['is_admin'],
-            'active'    => (int) $account['active'],
+            'id'           => (int) $account['id'],
+            'username'     => $account['username'],
+            'email'        => $account['email'],
+            'ban'          => (int) $account['ban'],
+            'is_admin'     => (int) $account['is_admin'],
+            'active'       => (int) $account['active'],
             'vnd'          => (int) $account['vnd'],
             'hong_ngoc'    => (int) $account['hong_ngoc'],
             'tongnap'      => (int) $account['tongnap'],
             'server_login' => (int) ($account['server_login'] ?? -1),
         ]));
+        Session::set('_auth_sync_ts', time());
 
         return true;
     }

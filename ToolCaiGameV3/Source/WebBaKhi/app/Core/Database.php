@@ -27,12 +27,7 @@ class Database
             $dsn = "mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4";
 
             try {
-                self::$instance = new PDO($dsn, $username, $password, [
-                    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                    PDO::ATTR_EMULATE_PREPARES   => false,
-                    PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci",
-                ]);
+                self::$instance = new PDO($dsn, $username, $password, self::pdoOptions());
             } catch (PDOException $e) {
                 Logger::error('Database connection failure: ' . $e->getMessage());
                 throw $e;
@@ -103,12 +98,7 @@ class Database
             $pass = isset($row['db_pass']) ? (string) $row['db_pass'] : (string) env('DB_PASS', '');
 
             $dsn = "mysql:host={$host};port={$port};dbname={$db};charset=utf8mb4";
-            self::$serverConnections[$serverId] = new PDO($dsn, $user, $pass, [
-                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES   => false,
-                PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci",
-            ]);
+            self::$serverConnections[$serverId] = new PDO($dsn, $user, $pass, self::pdoOptions());
 
             return self::$serverConnections[$serverId];
         } catch (Throwable $e) {
@@ -179,5 +169,23 @@ class Database
             }
             throw $e;
         }
+    }
+
+    /**
+     * @return array<int, mixed>
+     */
+    private static function pdoOptions(): array
+    {
+        $persistent = filter_var(env('DB_PERSISTENT', false), FILTER_VALIDATE_BOOLEAN);
+        $timeout    = max(1, (int) env('DB_CONNECT_TIMEOUT', 3));
+
+        return [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+            PDO::ATTR_PERSISTENT         => $persistent,
+            PDO::ATTR_TIMEOUT            => $timeout,
+            PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci',
+        ];
     }
 }

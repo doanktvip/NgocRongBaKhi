@@ -2,17 +2,21 @@
 
 namespace App\Core;
 
+use Throwable;
+
 /**
- * Sliding Window Counter Rate Limiter (File-based + flock)
- * Không cần Redis hay bảng SQL phụ; an toàn đa luồng trên XAMPP/Apache.
+ * Sliding Window Counter Rate Limiter
+ * - Ưu tiên Redis nếu cấu hình REDIS_HOST và có extension ext-redis (scale ngang được).
+ * - Tự động fallback sang file sharded 2 cấp + flock (không chạy glob() quét toàn thư mục).
  */
 class RateLimiter
 {
     private string $storageDir;
+    private static mixed $redisClient = false; // false = chưa khởi tạo, null = không khả dụng
 
     public function __construct(?string $storageDir = null)
     {
-        $this->storageDir = $storageDir ?? dirname(__DIR__, 2) . '/storage/cache/rate_limits';
+        $this->storageDir = rtrim($storageDir ?? (dirname(__DIR__, 2) . '/storage/cache/rate_limits'), '/\\');
     }
 
     /**
@@ -32,16 +36,152 @@ class RateLimiter
         $windowSeconds = max(1, $windowSeconds);
         $now           = microtime(true);
 
-        if (!$this->ensureStorageDir()) {
-            return $this->failOpenResult($maxAttempts, $windowSeconds, $now);
+        $redis = $this->redis();
+        if ($redis !== null) {
+            try {
+                return $this->attemptRedis($redis, $key, $maxAttempts, $windowSeconds, $now);
+            } catch (Throwable $e) {
+                Logger::warning('RateLimiter Redis lỗi, fallback sang file: ' . $e->getMessage());
+            }
         }
 
-        // Dọn rác file hết hạn theo xác suất 1% để tránh phình thư mục cache
-        if (mt_rand(1, 100) === 1) {
-            $this->gc($now);
+        return $this->attemptFile($key, $maxAttempts, $windowSeconds, $now);
+    }
+
+    /**
+     * Xóa bộ đếm cho một key (ví dụ: sau khi đăng nhập thành công).
+     */
+    public function clear(string $key): void
+    {
+        $redis = $this->redis();
+        if ($redis !== null) {
+            try {
+                $prefix = 'rl:' . hash('sha256', $key) . ':';
+                $now = time();
+                // Xóa các bucket cửa sổ gần nhất cho key này (mặc định 60s/600s/900s)
+                foreach ([60, 600, 900] as $win) {
+                    $cw = (int) floor($now / $win);
+                    $redis->del($prefix . $win . ':' . $cw, $prefix . $win . ':' . ($cw - 1));
+                }
+            } catch (Throwable) {
+                // Bỏ qua nếu Redis tạm lỗi
+            }
         }
 
         $filePath = $this->filePath($key);
+        if (is_file($filePath)) {
+            @unlink($filePath);
+        }
+    }
+
+    /**
+     * Dọn rác file hết hạn (chỉ nên gọi qua Cron/CLI, không gọi trong HTTP request nóng).
+     */
+    public function cleanupExpired(int $maxAgeSeconds = 3600, int $maxFiles = 5000): int
+    {
+        if (!is_dir($this->storageDir)) {
+            return 0;
+        }
+
+        $cutoff  = time() - max(60, $maxAgeSeconds);
+        $deleted = 0;
+        $scanned = 0;
+
+        $subdirs = @scandir($this->storageDir);
+        if (!is_array($subdirs)) {
+            return 0;
+        }
+
+        foreach ($subdirs as $sub) {
+            if ($sub === '.' || $sub === '..') {
+                continue;
+            }
+            $dir = $this->storageDir . '/' . $sub;
+            if (!is_dir($dir)) {
+                continue;
+            }
+            $handle = @opendir($dir);
+            if ($handle === false) {
+                continue;
+            }
+            while (($entry = readdir($handle)) !== false) {
+                if ($entry === '.' || $entry === '..' || !str_ends_with($entry, '.json')) {
+                    continue;
+                }
+                $scanned++;
+                $file = $dir . '/' . $entry;
+                $mtime = @filemtime($file);
+                if ($mtime !== false && $mtime < $cutoff && @unlink($file)) {
+                    $deleted++;
+                }
+                if ($scanned >= $maxFiles) {
+                    closedir($handle);
+                    return $deleted;
+                }
+            }
+            closedir($handle);
+        }
+
+        return $deleted;
+    }
+
+    /**
+     * @return array{allowed: bool, limit: int, remaining: int, retry_after: int, reset_at: int}
+     */
+    private function attemptRedis(object $redis, string $key, int $maxAttempts, int $windowSeconds, float $now): array
+    {
+        $currentWindow   = (int) floor($now / $windowSeconds);
+        $elapsedInWindow = $now - ($currentWindow * $windowSeconds);
+        $prevWeight      = max(0.0, ($windowSeconds - $elapsedInWindow) / $windowSeconds);
+
+        $hash    = hash('sha256', $key);
+        $curKey  = "rl:{$hash}:{$windowSeconds}:{$currentWindow}";
+        $prevKey = "rl:{$hash}:{$windowSeconds}:" . ($currentWindow - 1);
+
+        $prevCount = max(0, (int) $redis->get($prevKey));
+        $count     = max(0, (int) $redis->get($curKey));
+
+        $estimated = $count + ($prevCount * $prevWeight);
+        if ($estimated >= $maxAttempts) {
+            $retryAfter = $this->calculateRetryAfter($count, $prevCount, $maxAttempts, $windowSeconds, $elapsedInWindow);
+            return [
+                'allowed'     => false,
+                'limit'       => $maxAttempts,
+                'remaining'   => 0,
+                'retry_after' => $retryAfter,
+                'reset_at'    => (int) ceil($now + $retryAfter),
+            ];
+        }
+
+        $newCount = (int) $redis->incr($curKey);
+        if ($newCount === 1) {
+            $redis->expire($curKey, $windowSeconds * 2 + 5);
+        }
+
+        $newEstimated = $newCount + ($prevCount * $prevWeight);
+        $remaining    = max(0, (int) floor($maxAttempts - $newEstimated));
+
+        return [
+            'allowed'     => true,
+            'limit'       => $maxAttempts,
+            'remaining'   => $remaining,
+            'retry_after' => 0,
+            'reset_at'    => (int) (($currentWindow + 1) * $windowSeconds),
+        ];
+    }
+
+    /**
+     * @return array{allowed: bool, limit: int, remaining: int, retry_after: int, reset_at: int}
+     */
+    private function attemptFile(string $key, int $maxAttempts, int $windowSeconds, float $now): array
+    {
+        $filePath = $this->filePath($key);
+        $shardDir = dirname($filePath);
+
+        if (!$this->ensureDir($shardDir)) {
+            return $this->failOpenResult($maxAttempts, $windowSeconds, $now);
+        }
+
         $fp = @fopen($filePath, 'c+');
         if ($fp === false) {
             Logger::warning("RateLimiter không thể mở file khóa: {$filePath}");
@@ -76,7 +216,6 @@ class RateLimiter
             }
 
             $estimated = $count + ($prevCount * $prevWeight);
-
             if ($estimated >= $maxAttempts) {
                 $retryAfter = $this->calculateRetryAfter(
                     $count,
@@ -126,14 +265,40 @@ class RateLimiter
         }
     }
 
-    /**
-     * Xóa bộ đếm cho một key (ví dụ: sau khi đăng nhập thành công).
-     */
-    public function clear(string $key): void
+    private function redis(): ?object
     {
-        $filePath = $this->filePath($key);
-        if (is_file($filePath)) {
-            @unlink($filePath);
+        if (self::$redisClient !== false) {
+            return is_object(self::$redisClient) ? self::$redisClient : null;
+        }
+
+        $host = trim((string) env('REDIS_HOST', ''));
+        if ($host === '' || !class_exists(\Redis::class)) {
+            self::$redisClient = null;
+            return null;
+        }
+
+        try {
+            $port     = (int) env('REDIS_PORT', 6379);
+            $timeout  = 0.5;
+            $password = (string) env('REDIS_PASSWORD', '');
+            $db       = (int) env('REDIS_DB', 0);
+
+            $client = new \Redis();
+            if (!$client->connect($host, $port, $timeout)) {
+                self::$redisClient = null;
+                return null;
+            }
+            if ($password !== '') {
+                $client->auth($password);
+            }
+            if ($db > 0) {
+                $client->select($db);
+            }
+            self::$redisClient = $client;
+            return $client;
+        } catch (Throwable) {
+            self::$redisClient = null;
+            return null;
         }
     }
 
@@ -144,13 +309,11 @@ class RateLimiter
         int $windowSeconds,
         float $elapsedInWindow
     ): int {
-        // Nếu riêng cửa sổ hiện tại đã chạm ngưỡng, phải chờ hết cửa sổ hiện tại
         if ($count >= $maxAttempts || $prevCount <= 0) {
             $wait = $windowSeconds - $elapsedInWindow;
             return max(1, min($windowSeconds, (int) ceil($wait)));
         }
 
-        // Giải: count + prevCount * (window - targetElapsed) / window < maxAttempts
         $allowedWeight = ($maxAttempts - $count) / $prevCount;
         $targetElapsed = $windowSeconds * (1.0 - $allowedWeight);
         $wait          = $targetElapsed - $elapsedInWindow;
@@ -160,16 +323,18 @@ class RateLimiter
 
     private function filePath(string $key): string
     {
-        return rtrim($this->storageDir, '/\\') . '/' . hash('sha256', $key) . '.json';
+        $hash = hash('sha256', $key);
+        $shard = substr($hash, 0, 2);
+        return $this->storageDir . '/' . $shard . '/' . $hash . '.json';
     }
 
-    private function ensureStorageDir(): bool
+    private function ensureDir(string $dir): bool
     {
-        if (is_dir($this->storageDir)) {
-            return is_writable($this->storageDir);
+        if (is_dir($dir)) {
+            return is_writable($dir);
         }
 
-        return @mkdir($this->storageDir, 0755, true) || is_dir($this->storageDir);
+        return @mkdir($dir, 0755, true) || is_dir($dir);
     }
 
     private function failOpenResult(int $maxAttempts, int $windowSeconds, float $now): array
@@ -181,21 +346,5 @@ class RateLimiter
             'retry_after' => 0,
             'reset_at'    => (int) ceil($now + $windowSeconds),
         ];
-    }
-
-    private function gc(float $now): void
-    {
-        $files = @glob(rtrim($this->storageDir, '/\\') . '/*.json');
-        if (!is_array($files)) {
-            return;
-        }
-
-        $cutoff = (int) $now - 3600;
-        foreach ($files as $file) {
-            $mtime = @filemtime($file);
-            if ($mtime !== false && $mtime < $cutoff) {
-                @unlink($file);
-            }
-        }
     }
 }

@@ -23,7 +23,10 @@ class HomeController extends Controller
         $notifies = [];
 
         try {
-            $postsResult = PostRepository::paginatePublished($page, $perPage);
+            // Cache danh sách bài viết trang chủ (đặc biệt trang 1–3) để giảm tải MySQL khi nhiều người F5
+            $postsResult = $page <= 3
+                ? PostRepository::paginatePublishedCached($page, $perPage, 30)
+                : PostRepository::paginatePublished($page, $perPage);
             $events = ContentRepository::getActiveEvents();
             $notifies = ContentRepository::getLatestNotifies(5);
         } catch (Throwable $e) {

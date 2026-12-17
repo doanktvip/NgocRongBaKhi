@@ -28,7 +28,7 @@ class RankingRepository
             $bannedMap = self::getBannedAccountMap();
 
             $pdo = Database::serverConnection($serverId);
-            $fetchLimit = $limit + count($bannedMap);
+            $fetchLimit = $limit + min(500, count($bannedMap));
 
             try {
                 $stmt = $pdo->prepare(
@@ -76,7 +76,7 @@ class RankingRepository
             $orderExpr = self::buildTaskOrderSql(self::getTaskOrderMap());
 
             $pdo = Database::serverConnection($serverId);
-            $fetchLimit = $limit + count($bannedMap);
+            $fetchLimit = $limit + min(500, count($bannedMap));
             $stmt = $pdo->prepare(
                 "SELECT account_id, name, gender, firstTimeLogin, task_id, sub_task, task_time
                  FROM player
@@ -194,13 +194,13 @@ class RankingRepository
     }
 
     /**
-     * Lấy danh sách account_id bị khóa hoặc là Admin để loại khỏi BXH.
+     * Lấy danh sách account_id bị khóa hoặc là Admin để loại khỏi BXH (cache riêng 300s).
      *
      * @return array<int, true>
      */
     private static function getBannedAccountMap(): array
     {
-        return self::remember('banned_accounts_map', static function (): array {
+        return self::rememberWithTtl('banned_accounts_map', 300, static function (): array {
             try {
                 $pdo = Database::getInstance();
                 $stmt = $pdo->query('SELECT id FROM account WHERE ban = 1 OR is_admin = 1');
@@ -246,7 +246,6 @@ class RankingRepository
                 $visited = [];
                 $startId = array_key_exists(0, $nextById) ? 0 : (int) array_key_first($nextById);
 
-                // BFS theo chuỗi next_task_id để các nhánh đồng cấp (#4, #5, #6 sau #3) có cùng thứ hạng
                 $queue = [[$startId, 0]];
                 $visited[$startId] = true;
                 $maxRank = 0;
@@ -275,7 +274,6 @@ class RankingRepository
                     }
                 }
 
-                // Các nhiệm vụ rời rạc (nếu có) gán tiếp sau chuỗi chính theo id tăng dần
                 foreach (array_keys($nextById) as $id) {
                     if (!isset($orderMap[$id])) {
                         $maxRank++;
@@ -379,7 +377,7 @@ class RankingRepository
         if ($accountId <= 0) {
             return 0;
         }
-        $res = self::remember("my_clan_s{$serverId}_u{$accountId}", static function () use ($serverId, $accountId): array {
+        $res = self::rememberWithTtl("my_clan_s{$serverId}_u{$accountId}", 120, static function () use ($serverId, $accountId): array {
             $pdo = Database::serverConnection($serverId);
             $stmt = $pdo->prepare('SELECT clan_id FROM player WHERE account_id = ? LIMIT 1');
             $stmt->execute([$accountId]);
@@ -416,7 +414,8 @@ class RankingRepository
             }
         }
 
-        $cached = self::remember("my_rank_{$tab}_s{$serverId}_{$dungeon}_u{$accountId}", static function () use (
+        // Cache xếp hạng cá nhân lâu hơn (120s) và tránh nhồi NOT IN khổng lồ vào SQL
+        $cached = self::rememberWithTtl("my_rank_{$tab}_s{$serverId}_{$dungeon}_u{$accountId}", 120, static function () use (
             $tab,
             $serverId,
             $accountId,
@@ -456,13 +455,14 @@ class RankingRepository
                 return [];
             }
 
-            $bannedIds = array_map('intval', array_keys($bannedMap));
+            $pdo = Database::serverConnection($serverId);
+            // Chỉ gắn NOT IN khi số lượng ID bị khóa/admin nhỏ (<= 200) để không phá vỡ query plan MySQL
             $notInSql = '';
-            if (!empty($bannedIds)) {
+            if (!empty($bannedMap) && count($bannedMap) <= 200) {
+                $bannedIds = array_map('intval', array_keys($bannedMap));
                 $notInSql = ' AND account_id NOT IN (' . implode(',', $bannedIds) . ')';
             }
 
-            $pdo = Database::serverConnection($serverId);
             if ($tab === 'power') {
                 $stmt = $pdo->prepare(
                     'SELECT id, account_id, name, gender, total_power
@@ -511,13 +511,20 @@ class RankingRepository
 
     private static function remember(string $cacheKey, callable $loader): array
     {
-        $ttl = max(0, (int) config('ranking.cache_ttl_sec', 60));
+        $baseTtl = max(0, (int) config('ranking.cache_ttl_sec', 60));
+        // Thêm jitter 0–10s để các bảng xếp hạng không cùng hết hạn một lúc
+        $ttl = $baseTtl > 0 ? $baseTtl + mt_rand(0, 10) : 0;
 
+        return self::rememberWithTtl($cacheKey, $ttl, $loader);
+    }
+
+    private static function rememberWithTtl(string $cacheKey, int $ttl, callable $loader): array
+    {
         try {
             $cache = new FileCache();
             $result = $cache->remember('ranking_' . $cacheKey, $ttl, $loader);
             return is_array($result) ? $result : [];
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Logger::warning('Ranking error: ' . $e->getMessage());
             return [];
         }

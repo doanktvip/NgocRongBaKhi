@@ -2,12 +2,15 @@
 
 namespace App\Services;
 
+use App\Core\FileCache;
 use App\Core\Logger;
 use App\Repositories\ServerRepository;
 use Throwable;
 
 class GameServerBridge
 {
+    private const CIRCUIT_BREAKER_TTL_SEC = 15;
+
     public static function callServer(int $serverId, string $endpoint, array $payload = [], string $method = 'POST'): array
     {
         if (!filter_var(config('game_bridge.enabled', true), FILTER_VALIDATE_BOOLEAN)) {
@@ -83,6 +86,13 @@ class GameServerBridge
             return ['synced' => false, 'message' => 'Chưa cấu hình ADMIN_API_SECRET.', 'data' => []];
         }
 
+        // Circuit breaker ngắn (15s) tránh làm treo PHP worker khi Game Server đang tắt/bảo trì
+        $cbKey = 'bridge_down_' . preg_replace('/[^a-zA-Z0-9_-]/', '_', $host . '_' . $port);
+        $cache = new FileCache();
+        if ($cache->get($cbKey) === true) {
+            return ['synced' => false, 'message' => 'Game Server tạm không phản hồi (bỏ qua nhanh).', 'data' => []];
+        }
+
         $body = empty($payload) ? '' : (string) json_encode($payload, JSON_UNESCAPED_UNICODE);
         $ts   = (string) time();
         $sig  = hash_hmac('sha256', $ts . '.' . $body, $secret);
@@ -112,8 +122,12 @@ class GameServerBridge
             curl_close($ch);
 
             if ($raw === false || $code < 200 || $code >= 300) {
+                if ($raw === false) {
+                    $cache->set($cbKey, true, self::CIRCUIT_BREAKER_TTL_SEC);
+                }
                 return ['synced' => false, 'message' => $err !== '' ? $err : "HTTP {$code}", 'data' => []];
             }
+
             $decoded = json_decode((string) $raw, true);
             $ok = is_array($decoded) && !empty($decoded['ok']);
             return [

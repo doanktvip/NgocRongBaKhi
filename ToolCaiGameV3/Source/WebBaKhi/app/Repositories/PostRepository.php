@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Core\Database;
+use App\Core\FileCache;
 use PDO;
 
 class PostRepository
@@ -18,6 +19,40 @@ class PostRepository
     public static function categoryLabel(int $category): string
     {
         return self::CATEGORIES[$category] ?? 'Khác';
+    }
+
+    /**
+     * Phiên bản có cache dành cho trang chủ (không filter/keyword), chống cache stampede.
+     *
+     * @return array{items: array, total: int}
+     */
+    public static function paginatePublishedCached(int $page, int $perPage = 6, int $ttl = 30): array
+    {
+        $page = max(1, $page);
+        $perPage = max(1, min(50, $perPage));
+        $cacheKey = "home_posts_p{$page}_pp{$perPage}";
+
+        $result = (new FileCache())->remember($cacheKey, max(0, $ttl), static function () use ($page, $perPage): array {
+            return self::paginatePublished($page, $perPage);
+        });
+
+        return is_array($result) && isset($result['items'], $result['total'])
+            ? $result
+            : ['items' => [], 'total' => 0];
+    }
+
+    public static function forgetHomeCache(int $perPage = 6): void
+    {
+        $cache = new FileCache();
+        foreach ([1, 2, 3] as $p) {
+            $cache->forget("home_posts_p{$p}_pp{$perPage}");
+        }
+        $homeCfg = max(1, (int) config('pagination.home_per_page', 6));
+        if ($homeCfg !== $perPage) {
+            foreach ([1, 2, 3] as $p) {
+                $cache->forget("home_posts_p{$p}_pp{$homeCfg}");
+            }
+        }
     }
 
     /**
@@ -58,21 +93,44 @@ class PostRepository
         $countStmt->execute();
         $total = (int) $countStmt->fetchColumn();
 
-        $orderBy = match ($sort) {
-            'popular' => 'p.ghimbai DESC, (p.likes + comment_count * 2) DESC, p.id DESC',
-            'most_commented' => 'p.ghimbai DESC, comment_count DESC, p.id DESC',
-            default => 'p.ghimbai DESC, p.id DESC',
-        };
+        if ($total === 0) {
+            return ['items' => [], 'total' => 0];
+        }
 
-        $sql = "SELECT p.id, p.account_id, p.player_id, p.tieude, p.noidung, p.theloai,
-                       p.ghimbai, p.image, p.likes, p.created_at,
-                       a.username, a.is_admin,
-                       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comment_count
-                FROM posts p
-                INNER JOIN account a ON a.id = p.account_id
-                {$where}
-                ORDER BY {$orderBy}
-                LIMIT ? OFFSET ?";
+        // Tránh correlated subquery chạy N lần: chỉ đếm comment 1 lần duy nhất cho các bài viết trên trang (hoặc JOIN khi sort theo comment)
+        $needsCommentJoin = in_array($sort, ['popular', 'most_commented'], true);
+
+        if ($needsCommentJoin) {
+            $orderBy = match ($sort) {
+                'popular' => 'p.ghimbai DESC, (p.likes + COALESCE(cc.cnt, 0) * 2) DESC, p.id DESC',
+                default => 'p.ghimbai DESC, COALESCE(cc.cnt, 0) DESC, p.id DESC',
+            };
+
+            $sql = "SELECT p.id, p.account_id, p.player_id, p.tieude, p.noidung, p.theloai,
+                           p.ghimbai, p.image, p.likes, p.created_at,
+                           a.username, a.is_admin,
+                           COALESCE(cc.cnt, 0) AS comment_count
+                    FROM posts p
+                    INNER JOIN account a ON a.id = p.account_id
+                    LEFT JOIN (
+                        SELECT post_id, COUNT(*) AS cnt
+                        FROM comments
+                        GROUP BY post_id
+                    ) cc ON cc.post_id = p.id
+                    {$where}
+                    ORDER BY {$orderBy}
+                    LIMIT ? OFFSET ?";
+        } else {
+            $sql = "SELECT p.id, p.account_id, p.player_id, p.tieude, p.noidung, p.theloai,
+                           p.ghimbai, p.image, p.likes, p.created_at,
+                           a.username, a.is_admin,
+                           0 AS comment_count
+                    FROM posts p
+                    INNER JOIN account a ON a.id = p.account_id
+                    {$where}
+                    ORDER BY p.ghimbai DESC, p.id DESC
+                    LIMIT ? OFFSET ?";
+        }
 
         $stmt = $pdo->prepare($sql);
         $idx = 1;
@@ -83,8 +141,34 @@ class PostRepository
         $stmt->bindValue($idx, $offset, PDO::PARAM_INT);
         $stmt->execute();
 
+        $items = $stmt->fetchAll() ?: [];
+
+        // Batched COUNT(*) cho đúng những post_id xuất hiện trên trang hiện tại
+        if (!$needsCommentJoin && $items !== []) {
+            $postIds = array_map(static fn (array $r): int => (int) $r['id'], $items);
+            $placeholders = implode(',', array_fill(0, count($postIds), '?'));
+            $cntStmt = $pdo->prepare(
+                "SELECT post_id, COUNT(*) AS cnt
+                 FROM comments
+                 WHERE post_id IN ({$placeholders})
+                 GROUP BY post_id"
+            );
+            foreach (array_values($postIds) as $i => $pid) {
+                $cntStmt->bindValue($i + 1, $pid, PDO::PARAM_INT);
+            }
+            $cntStmt->execute();
+            $counts = [];
+            foreach ($cntStmt->fetchAll() ?: [] as $row) {
+                $counts[(int) $row['post_id']] = (int) $row['cnt'];
+            }
+            foreach ($items as &$item) {
+                $item['comment_count'] = $counts[(int) $item['id']] ?? 0;
+            }
+            unset($item);
+        }
+
         return [
-            'items' => $stmt->fetchAll() ?: [],
+            'items' => $items,
             'total' => $total,
         ];
     }
@@ -119,7 +203,7 @@ class PostRepository
      */
     public static function toggleLike(int $postId, int $accountId): array
     {
-        return Database::transaction(function (PDO $pdo) use ($postId, $accountId): array {
+        $result = Database::transaction(function (PDO $pdo) use ($postId, $accountId): array {
             $check = $pdo->prepare('SELECT 1 FROM post_likes WHERE post_id = ? AND account_id = ? LIMIT 1');
             $check->execute([$postId, $accountId]);
             $alreadyLiked = $check->fetchColumn() !== false;
@@ -150,6 +234,9 @@ class PostRepository
 
             return ['liked' => $liked, 'likes' => $likes];
         });
+
+        self::forgetHomeCache();
+        return $result;
     }
 
     public static function togglePin(int $id): bool
@@ -158,7 +245,11 @@ class PostRepository
         $stmt = $pdo->prepare('UPDATE posts SET ghimbai = IF(ghimbai = 1, 0, 1) WHERE id = ? AND trangthai = 0');
         $stmt->execute([$id]);
 
-        return $stmt->rowCount() > 0;
+        $ok = $stmt->rowCount() > 0;
+        if ($ok) {
+            self::forgetHomeCache();
+        }
+        return $ok;
     }
 
     public static function softDelete(int $id): bool
@@ -167,7 +258,11 @@ class PostRepository
         $stmt = $pdo->prepare('UPDATE posts SET trangthai = -1 WHERE id = ? AND trangthai = 0');
         $stmt->execute([$id]);
 
-        return $stmt->rowCount() > 0;
+        $ok = $stmt->rowCount() > 0;
+        if ($ok) {
+            self::forgetHomeCache();
+        }
+        return $ok;
     }
 
     public static function countComments(int $postId): int
@@ -265,7 +360,7 @@ class PostRepository
             return null;
         }
 
-        return Database::transaction(function (PDO $pdo) use ($commentId, $comment): int {
+        $postId = Database::transaction(function (PDO $pdo) use ($commentId, $comment): int {
             if ((int) $comment['parent_id'] === 0) {
                 $delReplies = $pdo->prepare('DELETE FROM comments WHERE parent_id = ?');
                 $delReplies->execute([$commentId]);
@@ -276,6 +371,9 @@ class PostRepository
 
             return (int) $comment['post_id'];
         });
+
+        self::forgetHomeCache();
+        return $postId;
     }
 
     public static function countTodayByAccount(int $accountId): int
@@ -305,6 +403,7 @@ class PostRepository
         );
         $stmt->execute([$accountId, $playerId, $title, $content, $category, $pinned, $status]);
 
+        self::forgetHomeCache();
         return (int) $pdo->lastInsertId();
     }
 
@@ -322,6 +421,7 @@ class PostRepository
         );
         $stmt->execute([$postId, $accountId, $playerId, $parentId, $content]);
 
+        self::forgetHomeCache();
         return (int) $pdo->lastInsertId();
     }
 }
