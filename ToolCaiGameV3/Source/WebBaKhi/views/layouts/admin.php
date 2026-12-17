@@ -25,11 +25,14 @@ $isNavActive = static function (string $prefix) use ($currentPath): bool {
 };
 ?>
 <div class="admin-shell">
-    <aside class="admin-sidebar">
+    <div id="adminNavBackdrop" class="admin-sidebar-backdrop" hidden></div>
+
+    <aside id="adminSidebar" class="admin-sidebar" aria-label="Menu quản trị">
         <div class="admin-sidebar__brand">
             <a href="<?= url('/admin') ?>" class="admin-sidebar__logo">BA KHI <span>ADMIN</span></a>
+            <button id="adminNavClose" class="admin-sidebar__close" type="button" aria-label="Đóng menu">&times;</button>
         </div>
-        <nav class="admin-nav">
+        <nav id="adminNav" class="admin-nav">
             <a href="<?= url('/admin') ?>" class="admin-nav__link <?= $isNavActive('/admin') ? 'is-active' : '' ?>">Tổng quan</a>
             <a href="<?= url('/admin/accounts') ?>" class="admin-nav__link <?= $isNavActive('/admin/accounts') ? 'is-active' : '' ?>">Tài khoản</a>
             <a href="<?= url('/admin/content') ?>" class="admin-nav__link <?= $isNavActive('/admin/content') ? 'is-active' : '' ?>">Nội dung và Diễn đàn</a>
@@ -46,25 +49,32 @@ $isNavActive = static function (string $prefix) use ($currentPath): bool {
 
     <div class="admin-main">
         <header class="admin-topbar">
-            <h1 class="admin-topbar__title"><?= e($title ?? 'Quản trị') ?></h1>
+            <div class="admin-topbar__left">
+                <button id="adminNavToggle" class="admin-nav-toggle" type="button" aria-label="Mở menu quản trị" aria-controls="adminSidebar" aria-expanded="false">
+                    <span class="nav-toggle__bar"></span>
+                    <span class="nav-toggle__bar"></span>
+                    <span class="nav-toggle__bar"></span>
+                </button>
+                <h1 class="admin-topbar__title"><?= e($title ?? 'Quản trị') ?></h1>
+            </div>
             <div class="admin-topbar__actions">
                 <?php if ((int) \App\Core\Settings::get('status', 1) === 0): ?>
-                    <a href="<?= url('/admin/settings') ?>" class="badge badge--orange" style="text-decoration: none;">Web đang Bảo trì</a>
+                    <a href="<?= url('/admin/settings') ?>" class="badge badge--orange admin-topbar__badge">Web đang Bảo trì</a>
                 <?php endif; ?>
                 <span class="admin-topbar__user"><?= e($adminUser['username'] ?? 'Admin') ?></span>
-                <form method="POST" action="<?= url('/account/pin/lock') ?>" style="margin: 0;">
+                <form method="POST" action="<?= url('/account/pin/lock') ?>" class="admin-topbar__lock-form">
                     <?= \App\Core\Csrf::field() ?>
-                    <button class="btn btn--danger" type="submit" style="padding: 6px 12px; font-size: 0.82rem;">Khóa phiên PIN</button>
+                    <button class="btn btn--danger admin-topbar__lock-btn" type="submit">Khóa PIN</button>
                 </form>
             </div>
         </header>
 
         <main class="admin-content">
             <?php if ($msg = \App\Core\Flash::get('success')): ?>
-                <div class="alert alert--success" style="margin-bottom: 16px;"><?= e($msg) ?></div>
+                <div class="alert alert--success admin-flash"><?= e($msg) ?></div>
             <?php endif; ?>
             <?php if ($msg = \App\Core\Flash::get('error')): ?>
-                <div class="alert alert--error" style="margin-bottom: 16px;"><?= e($msg) ?></div>
+                <div class="alert alert--error admin-flash"><?= e($msg) ?></div>
             <?php endif; ?>
 
             <?= $content ?>

@@ -33,6 +33,47 @@
         });
     }
 
+    // Admin mobile slide-in drawer
+    const adminToggle = document.getElementById('adminNavToggle');
+    const adminClose = document.getElementById('adminNavClose');
+    const adminSidebar = document.getElementById('adminSidebar');
+    const adminBackdrop = document.getElementById('adminNavBackdrop');
+
+    if (adminToggle && adminSidebar && adminBackdrop) {
+        const setAdminOpen = (isOpen) => {
+            adminSidebar.classList.toggle('is-open', isOpen);
+            adminBackdrop.hidden = !isOpen;
+            adminToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            document.body.classList.toggle('admin-nav-open', isOpen);
+        };
+
+        adminToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setAdminOpen(!adminSidebar.classList.contains('is-open'));
+        });
+
+        if (adminClose) {
+            adminClose.addEventListener('click', () => setAdminOpen(false));
+        }
+
+        adminBackdrop.addEventListener('click', () => setAdminOpen(false));
+
+        adminSidebar.querySelectorAll('.admin-nav__link').forEach((link) => {
+            link.addEventListener('click', () => setAdminOpen(false));
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && adminSidebar.classList.contains('is-open')) {
+                setAdminOpen(false);
+                adminToggle.focus();
+            }
+        });
+
+        window.matchMedia('(min-width: 901px)').addEventListener('change', (e) => {
+            if (e.matches) setAdminOpen(false);
+        });
+    }
+
     const scrollTopBtn = document.querySelector('[data-scroll-top]');
     if (scrollTopBtn) {
         scrollTopBtn.addEventListener('click', () => {
