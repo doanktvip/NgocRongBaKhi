@@ -36,7 +36,7 @@ $baseUrl   = $buildUrl([]);
 
 <section class="ranking-page">
     <div class="container">
-        <div class="card" style="margin-bottom: var(--sp-4);">
+        <div class="card ranking-head-card">
             <div class="card__header">
                 <h1>Bảng xếp hạng</h1>
 
@@ -95,7 +95,7 @@ $baseUrl   = $buildUrl([]);
                         <strong><?= e((string) ($mr['username'] ?? '')) ?></strong>
                         <span class="text-muted tabular">&middot; Tổng nạp: <?= number_format((int) ($mr['tongnap'] ?? 0), 0, ',', '.') ?> đ</span>
                     <?php elseif ($tab === 'clan'): ?>
-                        <strong><?= e((string) ($mr['NAME'] ?? $mr['name'] ?? '')) ?></strong>
+                        <strong><?= e((string) ($mr['name'] ?? $mr['NAME'] ?? '')) ?></strong>
                         <span class="text-muted tabular">&middot; Sức mạnh bang: <?= number_format((int) ($mr['power_point'] ?? 0), 0, ',', '.') ?></span>
                     <?php elseif ($tab === 'power'): ?>
                         <strong><?= e((string) ($mr['name'] ?? '')) ?></strong>
@@ -187,7 +187,7 @@ $baseUrl   = $buildUrl([]);
                                         <td class="tabular"><?= number_format((int) ($row['tongnap'] ?? 0), 0, ',', '.') ?> đ</td>
                                     <?php else: ?>
                                         <td>
-                                            <strong><?= e($row['NAME']) ?></strong>
+                                            <strong><?= e((string) ($row['name'] ?? $row['NAME'] ?? '')) ?></strong>
                                             <?php if (!empty($row['NAME_2'])): ?>
                                                 <span class="badge">[<?= e($row['NAME_2']) ?>]</span>
                                             <?php endif; ?>
@@ -195,7 +195,7 @@ $baseUrl   = $buildUrl([]);
                                         <td><?= e($row['leader_name'] ?? '—') ?></td>
                                         <?php if ($dungeon === 'power'): ?>
                                             <td class="tabular"><?= (int) ($row['member_count'] ?? 0) ?> / <?= (int) ($row['max_member'] ?? 10) ?></td>
-                                            <td class="tabular">Lv. <?= (int) ($row['LEVEL'] ?? 1) ?></td>
+                                            <td class="tabular">Lv. <?= (int) ($row['level'] ?? $row['LEVEL'] ?? 1) ?></td>
                                             <td class="tabular"><?= number_format((int) ($row['power_point'] ?? 0), 0, ',', '.') ?></td>
                                         <?php else: ?>
                                             <td class="tabular">Cấp <?= (int) ($row['dungeon_level'] ?? 0) ?></td>

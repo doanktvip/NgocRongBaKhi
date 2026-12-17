@@ -43,8 +43,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     padding: 0;
     background: transparent;
     border: 0;
@@ -85,8 +85,8 @@
 }
 
 .auth-check input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     accent-color: var(--accent);
     cursor: pointer;
 }
@@ -125,4 +125,24 @@
     margin-bottom: var(--sp-4);
     min-height: 65px;
     overflow-x: auto;
+}
+
+@media (max-width: 480px) {
+    .auth-page {
+        min-height: auto;
+        align-items: flex-start;
+        padding-block: var(--sp-2) var(--sp-4);
+    }
+
+    .auth-card {
+        padding: var(--sp-4);
+    }
+
+    .auth-card__head {
+        margin-bottom: var(--sp-4);
+    }
+
+    .auth-card__foot {
+        margin-top: var(--sp-4);
+    }
 }

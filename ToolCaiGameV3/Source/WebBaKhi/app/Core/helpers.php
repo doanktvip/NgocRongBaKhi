@@ -90,7 +90,13 @@ if (!function_exists('flash')) {
 if (!function_exists('auth')) {
     function auth(): ?array
     {
-        return Session::get('user');
+        // Không tự gọi Session::start() cho request ẩn danh chưa có session cookie
+        // (tránh vô hiệu hóa tối ưu bỏ qua session trong public/index.php khi RateLimitMiddleware gọi auth()).
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            return null;
+        }
+        $user = $_SESSION['user'] ?? null;
+        return is_array($user) ? $user : null;
     }
 }
 

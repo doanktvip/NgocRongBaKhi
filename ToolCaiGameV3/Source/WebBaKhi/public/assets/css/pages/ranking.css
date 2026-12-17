@@ -3,6 +3,10 @@
     margin: 0;
 }
 
+.ranking-head-card {
+    margin-bottom: var(--sp-4);
+}
+
 .ranking-controls {
     display: flex;
     flex-direction: column;
@@ -45,10 +49,12 @@
 .server-pill {
     display: inline-flex;
     align-items: center;
-    height: 28px;
+    justify-content: center;
+    height: 30px;
     padding: 0 12px;
     font-size: 13px;
     font-weight: 600;
+    white-space: nowrap;
     color: var(--text-muted);
     border-radius: 4px;
     transition: background var(--transition), color var(--transition);
@@ -96,32 +102,33 @@
     border: 1px solid rgba(234, 88, 12, 0.35);
 }
 
-.table-wrap {
+.ranking-page .table-wrap {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
-.table {
+.ranking-page .table {
     width: 100%;
     border-collapse: collapse;
     font-size: 14px;
 }
 
-.table th,
-.table td {
+.ranking-page .table th,
+.ranking-page .table td {
     padding: var(--sp-3);
     text-align: left;
     border-bottom: 1px solid var(--border);
     white-space: nowrap;
 }
 
-.table th {
+.ranking-page .table th {
     font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: var(--text-muted);
 }
 
-.table tbody tr:last-child td {
+.ranking-page .table tbody tr:last-child td {
     border-bottom: 0;
 }
 
@@ -129,12 +136,13 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 8px 10px;
     padding: 12px 16px;
     margin-bottom: 14px;
     border-radius: 12px;
     background: rgba(249, 115, 22, 0.1);
     border: 1px solid rgba(249, 115, 22, 0.35);
+    overflow-wrap: anywhere;
 }
 
 .ranking-row--me td {
@@ -143,4 +151,62 @@
 
 .ranking-row--me td:first-child {
     box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* Mobile (< 768px): tabs cuộn ngang mượt 1 hàng, server switcher gọn, bảng dễ kéo */
+@media (max-width: 767px) {
+    .ranking-page .card__header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .server-switcher {
+        width: 100%;
+        display: flex;
+    }
+
+    .server-switcher .server-pill {
+        flex: 1 1 auto;
+        height: 36px;
+    }
+
+    .ranking-tabs,
+    .ranking-subtabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+    }
+
+    .ranking-tabs::-webkit-scrollbar,
+    .ranking-subtabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .ranking-tabs .btn {
+        flex-shrink: 0;
+        height: 38px;
+        padding-inline: 12px;
+        font-size: 13.5px;
+    }
+
+    .ranking-subtabs .server-pill {
+        flex-shrink: 0;
+        height: 34px;
+    }
+
+    .ranking-my-bar {
+        padding: 10px 12px;
+        font-size: 13.5px;
+    }
+
+    .ranking-page .table {
+        font-size: 13px;
+    }
+
+    .ranking-page .table th,
+    .ranking-page .table td {
+        padding: 10px 10px;
+    }
 }

@@ -4,6 +4,8 @@ use App\Repositories\PostRepository;
 $serverName   = setting('ServerName', env('APP_NAME', config('brand.name', 'Ngọc Rồng Bá Khí')));
 $serverOnline = (int) ($settings['status'] ?? 1) === 1;
 $posts        = $paginator->getItems();
+$hasEvents    = !empty($events);
+$hasNotifies  = !empty($notifies);
 ?>
 
 <section class="container">
@@ -21,34 +23,38 @@ $posts        = $paginator->getItems();
         </div>
     </div>
 
-    <?php if (!empty($events)): ?>
-        <div class="card home-card">
-            <div class="card__header">
-                <h2>Sự kiện đang diễn ra</h2>
-            </div>
-            <div class="home-events">
-                <?php foreach ($events as $ev): ?>
-                    <span class="badge badge--gold">
-                        <?= e($ev['title'] !== '' ? $ev['title'] : $ev['name']) ?>
-                    </span>
-                <?php endforeach; ?>
-            </div>
-        </div>
-    <?php endif; ?>
+    <?php if ($hasEvents || $hasNotifies): ?>
+        <div class="home-info-grid <?= ($hasEvents && $hasNotifies) ? 'home-info-grid--two' : '' ?>">
+            <?php if ($hasEvents): ?>
+                <div class="card home-card">
+                    <div class="card__header">
+                        <h2>Sự kiện đang diễn ra</h2>
+                    </div>
+                    <div class="home-events">
+                        <?php foreach ($events as $ev): ?>
+                            <span class="badge badge--gold">
+                                <?= e($ev['title'] !== '' ? $ev['title'] : $ev['name']) ?>
+                            </span>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
 
-    <?php if (!empty($notifies)): ?>
-        <div class="card home-card">
-            <div class="card__header">
-                <h2>Thông báo máy chủ</h2>
-            </div>
-            <ul class="home-notifies">
-                <?php foreach ($notifies as $n): ?>
-                    <li class="home-notifies__item">
-                        <strong class="home-notifies__title"><?= e($n['name']) ?>:</strong>
-                        <?= e($n['text']) ?>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
+            <?php if ($hasNotifies): ?>
+                <div class="card home-card">
+                    <div class="card__header">
+                        <h2>Thông báo máy chủ</h2>
+                    </div>
+                    <ul class="home-notifies">
+                        <?php foreach ($notifies as $n): ?>
+                            <li class="home-notifies__item">
+                                <strong class="home-notifies__title"><?= e($n['name']) ?>:</strong>
+                                <?= e($n['text']) ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endif; ?>
         </div>
     <?php endif; ?>
 
@@ -68,7 +74,7 @@ $posts        = $paginator->getItems();
                                 <span class="badge badge--gold">Ghim</span>
                             <?php endif; ?>
                             <span class="badge"><?= e(PostRepository::categoryLabel((int) $post['theloai'])) ?></span>
-                            <a class="home-post__title" href="<?= e(url('/forum/' . (int) $post['id'])) ?>" style="font-weight: 700;"><?= e($post['tieude']) ?></a>
+                            <a class="home-post__title" href="<?= e(url('/forum/' . (int) $post['id'])) ?>"><?= e($post['tieude']) ?></a>
                         </div>
                         <p class="home-post__excerpt">
                             <?= e(mb_strimwidth(trim(html_entity_decode(strip_tags((string) $post['noidung']), ENT_QUOTES | ENT_HTML5, 'UTF-8')), 0, 180, '...', 'UTF-8')) ?>
