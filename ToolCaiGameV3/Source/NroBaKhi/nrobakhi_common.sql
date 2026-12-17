@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 15, 2026 lúc 08:27 AM
+-- Thời gian đã tạo: Th12 17, 2026 lúc 04:16 PM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -58,8 +58,8 @@ CREATE TABLE `account` (
 --
 
 INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`, `pin`, `pin_unlocked`, `pin_reset_token`) VALUES
-(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-15 05:57:58', 0, 1, '2026-12-09 10:44:30', '2026-12-09 10:44:56', '::1', 1, 100, -1, 10000000, 10000000, '72d3c76e073bf3493dc5c013c6f44d632fbd1243535ddf5a298a3c550455bb27|1797919078', '56d2d0960d3b1a7b92553de8d7950f0124ff3f66219a19299b1d10dbb0922a59', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
-(2, 'doan', 'pbkdf2$100000$7d38b8386cdf188c$ab03f682b3de60180a05d5a3a230f4896781e697710d4be21809ea7c7e454308', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-08 15:58:40', 0, 0, '2026-12-08 15:58:27', '2026-12-08 15:58:40', '127.0.0.1', 0, 0, -1, 0, 0, NULL, NULL, NULL, NULL, 0, NULL);
+(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-17 14:14:31', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '127.0.0.1', 1, 100, -1, 10000000, 10000000, 'd10da46ca5fe172dfb2970ba1af342f1f1c42e11b8d52bf7f741f2ee943ed7f3|1798121254', '52da5f64fd4bff4b49d3cbc7ee47b5f61f5c165ba2cbbc34ccdc7960a572f0d0', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
+(2, 'doan', 'pbkdf2$100000$7d38b8386cdf188c$ab03f682b3de60180a05d5a3a230f4896781e697710d4be21809ea7c7e454308', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-16 03:03:04', 0, 0, '2026-12-08 15:58:27', '2026-12-08 15:58:40', '::1', 0, 0, -1, 0, 0, NULL, '571b735fe87b2f25182639bc349b3a33d3b63cf7e640fa01d144d4b2394a6696', NULL, NULL, 0, NULL);
 
 -- --------------------------------------------------------
 
@@ -1264,7 +1264,7 @@ INSERT INTO `flag_bag` (`id`, `icon_data`) VALUES
 (133, '13744, 13745'),
 (134, '13749, 13750, 13751, 13752, 13753, 13754, 13755, 13756, 13757, 13758, 13759, 13760'),
 (135, '13802, 13803, 13804, 13805'),
-(136, '13807, 13808, 13809, 13810, 13811, 13812, 13813, 13814, 13815, 13816, 13817, 13818, 13819, 13820, 13821, 13822, 13823, 13824, 13825, 13826, 13827, 13828, 13829, 13830, 13831, 13832, 13833, 13834, 13835, 13836, 13837, 13838, 13839, 13840, 13841, 13842, 13813807, 13808, 13809, 13810, 13811, 13812, 13813, 13814, 13815, 13816, 13817, 13818, 13819, 13820, 13821, 13822, 13823, 13824, 13825, 13826, 13827, 13828, 13829, 13830, 13831, 13832, 13833, 13834, 13835, 13836, 13837, 13838, 13839, 13840, 13841, 13842, 13843, 13844, 13845, 13846, 13847, 13848, 13849, 13850, 13851'),
+(136, '13807, 13808, 13809, 13810, 13811, 13812, 13813, 13814, 13815, 13816, 13817, 13818, 13819, 13820, 13821, 13822, 13823, 13824, 13825, 13826, 13827, 13828, 13829, 13830, 13831, 13832, 13833, 13834, 13835, 13836, 13837, 13838, 13839, 13840, 13841, 13842, 13843, 13844, 13845, 13846, 13847, 13848, 13849, 13850, 13851'),
 (137, '13853, 13854, 13855, 13856, 13857, 13858, 13859, 13860'),
 (138, '13949, 13950, 13951'),
 (139, '13050, 13051'),
@@ -1365,6 +1365,15 @@ CREATE TABLE `giftcode` (
   `expired` datetime NOT NULL,
   `is_public` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC;
+
+--
+-- Đang đổ dữ liệu cho bảng `giftcode`
+--
+
+INSERT INTO `giftcode` (`id`, `code`, `count_left`, `detail`, `datecreate`, `expired`, `is_public`) VALUES
+(2, 'BAKHI', 100, '[{\"id\":457,\"quantity\":2000,\"options\":[]}]', '2026-12-15 17:39:16', '9999-09-09 17:38:00', 1),
+(5, 'BAKHI1', 100, '[{\"id\":12,\"quantity\":1,\"options\":[[50,1000000]]}]', '2026-12-16 10:31:01', '9999-09-09 23:59:00', 1),
+(16, 'NHANTHANLINH', 100, '[{\"id\":561,\"quantity\":1,\"options\":[[2,14],[47,15]]}]', '2026-12-16 11:10:02', '2027-01-15 11:08:00', 0);
 
 -- --------------------------------------------------------
 
@@ -4413,7 +4422,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (761, 6, 0, 'Avatar đeo khẩu trang', 'Dùng để thay đổi khuôn mặt', 1, 7134, 775, 0, 775, -1, -1),
 (762, 6, 1, 'Avatar đeo khẩu trang', 'Dùng để thay đổi khuôn mặt', 1, 7140, 777, 0, 777, -1, -1),
 (763, 6, 2, 'Avatar đeo khẩu trang', 'Dùng để thay đổi khuôn mặt', 1, 7137, 776, 0, 776, -1, -1),
-(764, 29, 3, 'Khẩu trang', 'VPSK', 1, 7149, -1, 1, -1, -1, -1),
+(764, 17, 3, 'Khẩu trang', 'VPSK', 0, 7149, -1, 1, -1, -1, -1),
 (765, 5, 3, 'Cải trang Gohan Bư', 'Cải trang thành Gohan Bư', 1, 4261, -1, 0, 427, 428, 429),
 (766, 8, 3, 'Cờ xám', 'Vật phẩm bang hội', 1, 1027, 0, 0, -1, -1, -1),
 (767, 8, 3, 'Cờ đen', 'Vật phẩm bang hội', 1, 1026, 1, 0, -1, -1, -1),
@@ -9393,6 +9402,76 @@ INSERT INTO `part` (`id`, `type`, `data`) VALUES
 -- --------------------------------------------------------
 
 --
+-- Cấu trúc bảng cho bảng `planet_terms`
+--
+
+DROP TABLE IF EXISTS `planet_terms`;
+CREATE TABLE `planet_terms` (
+  `planet` tinyint(3) UNSIGNED NOT NULL COMMENT '0: Trái Đất, 1: Namếc, 2: Xayda',
+  `token` varchar(32) NOT NULL COMMENT 'Ví dụ: {elder}, {home_village}',
+  `value` varchar(128) NOT NULL COMMENT 'Giá trị thay thế theo hành tinh'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `planet_terms`
+--
+
+INSERT INTO `planet_terms` (`planet`, `token`, `value`) VALUES
+(0, 'cliff_map', 'Vách núi Aru'),
+(0, 'elder', 'ông Gôhan'),
+(0, 'food_map', 'Đồi hoa cúc'),
+(0, 'food_mob', 'khủng long'),
+(0, 'map_1000', 'Rừng xương'),
+(0, 'map_12000', 'Đông Karin'),
+(0, 'map_500', 'Thung lũng tre'),
+(0, 'map_fly_600', 'Rừng nấm'),
+(0, 'master', 'Quy Lão Kame'),
+(0, 'master_map', 'Đảo Kamê'),
+(0, 'mob_1000', 'Thằn lằn mẹ'),
+(0, 'mob_12000', 'Heo rừng mẹ'),
+(0, 'mob_3000', 'Ốc mượn hồn'),
+(0, 'mob_500', 'Khủng long mẹ'),
+(0, 'mob_fly_600', 'Thằn lằn bay'),
+(0, 'shop_npc', 'Bunma'),
+(0, 'village', 'Làng Aru'),
+(1, 'cliff_map', 'Vách núi Moori'),
+(1, 'elder', 'ông Moori'),
+(1, 'food_map', 'Đồi nấm tím'),
+(1, 'food_mob', 'lợn lòi'),
+(1, 'map_1000', 'Vực maima'),
+(1, 'map_12000', 'Thung lũng Namếc'),
+(1, 'map_500', 'Thị trấn Moori'),
+(1, 'map_fly_600', 'Thung lũng Maima'),
+(1, 'master', 'Trưởng lão Guru'),
+(1, 'master_map', 'Đảo Guru'),
+(1, 'mob_1000', 'Phi long mẹ'),
+(1, 'mob_12000', 'Heo xanh mẹ'),
+(1, 'mob_3000', 'Ốc sên'),
+(1, 'mob_500', 'Lợn lòi mẹ'),
+(1, 'mob_fly_600', 'Phi long'),
+(1, 'shop_npc', 'Dende'),
+(1, 'village', 'Làng Mori'),
+(2, 'cliff_map', 'Vách núi Kakarot'),
+(2, 'elder', 'ông Paragus'),
+(2, 'food_map', 'Đồi hoang'),
+(2, 'food_mob', 'quỷ đất'),
+(2, 'map_1000', 'Rừng thông Xayda'),
+(2, 'map_12000', 'Thành phố Vegeta'),
+(2, 'map_500', 'Làng Plant'),
+(2, 'map_fly_600', 'Rừng nguyên sinh'),
+(2, 'master', 'Vua Vegeta'),
+(2, 'master_map', 'Vách núi đen'),
+(2, 'mob_1000', 'Quỷ bay mẹ'),
+(2, 'mob_12000', 'Alien'),
+(2, 'mob_3000', 'Heo Xayda mẹ'),
+(2, 'mob_500', 'Quỷ đất mẹ'),
+(2, 'mob_fly_600', 'Quỷ bay'),
+(2, 'shop_npc', 'Appule'),
+(2, 'village', 'Làng Kakarot');
+
+-- --------------------------------------------------------
+
+--
 -- Cấu trúc bảng cho bảng `posts`
 --
 
@@ -10005,44 +10084,239 @@ DROP TABLE IF EXISTS `task_main_template`;
 CREATE TABLE `task_main_template` (
   `id` int(11) NOT NULL COMMENT 'ID nhiệm vụ chính (0 -> 29)',
   `name` varchar(255) NOT NULL COMMENT 'Tên nhiệm vụ chính',
-  `detail` varchar(500) NOT NULL DEFAULT '' COMMENT 'Mô tả chi tiết cốt truyện, yêu cầu và phần thưởng'
+  `detail` varchar(500) NOT NULL DEFAULT '' COMMENT 'Mô tả chi tiết cốt truyện, yêu cầu và phần thưởng',
+  `next_task_id` int(11) DEFAULT NULL COMMENT 'ID nhiệm vụ tiếp theo (NULL = mặc định id + 1)'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Bảng mẫu nhiệm vụ chính chuẩn Ba Khi' ROW_FORMAT=DYNAMIC;
 
 --
 -- Đang đổ dữ liệu cho bảng `task_main_template`
 --
 
-INSERT INTO `task_main_template` (`id`, `name`, `detail`) VALUES
-(0, 'Nhiệm vụ đầu tiên', 'Chi tiết nhiệm vụ'),
-(1, 'Nhiệm vụ tập luyện', 'Mộc nhân được đặt nhiều tại %1, ngay trước nhà %2\nHãy đánh ngã 5 mộc nhân, \nsau đó quay về nhà báo cáo với ông %2\nĐể đánh, hãy chạm nhanh 2 lần vào đối tượng\nThưởng 1000 sức mạnh\nThưởng 1000 tiềm năng\nThưởng 200tr vàng'),
-(2, 'Nhiệm vụ tìm thức ăn', 'Tìm đến %3, tiêu diệt bọn quái %4 và nhặt về 10 đùi gà\nThưởng 1500 sức mạnh\nThưởng 1500 tiềm năng\nThưởng 300tr vàng\nHọc được kỹ năng bay'),
-(3, 'Nhiệm vụ sao băng', 'Đi khám phá xem vật thể lạ vừa rơi xuống hành tinh\nThưởng 2000 sức mạnh\nThưởng 2000 tiềm năng\nThưởng 400tr vàng'),
-(4, 'Nhiệm vụ thử thách', 'Khủng long mẹ sống tại Trái Đất\nLợn lòi mẹ sống tại Namếc\nQuỷ đất mẹ sống tại Xayda\nDùng tàu vũ trụ để di chuyển sang hành\nkhác\n-Thưởng 4.000 sức mạnh\n-Thưởng 4.000 tiềm năng'),
-(5, 'Nhiệm vụ thử thách', 'Lợn lòi mẹ sống tại Namếc\nKhủng long mẹ sống tại Trái Đất\nQuỷ đất mẹ sống tại Xayda\nDùng tàu vũ trụ để di chuyển sang hành\nkhác\n-Thưởng 4.000 sức mạnh\n-Thưởng 4.000 tiềm năng'),
-(6, 'Nhiệm vụ thử thách', 'Quỷ đất mẹ sống tại Xayda\nKhủng long mẹ sống tại Trái Đất\nLợn lòi mẹ sống tại Namếc\nDùng tàu vũ trụ để di chuyển sang hành\nkhác\n-Thưởng 4.000 sức mạnh\n-Thưởng 4.000 tiềm năng'),
-(7, 'Nhiệm vụ giải cứu', 'Đến khu vực %13,\nHạ 20 con %9\n- Thưởng 8.000 sức mạnh\n- Thưởng 8.000 tiềm năng'),
-(8, 'Nhiệm vụ tìm ngọc', 'Ngọc rồng 7 sao đang bị bọn\n%14 cướp đi.\nĐánh bại chúng để tìm lại.\n- Thưởng 15.000 sức mạnh\n- Thưởng 15.000 tiềm năng'),
-(9, 'Nhiệm vụ bái sư', 'Tìm đường tới %11, trò chuyện với %10 và xin làm đệ tử'),
-(10, 'Nhiệm vụ thử sức', 'Tiêu diệt %12 thể hiện sức mạnh cho %10 thấy'),
-(11, 'Nhiệm vụ gia tăng sức mạnh', 'Ra xã hội làm ăn bươn trải, liều thì ăn nhiều, không liều ăn ít, riêng cờ bạc không phải là thứ để chúng ta liều.\n\nAnh tặng chú 1 câu \"Cờ bạc người không chơi là người thắng, Người chơi không bao giờ thắng\".\n\nĐạt các mốc sức mạnh sau'),
-(12, 'Nhiệm vụ xin phép', 'Quay về nhà xin ông %2 cho phép tham gia bang hội'),
-(13, 'Nhiệm vụ gia nhập bang hội', 'Gia nhập 1 bang hội cùng những người đồng đội thiện chí\nCùng làm nhiệm với nhau không quản khó khăn'),
-(14, 'Nhiệm vụ bang hội đầu tiên', 'Tiến trình sẽ nhanh gấp đôi nếu cùng phối hợp với 1 người đồng đội lên đường làm nhiệm vụ\n\nGợi ý:\n\nHeo rừng xuất hiện tại rừng Bamboo\n\nHeo da xanh xuất \n\nhiện tại núi hoa vàng\n\nHeo xayda xuất hiện tại rừng cọ\n\nHãy tới trạm tàu vũ trụ để có thể di chuyển qua các map'),
-(15, 'Nhiệm vụ bang hội thứ 2', 'Tiến trình sẽ nhanh gấp đôi nếu cùng phối hợp với 1 người đồng đội lên đường làm nhiệm vụ'),
-(16, 'Tiêu diệt quái vật', 'Tới các hành tinh tiêu diệt quái vật, giải cứu thường dân'),
-(17, 'Nhiệm vụ giúp đỡ Cui', 'Tìm đường tới thành phố Vegeta, gặp và nói chuyện với Cui'),
-(18, 'Nhiệm vụ bất khả thi', 'Đạt 50 triệu sức mạnh\nTiêu diệt bọn tay sai của Fide tại Xayda\n- Thưởng 50.000.000 sức mạnh\n- Thưởng 50.000.000 tiềm năng'),
-(19, 'Nhiệm vụ tìm diệt đệ tử', 'Tiêu diệt bọn đệ tử Kuku, Mập Đầu Đinh,\nRambo của Fide đại ca tại Xayda\nCui có thể biết vị trí của chúng, nếu tìm\nkhông thấy hãy đến gặp Cui tại thành\nphố Vegeta\n- Thưởng 20.000.000 sức mạnh\n- Thưởng 20.000.000 tiềm năng'),
-(20, 'Nhiệm vụ Tiểu đội sát thủ', 'Tiêu diệt Tiểu Đội Sát Thủ do Fide đại\nca gọi đến tại Xayda\n- Thưởng 20.000.000 sức mạnh\n- Thưởng 20.000.000 tiềm năng'),
-(21, 'Nhiệm vụ chạm trán Fide đại ca', 'Luyện tập đạt 2 tỷ sức mạnh\nLên đường tìm diệt Fide đại ca'),
-(22, 'Chú bé đến từ tương lai', 'Đến trái đất, rừng bamboo, rừng dương\nxỉ, nam Kamê tìm người lạ\nĐến đảo rùa đưa thuốc cho Quy Lão\nTheo Ca Lích đến tương lai\nGiúp họ diệt bọn bọ hung con\n- Thưởng 1.000.000 sức mạnh\n- Thưởng 1.000.000 tiềm năng'),
-(23, 'Chạm chán Robot sát thủ lần 1', 'Hãy đến thành phố phía nam\nđảo balê hoặc cao nguyên\nCùng 2 đồng bang diệt 900 Xên con cấp 3\nBáo với Bunma tương lai\n- Thưởng 1.000.000 sức mạnh\n- Thưởng 1.000.000 tiềm năng'),
-(24, 'Chạm trán Robot sát thủ lần 2', 'Trở về quá khứ, đến sân sau siêu thị\nTiêu diệt bọn Rôbốt sát thủ\nBáo với Bunma tương lai\n- Thưởng 1.000.000 sức mạnh\n- Thưởng 1.000.000 tiềm năng'),
-(25, 'Chạm trán Robot sát thủ lần 3', 'Đến thành phố, ngọn núi, thung lũng phía Bắc\nTiêu diệt bọn Rôbốt sát thủ\nCùng 2 đồng bang diệt 800 Xên con cấp 5\nBáo với Bunma tương lai\n- Thưởng 1.000.000 sức mạnh\n- Thưởng 1.000.000 tiềm năng'),
-(26, 'Chạm trán Xên bọ hung', 'Đến thị trấn Ginder\nTiêu diệt Xên Bọ Hung cấp 1\nTiêu diệt Xên Bọ Hung cấp 2\nTiêu diệt Xên Bọ Hung hoàn thiện\nCùng 2 đồng bang diệt 700 Xên con cấp 8\nBáo với Bunma tương lai\n- Thưởng 1.000.000 sức mạnh\n- Thưởng 1.000.000 tiềm năng'),
-(27, 'Cuộc dạo chơi của xên', 'Cẩn thận !!!\nNhững vị khách không mời mà tới\nthường tỏ ra nguy hiểm'),
-(28, 'Cuộc đối đầu không cân sức', 'Vào lúc 12h trưa các ngày, bạn đến gặp NPC Ô sin tại map Đại hội võ thuật.'),
-(29, 'Vui lòng chờ nhiệm vụ mới', 'Hiện tại bạn đã hoàn thành toàn bộ chuỗi nhiệm vụ chính tuyến.\nHãy tiếp tục rèn luyện sức mạnh, tham gia các hoạt động phó bản và đón chờ những nhiệm vụ mới trong tương lai!');
+INSERT INTO `task_main_template` (`id`, `name`, `detail`, `next_task_id`) VALUES
+(0, 'Nhiệm vụ đầu tiên', 'Chi tiết nhiệm vụ', 1),
+(1, 'Nhiệm vụ tập luyện', 'Mộc nhân được đặt nhiều tại %1, ngay trước nhà %2\nHãy đánh ngã 5 mộc nhân, \nsau đó quay về nhà báo cáo với ông %2\nĐể đánh, hãy chạm nhanh 2 lần vào đối tượng\nThưởng 1000 sức mạnh\nThưởng 1000 tiềm năng\nThưởng 200tr vàng', 2),
+(2, 'Nhiệm vụ tìm thức ăn', 'Tìm đến %3, tiêu diệt bọn quái %4 và nhặt về 10 đùi gà\nThưởng 1500 sức mạnh\nThưởng 1500 tiềm năng\nThưởng 300tr vàng\nHọc được kỹ năng bay', 3),
+(3, 'Nhiệm vụ sao băng', 'Đi khám phá xem vật thể lạ vừa rơi xuống hành tinh\nThưởng 2000 sức mạnh\nThưởng 2000 tiềm năng\nThưởng 400tr vàng', NULL),
+(4, 'Nhiệm vụ thử thách', 'Khủng long mẹ sống tại Trái Đất\nLợn lòi mẹ sống tại Namếc\nQuỷ đất mẹ sống tại Xayda\nDùng tàu vũ trụ để di chuyển sang hành\nkhác\n-Thưởng 4.000 sức mạnh\n-Thưởng 4.000 tiềm năng', 7),
+(5, 'Nhiệm vụ thử thách', 'Lợn lòi mẹ sống tại Namếc\nKhủng long mẹ sống tại Trái Đất\nQuỷ đất mẹ sống tại Xayda\nDùng tàu vũ trụ để di chuyển sang hành\nkhác\n-Thưởng 4.000 sức mạnh\n-Thưởng 4.000 tiềm năng', 7),
+(6, 'Nhiệm vụ thử thách', 'Quỷ đất mẹ sống tại Xayda\nKhủng long mẹ sống tại Trái Đất\nLợn lòi mẹ sống tại Namếc\nDùng tàu vũ trụ để di chuyển sang hành\nkhác\n-Thưởng 4.000 sức mạnh\n-Thưởng 4.000 tiềm năng', 7),
+(7, 'Nhiệm vụ giải cứu', 'Đến khu vực %13,\nHạ 20 con %9\n- Thưởng 8.000 sức mạnh\n- Thưởng 8.000 tiềm năng', 8),
+(8, 'Nhiệm vụ tìm ngọc', 'Ngọc rồng 7 sao đang bị bọn\n%14 cướp đi.\nĐánh bại chúng để tìm lại.\n- Thưởng 15.000 sức mạnh\n- Thưởng 15.000 tiềm năng', 9),
+(9, 'Nhiệm vụ bái sư', 'Tìm đường tới %11, trò chuyện với %10 và xin làm đệ tử', 10),
+(10, 'Nhiệm vụ thử sức', 'Tiêu diệt %12 thể hiện sức mạnh cho %10 thấy', 11),
+(11, 'Nhiệm vụ gia tăng sức mạnh', 'Ra xã hội làm ăn bươn trải, liều thì ăn nhiều, không liều ăn ít, riêng cờ bạc không phải là thứ để chúng ta liều.\n\nAnh tặng chú 1 câu \"Cờ bạc người không chơi là người thắng, Người chơi không bao giờ thắng\".\n\nĐạt các mốc sức mạnh sau', 12),
+(12, 'Nhiệm vụ xin phép', 'Quay về nhà xin ông %2 cho phép tham gia bang hội', 13),
+(13, 'Nhiệm vụ gia nhập bang hội', 'Gia nhập 1 bang hội cùng những người đồng đội thiện chí\nCùng làm nhiệm với nhau không quản khó khăn', 14),
+(14, 'Nhiệm vụ bang hội đầu tiên', 'Tiến trình sẽ nhanh gấp đôi nếu cùng phối hợp với 1 người đồng đội lên đường làm nhiệm vụ\n\nGợi ý:\nHeo rừng xuất hiện tại rừng Bamboo\nHeo da xanh xuất hiện tại núi hoa vàng\nHeo xayda xuất hiện tại rừng cọ\nHãy tới trạm tàu vũ trụ để có thể di chuyển qua các map', 30),
+(15, 'Nhiệm vụ bang hội thứ 2', 'Tiến trình sẽ nhanh gấp đôi nếu cùng phối hợp với 1 người đồng đội lên đường làm nhiệm vụ', 16),
+(16, 'Tiêu diệt quái vật', 'Tới các hành tinh tiêu diệt quái vật, giải cứu thường dân', 17),
+(17, 'Nhiệm vụ giúp đỡ Cui', 'Tìm đường tới thành phố Vegeta, gặp và nói chuyện với Cui', 18),
+(18, 'Nhiệm vụ bất khả thi', 'Đạt 50 triệu sức mạnh\nTiêu diệt bọn tay sai của Fide tại Xayda\n- Thưởng 50.000.000 sức mạnh\n- Thưởng 50.000.000 tiềm năng', 19),
+(19, 'Nhiệm vụ tìm diệt đệ tử', 'Tiêu diệt bọn đệ tử Kuku, Mập Đầu Đinh,\nRambo của Fide đại ca tại Xayda\nCui có thể biết vị trí của chúng, nếu tìm\nkhông thấy hãy đến gặp Cui tại thành\nphố Vegeta\n- Thưởng 20.000.000 sức mạnh\n- Thưởng 20.000.000 tiềm năng', 20),
+(20, 'Nhiệm vụ Tiểu đội sát thủ', 'Tiêu diệt Tiểu Đội Sát Thủ do Fide đại\nca gọi đến tại Xayda\n- Thưởng 20.000.000 sức mạnh\n- Thưởng 20.000.000 tiềm năng', 21),
+(21, 'Nhiệm vụ chạm trán Fide đại ca', 'Luyện tập đạt 2 tỷ sức mạnh\nLên đường tìm diệt Fide đại ca', 22),
+(22, 'Chú bé đến từ tương lai', 'Đến trái đất, rừng bamboo, rừng dương\nxỉ, nam Kamê tìm người lạ\nĐến đảo rùa đưa thuốc cho Quy Lão\nTheo Ca Lích đến tương lai\nGiúp họ diệt bọn bọ hung con\n- Thưởng 1.000.000 sức mạnh\n- Thưởng 1.000.000 tiềm năng', 23),
+(23, 'Chạm chán Robot sát thủ lần 1', 'Hãy đến thành phố phía nam\nđảo balê hoặc cao nguyên\nCùng 2 đồng bang diệt 900 Xên con cấp 3\nBáo với Bunma tương lai\n- Thưởng 1.000.000 sức mạnh\n- Thưởng 1.000.000 tiềm năng', 24),
+(24, 'Chạm trán Robot sát thủ lần 2', 'Trở về quá khứ, đến sân sau siêu thị\nTiêu diệt bọn Rôbốt sát thủ\nBáo với Bunma tương lai\n- Thưởng 1.000.000 sức mạnh\n- Thưởng 1.000.000 tiềm năng', 25),
+(25, 'Chạm trán Robot sát thủ lần 3', 'Đến thành phố, ngọn núi, thung lũng phía Bắc\nTiêu diệt bọn Rôbốt sát thủ\nCùng 2 đồng bang diệt 800 Xên con cấp 5\nBáo với Bunma tương lai\n- Thưởng 1.000.000 sức mạnh\n- Thưởng 1.000.000 tiềm năng', 26),
+(26, 'Chạm trán Xên bọ hung', 'Đến thị trấn Ginder\nTiêu diệt Xên Bọ Hung cấp 1\nTiêu diệt Xên Bọ Hung cấp 2\nTiêu diệt Xên Bọ Hung hoàn thiện\nCùng 2 đồng bang diệt 700 Xên con cấp 8\nBáo với Bunma tương lai\n- Thưởng 1.000.000 sức mạnh\n- Thưởng 1.000.000 tiềm năng', 27),
+(27, 'Cuộc dạo chơi của xên', 'Cẩn thận !!!\nNhững vị khách không mời mà tới\nthường tỏ ra nguy hiểm', 28),
+(28, 'Cuộc đối đầu không cân sức', 'Vào lúc 12h trưa các ngày, bạn đến gặp NPC Ô sin tại map Đại hội võ thuật.', 29),
+(29, 'Vui lòng chờ nhiệm vụ mới', 'Hiện tại bạn đã hoàn thành toàn bộ chuỗi nhiệm vụ chính tuyến.\nHãy tiếp tục rèn luyện sức mạnh, tham gia các hoạt động phó bản và đón chờ những nhiệm vụ mới trong tương lai!', -1),
+(30, 'Nhiệm vụ tìm truyện tranh', 'Tìm truyện tranh', 15);
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `task_main_template_new`
+--
+
+DROP TABLE IF EXISTS `task_main_template_new`;
+CREATE TABLE `task_main_template_new` (
+  `id` int(11) NOT NULL COMMENT 'ID nhiệm vụ cố định',
+  `code` varchar(64) NOT NULL COMMENT 'Mã định danh gợi nhớ',
+  `name` varchar(255) NOT NULL COMMENT 'Tên nhiệm vụ (hỗ trợ {token})',
+  `detail` text NOT NULL COMMENT 'Mô tả chi tiết nhiệm vụ',
+  `is_active` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1: Bật, 0: Tắt',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `task_main_template_new`
+--
+
+INSERT INTO `task_main_template_new` (`id`, `code`, `name`, `detail`, `is_active`, `created_at`, `updated_at`) VALUES
+(0, 'MAIN_00_FIRST', 'Nhiệm vụ đầu tiên', 'Chào mừng đến với Ngọc Rồng Bá Khí!\nHãy đi theo mũi tên chỉ dẫn trên màn hình.', 1, '2026-12-17 11:14:04', '2026-12-17 12:57:56'),
+(1, 'MAIN_01_TRAIN', 'Nhiệm vụ tập luyện', 'Mộc nhân được đặt ngay trước nhà ông {elder} tại {village}.\nChạm nhanh 2 lần vào đối tượng để đánh.', 1, '2026-12-17 12:17:45', '2026-12-17 12:57:56'),
+(2, 'MAIN_02_FOOD', 'Nhiệm vụ tìm thức ăn', 'Quái vật tại {food_map} đang phá hoại mùa màng của dân làng.\nDùng đậu thần khi hết HP hoặc KI.\nMở khóa kỹ năng bay sau khi hoàn thành.', 1, '2026-12-17 12:31:52', '2026-12-17 12:57:56'),
+(3, 'MAIN_03_METEOR', 'Nhiệm vụ sao băng', 'Vừa có một tiếng động lớn gần làng, nghi có vật thể lạ rơi tại {cliff_map}.\nNâng thêm HP, KI hoặc sức đánh từ tiềm năng trước khi đi.', 1, '2026-12-17 12:42:18', '2026-12-17 12:57:56'),
+(4, 'MAIN_04_CHALLENGE', 'Nhiệm vụ thử thách', 'Đã đến lúc thử sức với lũ quái hung dữ hơn tại {map_500}.', 1, '2026-12-17 12:47:35', '2026-12-17 14:34:57'),
+(5, 'MAIN_05_RESCUE', 'Nhiệm vụ giải cứu', 'Bọn quái bay đang đe dọa dân làng tại {map_fly_600}.\nNên nâng thêm sức đánh trước khi đi săn.', 1, '2026-12-17 12:53:47', '2026-12-17 12:57:56'),
+(6, 'MAIN_06_DRAGONBALL_7', 'Nhiệm vụ tìm ngọc', 'Ngọc Rồng 7 sao đang bị bọn {mob_1000} cướp mất tại {map_1000}.', 1, '2026-12-17 13:00:58', '2026-12-17 13:00:58'),
+(7, 'MAIN_07_KARIN_TAUPAYPAY', 'Thử thách Tháp Karin', 'Tàu Pảy Pảy đang chặn đường tại Rừng Karin.\nHãy lên đỉnh tháp luyện tập cùng Thần mèo Karin để đủ sức đánh bại hắn.', 1, '2026-12-17 13:05:27', '2026-12-17 13:05:27'),
+(8, 'MAIN_08_PILAF', 'Băng Pi-láp cướp ngọc', 'Băng Pi-láp đang rình rập tại {cliff_map} hòng cướp lại Ngọc Rồng.\nHãy chặn đứng chúng trước khi quá muộn.', 1, '2026-12-17 13:10:15', '2026-12-17 13:10:15'),
+(9, 'MAIN_09_MASTER', 'Nhiệm vụ bái sư', 'Đã đến lúc rời làng để tầm sư học đạo.\nNgười bạn lâu năm của ông {elder} đang đợi tại {master_map}.', 1, '2026-12-17 13:16:02', '2026-12-17 13:16:02'),
+(10, 'MAIN_10_SOCIAL_PVP', 'Kết giao và giao đấu', 'Muốn bước chân vào giang hồ thì phải có bằng hữu và thực chiến.\nHãy chứng tỏ bản lĩnh trước khi gia nhập bang hội.', 1, '2026-12-17 13:59:09', '2026-12-17 13:59:09'),
+(11, 'MAIN_11_CLAN_PERMISSION', 'Nhiệm vụ xin phép', 'Trước khi gia nhập bang hội, hãy về nhà xin phép ông {elder} cho phải phép.', 1, '2026-12-17 14:02:51', '2026-12-17 14:02:51'),
+(12, 'MAIN_12_CLAN_JOIN', 'Nhiệm vụ gia nhập bang hội', 'Tìm những người đồng đội thiện chí để lập bang hoặc gia nhập một bang hội.', 1, '2026-12-17 14:02:51', '2026-12-17 14:02:51'),
+(13, 'MAIN_13_CLAN_FIRST', 'Nhiệm vụ bang hội đầu tiên', 'Tiêu diệt nhóm quái vật trên cả 3 hành tinh.\nĐánh một mình vẫn tính điểm; đi cùng đồng bang trong cùng khu sẽ được cộng chung tiến trình.', 1, '2026-12-17 14:02:51', '2026-12-17 14:11:05'),
+(14, 'MAIN_14_COMIC', 'Nhiệm vụ tìm truyện tranh', 'Cuốn Truyện tranh yêu thích của {master} bị bọn {mob_3000} lấy mất ngay quanh {master_map}.', 1, '2026-12-17 14:09:05', '2026-12-17 14:09:05'),
+(15, 'MAIN_15_CLAN_SECOND', 'Nhiệm vụ bang hội thứ 2', 'Tiêu diệt nhóm quái vật trên cả 3 hành tinh.\nĐánh một mình vẫn tính điểm; đi cùng đồng bang trong cùng khu sẽ được cộng chung tiến trình.', 1, '2026-12-17 14:10:22', '2026-12-17 14:10:58'),
+(16, 'MAIN_16_TURTLE', 'Nhiệm vụ tìm Rùa con', 'Chú Rùa con bị bọn {mob_12000} bắt giữ tại {map_12000}.\nHãy tìm lại và đưa về cho {master}.', 1, '2026-12-17 14:15:50', '2026-12-17 14:15:50'),
+(17, 'MAIN_17_MONSTERS', 'Tiêu diệt quái vật', 'Ba tên quái vật hung ác đang hoành hành tại cả 3 hành tinh.\nHãy lên đường tiêu diệt chúng để bảo vệ dân lành.', 1, '2026-12-17 14:19:14', '2026-12-17 14:19:14'),
+(18, 'MAIN_18_TOURNAMENT', 'Nhiệm vụ thử thách', 'Đại hội võ thuật tại Vách núi Kakarot là nơi quy tụ những võ sĩ mạnh nhất.\nHãy chứng tỏ thực lực trên sàn đấu.', 1, '2026-12-17 14:27:15', '2026-12-17 14:34:57'),
+(19, 'MAIN_19_RED_RIBBON', 'Nhiệm vụ cam go', 'Hãy cùng đồng đội tiến vào doanh trại Độc Nhãn.\nChỉ khi cả đội chiến thắng doanh trại thì các thành viên tham gia mới hoàn thành nhiệm vụ.', 1, '2026-12-17 14:27:15', '2026-12-17 14:27:56'),
+(20, 'MAIN_20_FIDE_HENCHMEN', 'Nhiệm vụ bất khả thi', 'Đội quân tay sai của Fide đang đổ bộ lên Xayda.\nĐánh một mình vẫn tính điểm; đi cùng đồng bang trong cùng khu sẽ được cộng chung tiến trình.', 1, '2026-12-17 14:32:02', '2026-12-17 14:32:02'),
+(21, 'MAIN_21_FIDE_MINIONS', 'Nhiệm vụ tìm diệt đệ tử', 'Đám đệ tử thân tín của Fide đại ca đang tung hoành khắp hành tinh Xayda. Hãy truy tìm và tiêu diệt cả ba tên để chặt đứt cánh tay phải của hắn.', 1, '2026-12-17 14:42:53', '2026-12-17 14:42:53'),
+(22, 'MAIN_22_GINYU_FORCE', 'Nhiệm vụ Tiểu đội sát thủ', 'Fide đại ca đã triệu tập đội quân tinh nhuệ Tiểu đội sát thủ tới hành tinh Xayda. Hãy rèn luyện đủ thực lực và quét sạch cả năm thành viên của chúng.', 1, '2026-12-17 14:53:43', '2026-12-17 14:53:43'),
+(23, 'MAIN_23_FIDE_BOSS', 'Nhiệm vụ chạm trán Fide đại ca', 'Kẻ đứng sau tất cả đã lộ diện tại Núi khỉ vàng. Đạt tới ngưỡng sức mạnh đỉnh cao và đánh bại cả ba hình thái của Fide đại ca.', 1, '2026-12-17 14:53:43', '2026-12-17 14:53:43'),
+(24, 'MAIN_24_CLAN_THIRD', 'Nhiệm vụ bang hội thứ 3', 'Đây là thử thách tối thượng dành cho sức mạnh đoàn kết của cả bang hội. Hãy cùng đồng đội chinh phục cả ba phó bản lớn từ cấp 10 trở lên.', 1, '2026-12-17 14:59:35', '2026-12-17 14:59:35'),
+(25, 'MAIN_25_FUTURE_TRUNKS', 'Chú bé đến từ tương lai', 'Một vị khách lạ từ tương lai vừa xuất hiện mang theo cảnh báo về thảm họa mới. Hãy lần theo manh mối và đến tương lai gặp Bunma.', 1, '2026-12-17 15:04:46', '2026-12-17 15:13:10'),
+(26, 'MAIN_26_ANDROID_19_20', 'Chạm trán Robot sát thủ lần 1', 'Những cỗ máy sát thủ đầu tiên đã đặt chân tới khu vực phía nam tương lai. Hãy lên đường chặn đứng Android 19 và Dr. Kôrê.', 1, '2026-12-17 15:05:55', '2026-12-17 15:13:10'),
+(27, 'MAIN_27_ANDROID_13_14_15', 'Chạm trán Robot sát thủ lần 2', 'Một nhóm Robot sát thủ khác đã xuất hiện ở quá khứ ngay sau khu Siêu Thị. Hãy quay về tiêu diệt Android 15, Android 14 và Android 13 trước khi chúng gây họa.', 1, '2026-12-17 15:06:52', '2026-12-17 15:06:52'),
+(28, 'MAIN_28_PIC_POC_KINGKONG', 'Chạm trán Robot sát thủ lần 3', 'Bộ ba Robot sát thủ mạnh nhất đang tụ tập ở khu vực phía bắc tương lai. Hãy truy lùng và tiêu diệt Poc, Pic, King Kong cùng lũ Xên con cấp 5.', 1, '2026-12-17 15:14:42', '2026-12-17 15:14:42'),
+(29, 'MAIN_29_XEN_CON_SWEEP', 'Nhiệm vụ bất khả thi lần 2', 'Cả vùng đất tương lai đang bị bầy Xên con từ cấp 1 đến cấp 8 tràn ngập. Đánh một mình vẫn tính điểm; đi cùng đồng bang trong cùng khu sẽ được cộng chung tiến trình.', 1, '2026-12-17 15:13:10', '2026-12-17 15:13:32');
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `task_reward_new`
+--
+
+DROP TABLE IF EXISTS `task_reward_new`;
+CREATE TABLE `task_reward_new` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `task_main_id` int(11) NOT NULL,
+  `reward_type` enum('POWER','POTENTIAL','GOLD','RUBY') NOT NULL,
+  `amount` bigint(20) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `task_reward_new`
+--
+
+INSERT INTO `task_reward_new` (`id`, `task_main_id`, `reward_type`, `amount`) VALUES
+(1, 0, 'POWER', 500),
+(2, 0, 'POTENTIAL', 500),
+(3, 0, 'GOLD', 50000),
+(4, 0, 'RUBY', 1),
+(5, 1, 'POWER', 1000),
+(6, 1, 'POTENTIAL', 1000),
+(7, 1, 'GOLD', 100000),
+(8, 1, 'RUBY', 1),
+(9, 2, 'POWER', 2000),
+(10, 2, 'POTENTIAL', 2000),
+(11, 2, 'GOLD', 150000),
+(12, 2, 'RUBY', 2),
+(13, 3, 'POWER', 3500),
+(14, 3, 'POTENTIAL', 3500),
+(15, 3, 'GOLD', 200000),
+(16, 3, 'RUBY', 2),
+(17, 4, 'POWER', 6000),
+(18, 4, 'POTENTIAL', 6000),
+(19, 4, 'GOLD', 300000),
+(20, 4, 'RUBY', 3),
+(21, 5, 'POWER', 10000),
+(22, 5, 'POTENTIAL', 10000),
+(23, 5, 'GOLD', 400000),
+(24, 5, 'RUBY', 4),
+(25, 6, 'POWER', 15000),
+(26, 6, 'POTENTIAL', 15000),
+(27, 6, 'GOLD', 500000),
+(28, 6, 'RUBY', 5),
+(29, 7, 'POWER', 20000),
+(30, 7, 'POTENTIAL', 20000),
+(31, 7, 'GOLD', 600000),
+(32, 7, 'RUBY', 6),
+(33, 8, 'POWER', 30000),
+(34, 8, 'POTENTIAL', 30000),
+(35, 8, 'GOLD', 800000),
+(36, 8, 'RUBY', 8),
+(37, 9, 'POWER', 15000),
+(38, 9, 'POTENTIAL', 15000),
+(39, 9, 'GOLD', 300000),
+(40, 9, 'RUBY', 5),
+(41, 10, 'POWER', 60000),
+(42, 10, 'POTENTIAL', 60000),
+(43, 10, 'GOLD', 1500000),
+(44, 10, 'RUBY', 15),
+(45, 11, 'POWER', 15000),
+(46, 11, 'POTENTIAL', 15000),
+(47, 11, 'GOLD', 200000),
+(48, 11, 'RUBY', 3),
+(49, 12, 'POWER', 30000),
+(50, 12, 'POTENTIAL', 30000),
+(51, 12, 'GOLD', 500000),
+(52, 12, 'RUBY', 5),
+(53, 13, 'POWER', 100000),
+(54, 13, 'POTENTIAL', 100000),
+(55, 13, 'GOLD', 2000000),
+(56, 13, 'RUBY', 15),
+(57, 14, 'POWER', 120000),
+(58, 14, 'POTENTIAL', 120000),
+(59, 14, 'GOLD', 2000000),
+(60, 14, 'RUBY', 10),
+(61, 15, 'POWER', 200000),
+(62, 15, 'POTENTIAL', 200000),
+(63, 15, 'GOLD', 3000000),
+(64, 15, 'RUBY', 20),
+(65, 16, 'POWER', 250000),
+(66, 16, 'POTENTIAL', 250000),
+(67, 16, 'GOLD', 3500000),
+(68, 16, 'RUBY', 15),
+(69, 17, 'POWER', 400000),
+(70, 17, 'POTENTIAL', 400000),
+(71, 17, 'GOLD', 5000000),
+(72, 17, 'RUBY', 25),
+(73, 18, 'POWER', 1000000),
+(74, 18, 'POTENTIAL', 1000000),
+(75, 18, 'GOLD', 8000000),
+(76, 18, 'RUBY', 40),
+(77, 19, 'POWER', 4000000),
+(78, 19, 'POTENTIAL', 4000000),
+(79, 19, 'GOLD', 15000000),
+(80, 19, 'RUBY', 60),
+(81, 20, 'POWER', 15000000),
+(82, 20, 'POTENTIAL', 15000000),
+(83, 20, 'GOLD', 30000000),
+(84, 20, 'RUBY', 120),
+(85, 21, 'POWER', 25000000),
+(86, 21, 'POTENTIAL', 25000000),
+(87, 21, 'GOLD', 5000000),
+(88, 21, 'RUBY', 40),
+(89, 22, 'POWER', 40000000),
+(90, 22, 'POTENTIAL', 40000000),
+(91, 22, 'GOLD', 8000000),
+(92, 22, 'RUBY', 50),
+(93, 23, 'POWER', 60000000),
+(94, 23, 'POTENTIAL', 60000000),
+(95, 23, 'GOLD', 12000000),
+(96, 23, 'RUBY', 65),
+(101, 24, 'POWER', 120000000),
+(102, 24, 'POTENTIAL', 120000000),
+(103, 24, 'GOLD', 25000000),
+(104, 24, 'RUBY', 100),
+(105, 25, 'POWER', 100000000),
+(106, 25, 'POTENTIAL', 100000000),
+(107, 25, 'GOLD', 20000000),
+(108, 25, 'RUBY', 80),
+(109, 26, 'POWER', 120000000),
+(110, 26, 'POTENTIAL', 120000000),
+(111, 26, 'GOLD', 25000000),
+(112, 26, 'RUBY', 90),
+(113, 27, 'POWER', 150000000),
+(114, 27, 'POTENTIAL', 150000000),
+(115, 27, 'GOLD', 30000000),
+(116, 27, 'RUBY', 100),
+(117, 29, 'POWER', 250000000),
+(118, 29, 'POTENTIAL', 250000000),
+(119, 29, 'GOLD', 50000000),
+(120, 29, 'RUBY', 130),
+(121, 28, 'POWER', 200000000),
+(122, 28, 'POTENTIAL', 200000000),
+(123, 28, 'GOLD', 40000000),
+(124, 28, 'RUBY', 115);
 
 -- --------------------------------------------------------
 
@@ -10193,6 +10467,151 @@ INSERT INTO `task_sub_template` (`id`, `task_main_id`, `step`, `name`, `max_coun
 (124, 28, 6, 'Hạ Mabư', 10, 'Tiếp theo là Mabư', -1, -1),
 (125, 28, 7, 'Báo cáo với Ôsin', 1, 'Chúc mừng bạn, giờ hãy quay về báo cáo với Ôsin', 44, -1),
 (126, 29, 0, 'Bạn đã hoàn thành toàn bộ nhiệm vụ', -1, 'Chúc mừng bạn đã hoàn thành xuất sắc tất cả nhiệm vụ chính tuyến!', -1, -1);
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `task_sub_template_new`
+--
+
+DROP TABLE IF EXISTS `task_sub_template_new`;
+CREATE TABLE `task_sub_template_new` (
+  `id` int(11) NOT NULL,
+  `task_main_id` int(11) NOT NULL,
+  `step` smallint(5) UNSIGNED NOT NULL COMMENT '0, 1, 2...',
+  `name` varchar(255) NOT NULL COMMENT 'Tên bước (hỗ trợ {token})',
+  `notify` varchar(500) NOT NULL DEFAULT '',
+  `objective_type` varchar(32) NOT NULL COMMENT 'MOVE_POINT, ENTER_MAP, TALK_NPC, OPEN_BOX, HARVEST_BEAN, KILL_MOB, REACH_POWER...',
+  `max_count` bigint(20) UNSIGNED NOT NULL DEFAULT 1,
+  `by_planet` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT 'Số đơn = dùng chung; {"0":..,"1":..,"2":..} = theo hành tinh' CHECK (json_valid(`by_planet`))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `task_sub_template_new`
+--
+
+INSERT INTO `task_sub_template_new` (`id`, `task_main_id`, `step`, `name`, `notify`, `objective_type`, `max_count`, `by_planet`) VALUES
+(1, 0, 0, 'Di chuyển tới mũi tên chỉ dẫn', '#Chào mừng bạn đến với Ngọc Rồng Bá Khí! Hãy di chuyển tới mũi tên chỉ dẫn nhé.', 'MOVE_POINT', 1, NULL),
+(2, 0, 1, 'Hãy đi đến nhà {elder} ở bên phải', 'Tốt lắm! Hãy đi đến nhà {elder} ở bên phải.', 'ENTER_MAP', 1, '{\"npc_id\":{\"0\":0,\"1\":2,\"2\":1},\"map_id\":{\"0\":21,\"1\":22,\"2\":23}}'),
+(3, 0, 2, 'Nói chuyện với {elder}', 'Chạm vào {elder} để nói chuyện nhé.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":0,\"1\":2,\"2\":1},\"map_id\":{\"0\":21,\"1\":22,\"2\":23}}'),
+(4, 0, 3, 'Mở rương đồ', 'Giờ hãy mở rương đồ bên cạnh để cất giữ vật phẩm.', 'OPEN_BOX', 1, '{\"npc_id\":3,\"map_id\":{\"0\":21,\"1\":22,\"2\":23}}'),
+(5, 0, 4, 'Thu hoạch đậu thần', 'Hãy đến cây đậu thần để thu hoạch đậu thần.', 'HARVEST_BEAN', 1, '{\"npc_id\":4,\"map_id\":{\"0\":21,\"1\":22,\"2\":23}}'),
+(6, 0, 5, 'Báo cáo với {elder}', 'Làm tốt lắm! Quay lại báo cáo với {elder} nào.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":0,\"1\":2,\"2\":1},\"map_id\":{\"0\":21,\"1\":22,\"2\":23}}'),
+(7, 1, 0, 'Đánh ngã 5 mộc nhân', 'Đánh ngã 5 mộc nhân', 'KILL_MOB', 5, '{\"target_id\":0}'),
+(8, 1, 1, 'Báo cáo với {elder}', 'Chúc mừng bạn, giờ hãy quay về báo cáo với {elder}', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":0,\"1\":2,\"2\":1},\"map_id\":{\"0\":21,\"1\":22,\"2\":23}}'),
+(9, 2, 0, 'Thu thập 20 đùi gà', 'Thu thập đủ 20 đùi gà nhé.', 'COLLECT_ITEM', 20, '{\"item_id\":73,\"map_id\":{\"0\":1,\"1\":8,\"2\":15}}'),
+(10, 2, 1, 'Báo cáo với {elder}', 'Chúc mừng bạn, giờ hãy quay về báo cáo với {elder}', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":0,\"1\":2,\"2\":1},\"map_id\":{\"0\":21,\"1\":22,\"2\":23}}'),
+(11, 3, 0, 'Sử dụng tiềm năng', 'Hãy dùng tiềm năng để tăng HP, KI hoặc sức đánh.', 'USE_POTENTIAL', 1, NULL),
+(12, 3, 1, 'Đi khám phá vật thể lạ', 'Đến {cliff_map} kiểm tra vật thể lạ vừa rơi xuống nhé.', 'COLLECT_ITEM', 1, '{\"item_id\":78,\"map_id\":{\"0\":42,\"1\":43,\"2\":44}}'),
+(13, 3, 2, 'Báo cáo với {elder}', 'Chúc mừng bạn, giờ hãy quay về báo cáo với {elder}', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":0,\"1\":2,\"2\":1},\"map_id\":{\"0\":21,\"1\":22,\"2\":23}}'),
+(14, 4, 0, 'Tiêu diệt 30 {mob_500}', 'Đến {map_500} và tiêu diệt 30 con {mob_500} nhé.', 'KILL_MOB', 30, '{\"target_id\":{\"0\":4,\"1\":5,\"2\":6},\"map_id\":{\"0\":2,\"1\":9,\"2\":16}}'),
+(15, 4, 1, 'Báo cáo với {elder}', 'Chúc mừng bạn, giờ hãy quay về báo cáo với {elder}.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":0,\"1\":2,\"2\":1},\"map_id\":{\"0\":21,\"1\":22,\"2\":23}}'),
+(16, 5, 0, 'Đạt 25.000 sức mạnh', 'Hãy luyện tập để đạt 25.000 sức mạnh nhé.', 'REACH_POWER', 1, '{\"power\":25000}'),
+(17, 5, 1, 'Đánh bại 40 con {mob_fly_600}', 'Đến {map_fly_600} đánh bại 40 con {mob_fly_600}.', 'KILL_MOB', 40, '{\"target_id\":{\"0\":7,\"1\":8,\"2\":9},\"map_id\":{\"0\":3,\"1\":11,\"2\":17}}'),
+(18, 5, 2, 'Nói chuyện với {shop_npc}', 'Hãy mau về làng nói chuyện với {shop_npc} nào.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":7,\"1\":8,\"2\":9},\"map_id\":{\"0\":0,\"1\":7,\"2\":14}}'),
+(19, 5, 3, 'Báo cáo với {elder}', 'Chúc mừng bạn, giờ hãy quay về báo cáo với {elder}.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":0,\"1\":2,\"2\":1},\"map_id\":{\"0\":21,\"1\":22,\"2\":23}}'),
+(20, 6, 0, 'Đạt 60.000 sức mạnh', 'Hãy luyện tập để đạt 60.000 sức mạnh nhé.', 'REACH_POWER', 1, '{\"power\":60000}'),
+(21, 6, 1, 'Tìm viên ngọc rồng 7 sao', 'Đến {map_1000} hạ {mob_1000} để tìm viên Ngọc Rồng 7 sao.', 'COLLECT_ITEM', 1, '{\"item_id\": 20, \"map_id\": {\"0\": 4, \"1\": 12, \"2\": 18}, \"drop_rate\": 0.15}'),
+(22, 6, 2, 'Đem ngọc về cho {elder}', 'Tìm thấy viên Ngọc Rồng 7 sao rồi, đem về cho {elder} nào!', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":0,\"1\":2,\"2\":1},\"map_id\":{\"0\":21,\"1\":22,\"2\":23}}'),
+(23, 7, 0, 'Tìm đường đến Rừng Karin', 'Hãy tìm đường đến Rừng Karin gặp Bò Mộng.', 'ENTER_MAP', 1, '{\"map_id\":47}'),
+(24, 7, 1, 'Nói chuyện với Bò Mộng', 'Chạm vào Bò Mộng để hỏi chuyện nhé.', 'TALK_NPC', 1, '{\"npc_id\":17,\"map_id\":47}'),
+(25, 7, 2, 'Bay lên Tháp Karin', 'Tàu Pảy Pảy nguy hiểm lắm, mau bay lên Tháp Karin!', 'ENTER_MAP', 1, '{\"map_id\":46}'),
+(26, 7, 3, 'Đánh thắng Thần mèo Karin', 'Thách đấu và đánh thắng Thần mèo Karin để rèn luyện.', 'KILL_BOSS', 1, '{\"boss_id\":-357,\"map_id\":46}'),
+(27, 7, 4, 'Tiêu diệt Tàu Pảy Pảy', 'Xuống Rừng Karin tiêu diệt Tàu Pảy Pảy nào!', 'KILL_BOSS', 1, '{\"boss_id\":-308,\"map_id\":47}'),
+(28, 7, 5, 'Đem ngọc về cho {elder}', 'Tuyệt vời! Mang ngọc về báo cáo với ông {elder}.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":0,\"1\":2,\"2\":1},\"map_id\":{\"0\":21,\"1\":22,\"2\":23}}'),
+(29, 8, 0, 'Tiêu diệt Su', 'Băng Pi-láp đang xuất hiện tại {cliff_map}! Hãy hạ gục Su trước.', 'KILL_BOSS', 1, '{\"boss_id\":-637,\"map_id\":{\"0\":42,\"1\":43,\"2\":44}}'),
+(30, 8, 1, 'Tiêu diệt Mai', 'Làm tốt lắm! Tiếp theo hãy tiêu diệt Mai.', 'KILL_BOSS', 1, '{\"boss_id\":-636,\"map_id\":{\"0\":42,\"1\":43,\"2\":44}}'),
+(31, 8, 2, 'Tiêu diệt Pi-láp', 'Còn lại tên cầm đầu! Mau đánh bại Pi-láp.', 'KILL_BOSS', 1, '{\"boss_id\":-635,\"map_id\":{\"0\":42,\"1\":43,\"2\":44}}'),
+(32, 8, 3, 'Báo cáo với {elder}', 'Đã dẹp xong băng Pi-láp! Quay về báo cáo với ông {elder} nào.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":0,\"1\":2,\"2\":1},\"map_id\":{\"0\":21,\"1\":22,\"2\":23}}'),
+(33, 9, 0, 'Lên đường đến {master_map}', 'Hãy tìm đường tới {master_map} để bái sư nhé.', 'ENTER_MAP', 1, '{\"map_id\":{\"0\":5,\"1\":13,\"2\":20}}'),
+(34, 9, 1, 'Chào hỏi {master}', 'Hãy tới gặp {master}, ông ấy đang đứng kia kìa.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":13,\"1\":14,\"2\":15},\"map_id\":{\"0\":5,\"1\":13,\"2\":20}}'),
+(35, 10, 0, 'Kết bạn với 5 người', 'Hãy mở rộng quan hệ và kết bạn đủ 5 người chơi khác.', 'ADD_FRIEND', 5, NULL),
+(36, 10, 1, 'Đánh bại 10 người chơi', 'Ra chiến trường hoặc thách đấu để đánh bại 10 người chơi.', 'KILL_PLAYER', 10, NULL),
+(37, 10, 2, 'Báo cáo với {master}', 'Bản lĩnh khá lắm! Quay về báo cáo với {master} nào.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":13,\"1\":14,\"2\":15},\"map_id\":{\"0\":5,\"1\":13,\"2\":20}}'),
+(38, 11, 0, 'Đi về nhà ông {elder}', 'Hãy quay về nhà gặp ông {elder} nhé.', 'ENTER_MAP', 1, '{\"map_id\":{\"0\":21,\"1\":22,\"2\":23}}'),
+(39, 11, 1, 'Xin phép ông {elder}', 'Nói chuyện để xin phép ông {elder} gia nhập bang hội.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":0,\"1\":2,\"2\":1},\"map_id\":{\"0\":21,\"1\":22,\"2\":23}}'),
+(40, 11, 2, 'Báo cáo lại cho {master}', 'Quay về {master_map} báo cáo lại cho {master}.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":13,\"1\":14,\"2\":15},\"map_id\":{\"0\":5,\"1\":13,\"2\":20}}'),
+(41, 12, 0, 'Tạo hoặc gia nhập bang hội có 5 thành viên', 'Hãy tạo hoặc gia nhập một bang hội có ít nhất 5 thành viên.', 'JOIN_CLAN', 1, '{\"min_members\":5}'),
+(42, 12, 1, 'Báo cáo cho {master}', 'Quay về {master_map} báo cáo với {master} nào.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":13,\"1\":14,\"2\":15},\"map_id\":{\"0\":5,\"1\":13,\"2\":20}}'),
+(43, 13, 0, 'Tiêu diệt 100 con Heo rừng', 'Đến Rừng Bamboo tiêu diệt 100 con Heo rừng.', 'KILL_MOB', 100, '{\"target_id\": 16, \"map_id\": 27, \"clan_share\": true}'),
+(44, 13, 1, 'Tiêu diệt 100 con Heo da xanh', 'Đến Núi hoa vàng tiêu diệt 100 con Heo da xanh.', 'KILL_MOB', 100, '{\"target_id\": 17, \"map_id\": 31, \"clan_share\": true}'),
+(45, 13, 2, 'Tiêu diệt 100 con Heo Xayda', 'Đến Rừng cọ tiêu diệt 100 con Heo Xayda.', 'KILL_MOB', 100, '{\"target_id\": 18, \"map_id\": 35, \"clan_share\": true}'),
+(46, 13, 3, 'Quay về {master_map} báo cáo', 'Tuyệt vời! Quay về {master_map} báo cáo với {master}.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":13,\"1\":14,\"2\":15},\"map_id\":{\"0\":5,\"1\":13,\"2\":20}}'),
+(47, 14, 0, 'Tìm Truyện tranh từ {mob_3000}', 'Hãy hạ {mob_3000} tại {master_map} để tìm lại cuốn Truyện tranh.', 'COLLECT_ITEM', 1, '{\"item_id\": 85, \"target_id\": {\"0\": 13, \"1\": 14, \"2\": 15}, \"map_id\": {\"0\": 5, \"1\": 13, \"2\": 20}, \"drop_rate\": 0.10}'),
+(48, 14, 1, 'Giao Truyện tranh cho {master}', 'Tìm thấy Truyện tranh rồi! Mau đem về đưa cho {master}.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":13,\"1\":14,\"2\":15},\"map_id\":{\"0\":5,\"1\":13,\"2\":20}}'),
+(49, 15, 0, 'Tiêu diệt 150 con Bulon', 'Đến Đảo Bulông tiêu diệt 150 con Bulon.', 'KILL_MOB', 150, '{\"target_id\":22,\"map_id\":30,\"clan_share\":true}'),
+(50, 15, 1, 'Tiêu diệt 150 con Ukulele', 'Đến Đông Nam Guru tiêu diệt 150 con Ukulele.', 'KILL_MOB', 150, '{\"target_id\":23,\"map_id\":34,\"clan_share\":true}'),
+(51, 15, 2, 'Tiêu diệt 150 con Quỷ mập', 'Đến Bờ vực đen tiêu diệt 150 con Quỷ mập.', 'KILL_MOB', 150, '{\"target_id\":24,\"map_id\":38,\"clan_share\":true}'),
+(52, 15, 3, 'Quay về {master_map} báo cáo', 'Tuyệt vời! Quay về {master_map} báo cáo với {master}.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":13,\"1\":14,\"2\":15},\"map_id\":{\"0\":5,\"1\":13,\"2\":20}}'),
+(53, 16, 0, 'Tìm Rùa con từ {mob_12000}', 'Đến {map_12000} hạ {mob_12000} để tìm lại Rùa con.', 'COLLECT_ITEM', 1, '{\"item_id\": 874, \"target_id\": {\"0\": 19, \"1\": 20, \"2\": 21}, \"map_id\": {\"0\": 6, \"1\": 10, \"2\": 19}, \"drop_rate\": 0.08}'),
+(54, 16, 1, 'Giao Rùa con cho {master}', 'Tìm thấy Rùa con rồi! Mau đem về cho {master}.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":13,\"1\":14,\"2\":15},\"map_id\":{\"0\":5,\"1\":13,\"2\":20}}'),
+(55, 17, 0, 'Tiêu diệt 15 Tambourine', 'Đến Đông Karin tiêu diệt 15 Tambourine.', 'KILL_MOB', 15, '{\"target_id\":25,\"map_id\":6}'),
+(56, 17, 1, 'Tiêu diệt 15 Drum', 'Đến Thung lũng Namếc tiêu diệt 15 Drum.', 'KILL_MOB', 15, '{\"target_id\":26,\"map_id\":10}'),
+(57, 17, 2, 'Tiêu diệt 15 Akkuman', 'Đến Thành phố Vegeta tiêu diệt 15 Akkuman.', 'KILL_MOB', 15, '{\"target_id\":27,\"map_id\":19}'),
+(58, 17, 3, 'Quay về {master_map} báo cáo', 'Xuất sắc! Quay về {master_map} báo cáo với {master}.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":13,\"1\":14,\"2\":15},\"map_id\":{\"0\":5,\"1\":13,\"2\":20}}'),
+(59, 18, 0, 'Đạt 10.000.000 sức mạnh', 'Hãy luyện tập để đạt 10.000.000 sức mạnh nhé.', 'REACH_POWER', 1, '{\"power\":10000000}'),
+(60, 18, 1, 'Thắng 5 trận Đại hội võ thuật', 'Đến Đại Hội Võ Thuật và thắng đủ 5 trận.', 'WIN_TOURNAMENT', 5, '{\"map_id\":52}'),
+(61, 18, 2, 'Báo cáo với {master}', 'Chúc mừng chiến thắng! Quay về báo cáo với {master} nào.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":13,\"1\":14,\"2\":15},\"map_id\":{\"0\":5,\"1\":13,\"2\":20}}'),
+(62, 19, 0, 'Đạt 25.000.000 sức mạnh', 'Hãy luyện tập để đạt 25.000.000 sức mạnh trước khi vào doanh trại.', 'REACH_POWER', 1, '{\"power\":25000000}'),
+(63, 19, 1, 'Vào doanh trại Độc Nhãn', 'Gặp Lính canh tại Rừng Bamboo để tiến vào doanh trại Độc Nhãn.', 'ENTER_MAP', 1, '{\"map_id\":53}'),
+(64, 19, 2, 'Chiến thắng doanh trại Độc Nhãn 2 lần', 'Phối hợp cùng đồng đội để chiến thắng doanh trại Độc Nhãn đủ 2 lần.', 'CLEAR_DUNGEON', 2, '{\"dungeon\":\"DOANH_TRAI\",\"map_id\":53,\"require_win\":true,\"clan_share\":true}'),
+(65, 19, 3, 'Báo cáo với {master}', 'Chiến công vang dội! Quay về {master_map} báo cáo với {master}.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":13,\"1\":14,\"2\":15},\"map_id\":{\"0\":5,\"1\":13,\"2\":20}}'),
+(66, 20, 0, 'Đạt 50.000.000 sức mạnh', 'Hãy luyện tập để đạt 50.000.000 sức mạnh trước khi xuất trận.', 'REACH_POWER', 1, '{\"power\":50000000}'),
+(67, 20, 1, 'Tiêu diệt 600 Nappa', 'Bắt đầu thôi! Tiêu diệt 600 Nappa.', 'KILL_MOB', 600, '{\"target_id\":39,\"clan_share\":true}'),
+(68, 20, 2, 'Tiêu diệt 500 Soldier', 'Tiếp theo là 500 Soldier!', 'KILL_MOB', 500, '{\"target_id\":40,\"clan_share\":true}'),
+(69, 20, 3, 'Tiêu diệt 400 Appule', 'Tiếp theo là 400 Appule!', 'KILL_MOB', 400, '{\"target_id\":41,\"clan_share\":true}'),
+(70, 20, 4, 'Tiêu diệt 300 Raspberry', 'Tiếp theo là 300 Raspberry!', 'KILL_MOB', 300, '{\"target_id\":42,\"clan_share\":true}'),
+(71, 20, 5, 'Tiêu diệt 200 Thằn lằn xanh', 'Bước cuối rồi! Tiêu diệt 200 Thằn lằn xanh.', 'KILL_MOB', 200, '{\"target_id\":43,\"clan_share\":true}'),
+(72, 20, 6, 'Báo cáo với {master}', 'Quá đỉnh! Quay về {master_map} báo cáo với {master}.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":13,\"1\":14,\"2\":15},\"map_id\":{\"0\":5,\"1\":13,\"2\":20}}'),
+(73, 21, 0, 'Tiêu diệt Kuku', 'Tìm và tiêu diệt Kuku tại vùng núi Xayda (nếu không thấy hãy hỏi Cui tại Thành phố Vegeta).', 'KILL_BOSS', 1, '{\"boss_id\": -20, \"map_ids\": [68, 69, 70, 71, 72], \"hint_npc_id\": 12, \"hint_map_id\": 19}'),
+(74, 21, 1, 'Tiêu diệt Mập Đầu Đinh', 'Tiếp theo hãy truy lùng và hạ gục Mập Đầu Đinh tại Xayda.', 'KILL_BOSS', 1, '{\"boss_id\": -21, \"map_ids\": [63, 64, 65, 66, 67], \"hint_npc_id\": 12, \"hint_map_id\": 19}'),
+(75, 21, 2, 'Tiêu diệt Rambo', 'Mục tiêu cuối cùng là Rambo, hãy đánh bại hắn để kết thúc mối đe dọa.', 'KILL_BOSS', 1, '{\"boss_id\": -22, \"map_ids\": [73, 74, 75, 76, 77], \"hint_npc_id\": 12, \"hint_map_id\": 19}'),
+(76, 21, 3, 'Báo cáo với {master}', 'Chúc mừng bạn đã hạ đủ ba tên đệ tử! Quay về báo cáo với {master}.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":13,\"1\":14,\"2\":15},\"map_id\":{\"0\":5,\"1\":13,\"2\":20}}'),
+(77, 22, 0, 'Đạt 600 triệu sức mạnh', 'Hãy luyện tập đạt 600 triệu sức mạnh để đối đầu Tiểu đội sát thủ.', 'REACH_POWER', 1, '{\"power\":600000000}'),
+(78, 22, 1, 'Tiêu diệt Số 4', 'Tìm và tiêu diệt Số 4 tại khu vực Núi khỉ đỏ, Hang quỷ chim, Núi khỉ đen hoặc Hang khỉ đen.', 'KILL_BOSS', 1, '{\"boss_id\":-23,\"map_ids\":[79,81,82,83]}'),
+(79, 22, 2, 'Tiêu diệt Số 3', 'Tiếp theo hãy đánh bại Số 3.', 'KILL_BOSS', 1, '{\"boss_id\":-24,\"map_ids\":[79,81,82,83]}'),
+(80, 22, 3, 'Tiêu diệt Số 2', 'Tiếp theo hãy đánh bại Số 2.', 'KILL_BOSS', 1, '{\"boss_id\":-25,\"map_ids\":[79,81,82,83]}'),
+(81, 22, 4, 'Tiêu diệt Số 1', 'Tiếp theo hãy đánh bại Số 1.', 'KILL_BOSS', 1, '{\"boss_id\":-26,\"map_ids\":[79,81,82,83]}'),
+(82, 22, 5, 'Tiêu diệt Tiểu Đội Trưởng', 'Mục tiêu cuối cùng là Tiểu Đội Trưởng — hãy hạ gục hắn.', 'KILL_BOSS', 1, '{\"boss_id\":-27,\"map_ids\":[79,81,82,83]}'),
+(83, 22, 6, 'Báo cáo với {master}', 'Chúc mừng bạn đã đánh bại Tiểu đội sát thủ! Quay về báo cáo với {master}.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":13,\"1\":14,\"2\":15},\"map_id\":{\"0\":5,\"1\":13,\"2\":20}}'),
+(84, 23, 0, 'Đạt 2 tỷ sức mạnh', 'Luyện tập đạt 2 tỷ sức mạnh trước khi chạm trán Fide đại ca.', 'REACH_POWER', 1, '{\"power\":2000000000}'),
+(85, 23, 1, 'Tiêu diệt Fide đại ca cấp 1', 'Đến Núi khỉ vàng và đánh bại Fide đại ca cấp 1.', 'KILL_BOSS', 1, '{\"boss_id\":-28,\"phase\":1,\"map_ids\":[80]}'),
+(86, 23, 2, 'Tiêu diệt Fide đại ca cấp 2', 'Fide đã biến hình! Tiếp tục hạ gục Fide đại ca cấp 2.', 'KILL_BOSS', 1, '{\"boss_id\":-28,\"phase\":2,\"map_ids\":[80]}'),
+(87, 23, 3, 'Tiêu diệt Fide đại ca cấp 3', 'Đây là hình thái cuối cùng — hãy kết liễu Fide đại ca cấp 3.', 'KILL_BOSS', 1, '{\"boss_id\":-28,\"phase\":3,\"map_ids\":[80]}'),
+(88, 23, 4, 'Báo cáo với {master}', 'Fide đại ca đã bị đánh bại! Quay về báo cáo với {master}.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":13,\"1\":14,\"2\":15},\"map_id\":{\"0\":5,\"1\":13,\"2\":20}}'),
+(91, 24, 0, 'Thắng Con đường rắn độc (cấp >= 10)', 'Cùng bang hội hoàn tất chiến thắng Con đường rắn độc từ cấp 10 trở lên.', 'CLEAR_DUNGEON', 1, '{\"dungeon\":\"CON_DUONG_RAN_DOC\",\"min_level\":10,\"map_id\":143,\"map_ids\":[141,142,143],\"require_win\":true,\"clan_share\":true}'),
+(92, 24, 1, 'Thắng Khí Gas Hủy Diệt (cấp >= 10)', 'Tiếp theo hãy cùng bang hội hoàn tất chiến thắng Khí Gas Hủy Diệt từ cấp 10 trở lên.', 'CLEAR_DUNGEON', 1, '{\"dungeon\":\"KHI_GAS_HUY_DIET\",\"min_level\":10,\"map_id\":148,\"map_ids\":[147,148,149],\"require_win\":true,\"clan_share\":true}'),
+(93, 24, 2, 'Thắng Bản đồ kho báu (cấp >= 10)', 'Cuối cùng hãy gặp Quy Lão Kame (Đảo Kamê) mở và thắng Bản đồ kho báu từ cấp 10 trở lên.', 'CLEAR_DUNGEON', 1, '{\"dungeon\":\"BAN_DO_KHO_BAU\",\"min_level\":10,\"map_id\":135,\"map_ids\":[135,136,137,138],\"open_npc_id\":13,\"open_map_id\":5,\"item_id\":611,\"require_win\":true,\"clan_share\":true}'),
+(94, 24, 3, 'Báo cáo với {master}', 'Tuyệt vời! Bạn và bang hội đã chinh phục cả ba phó bản lớn. Quay về báo cáo với {master}.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":13,\"1\":14,\"2\":15},\"map_id\":{\"0\":5,\"1\":13,\"2\":20}}'),
+(95, 25, 0, 'Báo cáo với {elder}', 'Về nhà báo cáo với {elder} về tin tức vừa qua.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":0,\"1\":2,\"2\":1},\"map_id\":{\"0\":21,\"1\":22,\"2\":23}}'),
+(96, 25, 1, 'Tìm vị khách lạ Ca Lích', 'Đến Rừng Bamboo, Rừng dương xỉ hoặc Nam Kamê tìm gặp vị khách lạ Ca Lích.', 'TALK_NPC', 1, '{\"npc_id\":38,\"map_ids\":[27,28,29]}'),
+(97, 25, 2, 'Đưa thuốc trợ tim cho Quy Lão Kame', 'Mang thuốc trợ tim đến Đảo Kamê đưa cho Quy Lão Kame.', 'TALK_NPC', 1, '{\"npc_id\":13,\"map_id\":5}'),
+(98, 25, 3, 'Đến tương lai gặp Bunma', 'Theo Ca Lích tới tương lai và gặp Bunma tại Nhà Bunma.', 'TALK_NPC', 1, '{\"npc_id\":37,\"map_id\":102}'),
+(100, 25, 4, 'Báo với Bunma tương lai', 'Quay về Nhà Bunma báo cáo với Bunma tương lai.', 'TALK_NPC', 1, '{\"npc_id\":37,\"map_id\":102}'),
+(101, 26, 0, 'Đến khu vực tìm Robot sát thủ', 'Đến Thành phố phía nam, Đảo Balê hoặc Cao nguyên để truy tìm Robot sát thủ.', 'ENTER_MAP', 1, '{\"map_ids\":[93,94,96]}'),
+(102, 26, 1, 'Tiêu diệt Android 19', 'Tìm và tiêu diệt Android 19 tại Thành phố phía nam, Đảo Balê hoặc Cao nguyên.', 'KILL_BOSS', 1, '{\"boss_id\":-30,\"map_ids\":[93,94,96]}'),
+(103, 26, 2, 'Tiêu diệt Dr. Kôrê (Android 20)', 'Tiếp theo hãy đánh bại Dr. Kôrê (Android 20).', 'KILL_BOSS', 1, '{\"boss_id\":-31,\"map_ids\":[93,94,96]}'),
+(105, 26, 3, 'Báo với Bunma tương lai', 'Quay về Nhà Bunma báo cáo với Bunma tương lai.', 'TALK_NPC', 1, '{\"npc_id\":37,\"map_id\":102}'),
+(106, 27, 0, 'Đến Sân sau siêu thị', 'Quay về quá khứ, đi qua Siêu Thị để tới Sân sau siêu thị.', 'ENTER_MAP', 1, '{\"map_id\":104}'),
+(107, 27, 1, 'Tiêu diệt Android 15', 'Đánh bại Android 15 tại Sân sau siêu thị.', 'KILL_BOSS', 1, '{\"boss_id\":-34,\"map_ids\":[104]}'),
+(108, 27, 2, 'Tiêu diệt Android 14', 'Tiếp theo hãy đánh bại Android 14.', 'KILL_BOSS', 1, '{\"boss_id\":-33,\"map_ids\":[104]}'),
+(109, 27, 3, 'Tiêu diệt Android 13', 'Mục tiêu cuối cùng là Android 13 — hãy hạ gục hắn.', 'KILL_BOSS', 1, '{\"boss_id\":-32,\"map_ids\":[104]}'),
+(110, 27, 4, 'Báo với Bunma tương lai', 'Quay về Nhà Bunma báo cáo với Bunma tương lai.', 'TALK_NPC', 1, '{\"npc_id\":37,\"map_id\":102}'),
+(111, 29, 0, 'Tiêu diệt 1000 Xên con cấp 1', 'Đến Thành phố phía đông tiêu diệt 1000 Xên con cấp 1.', 'KILL_MOB', 1000, '{\"mob_id\":58,\"map_id\":92,\"clan_share\":true}'),
+(112, 29, 1, 'Tiêu diệt 900 Xên con cấp 2', 'Đến Thành phố phía nam tiêu diệt 900 Xên con cấp 2.', 'KILL_MOB', 900, '{\"mob_id\":59,\"map_id\":93,\"clan_share\":true}'),
+(113, 29, 2, 'Tiêu diệt 800 Xên con cấp 3', 'Đến Đảo Balê tiêu diệt 800 Xên con cấp 3.', 'KILL_MOB', 800, '{\"mob_id\":60,\"map_id\":94,\"clan_share\":true}'),
+(114, 29, 3, 'Tiêu diệt 700 Xên con cấp 4', 'Đến Cao nguyên tiêu diệt 700 Xên con cấp 4.', 'KILL_MOB', 700, '{\"mob_id\":61,\"map_id\":96,\"clan_share\":true}'),
+(115, 29, 4, 'Tiêu diệt 600 Xên con cấp 5', 'Đến Thành phố phía bắc tiêu diệt 600 Xên con cấp 5.', 'KILL_MOB', 600, '{\"mob_id\":62,\"map_id\":97,\"clan_share\":true}'),
+(116, 29, 5, 'Tiêu diệt 500 Xên con cấp 6', 'Đến Ngọn núi phía bắc tiêu diệt 500 Xên con cấp 6.', 'KILL_MOB', 500, '{\"mob_id\":63,\"map_id\":98,\"clan_share\":true}'),
+(117, 29, 6, 'Tiêu diệt 400 Xên con cấp 7', 'Đến Thung lũng phía bắc tiêu diệt 400 Xên con cấp 7.', 'KILL_MOB', 400, '{\"mob_id\":64,\"map_id\":99,\"clan_share\":true}'),
+(118, 29, 7, 'Tiêu diệt 300 Xên con cấp 8', 'Đến Thị trấn Ginder tiêu diệt 300 Xên con cấp 8.', 'KILL_MOB', 300, '{\"mob_id\":65,\"map_id\":100,\"clan_share\":true}'),
+(119, 29, 8, 'Báo với Bunma tương lai', 'Chúc mừng bạn và bang hội đã dọn sạch bầy Xên con! Quay về Nhà Bunma báo cáo với Bunma tương lai.', 'TALK_NPC', 1, '{\"npc_id\":37,\"map_id\":102}'),
+(120, 28, 0, 'Đến khu vực phía bắc tìm Píc Póc', 'Đến Thành phố phía bắc, Ngọn núi phía bắc hoặc Thung lũng phía bắc để tìm Poc và Pic.', 'ENTER_MAP', 1, '{\"map_ids\":[97,98,99]}'),
+(121, 28, 1, 'Tiêu diệt Poc', 'Đánh bại Poc tại Thành phố, Ngọn núi hoặc Thung lũng phía bắc.', 'KILL_BOSS', 1, '{\"boss_id\":-36,\"map_ids\":[97,98,99]}'),
+(122, 28, 2, 'Tiêu diệt Pic', 'Tiếp theo hãy đánh bại Pic.', 'KILL_BOSS', 1, '{\"boss_id\":-35,\"map_ids\":[97,98,99]}'),
+(123, 28, 3, 'Tiêu diệt King Kong', 'Mục tiêu tiếp theo là King Kong — hãy hạ gục hắn.', 'KILL_BOSS', 1, '{\"boss_id\":-37,\"map_ids\":[97,98,99]}'),
+(124, 28, 4, 'Tiêu diệt 800 Xên con cấp 5', 'Đến Thành phố phía bắc tiêu diệt 800 Xên con cấp 5 (có thể làm cùng bang hội).', 'KILL_MOB', 800, '{\"mob_id\":62,\"map_id\":97,\"clan_share\":true}'),
+(125, 28, 5, 'Báo với Bunma tương lai', 'Quay về Nhà Bunma báo cáo với Bunma tương lai.', 'TALK_NPC', 1, '{\"npc_id\":37,\"map_id\":102}');
 
 --
 -- Chỉ mục cho các bảng đã đổ
@@ -10375,6 +10794,12 @@ ALTER TABLE `part`
   ADD PRIMARY KEY (`id`);
 
 --
+-- Chỉ mục cho bảng `planet_terms`
+--
+ALTER TABLE `planet_terms`
+  ADD PRIMARY KEY (`planet`,`token`);
+
+--
 -- Chỉ mục cho bảng `posts`
 --
 ALTER TABLE `posts`
@@ -10468,12 +10893,35 @@ ALTER TABLE `task_main_template`
   ADD PRIMARY KEY (`id`) USING BTREE;
 
 --
+-- Chỉ mục cho bảng `task_main_template_new`
+--
+ALTER TABLE `task_main_template_new`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_task_main_new_code` (`code`),
+  ADD KEY `idx_task_main_new_flow` (`is_active`);
+
+--
+-- Chỉ mục cho bảng `task_reward_new`
+--
+ALTER TABLE `task_reward_new`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_task_reward_main` (`task_main_id`);
+
+--
 -- Chỉ mục cho bảng `task_sub_template`
 --
 ALTER TABLE `task_sub_template`
   ADD PRIMARY KEY (`id`) USING BTREE,
   ADD KEY `task_main_id` (`task_main_id`) USING BTREE,
   ADD KEY `step` (`task_main_id`,`step`) USING BTREE;
+
+--
+-- Chỉ mục cho bảng `task_sub_template_new`
+--
+ALTER TABLE `task_sub_template_new`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_task_sub_new_step` (`task_main_id`,`step`),
+  ADD KEY `idx_task_sub_new_type` (`objective_type`);
 
 --
 -- AUTO_INCREMENT cho các bảng đã đổ
@@ -10519,7 +10967,7 @@ ALTER TABLE `event`
 -- AUTO_INCREMENT cho bảng `giftcode`
 --
 ALTER TABLE `giftcode`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT cho bảng `img_by_name`
@@ -10582,10 +11030,22 @@ ALTER TABLE `tab_shop`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=95;
 
 --
+-- AUTO_INCREMENT cho bảng `task_reward_new`
+--
+ALTER TABLE `task_reward_new`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=125;
+
+--
 -- AUTO_INCREMENT cho bảng `task_sub_template`
 --
 ALTER TABLE `task_sub_template`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'Mã định danh duy nhất của sub-task (1 -> 126)', AUTO_INCREMENT=127;
+
+--
+-- AUTO_INCREMENT cho bảng `task_sub_template_new`
+--
+ALTER TABLE `task_sub_template_new`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=126;
 
 --
 -- Các ràng buộc cho các bảng đã đổ
@@ -10615,6 +11075,18 @@ ALTER TABLE `comments`
 --
 ALTER TABLE `posts`
   ADD CONSTRAINT `fk_posts_account` FOREIGN KEY (`account_id`) REFERENCES `account` (`id`) ON DELETE CASCADE;
+
+--
+-- Các ràng buộc cho bảng `task_reward_new`
+--
+ALTER TABLE `task_reward_new`
+  ADD CONSTRAINT `fk_task_reward_main` FOREIGN KEY (`task_main_id`) REFERENCES `task_main_template_new` (`id`) ON DELETE CASCADE;
+
+--
+-- Các ràng buộc cho bảng `task_sub_template_new`
+--
+ALTER TABLE `task_sub_template_new`
+  ADD CONSTRAINT `fk_task_sub_new_main` FOREIGN KEY (`task_main_id`) REFERENCES `task_main_template_new` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

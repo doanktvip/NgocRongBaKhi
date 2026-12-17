@@ -1466,3 +1466,199 @@
     gap: 8px;
     margin-top: 10px;
 }
+
+
+/* ==========================================================================
+   Admin Mobile & Tablet Polish (All 12 /admin/* Modules)
+   ========================================================================== */
+.admin-content .card {
+    min-width: 0;
+}
+
+.admin-content .card__title {
+    margin-bottom: 14px;
+    font-size: 1.08rem;
+}
+
+.admin-content .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+}
+
+.admin-content .table th,
+.admin-content .table td {
+    vertical-align: middle;
+}
+
+.admin-content .btn {
+    white-space: nowrap;
+}
+
+.admin-content .part-preview-canvas {
+    max-width: 100%;
+    height: auto !important;
+}
+
+@media (max-width: 900px) {
+    /* Mọi toolbar lọc/tìm kiếm co giãn gọn 100% thay vì bó hẹp theo max-width inline */
+    .admin-toolbar .form-input,
+    .admin-toolbar select,
+    .admin-toolbar input[type="search"],
+    .admin-toolbar input[type="text"] {
+        max-width: none !important;
+        min-width: 0 !important;
+        flex: 1 1 160px;
+    }
+
+    /* Các form thêm nhanh event/notify/option không bị ép rớt khung */
+    .admin-content form[style*="display: flex"] {
+        flex-wrap: wrap;
+    }
+
+    .admin-content form[style*="display: flex"] > .form-input,
+    .admin-content form[style*="display: flex"] > input[type="text"],
+    .admin-content form[style*="display: flex"] > select {
+        flex: 1 1 160px;
+        min-width: 0 !important;
+        max-width: none !important;
+    }
+
+    /* Bảng dữ liệu rộng dễ vuốt ngang hơn trên tablet/mobile */
+    .admin-content .table {
+        font-size: 13px;
+    }
+
+    .admin-content .table th,
+    .admin-content .table td {
+        padding: 9px 10px;
+    }
+
+    /* Hàng thao tác nút trong ô bảng không bị vỡ dòng xấu */
+    .admin-content .table td[style*="display: flex"] {
+        flex-wrap: nowrap;
+        align-items: center;
+    }
+
+    /* Header của Giftcode / Server / Transfer / Item */
+    .admin-content .card > div[style*="justify-content: space-between"] {
+        align-items: stretch !important;
+    }
+}
+
+@media (max-width: 640px) {
+    .admin-content .card {
+        padding: 14px;
+        border-radius: 12px;
+    }
+
+    .admin-content .card__header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .admin-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .admin-toolbar .form-input,
+    .admin-toolbar select,
+    .admin-toolbar input[type="search"],
+    .admin-toolbar input[type="text"],
+    .admin-toolbar .btn,
+    .admin-toolbar form {
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        flex: none !important;
+    }
+
+    /* Select giới hạn độ dài random code ở Giftcode */
+    #gc-rand-len {
+        max-width: 96px !important;
+    }
+
+    /* Form thêm option trong panel chi tiết vật phẩm */
+    #detail-add-option-form {
+        flex-wrap: wrap;
+    }
+
+    #detail-add-option-form #detail-opt-select {
+        flex: 1 1 100%;
+    }
+
+    #detail-add-option-form .btn {
+        flex: 1 1 auto;
+    }
+
+    /* Lưới chọn vật phẩm giftcode gọn 1 cột trên màn nhỏ */
+    .gc-item-grid,
+    .gc-quick-picks {
+        gap: 6px;
+    }
+
+    .gc-item-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .admin-content .form-input {
+        font-size: 15px;
+        min-height: 40px;
+    }
+
+    .admin-content .btn {
+        min-height: 38px;
+    }
+
+    /* Nút hành động nhỏ trong bảng giữ gọn dễ bấm */
+    .admin-content .table .btn {
+        min-height: 32px;
+        padding: 5px 10px !important;
+        font-size: 0.78rem !important;
+    }
+
+    /* Phân trang Admin gọn vừa màn hình nhỏ */
+    .admin-content .page-link {
+        min-width: 34px;
+        height: 34px;
+        padding: 0 8px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-content .grid--2,
+    .admin-content .grid--3,
+    .admin-content .grid--4 {
+        grid-template-columns: 1fr !important;
+    }
+
+    .admin-stats {
+        gap: 8px;
+    }
+
+    .admin-stat {
+        padding: 10px 12px;
+    }
+
+    .icon-zoom-grid {
+        gap: 8px;
+    }
+
+    .icon-zoom-card {
+        padding: 10px 8px;
+    }
+
+    .admin-content .table {
+        font-size: 12.5px;
+    }
+
+    .admin-content .table th,
+    .admin-content .table td {
+        padding: 8px;
+    }
+}
