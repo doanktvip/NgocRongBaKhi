@@ -16,7 +16,6 @@ import nro.models.clan.ClanMessage;
 import nro.consts.ConstAchievement;
 import nro.models.player.Player;
 import nro.network.Message;
-import nro.consts.ConstTask;
 import nro.repositories.PlayerRepository;
 import nro.repositories.ClanRepository;
 import nro.server.Client;
@@ -281,7 +280,7 @@ public class ClanService {
         Player pl = Client.gI().getPlayer(playerId);
         if (pl != null && player.clan != null && (player.clan.isLeader(player) || player.clan.isDeputy(player))) {
             if (player.clan.getCurrMembers() < player.clan.maxMember) {
-                if (TaskService.gI().getIdTask(pl) < ConstTask.TASK_10_0) {
+                if (!TaskGateService.canJoinClan(pl)) {
                     Service.gI().sendThongBao(player, pl.name + " chưa thể vào bang lúc này");
                     return;
                 }
@@ -306,7 +305,7 @@ public class ClanService {
      */
     private void acceptJoinClan(Player player, int clanId) {
         try {
-            if (TaskService.gI().getIdTask(player) < ConstTask.TASK_10_0) {
+            if (!TaskGateService.canJoinClan(player)) {
                 Service.gI().sendThongBao(player, "Bạn chưa thể vào bang lúc này");
                 return;
             }

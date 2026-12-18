@@ -359,7 +359,7 @@ public class TaskRepository implements ITaskRepository {
                 TaskKOLTemplate kol = new TaskKOLTemplate();
                 kol.id = rs.getInt("id");
                 kol.info = rs.getString("info");
-                kol.max_count = rs.getInt("max_count");
+                kol.maxCount = rs.getInt("max_count");
                 TASK_KOL_TEMPLATES.put(kol.id, kol);
             }
             Logger.success(Logger.PURPLE + "Successfully loaded KOL task (" + TASK_KOL_TEMPLATES.size() + ")\n");
@@ -375,11 +375,12 @@ public class TaskRepository implements ITaskRepository {
              ResultSet rs = ps.executeQuery()) {
             ACHIEVEMENT_TEMPLATE.clear();
             while (rs.next()) {
-                AchievementTemplate ach = new AchievementTemplate();
-                ach.info1 = rs.getString("info1");
-                ach.info2 = rs.getString("info2");
-                ach.money = rs.getInt("money");
-                ach.maxCount = rs.getLong("max_count");
+                AchievementTemplate ach = new AchievementTemplate(
+                        rs.getString("info1"),
+                        rs.getString("info2"),
+                        rs.getInt("money"),
+                        rs.getLong("max_count")
+                );
                 ACHIEVEMENT_TEMPLATE.add(ach);
             }
             Logger.success(Logger.PURPLE + "Successfully loaded achievement (" + ACHIEVEMENT_TEMPLATE.size() + ")\n");

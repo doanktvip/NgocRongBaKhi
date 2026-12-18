@@ -28,7 +28,6 @@ import nro.models.item.Item;
 import nro.models.item.ItemTime;
 import nro.models.npc.MagicTree;
 import nro.consts.ConstPlayer;
-import nro.consts.ConstTask;
 import nro.models.npc.MabuEgg;
 import nro.models.mob.MobMe;
 import nro.data.DataGame;
@@ -81,6 +80,7 @@ import nro.models.player.badges.BadgesData;
 import nro.services.ItemTimeService;
 import nro.models.task.BadgesTask;
 import nro.services.BadgesTaskService;
+import nro.services.TaskGateService;
 
 /**
  *
@@ -514,10 +514,7 @@ public class Player {
                         activeEffects.entrySet().removeIf(entry -> System.currentTimeMillis() >= entry.getValue());
                         this.spreadEffectToNearbyPlayers();
                     }
-                    if (this.isPl() && this.zone != null && this.zone.map.mapId == this.gender + 21 && (TaskService.gI().getIdTask(this) == ConstTask.TASK_0_0 || TaskService.gI().getIdTask(this) == ConstTask.TASK_0_1)) {
-                        this.playerTask.taskMain.index = 2;
-                        TaskService.gI().sendTaskMain(this);
-                    }
+                    TaskGateService.handleHomeArrival(this);
                 }
                 if ((this.zone != null && !MapService.gI().isHome(this.zone.map.mapId)) || (!this.isPl() && this.zone == null)) {
                     if (isPl() && idMark != null && idMark.isBan() && Util.canDoWithTime(idMark.getLastTimeBan(), 5000)) {

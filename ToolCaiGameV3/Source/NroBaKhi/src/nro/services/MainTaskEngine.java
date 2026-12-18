@@ -9,6 +9,8 @@ import nro.models.task.SubTaskMain;
 import nro.models.task.TaskMain;
 import nro.models.task.TaskReward;
 import nro.repositories.TaskRepository;
+import nro.shared.event.InMemoryEventBus;
+import nro.shared.event.TaskCompletedEvent;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 
@@ -110,10 +112,16 @@ public final class MainTaskEngine {
      * và chuyển sang nhiệm vụ kế tiếp đang bật trong TaskRepository.TASKS.
      */
     public static void completeCurrentStep(Player player) {
-        TaskMain task = player.playerTask.taskMain;
-        if (task == null || task.subTasks == null) {
+        if (player == null || player.playerTask == null || player.playerTask.taskMain == null) {
             return;
         }
+        TaskMain task = player.playerTask.taskMain;
+        if (task.subTasks == null || task.subTasks.isEmpty()) {
+            return;
+        }
+
+        int oldTaskId = task.id;
+        int oldTaskIndex = task.index;
         SubTaskMain completedSub = getCurrentSubTask(player);
         if (completedSub != null && completedSub.notify != null && !completedSub.notify.isEmpty()) {
             Service.gI().sendThongBao(player, completedSub.notify);
@@ -122,7 +130,9 @@ public final class MainTaskEngine {
         task.index++;
         if (task.index < task.subTasks.size()) {
             task.subTasks.get(task.index).count = 0;
-            TaskService.gI().sendNextTaskMain(player);
+            TaskService.gI().sendTaskMain(player);
+            // Tự động qua ngay nếu bước tiếp theo là REACH_POWER và người chơi đã đủ sức mạnh
+            onPowerChanged(player);
             return;
         }
 
@@ -131,12 +141,22 @@ public final class MainTaskEngine {
 
         TaskMain nextTask = findNextActiveTask(task.id, player.gender);
         if (nextTask != null) {
+            nextTask.lastTime = System.currentTimeMillis();
             player.playerTask.taskMain = nextTask;
-            TaskService.gI().sendNextTaskMain(player);
-            // Tự động kiểm tra ngay nếu task mới yêu cầu REACH_POWER hoặc đang đứng đúng map
+            TaskService.gI().sendTaskMain(player);
+            if (!nextTask.subTasks.isEmpty()) {
+                Service.gI().sendThongBao(player, "Nhiệm vụ tiếp theo của bạn là " + nextTask.subTasks.get(0).name);
+            }
+            InMemoryEventBus.gI().publishAsync(new TaskCompletedEvent(
+                    player.id,
+                    oldTaskId,
+                    oldTaskIndex,
+                    System.currentTimeMillis()));
+            // Tự động qua ngay nếu nhiệm vụ mới yêu cầu REACH_POWER và người chơi đã vượt mốc
             onPowerChanged(player);
         } else {
             task.index = Math.max(0, task.subTasks.size() - 1);
+            Service.gI().sendThongBao(player, "Bạn đã hoàn thành toàn bộ nhiệm vụ hiện tại!");
             TaskService.gI().sendUpdateCountSubTask(player);
         }
     }
@@ -238,9 +258,6 @@ public final class MainTaskEngine {
         return addProgress(player, Math.max(1, quantity));
     }
 
-    /**
-     * Lấy drop_rate từ JSON by_planet của bước COLLECT_ITEM (trả về -1 nếu không cấu hình).
-     */
     public static double getCollectItemDropRate(Player player, int itemId) {
         SubTaskMain sub = getCurrentSubTask(player);
         if (sub == null || !"COLLECT_ITEM".equals(sub.objectiveType)) {

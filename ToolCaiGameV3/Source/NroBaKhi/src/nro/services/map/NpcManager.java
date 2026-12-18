@@ -1,13 +1,13 @@
 package nro.services.map;
 
 import nro.consts.ConstNpc;
-import nro.consts.ConstTask;
 import nro.models.npc.Npc;
 import nro.models.player.Player;
 import nro.server.Manager;
 import nro.services.TaskService;
 import java.util.ArrayList;
 import java.util.List;
+import nro.services.TaskGateService;
 
 public class NpcManager {
 
@@ -42,7 +42,7 @@ public class NpcManager {
                 continue;
             } 
             // Điều kiện loại trừ NPC CALICK dựa vào nhiệm vụ
-            else if (npc.tempId == ConstNpc.CALICK && TaskService.gI().getIdTask(player) < ConstTask.TASK_21_0) {
+            else if (!TaskGateService.canSeeNpc(player, npc.tempId)) {
                 continue;
             } 
             // Điều kiện loại trừ NPC QUOC_VUONG nếu sức mạnh của người chơi nhỏ hơn 17 tỷ

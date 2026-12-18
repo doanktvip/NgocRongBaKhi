@@ -1,6 +1,5 @@
 package nro.models.map;
 
-import nro.consts.ConstTask;
 import nro.models.boss.Boss;
 import nro.models.boss.BossID;
 import nro.models.item.Item;
@@ -31,6 +30,7 @@ import nro.models.bot.BotAttackplayer;
 import nro.models.mob.bigboss.GauTuongCuop;
 import nro.models.npc.*;
 import nro.models.player.Pet;
+import nro.services.TaskGateService;
 
 public class Zone {
 
@@ -301,12 +301,12 @@ public class Zone {
         List<ItemMap> list = new ArrayList<>();
         for (ItemMap item : items) {
             if (item.itemTemplate.id == 78) {
-                if (TaskService.gI().getIdTask(player) != ConstTask.TASK_3_1) {
+                if (!TaskGateService.canSeeGroundItem(player, 78)) {
                     continue;
                 }
             }
             if (item.itemTemplate.id == 74) {
-                if (TaskService.gI().getIdTask(player) < ConstTask.TASK_3_0) {
+                if (!TaskGateService.canSeeGroundItem(player, 74)) {
                     continue;
                 }
             }

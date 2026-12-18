@@ -4,7 +4,6 @@ import nro.models.boss.Boss;
 import nro.models.boss.BossID;
 import nro.models.boss.Boss_Manager.BossManager;
 import nro.consts.ConstNpc;
-import nro.consts.ConstTask;
 import nro.models.map.Zone;
 import nro.models.npc.Npc;
 import nro.models.player.Player;
@@ -14,6 +13,7 @@ import nro.services.Service;
 import nro.services.TaskService;
 import nro.services.map.ChangeMapService;
 import nro.utils.Util;
+import nro.services.TaskGateService;
 
 /**
  *
@@ -38,17 +38,17 @@ public class Cui extends Npc {
                 } else {
                     switch (this.mapId) {
                         case 19 -> {
-                            int taskId = TaskService.gI().getIdTask(pl);
-                            switch (taskId) {
-                                case ConstTask.TASK_19_0 ->
+                            int nappaStep = TaskGateService.getNappaBossMenuStep(pl);
+                            switch (nappaStep) {
+                                case 0 ->
                                     this.createOtherMenu(pl, ConstNpc.MENU_FIND_KUKU,
                                             "Đội quân của Fide đang ở Thung lũng Nappa, ta sẽ đưa ngươi đến đó",
                                             "Đến chỗ\nKuku\n(" + Util.numberToMoney(COST_FIND_BOSS) + " vàng)", "Đến Cold", "Đến\nNappa", "Từ chối");
-                                case ConstTask.TASK_19_1 ->
+                                case 1 ->
                                     this.createOtherMenu(pl, ConstNpc.MENU_FIND_MAP_DAU_DINH,
                                             "Đội quân của Fide đang ở Thung lũng Nappa, ta sẽ đưa ngươi đến đó",
                                             "Đến chỗ\nMập đầu đinh\n(" + Util.numberToMoney(COST_FIND_BOSS) + " vàng)", "Đến Cold", "Đến\nNappa", "Từ chối");
-                                case ConstTask.TASK_19_2 ->
+                                case 2 ->
                                     this.createOtherMenu(pl, ConstNpc.MENU_FIND_RAMBO,
                                             "Đội quân của Fide đang ở Thung lũng Nappa, ta sẽ đưa ngươi đến đó",
                                             "Đến chỗ\nRambo\n(" + Util.numberToMoney(COST_FIND_BOSS) + " vàng)", "Đến Cold", "Đến\nNappa", "Từ chối");

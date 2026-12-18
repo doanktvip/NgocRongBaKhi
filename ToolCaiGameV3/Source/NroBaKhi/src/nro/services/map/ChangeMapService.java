@@ -4,7 +4,6 @@ import nro.consts.ConstMap;
 import nro.protocol.presenter.MapTransitionPresenter;
 import nro.consts.ConstNpc;
 import nro.consts.ConstPlayer;
-import nro.consts.ConstTask;
 import nro.models.map.Map;
 import nro.models.map.timed_map.MajinBuuService;
 import nro.models.map.WayPoint;
@@ -33,6 +32,7 @@ import nro.services.ItemTimeService;
 import nro.services.dungeon.NgocRongNamecService;
 import nro.models.map.timed_map.TimedMapManager;
 import nro.shared.concurrency.PlayerLockManager;
+import nro.services.TaskGateService;
 
 public class ChangeMapService {
 
@@ -646,35 +646,35 @@ public class ChangeMapService {
                 case 1: //đồi hoa cúc
                 case 8: //đồi nấm tím
                 case 15: //đồi hoang
-                    if (TaskService.gI().getIdTask(player) < ConstTask.TASK_1_0) {
+                    if (!TaskGateService.canEnterMap(player, zoneJoin.map.mapId)) {
                         return null;
                     }
                     break;
                 case 42: //vách aru
                 case 43: //vách moori
                 case 44: //vách kakarot
-                    if (TaskService.gI().getIdTask(player) < ConstTask.TASK_2_0) {
+                    if (!TaskGateService.canEnterMap(player, zoneJoin.map.mapId)) {
                         return null;
                     }
                     break;
                 case 2: //thung lũng tre
                 case 9: //thị trấn moori
                 case 16: //làng plane
-                    if (TaskService.gI().getIdTask(player) < ConstTask.TASK_3_0) {
+                    if (!TaskGateService.canEnterMap(player, zoneJoin.map.mapId)) {
                         return null;
                     }
                     break;
                 case 24: //trạm tàu vũ trụ trái đất
                 case 25: //trạm tàu vũ trụ namếc
                 case 26: //trạm tàu vũ trụ xayda
-                    if (TaskService.gI().getIdTask(player) < ConstTask.TASK_4_0) {
+                    if (!TaskGateService.canEnterMap(player, zoneJoin.map.mapId)) {
                         return null;
                     }
                     break;
                 case 3: //rừng nấm
                 case 11: //thung lũng maima
                 case 17: //rừng nguyên sinh
-                    if (TaskService.gI().getIdTask(player) < ConstTask.TASK_7_0) {
+                    if (!TaskGateService.canEnterMap(player, zoneJoin.map.mapId)) {
                         return null;
                     }
                     break;
@@ -684,21 +684,21 @@ public class ChangeMapService {
                 case 32: //núi hoa tím
                 case 35: //rừng cọ
                 case 36: //rừng đá
-                    if (TaskService.gI().getIdTask(player) < ConstTask.TASK_13_0) {
+                    if (!TaskGateService.canEnterMap(player, zoneJoin.map.mapId)) {
                         return null;
                     }
                     break;
                 case 30: //đảo bulong
                 case 34: //đông nam guru
                 case 38: //bờ vực đen
-                    if (TaskService.gI().getIdTask(player) < ConstTask.TASK_15_0) {
+                    if (!TaskGateService.canEnterMap(player, zoneJoin.map.mapId)) {
                         return null;
                     }
                     break;
                 case 6: //đông karin
                 case 10: //thung lũng namếc
                 case 19: //thành phố vegeta
-                    if (TaskService.gI().getIdTask(player) < ConstTask.TASK_16_0) {
+                    if (!TaskGateService.canEnterMap(player, zoneJoin.map.mapId)) {
                         return null;
                     }
                     break;
@@ -709,7 +709,7 @@ public class ChangeMapService {
                 case 72: //thung lũng rasphery
                 case 64: //núi dây leo
                 case 65: //núi cây quỷ
-                    if (TaskService.gI().getIdTask(player) < ConstTask.TASK_18_0) {
+                    if (!TaskGateService.canEnterMap(player, zoneJoin.map.mapId)) {
                         return null;
                     }
                     break;
@@ -721,7 +721,7 @@ public class ChangeMapService {
                 case 75: //khe núi tử thần
                 case 76: //núi đá
                 case 77: //rừng đá
-                    if (TaskService.gI().getIdTask(player) < ConstTask.TASK_19_0) {
+                    if (!TaskGateService.canEnterMap(player, zoneJoin.map.mapId)) {
                         return null;
                     }
                     break;
@@ -729,12 +729,12 @@ public class ChangeMapService {
                 case 82: //núi khỉ đen
                 case 83: //hang khỉ đen
                 case 79: //núi khỉ đỏ
-                    if (TaskService.gI().getIdTask(player) < ConstTask.TASK_19_0) {
+                    if (!TaskGateService.canEnterMap(player, zoneJoin.map.mapId)) {
                         return null;
                     }
                     break;
                 case 80: //núi khỉ vàng
-                    if (TaskService.gI().getIdTask(player) < ConstTask.TASK_20_0) {
+                    if (!TaskGateService.canEnterMap(player, zoneJoin.map.mapId)) {
                         return null;
                     }
                     break;
@@ -743,7 +743,7 @@ public class ChangeMapService {
                 case 93: //thành phố phía nam
                 case 94: //đảo balê
                 case 96: //cao nguyên
-                    if (TaskService.gI().getIdTask(player) < ConstTask.TASK_21_0) {
+                    if (!TaskGateService.canEnterMap(player, zoneJoin.map.mapId)) {
                         return null;
                     }
                     break;
@@ -751,7 +751,7 @@ public class ChangeMapService {
                 case 98: //ngọn núi phía bắc
                 case 99: //thung lũng phía bắc
                 case 100: //thị trấn ginder
-                    if (TaskService.gI().getIdTask(player) < ConstTask.TASK_24_0) {
+                    if (!TaskGateService.canEnterMap(player, zoneJoin.map.mapId)) {
                         return null;
                     }
                     break;
@@ -761,12 +761,12 @@ public class ChangeMapService {
                 case 108: //dòng sông băng
                 case 109: //rừng băng
                 case 110: //hang băng
-                    if (TaskService.gI().getIdTask(player) < ConstTask.TASK_27_0) {
+                    if (!TaskGateService.canEnterMap(player, zoneJoin.map.mapId)) {
                         return null;
                     }
                     break;
                 case 103: //võ đài xên
-                    if (TaskService.gI().getIdTask(player) < ConstTask.TASK_27_0) {
+                    if (!TaskGateService.canEnterMap(player, zoneJoin.map.mapId)) {
                         return null;
                     }
                     break;
@@ -776,7 +776,7 @@ public class ChangeMapService {
                     }
                     break;
                 case 154:
-                    if (TaskService.gI().getIdTask(player) < ConstTask.TASK_27_0) {
+                    if (!TaskGateService.canEnterMap(player, zoneJoin.map.mapId)) {
                         return null;
                     }
             }

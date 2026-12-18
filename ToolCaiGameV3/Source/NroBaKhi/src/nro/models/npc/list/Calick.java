@@ -1,7 +1,6 @@
 package nro.models.npc.list;
 
 import nro.consts.ConstNpc;
-import nro.consts.ConstTask;
 import nro.models.map.Map;
 import nro.models.npc.Npc;
 import nro.models.player.Player;
@@ -11,6 +10,7 @@ import nro.services.Service;
 import nro.services.TaskService;
 import nro.services.map.ChangeMapService;
 import nro.utils.Util;
+import nro.services.TaskGateService;
 
 /**
  *
@@ -49,7 +49,7 @@ public class Calick extends Npc {
             return;
         }
         player.idMark.setIndexMenu(ConstNpc.BASE_MENU);
-        if (TaskService.gI().getIdTask(player) < ConstTask.TASK_20_0) {
+        if (!TaskGateService.canTravelFuture(player)) {
             Service.gI().hideWaitDialog(player);
             Service.gI().sendThongBao(player, "Không thể thực hiện");
             return;
@@ -89,7 +89,7 @@ public class Calick extends Npc {
                 case 1 -> {
                     //đến tương lai
                     changeMap();
-                    if (TaskService.gI().getIdTask(player) >= ConstTask.TASK_20_0) {
+                    if (TaskGateService.canTravelFuture(player)) {
                         ChangeMapService.gI().goToTuongLai(player);
                     }
                 }

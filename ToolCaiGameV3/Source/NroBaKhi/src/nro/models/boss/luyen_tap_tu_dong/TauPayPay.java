@@ -2,7 +2,6 @@ package nro.models.boss.luyen_tap_tu_dong;
 
 import nro.models.boss.BossesData;
 import nro.consts.ConstPlayer;
-import nro.consts.ConstTask;
 import nro.protocol.presenter.ZonePresenter;
 import nro.models.player.Player;
 import nro.services.Service;
@@ -17,6 +16,7 @@ import nro.consts.BossStatus;
 import static nro.consts.BossType.PHOBAN;
 import nro.services.map.ChangeMapService;
 import nro.services.map.MapService;
+import nro.services.TaskGateService;
 
 public class TauPayPay extends TrainingBoss {
 
@@ -74,7 +74,7 @@ public class TauPayPay extends TrainingBoss {
                 return 0;
             }
 
-            if (TaskService.gI().getIdTask(plAtt) != ConstTask.TASK_10_1) {
+            if (!TaskGateService.canDealFullDamageToTauPayPay(plAtt)) {
                 return 100;
             }
             damage = this.nPoint.subDameInjureWithDeff(damage);

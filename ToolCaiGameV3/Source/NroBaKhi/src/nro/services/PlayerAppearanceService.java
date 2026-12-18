@@ -1,7 +1,6 @@
 package nro.services;
 
 import nro.consts.ConstPlayer;
-import nro.consts.ConstTask;
 import nro.data.DataGame;
 import nro.models.item.Item;
 import nro.models.player.Player;
@@ -340,7 +339,7 @@ public class PlayerAppearanceService {
         } else if (player.idNRNM >= 353 && player.idNRNM <= 359) {
             return 30;
         }
-        if (TaskService.gI().getIdTask(player) == ConstTask.TASK_3_2) {
+        if (TaskGateService.isCarryingBaby(player)) {
             return 28;
         }
         if (player.inventory.body != null && player.inventory.body.has(BodySlot.DEO_LUNG)) {

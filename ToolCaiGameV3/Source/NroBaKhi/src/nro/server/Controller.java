@@ -27,7 +27,6 @@ import nro.services.map.ChangeMapService;
 import nro.services.func.UseItem;
 import nro.services.func.Input;
 import nro.consts.ConstNpc;
-import nro.consts.ConstTask;
 import nro.data.ItemData;
 import nro.repositories.PlayerRepository;
 import nro.models.radar.Card;
@@ -52,6 +51,7 @@ import nro.utils.Logger;
 import nro.data.LocalResultSet;
 import nro.services.ConsignShopService;
 import nro.protocol.router.PacketRouter;
+import nro.services.TaskGateService;
 
 /**
  *
@@ -166,7 +166,7 @@ public class Controller implements IMessageHandler {
                             // -70 thông báo bigmessage
                             sendThongBaoServer(player);
 
-                            if (TaskService.gI().getIdTask(player) == ConstTask.TASK_0_0) {
+                            if (TaskGateService.shouldShowLoginTutorial(player)) {
                                 NpcService.gI().createTutorial(player, -1,
                                         "Chào Mừng " + player.name + " Đến Với: " + ServerManager.NAME + "\n"
                                         + "Nhiệm vụ đầu tiên của bạn là di chuyển\n"

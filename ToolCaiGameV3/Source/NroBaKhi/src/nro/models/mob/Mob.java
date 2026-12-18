@@ -9,7 +9,6 @@ import nro.services.map.ItemMapService;
 import nro.consts.ConstItem;
 import nro.consts.ConstMap;
 import nro.consts.ConstMob;
-import nro.consts.ConstTask;
 import nro.models.item.Item;
 import nro.models.map.ItemMap;
 import java.util.List;
@@ -37,6 +36,7 @@ import nro.services.BadgesTaskService;
 import nro.utils.TimeUtil;
 import nro.shared.event.InMemoryEventBus;
 import nro.shared.event.MobKilledEvent;
+import nro.services.TaskGateService;
 
 public class Mob {
 
@@ -547,7 +547,7 @@ public class Mob {
         }
 
         //========================TASK========================
-        if (player.isPl() && TaskService.gI().getIdTask(player) == ConstTask.TASK_8_1) {
+        if (player.isPl() && TaskGateService.getMobQuestDropItemId(player, this.tempId) == 20) {
             if (player.gender == 0 && this.tempId == 11 || player.gender == 1 && this.tempId == 12 || player.gender == 2 && this.tempId == 10) {
                 list.add(new ItemMap(zone, 20, 1, x, yEnd, player.id));
                 TaskService.gI().checkDoneTaskFind7Stars(player);
@@ -1086,14 +1086,14 @@ public class Mob {
             case ConstMob.KHUNG_LONG:
             case ConstMob.LON_LOI:
             case ConstMob.QUY_DAT:
-                if (TaskService.gI().getIdTask(player) == ConstTask.TASK_2_0) {
+                if (TaskGateService.getMobQuestDropItemId(player, this.tempId) == 73) {
                     itemMap = new ItemMap(zone, 73, 1, location.x, location.y, player.id);
                 }
                 break;
             case ConstMob.THAN_LAN_ME:
             case ConstMob.QUY_BAY_ME:
             case ConstMob.PHI_LONG_ME:
-                if (TaskService.gI().getIdTask(player) == ConstTask.TASK_8_1) {
+                if (TaskGateService.getMobQuestDropItemId(player, this.tempId) == 20) {
                     if (Util.isTrue(10, 10)) {
                         itemMap = new ItemMap(zone, 20, 1, location.x, location.y, player.id);
                     } else {
