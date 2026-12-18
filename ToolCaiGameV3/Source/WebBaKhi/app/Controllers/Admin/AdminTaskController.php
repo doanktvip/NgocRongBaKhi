@@ -16,48 +16,45 @@ class AdminTaskController extends Controller
     public function index(): void
     {
         $keyword = trim((string) Request::query('q', ''));
-        $sort    = Request::query('sort', 'flow') === 'id' ? 'id' : 'flow';
-        $tasks   = AdminTaskRepository::listMainWithSubs($keyword, $sort);
+        $statusRaw = (string) Request::query('status', 'all');
+        $status = in_array($statusRaw, ['active', 'inactive'], true) ? $statusRaw : 'all';
+        $tasks = AdminTaskRepository::listMainWithSubs($keyword, $status);
 
         $this->view('admin/tasks/index', [
-            'title'    => 'Quản lý Nhiệm vụ',
-            'scripts'  => ['js/pages/admin-tasks.js'],
-            'tasks'    => $tasks,
-            'allMains' => AdminTaskRepository::getAllMainSummaries(),
-            'nextId'   => AdminTaskRepository::nextMainId(),
-            'npcNames' => AdminTaskRepository::getNpcMapNames(),
-            'mapNames' => AdminTaskRepository::getMapNames(),
-            'keyword'  => $keyword,
-            'sort'     => $sort,
+            'title'          => 'Quản lý Nhiệm vụ',
+            'scripts'        => ['js/pages/admin-tasks.js'],
+            'tasks'          => $tasks,
+            'nextId'         => AdminTaskRepository::nextMainId(),
+            'rewardTypes'    => AdminTaskRepository::REWARD_TYPES,
+            'objectiveTypes' => AdminTaskRepository::OBJECTIVE_TYPES,
+            'planetTerms'    => AdminTaskRepository::getPlanetTermsGrouped(),
+            'keyword'        => $keyword,
+            'status'         => $status,
         ], 'layouts/admin');
     }
 
     public function storeMain(): void
     {
-        $idRaw   = trim((string) Request::post('id', ''));
-        $id      = ctype_digit($idRaw) ? (int) $idRaw : -1;
-        $name    = trim((string) Request::post('name', ''));
-        $detail  = str_replace(["\r\n", "\r"], "\n", trim((string) Request::post('detail', '')));
-        $nextRaw = trim((string) Request::post('next_task_id', ''));
-        $nextId  = null;
-        if ($nextRaw === '-1') {
-            $nextId = -1;
-        } elseif ($nextRaw !== '' && ctype_digit($nextRaw)) {
-            $nextId = (int) $nextRaw;
-        }
+        $idRaw    = trim((string) Request::post('id', ''));
+        $id       = ctype_digit($idRaw) ? (int) $idRaw : -1;
+        $code     = strtoupper(trim((string) Request::post('code', '')));
+        $name     = trim((string) Request::post('name', ''));
+        $detail   = str_replace(["\r\n", "\r"], "\n", trim((string) Request::post('detail', '')));
+        $isActive = (string) Request::post('is_active', '1') === '0' ? 0 : 1;
+        $rewards  = $this->readRewardsFromPost();
 
         if ($id < 0) {
             Flash::error('ID nhiệm vụ phải là số nguyên >= 0.');
             $this->redirect('/admin/tasks');
             return;
         }
-        if ($name === '' || mb_strlen($name) > 255) {
-            Flash::error('Tên nhiệm vụ phải dài từ 1 đến 255 ký tự.');
+        if ($code === '' || strlen($code) > 64 || !preg_match('/^[A-Z0-9_]+$/', $code)) {
+            Flash::error('Mã code phải dài 1–64 ký tự và chỉ gồm chữ in hoa, số, dấu gạch dưới (_).');
             $this->redirect('/admin/tasks');
             return;
         }
-        if (mb_strlen($detail) > 500) {
-            Flash::error('Mô tả chi tiết tối đa 500 ký tự.');
+        if ($name === '' || mb_strlen($name) > 255) {
+            Flash::error('Tên nhiệm vụ phải dài từ 1 đến 255 ký tự.');
             $this->redirect('/admin/tasks');
             return;
         }
@@ -66,57 +63,53 @@ class AdminTaskController extends Controller
             $this->redirect('/admin/tasks');
             return;
         }
-        if ($nextId !== null && $nextId !== -1 && ($nextId === $id || !AdminTaskRepository::mainExists($nextId))) {
-            Flash::error('Nhiệm vụ kế tiếp không hợp lệ.');
+        if (AdminTaskRepository::codeExists($code)) {
+            Flash::error("Mã nhiệm vụ {$code} đã tồn tại.");
             $this->redirect('/admin/tasks');
             return;
         }
 
-        AdminTaskRepository::createMain($id, $name, $detail, $nextId);
-        Logger::info('Admin tạo nhiệm vụ chính mới', ['id' => $id, 'name' => $name, 'admin' => auth()['username'] ?? '']);
+        AdminTaskRepository::createMain($id, $code, $name, $detail, $isActive, $rewards);
+        Logger::info('Admin tạo nhiệm vụ chính mới', ['id' => $id, 'code' => $code, 'name' => $name, 'admin' => auth()['username'] ?? '']);
         $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/tasks');
-        Flash::success("Đã tạo nhiệm vụ #{$id}. (" . $sync['message'] . ')');
+        Flash::success("Đã tạo nhiệm vụ #{$id} ({$code}). (" . $sync['message'] . ')');
         $this->redirect('/admin/tasks#task-' . $id);
     }
 
     public function updateMain(string $id): void
     {
-        $mainId  = ctype_digit($id) ? (int) $id : -1;
-        $name    = trim((string) Request::post('name', ''));
-        $detail  = str_replace(["\r\n", "\r"], "\n", trim((string) Request::post('detail', '')));
-        $nextRaw = trim((string) Request::post('next_task_id', ''));
-        $nextId  = null;
-        if ($nextRaw === '-1') {
-            $nextId = -1;
-        } elseif ($nextRaw !== '' && ctype_digit($nextRaw)) {
-            $nextId = (int) $nextRaw;
-        }
+        $mainId   = ctype_digit($id) ? (int) $id : -1;
+        $code     = strtoupper(trim((string) Request::post('code', '')));
+        $name     = trim((string) Request::post('name', ''));
+        $detail   = str_replace(["\r\n", "\r"], "\n", trim((string) Request::post('detail', '')));
+        $isActive = (string) Request::post('is_active', '1') === '0' ? 0 : 1;
+        $rewards  = $this->readRewardsFromPost();
 
         if ($mainId < 0 || !AdminTaskRepository::mainExists($mainId)) {
             Flash::error('Không tìm thấy nhiệm vụ cần sửa.');
             $this->redirect('/admin/tasks');
             return;
         }
+        if ($code === '' || strlen($code) > 64 || !preg_match('/^[A-Z0-9_]+$/', $code)) {
+            Flash::error('Mã code phải dài 1–64 ký tự và chỉ gồm chữ in hoa, số, dấu gạch dưới (_).');
+            $this->redirect('/admin/tasks#task-' . $mainId);
+            return;
+        }
         if ($name === '' || mb_strlen($name) > 255) {
             Flash::error('Tên nhiệm vụ phải dài từ 1 đến 255 ký tự.');
-            $this->redirect('/admin/tasks');
+            $this->redirect('/admin/tasks#task-' . $mainId);
             return;
         }
-        if (mb_strlen($detail) > 500) {
-            Flash::error('Mô tả chi tiết tối đa 500 ký tự.');
-            $this->redirect('/admin/tasks');
-            return;
-        }
-        if ($nextId !== null && $nextId !== -1 && ($nextId === $mainId || !AdminTaskRepository::mainExists($nextId))) {
-            Flash::error('Nhiệm vụ kế tiếp không hợp lệ.');
-            $this->redirect('/admin/tasks');
+        if (AdminTaskRepository::codeExists($code, $mainId)) {
+            Flash::error("Mã nhiệm vụ {$code} đã được dùng bởi nhiệm vụ khác.");
+            $this->redirect('/admin/tasks#task-' . $mainId);
             return;
         }
 
-        AdminTaskRepository::updateMain($mainId, $name, $detail, $nextId);
-        Logger::info('Admin cập nhật nhiệm vụ chính', ['id' => $mainId, 'next_task_id' => $nextId, 'admin' => auth()['username'] ?? '']);
+        AdminTaskRepository::updateMain($mainId, $code, $name, $detail, $isActive, $rewards);
+        Logger::info('Admin cập nhật nhiệm vụ chính', ['id' => $mainId, 'code' => $code, 'is_active' => $isActive, 'admin' => auth()['username'] ?? '']);
         $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/tasks');
-        Flash::success("Đã cập nhật nhiệm vụ #{$mainId}. (" . $sync['message'] . ')');
+        Flash::success("Đã cập nhật nhiệm vụ #{$mainId} ({$code}). (" . $sync['message'] . ')');
         $this->redirect('/admin/tasks#task-' . $mainId);
     }
 
@@ -128,20 +121,20 @@ class AdminTaskController extends Controller
         } else {
             Logger::warning('Admin xóa nhiệm vụ chính', ['id' => $mainId, 'admin' => auth()['username'] ?? '']);
             $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/tasks');
-            Flash::success("Đã xóa nhiệm vụ #{$mainId} và các bước con. (" . $sync['message'] . ')');
+            Flash::success("Đã xóa nhiệm vụ #{$mainId} cùng toàn bộ bước con và phần thưởng. (" . $sync['message'] . ')');
         }
         $this->redirect('/admin/tasks');
     }
 
     public function storeSub(string $id): void
     {
-        $mainId   = ctype_digit($id) ? (int) $id : -1;
-        $name     = trim((string) Request::post('name', ''));
-        $maxCount = (int) Request::post('max_count', -1);
-        $notify   = trim((string) Request::post('notify', ''));
-        $npcId    = (int) Request::post('npc_id', -1);
-        $mapId    = (int) Request::post('map', -1);
-        $stepRaw  = trim((string) Request::post('step', ''));
+        $mainId        = ctype_digit($id) ? (int) $id : -1;
+        $name          = trim((string) Request::post('name', ''));
+        $notify        = mb_substr(trim((string) Request::post('notify', '')), 0, 500);
+        $objectiveType = strtoupper(trim((string) Request::post('objective_type', '')));
+        $maxCount      = max(1, (int) Request::post('max_count', 1));
+        $stepRaw       = trim((string) Request::post('step', ''));
+        $byPlanetRaw   = trim((string) Request::post('by_planet', ''));
 
         if ($mainId < 0 || !AdminTaskRepository::mainExists($mainId)) {
             Flash::error('Không tìm thấy nhiệm vụ lớn.');
@@ -153,13 +146,31 @@ class AdminTaskController extends Controller
             $this->redirect('/admin/tasks#task-' . $mainId);
             return;
         }
+        if ($objectiveType === '' || strlen($objectiveType) > 32 || !preg_match('/^[A-Z0-9_]+$/', $objectiveType)) {
+            Flash::error('Loại mục tiêu (objective_type) không hợp lệ.');
+            $this->redirect('/admin/tasks#task-' . $mainId);
+            return;
+        }
+
+        $byPlanet = $this->normalizeByPlanetJson($byPlanetRaw, $error);
+        if ($error !== null) {
+            Flash::error($error);
+            $this->redirect('/admin/tasks#task-' . $mainId);
+            return;
+        }
 
         $step = ($stepRaw !== '' && ctype_digit($stepRaw))
             ? (int) $stepRaw
             : AdminTaskRepository::nextSubStep($mainId);
 
-        AdminTaskRepository::createSub($mainId, $step, $name, max(-1, $maxCount), mb_substr($notify, 0, 255), max(-128, $npcId), max(-128, $mapId));
-        Logger::info('Admin thêm bước nhiệm vụ', ['main_id' => $mainId, 'step' => $step, 'name' => $name, 'admin' => auth()['username'] ?? '']);
+        if (AdminTaskRepository::subStepExists($mainId, $step)) {
+            Flash::error("Bước #{$step} đã tồn tại trong nhiệm vụ #{$mainId}.");
+            $this->redirect('/admin/tasks#task-' . $mainId);
+            return;
+        }
+
+        AdminTaskRepository::createSub($mainId, $step, $name, $notify, $objectiveType, $maxCount, $byPlanet);
+        Logger::info('Admin thêm bước nhiệm vụ', ['main_id' => $mainId, 'step' => $step, 'objective_type' => $objectiveType, 'admin' => auth()['username'] ?? '']);
         $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/tasks');
         Flash::success("Đã thêm bước mới cho nhiệm vụ #{$mainId}. (" . $sync['message'] . ')');
         $this->redirect('/admin/tasks#task-' . $mainId);
@@ -175,22 +186,39 @@ class AdminTaskController extends Controller
             return;
         }
 
-        $mainId   = (int) $existing['task_main_id'];
-        $step     = max(0, (int) Request::post('step', (int) $existing['step']));
-        $name     = trim((string) Request::post('name', ''));
-        $maxCount = max(-1, (int) Request::post('max_count', -1));
-        $notify   = mb_substr(trim((string) Request::post('notify', '')), 0, 255);
-        $npcId    = max(-128, (int) Request::post('npc_id', -1));
-        $mapId    = max(-128, (int) Request::post('map', -1));
+        $mainId        = (int) $existing['task_main_id'];
+        $step          = max(0, (int) Request::post('step', (int) $existing['step']));
+        $name          = trim((string) Request::post('name', ''));
+        $notify        = mb_substr(trim((string) Request::post('notify', '')), 0, 500);
+        $objectiveType = strtoupper(trim((string) Request::post('objective_type', (string) $existing['objective_type'])));
+        $maxCount      = max(1, (int) Request::post('max_count', (int) $existing['max_count']));
+        $byPlanetRaw   = trim((string) Request::post('by_planet', ''));
 
         if ($name === '' || mb_strlen($name) > 255) {
             Flash::error('Tên bước nhiệm vụ không hợp lệ.');
             $this->redirect('/admin/tasks#task-' . $mainId);
             return;
         }
+        if ($objectiveType === '' || strlen($objectiveType) > 32 || !preg_match('/^[A-Z0-9_]+$/', $objectiveType)) {
+            Flash::error('Loại mục tiêu (objective_type) không hợp lệ.');
+            $this->redirect('/admin/tasks#task-' . $mainId);
+            return;
+        }
+        if (AdminTaskRepository::subStepExists($mainId, $step, $subId)) {
+            Flash::error("Bước #{$step} đã tồn tại trong nhiệm vụ #{$mainId}.");
+            $this->redirect('/admin/tasks#task-' . $mainId);
+            return;
+        }
 
-        AdminTaskRepository::updateSub($subId, $step, $name, $maxCount, $notify, $npcId, $mapId);
-        Logger::info('Admin cập nhật bước nhiệm vụ', ['sub_id' => $subId, 'main_id' => $mainId, 'admin' => auth()['username'] ?? '']);
+        $byPlanet = $this->normalizeByPlanetJson($byPlanetRaw, $error);
+        if ($error !== null) {
+            Flash::error($error);
+            $this->redirect('/admin/tasks#task-' . $mainId);
+            return;
+        }
+
+        AdminTaskRepository::updateSub($subId, $step, $name, $notify, $objectiveType, $maxCount, $byPlanet);
+        Logger::info('Admin cập nhật bước nhiệm vụ', ['sub_id' => $subId, 'main_id' => $mainId, 'objective_type' => $objectiveType, 'admin' => auth()['username'] ?? '']);
         $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/tasks');
         Flash::success("Đã cập nhật bước #{$subId}. (" . $sync['message'] . ')');
         $this->redirect('/admin/tasks#task-' . $mainId);
@@ -231,5 +259,37 @@ class AdminTaskController extends Controller
             Flash::success('Đã đổi thứ tự bước. (' . $sync['message'] . ')');
         }
         $this->redirect('/admin/tasks#task-' . $mainId);
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function readRewardsFromPost(): array
+    {
+        $rewards = [];
+        foreach (AdminTaskRepository::REWARD_TYPES as $type) {
+            $raw = trim((string) Request::post('reward_' . $type, '0'));
+            $rewards[$type] = ctype_digit($raw) ? (int) $raw : max(0, (int) $raw);
+        }
+        return $rewards;
+    }
+
+    private function normalizeByPlanetJson(string $raw, ?string &$error): ?string
+    {
+        $error = null;
+        if ($raw === '') {
+            return null;
+        }
+        $decoded = json_decode($raw, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            $error = 'JSON by_planet không hợp lệ: ' . json_last_error_msg();
+            return null;
+        }
+        $encoded = json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($encoded === false) {
+            $error = 'Không thể mã hóa JSON by_planet.';
+            return null;
+        }
+        return $encoded;
     }
 }

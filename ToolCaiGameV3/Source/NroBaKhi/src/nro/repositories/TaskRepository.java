@@ -8,10 +8,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import nro.consts.ConstNpc;
-import nro.consts.ConstPlayer;
-import nro.consts.ConstTask;
-import nro.models.item.Item;
 import nro.models.player.badges.BagesTemplate;
 import nro.models.player.system.Template.AchievementTemplate;
 import nro.models.player.system.Template.TaskKOLTemplate;
@@ -21,22 +17,21 @@ import nro.models.task.ClanTaskTemplate;
 import nro.models.task.SideTaskTemplate;
 import nro.models.task.SubTaskMain;
 import nro.models.task.TaskMain;
+import nro.models.task.TaskReward;
 import nro.repositories.interfaces.ITaskRepository;
 import nro.utils.Logger;
-import org.json.simple.JSONArray;
-import org.json.simple.JSONObject;
-import org.json.simple.JSONValue;
 
 /**
  * Repository phụ trách truy vấn dữ liệu các bảng nhiệm vụ & danh hiệu:
- * task_main_template, task_sub_template, side_task_template,
- * clan_task_template, task_badges_template, task_kol_template,
- * data_badges, achievement_template
- * 
+ * planet_terms, task_main_template_new, task_sub_template_new, task_reward_new,
+ * side_task_template, clan_task_template, task_badges_template (id_item -> item_template),
+ * task_kol_template, achievement_template.
+ *
  * @author NgocRongBaKhi
  */
 public class TaskRepository implements ITaskRepository {
 
+    public static final Map<Integer, Map<String, String>> PLANET_TERMS = new HashMap<>();
     public static final List<TaskMain> TASKS = new ArrayList<>();
     public static final List<SideTaskTemplate> SIDE_TASKS_TEMPLATE = new ArrayList<>();
     public static final List<ClanTaskTemplate> CLAN_TASKS_TEMPLATE = new ArrayList<>();
@@ -69,10 +64,18 @@ public class TaskRepository implements ITaskRepository {
         for (TaskMain tm : TASKS) {
             if (tm.id == id) {
                 TaskMain newTaskMain = new TaskMain(tm);
-                newTaskMain.detail = transformName(gender, newTaskMain.detail);
+                newTaskMain.name = transformName(gender, newTaskMain.name);
+                String detailText = transformName(gender, newTaskMain.detail);
+                String rewardText = TaskReward.formatSummary(newTaskMain.rewards);
+                if (!rewardText.isEmpty()) {
+                    detailText = detailText.isEmpty()
+                            ? ("Thưởng: " + rewardText + ".")
+                            : (detailText + "\nThưởng: " + rewardText + ".");
+                }
+                newTaskMain.detail = detailText;
                 for (SubTaskMain stm : newTaskMain.subTasks) {
-                    stm.mapId = (short) transformMapId(gender, stm.mapId);
-                    stm.npcId = (byte) transformNpcId(gender, stm.npcId);
+                    stm.mapId = (short) stm.resolveIntParam("map_id", gender, -1);
+                    stm.npcId = (byte) stm.resolveIntParam("npc_id", gender, -1);
                     stm.notify = transformName(gender, stm.notify);
                     stm.name = transformName(gender, stm.name);
                 }
@@ -97,105 +100,23 @@ public class TaskRepository implements ITaskRepository {
         }
     }
 
-    private int transformMapId(byte gender, int id) {
-        if (id == ConstTask.MAP_NHA) {
-            return (short) (gender + 21);
-        } else if (id == ConstTask.MAP_200) {
-            return gender == ConstPlayer.TRAI_DAT
-                    ? 1 : (gender == ConstPlayer.NAMEC
-                            ? 8 : 15);
-        } else if (id == ConstTask.MAP_VACH_NUI) {
-            return gender == ConstPlayer.TRAI_DAT
-                    ? 39 : (gender == ConstPlayer.NAMEC
-                            ? 40 : 41);
-        } else if (id == ConstTask.MAP_TTVT) {
-            return gender == ConstPlayer.TRAI_DAT
-                    ? 24 : (gender == ConstPlayer.NAMEC
-                            ? 25 : 26);
-        } else if (id == ConstTask.MAP_QUAI_BAY_600) {
-            return gender == ConstPlayer.TRAI_DAT
-                    ? 3 : (gender == ConstPlayer.NAMEC
-                            ? 11 : 17);
-        } else if (id == ConstTask.MAP_LANG) {
-            return gender == ConstPlayer.TRAI_DAT
-                    ? 0 : (gender == ConstPlayer.NAMEC
-                            ? 7 : 14);
-        } else if (id == ConstTask.MAP_QUY_LAO) {
-            return gender == ConstPlayer.TRAI_DAT
-                    ? 5 : (gender == ConstPlayer.NAMEC
-                            ? 13 : 20);
-        }
-        return id;
-    }
-
-    private int transformNpcId(byte gender, int id) {
-        if (id == ConstTask.NPC_NHA) {
-            return gender == ConstPlayer.TRAI_DAT
-                    ? ConstNpc.ONG_GOHAN : (gender == ConstPlayer.NAMEC
-                            ? ConstNpc.ONG_MOORI : ConstNpc.ONG_PARAGUS);
-        } else if (id == ConstTask.NPC_TTVT) {
-            return gender == ConstPlayer.TRAI_DAT
-                    ? ConstNpc.DR_DRIEF : (gender == ConstPlayer.NAMEC
-                            ? ConstNpc.CARGO : ConstNpc.CUI);
-        } else if (id == ConstTask.NPC_SHOP_LANG) {
-            return gender == ConstPlayer.TRAI_DAT
-                    ? ConstNpc.BUNMA : (gender == ConstPlayer.NAMEC
-                            ? ConstNpc.DENDE : ConstNpc.APPULE);
-        } else if (id == ConstTask.NPC_QUY_LAO) {
-            return gender == ConstPlayer.TRAI_DAT
-                    ? ConstNpc.QUY_LAO_KAME : (gender == ConstPlayer.NAMEC
-                            ? ConstNpc.TRUONG_LAO_GURU : ConstNpc.VUA_VEGETA);
-        }
-        return id;
-    }
-
     private String transformName(byte gender, String text) {
         if (text == null) {
             return "";
         }
-        text = text.replaceAll(ConstTask.TEN_QUAI_1000, gender == ConstPlayer.XAYDA
-                ? "thằn lằn mẹ" : (gender == ConstPlayer.TRAI_DAT
-                        ? "phi long mẹ" : "quỷ bay mẹ"));
-        text = text.replaceAll(ConstTask.TEN_MAP_600, gender == ConstPlayer.TRAI_DAT
-                ? "Rừng nấm" : (gender == ConstPlayer.NAMEC
-                        ? "Thung lũng Namếc" : "Rừng nguyên sinh"));
-        text = text.replaceAll(ConstTask.TEN_NPC_QUY_LAO, gender == ConstPlayer.TRAI_DAT
-                ? "Quy Lão Kame" : (gender == ConstPlayer.NAMEC
-                        ? "Trưởng lão Guru" : "Vua Vegeta"));
-        text = text.replaceAll(ConstTask.TEN_MAP_QUY_LAO, gender == ConstPlayer.TRAI_DAT
-                ? "Đảo Kamê" : (gender == ConstPlayer.NAMEC
-                        ? "Đảo Guru" : "Vách núi đen"));
-        text = text.replaceAll(ConstTask.TEN_QUAI_3000, gender == ConstPlayer.TRAI_DAT
-                ? "ốc mượn hồn" : (gender == ConstPlayer.NAMEC
-                        ? "ốc sên" : "heo Xayda mẹ"));
-        //----------------------------------------------------------------------
-        text = text.replaceAll(ConstTask.TEN_LANG, gender == ConstPlayer.TRAI_DAT
-                ? "Làng Aru" : (gender == ConstPlayer.NAMEC
-                        ? "Làng Mori" : "Làng Kakarot"));
-        text = text.replaceAll(ConstTask.TEN_NPC_NHA, gender == ConstPlayer.TRAI_DAT
-                ? "ông Gôhan" : (gender == ConstPlayer.NAMEC
-                        ? "ông Moori" : "ông Paragus"));
-        text = text.replaceAll(ConstTask.TEN_QUAI_200, gender == ConstPlayer.TRAI_DAT
-                ? "khủng long" : (gender == ConstPlayer.NAMEC
-                        ? "lợn lòi" : "quỷ đất"));
-        text = text.replaceAll(ConstTask.TEN_MAP_200, gender == ConstPlayer.TRAI_DAT
-                ? "Đồi hoa cúc" : (gender == ConstPlayer.NAMEC
-                        ? "Đồi nấm tím" : "Đồi hoang"));
-        text = text.replaceAll(ConstTask.TEN_VACH_NUI, gender == ConstPlayer.TRAI_DAT
-                ? "Vách núi Aru" : (gender == ConstPlayer.NAMEC
-                        ? "Vách núi Moori" : "Vách núi Kakarot"));
-        text = text.replaceAll(ConstTask.TEN_MAP_500, gender == ConstPlayer.TRAI_DAT
-                ? "Thung lũng tre" : (gender == ConstPlayer.NAMEC
-                        ? "Thị trấn Moori" : "Làng Plant"));
-        text = text.replaceAll(ConstTask.TEN_NPC_TTVT, gender == ConstPlayer.TRAI_DAT
-                ? "Dr. Brief" : (gender == ConstPlayer.NAMEC
-                        ? "Cargo" : "Cui"));
-        text = text.replaceAll(ConstTask.TEN_QUAI_BAY_600, gender == ConstPlayer.TRAI_DAT
-                ? "thằn lằn bay" : (gender == ConstPlayer.NAMEC
-                        ? "phi long" : "quỷ bay"));
-        text = text.replaceAll(ConstTask.TEN_NPC_SHOP_LANG, gender == ConstPlayer.TRAI_DAT
-                ? "Bunma" : (gender == ConstPlayer.NAMEC
-                        ? "Dende" : "Appule"));
+        Map<String, String> terms = PLANET_TERMS.get((int) gender);
+        if (terms != null && !terms.isEmpty()) {
+            for (Map.Entry<String, String> entry : terms.entrySet()) {
+                String token = entry.getKey();
+                if (token == null || token.isEmpty()) {
+                    continue;
+                }
+                String placeholder = token.startsWith("{") ? token : ("{" + token + "}");
+                if (text.contains(placeholder)) {
+                    text = text.replace(placeholder, entry.getValue());
+                }
+            }
+        }
         return text;
     }
 
@@ -227,7 +148,9 @@ public class TaskRepository implements ITaskRepository {
     /**
      * Nạp toàn bộ dữ liệu nhiệm vụ từ CSDL vào bộ nhớ
      */
+    @Override
     public void loadAll(Connection con) throws Exception {
+        loadPlanetTerms(con);
         loadMainTasks(con);
         loadSideTasks(con);
         loadClanTasks(con);
@@ -238,18 +161,67 @@ public class TaskRepository implements ITaskRepository {
     }
 
     /**
-     * Nạp chuỗi nhiệm vụ chính tuyến và các bước con (chuẩn theo step ASC)
+     * Nạp từ điển thay thế theo hành tinh (planet_terms)
+     */
+    public void loadPlanetTerms(Connection con) throws SQLException {
+        String sql = "SELECT planet, token, value FROM planet_terms ORDER BY planet ASC, token ASC";
+        try (PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            PLANET_TERMS.clear();
+            int total = 0;
+            while (rs.next()) {
+                int planet = rs.getInt("planet");
+                String token = rs.getString("token");
+                String value = rs.getString("value");
+                PLANET_TERMS
+                        .computeIfAbsent(planet, k -> new HashMap<>())
+                        .put(token, value != null ? value : "");
+                total++;
+            }
+            Logger.success(Logger.PURPLE + "Successfully loaded planet terms (" + total + ")\n");
+        }
+    }
+
+    /**
+     * Nạp phần thưởng nhiệm vụ chính (task_reward_new: POWER, POTENTIAL, GOLD, GEM, RUBY)
+     */
+    private Map<Integer, List<TaskReward>> loadMainTaskRewards(Connection con) throws SQLException {
+        Map<Integer, List<TaskReward>> rewardMap = new HashMap<>();
+        String sql = "SELECT task_main_id, reward_type, amount "
+                + "FROM task_reward_new "
+                + "ORDER BY task_main_id ASC, FIELD(reward_type, 'POWER', 'POTENTIAL', 'GOLD', 'GEM', 'RUBY') ASC, id ASC";
+        try (PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                int mainId = rs.getInt("task_main_id");
+                String type = rs.getString("reward_type");
+                long amount = rs.getLong("amount");
+                rewardMap
+                        .computeIfAbsent(mainId, k -> new ArrayList<>())
+                        .add(new TaskReward(type, amount));
+            }
+        }
+        return rewardMap;
+    }
+
+    /**
+     * Nạp chuỗi nhiệm vụ chính tuyến từ bộ bảng mới:
+     * task_main_template_new + task_sub_template_new + task_reward_new
      */
     public void loadMainTasks(Connection con) throws SQLException {
-        String sql = "SELECT task_main_template.id, task_main_template.name, detail, next_task_id, "
-                + "task_sub_template.name AS 'sub_name', max_count, notify, npc_id, map "
-                + "FROM task_main_template JOIN task_sub_template ON task_main_template.id = "
-                + "task_sub_template.task_main_id ORDER BY task_main_template.id ASC, task_sub_template.step ASC";
+        Map<Integer, List<TaskReward>> rewardsByMain = loadMainTaskRewards(con);
+
+        String sql = "SELECT m.id, m.code, m.name, m.detail, m.is_active, "
+                + "s.step, s.name AS sub_name, s.notify, s.objective_type, s.max_count, s.by_planet "
+                + "FROM task_main_template_new m "
+                + "LEFT JOIN task_sub_template_new s ON m.id = s.task_main_id "
+                + "WHERE m.is_active = 1 "
+                + "ORDER BY m.id ASC, s.step ASC";
 
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             TASKS.clear();
-            int taskId = -1;
+            int taskId = Integer.MIN_VALUE;
             TaskMain task = null;
             while (rs.next()) {
                 int id = rs.getInt("id");
@@ -257,23 +229,28 @@ public class TaskRepository implements ITaskRepository {
                     taskId = id;
                     task = new TaskMain();
                     task.id = taskId;
+                    task.code = rs.getString("code");
                     task.name = rs.getString("name");
                     task.detail = rs.getString("detail");
-                    Object nextObj = rs.getObject("next_task_id");
-                    task.nextTaskId = nextObj != null ? ((Number) nextObj).intValue() : null;
+                    task.isActive = rs.getInt("is_active") == 1;
+                    task.rewards = rewardsByMain.getOrDefault(taskId, new ArrayList<>());
                     TASKS.add(task);
                 }
-                SubTaskMain subTask = new SubTaskMain();
-                subTask.name = rs.getString("sub_name");
-                subTask.maxCount = rs.getShort("max_count");
-                subTask.notify = rs.getString("notify");
-                subTask.npcId = rs.getByte("npc_id");
-                subTask.mapId = rs.getShort("map");
-                if (task != null) {
+                Object stepObj = rs.getObject("step");
+                if (stepObj != null && task != null) {
+                    SubTaskMain subTask = new SubTaskMain();
+                    subTask.step = ((Number) stepObj).intValue();
+                    subTask.name = rs.getString("sub_name");
+                    subTask.notify = rs.getString("notify");
+                    subTask.objectiveType = rs.getString("objective_type");
+                    long maxLong = rs.getLong("max_count");
+                    subTask.maxCountLong = maxLong;
+                    subTask.maxCount = (short) Math.min(maxLong, Short.MAX_VALUE);
+                    subTask.byPlanetJson = rs.getString("by_planet");
                     task.subTasks.add(subTask);
                 }
             }
-            Logger.success(Logger.PURPLE + "Successfully loaded task (" + TASKS.size() + ")\n");
+            Logger.success(Logger.PURPLE + "Successfully loaded new main tasks (" + TASKS.size() + ")\n");
         }
     }
 
@@ -282,7 +259,7 @@ public class TaskRepository implements ITaskRepository {
      */
     public void loadSideTasks(Connection con) throws SQLException {
         String sql = "SELECT id, name, max_count_lv1, max_count_lv2, max_count_lv3, max_count_lv4, max_count_lv5 "
-                + "FROM side_task_template";
+                + "FROM side_task_template ORDER BY id ASC";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             SIDE_TASKS_TEMPLATE.clear();
@@ -306,7 +283,7 @@ public class TaskRepository implements ITaskRepository {
      */
     public void loadClanTasks(Connection con) throws SQLException {
         String sql = "SELECT id, name, max_count_lv1, max_count_lv2, max_count_lv3, max_count_lv4, max_count_lv5 "
-                + "FROM clan_task_template";
+                + "FROM clan_task_template ORDER BY id ASC";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             CLAN_TASKS_TEMPLATE.clear();
@@ -326,10 +303,14 @@ public class TaskRepository implements ITaskRepository {
     }
 
     /**
-     * Nạp mẫu nhiệm vụ danh hiệu (task_badges_template)
+     * Nạp mẫu nhiệm vụ danh hiệu (task_badges_template.id_item -> item_template.part)
      */
     public void loadBadgesTasks(Connection con) throws SQLException {
-        String sql = "SELECT id, name, maxCount, idBadgesReward FROM task_badges_template";
+        String sql = "SELECT t.id, t.name, t.maxCount, i.part AS id_effect "
+                + "FROM task_badges_template t "
+                + "JOIN item_template i ON i.id = t.id_item "
+                + "WHERE i.type = 13 AND i.part > 0 "
+                + "ORDER BY t.id ASC";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             TASKS_BADGES_TEMPLATE.clear();
@@ -338,7 +319,7 @@ public class TaskRepository implements ITaskRepository {
                 badgesTaskTemplate.id = rs.getInt("id");
                 badgesTaskTemplate.name = rs.getString("name");
                 badgesTaskTemplate.count = rs.getInt("maxCount");
-                badgesTaskTemplate.idbadgesReward = rs.getInt("idBadgesReward");
+                badgesTaskTemplate.idbadgesReward = rs.getInt("id_effect");
                 TASKS_BADGES_TEMPLATE.add(badgesTaskTemplate);
             }
             Logger.success(Logger.PURPLE + "Successfully loaded task badges (" + TASKS_BADGES_TEMPLATE.size() + ")\n");
@@ -346,22 +327,23 @@ public class TaskRepository implements ITaskRepository {
     }
 
     /**
-     * Nạp dữ liệu danh hiệu và chỉ số (data_badges - 4 cột chuẩn trong nrobakhi.sql: id, idEffect, idItem, name)
+     * Nạp danh hiệu thẳng từ item_template (không còn dùng bảng data_badges)
      */
     public void loadDataBadges(Connection con) throws SQLException {
-        String sql = "SELECT id, idEffect, idItem, name FROM data_badges";
+        String sql = "SELECT id, part, name FROM item_template WHERE type = 13 AND part > 0 ORDER BY id ASC";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             BAGES_TEMPLATES.clear();
+            int idx = 1;
             while (rs.next()) {
                 BagesTemplate template = new BagesTemplate();
-                template.id = rs.getInt("id");
-                template.idEffect = rs.getInt("idEffect");
-                template.idItem = rs.getInt("idItem");
+                template.id = idx++;
+                template.idEffect = rs.getInt("part");
+                template.idItem = rs.getInt("id");
                 template.NAME = rs.getString("name");
                 BAGES_TEMPLATES.add(template);
             }
-            Logger.success(Logger.PURPLE + "Successfully loaded badges template (" + BAGES_TEMPLATES.size() + ")\n");
+            Logger.success(Logger.PURPLE + "Successfully loaded badges template from item_template (" + BAGES_TEMPLATES.size() + ")\n");
         }
     }
 
@@ -377,28 +359,28 @@ public class TaskRepository implements ITaskRepository {
                 TaskKOLTemplate kol = new TaskKOLTemplate();
                 kol.id = rs.getInt("id");
                 kol.info = rs.getString("info");
-                kol.maxCount = rs.getInt("max_count");
+                kol.max_count = rs.getInt("max_count");
                 TASK_KOL_TEMPLATES.put(kol.id, kol);
             }
-            Logger.success(Logger.RED + "Successfully loaded task kol template (" + TASK_KOL_TEMPLATES.size() + ")\n");
+            Logger.success(Logger.PURPLE + "Successfully loaded KOL task (" + TASK_KOL_TEMPLATES.size() + ")\n");
         }
     }
 
     /**
-     * Nạp danh sách thành tựu (achievement_template)
+     * Nạp thành tựu (achievement_template)
      */
     public void loadAchievements(Connection con) throws SQLException {
-        String sql = "SELECT info1, info2, money, max_count FROM achievement_template";
+        String sql = "SELECT id, info1, info2, money, max_count FROM achievement_template ORDER BY id";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             ACHIEVEMENT_TEMPLATE.clear();
             while (rs.next()) {
-                ACHIEVEMENT_TEMPLATE.add(new AchievementTemplate(
-                        rs.getString("info1"),
-                        rs.getString("info2"),
-                        rs.getInt("money"),
-                        rs.getLong("max_count")
-                ));
+                AchievementTemplate ach = new AchievementTemplate();
+                ach.info1 = rs.getString("info1");
+                ach.info2 = rs.getString("info2");
+                ach.money = rs.getInt("money");
+                ach.maxCount = rs.getLong("max_count");
+                ACHIEVEMENT_TEMPLATE.add(ach);
             }
             Logger.success(Logger.PURPLE + "Successfully loaded achievement (" + ACHIEVEMENT_TEMPLATE.size() + ")\n");
         }

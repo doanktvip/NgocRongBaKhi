@@ -5,6 +5,9 @@
     const createMainUrl = cfg.createMainUrl || '/admin/tasks/main';
     const mainBaseUrl   = cfg.mainBaseUrl || '/admin/tasks/main/';
     const subBaseUrl    = cfg.subBaseUrl || '/admin/tasks/subs/';
+    const rewardTypes   = Array.isArray(cfg.rewardTypes)
+        ? cfg.rewardTypes
+        : ['POWER', 'POTENTIAL', 'GOLD', 'GEM', 'RUBY'];
 
     const mainModal = document.getElementById('taskMainModal');
     const subModal  = document.getElementById('taskSubModal');
@@ -13,17 +16,18 @@
 
     const tmTitle  = document.getElementById('taskMainModalTitle');
     const tmId     = document.getElementById('tm-id');
-    const tmNext   = document.getElementById('tm-next');
+    const tmActive = document.getElementById('tm-active');
+    const tmCode   = document.getElementById('tm-code');
     const tmName   = document.getElementById('tm-name');
     const tmDetail = document.getElementById('tm-detail');
 
-    const tsTitle = document.getElementById('taskSubModalTitle');
-    const tsStep  = document.getElementById('ts-step');
-    const tsMax   = document.getElementById('ts-max');
-    const tsName  = document.getElementById('ts-name');
-    const tsNpc   = document.getElementById('ts-npc');
-    const tsMap   = document.getElementById('ts-map');
-    const tsNotif = document.getElementById('ts-notify');
+    const tsTitle    = document.getElementById('taskSubModalTitle');
+    const tsStep     = document.getElementById('ts-step');
+    const tsMax      = document.getElementById('ts-max');
+    const tsObj      = document.getElementById('ts-objective');
+    const tsName     = document.getElementById('ts-name');
+    const tsNotif    = document.getElementById('ts-notify');
+    const tsByPlanet = document.getElementById('ts-by-planet');
 
     function setCardOpen(card, open) {
         const body = card.querySelector('.js-task-body');
@@ -35,7 +39,6 @@
         btn.textContent = open ? ('Thu gọn ' + count + ' ▴') : ('Xem các bước ' + count + ' ▾');
     }
 
-    // Tự mở nhiệm vụ đang được trỏ tới trên URL hash (#task-10)
     if (window.location.hash && window.location.hash.startsWith('#task-')) {
         const target = document.querySelector(window.location.hash);
         if (target && target.classList.contains('task-card')) {
@@ -59,6 +62,37 @@
         document.body.style.overflow = '';
     }
 
+    function setRewardInputs(sourceBtn) {
+        rewardTypes.forEach((type) => {
+            const input = document.getElementById('tm-reward-' + type);
+            if (!input) return;
+            input.value = sourceBtn ? (sourceBtn.getAttribute('data-reward-' + type) || '0') : '0';
+        });
+    }
+
+    function prettyJson(raw) {
+        if (!raw) return '';
+        try {
+            return JSON.stringify(JSON.parse(raw), null, 2);
+        } catch (err) {
+            return raw;
+        }
+    }
+
+    if (subForm && tsByPlanet) {
+        subForm.addEventListener('submit', (e) => {
+            const raw = tsByPlanet.value.trim();
+            if (raw === '') return;
+            try {
+                JSON.parse(raw);
+            } catch (err) {
+                e.preventDefault();
+                alert('JSON by_planet không hợp lệ: ' + err.message);
+                tsByPlanet.focus();
+            }
+        });
+    }
+
     document.addEventListener('click', (e) => {
         if (!(e.target instanceof Element)) return;
 
@@ -79,15 +113,18 @@
 
         const createMainBtn = e.target.closest('.js-task-open-create-main');
         if (createMainBtn && mainForm) {
+            const nextId = createMainBtn.getAttribute('data-next-id') || '0';
             mainForm.action = createMainUrl;
             tmTitle.textContent = 'Thêm nhiệm vụ lớn mới';
-            tmId.value = createMainBtn.getAttribute('data-next-id') || '0';
+            tmId.value = nextId;
             tmId.readOnly = false;
-            tmNext.value = '';
+            tmActive.value = '1';
+            tmCode.value = 'MAIN_' + String(nextId).padStart(2, '0') + '_';
             tmName.value = '';
             tmDetail.value = '';
+            setRewardInputs(null);
             openModal(mainModal);
-            setTimeout(() => tmName.focus(), 60);
+            setTimeout(() => tmCode.focus(), 60);
             return;
         }
 
@@ -98,9 +135,11 @@
             tmTitle.textContent = 'Sửa nhiệm vụ #' + id;
             tmId.value = id;
             tmId.readOnly = true;
-            tmNext.value = editMainBtn.getAttribute('data-next') || '';
+            tmActive.value = editMainBtn.getAttribute('data-active') === '0' ? '0' : '1';
+            tmCode.value = editMainBtn.getAttribute('data-code') || '';
             tmName.value = editMainBtn.getAttribute('data-name') || '';
             tmDetail.value = editMainBtn.getAttribute('data-detail') || '';
+            setRewardInputs(editMainBtn);
             openModal(mainModal);
             setTimeout(() => tmName.focus(), 60);
             return;
@@ -113,10 +152,10 @@
             tsTitle.textContent = 'Thêm bước cho nhiệm vụ #' + mainId;
             tsStep.value = createSubBtn.getAttribute('data-next-step') || '0';
             tsMax.value = '1';
+            tsObj.value = 'TALK_NPC';
             tsName.value = '';
-            tsNpc.value = '-1';
-            tsMap.value = '-1';
             tsNotif.value = '';
+            tsByPlanet.value = '';
             openModal(subModal);
             setTimeout(() => tsName.focus(), 60);
             return;
@@ -128,11 +167,11 @@
             subForm.action = subBaseUrl + encodeURIComponent(sid) + '/update';
             tsTitle.textContent = 'Sửa bước nhiệm vụ #' + sid;
             tsStep.value = editSubBtn.getAttribute('data-step') || '0';
-            tsMax.value = editSubBtn.getAttribute('data-max-count') || '-1';
+            tsMax.value = editSubBtn.getAttribute('data-max-count') || '1';
+            tsObj.value = editSubBtn.getAttribute('data-objective-type') || '';
             tsName.value = editSubBtn.getAttribute('data-name') || '';
-            tsNpc.value = editSubBtn.getAttribute('data-npc-id') || '-1';
-            tsMap.value = editSubBtn.getAttribute('data-map-id') || '-1';
             tsNotif.value = editSubBtn.getAttribute('data-notify') || '';
+            tsByPlanet.value = prettyJson(editSubBtn.getAttribute('data-by-planet') || '');
             openModal(subModal);
             setTimeout(() => tsName.focus(), 60);
         }
