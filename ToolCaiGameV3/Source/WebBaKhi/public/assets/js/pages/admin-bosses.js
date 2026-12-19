@@ -273,6 +273,11 @@
             document.querySelectorAll('[data-boss-pane]').forEach(p => {
                 p.hidden = p.dataset.bossPane !== tab;
             });
+            document.querySelectorAll('.js-boss-nav').forEach(a => {
+                const bid = a.dataset.bossId;
+                const ramp = a.dataset.returnAmp || '';
+                if (bid) a.href = `/admin/bosses/${bid}/edit?tab=${encodeURIComponent(tab)}${ramp}`;
+            });
         });
     });
 

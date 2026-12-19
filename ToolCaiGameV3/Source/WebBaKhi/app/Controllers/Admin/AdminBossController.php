@@ -308,6 +308,28 @@ class AdminBossController extends Controller
         $this->redirect($this->appendReturnUrl('/admin/bosses/' . $bid . '/edit?tab=drops', $returnUrl));
     }
 
+    public function storeThanLinhSet(string $bossId): void
+    {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::post('return_url', '/admin/bosses'));
+        $bid = preg_match('/^-?\d+$/', $bossId) ? (int) $bossId : 0;
+        if (!AdminBossRepository::exists($bid)) {
+            Flash::error('Không tìm thấy boss.');
+            $this->redirect($returnUrl);
+            return;
+        }
+        $totalPct = max(0.13, min(100.0, (float) Request::post('total_pct', 2.0)));
+        $groupCode = strtoupper(trim((string) Request::post('group_code', 'THAN_LINH')));
+        if ($groupCode === '' || strlen($groupCode) > 32 || !preg_match('/^[A-Z0-9_]+$/', $groupCode)) {
+            $groupCode = 'THAN_LINH';
+        }
+        $ownerOnly = (string) Request::post('owner_only', '1') === '0' ? 0 : 1;
+
+        $count = AdminBossRepository::addThanLinhSet($bid, $totalPct, $groupCode, $ownerOnly);
+        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/bosses');
+        Flash::success("Đã thêm nhanh {$count} món Thần Linh vào nhóm {$groupCode} (tổng " . number_format($totalPct, 2) . '%). (' . $sync['message'] . ')');
+        $this->redirect($this->appendReturnUrl('/admin/bosses/' . $bid . '/edit?tab=drops', $returnUrl));
+    }
+
     public function searchItems(): void
     {
         $q = trim((string) Request::query('q', ''));
@@ -345,7 +367,9 @@ class AdminBossController extends Controller
             'allBosses'        => AdminBossRepository::listOptionsSummary(),
             'mapTemplates'     => AdminBossRepository::listMapTemplates(),
             'skillTemplates'   => AdminBossRepository::listSkillTemplates(),
-            'optionTemplates'  => AdminBossRepository::listOptionTemplates(),
+            'optionTemplates'   => AdminBossRepository::listOptionTemplates(),
+            'relatedQuestDrops' => $isCreate ? [] : AdminBossRepository::listRelatedQuestDrops((int) $boss['id']),
+            'adjacentBosses'    => $isCreate ? ['prev' => null, 'next' => null] : AdminBossRepository::getAdjacentBosses((int) $boss['id']),
         ], 'layouts/admin');
     }
 

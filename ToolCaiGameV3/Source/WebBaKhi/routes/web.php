@@ -107,6 +107,7 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::post('/bosses/drops/{dropId}/update', [AdminBossController::class, 'updateDrop'], [RateLimitMiddleware::sensitive()]);
     Router::post('/bosses/drops/{dropId}/toggle', [AdminBossController::class, 'toggleDrop'], [RateLimitMiddleware::sensitive()]);
     Router::post('/bosses/drops/{dropId}/delete', [AdminBossController::class, 'deleteDrop'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/bosses/{id}/drops/than-linh', [AdminBossController::class, 'storeThanLinhSet'], [RateLimitMiddleware::sensitive()]);
 
     Router::get('/content', [AdminContentController::class, 'index']);
     Router::post('/events', [AdminContentController::class, 'storeEvent'], [RateLimitMiddleware::sensitive()]);

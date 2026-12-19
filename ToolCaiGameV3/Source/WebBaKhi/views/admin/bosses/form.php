@@ -12,8 +12,31 @@ $itemSearch = url('/admin/bosses/items/search');
 $iconBase   = url('/admin/items/icon/x2/');
 ?>
 
+<?php
+$prevBoss = $adjacentBosses['prev'] ?? null;
+$nextBoss = $adjacentBosses['next'] ?? null;
+$navReturnAmp = ($returnUrl ?? '/admin/bosses') !== '/admin/bosses' ? '&return_url=' . rawurlencode((string) $returnUrl) : '';
+?>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap;">
-    <a href="<?= e(url($returnUrl ?? '/admin/bosses')) ?>" class="btn btn--ghost">&larr; Danh sách Boss</a>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <a href="<?= e(url($returnUrl ?? '/admin/bosses')) ?>" class="btn btn--ghost">&larr; Danh sách Boss</a>
+        <?php if (!$isCreate): ?>
+            <?php if ($prevBoss): ?>
+                <a class="btn btn--ghost js-boss-nav"
+                   data-boss-id="<?= (int) $prevBoss['id'] ?>"
+                   data-return-amp="<?= e($navReturnAmp) ?>"
+                   href="<?= e(url('/admin/bosses/' . (int) $prevBoss['id'] . '/edit?tab=' . urlencode($activeTab) . $navReturnAmp)) ?>"
+                   title="#<?= (int) $prevBoss['id'] ?> — <?= e($prevBoss['name']) ?>">&lsaquo; #<?= (int) $prevBoss['id'] ?></a>
+            <?php endif; ?>
+            <?php if ($nextBoss): ?>
+                <a class="btn btn--ghost js-boss-nav"
+                   data-boss-id="<?= (int) $nextBoss['id'] ?>"
+                   data-return-amp="<?= e($navReturnAmp) ?>"
+                   href="<?= e(url('/admin/bosses/' . (int) $nextBoss['id'] . '/edit?tab=' . urlencode($activeTab) . $navReturnAmp)) ?>"
+                   title="#<?= (int) $nextBoss['id'] ?> — <?= e($nextBoss['name']) ?>">#<?= (int) $nextBoss['id'] ?> &rsaquo;</a>
+            <?php endif; ?>
+        <?php endif; ?>
+    </div>
     <div style="display:flex;gap:8px;">
         <button type="button" class="btn <?= $activeTab === 'stats' ? 'btn--primary' : 'btn--ghost' ?>" data-boss-tab="stats">1. Thông tin &amp; Chỉ số</button>
         <button type="button" class="btn <?= $activeTab === 'visual' ? 'btn--primary' : 'btn--ghost' ?>" data-boss-tab="visual">2. Part / Map / Skill / Thoại</button>
@@ -334,6 +357,18 @@ $iconBase   = url('/admin/items/icon/x2/');
                 </table>
             </div>
 
+            <!-- Thêm nhanh bộ 13 món Thần Linh (#555..#567) -->
+            <form method="POST" action="<?= url('/admin/bosses/' . (int) $boss['id'] . '/drops/than-linh') ?>"
+                  style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;padding:10px 12px;border-radius:10px;background:rgba(255,140,0,.08);border:1px solid rgba(255,140,0,.22);">
+                <?= \App\Core\Csrf::field() ?>
+                <input type="hidden" name="return_url" value="<?= e($returnUrl ?? '/admin/bosses') ?>">
+                <span style="font-size:.86em;"><strong>Thêm nhanh bộ Thần Linh</strong> (13 món <code>#555–#567</code>, chia tỷ lệ chuẩn Áo/Quần/Găng/Giày/Nhẫn):</span>
+                <input class="form-input" type="text" name="group_code" value="THAN_LINH" style="width:120px;padding:5px 8px;font-size:.85em;" title="Tên nhóm (group_code)">
+                <input class="form-input" type="number" step="0.01" min="0.13" max="100" name="total_pct" value="2.00" style="width:82px;padding:5px 8px;font-size:.85em;" title="Tổng tỷ lệ % của cả bộ">
+                <span style="font-size:.85em;opacity:.8;">%</span>
+                <button type="submit" class="btn btn--primary" style="padding:5px 12px;font-size:.85em;">+ Thêm bộ Thần Linh</button>
+            </form>
+
             <!-- Form thêm / sửa dòng drop -->
             <form id="boss-drop-form" method="POST"
                   action="<?= url('/admin/bosses/' . (int) $boss['id'] . '/drops') ?>"
@@ -398,6 +433,56 @@ $iconBase   = url('/admin/items/icon/x2/');
                     <button type="submit" id="drop-form-submit" class="btn btn--primary">+ Lưu dòng rớt đồ</button>
                 </div>
             </form>
+
+            <!-- KHỐI CHỈ XEM: VẬT PHẨM NHIỆM VỤ LIÊN QUAN (Single Source of Truth tại task_sub_template) -->
+            <div style="border-top:1px solid rgba(255,255,255,.1);margin-top:20px;padding-top:14px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                    <h4 style="margin:0;">Vật phẩm nhiệm vụ liên quan (chỉ xem — <code>task_sub_template</code>)</h4>
+                    <a href="<?= e(url('/admin/tasks')) ?>" class="btn btn--ghost" style="padding:4px 10px;font-size:.82em;">Sửa bên Nhiệm vụ &rarr;</a>
+                </div>
+                <?php if (empty($relatedQuestDrops)): ?>
+                    <p style="margin:0;font-size:.86em;opacity:.7;">Boss này hiện không gắn vật phẩm nhiệm vụ nào trong <code>task_sub_template</code>.</p>
+                <?php else: ?>
+                    <p style="margin:0 0 8px;font-size:.84em;opacity:.75;">Tỷ lệ đồ nhiệm vụ chỉ lưu duy nhất ở <code>task_sub_template</code> để tránh lệch giữa 2 bảng.</p>
+                    <div style="overflow-x:auto;">
+                        <table class="admin-table" style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th>Nhiệm vụ</th>
+                                    <th>Vật phẩm</th>
+                                    <th>Tỷ lệ</th>
+                                    <th>Map áp dụng</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($relatedQuestDrops as $qd): ?>
+                                    <tr>
+                                        <td>
+                                            <div><strong>NV #<?= (int) $qd['task_main_id'] ?> · Bước <?= (int) $qd['step'] ?></strong></div>
+                                            <div style="font-size:.82em;opacity:.75;"><?= e($qd['sub_name']) ?></div>
+                                        </td>
+                                        <td>
+                                            <div style="display:flex;align-items:center;gap:8px;">
+                                                <?php if (!empty($qd['item_icon_id'])): ?>
+                                                    <img src="<?= e($iconBase . (int) $qd['item_icon_id']) ?>" alt="" width="24" height="24" style="image-rendering:pixelated;">
+                                                <?php endif; ?>
+                                                <span><strong>#<?= (int) $qd['item_id'] ?></strong> <?= e($qd['item_name'] ?: 'Item') ?></span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <strong><?= e(number_format((float) $qd['drop_rate_pct'], 2)) ?>%</strong>
+                                            <span style="font-size:.8em;opacity:.65;">(<code><?= e((string) $qd['raw_drop_rate']) ?></code>)</span>
+                                        </td>
+                                        <td style="font-size:.82em;opacity:.8;">
+                                            <?= !empty($qd['map_ids']) ? e(implode(', ', $qd['map_ids'])) : 'Mọi map' ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endif; ?>
+            </div>
         </div>
         <?php endif; ?>
     </div>
