@@ -1,0 +1,400 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories\Admin;
+
+use App\Core\Database;
+use PDO;
+
+/**
+ * Repository quản lý bảng `boss_template` (24 cột) và `boss_drop_template` (12 cột).
+ */
+class AdminBossRepository
+{
+    public const BOSS_GROUPS = [
+        'MAIN_TASK',
+        'WORLD',
+        'BROLY',
+        'MINI',
+        'DOANH_TRAI',
+        'BDKB',
+        'CON_DUONG_RAN_DOC',
+        'KHI_GAS',
+        'MABU_12H',
+        'MABU_2H',
+        'DHVT',
+        'VO_DAI_BHM',
+        'YARDART',
+        'THAP_KARIN',
+        'EVENT',
+        'EVENT_CHUNHAT',
+        'EVENT_TRUNGTHU',
+        'EVENT_HALLOWEEN',
+        'EVENT_HUNGVUONG',
+        'EVENT_NOEL',
+        'EVENT_TET',
+    ];
+
+    public const DAMAGE_TAKEN_TYPES = [
+        0 => 'Bình thường',
+        1 => 'Giới hạn tối đa theo % HP',
+        2 => 'Cố định theo % HP',
+    ];
+
+    public const ZONE_SPAWN_MODES = [
+        0 => 'Chỉ khu 0, 1',
+        1 => 'Tất cả trừ khu 0, 1',
+        2 => 'Tất cả các khu',
+    ];
+
+    public const TYPE_APPEARS = [
+        0 => '0 — Mặc định (DEFAULT_APPEAR)',
+        1 => '1 — Xuất hiện cùng boss khác (APPEAR_WITH_ANOTHER)',
+        2 => '2 — Dạng biến hình / cấp khác (ANOTHER_LEVEL)',
+        3 => '3 — Được boss khác gọi ra (CALL_BY_ANOTHER)',
+    ];
+
+    public const GENDERS = [
+        0 => 'Trái Đất',
+        1 => 'Namec',
+        2 => 'Xayda',
+    ];
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public static function list(string $keyword = '', string $group = 'all', string $status = 'all'): array
+    {
+        $pdo = Database::getInstance();
+        $conditions = [];
+        $params = [];
+
+        $keyword = trim($keyword);
+        if ($keyword !== '') {
+            $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $keyword);
+            $like = '%' . $escaped . '%';
+            if (preg_match('/^-?\d+$/', $keyword)) {
+                $conditions[] = "(b.id = ? OR b.code LIKE ? ESCAPE '!' OR b.name LIKE ? ESCAPE '!')";
+                $params[] = (int) $keyword;
+                $params[] = $like;
+                $params[] = $like;
+            } else {
+                $conditions[] = "(b.code LIKE ? ESCAPE '!' OR b.name LIKE ? ESCAPE '!')";
+                $params[] = $like;
+                $params[] = $like;
+            }
+        }
+
+        if ($group !== 'all' && $group !== '') {
+            $conditions[] = 'b.boss_group = ?';
+            $params[] = strtoupper($group);
+        }
+
+        if ($status === 'active') {
+            $conditions[] = 'b.is_active = 1';
+        } elseif ($status === 'inactive') {
+            $conditions[] = 'b.is_active = 0';
+        }
+
+        $where = $conditions ? 'WHERE ' . implode(' AND ', $conditions) : '';
+        $sql = "SELECT b.*,
+                       (SELECT COUNT(*) FROM boss_drop_template d WHERE d.boss_id = b.id) AS drop_count
+                FROM boss_template b
+                {$where}
+                ORDER BY b.id DESC";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public static function findById(int $id): ?array
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('SELECT * FROM boss_template WHERE id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    }
+
+    public static function exists(int $id): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('SELECT 1 FROM boss_template WHERE id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public static function codeExists(string $code, ?int $excludeId = null): bool
+    {
+        $pdo = Database::getInstance();
+        if ($excludeId !== null) {
+            $stmt = $pdo->prepare('SELECT 1 FROM boss_template WHERE code = ? AND id <> ? LIMIT 1');
+            $stmt->execute([$code, $excludeId]);
+        } else {
+            $stmt = $pdo->prepare('SELECT 1 FROM boss_template WHERE code = ? LIMIT 1');
+            $stmt->execute([$code]);
+        }
+        return (bool) $stmt->fetchColumn();
+    }
+
+    /**
+     * Gợi ý ID âm tuần tự tiếp theo (vd: đang tới -151 -> trả -152).
+     */
+    public static function nextId(): int
+    {
+        $pdo = Database::getInstance();
+        $min = $pdo->query('SELECT MIN(id) FROM boss_template')->fetchColumn();
+        if ($min === false || $min === null || (int) $min >= 0) {
+            return -1;
+        }
+        return (int) $min - 1;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    public static function create(array $data): void
+    {
+        $pdo = Database::getInstance();
+        $sql = 'INSERT INTO boss_template (
+                    id, code, name, gender, outfit_json, damage, hp,
+                    damage_taken_type, damage_cap_pct, defense, dodge_rate, damage_reduction_pct,
+                    map_join_json, zone_spawn_mode, skill_temp_json,
+                    text_start_json, text_mid_json, text_end_json,
+                    seconds_rest, max_alive, type_appear, appear_together_json,
+                    boss_group, is_active
+                ) VALUES (
+                    :id, :code, :name, :gender, :outfit_json, :damage, :hp,
+                    :damage_taken_type, :damage_cap_pct, :defense, :dodge_rate, :damage_reduction_pct,
+                    :map_join_json, :zone_spawn_mode, :skill_temp_json,
+                    :text_start_json, :text_mid_json, :text_end_json,
+                    :seconds_rest, :max_alive, :type_appear, :appear_together_json,
+                    :boss_group, :is_active
+                )';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($data);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    public static function update(int $id, array $data): void
+    {
+        $pdo = Database::getInstance();
+        $data['id'] = $id;
+        $sql = 'UPDATE boss_template SET
+                    code = :code,
+                    name = :name,
+                    gender = :gender,
+                    outfit_json = :outfit_json,
+                    damage = :damage,
+                    hp = :hp,
+                    damage_taken_type = :damage_taken_type,
+                    damage_cap_pct = :damage_cap_pct,
+                    defense = :defense,
+                    dodge_rate = :dodge_rate,
+                    damage_reduction_pct = :damage_reduction_pct,
+                    map_join_json = :map_join_json,
+                    zone_spawn_mode = :zone_spawn_mode,
+                    skill_temp_json = :skill_temp_json,
+                    text_start_json = :text_start_json,
+                    text_mid_json = :text_mid_json,
+                    text_end_json = :text_end_json,
+                    seconds_rest = :seconds_rest,
+                    max_alive = :max_alive,
+                    type_appear = :type_appear,
+                    appear_together_json = :appear_together_json,
+                    boss_group = :boss_group,
+                    is_active = :is_active
+                WHERE id = :id';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($data);
+    }
+
+    public static function toggleActive(int $id): ?int
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('SELECT is_active FROM boss_template WHERE id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        $curr = $stmt->fetchColumn();
+        if ($curr === false) {
+            return null;
+        }
+        $next = (int) $curr === 1 ? 0 : 1;
+        $upd = $pdo->prepare('UPDATE boss_template SET is_active = ? WHERE id = ?');
+        $upd->execute([$next, $id]);
+        return $next;
+    }
+
+    public static function delete(int $id): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('DELETE FROM boss_template WHERE id = ?');
+        $stmt->execute([$id]);
+        return $stmt->rowCount() > 0;
+    }
+
+    /**
+     * Danh sách gọn để chọn appear_together trên form.
+     * @return array<int, array{id: int, code: string, name: string, boss_group: string}>
+     */
+    public static function listOptionsSummary(): array
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->query('SELECT id, code, name, boss_group FROM boss_template ORDER BY id DESC');
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    // ==================== BOSS DROP TEMPLATE ====================
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public static function listDrops(int $bossId): array
+    {
+        $pdo = Database::getInstance();
+        $sql = 'SELECT d.*,
+                       i.NAME AS item_name,
+                       i.icon_id AS item_icon_id
+                FROM boss_drop_template d
+                LEFT JOIN item_template i ON i.id = d.item_id
+                WHERE d.boss_id = ?
+                ORDER BY d.group_code ASC, d.id ASC';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$bossId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public static function findDropById(int $dropId): ?array
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('SELECT * FROM boss_drop_template WHERE id = ? LIMIT 1');
+        $stmt->execute([$dropId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    public static function createDrop(array $data): int
+    {
+        $pdo = Database::getInstance();
+        $sql = 'INSERT INTO boss_drop_template (
+                    boss_id, group_code, item_id, quantity_min, quantity_max,
+                    drop_count, rate_pct, options_json, owner_only, note, is_active
+                ) VALUES (
+                    :boss_id, :group_code, :item_id, :quantity_min, :quantity_max,
+                    :drop_count, :rate_pct, :options_json, :owner_only, :note, :is_active
+                )';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($data);
+        return (int) $pdo->lastInsertId();
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    public static function updateDrop(int $dropId, array $data): void
+    {
+        $pdo = Database::getInstance();
+        $data['id'] = $dropId;
+        $sql = 'UPDATE boss_drop_template SET
+                    group_code = :group_code,
+                    item_id = :item_id,
+                    quantity_min = :quantity_min,
+                    quantity_max = :quantity_max,
+                    drop_count = :drop_count,
+                    rate_pct = :rate_pct,
+                    options_json = :options_json,
+                    owner_only = :owner_only,
+                    note = :note,
+                    is_active = :is_active
+                WHERE id = :id';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($data);
+    }
+
+    public static function toggleDropActive(int $dropId): ?int
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('SELECT is_active FROM boss_drop_template WHERE id = ? LIMIT 1');
+        $stmt->execute([$dropId]);
+        $curr = $stmt->fetchColumn();
+        if ($curr === false) {
+            return null;
+        }
+        $next = (int) $curr === 1 ? 0 : 1;
+        $upd = $pdo->prepare('UPDATE boss_drop_template SET is_active = ? WHERE id = ?');
+        $upd->execute([$next, $dropId]);
+        return $next;
+    }
+
+    public static function deleteDrop(int $dropId): bool
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('DELETE FROM boss_drop_template WHERE id = ?');
+        $stmt->execute([$dropId]);
+        return $stmt->rowCount() > 0;
+    }
+
+    /**
+     * Tìm nhanh vật phẩm để gắn vào tab "Vật phẩm rớt".
+     * @return array<int, array<string, mixed>>
+     */
+    public static function searchItems(string $q): array
+    {
+        $pdo = Database::getInstance();
+        $q = trim($q);
+        if ($q === '') {
+            $stmt = $pdo->query('SELECT id, NAME AS name, icon_id, TYPE AS type FROM item_template ORDER BY id ASC LIMIT 25');
+            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        }
+        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q);
+        $like = '%' . $escaped . '%';
+        if (ctype_digit($q)) {
+            $stmt = $pdo->prepare("SELECT id, NAME AS name, icon_id, TYPE AS type FROM item_template WHERE id = ? OR NAME LIKE ? ESCAPE '!' ORDER BY (id = ?) DESC, id ASC LIMIT 25");
+            $stmt->execute([(int) $q, $like, (int) $q]);
+        } else {
+            $stmt = $pdo->prepare("SELECT id, NAME AS name, icon_id, TYPE AS type FROM item_template WHERE NAME LIKE ? ESCAPE '!' ORDER BY id ASC LIMIT 25");
+            $stmt->execute([$like]);
+        }
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    /**
+     * @return array<int, array{id: int, name: string}>
+     */
+    public static function listMapTemplates(): array
+    {
+        try {
+            $pdo = Database::getInstance();
+            $stmt = $pdo->query('SELECT id, NAME AS name FROM map_template ORDER BY id ASC');
+            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /**
+     * @return array<int, array{id: int, name: string}>
+     */
+    public static function listOptionTemplates(): array
+    {
+        try {
+            $pdo = Database::getInstance();
+            $stmt = $pdo->query('SELECT id, NAME AS name FROM item_option_template ORDER BY id ASC');
+            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+}

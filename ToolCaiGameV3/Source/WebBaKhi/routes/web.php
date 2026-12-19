@@ -12,6 +12,7 @@ use App\Controllers\Admin\ItemMediaController;
 use App\Controllers\Admin\ItemOptionController;
 use App\Controllers\Admin\AdminServerController;
 use App\Controllers\Admin\AdminSettingsController;
+use App\Controllers\Admin\AdminBossController;
 use App\Controllers\Admin\AdminTaskController;
 use App\Controllers\Admin\AdminTransferController;
 use App\Controllers\AuthController;
@@ -93,6 +94,19 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::post('/accounts/{id}/active', [AdminAccountController::class, 'toggleActive'], [RateLimitMiddleware::sensitive()]);
     Router::post('/accounts/{id}/balance', [AdminAccountController::class, 'adjustBalance'], [RateLimitMiddleware::sensitive()]);
     Router::post('/accounts/{id}/reset-pin', [AdminAccountController::class, 'resetPin'], [RateLimitMiddleware::sensitive()]);
+
+    Router::get('/bosses', [AdminBossController::class, 'index']);
+    Router::get('/bosses/create', [AdminBossController::class, 'create']);
+    Router::post('/bosses', [AdminBossController::class, 'store'], [RateLimitMiddleware::sensitive()]);
+    Router::get('/bosses/items/search', [AdminBossController::class, 'searchItems']);
+    Router::get('/bosses/{id}/edit', [AdminBossController::class, 'edit']);
+    Router::post('/bosses/{id}/update', [AdminBossController::class, 'update'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/bosses/{id}/toggle', [AdminBossController::class, 'toggle'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/bosses/{id}/delete', [AdminBossController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/bosses/{bossId}/drops', [AdminBossController::class, 'storeDrop'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/bosses/drops/{dropId}/update', [AdminBossController::class, 'updateDrop'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/bosses/drops/{dropId}/toggle', [AdminBossController::class, 'toggleDrop'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/bosses/drops/{dropId}/delete', [AdminBossController::class, 'deleteDrop'], [RateLimitMiddleware::sensitive()]);
 
     Router::get('/content', [AdminContentController::class, 'index']);
     Router::post('/events', [AdminContentController::class, 'storeEvent'], [RateLimitMiddleware::sensitive()]);

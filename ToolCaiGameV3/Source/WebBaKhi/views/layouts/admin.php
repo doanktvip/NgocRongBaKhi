@@ -43,6 +43,7 @@ $isNavActive = static function (string $prefix) use ($currentPath): bool {
             <a href="<?= url('/admin/items') ?>" class="admin-nav__link <?= $isNavActive('/admin/items') ? 'is-active' : '' ?>">Vật phẩm</a>
             <a href="<?= url('/admin/item-options') ?>" class="admin-nav__link <?= $isNavActive('/admin/item-options') ? 'is-active' : '' ?>">Chỉ số Option</a>
             <a href="<?= url('/admin/tasks') ?>" class="admin-nav__link <?= $isNavActive('/admin/tasks') ? 'is-active' : '' ?>">Nhiệm vụ</a>
+            <a href="<?= url('/admin/bosses') ?>" class="admin-nav__link <?= $isNavActive('/admin/bosses') ? 'is-active' : '' ?>">Boss</a>
             <a href="<?= url('/') ?>" class="admin-nav__link admin-nav__link--muted">&larr; Về trang chủ</a>
         </nav>
     </aside>
