@@ -1,5 +1,12 @@
 package nro.models.boss.Boss_Manager;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+import nro.consts.AppearType;
+import nro.consts.ConstBoss;
 import nro.models.boss.Android.Android13;
 import nro.models.boss.Android.Android14;
 import nro.models.boss.Android.Android15;
@@ -8,32 +15,22 @@ import nro.models.boss.Android.DrKore;
 import nro.models.boss.Android.KingKong;
 import nro.models.boss.Android.Pic;
 import nro.models.boss.Android.Poc;
+import nro.models.boss.Baby.Baby;
 import nro.models.boss.Black_Goku.BlackGoku;
 import nro.models.boss.Boss;
 import nro.models.boss.BossID;
-import nro.models.boss.BossesData;
+import nro.models.boss.BossTemplate;
 import nro.models.boss.Boss_mini.AnTrom;
 import nro.models.boss.Boss_mini.Odo;
 import nro.models.boss.Boss_mini.RongNhi;
 import nro.models.boss.Boss_mini.SoiHecQuyn;
-import nro.models.boss.Boss_mini.Virut;
 import nro.models.boss.Broly.Broly;
 import nro.models.boss.Cell.SieuBoHung;
-import nro.models.boss.Cell.XenCon;
 import nro.models.boss.Cell.XenBoHung;
+import nro.models.boss.Cell.XenCon;
 import nro.models.boss.Cold.Cooler;
-import nro.models.boss.trai_dat.BIDO;
-import nro.models.boss.trai_dat.BOJACK;
-import nro.models.boss.trai_dat.BUJIN;
-import nro.models.boss.trai_dat.KOGU;
-import nro.models.boss.trai_dat.SUPER_BOJACK;
-import nro.models.boss.trai_dat.ZANGYA;
 import nro.models.boss.Frieza.Fide;
-import nro.models.boss.Golden_fireza.DeathBeam1;
-import nro.models.boss.Golden_fireza.DeathBeam2;
-import nro.models.boss.Golden_fireza.DeathBeam3;
-import nro.models.boss.Golden_fireza.DeathBeam4;
-import nro.models.boss.Golden_fireza.DeathBeam5;
+import nro.models.boss.GenericBoss;
 import nro.models.boss.Golden_fireza.GoldenFrieza;
 import nro.models.boss.MajinBuu_12h.BuiBui;
 import nro.models.boss.MajinBuu_12h.BuiBui2;
@@ -46,66 +43,53 @@ import nro.models.boss.MajinBuu_12h.Mabu;
 import nro.models.boss.MajinBuu_12h.Yacon;
 import nro.models.boss.MajinBuu_14h.Mabu2H;
 import nro.models.boss.MajinBuu_14h.SuperBu;
-import nro.models.boss.tieu_doi_sat_thu_namek.SO1_NM;
-import nro.models.boss.tieu_doi_sat_thu_namek.SO2_NM;
-import nro.models.boss.tieu_doi_sat_thu_namek.SO3_NM;
-import nro.models.boss.tieu_doi_sat_thu_namek.SO4_NM;
-import nro.models.boss.tieu_doi_sat_thu_namek.TDT_NM;
 import nro.models.boss.Nappa.Kuku;
 import nro.models.boss.Nappa.MapDauDinh;
 import nro.models.boss.Nappa.Rambo;
-import nro.models.boss.tieu_doi_sat_thu.SO1;
-import nro.models.boss.tieu_doi_sat_thu.SO2;
-import nro.models.boss.tieu_doi_sat_thu.SO3;
-import nro.models.boss.tieu_doi_sat_thu.SO4;
-import nro.models.boss.tieu_doi_sat_thu.TDT;
 import nro.models.boss.Tau_PayPay.TaoPaiPai;
-import nro.models.boss.yardrat.CHIENBINH0;
-import nro.models.boss.yardrat.CHIENBINH1;
-import nro.models.boss.yardrat.CHIENBINH2;
-import nro.models.boss.yardrat.CHIENBINH3;
-import nro.models.boss.yardrat.CHIENBINH4;
-import nro.models.boss.yardrat.CHIENBINH5;
-import nro.models.boss.yardrat.DOITRUONG5;
-import nro.models.boss.yardrat.TANBINH0;
-import nro.models.boss.yardrat.TANBINH1;
-import nro.models.boss.yardrat.TANBINH2;
-import nro.models.boss.yardrat.TANBINH3;
-import nro.models.boss.yardrat.TANBINH4;
-import nro.models.boss.yardrat.TANBINH5;
-import nro.models.boss.yardrat.TAPSU0;
-import nro.models.boss.yardrat.TAPSU1;
-import nro.models.boss.yardrat.TAPSU2;
-import nro.models.boss.yardrat.TAPSU3;
-import nro.models.boss.yardrat.TAPSU4;
+import nro.models.boss.cumber.Cumber;
 import nro.models.boss.event.Halloween.BiMa;
 import nro.models.boss.event.Halloween.Doi;
 import nro.models.boss.event.Halloween.MaTroi;
 import nro.models.boss.event_hung_vuong.SonTinh;
 import nro.models.boss.event_hung_vuong.ThuyTinh;
+import nro.models.boss.event_noel.OngGiaNoel;
+import nro.models.boss.event_tet.LanCon;
 import nro.models.boss.event_trung_thu.KhiDot;
 import nro.models.boss.event_trung_thu.NguyetThan;
 import nro.models.boss.event_trung_thu.NhatThan;
-import nro.models.boss.event_tet.LanCon;
-import nro.models.boss.event_noel.OngGiaNoel;
+import nro.models.boss.tieu_doi_sat_thu.SO1;
+import nro.models.boss.tieu_doi_sat_thu.SO2;
+import nro.models.boss.tieu_doi_sat_thu.SO3;
+import nro.models.boss.tieu_doi_sat_thu.SO4;
+import nro.models.boss.tieu_doi_sat_thu.TDT;
+import nro.models.boss.tieu_doi_sat_thu_namek.SO1_NM;
+import nro.models.boss.tieu_doi_sat_thu_namek.SO2_NM;
+import nro.models.boss.tieu_doi_sat_thu_namek.SO3_NM;
+import nro.models.boss.tieu_doi_sat_thu_namek.SO4_NM;
+import nro.models.boss.tieu_doi_sat_thu_namek.TDT_NM;
+import nro.models.boss.trai_dat.BIDO;
+import nro.models.boss.trai_dat.BOJACK;
+import nro.models.boss.trai_dat.BUJIN;
+import nro.models.boss.trai_dat.KOGU;
+import nro.models.boss.trai_dat.SUPER_BOJACK;
+import nro.models.boss.trai_dat.ZANGYA;
+import nro.models.map.Zone;
 import nro.models.player.Player;
 import nro.protocol.presenter.BossPresenter;
-import nro.services.map.MapService;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.CopyOnWriteArrayList;
-import nro.models.boss.Baby.Baby;
-import nro.models.boss.Boss_mini.MatTroi;
-import nro.models.boss.cumber.Cumber;
-import nro.models.map.Zone;
-import nro.models.mob.bigboss.GauTuongCuop;
+import nro.repositories.BossRepository;
 import nro.server.Maintenance;
 import nro.server.ServerManager;
 import nro.utils.Functions;
 import nro.utils.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * BossManager đọc trực tiếp từ `BossRepository.gI()` (bảng `boss_template`).
+ * - Boss có AI riêng vẫn dùng class trong BOSS_REGISTRY.
+ * - Boss mới thêm trên WebBaKhi không có class riêng tự động spawn bằng `GenericBoss`.
+ * - Đã dọn bỏ `DeathBeam1..5` và các bản sao Yardart / XenCon cũ.
+ */
 public class BossManager implements Runnable {
 
     @FunctionalInterface
@@ -115,6 +99,15 @@ public class BossManager implements Runnable {
 
     private static final org.slf4j.Logger log = LoggerFactory.getLogger(BossManager.class);
     public static byte ratioReward = 10;
+
+    private static final Set<String> AUTO_SPAWN_GROUPS = Set.of(
+            ConstBoss.GROUP_MAIN_TASK,
+            ConstBoss.GROUP_WORLD,
+            ConstBoss.GROUP_MINI,
+            ConstBoss.GROUP_EVENT,
+            ConstBoss.GROUP_EVENT_CHUNHAT
+    );
+
     private static final Map<Integer, BossFactory> BOSS_REGISTRY = createBossRegistry();
 
     private static final class Holder {
@@ -143,31 +136,26 @@ public class BossManager implements Runnable {
         this.bosses.remove(boss);
     }
 
+    /**
+     * Nạp và spawn các boss đang bật từ bảng `boss_template` (tôn trọng `max_alive` và `type_appear`).
+     */
     public void loadBoss() {
-        this.createBoss(BossID.TIEU_DOI_TRUONG);
-        this.createBoss(BossID.TIEU_DOI_TRUONG_NM);
-        this.createBoss(BossID.BOJACK);
-        this.createBoss(BossID.SUPER_BOJACK);
-        this.createBoss(BossID.KING_KONG);
-        this.createBoss(BossID.XEN_BO_HUNG, 1);
-        this.createBoss(BossID.SIEU_BO_HUNG, 1);
-        this.createBoss(BossID.KUKU, 2);
-        this.createBoss(BossID.MAP_DAU_DINH, 2);
-        this.createBoss(BossID.RAMBO, 2);
-        this.createBoss(BossID.FIDE);
-        this.createBoss(BossID.MABU);
-        this.createBoss(BossID.ANDROID_13);
-        this.createBoss(BossID.DR_KORE);
-        this.createBoss(BossID.CUMBER);
-        this.createBoss(BossID.COOLER, 1);
-        this.createBoss(BossID.BLACK_GOKU, 2);
-        this.createBoss(BossID.GOLDEN_FRIEZA, 1);
-        this.createBoss(BossID.SOI_HEC_QUYN1, 2);
-        this.createBoss(BossID.AN_TROM, 5);
-        this.createBoss(BossID.O_DO1, 5);
-        this.createBoss(BossID.BABY, 2);
-        this.createBoss(BossID.MAT_TROI, 20);
-
+        if (BossRepository.gI().getAll().isEmpty()) {
+            BossRepository.gI().reload();
+        }
+        int spawned = 0;
+        for (BossTemplate tpl : BossRepository.gI().getAll()) {
+            if (!tpl.active || !AUTO_SPAWN_GROUPS.contains(tpl.bossGroup != null ? tpl.bossGroup.toUpperCase() : "")) {
+                continue;
+            }
+            if (tpl.getAppearTypeEnum() != AppearType.DEFAULT_APPEAR) {
+                continue;
+            }
+            int aliveTarget = Math.max(1, tpl.maxAlive);
+            createBoss(tpl.id, aliveTarget);
+            spawned += aliveTarget;
+        }
+        Logger.success("BossManager đã khởi tạo " + spawned + " boss từ boss_template.\n");
     }
 
     public void createBoss(int bossID, int total) {
@@ -179,24 +167,8 @@ public class BossManager implements Runnable {
     private static Map<Integer, BossFactory> createBossRegistry() {
         Map<Integer, BossFactory> reg = new HashMap<>();
         reg.put(BossID.BROLY, Broly::new);
-        reg.put(BossID.TAP_SU_0, TAPSU0::new);
-        reg.put(BossID.TAP_SU_1, TAPSU1::new);
-        reg.put(BossID.TAP_SU_2, TAPSU2::new);
-        reg.put(BossID.TAP_SU_3, TAPSU3::new);
-        reg.put(BossID.TAP_SU_4, TAPSU4::new);
-        reg.put(BossID.TAN_BINH_5, TANBINH5::new);
-        reg.put(BossID.TAN_BINH_0, TANBINH0::new);
-        reg.put(BossID.TAN_BINH_1, TANBINH1::new);
-        reg.put(BossID.TAN_BINH_2, TANBINH2::new);
-        reg.put(BossID.TAN_BINH_3, TANBINH3::new);
-        reg.put(BossID.TAN_BINH_4, TANBINH4::new);
-        reg.put(BossID.CHIEN_BINH_5, CHIENBINH5::new);
-        reg.put(BossID.CHIEN_BINH_0, CHIENBINH0::new);
-        reg.put(BossID.CHIEN_BINH_1, CHIENBINH1::new);
-        reg.put(BossID.CHIEN_BINH_2, CHIENBINH2::new);
-        reg.put(BossID.CHIEN_BINH_3, CHIENBINH3::new);
-        reg.put(BossID.CHIEN_BINH_4, CHIENBINH4::new);
-        reg.put(BossID.DOI_TRUONG_5, DOITRUONG5::new);
+
+        // Tiểu đội sát thủ (Namek & Hành tinh Fide)
         reg.put(BossID.SO_4, SO4::new);
         reg.put(BossID.SO_3, SO3::new);
         reg.put(BossID.SO_2, SO2::new);
@@ -207,16 +179,38 @@ public class BossManager implements Runnable {
         reg.put(BossID.SO_2_NM, SO2_NM::new);
         reg.put(BossID.SO_1_NM, SO1_NM::new);
         reg.put(BossID.TIEU_DOI_TRUONG_NM, TDT_NM::new);
+
+        // Bojack
         reg.put(BossID.BUJIN, BUJIN::new);
         reg.put(BossID.KOGU, KOGU::new);
         reg.put(BossID.ZANGYA, ZANGYA::new);
         reg.put(BossID.BIDO, BIDO::new);
         reg.put(BossID.BOJACK, BOJACK::new);
         reg.put(BossID.SUPER_BOJACK, SUPER_BOJACK::new);
+
+        // Nappa & Main Task
         reg.put(BossID.KUKU, Kuku::new);
         reg.put(BossID.MAP_DAU_DINH, MapDauDinh::new);
         reg.put(BossID.RAMBO, Rambo::new);
         reg.put(BossID.TAU_PAY_PAY_DONG_NAM_KARIN, TaoPaiPai::new);
+        reg.put(BossID.FIDE_DAI_CA_1, Fide::new);
+        reg.put(BossID.DR_KORE, DrKore::new);
+        reg.put(BossID.ANDROID_19, Android19::new);
+        reg.put(BossID.ANDROID_13, Android13::new);
+        reg.put(BossID.ANDROID_14, Android14::new);
+        reg.put(BossID.ANDROID_15, Android15::new);
+        reg.put(BossID.PIC, Pic::new);
+        reg.put(BossID.POC, Poc::new);
+        reg.put(BossID.KING_KONG, KingKong::new);
+        reg.put(BossID.XEN_BO_HUNG_1, XenBoHung::new);
+        reg.put(BossID.SIEU_BO_HUNG_1, SieuBoHung::new);
+        reg.put(BossID.XEN_CON, () -> {
+            BossTemplate tpl = BossRepository.gI().get(BossID.XEN_CON);
+            return tpl != null ? new XenCon(BossID.XEN_CON, tpl.toBossData()) : new GenericBoss(BossID.XEN_CON);
+        });
+        reg.put(BossID.COOLER, Cooler::new);
+
+        // Mabu 12h & 2h
         reg.put(BossID.DRABURA, Drabura::new);
         reg.put(BossID.BUI_BUI, BuiBui::new);
         reg.put(BossID.BUI_BUI_2, BuiBui2::new);
@@ -227,34 +221,13 @@ public class BossManager implements Runnable {
         reg.put(BossID.MABU_12H, Mabu::new);
         reg.put(BossID.DRABURA_3, Drabura3::new);
         reg.put(BossID.MABU, Mabu2H::new);
-        reg.put(BossID.SUPERBU, SuperBu::new);
-        reg.put(BossID.FIDE, Fide::new);
-        reg.put(BossID.DR_KORE, DrKore::new);
-        reg.put(BossID.ANDROID_19, Android19::new);
-        reg.put(BossID.ANDROID_13, Android13::new);
-        reg.put(BossID.ANDROID_14, Android14::new);
-        reg.put(BossID.ANDROID_15, Android15::new);
-        reg.put(BossID.PIC, Pic::new);
-        reg.put(BossID.POC, Poc::new);
-        reg.put(BossID.KING_KONG, KingKong::new);
-        reg.put(BossID.XEN_BO_HUNG, XenBoHung::new);
-        reg.put(BossID.SIEU_BO_HUNG, SieuBoHung::new);
-        for (int xenConId : new int[]{
-            BossID.XEN_CON_1, BossID.XEN_CON_2, BossID.XEN_CON_3,
-            BossID.XEN_CON_4, BossID.XEN_CON_5, BossID.XEN_CON_6, BossID.XEN_CON_7
-        }) {
-            reg.put(xenConId, () -> new XenCon(xenConId, BossesData.XEN_CON));
-        }
-        reg.put(BossID.COOLER, Cooler::new);
+        reg.put(BossID.SUPER_BU, SuperBu::new);
+
+        // Events
+        reg.put(BossID.GOLDEN_FRIEZA, GoldenFrieza::new);
         reg.put(BossID.KHIDOT, KhiDot::new);
         reg.put(BossID.NGUYETTHAN, NguyetThan::new);
         reg.put(BossID.NHATTHAN, NhatThan::new);
-        reg.put(BossID.GOLDEN_FRIEZA, GoldenFrieza::new);
-        reg.put(BossID.DEATH_BEAM_1, DeathBeam1::new);
-        reg.put(BossID.DEATH_BEAM_2, DeathBeam2::new);
-        reg.put(BossID.DEATH_BEAM_3, DeathBeam3::new);
-        reg.put(BossID.DEATH_BEAM_4, DeathBeam4::new);
-        reg.put(BossID.DEATH_BEAM_5, DeathBeam5::new);
         reg.put(BossID.BIMA, BiMa::new);
         reg.put(BossID.MATROI, MaTroi::new);
         reg.put(BossID.DOI, Doi::new);
@@ -262,14 +235,14 @@ public class BossManager implements Runnable {
         reg.put(BossID.SON_TINH, SonTinh::new);
         reg.put(BossID.THUY_TINH, ThuyTinh::new);
         reg.put(BossID.LAN_CON, LanCon::new);
-        reg.put(BossID.SOI_HEC_QUYN1, SoiHecQuyn::new);
-        reg.put(BossID.O_DO1, Odo::new);
-        reg.put(BossID.Virut, Virut::new);
-        reg.put(BossID.MAT_TROI, MatTroi::new);
+        reg.put(BossID.RONG_NHI_1, RongNhi::new);
+
+        // World & Mini
+        reg.put(BossID.SOI_HEC_QUYN, SoiHecQuyn::new);
+        reg.put(BossID.O_DO, Odo::new);
         reg.put(BossID.BLACK_GOKU, BlackGoku::new);
         reg.put(BossID.CUMBER, Cumber::new);
         reg.put(BossID.AN_TROM, AnTrom::new);
-        reg.put(BossID.RONG_NHI, RongNhi::new);
         reg.put(BossID.BABY, Baby::new);
         return Map.copyOf(reg);
     }
@@ -277,7 +250,15 @@ public class BossManager implements Runnable {
     public Boss createBoss(int bossID) {
         try {
             BossFactory factory = BOSS_REGISTRY.get(bossID);
-            return factory != null ? factory.create() : null;
+            if (factory != null) {
+                return factory.create();
+            }
+            // Fallback: boss khai báo trong DB nhưng không cần class Java riêng
+            BossTemplate tpl = BossRepository.gI().get(bossID);
+            if (tpl != null && tpl.active) {
+                return new GenericBoss(tpl);
+            }
+            return null;
         } catch (Exception e) {
             log.error("Loi tao boss id={}", bossID, e);
             Logger.error(e + "\n");
@@ -300,8 +281,8 @@ public class BossManager implements Runnable {
         return this.bosses.stream().filter(boss -> boss.id == bossId && !boss.isDie()).findFirst().orElse(null);
     }
 
-    public boolean checkBosses(Zone zone, int BossID) {
-        return this.bosses.stream().filter(boss -> boss.id == BossID && boss.zone != null && boss.zone.equals(zone) && !boss.isDie()).findFirst().orElse(null) != null;
+    public boolean checkBosses(Zone zone, int bossId) {
+        return this.bosses.stream().filter(boss -> boss.id == bossId && boss.zone != null && boss.zone.equals(zone) && !boss.isDie()).findFirst().orElse(null) != null;
     }
 
     public Player findBossClone(Player player) {

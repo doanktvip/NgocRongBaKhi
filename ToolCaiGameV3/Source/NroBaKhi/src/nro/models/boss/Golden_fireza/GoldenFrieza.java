@@ -1,31 +1,36 @@
 package nro.models.boss.Golden_fireza;
 
-
+import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import nro.consts.BossStatus;
 import nro.consts.ConstOption;
-import nro.services.SkillService;
-import nro.services.Service;
-import nro.services.EffectSkillService;
-import nro.models.skill.SkillUtil;
-import nro.utils.Util;
-import nro.utils.TimeUtil;
+import nro.consts.ConstPlayer;
 import nro.models.boss.Boss;
+import nro.models.boss.BossData;
 import nro.models.boss.BossID;
 import nro.models.boss.BossesData;
-import nro.consts.BossStatus;
-import nro.consts.ConstPlayer;
 import nro.models.item.Item;
-import nro.models.item.Item.ItemOption;
 import nro.models.map.ItemMap;
+import nro.models.mob.Mob;
+import nro.models.player.Player;
+import nro.models.skill.Skill;
+import nro.models.skill.SkillUtil;
+import nro.protocol.presenter.BossPresenter;
+import nro.repositories.BossRepository;
+import nro.services.PlayerService;
+import nro.services.Service;
+import nro.services.SkillService;
 import nro.services.map.ChangeMapService;
 import nro.services.map.MapService;
-import nro.models.mob.Mob;
-import nro.protocol.presenter.BossPresenter;
-import nro.models.player.Player;
-import nro.services.PlayerService;
+import nro.utils.TimeUtil;
+import nro.utils.Util;
 
-import java.util.*;
-import java.util.concurrent.*;
-
+/**
+ * Golden Frieza — đã bỏ toàn bộ 5 boss ảo DeathBeam1..5,
+ * dùng trực tiếp skill `Skill.DEATH_BEAM` (id = 29) và giới hạn dame theo DB (`damage_taken_type = 1`).
+ */
 public class GoldenFrieza extends Boss {
 
     private static final ScheduledExecutorService bombScheduler = Executors.newScheduledThreadPool(1);
@@ -33,10 +38,14 @@ public class GoldenFrieza extends Boss {
     private int status;
     private long lastStatusChange;
     private int timeChanges;
-    private boolean callDeathBeam;
 
     public GoldenFrieza() throws Exception {
-        super(BossID.GOLDEN_FRIEZA, BossesData.GOLDEN_FRIEZA);
+        super(BossID.GOLDEN_FRIEZA, resolveData());
+    }
+
+    private static BossData resolveData() {
+        BossData dbData = BossRepository.gI().getBossData(BossID.GOLDEN_FRIEZA);
+        return dbData != null ? dbData : BossesData.GOLDEN_FRIEZA;
     }
 
     @Override
@@ -44,47 +53,29 @@ public class GoldenFrieza extends Boss {
         int diem = 5;
         plKill.event.addEventPoint(diem);
         Service.gI().sendThongBao(plKill, "+5 Point");
-        ItemMap CaiTrangFideVang = new ItemMap(zone, 629,1, this.location.x + Util.nextInt(-50, 50), this.zone.map.yPhysicInTop(this.location.x, this.location.y - 24), plKill.id);
-        CaiTrangFideVang.options.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));
-        CaiTrangFideVang.options.add(new Item.ItemOption(ConstOption.SUC_DANH_PERCENT, 20));
-        CaiTrangFideVang.options.add(new Item.ItemOption(ConstOption.HP_PERCENT, 20));
-        CaiTrangFideVang.options.add(new Item.ItemOption(ConstOption.KI_PERCENT, 20));
-        CaiTrangFideVang.options.add(new Item.ItemOption(ConstOption.HSD_NGAY, 20));
-        Service.gI().dropItemMap(this.zone, CaiTrangFideVang);
-    }
-
-    @Override
-    public void active() {
-        super.active();
+        ItemMap caiTrangFideVang = new ItemMap(
+                zone,
+                629,
+                1,
+                this.location.x + Util.nextInt(-50, 50),
+                this.zone.map.yPhysicInTop(this.location.x, this.location.y - 24),
+                plKill.id
+        );
+        caiTrangFideVang.options.add(new Item.ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));
+        caiTrangFideVang.options.add(new Item.ItemOption(ConstOption.SUC_DANH_PERCENT, 20));
+        caiTrangFideVang.options.add(new Item.ItemOption(ConstOption.HP_PERCENT, 20));
+        caiTrangFideVang.options.add(new Item.ItemOption(ConstOption.KI_PERCENT, 20));
+        caiTrangFideVang.options.add(new Item.ItemOption(ConstOption.HSD_NGAY, 20));
+        Service.gI().dropItemMap(this.zone, caiTrangFideVang);
     }
 
     @Override
     public synchronized int injured(Player plAtt, long damage, boolean piercing, boolean isMobAttack) {
-        if (this.isDie()) return 0;
-
-        if (!piercing && Util.isTrue(this.nPoint.tlNeDon, 1000)) {
-            this.chat("Xí hụt");
-            return 0;
+        // Khi đã có template trong DB (damage_taken_type = 1, damage_cap_pct = 5.00), Boss.injured sẽ tự cap.
+        if (this.template == null) {
+            damage = Math.min(damage, 50_000_000L);
         }
-
-        damage = this.nPoint.subDameInjureWithDeff(damage);
-
-        if (!piercing && effectSkill.isShielding) {
-            if (damage > nPoint.hpMax) {
-                EffectSkillService.gI().breakShield(this);
-            }
-            damage = 1;
-        }
-
-        damage = Math.min(damage, 50_000_000);
-        this.nPoint.subHP(damage);
-
-        if (isDie()) {
-            this.setDie(plAtt);
-            die(plAtt);
-        }
-
-        return (int) damage;
+        return super.injured(plAtt, damage, piercing, isMobAttack);
     }
 
     @Override
@@ -116,7 +107,6 @@ public class GoldenFrieza extends Boss {
             this.lastTimeAttack = System.currentTimeMillis();
 
             if (Util.canDoWithTime(lastStatusChange, timeChanges)) {
-                callDeathBeam = false;
                 timeChanges = Util.nextInt(5000, 10000);
                 lastStatusChange = System.currentTimeMillis();
                 status = Util.nextInt(3);
@@ -124,38 +114,22 @@ public class GoldenFrieza extends Boss {
 
             try {
                 switch (status) {
-                    case 0:
+                    case 0 -> {
                         setBom();
                         timeChanges = 5000;
-                        break;
-
-                    case 1:
-                        if (callDeathBeam) {
-                            boolean allResting = Arrays.stream(this.bossAppearTogether[this.currentLevel])
-                                                       .allMatch(b -> b.bossStatus == BossStatus.REST);
-                            if (allResting) {
-                                status = 2;
-                                lastStatusChange = System.currentTimeMillis();
-                                timeChanges = 30000;
-                            }
-                            return;
-                        }
-                        callDeathBeam = true;
-                        for (Boss boss : this.bossAppearTogether[this.currentLevel]) {
-                            if (boss.bossStatus == BossStatus.REST) {
-                                boss.changeStatus(BossStatus.RESPAWN);
-                            }
-                        }
+                    }
+                    case 1 -> {
+                        castDeathBeam();
                         timeChanges = 15000;
-                        break;
-
-                    default:
+                        status = 2;
+                    }
+                    default -> {
                         timeChanges = 30000;
                         Player pl = getPlayerAttack();
-                        if (pl == null || pl.isDie()) return;
-
+                        if (pl == null || pl.isDie()) {
+                            return;
+                        }
                         this.playerSkill.skillSelect = this.playerSkill.skills.get(Util.nextInt(0, this.playerSkill.skills.size() - 1));
-
                         if (Util.getDistance(this, pl) <= this.getRangeCanAttackWithSkillSelect()) {
                             if (Util.isTrue(5, 20)) {
                                 if (SkillUtil.isUseSkillChuong(this)) {
@@ -168,22 +142,50 @@ public class GoldenFrieza extends Boss {
                             }
                             SkillService.gI().useSkill(this, pl, null, -1, null);
                             checkPlayerDie(pl);
-                        } else {
-                            if (Util.isTrue(1, 2)) {
-                                this.moveToPlayer(pl);
-                            }
+                        } else if (Util.isTrue(1, 2)) {
+                            this.moveToPlayer(pl);
                         }
-                        break;
+                    }
                 }
             } catch (Exception ex) {
-                ex.printStackTrace(); // Logging khi có lỗi
+                ex.printStackTrace();
             }
         }
     }
 
-    public void setBom() {
-        if (this.playerSkill.prepareTuSat) return;
+    /**
+     * Bắn kỹ năng Skill.DEATH_BEAM (29) trực tiếp thay cho 5 boss ảo DeathBeam1..5.
+     */
+    private void castDeathBeam() {
+        Player pl = getPlayerAttack();
+        if (pl == null || pl.isDie()) {
+            return;
+        }
+        Skill deathBeam = findSkillById(Skill.DEATH_BEAM);
+        if (deathBeam != null && Util.canDoWithTime(deathBeam.lastTimeUseThisSkill, deathBeam.coolDown)) {
+            this.playerSkill.skillSelect = deathBeam;
+            SkillService.gI().useSkill(this, pl, null, -1, null);
+            deathBeam.lastTimeUseThisSkill = System.currentTimeMillis();
+            checkPlayerDie(pl);
+        }
+    }
 
+    private Skill findSkillById(int skillId) {
+        if (this.playerSkill == null || this.playerSkill.skills == null) {
+            return null;
+        }
+        for (Skill skill : this.playerSkill.skills) {
+            if (skill != null && skill.template != null && skill.template.id == skillId) {
+                return skill;
+            }
+        }
+        return null;
+    }
+
+    public void setBom() {
+        if (this.playerSkill.prepareTuSat) {
+            return;
+        }
         this.playerSkill.prepareTuSat = true;
         this.playerSkill.lastTimePrepareTuSat = System.currentTimeMillis();
 
@@ -191,6 +193,9 @@ public class GoldenFrieza extends Boss {
 
         bombScheduler.schedule(() -> {
             this.playerSkill.prepareTuSat = false;
+            if (this.zone == null) {
+                return;
+            }
             List<Player> playersMap = this.zone.getNotBosses();
             if (!MapService.gI().isMapOffline(this.zone.map.mapId)) {
                 for (Player pl : playersMap) {
@@ -206,7 +211,9 @@ public class GoldenFrieza extends Boss {
 
     @Override
     public void leaveMap() {
-        this.zone.isGoldenFriezaAlive = false;
+        if (this.zone != null) {
+            this.zone.isGoldenFriezaAlive = false;
+        }
         ChangeMapService.gI().exitMap(this);
         this.lastZone = null;
         this.lastTimeRest = System.currentTimeMillis();

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 18, 2026 lúc 05:08 PM
+-- Thời gian đã tạo: Th12 19, 2026 lúc 04:04 AM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -58,7 +58,7 @@ CREATE TABLE `account` (
 --
 
 INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`, `pin`, `pin_unlocked`, `pin_reset_token`) VALUES
-(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-18 15:04:37', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '::1', 1, 100, -1, 10000000, 10000000, '9e459f72b3972b47337c485d4dfd5545a4688976b35dff0913b3998fe03e4220|1798211077', '723308b4fa27412370b6e8b276a71ada8f3174a444ffc8b03acd06552326d432', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
+(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-19 03:04:21', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '::1', 1, 100, -1, 10000000, 10000000, 'bfb702344d74b462364976b0ce0c51a3525404162e3c1b05efe184143d478b80|1798254261', '96b4238790217ff0eee6005c8d6b983fab251ef0fc3d775568a8aa3ea62eb9f3', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
 (2, 'doan', 'pbkdf2$100000$7d38b8386cdf188c$ab03f682b3de60180a05d5a3a230f4896781e697710d4be21809ea7c7e454308', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-16 03:03:04', 0, 0, '2026-12-08 15:58:27', '2026-12-08 15:58:40', '::1', 0, 0, -1, 0, 0, NULL, '571b735fe87b2f25182639bc349b3a33d3b63cf7e640fa01d144d4b2394a6696', NULL, NULL, 0, NULL);
 
 -- --------------------------------------------------------
@@ -814,6 +814,360 @@ INSERT INTO `bg_item_template` (`id`, `image_id`, `layer`, `dx`, `dy`) VALUES
 -- --------------------------------------------------------
 
 --
+-- Cấu trúc bảng cho bảng `boss_drop_template`
+--
+
+DROP TABLE IF EXISTS `boss_drop_template`;
+CREATE TABLE `boss_drop_template` (
+  `id` int(11) NOT NULL COMMENT 'Khóa chính tự tăng',
+  `boss_id` int(11) NOT NULL COMMENT 'Khớp boss_template.id (hỗ trợ số âm)',
+  `group_code` varchar(32) NOT NULL DEFAULT 'FREE' COMMENT 'FREE: xét độc lập từng dòng | Tên nhóm khác: bốc tối đa 1 dòng trong nhóm theo rate_pct',
+  `item_id` int(11) NOT NULL COMMENT 'Khớp trực tiếp item_template.id',
+  `quantity_min` int(11) NOT NULL DEFAULT 1 COMMENT 'Số lượng tối thiểu của 1 đống/lần rơi',
+  `quantity_max` int(11) NOT NULL DEFAULT 1 COMMENT 'Số lượng tối đa của 1 đống/lần rơi',
+  `drop_count` tinyint(3) UNSIGNED NOT NULL DEFAULT 1 COMMENT 'Số đống/lần rơi khi trúng',
+  `rate_pct` decimal(6,2) NOT NULL DEFAULT 100.00 COMMENT 'Tỷ lệ rơi (%) từ 0.01 đến 100.00',
+  `options_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT 'Mảng option [[option_id, param_min, param_max], ...]' CHECK (`options_json` is null or json_valid(`options_json`)),
+  `owner_only` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1: ưu tiên người kết liễu nhặt trước | 0: rơi tự do',
+  `note` varchar(120) DEFAULT NULL COMMENT 'Ghi chú hiển thị trên WebBaKhi',
+  `is_active` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1: bật | 0: tắt'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Bảng rớt đồ Boss độc lập (100% dữ liệu thuần, code sau này đọc theo bảng này)';
+
+--
+-- Đang đổ dữ liệu cho bảng `boss_drop_template`
+--
+
+INSERT INTO `boss_drop_template` (`id`, `boss_id`, `group_code`, `item_id`, `quantity_min`, `quantity_max`, `drop_count`, `rate_pct`, `options_json`, `owner_only`, `note`, `is_active`) VALUES
+(1, -5, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(2, -5, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(3, -5, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(4, -6, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(5, -6, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(6, -6, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(7, -7, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(8, -7, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(9, -7, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(10, -8, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(11, -8, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(12, -8, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(13, -9, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(14, -9, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(15, -9, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(16, -10, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(17, -10, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(18, -10, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(19, -11, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(20, -11, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(21, -11, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(22, -12, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(23, -12, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(24, -12, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(25, -13, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(26, -13, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(27, -13, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(28, -14, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(29, -14, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(30, -14, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(31, -15, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(32, -15, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(33, -15, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(34, -16, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(35, -16, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(36, -16, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(37, -17, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(38, -17, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(39, -17, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(40, -18, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(41, -18, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(42, -18, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(43, -19, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(44, -19, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(45, -19, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(46, -20, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(47, -20, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(48, -20, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(49, -22, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(50, -22, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(51, -22, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(52, -21, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(53, -21, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(54, -21, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(55, -23, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(56, -23, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(57, -23, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(58, -24, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(59, -24, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(60, -24, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(61, -25, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(62, -25, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(63, -25, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(64, -26, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(65, -26, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(66, -26, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(67, -27, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(68, -27, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(69, -27, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(70, -28, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(71, -28, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(72, -28, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(73, -29, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(74, -29, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(75, -29, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(76, -30, 'FREE    ', 190, 20000, 30000, 1, 100.00, NULL, 1, 'Vàng rơi cố định', 1),
+(77, -30, 'NR_2_7  ', 15, 1, 3, 1, 13.33, NULL, 1, 'NR 2 sao (80% nhóm)', 1),
+(78, -30, 'NR_2_7  ', 16, 1, 3, 1, 13.33, NULL, 1, 'NR 3 sao (80% nhóm)', 1),
+(79, -30, 'NR_2_7  ', 17, 1, 3, 1, 13.33, NULL, 1, 'NR 4 sao (80% nhóm)', 1),
+(80, -30, 'NR_2_7  ', 18, 1, 3, 1, 13.33, NULL, 1, 'NR 5 sao (80% nhóm)', 1),
+(81, -30, 'NR_2_7  ', 19, 1, 3, 1, 13.33, NULL, 1, 'NR 6 sao (80% nhóm)', 1),
+(82, -30, 'NR_2_7  ', 20, 1, 3, 1, 13.33, NULL, 1, 'NR 7 sao (80% nhóm)', 1),
+(83, -31, 'FREE    ', 190, 20000, 30000, 1, 100.00, NULL, 1, 'Vàng rơi cố định', 1),
+(84, -31, 'NR_2_7  ', 15, 1, 3, 1, 13.33, NULL, 1, 'NR 2 sao (80% nhóm)', 1),
+(85, -31, 'NR_2_7  ', 16, 1, 3, 1, 13.33, NULL, 1, 'NR 3 sao (80% nhóm)', 1),
+(86, -31, 'NR_2_7  ', 17, 1, 3, 1, 13.33, NULL, 1, 'NR 4 sao (80% nhóm)', 1),
+(87, -31, 'NR_2_7  ', 18, 1, 3, 1, 13.33, NULL, 1, 'NR 5 sao (80% nhóm)', 1),
+(88, -31, 'NR_2_7  ', 19, 1, 3, 1, 13.33, NULL, 1, 'NR 6 sao (80% nhóm)', 1),
+(89, -31, 'NR_2_7  ', 20, 1, 3, 1, 13.33, NULL, 1, 'NR 7 sao (80% nhóm)', 1),
+(90, -37, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(91, -37, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(92, -37, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(93, -37, 'FREE    ', 190, 450000, 550000, 6, 100.00, NULL, 0, '6 đống vàng rơi tự do', 1),
+(94, -38, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(95, -38, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(96, -38, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(97, -38, 'FREE    ', 190, 450000, 550000, 6, 100.00, NULL, 0, '6 đống vàng rơi tự do', 1),
+(98, -39, 'FREE    ', 861, 5, 10, 1, 100.00, NULL, 1, 'Hồng ngọc', 1),
+(99, -39, 'NR_6_7  ', 19, 1, 1, 1, 50.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(100, -39, 'NR_6_7  ', 20, 1, 1, 1, 50.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(101, -40, 'FREE    ', 861, 5, 10, 1, 100.00, NULL, 1, 'Hồng ngọc', 1),
+(102, -40, 'NR_6_7  ', 19, 1, 1, 1, 50.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(103, -40, 'NR_6_7  ', 20, 1, 1, 1, 50.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(104, -41, 'FREE    ', 861, 5, 10, 1, 100.00, NULL, 1, 'Hồng ngọc', 1),
+(105, -41, 'NR_6_7  ', 19, 1, 1, 1, 50.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(106, -41, 'NR_6_7  ', 20, 1, 1, 1, 50.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(107, -42, 'FREE    ', 861, 5, 10, 1, 100.00, NULL, 1, 'Hồng ngọc', 1),
+(108, -42, 'NR_6_7  ', 19, 1, 1, 1, 50.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(109, -42, 'NR_6_7  ', 20, 1, 1, 1, 50.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(110, -43, 'FREE    ', 861, 8, 15, 1, 100.00, NULL, 1, 'Hồng ngọc', 1),
+(111, -43, 'NR_6_7  ', 19, 1, 1, 1, 50.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(112, -43, 'NR_6_7  ', 20, 1, 1, 1, 50.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(113, -44, 'MAIN    ', 18, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(114, -44, 'MAIN    ', 19, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(115, -44, 'MAIN    ', 20, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(116, -44, 'MAIN    ', 992, 1, 1, 1, 25.00, NULL, 1, 'Nhẫn thời không sai lệch', 1),
+(117, -44, 'FREE    ', 190, 450000, 550000, 6, 100.00, NULL, 0, '6 đống vàng rơi tự do', 1),
+(118, -45, 'MAIN    ', 18, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(119, -45, 'MAIN    ', 19, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(120, -45, 'MAIN    ', 20, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(121, -45, 'MAIN    ', 992, 1, 1, 1, 25.00, NULL, 1, 'Nhẫn thời không sai lệch', 1),
+(122, -45, 'FREE    ', 190, 450000, 550000, 6, 100.00, NULL, 0, '6 đống vàng rơi tự do', 1),
+(123, -46, 'FREE    ', 77, 5, 20, 4, 100.00, NULL, 0, '4 đống ngọc xanh', 1),
+(124, -46, 'FREE    ', 19, 1, 1, 1, 100.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(125, -46, 'FREE    ', 20, 1, 1, 1, 100.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(126, -47, 'FREE    ', 77, 5, 20, 4, 100.00, NULL, 0, '4 đống ngọc xanh', 1),
+(127, -47, 'FREE    ', 19, 1, 1, 1, 100.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(128, -47, 'FREE    ', 20, 1, 1, 1, 100.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(129, -48, 'FREE    ', 77, 5, 20, 4, 100.00, NULL, 0, '4 đống ngọc xanh', 1),
+(130, -48, 'FREE    ', 19, 1, 1, 1, 100.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(131, -48, 'FREE    ', 20, 1, 1, 1, 100.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(132, -49, 'FREE    ', 77, 5, 20, 4, 100.00, NULL, 0, '4 đống ngọc xanh', 1),
+(133, -49, 'FREE    ', 19, 1, 1, 1, 100.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(134, -49, 'FREE    ', 20, 1, 1, 1, 100.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(135, -50, 'FREE    ', 77, 5, 20, 4, 100.00, NULL, 0, '4 đống ngọc xanh', 1),
+(136, -50, 'FREE    ', 19, 1, 1, 1, 100.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(137, -50, 'FREE    ', 20, 1, 1, 1, 100.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(138, -51, 'FREE    ', 77, 5, 15, 4, 100.00, NULL, 0, '4 đống ngọc xanh', 1),
+(139, -51, 'FREE    ', 19, 1, 1, 1, 100.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(140, -51, 'FREE    ', 20, 1, 1, 1, 100.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(141, -65, 'FREE    ', 190, 20000, 30000, 1, 100.00, NULL, 1, 'Vàng rơi cố định', 1),
+(142, -65, 'BABY_CT ', 1785, 1, 1, 1, 0.33, '[[1,30,40],[8,30,40],[10,30,40],[5,10,20],[3,10,20],[204,10,20],[39,0,0],[36,2,5]]', 1, 'Cải trang Baby 1 (1% nhóm)', 1),
+(143, -65, 'BABY_CT ', 1786, 1, 1, 1, 0.33, '[[1,30,40],[8,30,40],[10,30,40],[5,10,20],[3,10,20],[204,10,20],[39,0,0],[36,2,5]]', 1, 'Cải trang Baby 2 (1% nhóm)', 1),
+(144, -65, 'BABY_CT ', 1788, 1, 1, 1, 0.33, '[[1,30,40],[8,30,40],[10,30,40],[5,10,20],[3,10,20],[204,10,20],[39,0,0],[36,2,5]]', 1, 'Cải trang Baby 3 (1% nhóm)', 1),
+(145, -65, 'BABY_NR ', 15, 1, 3, 1, 1.43, NULL, 1, 'NR 2 sao (10% nhóm)', 1),
+(146, -65, 'BABY_NR ', 16, 1, 3, 1, 1.43, NULL, 1, 'NR 3 sao (10% nhóm)', 1),
+(147, -65, 'BABY_NR ', 17, 1, 3, 1, 1.43, NULL, 1, 'NR 4 sao (10% nhóm)', 1),
+(148, -65, 'BABY_NR ', 18, 1, 3, 1, 1.43, NULL, 1, 'NR 5 sao (10% nhóm)', 1),
+(149, -65, 'BABY_NR ', 19, 1, 3, 1, 1.43, NULL, 1, 'NR 6 sao (10% nhóm)', 1),
+(150, -65, 'BABY_NR ', 20, 1, 3, 1, 1.43, NULL, 1, 'NR 7 sao (10% nhóm)', 1),
+(151, -65, 'BABY_NR ', 992, 1, 3, 1, 1.43, NULL, 1, 'Nhẫn TKSL (10% nhóm)', 1),
+(152, -66, 'FREE    ', 190, 20000, 30000, 1, 100.00, NULL, 1, 'Vàng rơi cố định', 1),
+(153, -66, 'BABY_CT ', 1785, 1, 1, 1, 0.33, '[[1,30,40],[8,30,40],[10,30,40],[5,10,20],[3,10,20],[204,10,20],[39,0,0],[36,2,5]]', 1, 'Cải trang Baby 1 (1% nhóm)', 1),
+(154, -66, 'BABY_CT ', 1786, 1, 1, 1, 0.33, '[[1,30,40],[8,30,40],[10,30,40],[5,10,20],[3,10,20],[204,10,20],[39,0,0],[36,2,5]]', 1, 'Cải trang Baby 2 (1% nhóm)', 1),
+(155, -66, 'BABY_CT ', 1788, 1, 1, 1, 0.33, '[[1,30,40],[8,30,40],[10,30,40],[5,10,20],[3,10,20],[204,10,20],[39,0,0],[36,2,5]]', 1, 'Cải trang Baby 3 (1% nhóm)', 1),
+(156, -66, 'BABY_NR ', 15, 1, 3, 1, 1.43, NULL, 1, 'NR 2 sao (10% nhóm)', 1),
+(157, -66, 'BABY_NR ', 16, 1, 3, 1, 1.43, NULL, 1, 'NR 3 sao (10% nhóm)', 1),
+(158, -66, 'BABY_NR ', 17, 1, 3, 1, 1.43, NULL, 1, 'NR 4 sao (10% nhóm)', 1),
+(159, -66, 'BABY_NR ', 18, 1, 3, 1, 1.43, NULL, 1, 'NR 5 sao (10% nhóm)', 1),
+(160, -66, 'BABY_NR ', 19, 1, 3, 1, 1.43, NULL, 1, 'NR 6 sao (10% nhóm)', 1),
+(161, -66, 'BABY_NR ', 20, 1, 3, 1, 1.43, NULL, 1, 'NR 7 sao (10% nhóm)', 1),
+(162, -66, 'BABY_NR ', 992, 1, 3, 1, 1.43, NULL, 1, 'Nhẫn TKSL (10% nhóm)', 1),
+(163, -67, 'FREE    ', 190, 20000, 30000, 1, 100.00, NULL, 1, 'Vàng rơi cố định', 1),
+(164, -67, 'BABY_CT ', 1785, 1, 1, 1, 0.33, '[[1,30,40],[8,30,40],[10,30,40],[5,10,20],[3,10,20],[204,10,20],[39,0,0],[36,2,5]]', 1, 'Cải trang Baby 1 (1% nhóm)', 1),
+(165, -67, 'BABY_CT ', 1786, 1, 1, 1, 0.33, '[[1,30,40],[8,30,40],[10,30,40],[5,10,20],[3,10,20],[204,10,20],[39,0,0],[36,2,5]]', 1, 'Cải trang Baby 2 (1% nhóm)', 1),
+(166, -67, 'BABY_CT ', 1788, 1, 1, 1, 0.33, '[[1,30,40],[8,30,40],[10,30,40],[5,10,20],[3,10,20],[204,10,20],[39,0,0],[36,2,5]]', 1, 'Cải trang Baby 3 (1% nhóm)', 1),
+(167, -67, 'BABY_NR ', 15, 1, 3, 1, 1.43, NULL, 1, 'NR 2 sao (10% nhóm)', 1),
+(168, -67, 'BABY_NR ', 16, 1, 3, 1, 1.43, NULL, 1, 'NR 3 sao (10% nhóm)', 1),
+(169, -67, 'BABY_NR ', 17, 1, 3, 1, 1.43, NULL, 1, 'NR 4 sao (10% nhóm)', 1),
+(170, -67, 'BABY_NR ', 18, 1, 3, 1, 1.43, NULL, 1, 'NR 5 sao (10% nhóm)', 1),
+(171, -67, 'BABY_NR ', 19, 1, 3, 1, 1.43, NULL, 1, 'NR 6 sao (10% nhóm)', 1),
+(172, -67, 'BABY_NR ', 20, 1, 3, 1, 1.43, NULL, 1, 'NR 7 sao (10% nhóm)', 1),
+(173, -67, 'BABY_NR ', 992, 1, 3, 1, 1.43, NULL, 1, 'Nhẫn TKSL (10% nhóm)', 1),
+(174, -73, 'FREE    ', 1591, 1, 1, 1, 100.00, NULL, 1, 'Vật phẩm mini #1591', 1),
+(175, -73, 'FREE    ', 1594, 1, 1, 1, 100.00, NULL, 1, 'Vật phẩm mini #1594', 1),
+(176, -75, 'FREE    ', 1591, 1, 1, 1, 100.00, NULL, 1, 'Vật phẩm mini #1591', 1),
+(177, -75, 'FREE    ', 1594, 1, 1, 1, 100.00, NULL, 1, 'Vật phẩm mini #1594', 1),
+(178, -76, 'NR_4_7  ', 17, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 4 sao', 1),
+(179, -76, 'NR_4_7  ', 18, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(180, -76, 'NR_4_7  ', 19, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(181, -76, 'NR_4_7  ', 20, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(182, -76, 'FREE    ', 840, 1, 1, 1, 100.00, NULL, 1, 'Mảnh Trung Úy Trắng', 1),
+(183, -76, 'FREE    ', 190, 250000, 350000, 4, 100.00, NULL, 0, '4 đống vàng rơi tự do', 1),
+(184, -77, 'NR_4_7  ', 17, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 4 sao', 1),
+(185, -77, 'NR_4_7  ', 18, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(186, -77, 'NR_4_7  ', 19, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(187, -77, 'NR_4_7  ', 20, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(188, -77, 'FREE    ', 190, 250000, 350000, 4, 100.00, NULL, 0, '4 đống vàng rơi tự do', 1),
+(189, -78, 'NR_4_7  ', 17, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 4 sao', 1),
+(190, -78, 'NR_4_7  ', 18, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(191, -78, 'NR_4_7  ', 19, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(192, -78, 'NR_4_7  ', 20, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(193, -78, 'FREE    ', 842, 1, 1, 1, 100.00, NULL, 1, 'Mảnh Trung Úy Xanh Lơ', 1),
+(194, -78, 'FREE    ', 611, 1, 1, 1, 100.00, NULL, 1, 'Bản đồ kho báu', 1),
+(195, -78, 'FREE    ', 190, 250000, 350000, 4, 100.00, NULL, 0, '4 đống vàng rơi tự do', 1),
+(196, -79, 'NR_4_7  ', 17, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 4 sao', 1),
+(197, -79, 'NR_4_7  ', 18, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(198, -79, 'NR_4_7  ', 19, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(199, -79, 'NR_4_7  ', 20, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(200, -79, 'FREE    ', 841, 1, 1, 1, 100.00, NULL, 1, 'Mảnh Ninja Áo Tím', 1),
+(201, -79, 'FREE    ', 190, 250000, 350000, 4, 100.00, NULL, 0, '4 đống vàng rơi tự do', 1),
+(202, -80, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(203, -80, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(204, -80, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(205, -80, 'FREE    ', 190, 50000, 150000, 4, 100.00, NULL, 0, '4 đống vàng rơi tự do', 1),
+(206, -81, 'NR_4_7  ', 17, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 4 sao', 1),
+(207, -81, 'NR_4_7  ', 18, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(208, -81, 'NR_4_7  ', 19, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(209, -81, 'NR_4_7  ', 20, 1, 1, 1, 25.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(210, -81, 'FREE    ', 190, 250000, 350000, 4, 100.00, NULL, 0, '4 đống vàng rơi tự do', 1),
+(211, -82, 'FREE    ', 190, 2000000, 2000000, 5, 100.00, NULL, 0, '5 cọc vàng BDKB', 1),
+(212, -82, 'NR_BDKB ', 14, 1, 1, 1, 1.00, NULL, 1, 'NR 1 sao', 1),
+(213, -82, 'NR_BDKB ', 15, 1, 1, 1, 2.00, NULL, 1, 'NR 2 sao', 1),
+(214, -82, 'NR_BDKB ', 16, 1, 1, 1, 5.00, NULL, 1, 'NR 3 sao', 1),
+(215, -82, 'NR_BDKB ', 17, 1, 1, 1, 12.00, NULL, 1, 'NR 4 sao', 1),
+(216, -82, 'NR_BDKB ', 18, 1, 1, 1, 25.00, NULL, 1, 'NR 5 sao', 1),
+(217, -82, 'NR_BDKB ', 19, 1, 1, 1, 25.00, NULL, 1, 'NR 6 sao', 1),
+(218, -82, 'NR_BDKB ', 20, 1, 1, 1, 30.00, NULL, 1, 'NR 7 sao', 1),
+(219, -83, 'FREE    ', 19, 1, 1, 1, 100.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(220, -84, 'FREE    ', 19, 1, 1, 1, 100.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(221, -85, 'FREE    ', 459, 1, 1, 1, 50.00, '[[112,80,80],[36,90,90],[20,0,10000]]', 1, 'Vật phẩm Cadich #459', 1),
+(222, -85, 'FREE    ', 706, 1, 1, 1, 100.00, NULL, 1, 'Vật phẩm Cadich #706', 1),
+(223, -88, 'FREE    ', 190, 20000, 30000, 1, 100.00, NULL, 1, 'Vàng rơi cố định', 1),
+(224, -88, 'NR_2_7  ', 15, 1, 3, 1, 1.67, NULL, 1, 'NR 2 sao (10% nhóm)', 1),
+(225, -88, 'NR_2_7  ', 16, 1, 3, 1, 1.67, NULL, 1, 'NR 3 sao (10% nhóm)', 1),
+(226, -88, 'NR_2_7  ', 17, 1, 3, 1, 1.67, NULL, 1, 'NR 4 sao (10% nhóm)', 1),
+(227, -88, 'NR_2_7  ', 18, 1, 3, 1, 1.67, NULL, 1, 'NR 5 sao (10% nhóm)', 1),
+(228, -88, 'NR_2_7  ', 19, 1, 3, 1, 1.67, NULL, 1, 'NR 6 sao (10% nhóm)', 1),
+(229, -88, 'NR_2_7  ', 20, 1, 3, 1, 1.67, NULL, 1, 'NR 7 sao (10% nhóm)', 1),
+(230, -89, 'FREE    ', 190, 20000, 30000, 1, 100.00, NULL, 1, 'Vàng rơi cố định', 1),
+(231, -89, 'NR_2_7  ', 15, 1, 3, 1, 1.67, NULL, 1, 'NR 2 sao (10% nhóm)', 1),
+(232, -89, 'NR_2_7  ', 16, 1, 3, 1, 1.67, NULL, 1, 'NR 3 sao (10% nhóm)', 1),
+(233, -89, 'NR_2_7  ', 17, 1, 3, 1, 1.67, NULL, 1, 'NR 4 sao (10% nhóm)', 1),
+(234, -89, 'NR_2_7  ', 18, 1, 3, 1, 1.67, NULL, 1, 'NR 5 sao (10% nhóm)', 1),
+(235, -89, 'NR_2_7  ', 19, 1, 3, 1, 1.67, NULL, 1, 'NR 6 sao (10% nhóm)', 1),
+(236, -89, 'NR_2_7  ', 20, 1, 3, 1, 1.67, NULL, 1, 'NR 7 sao (10% nhóm)', 1),
+(237, -90, 'FREE    ', 190, 20000, 30000, 1, 100.00, NULL, 1, 'Vàng rơi cố định', 1),
+(238, -90, 'NR_2_7  ', 15, 1, 3, 1, 1.67, NULL, 1, 'NR 2 sao (10% nhóm)', 1),
+(239, -90, 'NR_2_7  ', 16, 1, 3, 1, 1.67, NULL, 1, 'NR 3 sao (10% nhóm)', 1),
+(240, -90, 'NR_2_7  ', 17, 1, 3, 1, 1.67, NULL, 1, 'NR 4 sao (10% nhóm)', 1),
+(241, -90, 'NR_2_7  ', 18, 1, 3, 1, 1.67, NULL, 1, 'NR 5 sao (10% nhóm)', 1),
+(242, -90, 'NR_2_7  ', 19, 1, 3, 1, 1.67, NULL, 1, 'NR 6 sao (10% nhóm)', 1),
+(243, -90, 'NR_2_7  ', 20, 1, 3, 1, 1.67, NULL, 1, 'NR 7 sao (10% nhóm)', 1),
+(244, -91, 'FREE    ', 190, 20000, 30000, 1, 100.00, NULL, 1, 'Vàng rơi cố định', 1),
+(245, -91, 'NR_2_7  ', 15, 1, 3, 1, 1.67, NULL, 1, 'NR 2 sao (10% nhóm)', 1),
+(246, -91, 'NR_2_7  ', 16, 1, 3, 1, 1.67, NULL, 1, 'NR 3 sao (10% nhóm)', 1),
+(247, -91, 'NR_2_7  ', 17, 1, 3, 1, 1.67, NULL, 1, 'NR 4 sao (10% nhóm)', 1),
+(248, -91, 'NR_2_7  ', 18, 1, 3, 1, 1.67, NULL, 1, 'NR 5 sao (10% nhóm)', 1),
+(249, -91, 'NR_2_7  ', 19, 1, 3, 1, 1.67, NULL, 1, 'NR 6 sao (10% nhóm)', 1),
+(250, -91, 'NR_2_7  ', 20, 1, 3, 1, 1.67, NULL, 1, 'NR 7 sao (10% nhóm)', 1),
+(251, -92, 'FREE    ', 190, 20000, 30000, 1, 100.00, NULL, 1, 'Vàng rơi cố định', 1),
+(252, -92, 'NR_2_7  ', 15, 1, 3, 1, 1.67, NULL, 1, 'NR 2 sao (10% nhóm)', 1),
+(253, -92, 'NR_2_7  ', 16, 1, 3, 1, 1.67, NULL, 1, 'NR 3 sao (10% nhóm)', 1),
+(254, -92, 'NR_2_7  ', 17, 1, 3, 1, 1.67, NULL, 1, 'NR 4 sao (10% nhóm)', 1),
+(255, -92, 'NR_2_7  ', 18, 1, 3, 1, 1.67, NULL, 1, 'NR 5 sao (10% nhóm)', 1),
+(256, -92, 'NR_2_7  ', 19, 1, 3, 1, 1.67, NULL, 1, 'NR 6 sao (10% nhóm)', 1),
+(257, -92, 'NR_2_7  ', 20, 1, 3, 1, 1.67, NULL, 1, 'NR 7 sao (10% nhóm)', 1),
+(258, -93, 'FREE    ', 190, 20000, 30000, 1, 100.00, NULL, 1, 'Vàng rơi cố định', 1),
+(259, -93, 'NR_2_7  ', 15, 1, 3, 1, 1.67, NULL, 1, 'NR 2 sao (10% nhóm)', 1),
+(260, -93, 'NR_2_7  ', 16, 1, 3, 1, 1.67, NULL, 1, 'NR 3 sao (10% nhóm)', 1),
+(261, -93, 'NR_2_7  ', 17, 1, 3, 1, 1.67, NULL, 1, 'NR 4 sao (10% nhóm)', 1),
+(262, -93, 'NR_2_7  ', 18, 1, 3, 1, 1.67, NULL, 1, 'NR 5 sao (10% nhóm)', 1),
+(263, -93, 'NR_2_7  ', 19, 1, 3, 1, 1.67, NULL, 1, 'NR 6 sao (10% nhóm)', 1),
+(264, -93, 'NR_2_7  ', 20, 1, 3, 1, 1.67, NULL, 1, 'NR 7 sao (10% nhóm)', 1),
+(265, -94, 'FREE    ', 190, 20000, 30000, 1, 100.00, NULL, 1, 'Vàng rơi cố định', 1),
+(266, -94, 'NR_2_7  ', 15, 1, 3, 1, 1.67, NULL, 1, 'NR 2 sao (10% nhóm)', 1),
+(267, -94, 'NR_2_7  ', 16, 1, 3, 1, 1.67, NULL, 1, 'NR 3 sao (10% nhóm)', 1),
+(268, -94, 'NR_2_7  ', 17, 1, 3, 1, 1.67, NULL, 1, 'NR 4 sao (10% nhóm)', 1),
+(269, -94, 'NR_2_7  ', 18, 1, 3, 1, 1.67, NULL, 1, 'NR 5 sao (10% nhóm)', 1),
+(270, -94, 'NR_2_7  ', 19, 1, 3, 1, 1.67, NULL, 1, 'NR 6 sao (10% nhóm)', 1),
+(271, -94, 'NR_2_7  ', 20, 1, 3, 1, 1.67, NULL, 1, 'NR 7 sao (10% nhóm)', 1),
+(272, -95, 'FREE    ', 190, 20000, 30000, 1, 100.00, NULL, 1, 'Vàng rơi cố định', 1),
+(273, -95, 'NR_2_7  ', 15, 1, 3, 1, 1.67, NULL, 1, 'NR 2 sao (10% nhóm)', 1),
+(274, -95, 'NR_2_7  ', 16, 1, 3, 1, 1.67, NULL, 1, 'NR 3 sao (10% nhóm)', 1),
+(275, -95, 'NR_2_7  ', 17, 1, 3, 1, 1.67, NULL, 1, 'NR 4 sao (10% nhóm)', 1),
+(276, -95, 'NR_2_7  ', 18, 1, 3, 1, 1.67, NULL, 1, 'NR 5 sao (10% nhóm)', 1),
+(277, -95, 'NR_2_7  ', 19, 1, 3, 1, 1.67, NULL, 1, 'NR 6 sao (10% nhóm)', 1),
+(278, -95, 'NR_2_7  ', 20, 1, 3, 1, 1.67, NULL, 1, 'NR 7 sao (10% nhóm)', 1),
+(279, -96, 'FREE    ', 190, 20000, 30000, 1, 100.00, NULL, 1, 'Vàng rơi cố định', 1),
+(280, -96, 'NR_2_7  ', 15, 1, 3, 1, 1.67, NULL, 1, 'NR 2 sao (10% nhóm)', 1),
+(281, -96, 'NR_2_7  ', 16, 1, 3, 1, 1.67, NULL, 1, 'NR 3 sao (10% nhóm)', 1),
+(282, -96, 'NR_2_7  ', 17, 1, 3, 1, 1.67, NULL, 1, 'NR 4 sao (10% nhóm)', 1),
+(283, -96, 'NR_2_7  ', 18, 1, 3, 1, 1.67, NULL, 1, 'NR 5 sao (10% nhóm)', 1),
+(284, -96, 'NR_2_7  ', 19, 1, 3, 1, 1.67, NULL, 1, 'NR 6 sao (10% nhóm)', 1),
+(285, -96, 'NR_2_7  ', 20, 1, 3, 1, 1.67, NULL, 1, 'NR 7 sao (10% nhóm)', 1),
+(286, -97, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(287, -97, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(288, -97, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(289, -97, 'FREE    ', 190, 500000, 500000, 4, 100.00, NULL, 0, '4 đống vàng Mabu 2h', 1),
+(290, -120, 'FREE    ', 590, 1, 1, 1, 10.00, '[[31,1,1]]', 1, 'Bí kíp Yardart', 1),
+(291, -121, 'FREE    ', 590, 1, 1, 1, 10.00, '[[31,1,1]]', 1, 'Bí kíp Yardart', 1),
+(292, -122, 'FREE    ', 590, 1, 1, 1, 10.00, '[[31,1,1]]', 1, 'Bí kíp Yardart', 1),
+(293, -123, 'FREE    ', 590, 1, 1, 1, 10.00, '[[31,1,1]]', 1, 'Bí kíp Yardart', 1),
+(294, -133, 'FREE    ', 629, 1, 1, 1, 100.00, '[[39,1,1],[1,20,20],[8,20,20],[10,20,20],[36,20,20]]', 1, 'Cải trang Fide Vàng (HSD 20 ngày)', 1),
+(295, -134, 'EVENT_RN', 1821, 1, 1, 1, 4.00, NULL, 1, 'Vật phẩm sự kiện Rồng nhí', 1),
+(296, -134, 'EVENT_RN', 18, 1, 1, 1, 5.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(297, -134, 'EVENT_RN', 19, 1, 1, 1, 5.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(298, -134, 'EVENT_RN', 20, 1, 1, 1, 5.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(299, -135, 'EVENT_RN', 1821, 1, 1, 1, 4.00, NULL, 1, 'Vật phẩm sự kiện Rồng nhí', 1),
+(300, -135, 'EVENT_RN', 18, 1, 1, 1, 5.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(301, -135, 'EVENT_RN', 19, 1, 1, 1, 5.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(302, -135, 'EVENT_RN', 20, 1, 1, 1, 5.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(303, -136, 'EVENT_RN', 1821, 1, 1, 1, 4.00, NULL, 1, 'Vật phẩm sự kiện Rồng nhí', 1),
+(304, -136, 'EVENT_RN', 18, 1, 1, 1, 5.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(305, -136, 'EVENT_RN', 19, 1, 1, 1, 5.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(306, -136, 'EVENT_RN', 20, 1, 1, 1, 5.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(307, -137, 'EVENT_RN', 1821, 1, 1, 1, 4.00, NULL, 1, 'Vật phẩm sự kiện Rồng nhí', 1),
+(308, -137, 'EVENT_RN', 18, 1, 1, 1, 5.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(309, -137, 'EVENT_RN', 19, 1, 1, 1, 5.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(310, -137, 'EVENT_RN', 20, 1, 1, 1, 5.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(311, -138, 'EVENT_RN', 1821, 1, 1, 1, 4.00, NULL, 1, 'Vật phẩm sự kiện Rồng nhí', 1),
+(312, -138, 'EVENT_RN', 18, 1, 1, 1, 5.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(313, -138, 'EVENT_RN', 19, 1, 1, 1, 5.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(314, -138, 'EVENT_RN', 20, 1, 1, 1, 5.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(315, -139, 'EVENT_RN', 1821, 1, 1, 1, 4.00, NULL, 1, 'Vật phẩm sự kiện Rồng nhí', 1),
+(316, -139, 'EVENT_RN', 18, 1, 1, 1, 5.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(317, -139, 'EVENT_RN', 19, 1, 1, 1, 5.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(318, -139, 'EVENT_RN', 20, 1, 1, 1, 5.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(319, -140, 'EVENT_RN', 1821, 1, 1, 1, 4.00, NULL, 1, 'Vật phẩm sự kiện Rồng nhí', 1),
+(320, -140, 'EVENT_RN', 18, 1, 1, 1, 5.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(321, -140, 'EVENT_RN', 19, 1, 1, 1, 5.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(322, -140, 'EVENT_RN', 20, 1, 1, 1, 5.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(323, -141, 'FREE    ', 1045, 1, 1, 1, 100.00, NULL, 1, 'Vật phẩm Trung Thu #1045', 1),
+(324, -147, 'FREE    ', 585, 1, 1, 1, 100.00, NULL, 1, 'Vật phẩm Halloween #585', 1),
+(325, -145, 'FREE    ', 585, 1, 1, 1, 100.00, NULL, 1, 'Vật phẩm Halloween #585', 1),
+(326, -146, 'FREE    ', 585, 1, 1, 1, 100.00, NULL, 1, 'Vật phẩm Halloween #585', 1);
+
+-- --------------------------------------------------------
+
+--
 -- Cấu trúc bảng cho bảng `boss_template`
 --
 
@@ -839,9 +1193,9 @@ CREATE TABLE `boss_template` (
   `text_end_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT 'Câu thoại lúc bị hạ' CHECK (json_valid(`text_end_json`)),
   `seconds_rest` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Thời gian hồi sinh (giây)',
   `max_alive` tinyint(3) UNSIGNED NOT NULL DEFAULT 1 COMMENT 'Số lượng boss được phép tồn tại cùng lúc',
-  `type_appear` tinyint(4) NOT NULL DEFAULT 0 COMMENT '0: mặc định, 1: xuất hiện cùng boss khác, 2: dạng biến hình/cấp khác',
+  `type_appear` tinyint(4) NOT NULL DEFAULT 0 COMMENT '0: mặc định, 1: xuất hiện cùng boss khác, 2: dạng biến hình/cấp khác, 3: được boss khác gọi ra',
   `appear_together_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT 'Mảng BossID xuất hiện cùng' CHECK (json_valid(`appear_together_json`)),
-  `boss_group` varchar(32) NOT NULL DEFAULT 'WORLD' COMMENT 'Nhóm boss: MAIN_TASK, WORLD, DOANH_TRAI, BDKB, KHI_GAS, CON_DUONG_RAN_DOC, MABU_12H, EVENT',
+  `boss_group` varchar(32) NOT NULL DEFAULT 'WORLD' COMMENT 'Nhóm boss: MAIN_TASK, WORLD, BROLY, MINI, DOANH_TRAI, BDKB, CON_DUONG_RAN_DOC, KHI_GAS, MABU_12H, MABU_2H, DHVT, VO_DAI_BHM, YARDART, THAP_KARIN, EVENT, EVENT_CHUNHAT, EVENT_TRUNGTHU, EVENT_HALLOWEEN, EVENT_HUNGVUONG, EVENT_NOEL, EVENT_TET',
   `is_active` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1: bật, 0: tắt từ WebBaKhi'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -10932,6 +11286,14 @@ ALTER TABLE `bg_item_template`
   ADD PRIMARY KEY (`id`) USING BTREE;
 
 --
+-- Chỉ mục cho bảng `boss_drop_template`
+--
+ALTER TABLE `boss_drop_template`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_boss_drop_boss` (`boss_id`,`is_active`),
+  ADD KEY `idx_boss_drop_group` (`boss_id`,`group_code`);
+
+--
 -- Chỉ mục cho bảng `boss_template`
 --
 ALTER TABLE `boss_template`
@@ -11227,6 +11589,12 @@ ALTER TABLE `bank_transfers`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT cho bảng `boss_drop_template`
+--
+ALTER TABLE `boss_drop_template`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'Khóa chính tự tăng', AUTO_INCREMENT=327;
+
+--
 -- AUTO_INCREMENT cho bảng `caption`
 --
 ALTER TABLE `caption`
@@ -11326,7 +11694,7 @@ ALTER TABLE `task_sub_template`
 -- AUTO_INCREMENT cho bảng `task_sub_template_new`
 --
 ALTER TABLE `task_sub_template_new`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=256;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=185;
 
 --
 -- Các ràng buộc cho các bảng đã đổ
@@ -11337,6 +11705,12 @@ ALTER TABLE `task_sub_template_new`
 --
 ALTER TABLE `bank_transfers`
   ADD CONSTRAINT `fk_bank_transfers_account` FOREIGN KEY (`account_id`) REFERENCES `account` (`id`) ON DELETE CASCADE;
+
+--
+-- Các ràng buộc cho bảng `boss_drop_template`
+--
+ALTER TABLE `boss_drop_template`
+  ADD CONSTRAINT `fk_boss_drop_boss` FOREIGN KEY (`boss_id`) REFERENCES `boss_template` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Các ràng buộc cho bảng `clan_flag`

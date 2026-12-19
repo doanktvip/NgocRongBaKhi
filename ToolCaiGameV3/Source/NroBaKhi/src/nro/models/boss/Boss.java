@@ -18,6 +18,8 @@ import nro.models.boss.Boss_Manager.BossManager;
 import nro.consts.AppearType;
 import nro.consts.BossStatus;
 import nro.consts.BossType;
+import nro.consts.ConstBoss;
+import nro.repositories.BossRepository;
 import nro.consts.ConstPlayer;
 import static nro.consts.BossStatus.ACTIVE;
 import static nro.consts.BossStatus.AFK;
@@ -142,6 +144,7 @@ public class Boss extends Player implements IBoss {
             throw new Exception("Dữ liệu boss không hợp lệ");
         }
         this.data = data;
+        this.template = BossRepository.gI().get(this.id);
         this.secondsRest = this.data[0].getSecondsRest();
         this.bossStatus = BossStatus.REST;
         BossManager.gI().addBoss(this);
@@ -169,6 +172,7 @@ public class Boss extends Player implements IBoss {
             throw new Exception("Dữ liệu boss không hợp lệ");
         }
         this.data = data;
+        this.template = BossRepository.gI().get(this.id);
         this.secondsRest = this.data[0].getSecondsRest();
         this.bossStatus = BossStatus.REST;
         switch (bossType) {
@@ -236,6 +240,14 @@ public class Boss extends Player implements IBoss {
         this.nPoint.dameg = data.getDame();
         this.nPoint.hpg = data.getHp()[Util.nextInt(0, data.getHp().length - 1)];
         this.nPoint.hp = nPoint.hpg;
+        if (this.template != null) {
+            if (this.template.defense > 0) {
+                this.nPoint.defg = this.template.defense;
+            }
+            if (this.template.dodgeRate > 0) {
+                this.nPoint.tlNeDon = (short) (this.template.dodgeRate * 10);
+            }
+        }
         this.nPoint.calPoint();
         this.initSkill();
         this.resetBase();
@@ -476,14 +488,24 @@ public class Boss extends Player implements IBoss {
                     if (this.parentBoss == null) {
                         int zoneid = 0;
                         //this.zone.map.mapId == 80 || this.zone.map.mapId == 103 || this.zone.map.mapId == 97 || this.zone.map.mapId == 102
-                        // Chỉ cho boss xuất hiện từ khu 2 trở lên ở map thường
-                        if (this.isZone01SpawnDisabled && this.zone.map.zones.size() > 2) {
-                            zoneid = Util.nextInt(2, this.zone.map.zones.size() - 1);
-                            while (zoneid < this.zone.map.zones.size() && !this.zone.map.zones.get(zoneid).getBosses().isEmpty()) {
+                        // Xác định zone_spawn_mode từ boss_template (fallback về isZone01SpawnDisabled nếu chưa có template)
+                        byte spawnMode = this.template != null
+                                ? this.template.zoneSpawnMode
+                                : (this.isZone01SpawnDisabled ? ConstBoss.ZONE_EXCEPT_LOW : ConstBoss.ZONE_ALL);
+                        int totalZones = this.zone.map.zones.size();
+                        if (spawnMode == ConstBoss.ZONE_LOW_ONLY) {
+                            int maxLow = Math.min(2, totalZones);
+                            zoneid = Util.nextInt(0, Math.max(0, maxLow - 1));
+                            while (zoneid < maxLow && !this.zone.map.zones.get(zoneid).getBosses().isEmpty()) {
                                 zoneid++;
                             }
-
-                            if (zoneid < this.zone.map.zones.size()) {
+                            this.zone = zoneid < maxLow ? this.zone.map.zones.get(zoneid) : this.zone.map.zones.get(0);
+                        } else if (spawnMode == ConstBoss.ZONE_EXCEPT_LOW && totalZones > 2) {
+                            zoneid = Util.nextInt(2, totalZones - 1);
+                            while (zoneid < totalZones && !this.zone.map.zones.get(zoneid).getBosses().isEmpty()) {
+                                zoneid++;
+                            }
+                            if (zoneid < totalZones) {
                                 this.zone = this.zone.map.zones.get(zoneid);
                             } else {
                                 this.changeStatus(BossStatus.REST);
@@ -492,19 +514,14 @@ public class Boss extends Player implements IBoss {
                                 return;
                             }
                         } else {
-                            // Check trong khu lớn hơn 10 người chuyển sang khu n + 1
-                            while (zoneid < this.zone.map.zones.size() && this.zone.map.zones.get(zoneid).getNumOfPlayers() > 10) {
+                            // ZONE_ALL: ưu tiên khu < 10 người và chưa có boss
+                            while (zoneid < totalZones && this.zone.map.zones.get(zoneid).getNumOfPlayers() > 10) {
                                 zoneid++;
                             }
-                            // Check trong khu có boss sẽ chuyển sang khu n + 1
-                            while (zoneid < this.zone.map.zones.size() && !this.zone.map.zones.get(zoneid).getBosses().isEmpty()) {
+                            while (zoneid < totalZones && !this.zone.map.zones.get(zoneid).getBosses().isEmpty()) {
                                 zoneid++;
                             }
-                            if (zoneid < this.zone.map.zones.size()) {
-                                this.zone = this.zone.map.zones.get(zoneid);
-                            } else {
-                                this.zone = this.zone.map.zones.get(0);
-                            }
+                            this.zone = zoneid < totalZones ? this.zone.map.zones.get(zoneid) : this.zone.map.zones.get(0);
                         }
                         int x = this.zone.map.mapWidth > 100 ? Util.nextInt(100, this.zone.map.mapWidth - 100) : Util.nextInt(100);
                         int y = this.zone.map.yPhysicInTop(x, 100);
@@ -851,6 +868,18 @@ public class Boss extends Player implements IBoss {
                     EffectSkillService.gI().breakShield(this);
                 }
                 damage = 1;
+            }
+
+            if (this.template != null) {
+                if (this.template.damageReductionPct > 0) {
+                    damage = Math.max(1L, damage * (100 - Math.min(100, this.template.damageReductionPct)) / 100L);
+                }
+                if (this.template.damageTakenType == ConstBoss.DMG_CAP_PCT_HP) {
+                    long cap = Math.max(1L, (long) (this.nPoint.hpMax * (this.template.damageCapPct / 100.0)));
+                    damage = Math.min(damage, cap);
+                } else if (this.template.damageTakenType == ConstBoss.DMG_FIXED_PCT_HP) {
+                    damage = Math.max(1L, (long) (this.nPoint.hpMax * (this.template.damageCapPct / 100.0)));
+                }
             }
 
             this.nPoint.subHP(damage);

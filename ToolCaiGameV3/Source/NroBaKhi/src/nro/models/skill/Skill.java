@@ -44,6 +44,7 @@ public class Skill {
     public static final byte MA_PHONG_BA = 26;
     public static final byte NUOT_CHUNG = 27;
     public static final byte DA_DON_THO = 28;
+    public static final byte DEATH_BEAM = 29;
 
     public SkillTemplate template;
 
