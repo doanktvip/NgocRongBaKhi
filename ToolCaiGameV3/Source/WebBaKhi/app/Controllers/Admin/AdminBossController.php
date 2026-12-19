@@ -7,6 +7,7 @@ namespace App\Controllers\Admin;
 use App\Core\Controller;
 use App\Core\Flash;
 use App\Core\Logger;
+use App\Core\Paginator;
 use App\Core\Request;
 use App\Repositories\Admin\AdminBossRepository;
 use App\Services\GameServerBridge;
@@ -15,6 +16,8 @@ class AdminBossController extends Controller
 {
     public function index(): void
     {
+        $page    = max(1, (int) Request::query('page', 1));
+        $perPage = max(1, min(100, (int) Request::query('per_page', 20)));
         $keyword = trim((string) Request::query('q', ''));
         $group   = strtoupper(trim((string) Request::query('group', 'all')));
         if ($group !== 'ALL' && !in_array($group, AdminBossRepository::BOSS_GROUPS, true)) {
@@ -25,12 +28,16 @@ class AdminBossController extends Controller
         $statusRaw = (string) Request::query('status', 'all');
         $status    = in_array($statusRaw, ['active', 'inactive'], true) ? $statusRaw : 'all';
 
-        $bosses = AdminBossRepository::list($keyword, $group, $status);
+        $data      = AdminBossRepository::paginate($page, $perPage, $keyword, $group, $status);
+        $paginator = new Paginator($data['total'], $page, $perPage);
 
         $this->view('admin/bosses/index', [
             'title'       => 'Quản lý Boss',
             'scripts'     => ['js/pages/admin-bosses.js'],
-            'bosses'      => $bosses,
+            'bosses'      => $data['items'],
+            'total'       => $data['total'],
+            'paginator'   => $paginator,
+            'perPage'     => $perPage,
             'groups'      => AdminBossRepository::BOSS_GROUPS,
             'typeAppears' => AdminBossRepository::TYPE_APPEARS,
             'genders'     => AdminBossRepository::GENDERS,
@@ -40,8 +47,35 @@ class AdminBossController extends Controller
         ], 'layouts/admin');
     }
 
+    private function sanitizeReturnUrl(?string $raw): string
+    {
+        $raw = trim((string) $raw);
+        if ($raw === '' || str_starts_with($raw, '//')) {
+            return '/admin/bosses';
+        }
+        $parts = parse_url($raw);
+        if (!is_array($parts) || isset($parts['scheme']) || isset($parts['host'])) {
+            return '/admin/bosses';
+        }
+        $path = $parts['path'] ?? '';
+        if ($path !== '/admin/bosses') {
+            return '/admin/bosses';
+        }
+        return '/admin/bosses' . (isset($parts['query']) && $parts['query'] !== '' ? '?' . $parts['query'] : '');
+    }
+
+    private function appendReturnUrl(string $target, string $returnUrl): string
+    {
+        if ($returnUrl === '/admin/bosses') {
+            return $target;
+        }
+        $sep = str_contains($target, '?') ? '&' : '?';
+        return $target . $sep . 'return_url=' . rawurlencode($returnUrl);
+    }
+
     public function create(): void
     {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::query('return_url', '/admin/bosses'));
         $nextId = AdminBossRepository::nextId();
         $boss = [
             'id'                   => $nextId,
@@ -70,28 +104,29 @@ class AdminBossController extends Controller
             'is_active'            => 1,
         ];
 
-        $this->renderForm($boss, true, []);
+        $this->renderForm($boss, true, [], $returnUrl);
     }
 
     public function store(): void
     {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::post('return_url', '/admin/bosses'));
         $idRaw = trim((string) Request::post('id', ''));
         if (!preg_match('/^-?\d+$/', $idRaw)) {
             Flash::error('ID boss phải là số nguyên (khuyên dùng số âm như -152).');
-            $this->redirect('/admin/bosses/create');
+            $this->redirect($this->appendReturnUrl('/admin/bosses/create', $returnUrl));
             return;
         }
         $id = (int) $idRaw;
         if (AdminBossRepository::exists($id)) {
             Flash::error("Boss ID #{$id} đã tồn tại.");
-            $this->redirect('/admin/bosses/create');
+            $this->redirect($this->appendReturnUrl('/admin/bosses/create', $returnUrl));
             return;
         }
 
         $parsed = $this->readBossFromPost($id);
         if (isset($parsed['error'])) {
             Flash::error($parsed['error']);
-            $this->redirect('/admin/bosses/create');
+            $this->redirect($this->appendReturnUrl('/admin/bosses/create', $returnUrl));
             return;
         }
 
@@ -100,45 +135,48 @@ class AdminBossController extends Controller
         Logger::info('Admin tạo boss mới', ['id' => $id, 'code' => $data['code'], 'admin' => auth()['username'] ?? '']);
         $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/bosses');
         Flash::success("Đã tạo boss #{$id} ({$data['name']}). (" . $sync['message'] . ')');
-        $this->redirect('/admin/bosses/' . $id . '/edit');
+        $this->redirect($this->appendReturnUrl('/admin/bosses/' . $id . '/edit', $returnUrl));
     }
 
     public function edit(string $id): void
     {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::query('return_url', '/admin/bosses'));
         if (!preg_match('/^-?\d+$/', $id)) {
             Flash::error('ID boss không hợp lệ.');
-            $this->redirect('/admin/bosses');
+            $this->redirect($returnUrl);
             return;
         }
         $bossId = (int) $id;
         $boss = AdminBossRepository::findById($bossId);
         if ($boss === null) {
             Flash::error("Không tìm thấy boss #{$bossId}.");
-            $this->redirect('/admin/bosses');
+            $this->redirect($returnUrl);
             return;
         }
         $drops = AdminBossRepository::listDrops($bossId);
-        $this->renderForm($boss, false, $drops);
+        $this->renderForm($boss, false, $drops, $returnUrl);
     }
 
     public function update(string $id): void
     {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::post('return_url', '/admin/bosses'));
         if (!preg_match('/^-?\d+$/', $id)) {
             Flash::error('ID boss không hợp lệ.');
-            $this->redirect('/admin/bosses');
+            $this->redirect($returnUrl);
             return;
         }
         $bossId = (int) $id;
         if (!AdminBossRepository::exists($bossId)) {
             Flash::error("Không tìm thấy boss #{$bossId}.");
-            $this->redirect('/admin/bosses');
+            $this->redirect($returnUrl);
             return;
         }
 
+        $tab = trim((string) Request::post('_tab', 'stats'));
         $parsed = $this->readBossFromPost($bossId, $bossId);
         if (isset($parsed['error'])) {
             Flash::error($parsed['error']);
-            $this->redirect('/admin/bosses/' . $bossId . '/edit');
+            $this->redirect($this->appendReturnUrl('/admin/bosses/' . $bossId . '/edit?tab=' . urlencode($tab), $returnUrl));
             return;
         }
 
@@ -146,123 +184,128 @@ class AdminBossController extends Controller
         Logger::info('Admin cập nhật boss', ['id' => $bossId, 'code' => $parsed['data']['code'], 'admin' => auth()['username'] ?? '']);
         $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/bosses');
         Flash::success("Đã cập nhật boss #{$bossId} ({$parsed['data']['name']}). (" . $sync['message'] . ')');
-        $tab = trim((string) Request::post('_tab', 'stats'));
-        $this->redirect('/admin/bosses/' . $bossId . '/edit?tab=' . urlencode($tab));
+        $this->redirect($this->appendReturnUrl('/admin/bosses/' . $bossId . '/edit?tab=' . urlencode($tab), $returnUrl));
     }
 
     public function toggle(string $id): void
     {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::post('return_url', '/admin/bosses'));
         if (!preg_match('/^-?\d+$/', $id)) {
             Flash::error('ID boss không hợp lệ.');
-            $this->redirect('/admin/bosses');
+            $this->redirect($returnUrl);
             return;
         }
         $bossId = (int) $id;
         $next = AdminBossRepository::toggleActive($bossId);
         if ($next === null) {
             Flash::error("Không tìm thấy boss #{$bossId}.");
-            $this->redirect('/admin/bosses');
+            $this->redirect($returnUrl);
             return;
         }
         $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/bosses');
         Flash::success(($next === 1 ? 'Đã bật' : 'Đã tắt') . " boss #{$bossId}. (" . $sync['message'] . ')');
-        $this->redirect('/admin/bosses');
+        $this->redirect($returnUrl);
     }
 
     public function delete(string $id): void
     {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::post('return_url', '/admin/bosses'));
         if (!preg_match('/^-?\d+$/', $id)) {
             Flash::error('ID boss không hợp lệ.');
-            $this->redirect('/admin/bosses');
+            $this->redirect($returnUrl);
             return;
         }
         $bossId = (int) $id;
         if (!AdminBossRepository::delete($bossId)) {
             Flash::error("Không tìm thấy boss #{$bossId} để xóa.");
-            $this->redirect('/admin/bosses');
+            $this->redirect($returnUrl);
             return;
         }
         Logger::info('Admin xóa boss', ['id' => $bossId, 'admin' => auth()['username'] ?? '']);
         $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/bosses');
         Flash::success("Đã xóa boss #{$bossId}. (" . $sync['message'] . ')');
-        $this->redirect('/admin/bosses');
+        $this->redirect($returnUrl);
     }
 
     // ==================== TAB VẬT PHẨM RỚT (boss_drop_template) ====================
 
     public function storeDrop(string $bossId): void
     {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::post('return_url', '/admin/bosses'));
         $bid = preg_match('/^-?\d+$/', $bossId) ? (int) $bossId : 0;
         if (!AdminBossRepository::exists($bid)) {
             Flash::error('Không tìm thấy boss.');
-            $this->redirect('/admin/bosses');
+            $this->redirect($returnUrl);
             return;
         }
         $parsed = $this->readDropFromPost();
         if (isset($parsed['error'])) {
             Flash::error($parsed['error']);
-            $this->redirect('/admin/bosses/' . $bid . '/edit?tab=drops');
+            $this->redirect($this->appendReturnUrl('/admin/bosses/' . $bid . '/edit?tab=drops', $returnUrl));
             return;
         }
         $data = ['boss_id' => $bid] + $parsed['data'];
         AdminBossRepository::createDrop($data);
         GameServerBridge::broadcastAllActiveServers('/api/admin/reload/bosses');
         Flash::success('Đã thêm dòng vật phẩm rớt.');
-        $this->redirect('/admin/bosses/' . $bid . '/edit?tab=drops');
+        $this->redirect($this->appendReturnUrl('/admin/bosses/' . $bid . '/edit?tab=drops', $returnUrl));
     }
 
     public function updateDrop(string $dropId): void
     {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::post('return_url', '/admin/bosses'));
         $did = ctype_digit($dropId) ? (int) $dropId : 0;
         $existing = AdminBossRepository::findDropById($did);
         if ($existing === null) {
             Flash::error('Không tìm thấy dòng drop.');
-            $this->redirect('/admin/bosses');
+            $this->redirect($returnUrl);
             return;
         }
         $bid = (int) $existing['boss_id'];
         $parsed = $this->readDropFromPost();
         if (isset($parsed['error'])) {
             Flash::error($parsed['error']);
-            $this->redirect('/admin/bosses/' . $bid . '/edit?tab=drops');
+            $this->redirect($this->appendReturnUrl('/admin/bosses/' . $bid . '/edit?tab=drops', $returnUrl));
             return;
         }
         AdminBossRepository::updateDrop($did, $parsed['data']);
         GameServerBridge::broadcastAllActiveServers('/api/admin/reload/bosses');
         Flash::success("Đã cập nhật dòng drop #{$did}.");
-        $this->redirect('/admin/bosses/' . $bid . '/edit?tab=drops');
+        $this->redirect($this->appendReturnUrl('/admin/bosses/' . $bid . '/edit?tab=drops', $returnUrl));
     }
 
     public function toggleDrop(string $dropId): void
     {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::post('return_url', '/admin/bosses'));
         $did = ctype_digit($dropId) ? (int) $dropId : 0;
         $existing = AdminBossRepository::findDropById($did);
         if ($existing === null) {
             Flash::error('Không tìm thấy dòng drop.');
-            $this->redirect('/admin/bosses');
+            $this->redirect($returnUrl);
             return;
         }
         $bid = (int) $existing['boss_id'];
         $next = AdminBossRepository::toggleDropActive($did);
         GameServerBridge::broadcastAllActiveServers('/api/admin/reload/bosses');
         Flash::success(($next === 1 ? 'Đã bật' : 'Đã tắt') . " dòng drop #{$did}.");
-        $this->redirect('/admin/bosses/' . $bid . '/edit?tab=drops');
+        $this->redirect($this->appendReturnUrl('/admin/bosses/' . $bid . '/edit?tab=drops', $returnUrl));
     }
 
     public function deleteDrop(string $dropId): void
     {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::post('return_url', '/admin/bosses'));
         $did = ctype_digit($dropId) ? (int) $dropId : 0;
         $existing = AdminBossRepository::findDropById($did);
         if ($existing === null) {
             Flash::error('Không tìm thấy dòng drop.');
-            $this->redirect('/admin/bosses');
+            $this->redirect($returnUrl);
             return;
         }
         $bid = (int) $existing['boss_id'];
         AdminBossRepository::deleteDrop($did);
         GameServerBridge::broadcastAllActiveServers('/api/admin/reload/bosses');
         Flash::success("Đã xóa dòng drop #{$did}.");
-        $this->redirect('/admin/bosses/' . $bid . '/edit?tab=drops');
+        $this->redirect($this->appendReturnUrl('/admin/bosses/' . $bid . '/edit?tab=drops', $returnUrl));
     }
 
     public function searchItems(): void
@@ -278,7 +321,7 @@ class AdminBossController extends Controller
      * @param array<string, mixed> $boss
      * @param array<int, array<string, mixed>> $drops
      */
-    private function renderForm(array $boss, bool $isCreate, array $drops): void
+    private function renderForm(array $boss, bool $isCreate, array $drops, string $returnUrl): void
     {
         $tabRaw = (string) Request::query('tab', 'stats');
         $activeTab = in_array($tabRaw, ['stats', 'visual', 'drops'], true) ? $tabRaw : 'stats';
@@ -293,6 +336,7 @@ class AdminBossController extends Controller
             'isCreate'         => $isCreate,
             'activeTab'        => $activeTab,
             'drops'            => $drops,
+            'returnUrl'        => $returnUrl,
             'groups'           => AdminBossRepository::BOSS_GROUPS,
             'genders'          => AdminBossRepository::GENDERS,
             'damageTakenTypes' => AdminBossRepository::DAMAGE_TAKEN_TYPES,
@@ -300,6 +344,7 @@ class AdminBossController extends Controller
             'typeAppears'      => AdminBossRepository::TYPE_APPEARS,
             'allBosses'        => AdminBossRepository::listOptionsSummary(),
             'mapTemplates'     => AdminBossRepository::listMapTemplates(),
+            'skillTemplates'   => AdminBossRepository::listSkillTemplates(),
             'optionTemplates'  => AdminBossRepository::listOptionTemplates(),
         ], 'layouts/admin');
     }
@@ -328,7 +373,6 @@ class AdminBossController extends Controller
             $group = 'WORLD';
         }
 
-        // Outfit 6 số: [head, body, leg, flag, aura, eff]
         $outfit = [
             (int) Request::post('outfit_head', -1),
             (int) Request::post('outfit_body', -1),
@@ -338,7 +382,6 @@ class AdminBossController extends Controller
             (int) Request::post('outfit_eff', -1),
         ];
 
-        // Map join: chấp nhận CSV "68, 69, 70" hoặc mảng
         $mapJoinRaw = trim((string) Request::post('map_join_csv', ''));
         $mapJoin = [];
         if ($mapJoinRaw !== '') {
@@ -350,7 +393,6 @@ class AdminBossController extends Controller
         }
         $mapJoin = array_values(array_unique($mapJoin));
 
-        // Skill rows
         $skillIds  = Request::post('skill_id', []);
         $skillLvls = Request::post('skill_level', []);
         $skillCds  = Request::post('skill_cd', []);
@@ -371,7 +413,6 @@ class AdminBossController extends Controller
             }
         }
 
-        // Text lines
         $textToJson = static function (string $raw): ?string {
             $lines = [];
             foreach (preg_split("/\r\n|\r|\n/", $raw) ?: [] as $line) {
@@ -383,7 +424,6 @@ class AdminBossController extends Controller
             return empty($lines) ? null : json_encode($lines, JSON_UNESCAPED_UNICODE);
         };
 
-        // Appear together
         $togetherRaw = Request::post('appear_together', []);
         $together = [];
         if (is_array($togetherRaw)) {
@@ -442,10 +482,11 @@ class AdminBossController extends Controller
         $count = max(1, min(255, (int) Request::post('drop_count', 1)));
         $rate = max(0.01, min(100.0, (float) Request::post('rate_pct', 100.0)));
 
-        $optIds  = Request::post('opt_id', []);
-        $optMins = Request::post('opt_min', []);
-        $optMaxs = Request::post('opt_max', []);
-        $options = [];
+        $optIds   = Request::post('opt_id', []);
+        $optMins  = Request::post('opt_min', []);
+        $optMaxs  = Request::post('opt_max', []);
+        $optRates = Request::post('opt_rate', []);
+        $options  = [];
         if (is_array($optIds)) {
             for ($i = 0, $n = count($optIds); $i < $n; $i++) {
                 $oidRaw = trim((string) ($optIds[$i] ?? ''));
@@ -457,7 +498,13 @@ class AdminBossController extends Controller
                 if ($omax < $omin) {
                     $omax = $omin;
                 }
-                $options[] = [(int) $oidRaw, $omin, $omax];
+                $rateRaw = trim((string) ($optRates[$i] ?? ''));
+                $orate = ($rateRaw === '') ? 100.0 : max(0.01, min(100.0, (float) $rateRaw));
+                if ($orate < 100.0) {
+                    $options[] = [(int) $oidRaw, $omin, $omax, round($orate, 2)];
+                } else {
+                    $options[] = [(int) $oidRaw, $omin, $omax];
+                }
             }
         }
 

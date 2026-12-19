@@ -105,6 +105,71 @@
         draw(headImg, headPi, info[0]);
     }
 
+    // ==================== 0. MODAL XÁC NHẬN XÓA (THAY WINDOW.CONFIRM) ====================
+    (function setupBossConfirmModal() {
+        let pendingForm = null;
+        let overlay = null;
+        let titleEl = null;
+        let msgEl = null;
+
+        const ensureModal = () => {
+            if (overlay) return;
+            overlay = document.createElement('div');
+            overlay.id = 'boss-confirm-overlay';
+            overlay.hidden = true;
+            overlay.style.cssText = [
+                'position:fixed', 'inset:0', 'z-index:9999',
+                'background:rgba(0,0,0,.62)', 'backdrop-filter:blur(3px)',
+                'display:flex', 'align-items:center', 'justify-content:center', 'padding:16px'
+            ].join(';');
+            overlay.innerHTML = `
+                <div role="dialog" aria-modal="true" style="width:100%;max-width:400px;background:#161b26;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:18px 20px;box-shadow:0 18px 50px rgba(0,0,0,.55);color:#e6edf3;">
+                    <h4 id="boss-confirm-title" style="margin:0 0 8px;font-size:1.05rem;">Xác nhận</h4>
+                    <p id="boss-confirm-msg" style="margin:0 0 18px;font-size:.93rem;line-height:1.45;opacity:.85;"></p>
+                    <div style="display:flex;justify-content:flex-end;gap:8px;">
+                        <button type="button" id="boss-confirm-cancel" class="btn btn--ghost" style="padding:6px 14px;">Hủy</button>
+                        <button type="button" id="boss-confirm-ok" class="btn btn--danger" style="padding:6px 14px;">Xóa</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            titleEl = overlay.querySelector('#boss-confirm-title');
+            msgEl = overlay.querySelector('#boss-confirm-msg');
+
+            const close = () => {
+                overlay.hidden = true;
+                overlay.style.display = 'none';
+                pendingForm = null;
+            };
+            overlay.querySelector('#boss-confirm-cancel').addEventListener('click', close);
+            overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && overlay && !overlay.hidden) close(); });
+            overlay.querySelector('#boss-confirm-ok').addEventListener('click', () => {
+                const form = pendingForm;
+                close();
+                if (form) {
+                    form.dataset.bossConfirmed = '1';
+                    form.submit();
+                }
+            });
+        };
+
+        document.addEventListener('submit', e => {
+            const form = e.target;
+            if (!(form instanceof HTMLFormElement)) return;
+            const msg = form.dataset.bossConfirm;
+            if (!msg || form.dataset.bossConfirmed === '1') return;
+            e.preventDefault();
+            ensureModal();
+            pendingForm = form;
+            if (titleEl) titleEl.textContent = form.dataset.bossConfirmTitle || 'Xác nhận';
+            if (msgEl) msgEl.textContent = msg;
+            overlay.hidden = false;
+            overlay.style.display = 'flex';
+            overlay.querySelector('#boss-confirm-ok')?.focus();
+        });
+    })();
+
     // ==================== 1. DANH SÁCH BOSS: THUMBNAIL PART ====================
     const listRoot = document.getElementById('boss-list-root');
     if (listRoot) {
@@ -232,41 +297,133 @@
         }
     });
 
-    // Add skill row
+    // Nạp danh sách Skill & Option từ JSON do server render sẵn
+    let metaSkills = [];
+    let metaOptions = [];
+    try {
+        const metaEl = document.getElementById('boss-form-options-data');
+        if (metaEl) {
+            const parsed = JSON.parse(metaEl.textContent || '{}');
+            metaSkills = parsed.skills || [];
+            metaOptions = parsed.options || [];
+        }
+    } catch (_) {}
+
+    const escHtml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    const buildSkillOptionsHtml = selectedId => {
+        if (!metaSkills.length) return '';
+        return metaSkills.map(st =>
+            `<option value="${st.id}" ${Number(selectedId) === Number(st.id) ? 'selected' : ''}>#${st.id} — ${escHtml(st.name)}</option>`
+        ).join('');
+    };
+
+    const buildOptionSelectHtml = selectedId => {
+        if (!metaOptions.length) return '';
+        return metaOptions.map(ot =>
+            `<option value="${ot.id}" ${Number(selectedId) === Number(ot.id) ? 'selected' : ''}>#${ot.id} — ${escHtml(ot.name)}</option>`
+        ).join('');
+    };
+
+    // Add skill row (dropdown tên kỹ năng)
     const addSkillBtn = document.getElementById('btn-add-skill');
     const skillWrap = document.getElementById('skill-rows-wrap');
     if (addSkillBtn && skillWrap) {
         addSkillBtn.addEventListener('click', () => {
             const row = document.createElement('div');
             row.className = 'skill-row';
-            row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;';
-            row.innerHTML = `
-                <input class="form-input" type="number" name="skill_id[]" placeholder="Skill ID">
+            row.style.cssText = 'display:grid;grid-template-columns:1.6fr 0.7fr 1fr auto;gap:8px;';
+            row.innerHTML = metaSkills.length
+                ? `<select class="form-input" name="skill_id[]" required>${buildSkillOptionsHtml(0)}</select>`
+                : `<input class="form-input" type="number" name="skill_id[]" placeholder="Skill ID">`;
+            row.innerHTML += `
                 <input class="form-input" type="number" name="skill_level[]" value="7" placeholder="Level">
-                <input class="form-input" type="number" name="skill_cd[]" placeholder="Cooldown ms (bỏ trống = mặc định)">
+                <input class="form-input" type="number" name="skill_cd[]" placeholder="Cooldown ms (trống = mặc định)">
                 <button type="button" class="btn btn--danger js-remove-row">&times;</button>
             `;
             skillWrap.appendChild(row);
         });
     }
 
-    // Add drop option row
-    const addOptBtn = document.getElementById('btn-add-opt');
+    // Add drop option row (dropdown tên option)
     const optWrap = document.getElementById('opt-rows-wrap');
+    const appendOptRow = (oid = '', omin = 0, omax = 0, orate = 100) => {
+        if (!optWrap) return;
+        const row = document.createElement('div');
+        row.className = 'opt-row';
+        row.style.cssText = 'display:grid;grid-template-columns:2fr 0.6fr 0.6fr 0.7fr auto;gap:8px;';
+        row.innerHTML = metaOptions.length
+            ? `<select class="form-input" name="opt_id[]">${buildOptionSelectHtml(oid)}</select>`
+            : `<input class="form-input" type="number" name="opt_id[]" value="${escHtml(oid)}" placeholder="Option ID">`;
+        row.innerHTML += `
+            <input class="form-input" type="number" name="opt_min[]" value="${escHtml(omin)}" placeholder="Min">
+            <input class="form-input" type="number" name="opt_max[]" value="${escHtml(omax)}" placeholder="Max">
+            <input class="form-input" type="number" step="0.01" min="0.01" max="100" name="opt_rate[]" value="${escHtml(orate)}" placeholder="Tỷ lệ %" title="Tỷ lệ xuất hiện option này (%), trống/100 = chắc chắn có">
+            <button type="button" class="btn btn--danger js-remove-row">&times;</button>
+        `;
+        optWrap.appendChild(row);
+    };
+    const addOptBtn = document.getElementById('btn-add-opt');
     if (addOptBtn && optWrap) {
-        addOptBtn.addEventListener('click', () => {
-            const row = document.createElement('div');
-            row.className = 'opt-row';
-            row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;';
-            row.innerHTML = `
-                <input class="form-input" type="number" name="opt_id[]" placeholder="Option ID">
-                <input class="form-input" type="number" name="opt_min[]" value="0" placeholder="Min">
-                <input class="form-input" type="number" name="opt_max[]" value="0" placeholder="Max">
-                <button type="button" class="btn btn--danger js-remove-row">&times;</button>
-            `;
-            optWrap.appendChild(row);
-        });
+        addOptBtn.addEventListener('click', () => appendOptRow('', 0, 0, 100));
     }
+
+    // Inline edit drop row (Sửa / Hủy sửa ngay tại tab Vật phẩm rớt)
+    const dropForm = document.getElementById('boss-drop-form');
+    const dropTitle = document.getElementById('drop-form-title');
+    const dropSubmit = document.getElementById('drop-form-submit');
+    const cancelEditBtn = document.getElementById('btn-cancel-edit-drop');
+    const resetDropForm = () => {
+        if (!dropForm) return;
+        dropForm.action = dropForm.dataset.createUrl;
+        if (dropTitle) dropTitle.textContent = '+ Thêm dòng vật phẩm rớt';
+        if (dropSubmit) dropSubmit.textContent = '+ Lưu dòng rớt đồ';
+        if (cancelEditBtn) cancelEditBtn.hidden = true;
+        dropForm.reset();
+        const searchEl = document.getElementById('d-item-search');
+        if (searchEl) searchEl.value = '';
+        if (optWrap) optWrap.innerHTML = '';
+    };
+    if (cancelEditBtn) cancelEditBtn.addEventListener('click', resetDropForm);
+
+    editorRoot.addEventListener('click', e => {
+        const editBtn = e.target.closest('.js-edit-drop');
+        if (!editBtn || !dropForm) return;
+        try {
+            const d = JSON.parse(editBtn.dataset.drop || '{}');
+            dropForm.action = d.update_url;
+            if (dropTitle) dropTitle.textContent = `Sửa dòng drop #${d.id}`;
+            if (dropSubmit) dropSubmit.textContent = 'Cập nhật dòng drop';
+            if (cancelEditBtn) cancelEditBtn.hidden = false;
+
+            const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+            setVal('d-group', d.group_code || 'FREE');
+            setVal('d-item-id', d.item_id ?? '');
+            setVal('d-item-search', d.item_id ? `#${d.item_id} ${d.item_name || ''}`.trim() : '');
+            setVal('d-rate', d.rate_pct ?? '100.00');
+            setVal('d-qmin', d.quantity_min ?? 1);
+            setVal('d-qmax', d.quantity_max ?? 1);
+            setVal('d-count', d.drop_count ?? 1);
+            setVal('d-owner', d.owner_only ?? 1);
+            setVal('d-note', d.note || '');
+
+            if (optWrap) {
+                optWrap.innerHTML = '';
+                (d.options || []).forEach(op => {
+                    if (Array.isArray(op) && op.length >= 1) {
+                        const oid = op[0];
+                        const omin = op[1] ?? 0;
+                        const omax = op[2] ?? omin;
+                        const orate = op[3] ?? 100;
+                        appendOptRow(oid, omin, omax, orate);
+                    }
+                });
+            }
+            dropForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (err) {
+            console.error(err);
+        }
+    });
 
     // Item autocomplete in Drops tab
     const itemSearchInput = document.getElementById('d-item-search');

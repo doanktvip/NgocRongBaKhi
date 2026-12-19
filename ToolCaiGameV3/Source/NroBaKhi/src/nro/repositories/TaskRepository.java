@@ -23,7 +23,7 @@ import nro.utils.Logger;
 
 /**
  * Repository phụ trách truy vấn dữ liệu các bảng nhiệm vụ & danh hiệu:
- * planet_terms, task_main_template_new, task_sub_template_new, task_reward_new,
+ * planet_terms, task_main_template, task_sub_template, task_reward,
  * side_task_template, clan_task_template, task_badges_template (id_item -> item_template),
  * task_kol_template, achievement_template.
  *
@@ -183,12 +183,12 @@ public class TaskRepository implements ITaskRepository {
     }
 
     /**
-     * Nạp phần thưởng nhiệm vụ chính (task_reward_new: POWER, POTENTIAL, GOLD, GEM, RUBY)
+     * Nạp phần thưởng nhiệm vụ chính (task_reward: POWER, POTENTIAL, GOLD, GEM, RUBY)
      */
     private Map<Integer, List<TaskReward>> loadMainTaskRewards(Connection con) throws SQLException {
         Map<Integer, List<TaskReward>> rewardMap = new HashMap<>();
         String sql = "SELECT task_main_id, reward_type, amount "
-                + "FROM task_reward_new "
+                + "FROM task_reward "
                 + "ORDER BY task_main_id ASC, FIELD(reward_type, 'POWER', 'POTENTIAL', 'GOLD', 'GEM', 'RUBY') ASC, id ASC";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -206,15 +206,15 @@ public class TaskRepository implements ITaskRepository {
 
     /**
      * Nạp chuỗi nhiệm vụ chính tuyến từ bộ bảng mới:
-     * task_main_template_new + task_sub_template_new + task_reward_new
+     * task_main_template + task_sub_template + task_reward
      */
     public void loadMainTasks(Connection con) throws SQLException {
         Map<Integer, List<TaskReward>> rewardsByMain = loadMainTaskRewards(con);
 
         String sql = "SELECT m.id, m.code, m.name, m.detail, m.is_active, "
                 + "s.step, s.name AS sub_name, s.notify, s.objective_type, s.max_count, s.by_planet "
-                + "FROM task_main_template_new m "
-                + "LEFT JOIN task_sub_template_new s ON m.id = s.task_main_id "
+                + "FROM task_main_template m "
+                + "LEFT JOIN task_sub_template s ON m.id = s.task_main_id "
                 + "WHERE m.is_active = 1 "
                 + "ORDER BY m.id ASC, s.step ASC";
 

@@ -226,11 +226,7 @@ class RankingRepository
         return (new FileCache())->remember('ranking:task_order_map', 86400, static function (): array {
             try {
                 $pdo = Database::getInstance();
-                try {
-                    $stmt = $pdo->query('SELECT id, next_task_id FROM task_main_template ORDER BY id ASC');
-                } catch (Throwable) {
-                    $stmt = $pdo->query('SELECT id, NULL AS next_task_id FROM task_main_template ORDER BY id ASC');
-                }
+                $stmt = $pdo->query('SELECT id FROM task_main_template ORDER BY id ASC');
                 $rows = $stmt ? ($stmt->fetchAll() ?: []) : [];
                 if (empty($rows)) {
                     return [];
@@ -238,8 +234,7 @@ class RankingRepository
 
                 $nextById = [];
                 foreach ($rows as $r) {
-                    $id = (int) $r['id'];
-                    $nextById[$id] = $r['next_task_id'] !== null ? (int) $r['next_task_id'] : null;
+                    $nextById[(int) $r['id']] = null;
                 }
 
                 $orderMap = [];
@@ -317,11 +312,11 @@ class RankingRepository
         return (new FileCache())->remember('ranking:task_main_map', 86400, static function (): array {
             try {
                 $pdo = Database::getInstance();
-                $stmt = $pdo->query('SELECT id, NAME FROM task_main_template');
+                $stmt = $pdo->query('SELECT id, name FROM task_main_template');
                 $rows = $stmt ? ($stmt->fetchAll() ?: []) : [];
                 $map = [];
                 foreach ($rows as $r) {
-                    $map[(int) $r['id']] = (string) $r['NAME'];
+                    $map[(int) $r['id']] = (string) $r['name'];
                 }
                 return $map;
             } catch (Throwable) {

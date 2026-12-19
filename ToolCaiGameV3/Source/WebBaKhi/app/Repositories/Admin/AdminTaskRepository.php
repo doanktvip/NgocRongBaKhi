@@ -65,7 +65,7 @@ class AdminTaskRepository
         }
 
         $sql = 'SELECT id, code, name, detail, is_active, created_at, updated_at
-                FROM task_main_template_new';
+                FROM task_main_template';
         if (!empty($conditions)) {
             $sql .= ' WHERE ' . implode(' AND ', $conditions);
         }
@@ -81,7 +81,7 @@ class AdminTaskRepository
 
         $subStmt = $pdo->query(
             'SELECT id, task_main_id, step, name, notify, objective_type, max_count, by_planet
-             FROM task_sub_template_new
+             FROM task_sub_template
              ORDER BY task_main_id ASC, step ASC, id ASC'
         );
         $subsByMain = [];
@@ -91,7 +91,7 @@ class AdminTaskRepository
 
         $rewardStmt = $pdo->query(
             "SELECT id, task_main_id, reward_type, amount
-             FROM task_reward_new
+             FROM task_reward
              ORDER BY task_main_id ASC, FIELD(reward_type, 'POWER', 'POTENTIAL', 'GOLD', 'GEM', 'RUBY') ASC, id ASC"
         );
         $rewardsByMain = [];
@@ -118,7 +118,7 @@ class AdminTaskRepository
     public static function mainExists(int $id): bool
     {
         $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('SELECT 1 FROM task_main_template_new WHERE id = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT 1 FROM task_main_template WHERE id = ? LIMIT 1');
         $stmt->execute([$id]);
         return (bool) $stmt->fetchColumn();
     }
@@ -127,10 +127,10 @@ class AdminTaskRepository
     {
         $pdo = Database::getInstance();
         if ($excludeId !== null) {
-            $stmt = $pdo->prepare('SELECT 1 FROM task_main_template_new WHERE code = ? AND id <> ? LIMIT 1');
+            $stmt = $pdo->prepare('SELECT 1 FROM task_main_template WHERE code = ? AND id <> ? LIMIT 1');
             $stmt->execute([$code, $excludeId]);
         } else {
-            $stmt = $pdo->prepare('SELECT 1 FROM task_main_template_new WHERE code = ? LIMIT 1');
+            $stmt = $pdo->prepare('SELECT 1 FROM task_main_template WHERE code = ? LIMIT 1');
             $stmt->execute([$code]);
         }
         return (bool) $stmt->fetchColumn();
@@ -139,7 +139,7 @@ class AdminTaskRepository
     public static function nextMainId(): int
     {
         $pdo = Database::getInstance();
-        return (int) $pdo->query('SELECT COALESCE(MAX(id), -1) + 1 FROM task_main_template_new')->fetchColumn();
+        return (int) $pdo->query('SELECT COALESCE(MAX(id), -1) + 1 FROM task_main_template')->fetchColumn();
     }
 
     /**
@@ -157,7 +157,7 @@ class AdminTaskRepository
         $pdo->beginTransaction();
         try {
             $stmt = $pdo->prepare(
-                'INSERT INTO task_main_template_new (id, code, name, detail, is_active)
+                'INSERT INTO task_main_template (id, code, name, detail, is_active)
                  VALUES (?, ?, ?, ?, ?)'
             );
             $stmt->bindValue(1, $id, PDO::PARAM_INT);
@@ -193,7 +193,7 @@ class AdminTaskRepository
         $pdo->beginTransaction();
         try {
             $stmt = $pdo->prepare(
-                'UPDATE task_main_template_new
+                'UPDATE task_main_template
                  SET code = ?, name = ?, detail = ?, is_active = ?
                  WHERE id = ?'
             );
@@ -222,9 +222,9 @@ class AdminTaskRepository
         $pdo->beginTransaction();
         try {
             // FK ON DELETE CASCADE cũng tự xóa sub & reward, vẫn xóa tường minh để an toàn mọi cấu hình
-            $pdo->prepare('DELETE FROM task_sub_template_new WHERE task_main_id = ?')->execute([$id]);
-            $pdo->prepare('DELETE FROM task_reward_new WHERE task_main_id = ?')->execute([$id]);
-            $del = $pdo->prepare('DELETE FROM task_main_template_new WHERE id = ?');
+            $pdo->prepare('DELETE FROM task_sub_template WHERE task_main_id = ?')->execute([$id]);
+            $pdo->prepare('DELETE FROM task_reward WHERE task_main_id = ?')->execute([$id]);
+            $del = $pdo->prepare('DELETE FROM task_main_template WHERE id = ?');
             $del->execute([$id]);
             $deleted = $del->rowCount() > 0;
             $pdo->commit();
@@ -245,9 +245,9 @@ class AdminTaskRepository
      */
     private static function syncRewardsInternal(PDO $pdo, int $mainId, array $rewards): void
     {
-        $pdo->prepare('DELETE FROM task_reward_new WHERE task_main_id = ?')->execute([$mainId]);
+        $pdo->prepare('DELETE FROM task_reward WHERE task_main_id = ?')->execute([$mainId]);
         $ins = $pdo->prepare(
-            'INSERT INTO task_reward_new (task_main_id, reward_type, amount) VALUES (?, ?, ?)'
+            'INSERT INTO task_reward (task_main_id, reward_type, amount) VALUES (?, ?, ?)'
         );
         foreach (self::REWARD_TYPES as $type) {
             $amount = max(0, (int) ($rewards[$type] ?? 0));
@@ -258,7 +258,7 @@ class AdminTaskRepository
     public static function findSubById(int $id): ?array
     {
         $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('SELECT * FROM task_sub_template_new WHERE id = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT * FROM task_sub_template WHERE id = ? LIMIT 1');
         $stmt->execute([$id]);
         $row = $stmt->fetch();
         return $row ?: null;
@@ -269,12 +269,12 @@ class AdminTaskRepository
         $pdo = Database::getInstance();
         if ($excludeSubId !== null) {
             $stmt = $pdo->prepare(
-                'SELECT 1 FROM task_sub_template_new WHERE task_main_id = ? AND step = ? AND id <> ? LIMIT 1'
+                'SELECT 1 FROM task_sub_template WHERE task_main_id = ? AND step = ? AND id <> ? LIMIT 1'
             );
             $stmt->execute([$mainId, $step, $excludeSubId]);
         } else {
             $stmt = $pdo->prepare(
-                'SELECT 1 FROM task_sub_template_new WHERE task_main_id = ? AND step = ? LIMIT 1'
+                'SELECT 1 FROM task_sub_template WHERE task_main_id = ? AND step = ? LIMIT 1'
             );
             $stmt->execute([$mainId, $step]);
         }
@@ -284,7 +284,7 @@ class AdminTaskRepository
     public static function nextSubStep(int $mainId): int
     {
         $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('SELECT COALESCE(MAX(step), -1) + 1 FROM task_sub_template_new WHERE task_main_id = ?');
+        $stmt = $pdo->prepare('SELECT COALESCE(MAX(step), -1) + 1 FROM task_sub_template WHERE task_main_id = ?');
         $stmt->execute([$mainId]);
         return (int) $stmt->fetchColumn();
     }
@@ -300,7 +300,7 @@ class AdminTaskRepository
     ): int {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
-            'INSERT INTO task_sub_template_new (task_main_id, step, name, notify, objective_type, max_count, by_planet)
+            'INSERT INTO task_sub_template (task_main_id, step, name, notify, objective_type, max_count, by_planet)
              VALUES (?, ?, ?, ?, ?, ?, ?)'
         );
         $stmt->bindValue(1, $mainId, PDO::PARAM_INT);
@@ -331,7 +331,7 @@ class AdminTaskRepository
     ): bool {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
-            'UPDATE task_sub_template_new
+            'UPDATE task_sub_template
              SET step = ?, name = ?, notify = ?, objective_type = ?, max_count = ?, by_planet = ?
              WHERE id = ?'
         );
@@ -354,7 +354,7 @@ class AdminTaskRepository
     public static function deleteSub(int $subId): bool
     {
         $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('DELETE FROM task_sub_template_new WHERE id = ?');
+        $stmt = $pdo->prepare('DELETE FROM task_sub_template WHERE id = ?');
         $stmt->execute([$subId]);
         $deleted = $stmt->rowCount() > 0;
         if ($deleted) {
@@ -372,7 +372,7 @@ class AdminTaskRepository
         $mainId = (int) $current['task_main_id'];
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
-            'SELECT id, step FROM task_sub_template_new WHERE task_main_id = ? ORDER BY step ASC, id ASC'
+            'SELECT id, step FROM task_sub_template WHERE task_main_id = ? ORDER BY step ASC, id ASC'
         );
         $stmt->execute([$mainId]);
         $rows = $stmt->fetchAll() ?: [];
@@ -400,7 +400,7 @@ class AdminTaskRepository
         $pdo->beginTransaction();
         try {
             // Đẩy tạm lên dải step lớn (SMALLINT UNSIGNED <= 65535) để tránh đụng UNIQUE KEY (task_main_id, step)
-            $upd = $pdo->prepare('UPDATE task_sub_template_new SET step = ? WHERE id = ?');
+            $upd = $pdo->prepare('UPDATE task_sub_template SET step = ? WHERE id = ?');
             foreach ($rows as $newStep => $r) {
                 $upd->execute([60000 + $newStep, (int) $r['id']]);
             }

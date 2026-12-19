@@ -61,6 +61,68 @@ class AdminBossRepository
         2 => 'Xayda',
     ];
 
+
+    /**
+     * Phân trang danh sách boss để tránh tải 151+ dòng và thumbnail cùng lúc.
+     * @return array{items: array<int, array<string, mixed>>, total: int}
+     */
+    public static function paginate(int $page, int $perPage = 20, string $keyword = '', string $group = 'all', string $status = 'all'): array
+    {
+        $pdo = Database::getInstance();
+        $page = max(1, $page);
+        $perPage = max(1, min(100, $perPage));
+        $conditions = [];
+        $params = [];
+
+        $keyword = trim($keyword);
+        if ($keyword !== '') {
+            $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $keyword);
+            $like = '%' . $escaped . '%';
+            if (preg_match('/^-?\d+$/', $keyword)) {
+                $conditions[] = "(b.id = ? OR b.code LIKE ? ESCAPE '!' OR b.name LIKE ? ESCAPE '!')";
+                $params[] = (int) $keyword;
+                $params[] = $like;
+                $params[] = $like;
+            } else {
+                $conditions[] = "(b.code LIKE ? ESCAPE '!' OR b.name LIKE ? ESCAPE '!')";
+                $params[] = $like;
+                $params[] = $like;
+            }
+        }
+
+        if ($group !== 'all' && $group !== '') {
+            $conditions[] = 'b.boss_group = ?';
+            $params[] = strtoupper($group);
+        }
+
+        if ($status === 'active') {
+            $conditions[] = 'b.is_active = 1';
+        } elseif ($status === 'inactive') {
+            $conditions[] = 'b.is_active = 0';
+        }
+
+        $where = $conditions ? 'WHERE ' . implode(' AND ', $conditions) : '';
+
+        $countStmt = $pdo->prepare("SELECT COUNT(*) FROM boss_template b {$where}");
+        $countStmt->execute($params);
+        $total = (int) $countStmt->fetchColumn();
+
+        $offset = ($page - 1) * $perPage;
+        $sql = "SELECT b.*,
+                       (SELECT COUNT(*) FROM boss_drop_template d WHERE d.boss_id = b.id) AS drop_count
+                FROM boss_template b
+                {$where}
+                ORDER BY b.id DESC
+                LIMIT {$perPage} OFFSET {$offset}";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+        return [
+            'items' => $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [],
+            'total' => $total,
+        ];
+    }
+
     /**
      * @return array<int, array<string, mixed>>
      */
@@ -396,5 +458,41 @@ class AdminBossRepository
         } catch (\Throwable) {
             return [];
         }
+    }
+
+    /**
+     * Danh sách tên kỹ năng từ `skill_template`, kèm 3 skill riêng của boss (27..29) nếu DB chưa có.
+     * @return array<int, array{id: int, name: string}>
+     */
+    public static function listSkillTemplates(): array
+    {
+        $map = [];
+        try {
+            $pdo = Database::getInstance();
+            $stmt = $pdo->query('SELECT DISTINCT id, name FROM skill_template ORDER BY id ASC');
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
+                $id = (int) $row['id'];
+                if (!isset($map[$id])) {
+                    $map[$id] = (string) $row['name'];
+                }
+            }
+        } catch (\Throwable) {
+        }
+        $bossOnly = [
+            27 => 'Nuốt chửng (Boss)',
+            28 => 'Đá độn thổ (Boss)',
+            29 => 'Death Beam (Boss)',
+        ];
+        foreach ($bossOnly as $id => $label) {
+            if (!isset($map[$id])) {
+                $map[$id] = $label;
+            }
+        }
+        ksort($map);
+        $out = [];
+        foreach ($map as $id => $name) {
+            $out[] = ['id' => $id, 'name' => $name];
+        }
+        return $out;
     }
 }

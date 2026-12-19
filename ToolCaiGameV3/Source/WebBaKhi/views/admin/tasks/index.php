@@ -11,8 +11,8 @@ $rewardLabels = [
     'POWER'     => 'Sức mạnh',
     'POTENTIAL' => 'Tiềm năng',
     'GOLD'      => 'Vàng',
-    'GEM'       => 'Ngọc xanh (GEM)',
-    'RUBY'      => 'Hồng ngọc (RUBY)',
+    'GEM'       => 'Ngọc xanh',
+    'RUBY'      => 'Hồng ngọc',
 ];
 
 $rewardShort = [
@@ -251,7 +251,7 @@ $rewardShort = [
             </div>
 
             <div class="form-group">
-                <label class="form-label">Phần thưởng (task_reward_new)</label>
+                <label class="form-label">Phần thưởng (task_reward)</label>
                 <div class="grid grid--2" style="gap: 10px;">
                     <?php foreach ($rewardTypes as $rType): ?>
                         <div>

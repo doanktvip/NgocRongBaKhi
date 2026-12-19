@@ -13,7 +13,7 @@ $iconBase   = url('/admin/items/icon/x2/');
 ?>
 
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap;">
-    <a href="<?= url('/admin/bosses') ?>" class="btn btn--ghost">&larr; Danh sách Boss</a>
+    <a href="<?= e(url($returnUrl ?? '/admin/bosses')) ?>" class="btn btn--ghost">&larr; Danh sách Boss</a>
     <div style="display:flex;gap:8px;">
         <button type="button" class="btn <?= $activeTab === 'stats' ? 'btn--primary' : 'btn--ghost' ?>" data-boss-tab="stats">1. Thông tin &amp; Chỉ số</button>
         <button type="button" class="btn <?= $activeTab === 'visual' ? 'btn--primary' : 'btn--ghost' ?>" data-boss-tab="visual">2. Part / Map / Skill / Thoại</button>
@@ -34,6 +34,7 @@ $iconBase   = url('/admin/items/icon/x2/');
         <form id="boss-main-form" method="POST" action="<?= e($formAction) ?>">
             <?= \App\Core\Csrf::field() ?>
             <input type="hidden" name="_tab" id="boss-active-tab-input" value="<?= e($activeTab) ?>">
+            <input type="hidden" name="return_url" value="<?= e($returnUrl ?? '/admin/bosses') ?>">
 
             <!-- TAB 1: THÔNG TIN & CHỈ SỐ -->
             <div class="admin-card" data-boss-pane="stats" <?= $activeTab !== 'stats' ? 'hidden' : '' ?>>
@@ -192,7 +193,14 @@ $iconBase   = url('/admin/items/icon/x2/');
                     <?php if (empty($skills)): $skills = [[0, 7]]; endif; ?>
                     <?php foreach ($skills as $sk): ?>
                         <div class="skill-row" style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;">
-                            <input class="form-input" type="number" name="skill_id[]" value="<?= (int) ($sk[0] ?? 0) ?>" placeholder="Skill ID">
+                            <select class="form-input" name="skill_id[]" required>
+                                <?php $skId = (int) ($sk[0] ?? 0); ?>
+                                <?php foreach ($skillTemplates ?? [] as $st): ?>
+                                    <option value="<?= (int) $st['id'] ?>" <?= $skId === (int) $st['id'] ? 'selected' : '' ?>>
+                                        #<?= (int) $st['id'] ?> — <?= e($st['name']) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
                             <input class="form-input" type="number" name="skill_level[]" value="<?= (int) ($sk[1] ?? 1) ?>" placeholder="Level">
                             <input class="form-input" type="number" name="skill_cd[]" value="<?= isset($sk[2]) ? (int) $sk[2] : '' ?>" placeholder="Cooldown ms (bỏ trống = mặc định)">
                             <button type="button" class="btn btn--danger js-remove-row">&times;</button>
@@ -249,10 +257,10 @@ $iconBase   = url('/admin/items/icon/x2/');
                             <th>Vật phẩm</th>
                             <th>SL / Đống</th>
                             <th>Tỷ lệ</th>
-                            <th>Option [id,min,max]</th>
+                            <th>Option [id,min,max,rate%]</th>
                             <th>Quyền nhặt</th>
                             <th style="text-align:center;">Bật</th>
-                            <th style="text-align:right;">Xóa</th>
+                            <th style="text-align:right;white-space:nowrap;">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -291,14 +299,32 @@ $iconBase   = url('/admin/items/icon/x2/');
                             <td style="text-align:center;">
                                 <form method="POST" action="<?= url('/admin/bosses/drops/' . (int) $d['id'] . '/toggle') ?>" style="display:inline;">
                                     <?= \App\Core\Csrf::field() ?>
+                                    <input type="hidden" name="return_url" value="<?= e($returnUrl ?? '/admin/bosses') ?>">
                                     <button type="submit" class="badge <?= $dActive ? 'badge--green' : 'badge--orange' ?>" style="border:0;cursor:pointer;">
                                         <?= $dActive ? 'Bật' : 'Tắt' ?>
                                     </button>
                                 </form>
                             </td>
-                            <td style="text-align:right;">
-                                <form method="POST" action="<?= url('/admin/bosses/drops/' . (int) $d['id'] . '/delete') ?>" style="display:inline;" onsubmit="return confirm('Xóa dòng drop #<?= (int) $d['id'] ?>?');">
+                            <td style="text-align:right;white-space:nowrap;">
+                                <button type="button" class="btn btn--primary js-edit-drop" style="padding:3px 9px;font-size:.82em;"
+                                        data-drop="<?= e(json_encode([
+                                            'id'           => (int) $d['id'],
+                                            'update_url'   => url('/admin/bosses/drops/' . (int) $d['id'] . '/update'),
+                                            'group_code'   => (string) $d['group_code'],
+                                            'item_id'      => (int) $d['item_id'],
+                                            'item_name'    => (string) ($d['item_name'] ?? ''),
+                                            'quantity_min' => (int) $d['quantity_min'],
+                                            'quantity_max' => (int) $d['quantity_max'],
+                                            'drop_count'   => (int) $d['drop_count'],
+                                            'rate_pct'     => (string) $d['rate_pct'],
+                                            'owner_only'   => (int) $d['owner_only'],
+                                            'note'         => (string) ($d['note'] ?? ''),
+                                            'is_active'    => (int) $d['is_active'],
+                                            'options'      => json_decode((string) ($d['options_json'] ?? '[]'), true) ?: [],
+                                        ], JSON_UNESCAPED_UNICODE)) ?>">Sửa</button>
+                                <form method="POST" action="<?= url('/admin/bosses/drops/' . (int) $d['id'] . '/delete') ?>" style="display:inline;" data-boss-confirm="Xóa dòng drop #<?= (int) $d['id'] ?>?" data-boss-confirm-title="Xác nhận xóa dòng drop">
                                     <?= \App\Core\Csrf::field() ?>
+                                    <input type="hidden" name="return_url" value="<?= e($returnUrl ?? '/admin/bosses') ?>">
                                     <button type="submit" class="btn btn--danger" style="padding:3px 9px;font-size:.82em;">Xóa</button>
                                 </form>
                             </td>
@@ -308,10 +334,17 @@ $iconBase   = url('/admin/items/icon/x2/');
                 </table>
             </div>
 
-            <!-- Form thêm dòng drop mới -->
-            <form method="POST" action="<?= url('/admin/bosses/' . (int) $boss['id'] . '/drops') ?>" style="border-top:1px solid rgba(255,255,255,.1);padding-top:14px;">
+            <!-- Form thêm / sửa dòng drop -->
+            <form id="boss-drop-form" method="POST"
+                  action="<?= url('/admin/bosses/' . (int) $boss['id'] . '/drops') ?>"
+                  data-create-url="<?= e(url('/admin/bosses/' . (int) $boss['id'] . '/drops')) ?>"
+                  style="border-top:1px solid rgba(255,255,255,.1);padding-top:14px;">
                 <?= \App\Core\Csrf::field() ?>
-                <h4 style="margin-top:0;">+ Thêm dòng vật phẩm rớt</h4>
+                <input type="hidden" name="return_url" value="<?= e($returnUrl ?? '/admin/bosses') ?>">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
+                    <h4 id="drop-form-title" style="margin:0;">+ Thêm dòng vật phẩm rớt</h4>
+                    <button type="button" id="btn-cancel-edit-drop" class="btn btn--ghost" hidden style="padding:3px 10px;font-size:.82em;">Hủy sửa</button>
+                </div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
                     <div>
                         <label class="form-label" for="d-group">Nhóm (`group_code`)</label>
@@ -356,13 +389,13 @@ $iconBase   = url('/admin/items/icon/x2/');
                 </div>
 
                 <div style="margin-top:12px;">
-                    <label class="form-label">Option gắn thêm (không bắt buộc — <code>[option_id, min, max]</code>)</label>
+                    <label class="form-label">Option gắn thêm (không bắt buộc — <code>[option_id, min, max, rate%]</code> · để trống hoặc 100 = chắc chắn có)</label>
                     <div id="opt-rows-wrap" style="display:flex;flex-direction:column;gap:6px;margin-bottom:6px;"></div>
                     <button type="button" class="btn btn--ghost" id="btn-add-opt">+ Thêm option</button>
                 </div>
 
                 <div style="margin-top:14px;text-align:right;">
-                    <button type="submit" class="btn btn--primary">+ Lưu dòng rớt đồ</button>
+                    <button type="submit" id="drop-form-submit" class="btn btn--primary">+ Lưu dòng rớt đồ</button>
                 </div>
             </form>
         </div>
@@ -386,3 +419,8 @@ $iconBase   = url('/admin/items/icon/x2/');
         <div id="boss-part-caption" style="font-size:.82em;opacity:.75;">Head / Body / Leg</div>
     </aside>
 </div>
+
+<script type="application/json" id="boss-form-options-data"><?= json_encode([
+    'skills'  => $skillTemplates ?? [],
+    'options' => $optionTemplates ?? [],
+], JSON_UNESCAPED_UNICODE) ?></script>
