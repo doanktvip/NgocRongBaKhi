@@ -15,6 +15,8 @@ use App\Controllers\Admin\AdminSettingsController;
 use App\Controllers\Admin\AdminBossController;
 use App\Controllers\Admin\AdminTaskController;
 use App\Controllers\Admin\AdminTransferController;
+use App\Controllers\Admin\AdminNpcController;
+use App\Controllers\Admin\AdminShopController;
 use App\Controllers\AuthController;
 use App\Controllers\DownloadController;
 use App\Controllers\ForumController;
@@ -157,6 +159,39 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::post('/items/{id}/options/{optId}/update', [ItemOptionController::class, 'updateOption'], [RateLimitMiddleware::sensitive()]);
     Router::post('/items/{id}/options/{optId}/delete', [ItemOptionController::class, 'deleteOption'], [RateLimitMiddleware::sensitive()]);
     Router::get('/item-options', [ItemOptionController::class, 'optionTemplates']);
+
+    // Quản lý NPC
+    Router::get('/npcs', [AdminNpcController::class, 'index']);
+    Router::get('/npcs/create', [AdminNpcController::class, 'create']);
+    Router::post('/npcs', [AdminNpcController::class, 'store'], [RateLimitMiddleware::sensitive()]);
+    Router::get('/npcs/{id}/edit', [AdminNpcController::class, 'edit']);
+    Router::post('/npcs/{id}/update', [AdminNpcController::class, 'update'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/npcs/{id}/delete', [AdminNpcController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
+
+    // Quản lý Shop (để route tĩnh trước {id})
+    Router::get('/shops', [AdminShopController::class, 'index']);
+    Router::post('/shops', [AdminShopController::class, 'storeShop'], [RateLimitMiddleware::sensitive()]);
+    Router::get('/shops/items/search', [AdminShopController::class, 'searchItems']);
+    Router::get('/shops/items/base-options/{tempId}', [AdminShopController::class, 'baseOptions']);
+    Router::get('/shops/{id}', [AdminShopController::class, 'show']);
+    Router::post('/shops/{id}/update', [AdminShopController::class, 'updateShop'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/shops/{id}/toggle', [AdminShopController::class, 'toggleShop'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/shops/{id}/delete', [AdminShopController::class, 'deleteShop'], [RateLimitMiddleware::sensitive()]);
+
+    // Tab trong Shop
+    Router::post('/shops/{shopId}/tabs', [AdminShopController::class, 'storeTab'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/shops/tabs/{tabId}/update', [AdminShopController::class, 'updateTab'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/shops/tabs/{tabId}/toggle', [AdminShopController::class, 'toggleTab'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/shops/tabs/{tabId}/move', [AdminShopController::class, 'moveTab'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/shops/tabs/{tabId}/delete', [AdminShopController::class, 'deleteTab'], [RateLimitMiddleware::sensitive()]);
+
+    // Vật phẩm trong Tab Shop
+    Router::post('/shops/tabs/{tabId}/items', [AdminShopController::class, 'storeItem'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/shops/items/{itemId}/update', [AdminShopController::class, 'updateItem'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/shops/items/{itemId}/toggle-sell', [AdminShopController::class, 'toggleItemSell'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/shops/items/{itemId}/toggle-new', [AdminShopController::class, 'toggleItemNew'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/shops/items/{itemId}/move', [AdminShopController::class, 'moveItem'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/shops/items/{itemId}/delete', [AdminShopController::class, 'deleteItem'], [RateLimitMiddleware::sensitive()]);
 
     Router::get('/tasks', [AdminTaskController::class, 'index']);
     Router::post('/tasks/main', [AdminTaskController::class, 'storeMain'], [RateLimitMiddleware::sensitive()]);

@@ -1,0 +1,212 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers\Admin;
+
+use App\Core\Controller;
+use App\Core\Flash;
+use App\Core\Logger;
+use App\Core\Paginator;
+use App\Core\Request;
+use App\Repositories\Admin\AdminNpcRepository;
+use App\Services\GameServerBridge;
+
+class AdminNpcController extends Controller
+{
+    public function index(): void
+    {
+        $page    = max(1, (int) Request::query('page', 1));
+        $perPage = max(1, min(100, (int) Request::query('per_page', 20)));
+        $keyword = trim((string) Request::query('q', ''));
+
+        $data      = AdminNpcRepository::paginate($page, $perPage, $keyword);
+        $paginator = new Paginator($data['total'], $page, $perPage);
+
+        $this->view('admin/npcs/index', [
+            'title'     => 'Quản lý NPC',
+            'scripts'   => ['js/pages/admin-npcs-shops.js'],
+            'npcs'      => $data['items'],
+            'total'     => $data['total'],
+            'paginator' => $paginator,
+            'perPage'   => $perPage,
+            'keyword'   => $keyword,
+        ], 'layouts/admin');
+    }
+
+    private function sanitizeReturnUrl(?string $raw): string
+    {
+        $raw = trim((string) $raw);
+        if ($raw === '' || str_starts_with($raw, '//')) {
+            return '/admin/npcs';
+        }
+        $parts = parse_url($raw);
+        if (!is_array($parts) || isset($parts['scheme']) || isset($parts['host']) || ($parts['path'] ?? '') !== '/admin/npcs') {
+            return '/admin/npcs';
+        }
+        return '/admin/npcs' . (isset($parts['query']) && $parts['query'] !== '' ? '?' . $parts['query'] : '');
+    }
+
+    private function appendReturnUrl(string $target, string $returnUrl): string
+    {
+        if ($returnUrl === '/admin/npcs') {
+            return $target;
+        }
+        $sep = str_contains($target, '?') ? '&' : '?';
+        return $target . $sep . 'return_url=' . rawurlencode($returnUrl);
+    }
+
+    public function create(): void
+    {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::query('return_url', '/admin/npcs'));
+        $npc = [
+            'id'     => AdminNpcRepository::nextId(),
+            'name'   => '',
+            'head'   => 0,
+            'body'   => 1,
+            'leg'    => 2,
+            'avatar' => 0,
+        ];
+        $this->renderForm($npc, true, $returnUrl);
+    }
+
+    public function store(): void
+    {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::post('return_url', '/admin/npcs'));
+        $idRaw = trim((string) Request::post('id', ''));
+        if (!preg_match('/^\d+$/', $idRaw)) {
+            Flash::error('ID NPC phải là số nguyên >= 0.');
+            $this->redirect($this->appendReturnUrl('/admin/npcs/create', $returnUrl));
+            return;
+        }
+        $id = (int) $idRaw;
+        if (AdminNpcRepository::exists($id)) {
+            Flash::error("NPC ID #{$id} đã tồn tại.");
+            $this->redirect($this->appendReturnUrl('/admin/npcs/create', $returnUrl));
+            return;
+        }
+        $parsed = $this->readNpcFromPost();
+        if (isset($parsed['error'])) {
+            Flash::error($parsed['error']);
+            $this->redirect($this->appendReturnUrl('/admin/npcs/create', $returnUrl));
+            return;
+        }
+
+        AdminNpcRepository::create(['id' => $id] + $parsed['data']);
+        Logger::info('Admin tạo NPC mới', ['id' => $id, 'name' => $parsed['data']['name'], 'admin' => auth()['username'] ?? '']);
+        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/npcs');
+        Flash::success("Đã tạo NPC #{$id} ({$parsed['data']['name']}). (" . $sync['message'] . ')');
+        $this->redirect($this->appendReturnUrl('/admin/npcs/' . $id . '/edit', $returnUrl));
+    }
+
+    public function edit(string $id): void
+    {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::query('return_url', '/admin/npcs'));
+        if (!preg_match('/^\d+$/', $id)) {
+            Flash::error('ID NPC không hợp lệ.');
+            $this->redirect($returnUrl);
+            return;
+        }
+        $npc = AdminNpcRepository::findById((int) $id);
+        if ($npc === null) {
+            Flash::error("Không tìm thấy NPC #{$id}.");
+            $this->redirect($returnUrl);
+            return;
+        }
+        $this->renderForm($npc, false, $returnUrl);
+    }
+
+    public function update(string $id): void
+    {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::post('return_url', '/admin/npcs'));
+        if (!preg_match('/^\d+$/', $id)) {
+            Flash::error('ID NPC không hợp lệ.');
+            $this->redirect($returnUrl);
+            return;
+        }
+        $npcId = (int) $id;
+        if (!AdminNpcRepository::exists($npcId)) {
+            Flash::error("Không tìm thấy NPC #{$npcId}.");
+            $this->redirect($returnUrl);
+            return;
+        }
+        $tab = trim((string) Request::post('_tab', 'info'));
+        $parsed = $this->readNpcFromPost();
+        if (isset($parsed['error'])) {
+            Flash::error($parsed['error']);
+            $this->redirect($this->appendReturnUrl('/admin/npcs/' . $npcId . '/edit?tab=' . urlencode($tab), $returnUrl));
+            return;
+        }
+
+        AdminNpcRepository::update($npcId, $parsed['data']);
+        Logger::info('Admin cập nhật NPC', ['id' => $npcId, 'name' => $parsed['data']['name'], 'admin' => auth()['username'] ?? '']);
+        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/npcs');
+        Flash::success("Đã cập nhật NPC #{$npcId} ({$parsed['data']['name']}). (" . $sync['message'] . ')');
+        $this->redirect($this->appendReturnUrl('/admin/npcs/' . $npcId . '/edit?tab=' . urlencode($tab), $returnUrl));
+    }
+
+    public function delete(string $id): void
+    {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::post('return_url', '/admin/npcs'));
+        if (!preg_match('/^\d+$/', $id)) {
+            Flash::error('ID NPC không hợp lệ.');
+            $this->redirect($returnUrl);
+            return;
+        }
+        $npcId = (int) $id;
+        if (!AdminNpcRepository::delete($npcId)) {
+            Flash::error("Không tìm thấy NPC #{$npcId} để xóa.");
+            $this->redirect($returnUrl);
+            return;
+        }
+        Logger::info('Admin xóa NPC', ['id' => $npcId, 'admin' => auth()['username'] ?? '']);
+        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/npcs');
+        Flash::success("Đã xóa NPC #{$npcId}. (" . $sync['message'] . ')');
+        $this->redirect($returnUrl);
+    }
+
+    /**
+     * @param array<string, mixed> $npc
+     */
+    private function renderForm(array $npc, bool $isCreate, string $returnUrl): void
+    {
+        $tabRaw = (string) Request::query('tab', 'info');
+        $activeTab = in_array($tabRaw, ['info', 'maps', 'shops'], true) ? $tabRaw : 'info';
+        if ($isCreate && $activeTab !== 'info') {
+            $activeTab = 'info';
+        }
+        $npcId = (int) $npc['id'];
+
+        $this->view('admin/npcs/form', [
+            'title'        => $isCreate ? 'Thêm NPC mới' : 'Sửa NPC: ' . $npc['name'],
+            'scripts'      => ['js/pages/admin-npcs-shops.js'],
+            'npc'          => $npc,
+            'isCreate'     => $isCreate,
+            'activeTab'    => $activeTab,
+            'returnUrl'    => $returnUrl,
+            'adjacentNpcs' => $isCreate ? ['prev' => null, 'next' => null] : AdminNpcRepository::getAdjacentNpcs($npcId),
+            'relatedMaps'  => $isCreate ? [] : AdminNpcRepository::listRelatedMaps($npcId),
+            'relatedShops' => $isCreate ? [] : AdminNpcRepository::listRelatedShops($npcId),
+        ], 'layouts/admin');
+    }
+
+    /**
+     * @return array{data?: array<string, mixed>, error?: string}
+     */
+    private function readNpcFromPost(): array
+    {
+        $name = trim((string) Request::post('name', ''));
+        if ($name === '' || mb_strlen($name) > 50) {
+            return ['error' => 'Tên NPC phải dài từ 1 đến 50 ký tự.'];
+        }
+        return [
+            'data' => [
+                'name'   => $name,
+                'head'   => (int) Request::post('head', -1),
+                'body'   => (int) Request::post('body', -1),
+                'leg'    => (int) Request::post('leg', -1),
+                'avatar' => max(0, (int) Request::post('avatar', 0)),
+            ],
+        ];
+    }
+}

@@ -1,0 +1,144 @@
+<?php
+$formAction   = $isCreate ? url('/admin/npcs') : url('/admin/npcs/' . (int) $npc['id'] . '/update');
+$partBase     = url('/admin/items/part-preview');
+$iconBase     = url('/admin/items/icon/x2/');
+$prevNpc      = $adjacentNpcs['prev'] ?? null;
+$nextNpc      = $adjacentNpcs['next'] ?? null;
+$navReturnAmp = ($returnUrl ?? '/admin/npcs') !== '/admin/npcs' ? '&return_url=' . rawurlencode((string) $returnUrl) : '';
+?>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <a href="<?= e(url($returnUrl ?? '/admin/npcs')) ?>" class="btn btn--ghost">&larr; Danh sách NPC</a>
+        <?php if (!$isCreate): ?>
+            <?php if ($prevNpc): ?>
+                <a class="btn btn--ghost js-ns-nav" data-base="/admin/npcs/<?= (int) $prevNpc['id'] ?>/edit" data-return-amp="<?= e($navReturnAmp) ?>"
+                   href="<?= e(url('/admin/npcs/' . (int) $prevNpc['id'] . '/edit?tab=' . urlencode($activeTab) . $navReturnAmp)) ?>"
+                   title="#<?= (int) $prevNpc['id'] ?> — <?= e($prevNpc['name']) ?>">&lsaquo; #<?= (int) $prevNpc['id'] ?></a>
+            <?php endif; ?>
+            <?php if ($nextNpc): ?>
+                <a class="btn btn--ghost js-ns-nav" data-base="/admin/npcs/<?= (int) $nextNpc['id'] ?>/edit" data-return-amp="<?= e($navReturnAmp) ?>"
+                   href="<?= e(url('/admin/npcs/' . (int) $nextNpc['id'] . '/edit?tab=' . urlencode($activeTab) . $navReturnAmp)) ?>"
+                   title="#<?= (int) $nextNpc['id'] ?> — <?= e($nextNpc['name']) ?>">#<?= (int) $nextNpc['id'] ?> &rsaquo;</a>
+            <?php endif; ?>
+        <?php endif; ?>
+    </div>
+    <div style="display:flex;gap:8px;">
+        <button type="button" class="btn <?= $activeTab === 'info' ? 'btn--primary' : 'btn--ghost' ?>" data-ns-tab="info">1. Thông tin &amp; Part</button>
+        <?php if (!$isCreate): ?>
+            <button type="button" class="btn <?= $activeTab === 'maps' ? 'btn--primary' : 'btn--ghost' ?>" data-ns-tab="maps">2. Map xuất hiện (<?= count($relatedMaps) ?>)</button>
+            <button type="button" class="btn <?= $activeTab === 'shops' ? 'btn--primary' : 'btn--ghost' ?>" data-ns-tab="shops">3. Shop (<?= count($relatedShops) ?>)</button>
+        <?php endif; ?>
+    </div>
+</div>
+
+<div id="ns-npc-editor-root" data-part-base="<?= e($partBase) ?>" data-icon-base="<?= e($iconBase) ?>"
+     style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start;">
+    <div>
+        <form method="POST" action="<?= e($formAction) ?>">
+            <?= \App\Core\Csrf::field() ?>
+            <input type="hidden" name="_tab" id="ns-active-tab-input" value="<?= e($activeTab) ?>">
+            <input type="hidden" name="return_url" value="<?= e($returnUrl ?? '/admin/npcs') ?>">
+
+            <div class="admin-card" data-ns-pane="info" <?= $activeTab !== 'info' ? 'hidden' : '' ?>>
+                <h3 style="margin-top:0;">Thông tin &amp; Ngoại hình NPC</h3>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+                    <div>
+                        <label class="form-label" for="n-id">ID NPC</label>
+                        <input id="n-id" class="form-input" type="number" name="id" value="<?= (int) $npc['id'] ?>" <?= $isCreate ? 'required' : 'readonly' ?>>
+                    </div>
+                    <div>
+                        <label class="form-label" for="n-name">Tên NPC</label>
+                        <input id="n-name" class="form-input" type="text" name="name" maxlength="50" value="<?= e($npc['name']) ?>" required>
+                    </div>
+                    <div>
+                        <label class="form-label" for="n-avatar">Avatar Icon ID</label>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <input id="n-avatar" class="form-input" type="number" name="avatar" min="0" value="<?= (int) $npc['avatar'] ?>">
+                            <img id="n-avatar-preview" src="<?= (int) $npc['avatar'] > 0 ? e($iconBase . (int) $npc['avatar']) : '' ?>"
+                                 width="34" height="34" alt="" style="image-rendering:pixelated;border-radius:6px;background:rgba(255,255,255,.05);<?= (int) $npc['avatar'] > 0 ? '' : 'display:none;' ?>">
+                        </div>
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px;">
+                    <div>
+                        <label class="form-label" for="n-head">Head Part</label>
+                        <input id="n-head" class="form-input" type="number" name="head" value="<?= (int) $npc['head'] ?>">
+                    </div>
+                    <div>
+                        <label class="form-label" for="n-body">Body Part</label>
+                        <input id="n-body" class="form-input" type="number" name="body" value="<?= (int) $npc['body'] ?>">
+                    </div>
+                    <div>
+                        <label class="form-label" for="n-leg">Leg Part</label>
+                        <input id="n-leg" class="form-input" type="number" name="leg" value="<?= (int) $npc['leg'] ?>">
+                    </div>
+                </div>
+                <div style="margin-top:16px;text-align:right;">
+                    <button class="btn btn--primary" type="submit">Lưu thay đổi</button>
+                </div>
+            </div>
+        </form>
+
+        <?php if (!$isCreate): ?>
+        <div class="admin-card" data-ns-pane="maps" <?= $activeTab !== 'maps' ? 'hidden' : '' ?>>
+            <h3 style="margin-top:0;">Các bản đồ đang đặt NPC này (chỉ xem)</h3>
+            <?php if (empty($relatedMaps)): ?>
+                <p style="opacity:.7;">Chưa thấy NPC này xuất hiện trong <code>map_template.npcs</code>.</p>
+            <?php else: ?>
+                <table class="admin-table" style="width:100%;">
+                    <thead><tr><th>Map ID</th><th>Tên bản đồ</th><th style="text-align:center;">Số lượng</th></tr></thead>
+                    <tbody>
+                    <?php foreach ($relatedMaps as $m): ?>
+                        <tr>
+                            <td><code>#<?= (int) $m['id'] ?></code></td>
+                            <td><?= e($m['name']) ?></td>
+                            <td style="text-align:center;"><?= (int) $m['count'] ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php endif; ?>
+        </div>
+
+        <div class="admin-card" data-ns-pane="shops" <?= $activeTab !== 'shops' ? 'hidden' : '' ?>>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <h3 style="margin:0;">Shop gắn với NPC này</h3>
+                <a class="btn btn--primary" style="padding:5px 12px;font-size:.85em;" href="<?= e(url('/admin/shops?npc_id=' . (int) $npc['id'])) ?>">+ Mở / Tạo shop</a>
+            </div>
+            <?php if (empty($relatedShops)): ?>
+                <p style="opacity:.7;">NPC này chưa có shop nào.</p>
+            <?php else: ?>
+                <table class="admin-table" style="width:100%;">
+                    <thead><tr><th>Shop ID</th><th>Tag</th><th>Loại</th><th style="text-align:center;">Tab / Món</th><th style="text-align:right;">Thao tác</th></tr></thead>
+                    <tbody>
+                    <?php foreach ($relatedShops as $s): ?>
+                        <tr>
+                            <td><code>#<?= (int) $s['id'] ?></code></td>
+                            <td><strong><?= e((string) $s['tag_name']) ?></strong></td>
+                            <td><?= (int) $s['type_shop'] ?></td>
+                            <td style="text-align:center;"><?= (int) $s['tab_count'] ?> tab · <?= (int) $s['item_count'] ?> món</td>
+                            <td style="text-align:right;">
+                                <a class="btn btn--primary" style="padding:4px 10px;font-size:.85em;" href="<?= e(url('/admin/shops/' . (int) $s['id'])) ?>">Mở shop</a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
+    </div>
+
+    <aside class="admin-card" style="position:sticky;top:16px;text-align:center;">
+        <h4 style="margin-top:0;margin-bottom:8px;">Xem trước Part NPC</h4>
+        <div style="background:#0f131a;border-radius:12px;padding:12px;margin-bottom:10px;">
+            <canvas id="ns-part-canvas" width="240" height="220" style="width:100%;height:auto;image-rendering:pixelated;"></canvas>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px;">
+            <button type="button" class="btn btn--primary js-ns-pose" data-pose="stand" style="padding:4px 9px;font-size:.82em;">Đứng</button>
+            <button type="button" class="btn btn--ghost js-ns-pose" data-pose="run" style="padding:4px 9px;font-size:.82em;">Chạy</button>
+            <button type="button" class="btn btn--ghost" id="btn-ns-flip" style="padding:4px 9px;font-size:.82em;">Lật hướng</button>
+        </div>
+        <div id="ns-part-caption" style="font-size:.82em;opacity:.75;">Head / Body / Leg</div>
+    </aside>
+</div>
