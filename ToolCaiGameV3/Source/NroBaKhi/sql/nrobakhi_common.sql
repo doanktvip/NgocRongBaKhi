@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 19, 2026 lúc 04:04 AM
+-- Thời gian đã tạo: Th12 19, 2026 lúc 09:06 AM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -58,7 +58,7 @@ CREATE TABLE `account` (
 --
 
 INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`, `pin`, `pin_unlocked`, `pin_reset_token`) VALUES
-(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-19 03:04:21', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '::1', 1, 100, -1, 10000000, 10000000, 'bfb702344d74b462364976b0ce0c51a3525404162e3c1b05efe184143d478b80|1798254261', '96b4238790217ff0eee6005c8d6b983fab251ef0fc3d775568a8aa3ea62eb9f3', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
+(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-19 07:04:06', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '::1', 1, 100, -1, 10000000, 10000000, 'bfcff3a137bb52467bdc62accf886c8b51be6cda4dee6c70b12645dd2b6d4e63|1798268646', 'fa0bad2de09c1d24e53bff47f18a74428a3c59ba90baad4e0d1b1e561fcaff90', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
 (2, 'doan', 'pbkdf2$100000$7d38b8386cdf188c$ab03f682b3de60180a05d5a3a230f4896781e697710d4be21809ea7c7e454308', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-16 03:03:04', 0, 0, '2026-12-08 15:58:27', '2026-12-08 15:58:40', '::1', 0, 0, -1, 0, 0, NULL, '571b735fe87b2f25182639bc349b3a33d3b63cf7e640fa01d144d4b2394a6696', NULL, NULL, 0, NULL);
 
 -- --------------------------------------------------------
@@ -838,86 +838,61 @@ CREATE TABLE `boss_drop_template` (
 --
 
 INSERT INTO `boss_drop_template` (`id`, `boss_id`, `group_code`, `item_id`, `quantity_min`, `quantity_max`, `drop_count`, `rate_pct`, `options_json`, `owner_only`, `note`, `is_active`) VALUES
-(1, -5, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(2, -5, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(3, -5, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(4, -6, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(5, -6, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(6, -6, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(7, -7, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(8, -7, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(9, -7, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(10, -8, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(11, -8, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(12, -8, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(13, -9, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(14, -9, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(15, -9, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(16, -10, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(17, -10, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(18, -10, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(19, -11, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(20, -11, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(21, -11, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(22, -12, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(23, -12, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(24, -12, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(25, -13, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(26, -13, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(27, -13, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(28, -14, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(29, -14, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(30, -14, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(31, -15, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(32, -15, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(33, -15, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(34, -16, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(35, -16, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(36, -16, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(37, -17, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(38, -17, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(39, -17, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(40, -18, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(41, -18, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(42, -18, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(43, -19, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(44, -19, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(45, -19, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(46, -20, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(47, -20, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(48, -20, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(49, -22, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(50, -22, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(51, -22, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(52, -21, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(53, -21, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(54, -21, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(55, -23, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(56, -23, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(57, -23, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(58, -24, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(59, -24, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(60, -24, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(61, -25, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(62, -25, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(63, -25, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(64, -26, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(65, -26, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(66, -26, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(67, -27, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(68, -27, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(69, -27, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(70, -28, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(71, -28, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(72, -28, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(73, -29, 'NR_5_7  ', 18, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 5 sao', 1),
-(74, -29, 'NR_5_7  ', 19, 1, 1, 1, 33.33, NULL, 1, 'Ngọc rồng 6 sao', 1),
-(75, -29, 'NR_5_7  ', 20, 1, 1, 1, 33.34, NULL, 1, 'Ngọc rồng 7 sao', 1),
-(76, -30, 'FREE    ', 190, 20000, 30000, 1, 100.00, NULL, 1, 'Vàng rơi cố định', 1),
-(77, -30, 'NR_2_7  ', 15, 1, 3, 1, 13.33, NULL, 1, 'NR 2 sao (80% nhóm)', 1),
-(78, -30, 'NR_2_7  ', 16, 1, 3, 1, 13.33, NULL, 1, 'NR 3 sao (80% nhóm)', 1),
-(79, -30, 'NR_2_7  ', 17, 1, 3, 1, 13.33, NULL, 1, 'NR 4 sao (80% nhóm)', 1),
-(80, -30, 'NR_2_7  ', 18, 1, 3, 1, 13.33, NULL, 1, 'NR 5 sao (80% nhóm)', 1),
+(2, -5, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(3, -5, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(5, -6, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(6, -6, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(8, -7, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(9, -7, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(11, -8, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(12, -8, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(14, -9, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(15, -9, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(17, -10, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(18, -10, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(20, -11, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(21, -11, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(23, -12, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(24, -12, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(26, -13, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(27, -13, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(29, -14, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(30, -14, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(32, -15, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(33, -15, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(35, -16, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(36, -16, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(38, -17, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(39, -17, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(41, -18, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(42, -18, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(44, -19, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(45, -19, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(47, -20, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(48, -20, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(50, -22, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(51, -22, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(53, -21, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(54, -21, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(56, -23, 'NR', 19, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(57, -23, 'NR', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(58, -24, 'NR', 18, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(59, -24, 'NR', 19, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(60, -24, 'NR', 20, 1, 1, 1, 15.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(61, -25, 'NR', 18, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(62, -25, 'NR', 19, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(63, -25, 'NR', 20, 1, 1, 1, 15.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(64, -26, 'NR', 18, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(65, -26, 'NR', 19, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(66, -26, 'NR', 20, 1, 1, 1, 15.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(69, -27, 'FREE', 20, 1, 1, 1, 5.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(70, -28, 'NR', 18, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(71, -28, 'NR', 19, 1, 1, 1, 15.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(72, -28, 'NR', 20, 1, 1, 1, 20.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(73, -29, 'NR', 18, 1, 1, 1, 10.00, NULL, 1, 'Ngọc rồng 5 sao', 1),
+(74, -29, 'NR', 19, 1, 1, 1, 15.00, NULL, 1, 'Ngọc rồng 6 sao', 1),
+(75, -29, 'NR', 20, 1, 1, 1, 20.00, NULL, 1, 'Ngọc rồng 7 sao', 1),
+(76, -30, 'VANG', 76, 20000, 30000, 1, 60.00, NULL, 1, 'Vàng rơi cố định', 1),
 (81, -30, 'NR_2_7  ', 19, 1, 3, 1, 13.33, NULL, 1, 'NR 6 sao (80% nhóm)', 1),
 (82, -30, 'NR_2_7  ', 20, 1, 3, 1, 13.33, NULL, 1, 'NR 7 sao (80% nhóm)', 1),
 (83, -31, 'FREE    ', 190, 20000, 30000, 1, 100.00, NULL, 1, 'Vàng rơi cố định', 1),
@@ -1163,7 +1138,13 @@ INSERT INTO `boss_drop_template` (`id`, `boss_id`, `group_code`, `item_id`, `qua
 (323, -141, 'FREE    ', 1045, 1, 1, 1, 100.00, NULL, 1, 'Vật phẩm Trung Thu #1045', 1),
 (324, -147, 'FREE    ', 585, 1, 1, 1, 100.00, NULL, 1, 'Vật phẩm Halloween #585', 1),
 (325, -145, 'FREE    ', 585, 1, 1, 1, 100.00, NULL, 1, 'Vật phẩm Halloween #585', 1),
-(326, -146, 'FREE    ', 585, 1, 1, 1, 100.00, NULL, 1, 'Vật phẩm Halloween #585', 1);
+(326, -146, 'FREE    ', 585, 1, 1, 1, 100.00, NULL, 1, 'Vật phẩm Halloween #585', 1),
+(328, -2, 'FREE', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc Rồng 7 sao', 1),
+(329, -3, 'FREE', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc Rồng 7 sao', 1),
+(330, -4, 'FREE', 20, 1, 1, 1, 10.00, NULL, 1, 'Ngọc Rồng 7 sao', 1),
+(331, -28, 'NR', 17, 1, 1, 1, 5.00, NULL, 1, 'Ngọc Rồng 4 sao', 1),
+(332, -29, 'NR', 17, 1, 1, 1, 5.00, NULL, 1, 'Ngọc Rồng 4 sao', 1),
+(333, -30, 'VANG', 188, 50000, 80000, 1, 20.00, NULL, 1, 'Vàng rơi cố định', 1);
 
 -- --------------------------------------------------------
 
@@ -1212,8 +1193,8 @@ INSERT INTO `boss_template` (`id`, `code`, `name`, `gender`, `outfit_json`, `dam
 (-146, 'DOI', 'Dơi', 2, '[654, 655, 656, -1, -1, -1]', 100, 500000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[4, 7]]', NULL, '[\"|-1|Khà khà\"]', NULL, 600, 1, 0, NULL, 'EVENT_HALLOWEEN', 1),
 (-145, 'MATROI', 'Ma trơi', 2, '[651, 652, 653, -1, -1, -1]', 100, 500000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[4, 7]]', NULL, '[\"|-1|Khà khà\"]', NULL, 600, 1, 0, NULL, 'EVENT_HALLOWEEN', 1),
 (-144, 'THO_DAI_CA', 'Thỏ đại ca', 0, '[403,404,405,-1,-1,-1]', 1000, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]', 1, '[[4,7],[1,7]]', '[\"|-1|Trung thu đến rồi, mau giao cà rốt cho ta!\"]', '[\"|-1|Biến thành cà rốt hết đi hahaha!\",\"|-1|Đỡ đòn của Thỏ đại ca đây!\"]', '[\"|-1|Hừ... năm sau ta sẽ quay lại đòi cà rốt!\"]', 900, 1, 0, NULL, 'EVENT_TRUNGTHU', 1),
-(-143, 'NHATTHAN', 'Nhật thần', 2, '[2065, 2066, 2067, -1, -1, -1]', 1000, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]', 1, '[[4, 1], [5, 1]]', NULL, NULL, NULL, 0, 1, 1, NULL, 'EVENT_TRUNGTHU', 1),
-(-142, 'NGUYETTHAN', 'Nguyệt thần', 2, '[2058, 2059, 2060, -1, -1, -1]', 1000, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]', 1, '[[4, 1], [5, 1]]', NULL, NULL, NULL, 900, 1, 0, '[-143]', 'EVENT_TRUNGTHU', 1),
+(-143, 'NHATTHAN', 'Nhật thần', 2, '[1293,1294,1295,-1,-1,-1]', 1000, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]', 1, '[[4,1],[5,1]]', NULL, NULL, NULL, 0, 1, 1, NULL, 'EVENT_TRUNGTHU', 1),
+(-142, 'NGUYETTHAN', 'Nguyệt thần', 2, '[1282,1283,1284,-1,-1,-1]', 1000, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]', 1, '[[4,1],[5,1]]', NULL, NULL, NULL, 900, 1, 0, '[-143]', 'EVENT_TRUNGTHU', 1),
 (-141, 'KHIDOT', 'Khỉ đột', 2, '[198, 193, 194, -1, -1, -1]', 100000, 100000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]', 1, '[[4, 7], [5, 7], [13, 7]]', NULL, NULL, NULL, 900, 1, 0, NULL, 'EVENT_TRUNGTHU', 1),
 (-140, 'RONG_NHI_7', 'Rồng nhí 7 sao', 0, '[1662,1663,1664,-1,-1,-1]', 1, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37]', 1, '[[4,5,1000000000]]', '[\"|-1|Tới giờ làm việc\"]', '[\"|-1|Ái chà chà\"]', '[\"|-1|Ái chà chà\"]', 60, 1, 0, NULL, 'EVENT_CHUNHAT', 1),
 (-139, 'RONG_NHI_6', 'Rồng nhí 6 sao', 0, '[1665,1666,1667,-1,-1,-1]', 1, 60000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37]', 1, '[[4,5,1000000000]]', '[\"|-1|Tới giờ làm việc\"]', '[\"|-1|Ái chà chà\"]', '[\"|-1|Ái chà chà\"]', 60, 1, 0, NULL, 'EVENT_CHUNHAT', 1),
@@ -10532,57 +10513,6 @@ INSERT INTO `task_kol_template` (`id`, `info`, `max_count`) VALUES
 
 DROP TABLE IF EXISTS `task_main_template`;
 CREATE TABLE `task_main_template` (
-  `id` int(11) NOT NULL COMMENT 'ID nhiệm vụ chính (0 -> 29)',
-  `name` varchar(255) NOT NULL COMMENT 'Tên nhiệm vụ chính',
-  `detail` varchar(500) NOT NULL DEFAULT '' COMMENT 'Mô tả chi tiết cốt truyện, yêu cầu và phần thưởng',
-  `next_task_id` int(11) DEFAULT NULL COMMENT 'ID nhiệm vụ tiếp theo (NULL = mặc định id + 1)'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Bảng mẫu nhiệm vụ chính chuẩn Ba Khi' ROW_FORMAT=DYNAMIC;
-
---
--- Đang đổ dữ liệu cho bảng `task_main_template`
---
-
-INSERT INTO `task_main_template` (`id`, `name`, `detail`, `next_task_id`) VALUES
-(0, 'Nhiệm vụ đầu tiên', 'Chi tiết nhiệm vụ', 1),
-(1, 'Nhiệm vụ tập luyện', 'Mộc nhân được đặt nhiều tại %1, ngay trước nhà %2\nHãy đánh ngã 5 mộc nhân, \nsau đó quay về nhà báo cáo với ông %2\nĐể đánh, hãy chạm nhanh 2 lần vào đối tượng\nThưởng 1000 sức mạnh\nThưởng 1000 tiềm năng\nThưởng 200tr vàng', 2),
-(2, 'Nhiệm vụ tìm thức ăn', 'Tìm đến %3, tiêu diệt bọn quái %4 và nhặt về 10 đùi gà\nThưởng 1500 sức mạnh\nThưởng 1500 tiềm năng\nThưởng 300tr vàng\nHọc được kỹ năng bay', 3),
-(3, 'Nhiệm vụ sao băng', 'Đi khám phá xem vật thể lạ vừa rơi xuống hành tinh\nThưởng 2000 sức mạnh\nThưởng 2000 tiềm năng\nThưởng 400tr vàng', NULL),
-(4, 'Nhiệm vụ thử thách', 'Khủng long mẹ sống tại Trái Đất\nLợn lòi mẹ sống tại Namếc\nQuỷ đất mẹ sống tại Xayda\nDùng tàu vũ trụ để di chuyển sang hành\nkhác\n-Thưởng 4.000 sức mạnh\n-Thưởng 4.000 tiềm năng', 7),
-(5, 'Nhiệm vụ thử thách', 'Lợn lòi mẹ sống tại Namếc\nKhủng long mẹ sống tại Trái Đất\nQuỷ đất mẹ sống tại Xayda\nDùng tàu vũ trụ để di chuyển sang hành\nkhác\n-Thưởng 4.000 sức mạnh\n-Thưởng 4.000 tiềm năng', 7),
-(6, 'Nhiệm vụ thử thách', 'Quỷ đất mẹ sống tại Xayda\nKhủng long mẹ sống tại Trái Đất\nLợn lòi mẹ sống tại Namếc\nDùng tàu vũ trụ để di chuyển sang hành\nkhác\n-Thưởng 4.000 sức mạnh\n-Thưởng 4.000 tiềm năng', 7),
-(7, 'Nhiệm vụ giải cứu', 'Đến khu vực %13,\nHạ 20 con %9\n- Thưởng 8.000 sức mạnh\n- Thưởng 8.000 tiềm năng', 8),
-(8, 'Nhiệm vụ tìm ngọc', 'Ngọc rồng 7 sao đang bị bọn\n%14 cướp đi.\nĐánh bại chúng để tìm lại.\n- Thưởng 15.000 sức mạnh\n- Thưởng 15.000 tiềm năng', 9),
-(9, 'Nhiệm vụ bái sư', 'Tìm đường tới %11, trò chuyện với %10 và xin làm đệ tử', 10),
-(10, 'Nhiệm vụ thử sức', 'Tiêu diệt %12 thể hiện sức mạnh cho %10 thấy', 11),
-(11, 'Nhiệm vụ gia tăng sức mạnh', 'Ra xã hội làm ăn bươn trải, liều thì ăn nhiều, không liều ăn ít, riêng cờ bạc không phải là thứ để chúng ta liều.\n\nAnh tặng chú 1 câu \"Cờ bạc người không chơi là người thắng, Người chơi không bao giờ thắng\".\n\nĐạt các mốc sức mạnh sau', 12),
-(12, 'Nhiệm vụ xin phép', 'Quay về nhà xin ông %2 cho phép tham gia bang hội', 13),
-(13, 'Nhiệm vụ gia nhập bang hội', 'Gia nhập 1 bang hội cùng những người đồng đội thiện chí\nCùng làm nhiệm với nhau không quản khó khăn', 14),
-(14, 'Nhiệm vụ bang hội đầu tiên', 'Tiến trình sẽ nhanh gấp đôi nếu cùng phối hợp với 1 người đồng đội lên đường làm nhiệm vụ\n\nGợi ý:\nHeo rừng xuất hiện tại rừng Bamboo\nHeo da xanh xuất hiện tại núi hoa vàng\nHeo xayda xuất hiện tại rừng cọ\nHãy tới trạm tàu vũ trụ để có thể di chuyển qua các map', 30),
-(15, 'Nhiệm vụ bang hội thứ 2', 'Tiến trình sẽ nhanh gấp đôi nếu cùng phối hợp với 1 người đồng đội lên đường làm nhiệm vụ', 16),
-(16, 'Tiêu diệt quái vật', 'Tới các hành tinh tiêu diệt quái vật, giải cứu thường dân', 17),
-(17, 'Nhiệm vụ giúp đỡ Cui', 'Tìm đường tới thành phố Vegeta, gặp và nói chuyện với Cui', 18),
-(18, 'Nhiệm vụ bất khả thi', 'Đạt 50 triệu sức mạnh\nTiêu diệt bọn tay sai của Fide tại Xayda\n- Thưởng 50.000.000 sức mạnh\n- Thưởng 50.000.000 tiềm năng', 19),
-(19, 'Nhiệm vụ tìm diệt đệ tử', 'Tiêu diệt bọn đệ tử Kuku, Mập Đầu Đinh,\nRambo của Fide đại ca tại Xayda\nCui có thể biết vị trí của chúng, nếu tìm\nkhông thấy hãy đến gặp Cui tại thành\nphố Vegeta\n- Thưởng 20.000.000 sức mạnh\n- Thưởng 20.000.000 tiềm năng', 20),
-(20, 'Nhiệm vụ Tiểu đội sát thủ', 'Tiêu diệt Tiểu Đội Sát Thủ do Fide đại\nca gọi đến tại Xayda\n- Thưởng 20.000.000 sức mạnh\n- Thưởng 20.000.000 tiềm năng', 21),
-(21, 'Nhiệm vụ chạm trán Fide đại ca', 'Luyện tập đạt 2 tỷ sức mạnh\nLên đường tìm diệt Fide đại ca', 22),
-(22, 'Chú bé đến từ tương lai', 'Đến trái đất, rừng bamboo, rừng dương\nxỉ, nam Kamê tìm người lạ\nĐến đảo rùa đưa thuốc cho Quy Lão\nTheo Ca Lích đến tương lai\nGiúp họ diệt bọn bọ hung con\n- Thưởng 1.000.000 sức mạnh\n- Thưởng 1.000.000 tiềm năng', 23),
-(23, 'Chạm chán Robot sát thủ lần 1', 'Hãy đến thành phố phía nam\nđảo balê hoặc cao nguyên\nCùng 2 đồng bang diệt 900 Xên con cấp 3\nBáo với Bunma tương lai\n- Thưởng 1.000.000 sức mạnh\n- Thưởng 1.000.000 tiềm năng', 24),
-(24, 'Chạm trán Robot sát thủ lần 2', 'Trở về quá khứ, đến sân sau siêu thị\nTiêu diệt bọn Rôbốt sát thủ\nBáo với Bunma tương lai\n- Thưởng 1.000.000 sức mạnh\n- Thưởng 1.000.000 tiềm năng', 25),
-(25, 'Chạm trán Robot sát thủ lần 3', 'Đến thành phố, ngọn núi, thung lũng phía Bắc\nTiêu diệt bọn Rôbốt sát thủ\nCùng 2 đồng bang diệt 800 Xên con cấp 5\nBáo với Bunma tương lai\n- Thưởng 1.000.000 sức mạnh\n- Thưởng 1.000.000 tiềm năng', 26),
-(26, 'Chạm trán Xên bọ hung', 'Đến thị trấn Ginder\nTiêu diệt Xên Bọ Hung cấp 1\nTiêu diệt Xên Bọ Hung cấp 2\nTiêu diệt Xên Bọ Hung hoàn thiện\nCùng 2 đồng bang diệt 700 Xên con cấp 8\nBáo với Bunma tương lai\n- Thưởng 1.000.000 sức mạnh\n- Thưởng 1.000.000 tiềm năng', 27),
-(27, 'Cuộc dạo chơi của xên', 'Cẩn thận !!!\nNhững vị khách không mời mà tới\nthường tỏ ra nguy hiểm', 28),
-(28, 'Cuộc đối đầu không cân sức', 'Vào lúc 12h trưa các ngày, bạn đến gặp NPC Ô sin tại map Đại hội võ thuật.', 29),
-(29, 'Vui lòng chờ nhiệm vụ mới', 'Hiện tại bạn đã hoàn thành toàn bộ chuỗi nhiệm vụ chính tuyến.\nHãy tiếp tục rèn luyện sức mạnh, tham gia các hoạt động phó bản và đón chờ những nhiệm vụ mới trong tương lai!', -1),
-(30, 'Nhiệm vụ tìm truyện tranh', 'Tìm truyện tranh', 15);
-
--- --------------------------------------------------------
-
---
--- Cấu trúc bảng cho bảng `task_main_template_new`
---
-
-DROP TABLE IF EXISTS `task_main_template_new`;
-CREATE TABLE `task_main_template_new` (
   `id` int(11) NOT NULL COMMENT 'ID nhiệm vụ cố định',
   `code` varchar(64) NOT NULL COMMENT 'Mã định danh gợi nhớ',
   `name` varchar(255) NOT NULL COMMENT 'Tên nhiệm vụ (hỗ trợ {token})',
@@ -10593,10 +10523,10 @@ CREATE TABLE `task_main_template_new` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Đang đổ dữ liệu cho bảng `task_main_template_new`
+-- Đang đổ dữ liệu cho bảng `task_main_template`
 --
 
-INSERT INTO `task_main_template_new` (`id`, `code`, `name`, `detail`, `is_active`, `created_at`, `updated_at`) VALUES
+INSERT INTO `task_main_template` (`id`, `code`, `name`, `detail`, `is_active`, `created_at`, `updated_at`) VALUES
 (0, 'MAIN_00_FIRST', 'Nhiệm vụ đầu tiên', 'Chào mừng đến với Ngọc Rồng Bá Khí!\nHãy đi theo mũi tên chỉ dẫn trên màn hình.', 1, '2026-12-17 11:14:04', '2026-12-17 12:57:56'),
 (1, 'MAIN_01_TRAIN', 'Nhiệm vụ tập luyện', 'Mộc nhân được đặt ngay trước nhà ông {elder} tại {village}.\nChạm nhanh 2 lần vào đối tượng để đánh.', 1, '2026-12-17 12:17:45', '2026-12-17 12:57:56'),
 (2, 'MAIN_02_FOOD', 'Nhiệm vụ tìm thức ăn', 'Quái vật tại {food_map} đang phá hoại mùa màng của dân làng.\nDùng đậu thần khi hết HP hoặc KI.\nMở khóa kỹ năng bay sau khi hoàn thành.', 1, '2026-12-17 12:31:52', '2026-12-17 12:57:56'),
@@ -10646,11 +10576,11 @@ INSERT INTO `task_main_template_new` (`id`, `code`, `name`, `detail`, `is_active
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `task_reward_new`
+-- Cấu trúc bảng cho bảng `task_reward`
 --
 
-DROP TABLE IF EXISTS `task_reward_new`;
-CREATE TABLE `task_reward_new` (
+DROP TABLE IF EXISTS `task_reward`;
+CREATE TABLE `task_reward` (
   `id` int(10) UNSIGNED NOT NULL,
   `task_main_id` int(11) NOT NULL,
   `reward_type` enum('POWER','POTENTIAL','GOLD','GEM','RUBY') NOT NULL,
@@ -10658,10 +10588,10 @@ CREATE TABLE `task_reward_new` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Đang đổ dữ liệu cho bảng `task_reward_new`
+-- Đang đổ dữ liệu cho bảng `task_reward`
 --
 
-INSERT INTO `task_reward_new` (`id`, `task_main_id`, `reward_type`, `amount`) VALUES
+INSERT INTO `task_reward` (`id`, `task_main_id`, `reward_type`, `amount`) VALUES
 (1, 0, 'POWER', 500),
 (2, 0, 'POTENTIAL', 500),
 (3, 0, 'GOLD', 50000),
@@ -10896,156 +10826,6 @@ INSERT INTO `task_reward_new` (`id`, `task_main_id`, `reward_type`, `amount`) VA
 
 DROP TABLE IF EXISTS `task_sub_template`;
 CREATE TABLE `task_sub_template` (
-  `id` int(11) NOT NULL COMMENT 'Mã định danh duy nhất của sub-task (1 -> 126)',
-  `task_main_id` int(11) NOT NULL COMMENT 'Khóa ngoại liên kết tới task_main_template_bakhi.id',
-  `step` tinyint(4) NOT NULL DEFAULT 0 COMMENT 'Thứ tự bước trong nhiệm vụ chính (0, 1, 2, ...)',
-  `name` varchar(255) NOT NULL COMMENT 'Mô tả bước nhiệm vụ con hiển thị cho người chơi',
-  `max_count` int(11) NOT NULL DEFAULT -1 COMMENT 'Số lượng mục tiêu cần làm (-1: chỉ tương tác/nói chuyện)',
-  `notify` varchar(255) NOT NULL DEFAULT '' COMMENT 'Thông báo hiển thị khi hoàn thành bước',
-  `npc_id` smallint(6) NOT NULL DEFAULT -1 COMMENT 'ID NPC cần tương tác (-1: không yêu cầu, -2: NPC Nhà...)',
-  `map` smallint(6) NOT NULL DEFAULT -1 COMMENT 'ID Map mục tiêu (-1: bất kỳ, -2: Map Nhà...)'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Bảng mẫu nhiệm vụ phụ / các bước nhiệm vụ chuẩn Ba Khi' ROW_FORMAT=DYNAMIC;
-
---
--- Đang đổ dữ liệu cho bảng `task_sub_template`
---
-
-INSERT INTO `task_sub_template` (`id`, `task_main_id`, `step`, `name`, `max_count`, `notify`, `npc_id`, `map`) VALUES
-(1, 0, 0, 'Di chuyển tới mũi tên chỉ dẫn', 1, '', -1, -1),
-(2, 0, 1, 'Hãy đi đến nhà %2 ở bên phải', 1, '', -2, -2),
-(3, 0, 2, 'Nói chuyện với %2', 1, '', -2, -2),
-(4, 0, 3, 'Mở rương đồ', 1, '', 3, -2),
-(5, 0, 4, 'Thu hoạch đậu thần', 1, '', 4, -2),
-(6, 0, 5, 'Báo cáo với %2', 1, '', -2, -2),
-(7, 1, 0, 'Đánh ngã 5 mộc nhân', 5, 'Đánh ngã 5 mộc nhân', -1, -1),
-(8, 1, 1, 'Báo cáo với %2', 1, 'Chúc mừng bạn, giờ hãy quay về báo cáo với %2', -2, -2),
-(9, 2, 0, 'Thu thập 10 đùi gà', 10, 'Thu thập 10 đùi gà', -1, -3),
-(10, 2, 1, 'Báo cáo với %2', 1, 'Chúc mừng bạn, giờ hãy quay về báo cáo với %2', -2, -2),
-(11, 3, 0, 'Sử dụng tiềm năng', 1, '', -1, -1),
-(12, 3, 1, 'Đi khám phá vật thể lạ', 1, '', -1, -4),
-(13, 3, 2, 'Báo cáo với %2', 1, 'Chúc mừng bạn, giờ hãy quay về báo cáo với %2', -2, -2),
-(14, 4, 0, 'Đánh 3 con khủng long mẹ', 3, '', -1, -5),
-(15, 4, 1, 'Đánh 3 con lợn lòi mẹ', 3, 'Tiếp theo là Lợn lòi mẹ tại Namếc', -1, -5),
-(16, 4, 2, 'Đánh 3 con quỷ đất mẹ', 3, 'Tiếp theo là Quỷ đất mẹ tại Xayda', -1, -5),
-(17, 4, 3, 'Báo cáo với %2', 1, 'Chúc mừng bạn, giờ hãy quay về báo cáo với %2', -2, -2),
-(18, 5, 0, 'Đánh 3 con lợn lòi mẹ', 3, '', -1, -5),
-(19, 5, 1, 'Đánh 3 con khủng long mẹ', 3, 'Tiếp theo là Khủng long mẹ tại Trái đất', -1, -5),
-(20, 5, 2, 'Đánh 3 con quỷ đất mẹ', 3, 'Tiếp theo là Quỷ đất mẹ tại Xayda', -1, -5),
-(21, 5, 3, 'Báo cáo với %2', 1, 'Chúc mừng bạn, giờ hãy quay về báo cáo với %2', -2, -2),
-(22, 6, 0, 'Đánh 3 con quỷ đất mẹ', 3, '', -1, -5),
-(23, 6, 1, 'Đánh 3 con khủng long mẹ', 3, 'Tiếp theo là Khủng long mẹ tại Trái đất', -1, -5),
-(24, 6, 2, 'Đánh 3 con lợn lòi mẹ', 3, 'Tiếp theo là Lợn lòi mẹ tại Namếc', -1, -5),
-(25, 6, 3, 'Báo cáo với %2', 1, '', -2, -2),
-(26, 7, 0, 'Đạt 16.000 sức mạnh', 1, 'tiếp theo đánh bai 20 phi long', -1, -1),
-(27, 7, 1, 'Đánh bại 20 con %9', 20, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -1, -7),
-(28, 7, 2, 'Nói chuyện với %8', 1, 'Hãy mau về làng nói chuyện với %8 nào', -4, -8),
-(29, 7, 3, 'Báo cáo với %2', 1, '', -2, -2),
-(30, 8, 0, 'Đạt 40.000 sức mạnh', 1, 'Đạt 40.000 sức mạnh', -1, -1),
-(31, 8, 1, 'Tìm viên ngọc rồng 7 sao', 1, 'Tìm viên ngọc rồng 7 sao', -1, -3),
-(32, 8, 2, 'Đem ngọc về cho %2', 1, 'Tìm thấy viên ngọc rồng 7 sao rồi, đem về cho %2 nào!', -2, -2),
-(33, 9, 0, 'Lên đường', 1, '', -1, -9),
-(34, 9, 1, 'Chào hỏi %10', 1, 'Hãy tới gặp %10, ông ấy đang đứng kia kìa', -5, -9),
-(35, 10, 0, 'Đạt 200k sức mạnh', 1, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -1, -1),
-(36, 10, 1, 'Diệt 10 con %12', 10, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -1, -9),
-(37, 10, 2, 'Báo cáo với %10', 1, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -5, -9),
-(38, 11, 0, 'Đạt 500k sức mạnh', 1, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', 54, 5),
-(39, 11, 1, 'Đạt 550k sức mạnh', 1, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -1, -1),
-(40, 11, 2, 'Đạt 600k sức mạnh', 1, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -1, -1),
-(41, 11, 3, 'Đi về nhà ông %2', 1, '', 105, 42),
-(42, 12, 0, 'Đi về nhà %2', 1, '', -1, -2),
-(43, 12, 1, 'Nói chuyện - xin phép gia nhập bang hội', 1, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -2, -2),
-(44, 12, 2, 'Báo cáo lại cho %10', 1, '', -5, -9),
-(45, 13, 0, 'Tạo hoặc gia nhập bang hội có 2 thành viên', 1, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', 13, 5),
-(46, 13, 1, 'Báo cáo cho %10', 1, '', -5, -9),
-(47, 14, 0, 'Tiêu diệt 30 con heo rừng', 30, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -1, 27),
-(48, 14, 1, 'Tiêu diệt 30 con heo da xanh', 30, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -1, 31),
-(49, 14, 2, 'Tiêu diệt 30 con heo xayda', 30, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -1, 35),
-(50, 14, 3, 'Quay về %11 báo cáo nhiệm vụ', 1, '', -5, -9),
-(51, 15, 0, 'Tiêu diệt 30 bulon', 30, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -1, 30),
-(52, 15, 1, 'Tiêu diệt 30 ukulele', 30, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -1, 34),
-(53, 15, 2, 'Tiêu diệt 30 quỷ mập', 30, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -1, 38),
-(54, 15, 3, 'Quay về %11 báo cáo nhiệm vụ', 1, '', -5, -9),
-(55, 16, 0, 'Tiêu diệt Tambourine', 1, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -1, 6),
-(56, 16, 1, 'Tiêu diệt Drum', 1, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -1, 10),
-(57, 16, 2, 'Tiêu diệt Akkuman', 1, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -1, 19),
-(58, 16, 3, 'Quay về %11 báo cáo nhiệm vụ', 1, '', -5, -9),
-(59, 17, 0, 'Tới Thành Phố Vegeta', 1, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -1, 19),
-(60, 17, 1, 'Nói chuyện với Cui', 1, 'Tiêu diệt 500 Nappa', 12, 19),
-(61, 18, 0, 'Tiêu diệt 500 Nappa', 500, 'Tiếp theo 400 Soldier', -1, -1),
-(62, 18, 1, 'Tiêu diệt 400 Soldier', 400, 'Tiếp theo 300 Appule', -1, -1),
-(63, 18, 2, 'Tiêu diệt 300 Appule', 300, 'Tiếp theo 200 Raspberry', -1, -1),
-(64, 18, 3, 'Tiêu diệt 200 Raspberry', 200, 'Tiếp theo 100 Thằn lằn xanh', -1, -1),
-(65, 18, 4, 'Tiêu diệt 100 Thằn lằn xanh', 100, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -1, -1),
-(66, 18, 5, 'Báo cáo với %10', 1, '', -5, -1),
-(67, 19, 0, 'Tiêu diệt Kuku', 1, 'Tiếp theo là Kuku', -1, -1),
-(68, 19, 1, 'Tiêu diệt Mập đầu đinh', 1, 'Tiếp theo là Mập đầu đinh', -1, -1),
-(69, 19, 2, 'Tiêu diệt Rambo', 1, 'Tiếp theo là Rambo', -1, -1),
-(70, 19, 3, 'Trả nhiệm vụ cho %10', 1, 'Chúc mừng bạn, giờ hãy quay về báo cáo với %10', -5, -1),
-(71, 20, 0, 'Đạt 600 tr sức mạnh', 1, 'Chúc mừng bạn đã hoàn thành nhiệm vụ !', -1, -1),
-(72, 20, 1, 'Tiêu diệt Số 4', 1, 'Tiếp theo là Số 4', -1, -1),
-(73, 20, 2, 'Tiêu diệt Số 3', 1, 'Tiếp theo là Số 3', -1, -1),
-(74, 20, 3, 'Tiêu diệt Số 2', 1, 'Tiếp theo là Số 2', -1, -1),
-(75, 20, 4, 'Tiêu diệt Số 1', 1, 'Tiếp theo là Số 1', -1, -1),
-(76, 20, 5, 'Tiêu diệt Tiểu Đội Trưởng', 1, 'Tiếp theo là Tiểu Đội Trưởng', -1, -1),
-(77, 20, 6, 'Báo cáo với %10', 1, 'Chúc mừng bạn, giờ hãy quay về báo cáo với %10', -5, -1),
-(78, 21, 0, 'Đạt 2 tỷ sức mạnh', 1, '', -1, -1),
-(79, 21, 1, 'Tiêu diệt Fide cấp 1', 1, 'Tiếp theo là Fide cấp 1', -1, -1),
-(80, 21, 2, 'Tiêu diệt Fide cấp 2', 1, 'Tiếp theo là Fide cấp 2', -1, -1),
-(81, 21, 3, 'Tiêu diệt Fide cấp 3', 1, 'Tiếp theo là Fide cấp 3', -1, -1),
-(82, 21, 4, 'Báo cáo với %10', 1, 'Chúc mừng bạn, giờ hãy quay về báo cáo với %10', -5, -1),
-(83, 22, 0, 'Báo cáo với %2', 1, 'Hãy về nhà báo cáo với %2', -2, -2),
-(84, 22, 1, 'Đi tìm vị khách lạ', 1, 'Hãy đi tìm vị khách lạ', 38, -1),
-(85, 22, 2, 'Đưa thuốc trợ tim cho Quy Lão', 1, 'Hãy đến đảo Kame đưa thuốc trợ tim cho Quy Lão', 13, 5),
-(86, 22, 3, 'Đến tương lai gặp Bunma', 1, 'Mau đến tương lai gặp Bunma', 37, 102),
-(87, 22, 4, 'Diệt 1000 xên con cấp 1', 1000, 'Tiếp theo là diệt Xên con cấp 1', -1, -1),
-(88, 22, 5, 'Báo với Bunma tương lai', 1, 'Chúc mừng bạn, giờ hãy quay về báo cáo với Bunma tương lai', 37, 102),
-(89, 23, 0, 'Đến điểm hẹn tìm Rôbốt Sát Thủ', 1, 'Đến điểm hẹn tìm Rôbốt Sát Thủ', -1, 97),
-(90, 23, 1, 'Tiêu diệt Số 2 (Android 19)', 1, 'Tiếp theo là Android 19', -1, -1),
-(91, 23, 2, 'Tiêu diệt Số 1 (Android 20)', 1, 'Tiếp theo là Android 20', -1, 97),
-(92, 23, 3, 'Diệt 900 xên con cấp 3', 900, 'Tiếp theo là diệt Xên con cấp 3', -1, -1),
-(93, 23, 4, 'Báo với Bunma tương lai', 1, 'Chúc mừng bạn, giờ hãy quay về báo cáo với Bunma tương lai', 37, 102),
-(94, 24, 0, 'Đến sân sau siêu thị', 1, 'Đến sân sau siêu thị', -1, 104),
-(95, 24, 1, 'Tiêu diệt Android 15', 1, 'Tiếp theo là Android 15', -1, -1),
-(96, 24, 2, 'Tiêu diệt Android 14', 1, 'Tiếp theo là Android 14', -1, -1),
-(97, 24, 3, 'Tiêu diệt Android 13', 1, 'Tiếp theo là Android 13', -1, -1),
-(98, 24, 4, 'Báo với Bunma tương lai', 1, 'Chúc mừng bạn, giờ hãy quay về báo cáo với Bunma tương lai', 37, 102),
-(99, 25, 0, 'Đi tìm Píc Póc', 1, 'Đi tìm Píc Póc', -1, -1),
-(100, 25, 1, 'Tiêu diệt Póc', 1, 'Tiếp theo là Póc', -1, -1),
-(101, 25, 2, 'Tiêu diệt Píc', 1, 'Tiếp theo là Píc', -1, -1),
-(102, 25, 3, 'Tiêu Diệt Kinh Kong', 1, 'Tiếp theo là Kinh Kong', -1, -1),
-(103, 25, 4, 'Diệt 800 xên con cấp 5', 800, 'Tiếp theo là diệt Xên con cấp 5', -1, -1),
-(104, 25, 5, 'Báo với Bunma tương lai', 1, 'Chúc mừng bạn, giờ hãy quay về báo cáo với Bunma tương lai', 37, 102),
-(105, 26, 0, 'Đến thị trấn Ginder', 1, 'Đến thị trấn Ginder', -1, -1),
-(106, 26, 1, 'Tiêu diệt Xên Bọ Hung cấp 1', 1, 'Tiếp theo là Xên Bọ Hung cấp 1', -1, -1),
-(107, 26, 2, 'Tiêu diệt Xên Bọ Hung cấp 2', 1, 'Tiếp theo là Xên Bọ Hung cấp 2', -1, -1),
-(108, 26, 3, 'Tiêu diệt Xên Bọ Hung hoàn thiện', 1, 'Tiếp theo là Xên Bọ Hung hoàn thiện', -1, -1),
-(109, 26, 4, 'Diệt 700 xên con cấp 8', 700, 'Tiếp theo là diệt Xên con cấp 8', -1, -1),
-(110, 26, 5, 'Báo với Bunma tương lai', 1, 'Chúc mừng bạn, giờ hãy quay về báo cáo với Bunma tương lai', 37, 102),
-(111, 27, 0, 'Nâng sức đánh gốc lên 10K', 1, 'Nâng sức đánh gốc lên 35K', -1, -1),
-(112, 27, 1, 'Thu thập Capsule kì bí', 50, 'chúc bạn may mắn', -1, -1),
-(113, 27, 2, 'Đến võ đài xên bọ hung', 1, 'Mau đến võ đài Xên Bọ Hung', -1, -1),
-(114, 27, 3, 'Tiêu diệt 7 đứa con của xên', 7, 'Tiếp theo là tiêu diệt 7 đứa con của Xên', -1, -1),
-(115, 27, 4, 'Tiêu diệt Xên hoàn thiện', 1, 'Tiếp theo là tiêu diệt Xên hoàn thiện', -1, -1),
-(116, 27, 5, 'Tiêu diệt Siêu Bọ Hung', 1, 'Tiếp theo là Siêu Bọ Hung', -1, -1),
-(117, 27, 6, 'Báo với Bunma tương lai', 1, 'Chúc mừng bạn, giờ hãy quay về báo cáo với Bunma tương lai', 37, 102),
-(118, 28, 0, 'Đi theo Ôsin', 1, 'Đi theo Ôsin', 44, -1),
-(119, 28, 1, 'Hạ vua địa ngục Drabura', 10, 'Tiếp theo là Drabura', -1, -1),
-(120, 28, 2, 'Hạ Pui Pui', 10, 'Tiếp theo là Pui Pui', -1, -1),
-(121, 28, 3, 'Hạ Pui Pui lần 2', 10, 'Tiếp tục tiêu diệt Pui Pui', -1, -1),
-(122, 28, 4, 'Hạ Yacôn', 10, 'Tiếp theo là Yacôn', -1, -1),
-(123, 28, 5, 'Hạ Drabura lần 2', 10, 'Tiếp tục tiêu diệt Drabura', -1, -1),
-(124, 28, 6, 'Hạ Mabư', 10, 'Tiếp theo là Mabư', -1, -1),
-(125, 28, 7, 'Báo cáo với Ôsin', 1, 'Chúc mừng bạn, giờ hãy quay về báo cáo với Ôsin', 44, -1),
-(126, 29, 0, 'Bạn đã hoàn thành toàn bộ nhiệm vụ', -1, 'Chúc mừng bạn đã hoàn thành xuất sắc tất cả nhiệm vụ chính tuyến!', -1, -1);
-
--- --------------------------------------------------------
-
---
--- Cấu trúc bảng cho bảng `task_sub_template_new`
---
-
-DROP TABLE IF EXISTS `task_sub_template_new`;
-CREATE TABLE `task_sub_template_new` (
   `id` int(11) NOT NULL,
   `task_main_id` int(11) NOT NULL,
   `step` smallint(5) UNSIGNED NOT NULL COMMENT '0, 1, 2...',
@@ -11057,10 +10837,10 @@ CREATE TABLE `task_sub_template_new` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Đang đổ dữ liệu cho bảng `task_sub_template_new`
+-- Đang đổ dữ liệu cho bảng `task_sub_template`
 --
 
-INSERT INTO `task_sub_template_new` (`id`, `task_main_id`, `step`, `name`, `notify`, `objective_type`, `max_count`, `by_planet`) VALUES
+INSERT INTO `task_sub_template` (`id`, `task_main_id`, `step`, `name`, `notify`, `objective_type`, `max_count`, `by_planet`) VALUES
 (1, 0, 0, 'Di chuyển tới mũi tên chỉ dẫn', '#Chào mừng bạn đến với Ngọc Rồng Bá Khí! Hãy di chuyển tới mũi tên chỉ dẫn nhé.', 'MOVE_POINT', 1, NULL),
 (2, 0, 1, 'Hãy đi đến nhà {elder} ở bên phải', 'Tốt lắm! Hãy đi đến nhà {elder} ở bên phải.', 'ENTER_MAP', 1, '{\"npc_id\":{\"0\":0,\"1\":2,\"2\":1},\"map_id\":{\"0\":21,\"1\":22,\"2\":23}}'),
 (3, 0, 2, 'Nói chuyện với {elder}', 'Chạm vào {elder} để nói chuyện nhé.', 'TALK_NPC', 1, '{\"npc_id\":{\"0\":0,\"1\":2,\"2\":1},\"map_id\":{\"0\":21,\"1\":22,\"2\":23}}'),
@@ -11533,20 +11313,14 @@ ALTER TABLE `task_kol_template`
 -- Chỉ mục cho bảng `task_main_template`
 --
 ALTER TABLE `task_main_template`
-  ADD PRIMARY KEY (`id`) USING BTREE;
-
---
--- Chỉ mục cho bảng `task_main_template_new`
---
-ALTER TABLE `task_main_template_new`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uk_task_main_new_code` (`code`),
   ADD KEY `idx_task_main_new_flow` (`is_active`);
 
 --
--- Chỉ mục cho bảng `task_reward_new`
+-- Chỉ mục cho bảng `task_reward`
 --
-ALTER TABLE `task_reward_new`
+ALTER TABLE `task_reward`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_task_reward_main` (`task_main_id`);
 
@@ -11554,14 +11328,6 @@ ALTER TABLE `task_reward_new`
 -- Chỉ mục cho bảng `task_sub_template`
 --
 ALTER TABLE `task_sub_template`
-  ADD PRIMARY KEY (`id`) USING BTREE,
-  ADD KEY `task_main_id` (`task_main_id`) USING BTREE,
-  ADD KEY `step` (`task_main_id`,`step`) USING BTREE;
-
---
--- Chỉ mục cho bảng `task_sub_template_new`
---
-ALTER TABLE `task_sub_template_new`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uk_task_sub_new_step` (`task_main_id`,`step`),
   ADD KEY `idx_task_sub_new_type` (`objective_type`);
@@ -11592,7 +11358,7 @@ ALTER TABLE `bank_transfers`
 -- AUTO_INCREMENT cho bảng `boss_drop_template`
 --
 ALTER TABLE `boss_drop_template`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'Khóa chính tự tăng', AUTO_INCREMENT=327;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'Khóa chính tự tăng', AUTO_INCREMENT=334;
 
 --
 -- AUTO_INCREMENT cho bảng `caption`
@@ -11679,21 +11445,15 @@ ALTER TABLE `tab_shop`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=95;
 
 --
--- AUTO_INCREMENT cho bảng `task_reward_new`
+-- AUTO_INCREMENT cho bảng `task_reward`
 --
-ALTER TABLE `task_reward_new`
+ALTER TABLE `task_reward`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=226;
 
 --
 -- AUTO_INCREMENT cho bảng `task_sub_template`
 --
 ALTER TABLE `task_sub_template`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'Mã định danh duy nhất của sub-task (1 -> 126)', AUTO_INCREMENT=127;
-
---
--- AUTO_INCREMENT cho bảng `task_sub_template_new`
---
-ALTER TABLE `task_sub_template_new`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=185;
 
 --
@@ -11732,16 +11492,16 @@ ALTER TABLE `posts`
   ADD CONSTRAINT `fk_posts_account` FOREIGN KEY (`account_id`) REFERENCES `account` (`id`) ON DELETE CASCADE;
 
 --
--- Các ràng buộc cho bảng `task_reward_new`
+-- Các ràng buộc cho bảng `task_reward`
 --
-ALTER TABLE `task_reward_new`
-  ADD CONSTRAINT `fk_task_reward_main` FOREIGN KEY (`task_main_id`) REFERENCES `task_main_template_new` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `task_reward`
+  ADD CONSTRAINT `fk_task_reward_main` FOREIGN KEY (`task_main_id`) REFERENCES `task_main_template` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- Các ràng buộc cho bảng `task_sub_template_new`
+-- Các ràng buộc cho bảng `task_sub_template`
 --
-ALTER TABLE `task_sub_template_new`
-  ADD CONSTRAINT `fk_task_sub_new_main` FOREIGN KEY (`task_main_id`) REFERENCES `task_main_template_new` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `task_sub_template`
+  ADD CONSTRAINT `fk_task_sub_main` FOREIGN KEY (`task_main_id`) REFERENCES `task_main_template` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
