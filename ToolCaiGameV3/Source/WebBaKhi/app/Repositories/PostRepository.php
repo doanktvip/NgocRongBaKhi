@@ -177,7 +177,7 @@ class PostRepository
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
-            'SELECT p.*, a.username, a.is_admin
+            'SELECT p.id, p.account_id, p.player_id, p.tieude, p.noidung, p.theloai, p.ghimbai, p.image, p.trangthai, p.likes, p.created_at, p.updated_at, a.username, a.is_admin
              FROM posts p
              INNER JOIN account a ON a.id = p.account_id
              WHERE p.id = ? AND p.trangthai = 0

@@ -1662,3 +1662,38 @@
         padding: 8px;
     }
 }
+
+/* ==================== SHARED ADMIN UTILITIES (PHASE 2) ==================== */
+.u-flex { display: flex; }
+.u-flex-wrap { display: flex; flex-wrap: wrap; }
+.u-inline { display: inline; }
+.u-inline-flex { display: inline-flex; align-items: center; }
+.u-items-center { align-items: center; }
+.u-items-end { align-items: flex-end; }
+.u-justify-between { justify-content: space-between; }
+.u-justify-end { justify-content: flex-end; }
+.u-gap-xs { gap: 4px; }
+.u-gap-sm { gap: 6px; }
+.u-gap-md { gap: 10px; }
+.u-gap-lg { gap: 14px; }
+.u-ml-auto { margin-left: auto; }
+.u-mt-xs { margin-top: 4px; }
+.u-mt-sm { margin-top: 8px; }
+.u-mt-md { margin-top: 12px; }
+.u-mb-xs { margin-bottom: 4px; }
+.u-mb-sm { margin-bottom: 8px; }
+.u-mb-md { margin-bottom: 12px; }
+.u-text-xs { font-size: .8em; }
+.u-text-sm { font-size: .85em; }
+.u-muted { opacity: .72; }
+.u-opacity-dim { opacity: .55; }
+.u-nowrap { white-space: nowrap; }
+.u-text-right { text-align: right; }
+.u-text-center { text-align: center; }
+.btn--sm { padding: 4px 10px; font-size: .85em; }
+.btn--xs { padding: 2px 7px; font-size: .8em; }
+.pixel-icon { image-rendering: pixelated; vertical-align: middle; }
+.pixel-icon--sm { width: 22px; height: 22px; image-rendering: pixelated; }
+.pixel-icon--md { width: 28px; height: 28px; image-rendering: pixelated; }
+.pixel-icon--lg { width: 36px; height: 36px; image-rendering: pixelated; }
+.table-wrap { overflow-x: auto; }

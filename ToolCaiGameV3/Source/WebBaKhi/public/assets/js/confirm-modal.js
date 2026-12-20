@@ -9,20 +9,48 @@
     }
 
     let pendingForm = null;
+    let pendingCallback = null;
+
+    function resetOkStyle() {
+        okBtn.classList.remove('btn--danger');
+        okBtn.classList.add('btn--primary');
+    }
 
     function closeModal() {
         backdrop.hidden = true;
         pendingForm = null;
+        pendingCallback = null;
         cancelBtn.hidden = false;
         okBtn.textContent = 'Xác nhận';
+        resetOkStyle();
     }
 
     window.showAlertModal = function (message, title) {
         pendingForm = null;
+        pendingCallback = null;
         titleEl.textContent = title || 'Thông báo';
         bodyEl.textContent = message;
         cancelBtn.hidden = true;
         okBtn.textContent = 'Đóng';
+        resetOkStyle();
+        backdrop.hidden = false;
+        okBtn.focus();
+    };
+
+    window.showConfirmModal = function (options, onConfirm) {
+        const opts = typeof options === 'string' ? { message: options } : (options || {});
+        pendingForm = null;
+        pendingCallback = typeof onConfirm === 'function' ? onConfirm : null;
+        titleEl.textContent = opts.title || 'Xác nhận thao tác';
+        bodyEl.textContent = opts.message || '';
+        cancelBtn.hidden = false;
+        okBtn.textContent = opts.okText || (opts.danger ? 'Xóa' : 'Xác nhận');
+        if (opts.danger) {
+            okBtn.classList.remove('btn--primary');
+            okBtn.classList.add('btn--danger');
+        } else {
+            resetOkStyle();
+        }
         backdrop.hidden = false;
         okBtn.focus();
     };
@@ -30,24 +58,45 @@
     document.addEventListener('submit', function (e) {
         const form = e.target;
         if (!(form instanceof HTMLFormElement)) return;
-        const message = form.dataset.confirm;
+        if (form.dataset.modalConfirmed === '1') return;
+
+        const message = form.dataset.confirm || form.dataset.bossConfirm || form.dataset.nsConfirm;
         if (!message) return;
 
         e.preventDefault();
         pendingForm = form;
-        titleEl.textContent = form.dataset.confirmTitle || 'Xác nhận thao tác';
+        pendingCallback = null;
+
+        const isLegacyDelete = Boolean(form.dataset.bossConfirm || form.dataset.nsConfirm);
+        const title = form.dataset.confirmTitle
+            || form.dataset.bossConfirmTitle
+            || form.dataset.nsConfirmTitle
+            || (isLegacyDelete ? 'Xác nhận' : 'Xác nhận thao tác');
+        const isDanger = form.dataset.confirmDanger === '1' || isLegacyDelete;
+
+        titleEl.textContent = title;
         bodyEl.textContent = message;
         cancelBtn.hidden = false;
-        okBtn.textContent = 'Xác nhận';
+        okBtn.textContent = form.dataset.confirmOk || (isDanger ? 'Xóa' : 'Xác nhận');
+        if (isDanger) {
+            okBtn.classList.remove('btn--primary');
+            okBtn.classList.add('btn--danger');
+        } else {
+            resetOkStyle();
+        }
         backdrop.hidden = false;
         okBtn.focus();
     });
 
     okBtn.addEventListener('click', function () {
         const form = pendingForm;
+        const cb = pendingCallback;
         closeModal();
         if (form) {
+            form.dataset.modalConfirmed = '1';
             form.submit();
+        } else if (cb) {
+            cb();
         }
     });
 

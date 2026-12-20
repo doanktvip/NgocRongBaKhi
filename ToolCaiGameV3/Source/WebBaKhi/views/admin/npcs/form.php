@@ -52,7 +52,7 @@ $navReturnAmp = ($returnUrl ?? '/admin/npcs') !== '/admin/npcs' ? '&return_url='
                     </div>
                     <div>
                         <label class="form-label" for="n-avatar">Avatar Icon ID</label>
-                        <div style="display:flex;gap:8px;align-items:center;">
+                        <div class="u-flex u-gap-sm u-items-center">
                             <input id="n-avatar" class="form-input" type="number" name="avatar" min="0" value="<?= (int) $npc['avatar'] ?>">
                             <img id="n-avatar-preview" src="<?= (int) $npc['avatar'] > 0 ? e($iconBase . (int) $npc['avatar']) : '' ?>"
                                  width="34" height="34" alt="" style="image-rendering:pixelated;border-radius:6px;background:rgba(255,255,255,.05);<?= (int) $npc['avatar'] > 0 ? '' : 'display:none;' ?>">
@@ -83,16 +83,16 @@ $navReturnAmp = ($returnUrl ?? '/admin/npcs') !== '/admin/npcs' ? '&return_url='
         <div class="admin-card" data-ns-pane="maps" <?= $activeTab !== 'maps' ? 'hidden' : '' ?>>
             <h3 style="margin-top:0;">Các bản đồ đang đặt NPC này (chỉ xem)</h3>
             <?php if (empty($relatedMaps)): ?>
-                <p style="opacity:.7;">Chưa thấy NPC này xuất hiện trong <code>map_template.npcs</code>.</p>
+                <p class="u-muted">Chưa thấy NPC này xuất hiện trong <code>map_template.npcs</code>.</p>
             <?php else: ?>
                 <table class="admin-table" style="width:100%;">
-                    <thead><tr><th>Map ID</th><th>Tên bản đồ</th><th style="text-align:center;">Số lượng</th></tr></thead>
+                    <thead><tr><th>Map ID</th><th>Tên bản đồ</th><th class="u-text-center">Số lượng</th></tr></thead>
                     <tbody>
                     <?php foreach ($relatedMaps as $m): ?>
                         <tr>
                             <td><code>#<?= (int) $m['id'] ?></code></td>
                             <td><?= e($m['name']) ?></td>
-                            <td style="text-align:center;"><?= (int) $m['count'] ?></td>
+                            <td class="u-text-center"><?= (int) $m['count'] ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
@@ -103,22 +103,22 @@ $navReturnAmp = ($returnUrl ?? '/admin/npcs') !== '/admin/npcs' ? '&return_url='
         <div class="admin-card" data-ns-pane="shops" <?= $activeTab !== 'shops' ? 'hidden' : '' ?>>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
                 <h3 style="margin:0;">Shop gắn với NPC này</h3>
-                <a class="btn btn--primary" style="padding:5px 12px;font-size:.85em;" href="<?= e(url('/admin/shops?npc_id=' . (int) $npc['id'])) ?>">+ Mở / Tạo shop</a>
+                <a class="btn btn--primary btn--sm" href="<?= e(url('/admin/shops?npc_id=' . (int) $npc['id'])) ?>">+ Mở / Tạo shop</a>
             </div>
             <?php if (empty($relatedShops)): ?>
-                <p style="opacity:.7;">NPC này chưa có shop nào.</p>
+                <p class="u-muted">NPC này chưa có shop nào.</p>
             <?php else: ?>
                 <table class="admin-table" style="width:100%;">
-                    <thead><tr><th>Shop ID</th><th>Tag</th><th>Loại</th><th style="text-align:center;">Tab / Món</th><th style="text-align:right;">Thao tác</th></tr></thead>
+                    <thead><tr><th>Shop ID</th><th>Tag</th><th>Loại</th><th class="u-text-center">Tab / Món</th><th class="u-text-right">Thao tác</th></tr></thead>
                     <tbody>
                     <?php foreach ($relatedShops as $s): ?>
                         <tr>
                             <td><code>#<?= (int) $s['id'] ?></code></td>
                             <td><strong><?= e((string) $s['tag_name']) ?></strong></td>
                             <td><?= (int) $s['type_shop'] ?></td>
-                            <td style="text-align:center;"><?= (int) $s['tab_count'] ?> tab · <?= (int) $s['item_count'] ?> món</td>
-                            <td style="text-align:right;">
-                                <a class="btn btn--primary" style="padding:4px 10px;font-size:.85em;" href="<?= e(url('/admin/shops/' . (int) $s['id'])) ?>">Mở shop</a>
+                            <td class="u-text-center"><?= (int) $s['tab_count'] ?> tab · <?= (int) $s['item_count'] ?> món</td>
+                            <td class="u-text-right">
+                                <a class="btn btn--primary btn--sm" href="<?= e(url('/admin/shops/' . (int) $s['id'])) ?>">Mở shop</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

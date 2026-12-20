@@ -1,47 +1,6 @@
 (function () {
     'use strict';
-
-    // ==================== 0. MODAL XÁC NHẬN XÓA (DARK MODE) ====================
-    (function setupConfirmModal() {
-        let pendingForm = null, overlay = null, titleEl = null, msgEl = null;
-        const ensure = () => {
-            if (overlay) return;
-            overlay = document.createElement('div');
-            overlay.hidden = true;
-            overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;';
-            overlay.innerHTML = `
-                <div role="dialog" aria-modal="true" style="width:100%;max-width:400px;background:#161b26;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:18px 20px;box-shadow:0 18px 50px rgba(0,0,0,.55);color:#e6edf3;">
-                    <h4 id="ns-c-title" style="margin:0 0 8px;font-size:1.05rem;">Xác nhận</h4>
-                    <p id="ns-c-msg" style="margin:0 0 18px;font-size:.93rem;line-height:1.45;opacity:.85;"></p>
-                    <div style="display:flex;justify-content:flex-end;gap:8px;">
-                        <button type="button" id="ns-c-cancel" class="btn btn--ghost" style="padding:6px 14px;">Hủy</button>
-                        <button type="button" id="ns-c-ok" class="btn btn--danger" style="padding:6px 14px;">Xóa</button>
-                    </div>
-                </div>`;
-            document.body.appendChild(overlay);
-            titleEl = overlay.querySelector('#ns-c-title');
-            msgEl = overlay.querySelector('#ns-c-msg');
-            const close = () => { overlay.hidden = true; overlay.style.display = 'none'; pendingForm = null; };
-            overlay.querySelector('#ns-c-cancel').addEventListener('click', close);
-            overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
-            document.addEventListener('keydown', e => { if (e.key === 'Escape' && overlay && !overlay.hidden) close(); });
-            overlay.querySelector('#ns-c-ok').addEventListener('click', () => {
-                const f = pendingForm; close();
-                if (f) { f.dataset.nsConfirmed = '1'; f.submit(); }
-            });
-        };
-        document.addEventListener('submit', e => {
-            const f = e.target;
-            if (!(f instanceof HTMLFormElement)) return;
-            const msg = f.dataset.nsConfirm;
-            if (!msg || f.dataset.nsConfirmed === '1') return;
-            e.preventDefault(); ensure(); pendingForm = f;
-            titleEl.textContent = f.dataset.nsConfirmTitle || 'Xác nhận';
-            msgEl.textContent = msg;
-            overlay.hidden = false; overlay.style.display = 'flex';
-            overlay.querySelector('#ns-c-ok')?.focus();
-        });
-    })();
+    // ==================== 0. MODAL XÁC NHẬN XÓA (DÙNG CHUNG confirm-modal.js) ====================
 
     // ==================== 1. PART CANVAS RENDERER (DÙNG CHUNG CHO NPC) ====================
     const CHAR_INFO = [[[0,-13,34],[1,-8,10],[1,-9,16]],[[0,-13,35],[1,-8,10],[1,-9,17]],[[1,-10,33],[2,-10,11],[2,-8,16]],[[1,-10,32],[3,-12,10],[3,-11,15]],[[1,-10,34],[4,-8,11],[4,-7,17]],[[1,-10,34],[5,-12,11],[5,-9,17]],[[1,-10,33],[6,-10,10],[6,-8,16]]];
@@ -181,7 +140,7 @@
     const iconBase = shopRoot.dataset.iconBase;
     const searchUrl = shopRoot.dataset.itemSearch;
     const baseOptUrl = shopRoot.dataset.baseOptUrl;
-    const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const esc = window.escapeHtml || (s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
 
     let metaOptions = [];
     try { metaOptions = (JSON.parse(document.getElementById('ns-shop-options-data')?.textContent || '{}')).options || []; } catch (_) {}

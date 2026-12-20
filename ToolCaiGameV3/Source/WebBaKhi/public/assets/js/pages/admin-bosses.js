@@ -106,69 +106,7 @@
     }
 
     // ==================== 0. MODAL XÁC NHẬN XÓA (THAY WINDOW.CONFIRM) ====================
-    (function setupBossConfirmModal() {
-        let pendingForm = null;
-        let overlay = null;
-        let titleEl = null;
-        let msgEl = null;
-
-        const ensureModal = () => {
-            if (overlay) return;
-            overlay = document.createElement('div');
-            overlay.id = 'boss-confirm-overlay';
-            overlay.hidden = true;
-            overlay.style.cssText = [
-                'position:fixed', 'inset:0', 'z-index:9999',
-                'background:rgba(0,0,0,.62)', 'backdrop-filter:blur(3px)',
-                'display:flex', 'align-items:center', 'justify-content:center', 'padding:16px'
-            ].join(';');
-            overlay.innerHTML = `
-                <div role="dialog" aria-modal="true" style="width:100%;max-width:400px;background:#161b26;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:18px 20px;box-shadow:0 18px 50px rgba(0,0,0,.55);color:#e6edf3;">
-                    <h4 id="boss-confirm-title" style="margin:0 0 8px;font-size:1.05rem;">Xác nhận</h4>
-                    <p id="boss-confirm-msg" style="margin:0 0 18px;font-size:.93rem;line-height:1.45;opacity:.85;"></p>
-                    <div style="display:flex;justify-content:flex-end;gap:8px;">
-                        <button type="button" id="boss-confirm-cancel" class="btn btn--ghost" style="padding:6px 14px;">Hủy</button>
-                        <button type="button" id="boss-confirm-ok" class="btn btn--danger" style="padding:6px 14px;">Xóa</button>
-                    </div>
-                </div>
-            `;
-            document.body.appendChild(overlay);
-            titleEl = overlay.querySelector('#boss-confirm-title');
-            msgEl = overlay.querySelector('#boss-confirm-msg');
-
-            const close = () => {
-                overlay.hidden = true;
-                overlay.style.display = 'none';
-                pendingForm = null;
-            };
-            overlay.querySelector('#boss-confirm-cancel').addEventListener('click', close);
-            overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
-            document.addEventListener('keydown', e => { if (e.key === 'Escape' && overlay && !overlay.hidden) close(); });
-            overlay.querySelector('#boss-confirm-ok').addEventListener('click', () => {
-                const form = pendingForm;
-                close();
-                if (form) {
-                    form.dataset.bossConfirmed = '1';
-                    form.submit();
-                }
-            });
-        };
-
-        document.addEventListener('submit', e => {
-            const form = e.target;
-            if (!(form instanceof HTMLFormElement)) return;
-            const msg = form.dataset.bossConfirm;
-            if (!msg || form.dataset.bossConfirmed === '1') return;
-            e.preventDefault();
-            ensureModal();
-            pendingForm = form;
-            if (titleEl) titleEl.textContent = form.dataset.bossConfirmTitle || 'Xác nhận';
-            if (msgEl) msgEl.textContent = msg;
-            overlay.hidden = false;
-            overlay.style.display = 'flex';
-            overlay.querySelector('#boss-confirm-ok')?.focus();
-        });
-    })();
+    // Modal xác nhận xóa dùng chung qua confirm-modal.js (hỗ trợ data-boss-confirm)
 
     // ==================== 1. DANH SÁCH BOSS: THUMBNAIL PART ====================
     const listRoot = document.getElementById('boss-list-root');
@@ -314,7 +252,7 @@
         }
     } catch (_) {}
 
-    const escHtml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const escHtml = window.escapeHtml || (s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
 
     const buildSkillOptionsHtml = selectedId => {
         if (!metaSkills.length) return '';

@@ -12,7 +12,7 @@ $shopId     = (int) $shop['id'];
 
     <!-- TẦNG 1: THÔNG TIN SHOP -->
     <div class="admin-card" style="margin-bottom:16px;">
-        <form method="POST" action="<?= url('/admin/shops/' . $shopId . '/update') ?>" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;">
+        <form method="POST" action="<?= url('/admin/shops/' . $shopId . '/update') ?>" class="u-flex-wrap u-gap-md u-items-end">
             <?= \App\Core\Csrf::field() ?>
             <div style="min-width:210px;">
                 <label class="form-label">NPC sở hữu</label>
@@ -52,7 +52,7 @@ $shopId     = (int) $shop['id'];
                     <?= e(str_replace('<>', ' ', (string) $t['NAME'])) ?> (<?= (int) $t['item_count'] ?>)
                 </a>
             <?php endforeach; ?>
-            <form method="POST" action="<?= url('/admin/shops/' . $shopId . '/tabs') ?>" style="display:flex;gap:6px;margin-left:auto;align-items:center;">
+            <form method="POST" action="<?= url('/admin/shops/' . $shopId . '/tabs') ?>" class="u-flex u-gap-sm u-items-center u-ml-auto">
                 <?= \App\Core\Csrf::field() ?>
                 <input class="form-input" type="text" name="name" placeholder="Tên tab mới (dùng <> xuống dòng)" style="width:220px;padding:6px 9px;" required>
                 <button class="btn btn--primary" type="submit" style="padding:6px 11px;">+ Thêm Tab</button>
@@ -63,7 +63,7 @@ $shopId     = (int) $shop['id'];
             $tabId = (int) $activeTab['id'];
         ?>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);">
-            <form method="POST" action="<?= url('/admin/shops/tabs/' . $tabId . '/update') ?>" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1;">
+            <form method="POST" action="<?= url('/admin/shops/tabs/' . $tabId . '/update') ?>" class="u-flex-wrap u-gap-sm u-items-center" style="flex:1;">
                 <?= \App\Core\Csrf::field() ?>
                 <span style="font-size:.82em;opacity:.7;">Tab #<?= $tabId ?>:</span>
                 <input class="form-input" type="text" name="name" value="<?= e((string) $activeTab['NAME']) ?>" style="width:190px;padding:5px 8px;" required>
@@ -74,15 +74,15 @@ $shopId     = (int) $shop['id'];
                 </select>
                 <button class="btn btn--ghost" type="submit" style="padding:5px 10px;">Lưu Tab</button>
             </form>
-            <form method="POST" action="<?= url('/admin/shops/tabs/' . $tabId . '/move') ?>" style="display:inline;">
+            <form method="POST" action="<?= url('/admin/shops/tabs/' . $tabId . '/move') ?>" class="u-inline">
                 <?= \App\Core\Csrf::field() ?><input type="hidden" name="dir" value="up">
                 <button class="btn btn--ghost" type="submit" style="padding:5px 9px;" title="Lên trước">&larr;</button>
             </form>
-            <form method="POST" action="<?= url('/admin/shops/tabs/' . $tabId . '/move') ?>" style="display:inline;">
+            <form method="POST" action="<?= url('/admin/shops/tabs/' . $tabId . '/move') ?>" class="u-inline">
                 <?= \App\Core\Csrf::field() ?><input type="hidden" name="dir" value="down">
                 <button class="btn btn--ghost" type="submit" style="padding:5px 9px;" title="Xuống sau">&rarr;</button>
             </form>
-            <form method="POST" action="<?= url('/admin/shops/tabs/' . $tabId . '/delete') ?>" style="display:inline;"
+            <form method="POST" action="<?= url('/admin/shops/tabs/' . $tabId . '/delete') ?>" class="u-inline"
                   data-ns-confirm="Xóa tab #<?= $tabId ?> và toàn bộ món bán bên trong?" data-ns-confirm-title="Xác nhận xóa Tab">
                 <?= \App\Core\Csrf::field() ?>
                 <button class="btn btn--danger" type="submit" style="padding:5px 10px;">Xóa Tab</button>
@@ -102,11 +102,11 @@ $shopId     = (int) $shop['id'];
                     <tr>
                         <th style="width:70px;">Thứ tự</th>
                         <th>Vật phẩm</th>
-                        <th style="text-align:center;">SL</th>
+                        <th class="u-text-center">SL</th>
                         <th>Giá / Loại tiền</th>
                         <th>options_json (độc lập)</th>
-                        <th style="text-align:center;">Mới</th>
-                        <th style="text-align:center;">Bán</th>
+                        <th class="u-text-center">Mới</th>
+                        <th class="u-text-center">Bán</th>
                         <th style="text-align:right;white-space:nowrap;">Thao tác</th>
                     </tr>
                 </thead>
@@ -119,12 +119,12 @@ $shopId     = (int) $shop['id'];
                     $opts = json_decode((string) ($it['options_json'] ?? '[]'), true) ?: [];
                 ?>
                     <tr>
-                        <td style="white-space:nowrap;">
-                            <form method="POST" action="<?= url('/admin/shops/items/' . $itId . '/move') ?>" style="display:inline;">
+                        <td class="u-nowrap">
+                            <form method="POST" action="<?= url('/admin/shops/items/' . $itId . '/move') ?>" class="u-inline">
                                 <?= \App\Core\Csrf::field() ?><input type="hidden" name="dir" value="up">
                                 <button class="btn btn--ghost" type="submit" style="padding:2px 6px;font-size:.78em;">&uarr;</button>
                             </form>
-                            <form method="POST" action="<?= url('/admin/shops/items/' . $itId . '/move') ?>" style="display:inline;">
+                            <form method="POST" action="<?= url('/admin/shops/items/' . $itId . '/move') ?>" class="u-inline">
                                 <?= \App\Core\Csrf::field() ?><input type="hidden" name="dir" value="down">
                                 <button class="btn btn--ghost" type="submit" style="padding:2px 6px;font-size:.78em;">&darr;</button>
                             </form>
@@ -132,28 +132,28 @@ $shopId     = (int) $shop['id'];
                         <td>
                             <div style="display:flex;align-items:center;gap:8px;">
                                 <?php if (!empty($it['item_icon_id'])): ?>
-                                    <img src="<?= e($iconBase . (int) $it['item_icon_id']) ?>" alt="" width="28" height="28" style="image-rendering:pixelated;">
+                                    <img src="<?= e($iconBase . (int) $it['item_icon_id']) ?>" alt="" width="28" height="28" class="pixel-icon">
                                 <?php endif; ?>
                                 <div><strong>#<?= (int) $it['temp_id'] ?></strong> <?= e((string) ($it['item_name'] ?? 'Item')) ?></div>
                             </div>
                         </td>
-                        <td style="text-align:center;"><?= number_format((int) ($it['quantity'] ?? 1)) ?></td>
+                        <td class="u-text-center"><?= number_format((int) ($it['quantity'] ?? 1)) ?></td>
                         <td style="font-size:.88em;">
                             <strong><?= number_format((int) $it['cost']) ?></strong>
-                            <span style="opacity:.75;">(type <?= (int) $it['type_sell'] ?>)</span>
+                            <span class="u-muted">(type <?= (int) $it['type_sell'] ?>)</span>
                             <?php if ((int) $it['icon_spec'] > 0): ?>
                                 <img src="<?= e($iconBase . (int) $it['icon_spec']) ?>" alt="" width="16" height="16" style="vertical-align:middle;image-rendering:pixelated;">
                             <?php endif; ?>
                         </td>
                         <td style="font-size:.8em;"><code><?= e((string) ($it['options_json'] ?? '[]')) ?></code></td>
-                        <td style="text-align:center;">
-                            <form method="POST" action="<?= url('/admin/shops/items/' . $itId . '/toggle-new') ?>" style="display:inline;">
+                        <td class="u-text-center">
+                            <form method="POST" action="<?= url('/admin/shops/items/' . $itId . '/toggle-new') ?>" class="u-inline">
                                 <?= \App\Core\Csrf::field() ?>
                                 <button type="submit" class="badge <?= (int) $it['is_new'] === 1 ? 'badge--green' : '' ?>" style="border:0;cursor:pointer;"><?= (int) $it['is_new'] === 1 ? 'Mới' : '—' ?></button>
                             </form>
                         </td>
-                        <td style="text-align:center;">
-                            <form method="POST" action="<?= url('/admin/shops/items/' . $itId . '/toggle-sell') ?>" style="display:inline;">
+                        <td class="u-text-center">
+                            <form method="POST" action="<?= url('/admin/shops/items/' . $itId . '/toggle-sell') ?>" class="u-inline">
                                 <?= \App\Core\Csrf::field() ?>
                                 <button type="submit" class="badge <?= (int) $it['is_sell'] === 1 ? 'badge--green' : 'badge--orange' ?>" style="border:0;cursor:pointer;"><?= (int) $it['is_sell'] === 1 ? 'Bán' : 'Ẩn' ?></button>
                             </form>
@@ -173,7 +173,7 @@ $shopId     = (int) $shop['id'];
                                         'is_sell'    => (int) $it['is_sell'],
                                         'options'    => $opts,
                                     ], JSON_UNESCAPED_UNICODE)) ?>">Sửa</button>
-                            <form method="POST" action="<?= url('/admin/shops/items/' . $itId . '/delete') ?>" style="display:inline;"
+                            <form method="POST" action="<?= url('/admin/shops/items/' . $itId . '/delete') ?>" class="u-inline"
                                   data-ns-confirm="Xóa món #<?= $itId ?> khỏi shop?" data-ns-confirm-title="Xác nhận xóa món">
                                 <?= \App\Core\Csrf::field() ?>
                                 <button type="submit" class="btn btn--danger" style="padding:3px 9px;font-size:.82em;">Xóa</button>
@@ -234,7 +234,7 @@ $shopId     = (int) $shop['id'];
                 </div>
             </div>
 
-            <div style="margin-top:12px;">
+            <div class="u-mt-md">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
                     <label class="form-label" style="margin:0;">Option riêng (<code>options_json</code> — độc lập, <code>[id, min, max, rate%]</code>)</label>
                     <button type="button" class="btn btn--ghost" id="btn-load-base-opt" style="padding:3px 9px;font-size:.8em;">Lấy option gốc từ item_template_option</button>

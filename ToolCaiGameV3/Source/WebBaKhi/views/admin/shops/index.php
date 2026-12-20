@@ -12,7 +12,7 @@ $buildUrl = static function (array $overrides = []) use ($baseArgs): string {
 };
 ?>
 <div class="admin-card" style="margin-bottom:16px;">
-    <form method="GET" action="<?= url('/admin/shops') ?>" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;">
+    <form method="GET" action="<?= url('/admin/shops') ?>" class="u-flex-wrap u-gap-md u-items-end">
         <div style="flex:1;min-width:190px;">
             <label class="form-label" for="s-q">Tìm theo ID / Tag / Tên NPC</label>
             <input id="s-q" class="form-input" type="text" name="q" value="<?= e($keyword) ?>" placeholder="VD: BUNMA, SANTA, 1...">
@@ -41,7 +41,7 @@ $buildUrl = static function (array $overrides = []) use ($baseArgs): string {
 </div>
 
 <div class="admin-card" style="margin-bottom:16px;">
-    <form method="POST" action="<?= url('/admin/shops') ?>" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;">
+    <form method="POST" action="<?= url('/admin/shops') ?>" class="u-flex-wrap u-gap-md u-items-end">
         <?= \App\Core\Csrf::field() ?>
         <div style="width:90px;">
             <label class="form-label">Shop ID</label>
@@ -69,17 +69,17 @@ $buildUrl = static function (array $overrides = []) use ($baseArgs): string {
 
 <div class="admin-card">
     <div style="margin-bottom:10px;"><strong>Hiển thị <?= count($shops) ?> / <?= (int) $total ?> Shop</strong></div>
-    <div style="overflow-x:auto;">
+    <div class="table-wrap">
         <table class="admin-table" style="width:100%;">
             <thead>
                 <tr>
                     <th>ID</th>
                     <th>NPC</th>
                     <th>Tag name</th>
-                    <th style="text-align:center;">type_shop</th>
-                    <th style="text-align:center;">Tab / Món</th>
-                    <th style="text-align:center;">Trạng thái</th>
-                    <th style="text-align:right;">Thao tác</th>
+                    <th class="u-text-center">type_shop</th>
+                    <th class="u-text-center">Tab / Món</th>
+                    <th class="u-text-center">Trạng thái</th>
+                    <th class="u-text-right">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -94,16 +94,16 @@ $buildUrl = static function (array $overrides = []) use ($baseArgs): string {
                     <td>
                         <div style="display:flex;align-items:center;gap:8px;">
                             <?php if (!empty($s['npc_avatar'])): ?>
-                                <img src="<?= e($iconBase . (int) $s['npc_avatar']) ?>" alt="" width="24" height="24" style="image-rendering:pixelated;">
+                                <img src="<?= e($iconBase . (int) $s['npc_avatar']) ?>" alt="" width="24" height="24" class="pixel-icon">
                             <?php endif; ?>
                             <a href="<?= e(url('/admin/npcs/' . (int) $s['npc_id'] . '/edit')) ?>">#<?= (int) $s['npc_id'] ?> <?= e((string) ($s['npc_name'] ?? '')) ?></a>
                         </div>
                     </td>
                     <td><strong><?= e((string) $s['tag_name']) ?></strong></td>
-                    <td style="text-align:center;"><?= (int) $s['type_shop'] ?></td>
-                    <td style="text-align:center;"><?= (int) $s['tab_count'] ?> tab · <?= (int) $s['item_count'] ?> món</td>
-                    <td style="text-align:center;">
-                        <form method="POST" action="<?= url('/admin/shops/' . (int) $s['id'] . '/toggle') ?>" style="display:inline;">
+                    <td class="u-text-center"><?= (int) $s['type_shop'] ?></td>
+                    <td class="u-text-center"><?= (int) $s['tab_count'] ?> tab · <?= (int) $s['item_count'] ?> món</td>
+                    <td class="u-text-center">
+                        <form method="POST" action="<?= url('/admin/shops/' . (int) $s['id'] . '/toggle') ?>" class="u-inline">
                             <?= \App\Core\Csrf::field() ?>
                             <button type="submit" class="badge <?= $active ? 'badge--green' : 'badge--orange' ?>" style="border:0;cursor:pointer;">
                                 <?= $active ? 'Bật' : 'Tắt' ?>
@@ -111,11 +111,11 @@ $buildUrl = static function (array $overrides = []) use ($baseArgs): string {
                         </form>
                     </td>
                     <td style="text-align:right;white-space:nowrap;">
-                        <a class="btn btn--primary" style="padding:4px 10px;font-size:.85em;" href="<?= e(url('/admin/shops/' . (int) $s['id'])) ?>">Mở sửa</a>
-                        <form method="POST" action="<?= url('/admin/shops/' . (int) $s['id'] . '/delete') ?>" style="display:inline;"
+                        <a class="btn btn--primary btn--sm" href="<?= e(url('/admin/shops/' . (int) $s['id'])) ?>">Mở sửa</a>
+                        <form method="POST" action="<?= url('/admin/shops/' . (int) $s['id'] . '/delete') ?>" class="u-inline"
                               data-ns-confirm="Xóa shop #<?= (int) $s['id'] ?> (<?= e((string) $s['tag_name']) ?>) và toàn bộ tab/món bên trong?" data-ns-confirm-title="Xác nhận xóa Shop">
                             <?= \App\Core\Csrf::field() ?>
-                            <button class="btn btn--danger" style="padding:4px 10px;font-size:.85em;" type="submit">Xóa</button>
+                            <button class="btn btn--danger btn--sm" type="submit">Xóa</button>
                         </form>
                     </td>
                 </tr>

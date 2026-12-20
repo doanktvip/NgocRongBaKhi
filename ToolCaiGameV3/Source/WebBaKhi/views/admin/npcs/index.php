@@ -16,7 +16,7 @@ $currentListUrl  = '/admin/npcs' . (!empty($currentListArgs) ? '?' . http_build_
 $returnQuery     = $currentListUrl !== '/admin/npcs' ? '?return_url=' . rawurlencode($currentListUrl) : '';
 ?>
 <div class="admin-card" style="margin-bottom:16px;">
-    <form method="GET" action="<?= url('/admin/npcs') ?>" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;">
+    <form method="GET" action="<?= url('/admin/npcs') ?>" class="u-flex-wrap u-gap-md u-items-end">
         <div style="flex:1;min-width:220px;">
             <label class="form-label" for="npc-q">Tìm theo ID / Tên NPC</label>
             <input id="npc-q" class="form-input" type="text" name="q" value="<?= e($keyword) ?>" placeholder="VD: 7, Bunma, Santa...">
@@ -32,7 +32,7 @@ $returnQuery     = $currentListUrl !== '/admin/npcs' ? '?return_url=' . rawurlen
         <button class="btn btn--primary" type="submit">Lọc</button>
         <a class="btn btn--ghost" href="<?= url('/admin/npcs') ?>">Reset</a>
         <a class="btn btn--ghost" href="<?= url('/admin/shops') ?>">Quản lý Shop &rarr;</a>
-        <a class="btn btn--primary" href="<?= e(url('/admin/npcs/create' . $returnQuery)) ?>" style="margin-left:auto;">+ Thêm NPC</a>
+        <a class="btn btn--primary" href="<?= e(url('/admin/npcs/create' . $returnQuery)) ?>" class="u-ml-auto">+ Thêm NPC</a>
     </form>
 </div>
 
@@ -40,7 +40,7 @@ $returnQuery     = $currentListUrl !== '/admin/npcs' ? '?return_url=' . rawurlen
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
         <strong>Hiển thị <?= count($npcs) ?> / <?= (int) ($total ?? count($npcs)) ?> NPC (trang <?= (int) $paginator->page() ?>)</strong>
     </div>
-    <div style="overflow-x:auto;">
+    <div class="table-wrap">
         <table class="admin-table" style="width:100%;">
             <thead>
                 <tr>
@@ -48,8 +48,8 @@ $returnQuery     = $currentListUrl !== '/admin/npcs' ? '?return_url=' . rawurlen
                     <th style="width:60px;">ID</th>
                     <th>Tên NPC</th>
                     <th>Part [head, body, leg]</th>
-                    <th style="text-align:center;">Avatar</th>
-                    <th style="text-align:center;">Shop</th>
+                    <th class="u-text-center">Avatar</th>
+                    <th class="u-text-center">Shop</th>
                     <th style="width:150px;text-align:right;">Thao tác</th>
                 </tr>
             </thead>
@@ -70,26 +70,26 @@ $returnQuery     = $currentListUrl !== '/admin/npcs' ? '?return_url=' . rawurlen
                     <td><code><?= (int) $n['id'] ?></code></td>
                     <td><strong><?= e($n['name']) ?></strong></td>
                     <td style="font-size:.86em;"><code>[<?= (int) $n['head'] ?>, <?= (int) $n['body'] ?>, <?= (int) $n['leg'] ?>]</code></td>
-                    <td style="text-align:center;">
+                    <td class="u-text-center">
                         <?php if ((int) $n['avatar'] > 0): ?>
-                            <img src="<?= e($iconBase . (int) $n['avatar']) ?>" alt="" width="28" height="28" style="image-rendering:pixelated;">
+                            <img src="<?= e($iconBase . (int) $n['avatar']) ?>" alt="" width="28" height="28" class="pixel-icon">
                             <div style="font-size:.75em;opacity:.7;">#<?= (int) $n['avatar'] ?></div>
                         <?php else: ?>
                             <span style="opacity:.4;">—</span>
                         <?php endif; ?>
                     </td>
-                    <td style="text-align:center;">
+                    <td class="u-text-center">
                         <a class="badge" href="<?= e(url('/admin/shops?npc_id=' . (int) $n['id'])) ?>">
                             <?= (int) $n['shop_count'] ?> shop
                         </a>
                     </td>
                     <td style="text-align:right;white-space:nowrap;">
-                        <a class="btn btn--primary" style="padding:4px 10px;font-size:.85em;" href="<?= e(url('/admin/npcs/' . (int) $n['id'] . '/edit' . $returnQuery)) ?>">Sửa</a>
-                        <form method="POST" action="<?= url('/admin/npcs/' . (int) $n['id'] . '/delete') ?>" style="display:inline;"
+                        <a class="btn btn--primary btn--sm" href="<?= e(url('/admin/npcs/' . (int) $n['id'] . '/edit' . $returnQuery)) ?>">Sửa</a>
+                        <form method="POST" action="<?= url('/admin/npcs/' . (int) $n['id'] . '/delete') ?>" class="u-inline"
                               data-ns-confirm="Xóa NPC #<?= (int) $n['id'] ?> (<?= e($n['name']) ?>)?" data-ns-confirm-title="Xác nhận xóa NPC">
                             <?= \App\Core\Csrf::field() ?>
                             <input type="hidden" name="return_url" value="<?= e($currentListUrl) ?>">
-                            <button class="btn btn--danger" style="padding:4px 10px;font-size:.85em;" type="submit">Xóa</button>
+                            <button class="btn btn--danger btn--sm" type="submit">Xóa</button>
                         </form>
                     </td>
                 </tr>
