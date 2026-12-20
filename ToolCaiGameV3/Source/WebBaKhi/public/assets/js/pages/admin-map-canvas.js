@@ -9,6 +9,7 @@
     const ctx = canvas.getContext('2d');
     const tileDataUrl = wrap.dataset.tileUrl || '';
     const saveTileUrl = wrap.dataset.saveTileUrl || '';
+    const tilesetBase = wrap.dataset.tilesetBase || '/admin/maps/tileset/';
     const csrfToken = wrap.dataset.csrf || '';
     const iconBase = root.dataset.iconBase || '/admin/items/icon/x2/';
 
@@ -20,6 +21,7 @@
     const snapEl = document.getElementById('mc-snap');
     const tilePickerEl = document.getElementById('mc-tile-picker');
     const tileIdInput = document.getElementById('mc-tile-id');
+    const paletteEl = document.getElementById('mc-palette');
     const saveTilesBtn = document.getElementById('mc-save-tiles');
 
     const parseJson = (raw, fb) => { try { return JSON.parse(raw || '[]'); } catch { return fb; } };
@@ -29,7 +31,6 @@
     parseJson(root.dataset.npcs, []).forEach(n => { npcNames[n.id] = n.name; });
     const npcAvatars = parseJson(wrap.dataset.npcAvatars, {});
 
-    // Cache ảnh avatar NPC thật từ /admin/items/icon/x2/{avatarId}
     const avatarCache = new Map();
     const getNpcAvatarImg = npcId => {
         const avId = Number(npcAvatars[npcId] || 0);
@@ -44,20 +45,27 @@
         return entry;
     };
 
-    let tileData = null; // { exists, width, height, tileSize, tiles, solidTop }
+    // Tileset ảnh thật: ưu tiên frame rời data/res/x2/{tileSetId}${tid} (PNG không đuôi)
+    let tilesetImg = null;
+    let tilesetLoaded = false;
+    const frameCache = new Map();
+    let useSplitFrames = false;
+    let availableFrames = [];
+    let rebuildQueued = false;
+
+    let tileData = null;
     let solidTopSet = new Set();
     let offscreen = null;
     let mapW = 1200;
     let mapH = 600;
     let tileSize = 24;
-    let tilesDirty = false;
+    let hoverCell = null;
 
     let zoom = 0.7;
     let panX = 24;
     let panY = 24;
 
-    // Công cụ: 'select' | 'paint' | 'erase'
-    let activeTool = 'select';
+    let activeTool = 'select'; // 'select' | 'paint' | 'erase'
     let isPanning = false;
     let isPainting = false;
     let paintButton = 0;
@@ -74,6 +82,16 @@
         waypoints: true,
         mobs: true,
         npcs: true,
+    };
+
+    const scheduleRebuild = () => {
+        if (rebuildQueued) return;
+        rebuildQueued = true;
+        requestAnimationFrame(() => {
+            rebuildQueued = false;
+            buildOffscreenTiles();
+            draw();
+        });
     };
 
     const getWpInputs = () => ({
@@ -107,13 +125,9 @@
             const x2 = Number(f.maxX[i]?.value || x1 + tileSize);
             const y2 = Number(f.maxY[i]?.value || y1 + tileSize);
             out.push({
-                index: i,
-                name: el.value || 'Cổng',
-                x1, y1,
-                w: Math.max(12, x2 - x1),
-                h: Math.max(12, y2 - y1),
-                rawW: Math.max(1, x2 - x1),
-                rawH: Math.max(1, y2 - y1),
+                index: i, name: el.value || 'Cổng', x1, y1,
+                w: Math.max(12, x2 - x1), h: Math.max(12, y2 - y1),
+                rawW: Math.max(1, x2 - x1), rawH: Math.max(1, y2 - y1),
                 goMap: Number(f.goMap[i]?.value ?? -1),
             });
         });
@@ -126,8 +140,7 @@
         f.ids.forEach((el, i) => {
             const id = Number(el.value || 0);
             out.push({
-                index: i,
-                id,
+                index: i, id,
                 name: mobNames[id] || ('Mob #' + id),
                 hp: Number(f.hps[i]?.value || 0),
                 x: Number(f.xs[i]?.value || 0),
@@ -143,8 +156,7 @@
         f.ids.forEach((el, i) => {
             const id = Number(el.value || 0);
             out.push({
-                index: i,
-                id,
+                index: i, id,
                 name: npcNames[id] || ('NPC #' + id),
                 x: Number(f.xs[i]?.value || 0),
                 y: Number(f.ys[i]?.value || 0),
@@ -155,18 +167,14 @@
 
     const snap = val => {
         const n = Math.round(val);
-        if (!snapEl?.checked) return n;
-        return Math.round(n / tileSize) * tileSize;
+        return snapEl?.checked ? Math.round(n / tileSize) * tileSize : n;
     };
 
     const clampCoord = (val, max) => Math.max(0, Math.min(Math.max(0, max), val));
 
     const toWorld = (clientX, clientY) => {
         const rect = canvas.getBoundingClientRect();
-        return {
-            x: (clientX - rect.left - panX) / zoom,
-            y: (clientY - rect.top - panY) / zoom,
-        };
+        return { x: (clientX - rect.left - panX) / zoom, y: (clientY - rect.top - panY) / zoom };
     };
 
     const hitTest = (wx, wy) => {
@@ -185,9 +193,7 @@
                 const m = mobs[i];
                 const dx = wx - m.x;
                 const dy = wy - (m.y - 10);
-                if (dx * dx + dy * dy <= 144) {
-                    return { kind: 'mob', index: m.index, x: m.x, y: m.y, w: 0, h: 0 };
-                }
+                if (dx * dx + dy * dy <= 144) return { kind: 'mob', index: m.index, x: m.x, y: m.y, w: 0, h: 0 };
             }
         }
         if (layers.waypoints) {
@@ -235,9 +241,7 @@
         };
         const info = map[sel.kind];
         if (!info) return;
-        if (switchTab) {
-            document.querySelector(`.js-map-tab[data-tab="${info.tab}"]`)?.click();
-        }
+        if (switchTab) document.querySelector(`.js-map-tab[data-tab="${info.tab}"]`)?.click();
         const row = document.getElementById(info.tbody)?.querySelectorAll('tr')[sel.index];
         if (row) {
             row.style.background = 'rgba(56, 189, 248, 0.14)';
@@ -270,22 +274,56 @@
         updateSelectedStatus();
     };
 
-    const tileColor = tid => {
-        if (tid <= 0) return null;
-        const hue = (tid * 37) % 360;
-        return `hsl(${hue}, 26%, 32%)`;
+    const tileColor = tid => (tid <= 0 ? null : `hsl(${(tid * 37) % 360}, 26%, 32%)`);
+
+    const frameUrl = (tileSetId, tid) => `${tilesetBase.replace(/\/$/, '')}/${tileSetId}?frame=${tid}`;
+
+    const getSplitFrameImg = (tileSetId, tid) => {
+        const key = `${tileSetId}_${tid}`;
+        if (frameCache.has(key)) return frameCache.get(key);
+        const img = new Image();
+        const entry = { img, loaded: false, failed: false };
+        img.onload = () => { entry.loaded = true; scheduleRebuild(); };
+        img.onerror = () => { entry.failed = true; };
+        img.src = frameUrl(tileSetId, tid);
+        frameCache.set(key, entry);
+        return entry;
     };
 
     const drawSingleTileOnOffscreen = (octx, tx, ty, tid) => {
         const px = tx * tileSize;
         const py = ty * tileSize;
         octx.clearRect(px, py, tileSize, tileSize);
-        const col = tileColor(tid);
-        if (!col) return;
-        octx.fillStyle = col;
-        octx.fillRect(px, py, tileSize, tileSize);
-        octx.strokeStyle = 'rgba(255,255,255,.08)';
-        octx.strokeRect(px + 0.5, py + 0.5, tileSize - 1, tileSize - 1);
+        if (tid <= 0) return;
+
+        let drawnReal = false;
+        if (useSplitFrames && tileData && tileData.tileSetId > 0) {
+            const fEntry = getSplitFrameImg(tileData.tileSetId, tid);
+            if (fEntry && fEntry.loaded && !fEntry.failed) {
+                octx.imageSmoothingEnabled = false;
+                octx.drawImage(fEntry.img, px, py, tileSize, tileSize);
+                drawnReal = true;
+            }
+        } else if (tilesetLoaded && tilesetImg) {
+            const srcSize = tilesetImg.naturalWidth;
+            const sy = (tid - 1) * srcSize;
+            if (srcSize > 0 && sy >= 0 && sy + srcSize <= tilesetImg.naturalHeight) {
+                octx.imageSmoothingEnabled = false;
+                octx.drawImage(tilesetImg, 0, sy, srcSize, srcSize, px, py, tileSize, tileSize);
+                drawnReal = true;
+            }
+        }
+
+        if (!drawnReal) {
+            const col = tileColor(tid);
+            if (col) {
+                octx.fillStyle = col;
+                octx.fillRect(px, py, tileSize, tileSize);
+                octx.strokeStyle = 'rgba(255,255,255,.08)';
+                octx.strokeRect(px + 0.5, py + 0.5, tileSize - 1, tileSize - 1);
+            }
+        }
+
         if (layers.solidTop && solidTopSet.has(tid)) {
             octx.fillStyle = '#22c55e';
             octx.fillRect(px, py, tileSize, 3);
@@ -307,11 +345,60 @@
     };
 
     const setDirty = dirty => {
-        tilesDirty = dirty;
         if (saveTilesBtn) {
             saveTilesBtn.hidden = !dirty;
             saveTilesBtn.textContent = dirty ? 'Lưu địa hình *' : 'Lưu địa hình';
         }
+    };
+
+    const syncPaletteHighlight = tid => {
+        if (!paletteEl) return;
+        paletteEl.querySelectorAll('.js-mc-pal-item').forEach(btn => {
+            const active = Number(btn.dataset.tid) === tid;
+            btn.style.borderColor = active ? '#38bdf8' : 'rgba(255,255,255,.15)';
+            btn.style.background = active ? 'rgba(56,189,248,.22)' : '#161b26';
+        });
+    };
+
+    const renderPalette = () => {
+        if (!paletteEl || !tileData || !availableFrames.length) return;
+        const curTid = Number(tileIdInput?.value || 1);
+        paletteEl.innerHTML = '';
+        availableFrames.forEach(tid => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'js-mc-pal-item';
+            btn.dataset.tid = String(tid);
+            btn.title = `Tile #${tid}` + (solidTopSet.has(tid) ? ' (mặt đất rắn)' : '');
+            btn.style.cssText = 'display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:3px;border-radius:6px;border:2px solid rgba(255,255,255,.15);background:#161b26;color:#cbd5e1;font-size:10px;cursor:pointer;';
+            const img = document.createElement('img');
+            img.src = frameUrl(tileData.tileSetId, tid);
+            img.alt = `#${tid}`;
+            img.loading = 'lazy';
+            img.style.cssText = 'width:32px;height:32px;image-rendering:pixelated;display:block;';
+            const lbl = document.createElement('span');
+            lbl.textContent = String(tid) + (solidTopSet.has(tid) ? '•' : '');
+            if (solidTopSet.has(tid)) lbl.style.color = '#4ade80';
+            btn.appendChild(img);
+            btn.appendChild(lbl);
+            btn.addEventListener('click', () => {
+                if (tileIdInput) tileIdInput.value = String(tid);
+                syncPaletteHighlight(tid);
+                if (activeTool !== 'paint') {
+                    const paintBtn = wrap.querySelector('.js-mc-tool[data-tool="paint"]');
+                    if (paintBtn) paintBtn.click();
+                }
+            });
+            paletteEl.appendChild(btn);
+        });
+        syncPaletteHighlight(curTid);
+    };
+
+    const togglePaletteVisibility = () => {
+        if (!paletteEl) return;
+        const show = activeTool === 'paint' && availableFrames.length > 0;
+        paletteEl.hidden = !show;
+        paletteEl.style.display = show ? 'flex' : 'none';
     };
 
     const paintTileAt = (wx, wy, newTid) => {
@@ -327,8 +414,7 @@
     };
 
     const computeBoundsFallback = () => {
-        let maxX = 1200;
-        let maxY = 500;
+        let maxX = 1200, maxY = 500;
         readFormWaypoints().forEach(w => { maxX = Math.max(maxX, w.x1 + w.w + 80); maxY = Math.max(maxY, w.y1 + w.h + 80); });
         readFormMobs().forEach(m => { maxX = Math.max(maxX, m.x + 80); maxY = Math.max(maxY, m.y + 80); });
         readFormNpcs().forEach(n => { maxX = Math.max(maxX, n.x + 80); maxY = Math.max(maxY, n.y + 80); });
@@ -339,20 +425,15 @@
     const rectsOverlap = (a, b) => !(a.x + a.w < b.x || b.x + b.w < a.x || a.y + a.h < b.y || b.y + b.h < a.y);
 
     const drawSmartLabel = (text, anchorX, baseY, color, fontPx, placed, isSelected) => {
-        const padX = 4;
-        const padY = 2;
+        const padX = 4, padY = 2;
         const tw = ctx.measureText(text).width;
-        const boxW = tw + padX * 2;
-        const boxH = fontPx + padY * 2;
+        const boxW = tw + padX * 2, boxH = fontPx + padY * 2;
         const bx = Math.max(2, Math.min(mapW - boxW - 2, anchorX - boxW / 2));
         let by = Math.max(2, baseY - boxH);
 
         for (let tier = 0; tier < 4; tier++) {
             const box = { x: bx, y: by, w: boxW, h: boxH };
-            if (!placed.some(p => rectsOverlap(box, p))) {
-                placed.push(box);
-                break;
-            }
+            if (!placed.some(p => rectsOverlap(box, p))) { placed.push(box); break; }
             by = Math.max(2, by - boxH - 2);
             if (tier === 3) placed.push({ x: bx, y: by, w: boxW, h: boxH });
         }
@@ -391,6 +472,7 @@
         ctx.strokeRect(0, 0, mapW, mapH);
 
         if (layers.tiles && offscreen) {
+            ctx.imageSmoothingEnabled = false;
             ctx.drawImage(offscreen, 0, 0);
         }
 
@@ -401,6 +483,17 @@
             for (let x = tileSize; x < mapW; x += tileSize) { ctx.moveTo(x, 0); ctx.lineTo(x, mapH); }
             for (let y = tileSize; y < mapH; y += tileSize) { ctx.moveTo(0, y); ctx.lineTo(mapW, y); }
             ctx.stroke();
+        }
+
+        if ((activeTool === 'paint' || activeTool === 'erase') && hoverCell && tileData && tileData.exists) {
+            const { tx, ty } = hoverCell;
+            if (tx >= 0 && ty >= 0 && tx < tileData.width && ty < tileData.height) {
+                ctx.fillStyle = activeTool === 'erase' ? 'rgba(244, 63, 94, 0.28)' : 'rgba(56, 189, 248, 0.28)';
+                ctx.strokeStyle = activeTool === 'erase' ? '#f43f5e' : '#38bdf8';
+                ctx.lineWidth = 2 / zoom;
+                ctx.fillRect(tx * tileSize, ty * tileSize, tileSize, tileSize);
+                ctx.strokeRect(tx * tileSize, ty * tileSize, tileSize, tileSize);
+            }
         }
 
         const fontPx = Math.max(9, Math.round(11 / Math.sqrt(zoom)));
@@ -439,11 +532,9 @@
                 const sel = isSel('npc', n.index);
                 const av = getNpcAvatarImg(n.id);
                 if (av && av.loaded && !av.failed) {
-                    const iw = av.img.naturalWidth || 24;
-                    const ih = av.img.naturalHeight || 24;
+                    const iw = av.img.naturalWidth || 24, ih = av.img.naturalHeight || 24;
                     const scale = Math.min(26 / ih, 26 / iw);
-                    const dw = Math.round(iw * scale);
-                    const dh = Math.round(ih * scale);
+                    const dw = Math.round(iw * scale), dh = Math.round(ih * scale);
                     ctx.drawImage(av.img, n.x - dw / 2, n.y - dh, dw, dh);
                     if (sel) {
                         ctx.strokeStyle = '#38bdf8';
@@ -473,15 +564,36 @@
     };
 
     const fitView = () => {
-        const cw = canvas.clientWidth || 800;
-        const ch = canvas.clientHeight || 380;
+        const cw = canvas.clientWidth || 800, ch = canvas.clientHeight || 380;
         zoom = Math.max(0.2, Math.min(2, Math.min((cw - 32) / mapW, (ch - 32) / mapH)));
         panX = Math.round((cw - mapW * zoom) / 2);
         panY = Math.round((ch - mapH * zoom) / 2);
         draw();
     };
 
-    // Chuyển công cụ Chọn/Kéo | Tô gạch | Xóa gạch
+    const updateStatusText = () => {
+        if (!statusEl || !tileData || !tileData.exists) return;
+        const topInfo = solidTopSet.size > 0 ? ` · ${solidTopSet.size} loại mặt đất rắn` : '';
+        const imgInfo = useSplitFrames
+            ? ` · Tileset #${tileData.tileSetId} (${availableFrames.length} ảnh gạch)`
+            : (tilesetLoaded ? ` · Tileset #${tileData.tileSetId} (strip)` : ` · Tileset #${tileData.tileSetId} (màu dự phòng)`);
+        statusEl.textContent = `Lưới gạch: ${tileData.width}×${tileData.height} ô (${mapW}×${mapH} px)${topInfo}${imgInfo}`;
+    };
+
+    const loadStripTileset = tileSetId => {
+        if (!tileSetId || tileSetId <= 0) return;
+        const img = new Image();
+        img.onload = () => {
+            tilesetImg = img;
+            tilesetLoaded = true;
+            buildOffscreenTiles();
+            updateStatusText();
+            draw();
+        };
+        img.onerror = () => { tilesetLoaded = false; updateStatusText(); };
+        img.src = tilesetBase.replace(/\/$/, '') + '/' + tileSetId;
+    };
+
     wrap.querySelectorAll('.js-mc-tool').forEach(btn => {
         btn.addEventListener('click', () => {
             activeTool = btn.dataset.tool || 'select';
@@ -490,28 +602,22 @@
                 b.classList.toggle('btn--ghost', b !== btn);
             });
             if (tilePickerEl) tilePickerEl.hidden = activeTool !== 'paint';
+            togglePaletteVisibility();
             canvas.style.cursor = activeTool === 'select' ? 'grab' : 'crosshair';
             draw();
         });
     });
 
-    // Lưu địa hình về file nhị phân tile_map_data/{mapId}
+    tileIdInput?.addEventListener('input', () => syncPaletteHighlight(Number(tileIdInput.value || 1)));
+
     saveTilesBtn?.addEventListener('click', async () => {
         if (!tileData || !tileData.exists || !saveTileUrl) return;
         saveTilesBtn.disabled = true;
         try {
             const res = await fetch(saveTileUrl, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-Token': csrfToken,
-                },
-                body: JSON.stringify({
-                    _csrf: csrfToken,
-                    width: tileData.width,
-                    height: tileData.height,
-                    tiles: tileData.tiles,
-                }),
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+                body: JSON.stringify({ _csrf: csrfToken, width: tileData.width, height: tileData.height, tiles: tileData.tiles }),
             });
             const json = await res.json();
             if (json && json.ok) {
@@ -546,8 +652,7 @@
         e.preventDefault();
         const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
         const rect = canvas.getBoundingClientRect();
-        const mx = e.clientX - rect.left;
-        const my = e.clientY - rect.top;
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
         const newZoom = Math.max(0.2, Math.min(3, zoom * factor));
         panX = mx - ((mx - panX) / zoom) * newZoom;
         panY = my - ((my - panY) / zoom) * newZoom;
@@ -557,7 +662,6 @@
 
     canvas.addEventListener('mousedown', e => {
         const w = toWorld(e.clientX, e.clientY);
-
         if (activeTool === 'paint' || activeTool === 'erase') {
             if (!tileData || !tileData.exists) return;
             isPainting = true;
@@ -566,74 +670,56 @@
             paintTileAt(w.x, w.y, tid);
             return;
         }
-
         if (e.button !== 0) return;
         const hit = hitTest(w.x, w.y);
-
         if (hit && dragModeEl?.checked) {
             selected = { kind: hit.kind, index: hit.index };
-            dragTarget = {
-                kind: hit.kind,
-                index: hit.index,
-                offsetX: hit.x - w.x,
-                offsetY: hit.y - w.y,
-                w: hit.w,
-                h: hit.h,
-                startClientX: e.clientX,
-                startClientY: e.clientY,
-                moved: false,
-            };
+            dragTarget = { kind: hit.kind, index: hit.index, offsetX: hit.x - w.x, offsetY: hit.y - w.y, w: hit.w, h: hit.h, startClientX: e.clientX, startClientY: e.clientY, moved: false };
             canvas.style.cursor = 'move';
             highlightRow(selected, false);
             draw();
             return;
         }
-
         if (hit && !dragModeEl?.checked) {
             selected = { kind: hit.kind, index: hit.index };
             highlightRow(selected, true);
             draw();
             return;
         }
-
         isPanning = true;
         lastX = e.clientX;
         lastY = e.clientY;
         canvas.style.cursor = 'grabbing';
     });
 
+    canvas.addEventListener('mouseleave', () => {
+        hoverCell = null;
+        if (activeTool !== 'select') draw();
+    });
+
     window.addEventListener('mousemove', e => {
         const w = toWorld(e.clientX, e.clientY);
-        if (e.target === canvas && coordsEl) {
-            const wx = Math.round(w.x);
-            const wy = Math.round(w.y);
-            const tx = Math.floor(wx / tileSize);
-            const ty = Math.floor(wy / tileSize);
-            const tid = (tileData && tileData.exists && tileData.tiles[ty] && tileData.tiles[ty][tx] !== undefined)
-                ? tileData.tiles[ty][tx]
-                : null;
-            coordsEl.textContent = tid !== null
-                ? `x: ${wx}, y: ${wy} (ô ${tx}, ${ty} | tile #${tid})`
-                : `x: ${wx}, y: ${wy} (ô ${tx}, ${ty})`;
+        const tx = Math.floor(Math.round(w.x) / tileSize);
+        const ty = Math.floor(Math.round(w.y) / tileSize);
+        if (e.target === canvas) {
+            hoverCell = { tx, ty };
+            if (coordsEl) {
+                const wx = Math.round(w.x), wy = Math.round(w.y);
+                const tid = (tileData && tileData.exists && tileData.tiles[ty] && tileData.tiles[ty][tx] !== undefined) ? tileData.tiles[ty][tx] : null;
+                coordsEl.textContent = tid !== null ? `x: ${wx}, y: ${wy} (ô ${tx}, ${ty} | tile #${tid})` : `x: ${wx}, y: ${wy} (ô ${tx}, ${ty})`;
+            }
         }
-
         if (isPainting) {
             const tid = (activeTool === 'erase' || paintButton === 2) ? 0 : Math.max(1, Math.min(255, Number(tileIdInput?.value || 1)));
             paintTileAt(w.x, w.y, tid);
             return;
         }
-
         if (dragTarget) {
-            if (Math.abs(e.clientX - dragTarget.startClientX) > 3 || Math.abs(e.clientY - dragTarget.startClientY) > 3) {
-                dragTarget.moved = true;
-            }
-            const nextX = snap(w.x + dragTarget.offsetX);
-            const nextY = snap(w.y + dragTarget.offsetY);
-            applyMoveToForm(dragTarget, nextX, nextY);
+            if (Math.abs(e.clientX - dragTarget.startClientX) > 3 || Math.abs(e.clientY - dragTarget.startClientY) > 3) dragTarget.moved = true;
+            applyMoveToForm(dragTarget, snap(w.x + dragTarget.offsetX), snap(w.y + dragTarget.offsetY));
             draw();
             return;
         }
-
         if (isPanning) {
             panX += e.clientX - lastX;
             panY += e.clientY - lastY;
@@ -642,11 +728,9 @@
             draw();
             return;
         }
-
         if (e.target === canvas) {
-            if (activeTool !== 'select') {
-                canvas.style.cursor = 'crosshair';
-            } else {
+            if (activeTool !== 'select') { canvas.style.cursor = 'crosshair'; draw(); }
+            else {
                 const hoverHit = hitTest(w.x, w.y);
                 canvas.style.cursor = (hoverHit && dragModeEl?.checked) ? 'move' : (hoverHit ? 'pointer' : 'grab');
             }
@@ -668,7 +752,6 @@
         if (activeTool === 'select') canvas.style.cursor = 'grab';
     });
 
-    // Phím mũi tên tinh chỉnh đối tượng đang chọn (Shift = bước 24px)
     window.addEventListener('keydown', e => {
         if (!selected || activeTool !== 'select') return;
         const tag = (document.activeElement?.tagName || '').toLowerCase();
@@ -681,7 +764,6 @@
         else if (e.key === 'ArrowDown') dy = step;
         else if (e.key === 'Escape') { selected = null; clearRowHighlight(); draw(); return; }
         else return;
-
         e.preventDefault();
         if (selected.kind === 'npc') {
             const n = readFormNpcs()[selected.index];
@@ -700,11 +782,7 @@
     mainForm?.addEventListener('input', () => draw());
     mainForm?.addEventListener('change', () => draw());
     mainForm?.addEventListener('click', e => {
-        if (e.target.closest('.js-del-row')) {
-            selected = null;
-            clearRowHighlight();
-            setTimeout(draw, 10);
-        }
+        if (e.target.closest('.js-del-row')) { selected = null; clearRowHighlight(); setTimeout(draw, 10); }
     });
     ['btn-add-wp', 'btn-add-mob', 'btn-add-npc'].forEach(id => {
         document.getElementById(id)?.addEventListener('click', () => setTimeout(draw, 10));
@@ -712,11 +790,7 @@
     window.addEventListener('resize', draw);
 
     const init = async () => {
-        if (!tileDataUrl) {
-            computeBoundsFallback();
-            fitView();
-            return;
-        }
+        if (!tileDataUrl) { computeBoundsFallback(); fitView(); return; }
         try {
             const res = await fetch(tileDataUrl);
             const json = await res.json();
@@ -724,12 +798,16 @@
                 tileData = json;
                 tileSize = json.tileSize || 24;
                 solidTopSet = new Set(Array.isArray(json.solidTop) ? json.solidTop : []);
+                availableFrames = Array.isArray(json.tileFrames) ? json.tileFrames : [];
+                useSplitFrames = availableFrames.length > 0;
                 mapW = json.width * tileSize;
                 mapH = json.height * tileSize;
                 buildOffscreenTiles();
-                if (statusEl) {
-                    const topInfo = solidTopSet.size > 0 ? ` · ${solidTopSet.size} loại mặt đất rắn` : '';
-                    statusEl.textContent = `Lưới gạch: ${json.width}×${json.height} ô (${mapW}×${mapH} px)${topInfo}`;
+                renderPalette();
+                togglePaletteVisibility();
+                updateStatusText();
+                if (!useSplitFrames && json.hasTilesetStrip && json.tileSetId > 0) {
+                    loadStripTileset(json.tileSetId);
                 }
             } else {
                 computeBoundsFallback();

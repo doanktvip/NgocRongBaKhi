@@ -210,6 +210,20 @@ class AdminMapController extends Controller
         $this->json(MapTileService::readTileMap($mapId, $tileSetId));
     }
 
+    public function tilesetImage(string $tileSetId): void
+    {
+        $frameTid = max(0, (int) Request::query('frame', 0));
+        $file = MapTileService::resolveTileSetImage((int) $tileSetId, $frameTid);
+        if ($file === null) {
+            http_response_code(404);
+            exit;
+        }
+        header('Content-Type: image/png');
+        header('Cache-Control: public, max-age=86400');
+        readfile($file);
+        exit;
+    }
+
     public function saveTiles(string $id): void
     {
         $mapId = (int) $id;
