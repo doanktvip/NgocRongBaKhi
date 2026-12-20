@@ -1,0 +1,242 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers\Admin;
+
+use App\Core\Controller;
+use App\Core\Flash;
+use App\Core\Paginator;
+use App\Core\Request;
+use App\Repositories\Admin\AdminItemRepository;
+use App\Repositories\Admin\AdminMapDropRepository;
+use App\Repositories\Admin\AdminMapRepository;
+use App\Repositories\Admin\AdminNpcRepository;
+use App\Services\Admin\MapInputParser;
+use App\Services\Admin\MapTileService;
+
+class AdminMapController extends Controller
+{
+    public function index(): void
+    {
+        $page = max(1, (int) Request::query('page', 1));
+        $perPage = max(1, min(100, (int) Request::query('per_page', 25)));
+        $keyword = trim((string) Request::query('q', ''));
+        $planet = (string) Request::query('planet', 'all');
+        $type = (string) Request::query('type', 'all');
+
+        $result = AdminMapRepository::paginate($page, $perPage, $keyword, $planet, $type);
+        $paginator = new Paginator($result['total'], $result['page'], $perPage);
+
+        $this->view('admin/maps/index', [
+            'title' => 'Quản lý Map',
+            'maps' => $result['items'],
+            'total' => $result['total'],
+            'paginator' => $paginator,
+            'perPage' => $perPage,
+            'filters' => [
+                'q' => $keyword,
+                'planet' => $planet,
+                'type' => $type,
+            ],
+            'planets' => AdminMapRepository::PLANETS,
+            'mapTypes' => AdminMapRepository::MAP_TYPES,
+            'scripts' => ['js/pages/admin-maps.js'],
+        ], 'layouts/admin');
+    }
+
+    public function create(): void
+    {
+        $blank = [
+            'id' => AdminMapRepository::nextId(),
+            'NAME' => '',
+            'zones' => 10,
+            'max_player' => 15,
+            'type' => 0,
+            'planet_id' => 0,
+            'bg_type' => 0,
+            'tile_id' => 1,
+            'bg_id' => 0,
+            'waypoints' => '[]',
+            'mobs' => '[]',
+            'npcs' => '[]',
+            'genderType' => 3,
+        ];
+        $this->renderForm($blank, true, []);
+    }
+
+    public function store(): void
+    {
+        $id = max(0, (int) Request::post('id', AdminMapRepository::nextId()));
+        if (AdminMapRepository::exists($id)) {
+            Flash::set('error', "Map ID #{$id} đã tồn tại.");
+            $this->redirect('/admin/maps/create');
+            return;
+        }
+        $parsed = MapInputParser::readMapFromPost($id, true);
+        if (isset($parsed['error'])) {
+            Flash::set('error', $parsed['error']);
+            $this->redirect('/admin/maps/create');
+            return;
+        }
+        AdminMapRepository::create($parsed['data']);
+        Flash::set('success', "Đã tạo map #{$id}.");
+        $this->redirect('/admin/maps/' . $id . '/edit');
+    }
+
+    public function edit(string $id): void
+    {
+        $mapId = (int) $id;
+        $map = AdminMapRepository::findById($mapId);
+        if (!$map) {
+            Flash::set('error', "Không tìm thấy map #{$mapId}.");
+            $this->redirect('/admin/maps');
+            return;
+        }
+        $mobsDecoded = json_decode((string) ($map['mobs'] ?? '[]'), true);
+        $mobIdsInMap = [];
+        if (is_array($mobsDecoded)) {
+            foreach ($mobsDecoded as $m) {
+                if (is_array($m) && isset($m[0])) {
+                    $mobIdsInMap[] = (int) $m[0];
+                }
+            }
+        }
+        $drops = AdminMapDropRepository::listForMap($mapId, $mobIdsInMap);
+        $this->renderForm($map, false, $drops);
+    }
+
+    public function update(string $id): void
+    {
+        $mapId = (int) $id;
+        if (!AdminMapRepository::exists($mapId)) {
+            Flash::set('error', "Không tìm thấy map #{$mapId}.");
+            $this->redirect('/admin/maps');
+            return;
+        }
+        $parsed = MapInputParser::readMapFromPost($mapId, false);
+        if (isset($parsed['error'])) {
+            Flash::set('error', $parsed['error']);
+            $this->redirect('/admin/maps/' . $mapId . '/edit?tab=' . urlencode((string) Request::post('active_tab', 'info')));
+            return;
+        }
+        AdminMapRepository::update($mapId, $parsed['data']);
+        Flash::set('success', "Đã cập nhật map #{$mapId}.");
+        $tab = (string) Request::post('active_tab', 'info');
+        $this->redirect('/admin/maps/' . $mapId . '/edit?tab=' . urlencode($tab));
+    }
+
+    public function delete(string $id): void
+    {
+        $mapId = (int) $id;
+        if (AdminMapRepository::delete($mapId)) {
+            Flash::set('success', "Đã xóa map #{$mapId}.");
+        } else {
+            Flash::set('error', "Không thể xóa map #{$mapId}.");
+        }
+        $this->redirect('/admin/maps');
+    }
+
+    public function storeDrop(string $mapId): void
+    {
+        $mid = (int) $mapId;
+        if (!AdminMapRepository::exists($mid)) {
+            Flash::set('error', "Không tìm thấy map #{$mid}.");
+            $this->redirect('/admin/maps');
+            return;
+        }
+        $parsed = MapInputParser::readDropFromPost($mid);
+        if (isset($parsed['error'])) {
+            Flash::set('error', $parsed['error']);
+            $this->redirect('/admin/maps/' . $mid . '/edit?tab=drops');
+            return;
+        }
+        AdminMapDropRepository::create($parsed['data']);
+        Flash::set('success', 'Đã thêm vật phẩm rớt của quái.');
+        $this->redirect('/admin/maps/' . $mid . '/edit?tab=drops');
+    }
+
+    public function updateDrop(string $dropId): void
+    {
+        $did = (int) $dropId;
+        $row = AdminMapDropRepository::findById($did);
+        $returnMapId = (int) Request::post('return_map_id', (int) ($row['map_id'] ?? 0));
+        if (!$row) {
+            Flash::set('error', 'Không tìm thấy dòng drop.');
+            $this->redirect('/admin/maps/' . $returnMapId . '/edit?tab=drops');
+            return;
+        }
+        $parsed = MapInputParser::readDropFromPost($returnMapId);
+        if (isset($parsed['error'])) {
+            Flash::set('error', $parsed['error']);
+            $this->redirect('/admin/maps/' . $returnMapId . '/edit?tab=drops');
+            return;
+        }
+        AdminMapDropRepository::update($did, $parsed['data']);
+        Flash::set('success', 'Đã cập nhật dòng drop.');
+        $this->redirect('/admin/maps/' . $returnMapId . '/edit?tab=drops');
+    }
+
+    public function toggleDrop(string $dropId): void
+    {
+        $did = (int) $dropId;
+        $returnMapId = (int) Request::post('return_map_id', 0);
+        AdminMapDropRepository::toggleActive($did);
+        Flash::set('success', 'Đã đổi trạng thái dòng drop.');
+        $this->redirect('/admin/maps/' . $returnMapId . '/edit?tab=drops');
+    }
+
+    public function deleteDrop(string $dropId): void
+    {
+        $did = (int) $dropId;
+        $returnMapId = (int) Request::post('return_map_id', 0);
+        AdminMapDropRepository::delete($did);
+        Flash::set('success', 'Đã xóa dòng drop.');
+        $this->redirect('/admin/maps/' . $returnMapId . '/edit?tab=drops');
+    }
+
+    public function searchItems(): void
+    {
+        $this->json(['items' => AdminMapDropRepository::searchItems((string) Request::query('q', ''))]);
+    }
+
+    public function tileData(string $id): void
+    {
+        $this->json(MapTileService::readTileMap((int) $id));
+    }
+
+    /**
+     * @param array<string, mixed> $map
+     * @param array<int, array<string, mixed>> $drops
+     */
+    private function renderForm(array $map, bool $isCreate, array $drops): void
+    {
+        $mapId = (int) $map['id'];
+        $tab = (string) Request::query('tab', 'info');
+        if (!in_array($tab, ['info', 'waypoints', 'mobs', 'npcs', 'drops'], true)) {
+            $tab = 'info';
+        }
+        $adj = $isCreate ? ['prev' => null, 'next' => null] : AdminMapRepository::getAdjacentMaps($mapId);
+
+        $this->view('admin/maps/form', [
+            'title' => $isCreate ? 'Thêm Map mới' : "Sửa Map #{$mapId}: " . $map['NAME'],
+            'map' => $map,
+            'isCreate' => $isCreate,
+            'activeTab' => $tab,
+            'drops' => $drops,
+            'prevMap' => $adj['prev'],
+            'nextMap' => $adj['next'],
+            'mapList' => AdminMapRepository::listSummary(),
+            'mobTemplates' => AdminMapRepository::listMobTemplates(),
+            'npcList' => AdminNpcRepository::listAllSummary(),
+            'optionTemplates' => AdminItemRepository::getAllOptionTemplates(),
+            'relatedBosses' => $isCreate ? [] : AdminMapRepository::listRelatedBosses($mapId),
+            'planets' => AdminMapRepository::PLANETS,
+            'mapTypes' => AdminMapRepository::MAP_TYPES,
+            'genderTypes' => AdminMapRepository::GENDER_TYPES,
+            'scripts' => $isCreate
+                ? ['js/pages/admin-maps.js']
+                : ['js/pages/admin-maps.js', 'js/pages/admin-map-canvas.js'],
+        ], 'layouts/admin');
+    }
+}

@@ -17,6 +17,7 @@ use App\Controllers\Admin\AdminTaskController;
 use App\Controllers\Admin\AdminTransferController;
 use App\Controllers\Admin\AdminNpcController;
 use App\Controllers\Admin\AdminShopController;
+use App\Controllers\Admin\AdminMapController;
 use App\Controllers\AuthController;
 use App\Controllers\DownloadController;
 use App\Controllers\ForumController;
@@ -192,6 +193,21 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::post('/shops/items/{itemId}/toggle-new', [AdminShopController::class, 'toggleItemNew'], [RateLimitMiddleware::sensitive()]);
     Router::post('/shops/items/{itemId}/move', [AdminShopController::class, 'moveItem'], [RateLimitMiddleware::sensitive()]);
     Router::post('/shops/items/{itemId}/delete', [AdminShopController::class, 'deleteItem'], [RateLimitMiddleware::sensitive()]);
+
+    // Quản lý Map & rớt đồ quái (mob_drop_template)
+    Router::get('/maps', [AdminMapController::class, 'index']);
+    Router::get('/maps/create', [AdminMapController::class, 'create']);
+    Router::post('/maps', [AdminMapController::class, 'store'], [RateLimitMiddleware::sensitive()]);
+    Router::get('/maps/items/search', [AdminMapController::class, 'searchItems']);
+    Router::get('/maps/{id}/edit', [AdminMapController::class, 'edit']);
+    Router::get('/maps/{id}/tile-data', [AdminMapController::class, 'tileData']);
+    Router::post('/maps/{id}/update', [AdminMapController::class, 'update'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/maps/{id}/delete', [AdminMapController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/maps/{mapId}/drops', [AdminMapController::class, 'storeDrop'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/maps/drops/{dropId}/update', [AdminMapController::class, 'updateDrop'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/maps/drops/{dropId}/toggle', [AdminMapController::class, 'toggleDrop'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/maps/drops/{dropId}/delete', [AdminMapController::class, 'deleteDrop'], [RateLimitMiddleware::sensitive()]);
+    
 
     Router::get('/tasks', [AdminTaskController::class, 'index']);
     Router::post('/tasks/main', [AdminTaskController::class, 'storeMain'], [RateLimitMiddleware::sensitive()]);
