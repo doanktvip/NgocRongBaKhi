@@ -63,12 +63,31 @@ if (class_exists(\Dotenv\Dotenv::class)) {
     }
 }
 
-// 4. Security Headers cơ bản
+// 4. Security Headers (Giai đoạn 5: bổ sung COOP, HSTS khi HTTPS và CSP-Report-Only)
 if (!headers_sent()) {
     header('X-Frame-Options: SAMEORIGIN');
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
+    header('Cross-Origin-Opener-Policy: same-origin-allow-popups');
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    if ($isHttps) {
+        header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+    }
+    header(
+        "Content-Security-Policy-Report-Only: "
+        . "default-src 'self'; "
+        . "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://cdn.jsdelivr.net; "
+        . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; "
+        . "font-src 'self' https://fonts.gstatic.com data:; "
+        . "img-src 'self' data: blob: https:; "
+        . "frame-src 'self' https://challenges.cloudflare.com; "
+        . "connect-src 'self' https://challenges.cloudflare.com; "
+        . "object-src 'none'; "
+        . "base-uri 'self'; "
+        . "form-action 'self'"
+    );
 }
 
 // 5. Thiết lập múi giờ chuẩn
