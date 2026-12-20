@@ -282,7 +282,7 @@ $navReturnAmp = ($returnUrl ?? '/admin/bosses') !== '/admin/bosses' ? '&return_u
                             <th>Tỷ lệ</th>
                             <th>Option [id,min,max,rate%]</th>
                             <th>Quyền nhặt</th>
-                            <th style="text-align:center;">Bật</th>
+                            <th class="u-text-center">Bật</th>
                             <th style="text-align:right;white-space:nowrap;">Thao tác</th>
                         </tr>
                     </thead>
@@ -298,7 +298,7 @@ $navReturnAmp = ($returnUrl ?? '/admin/bosses') !== '/admin/bosses' ? '&return_u
                             <td>
                                 <div style="display:flex;align-items:center;gap:8px;">
                                     <?php if (!empty($d['item_icon_id'])): ?>
-                                        <img src="<?= e($iconBase . (int) $d['item_icon_id']) ?>" alt="" width="28" height="28" style="image-rendering:pixelated;">
+                                        <img src="<?= e($iconBase . (int) $d['item_icon_id']) ?>" alt="" width="28" height="28" class="pixel-icon">
                                     <?php endif; ?>
                                     <div>
                                         <div><strong>#<?= (int) $d['item_id'] ?></strong> <?= e($d['item_name'] ?? 'Item') ?></div>
@@ -313,14 +313,14 @@ $navReturnAmp = ($returnUrl ?? '/admin/bosses') !== '/admin/bosses' ? '&return_u
                                     ? number_format((int) $d['quantity_min'])
                                     : number_format((int) $d['quantity_min']) . '–' . number_format((int) $d['quantity_max']) ?>
                                 <?php if ((int) $d['drop_count'] > 1): ?>
-                                    <span style="opacity:.75;">× <?= (int) $d['drop_count'] ?> đống</span>
+                                    <span class="u-muted">× <?= (int) $d['drop_count'] ?> đống</span>
                                 <?php endif; ?>
                             </td>
                             <td><strong><?= e((string) $d['rate_pct']) ?>%</strong></td>
                             <td style="font-size:.82em;"><code><?= e((string) ($d['options_json'] ?? '—')) ?></code></td>
                             <td style="font-size:.85em;"><?= (int) $d['owner_only'] === 1 ? 'Người hạ' : 'Tự do' ?></td>
-                            <td style="text-align:center;">
-                                <form method="POST" action="<?= url('/admin/bosses/drops/' . (int) $d['id'] . '/toggle') ?>" style="display:inline;">
+                            <td class="u-text-center">
+                                <form method="POST" action="<?= url('/admin/bosses/drops/' . (int) $d['id'] . '/toggle') ?>" class="u-inline">
                                     <?= \App\Core\Csrf::field() ?>
                                     <input type="hidden" name="return_url" value="<?= e($returnUrl ?? '/admin/bosses') ?>">
                                     <button type="submit" class="badge <?= $dActive ? 'badge--green' : 'badge--orange' ?>" style="border:0;cursor:pointer;">
@@ -345,7 +345,7 @@ $navReturnAmp = ($returnUrl ?? '/admin/bosses') !== '/admin/bosses' ? '&return_u
                                             'is_active'    => (int) $d['is_active'],
                                             'options'      => json_decode((string) ($d['options_json'] ?? '[]'), true) ?: [],
                                         ], JSON_UNESCAPED_UNICODE)) ?>">Sửa</button>
-                                <form method="POST" action="<?= url('/admin/bosses/drops/' . (int) $d['id'] . '/delete') ?>" style="display:inline;" data-boss-confirm="Xóa dòng drop #<?= (int) $d['id'] ?>?" data-boss-confirm-title="Xác nhận xóa dòng drop">
+                                <form method="POST" action="<?= url('/admin/bosses/drops/' . (int) $d['id'] . '/delete') ?>" class="u-inline" data-boss-confirm="Xóa dòng drop #<?= (int) $d['id'] ?>?" data-boss-confirm-title="Xác nhận xóa dòng drop">
                                     <?= \App\Core\Csrf::field() ?>
                                     <input type="hidden" name="return_url" value="<?= e($returnUrl ?? '/admin/bosses') ?>">
                                     <button type="submit" class="btn btn--danger" style="padding:3px 9px;font-size:.82em;">Xóa</button>
@@ -423,7 +423,7 @@ $navReturnAmp = ($returnUrl ?? '/admin/bosses') !== '/admin/bosses' ? '&return_u
                     </div>
                 </div>
 
-                <div style="margin-top:12px;">
+                <div class="u-mt-md">
                     <label class="form-label">Option gắn thêm (không bắt buộc — <code>[option_id, min, max, rate%]</code> · để trống hoặc 100 = chắc chắn có)</label>
                     <div id="opt-rows-wrap" style="display:flex;flex-direction:column;gap:6px;margin-bottom:6px;"></div>
                     <button type="button" class="btn btn--ghost" id="btn-add-opt">+ Thêm option</button>
@@ -444,7 +444,7 @@ $navReturnAmp = ($returnUrl ?? '/admin/bosses') !== '/admin/bosses' ? '&return_u
                     <p style="margin:0;font-size:.86em;opacity:.7;">Boss này hiện không gắn vật phẩm nhiệm vụ nào trong <code>task_sub_template</code>.</p>
                 <?php else: ?>
                     <p style="margin:0 0 8px;font-size:.84em;opacity:.75;">Tỷ lệ đồ nhiệm vụ chỉ lưu duy nhất ở <code>task_sub_template</code> để tránh lệch giữa 2 bảng.</p>
-                    <div style="overflow-x:auto;">
+                    <div class="table-wrap">
                         <table class="admin-table" style="width:100%;">
                             <thead>
                                 <tr>
@@ -464,7 +464,7 @@ $navReturnAmp = ($returnUrl ?? '/admin/bosses') !== '/admin/bosses' ? '&return_u
                                         <td>
                                             <div style="display:flex;align-items:center;gap:8px;">
                                                 <?php if (!empty($qd['item_icon_id'])): ?>
-                                                    <img src="<?= e($iconBase . (int) $qd['item_icon_id']) ?>" alt="" width="24" height="24" style="image-rendering:pixelated;">
+                                                    <img src="<?= e($iconBase . (int) $qd['item_icon_id']) ?>" alt="" width="24" height="24" class="pixel-icon">
                                                 <?php endif; ?>
                                                 <span><strong>#<?= (int) $qd['item_id'] ?></strong> <?= e($qd['item_name'] ?: 'Item') ?></span>
                                             </div>

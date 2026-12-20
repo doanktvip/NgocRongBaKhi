@@ -1,151 +1,119 @@
 (function () {
-    const cfgEl = document.getElementById('item-options-config');
-    const cfg   = cfgEl ? JSON.parse(cfgEl.textContent || '{}') : {};
+    'use strict';
 
-    const createAction = cfg.createAction || '/admin/item-options';
-    const updateBase   = cfg.updateBase || '/admin/item-options/';
-    const iconBase     = cfg.iconBase || '/admin/items/icon/x2/';
-    const itemEditBase = cfg.itemEditBase || '/admin/items/';
+    window.createAdminItemOptions = function (deps) {
+        const optListEl = deps.optListEl;
+        const optStatusEl = deps.optStatusEl;
+        const addOptForm = deps.addOptForm;
+        const csrfToken = deps.csrfToken;
+        const detailBase = deps.detailBase;
+        const detailCache = deps.detailCache;
+        const getCurrentItemId = deps.getCurrentItemId;
+        const esc = window.escapeHtml || function (str) {
+            return String(str ?? '').replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        };
 
-    const formModal   = document.getElementById('optFormModal');
-    const itemsModal  = document.getElementById('optItemsModal');
-    const formEl      = document.getElementById('optTemplateForm');
-    const formTitle   = document.getElementById('optFormModalTitle');
-    const submitBtn   = document.getElementById('optFormSubmitBtn');
-    const idInput     = document.getElementById('opt-form-id');
-    const typeInput   = document.getElementById('opt-form-type');
-    const nameInput   = document.getElementById('opt-form-name');
-
-    const itemsTitle  = document.getElementById('optItemsModalTitle');
-    const itemsBody   = document.getElementById('optItemsModalBody');
-
-    function esc(s) {
-        return String(s == null ? '' : s)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    function buildOptionSelectHtml(selectedId) {
+        const src = document.getElementById('detail-opt-select');
+        if (!src) return '';
+        let html = '';
+        for (let i = 0; i < src.options.length; i++) {
+            const o = src.options[i];
+            const sel = Number(o.value) === Number(selectedId) ? ' selected' : '';
+            html += '<option value="' + esc(o.value) + '"' + sel + '>' + esc(o.text) + '</option>';
+        }
+        return html;
     }
 
-    function openModal(modal) {
-        if (!modal) return;
-        modal.classList.add('is-open');
-        modal.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
+    function renderOptions(options) {
+        if (!optListEl) return;
+        if (!options.length) {
+            optListEl.innerHTML = '<div class="text-muted" style="font-size: 0.82rem;">Chưa có chỉ số mặc định nào.</div>';
+            return;
+        }
+        optListEl.innerHTML = options.map(function (opt) {
+            const rawName = opt.name || ('Option #' + opt.option_id);
+            const label = rawName.replace('#', String(opt.param));
+            return '<div data-opt-row="' + opt.id + '" style="display: flex; flex-direction: column; gap: 5px; padding: 6px 8px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); font-size: 0.82rem;">'
+                + '<div style="display: flex; align-items: center; gap: 6px;">'
+                + '<span class="tabular text-muted">#' + opt.option_id + '</span>'
+                + '<span style="flex: 1; min-width: 0;">' + esc(label) + '</span>'
+                + '</div>'
+                + '<div style="display: flex; align-items: center; gap: 6px;">'
+                + '<select class="form-input js-opt-id" style="flex: 1; min-width: 0; padding: 3px 6px; font-size: 0.78rem;">' + buildOptionSelectHtml(opt.option_id) + '</select>'
+                + '<input type="number" class="form-input js-opt-param" value="' + opt.param + '" style="width: 68px; padding: 3px 6px; font-size: 0.78rem;">'
+                + '<button type="button" class="btn btn--primary js-opt-save" data-opt-id="' + opt.id + '" style="padding: 3px 8px; font-size: 0.75rem;">Lưu</button>'
+                + '<button type="button" class="btn btn--danger js-opt-del" data-opt-id="' + opt.id + '" style="padding: 3px 8px; font-size: 0.75rem;">Xóa</button>'
+                + '</div>'
+                + '</div>';
+        }).join('');
     }
 
-    function closeAllModals() {
-        [formModal, itemsModal].forEach(function (m) {
-            if (!m) return;
-            m.classList.remove('is-open');
-            m.setAttribute('aria-hidden', 'true');
+    async function postOptionAction(urlPath, bodyObj) {
+        if (optStatusEl) optStatusEl.textContent = 'Đang lưu...';
+        const fd = new URLSearchParams();
+        fd.set('_csrf', csrfToken);
+        fd.set('_token', csrfToken);
+        Object.keys(bodyObj || {}).forEach(function (k) { fd.set(k, String(bodyObj[k])); });
+
+        const res = await fetch(urlPath, {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: fd.toString()
         });
-        document.body.style.overflow = '';
+        const data = await res.json().catch(function () { return null; });
+        if (!res.ok || !data || !data.ok) {
+            if (optStatusEl) optStatusEl.textContent = (data && data.message) ? data.message : 'Lỗi thao tác.';
+            return;
+        }
+        if (optStatusEl) optStatusEl.textContent = data.message || 'Đã lưu.';
+        if (getCurrentItemId() !== null) {
+            const cached = detailCache.get(String(getCurrentItemId()));
+            if (cached) {
+                cached.options = data.options || [];
+            }
+        }
+        renderOptions(data.options || []);
     }
 
-    document.addEventListener('click', async function (e) {
-        if (!(e.target instanceof Element)) return;
+    if (addOptForm) {
+        addOptForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (getCurrentItemId() === null || Number.isNaN(getCurrentItemId())) return;
+            const optId = document.getElementById('detail-opt-select').value;
+            const param = document.getElementById('detail-opt-param').value;
+            postOptionAction(detailBase + getCurrentItemId() + '/options', { option_id: optId, param: param });
+        });
+    }
 
-        if (e.target.closest('[data-opt-close]')) {
-            closeAllModals();
-            return;
-        }
-
-        const copyBtn = e.target.closest('.js-opt-copy-id');
-        if (copyBtn) {
-            const val = copyBtn.getAttribute('data-copy-id') || '';
-            if (!val) return;
-            const done = function () {
-                const orig = copyBtn.textContent;
-                copyBtn.textContent = '✓';
-                setTimeout(function () { copyBtn.textContent = orig; }, 1200);
-            };
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(val).then(done);
-            } else {
-                const ta = document.createElement('textarea');
-                ta.value = val;
-                ta.style.position = 'fixed';
-                ta.style.opacity = '0';
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
-                done();
+    if (optListEl) {
+        optListEl.addEventListener('click', function (e) {
+            const t = e.target instanceof Element ? e.target : null;
+            if (!t || getCurrentItemId() === null || Number.isNaN(getCurrentItemId())) return;
+            const saveBtn = t.closest('.js-opt-save');
+            if (saveBtn) {
+                const rowId = saveBtn.getAttribute('data-opt-id');
+                const rowEl = saveBtn.closest('[data-opt-row]');
+                const optIdVal = rowEl ? rowEl.querySelector('.js-opt-id').value : '0';
+                const paramVal = rowEl ? rowEl.querySelector('.js-opt-param').value : '0';
+                postOptionAction(detailBase + getCurrentItemId() + '/options/' + rowId + '/update', { option_id: optIdVal, param: paramVal });
+                return;
             }
-            return;
-        }
-
-        const createBtn = e.target.closest('.js-opt-open-create');
-        if (createBtn && formEl) {
-            formEl.action = createAction;
-            formTitle.textContent = 'Thêm chỉ số mới';
-            submitBtn.textContent = 'Thêm chỉ số';
-            idInput.value = createBtn.getAttribute('data-next-id') || '0';
-            idInput.readOnly = false;
-            typeInput.value = '0';
-            nameInput.value = '';
-            openModal(formModal);
-            setTimeout(function () { nameInput.focus(); }, 60);
-            return;
-        }
-
-        const editBtn = e.target.closest('.js-opt-open-edit');
-        if (editBtn && formEl) {
-            const id = editBtn.getAttribute('data-id') || '0';
-            formEl.action = updateBase + encodeURIComponent(id) + '/update';
-            formTitle.textContent = 'Sửa chỉ số #' + id;
-            submitBtn.textContent = 'Lưu thay đổi';
-            idInput.value = id;
-            idInput.readOnly = true;
-            typeInput.value = editBtn.getAttribute('data-type') || '0';
-            nameInput.value = editBtn.getAttribute('data-name') || '';
-            openModal(formModal);
-            setTimeout(function () { nameInput.focus(); }, 60);
-            return;
-        }
-
-        const showItemsBtn = e.target.closest('.js-opt-show-items');
-        if (showItemsBtn && itemsBody) {
-            const id = showItemsBtn.getAttribute('data-id') || '0';
-            const name = showItemsBtn.getAttribute('data-name') || '';
-            itemsTitle.textContent = '#' + id + ' — ' + name;
-            itemsBody.innerHTML = '<p class="text-muted" style="margin: 12px 0;">Đang tải danh sách vật phẩm...</p>';
-            openModal(itemsModal);
-
-            try {
-                const res = await fetch(updateBase + encodeURIComponent(id) + '/items', {
-                    headers: { 'Accept': 'application/json' }
-                });
-                const data = await res.json();
-                const list = Array.isArray(data.items) ? data.items : [];
-                if (!list.length) {
-                    itemsBody.innerHTML = '<p class="text-muted" style="margin: 12px 0;">Không có vật phẩm nào sử dụng chỉ số này.</p>';
-                    return;
-                }
-                itemsBody.innerHTML = '<div class="opt-items-list">' + list.map(function (it) {
-                    const iconId = Number(it.icon_id || 0);
-                    const imgHtml = iconId > 0
-                        ? '<img src="' + esc(iconBase + encodeURIComponent(String(iconId))) + '" alt="">'
-                        : '';
-                    return '<div class="opt-item-row">'
-                        + '<div class="opt-item-row__left">'
-                        +   '<div class="gc-icon-box">' + imgHtml + '</div>'
-                        +   '<div>'
-                        +     '<div><strong>' + esc(it.name) + '</strong> <span class="text-muted tabular">(#' + esc(it.id) + ')</span></div>'
-                        +     '<div class="text-muted" style="font-size: 0.78rem;">Tham số mặc định: <strong style="color: #fbbf24;">' + esc(it.param) + '</strong></div>'
-                        +   '</div>'
-                        + '</div>'
-                        + '<a class="btn btn--ghost opt-btn-sm" href="' + esc(itemEditBase + encodeURIComponent(String(it.id)) + '/edit#options') + '">Sửa item &rarr;</a>'
-                        + '</div>';
-                }).join('') + '</div>';
-            } catch (err) {
-                itemsBody.innerHTML = '<p class="text-muted" style="margin: 12px 0;">Không tải được danh sách vật phẩm.</p>';
+            const delBtn = t.closest('.js-opt-del');
+            if (delBtn) {
+                const rowId = delBtn.getAttribute('data-opt-id');
+                postOptionAction(detailBase + getCurrentItemId() + '/options/' + rowId + '/delete', {});
             }
-        }
-    });
+        });
+    }
 
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
-            closeAllModals();
-        }
-    });
+
+        return { renderOptions: renderOptions };
+    };
 })();
