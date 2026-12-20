@@ -59,7 +59,7 @@ class AdminShopRepository
         $total = (int) $countStmt->fetchColumn();
 
         $offset = ($page - 1) * $perPage;
-        $sql = "SELECT s.*, n.name AS npc_name, n.avatar AS npc_avatar,
+        $sql = "SELECT s.id, s.npc_id, s.tag_name, s.type_shop, s.is_active, n.name AS npc_name, n.avatar AS npc_avatar,
                        (SELECT COUNT(*) FROM tab_shop t WHERE t.shop_id = s.id) AS tab_count,
                        (SELECT COUNT(*) FROM item_shop i INNER JOIN tab_shop t ON t.id = i.tab_id WHERE t.shop_id = s.id) AS item_count
                 FROM shop s
@@ -81,7 +81,7 @@ class AdminShopRepository
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
-            'SELECT s.*, n.name AS npc_name, n.avatar AS npc_avatar
+            'SELECT s.id, s.npc_id, s.tag_name, s.type_shop, s.is_active, n.name AS npc_name, n.avatar AS npc_avatar
              FROM shop s LEFT JOIN npc_template n ON n.id = s.npc_id
              WHERE s.id = ? LIMIT 1'
         );
@@ -170,7 +170,7 @@ class AdminShopRepository
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
-            'SELECT t.*, (SELECT COUNT(*) FROM item_shop i WHERE i.tab_id = t.id) AS item_count
+            'SELECT t.id, t.shop_id, t.NAME, t.sort_order, t.is_active, (SELECT COUNT(*) FROM item_shop i WHERE i.tab_id = t.id) AS item_count
              FROM tab_shop t
              WHERE t.shop_id = ?
              ORDER BY t.sort_order ASC, t.id ASC'
@@ -183,7 +183,7 @@ class AdminShopRepository
     public static function findTab(int $tabId): ?array
     {
         $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('SELECT * FROM tab_shop WHERE id = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT id, shop_id, NAME, sort_order, is_active FROM tab_shop WHERE id = ? LIMIT 1');
         $stmt->execute([$tabId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row ?: null;
@@ -283,7 +283,7 @@ class AdminShopRepository
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
-            'SELECT i.*, it.NAME AS item_name, it.icon_id AS item_icon_id
+            'SELECT i.id, i.tab_id, i.temp_id, i.quantity, i.is_new, i.is_sell, i.type_sell, i.cost, i.icon_spec, i.options_json, i.create_time, i.sort_order, it.NAME AS item_name, it.icon_id AS item_icon_id
              FROM item_shop i
              LEFT JOIN item_template it ON it.id = i.temp_id
              WHERE i.tab_id = ?
@@ -297,7 +297,7 @@ class AdminShopRepository
     public static function findItem(int $itemId): ?array
     {
         $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('SELECT * FROM item_shop WHERE id = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT id, tab_id, temp_id, quantity, is_new, is_sell, type_sell, cost, icon_spec, options_json, create_time, sort_order FROM item_shop WHERE id = ? LIMIT 1');
         $stmt->execute([$itemId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row ?: null;

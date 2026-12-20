@@ -19,7 +19,7 @@ class Settings
         try {
             $data = (new FileCache())->remember('settings_all', $ttl, static function (): array {
                 $pdo = Database::getInstance();
-                $stmt = $pdo->query('SELECT * FROM settings ORDER BY id ASC LIMIT 1');
+                $stmt = $pdo->query('SELECT id, Title, Description, Keywords, SiteKey, SecretKey, ServerName, Fanpage, `Group`, Zalo, EmailSupport, status, link_android, link_ios, link_windows, link_java, bank_name, bank_account, bank_owner FROM settings ORDER BY id ASC LIMIT 1');
                 $row = $stmt ? $stmt->fetch() : false;
                 return is_array($row) ? $row : [];
             });

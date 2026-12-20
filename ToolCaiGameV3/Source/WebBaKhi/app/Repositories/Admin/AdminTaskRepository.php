@@ -258,7 +258,7 @@ class AdminTaskRepository
     public static function findSubById(int $id): ?array
     {
         $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('SELECT * FROM task_sub_template WHERE id = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT id, task_main_id, step, name, notify, objective_type, max_count, by_planet FROM task_sub_template WHERE id = ? LIMIT 1');
         $stmt->execute([$id]);
         $row = $stmt->fetch();
         return $row ?: null;

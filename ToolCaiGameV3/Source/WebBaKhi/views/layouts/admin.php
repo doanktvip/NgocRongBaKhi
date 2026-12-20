@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="<?= asset('css/base.css') ?>">
     <link rel="stylesheet" href="<?= asset('css/components.css') ?>">
     <link rel="stylesheet" href="<?= asset('css/pages/admin.css') ?>">
-    <script src="<?= asset('js/favicon.js') ?>" data-base="<?= e(url('assets/img/')) ?>" data-count="<?= (int) config('ui.favicon_count', 7) ?>" data-interval="<?= (int) config('ui.favicon_interval_ms', 1000) ?>"></script>
+    <script src="<?= asset('js/favicon.js') ?>" data-base="<?= e(url('assets/img/')) ?>" data-count="<?= (int) config('ui.favicon_count', 7) ?>" data-interval="<?= (int) config('ui.favicon_interval_ms', 1000) ?>" defer></script>
     <?php foreach ($styles ?? [] as $css): ?>
         <link rel="stylesheet" href="<?= asset($css) ?>">
     <?php endforeach; ?>
@@ -97,7 +97,7 @@ $isNavActive = static function (string $prefix) use ($currentPath): bool {
 </div>
 
 <script src="<?= asset('js/app.js') ?>" defer></script>
-<script src="<?= asset('js/confirm-modal.js') ?>"></script>
+<script src="<?= asset('js/confirm-modal.js') ?>" defer></script>
 <?php foreach ($scripts ?? [] as $js): ?>
     <script src="<?= asset($js) ?>" defer></script>
 <?php endforeach; ?>

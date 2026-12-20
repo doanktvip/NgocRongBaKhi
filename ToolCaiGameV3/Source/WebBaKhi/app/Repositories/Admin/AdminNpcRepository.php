@@ -40,7 +40,7 @@ class AdminNpcRepository
         $total = (int) $countStmt->fetchColumn();
 
         $offset = ($page - 1) * $perPage;
-        $sql = "SELECT n.*,
+        $sql = "SELECT n.id, n.name, n.head, n.body, n.leg, n.avatar,
                        (SELECT COUNT(*) FROM shop s WHERE s.npc_id = n.id) AS shop_count
                 FROM npc_template n
                 {$where}
@@ -61,7 +61,7 @@ class AdminNpcRepository
     public static function findById(int $id): ?array
     {
         $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('SELECT * FROM npc_template WHERE id = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT id, name, head, body, leg, avatar FROM npc_template WHERE id = ? LIMIT 1');
         $stmt->execute([$id]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row ?: null;
@@ -187,7 +187,7 @@ class AdminNpcRepository
         try {
             $pdo = Database::getInstance();
             $stmt = $pdo->prepare(
-                'SELECT s.*,
+                'SELECT s.id, s.npc_id, s.tag_name, s.type_shop, s.is_active,
                         (SELECT COUNT(*) FROM tab_shop t WHERE t.shop_id = s.id) AS tab_count,
                         (SELECT COUNT(*) FROM item_shop i INNER JOIN tab_shop t ON t.id = i.tab_id WHERE t.shop_id = s.id) AS item_count
                  FROM shop s

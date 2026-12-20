@@ -275,7 +275,7 @@ class ItemMediaController extends Controller
         $maxAge = max(0, (int) config('cache.icon_http_max_age_sec', 86400));
         Response::file($file, [
             'Content-Type' => 'image/png',
-            'Cache-Control' => 'private, max-age=' . $maxAge,
+            'Cache-Control' => 'public, max-age=' . $maxAge,
             'ETag' => $etag,
             'Content-Length' => (string) $size,
         ]);

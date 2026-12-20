@@ -26,7 +26,7 @@ $flashErr  = \App\Core\Flash::get('error');
     <link rel="stylesheet" href="<?= asset('css/layouts/header.css') ?>">
     <link rel="stylesheet" href="<?= asset('css/layouts/footer.css') ?>">
     <script src="<?= asset('js/app.js') ?>" defer></script>
-    <script src="<?= asset('js/favicon.js') ?>" data-base="<?= e(url('assets/img/')) ?>" data-count="<?= (int) config('ui.favicon_count', 7) ?>" data-interval="<?= (int) config('ui.favicon_interval_ms', 1000) ?>"></script>
+    <script src="<?= asset('js/favicon.js') ?>" data-base="<?= e(url('assets/img/')) ?>" data-count="<?= (int) config('ui.favicon_count', 7) ?>" data-interval="<?= (int) config('ui.favicon_interval_ms', 1000) ?>" defer></script>
     <?php foreach ($styles ?? [] as $css): ?>
         <link rel="stylesheet" href="<?= asset($css) ?>">
     <?php endforeach; ?>
@@ -52,7 +52,7 @@ $flashErr  = \App\Core\Flash::get('error');
     <?php \App\Core\View::partial('layouts/footer', get_defined_vars()); ?>
 
     <?php foreach ($scripts ?? [] as $js): ?>
-        <script src="<?= asset($js) ?>"></script>
+        <script src="<?= asset($js) ?>" defer></script>
     <?php endforeach; ?>
 <div id="confirm-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
     <div class="modal">
@@ -85,6 +85,6 @@ $flashErr  = \App\Core\Flash::get('error');
 </div>
 <?php endif; ?>
 
-<script src="<?= asset('js/confirm-modal.js') ?>"></script>
+<script src="<?= asset('js/confirm-modal.js') ?>" defer></script>
 </body>
 </html>
