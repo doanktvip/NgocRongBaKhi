@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories\Admin;
 
 use App\Core\Database;
+use App\Core\FileCache;
 use PDO;
 
 class AdminNpcRepository
@@ -93,6 +94,7 @@ class AdminNpcRepository
              VALUES (:id, :name, :head, :body, :leg, :avatar)'
         );
         $stmt->execute($data);
+        self::clearCache();
     }
 
     /**
@@ -108,6 +110,7 @@ class AdminNpcRepository
              WHERE id = :id'
         );
         $stmt->execute($data);
+        self::clearCache();
     }
 
     public static function delete(int $id): bool
@@ -115,7 +118,16 @@ class AdminNpcRepository
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare('DELETE FROM npc_template WHERE id = ?');
         $stmt->execute([$id]);
-        return $stmt->rowCount() > 0;
+        $deleted = $stmt->rowCount() > 0;
+        if ($deleted) {
+            self::clearCache();
+        }
+        return $deleted;
+    }
+
+    public static function clearCache(): void
+    {
+        (new FileCache())->forget('admin_npc_summary');
     }
 
     /**
@@ -143,9 +155,11 @@ class AdminNpcRepository
      */
     public static function listAllSummary(): array
     {
-        $pdo = Database::getInstance();
-        $stmt = $pdo->query('SELECT id, name FROM npc_template ORDER BY id ASC');
-        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        return (new FileCache())->remember('admin_npc_summary', 3600, static function (): array {
+            $pdo = Database::getInstance();
+            $stmt = $pdo->query('SELECT id, name FROM npc_template ORDER BY id ASC');
+            return $stmt ? ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
+        });
     }
 
     /**
@@ -155,8 +169,11 @@ class AdminNpcRepository
     public static function listRelatedMaps(int $npcId): array
     {
         try {
-            $pdo = Database::getInstance();
-            $rows = $pdo->query('SELECT id, NAME AS name, npcs FROM map_template ORDER BY id ASC')->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            $rows = (new FileCache())->remember('admin_map_npcs', 3600, static function (): array {
+                $pdo = Database::getInstance();
+                $stmt = $pdo->query('SELECT id, NAME AS name, npcs FROM map_template ORDER BY id ASC');
+                return $stmt ? ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
+            });
             $out = [];
             foreach ($rows as $r) {
                 $npcs = json_decode((string) ($r['npcs'] ?? '[]'), true);

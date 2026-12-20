@@ -198,11 +198,22 @@ class AdminShopRepository
     public static function createTab(int $shopId, string $name, int $isActive = 1): int
     {
         $pdo = Database::getInstance();
-        $id = self::nextTabId();
-        $maxSort = (int) $pdo->query('SELECT COALESCE(MAX(sort_order), 0) FROM tab_shop WHERE shop_id = ' . $shopId)->fetchColumn();
-        $stmt = $pdo->prepare('INSERT INTO tab_shop (id, shop_id, NAME, sort_order, is_active) VALUES (?, ?, ?, ?, ?)');
-        $stmt->execute([$id, $shopId, $name, $maxSort + 1, $isActive === 0 ? 0 : 1]);
-        return $id;
+        $pdo->beginTransaction();
+        try {
+            $id = max(1, (int) $pdo->query('SELECT COALESCE(MAX(id), 0) + 1 FROM tab_shop FOR UPDATE')->fetchColumn());
+            $sortStmt = $pdo->prepare('SELECT COALESCE(MAX(sort_order), 0) FROM tab_shop WHERE shop_id = ? FOR UPDATE');
+            $sortStmt->execute([$shopId]);
+            $maxSort = (int) $sortStmt->fetchColumn();
+            $stmt = $pdo->prepare('INSERT INTO tab_shop (id, shop_id, NAME, sort_order, is_active) VALUES (?, ?, ?, ?, ?)');
+            $stmt->execute([$id, $shopId, $name, $maxSort + 1, $isActive === 0 ? 0 : 1]);
+            $pdo->commit();
+            return $id;
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
     }
 
     public static function updateTab(int $tabId, string $name, int $sortOrder, int $isActive): void
@@ -313,16 +324,27 @@ class AdminShopRepository
     public static function createItem(array $data): int
     {
         $pdo = Database::getInstance();
-        $id = self::nextItemId();
-        $maxSort = (int) $pdo->query('SELECT COALESCE(MAX(sort_order), 0) FROM item_shop WHERE tab_id = ' . (int) $data['tab_id'])->fetchColumn();
-        $data['id'] = $id;
-        $data['sort_order'] = $maxSort + 1;
-        $stmt = $pdo->prepare(
-            'INSERT INTO item_shop (id, tab_id, temp_id, quantity, is_new, is_sell, type_sell, cost, icon_spec, options_json, sort_order)
-             VALUES (:id, :tab_id, :temp_id, :quantity, :is_new, :is_sell, :type_sell, :cost, :icon_spec, :options_json, :sort_order)'
-        );
-        $stmt->execute($data);
-        return $id;
+        $pdo->beginTransaction();
+        try {
+            $id = max(1, (int) $pdo->query('SELECT COALESCE(MAX(id), 0) + 1 FROM item_shop FOR UPDATE')->fetchColumn());
+            $sortStmt = $pdo->prepare('SELECT COALESCE(MAX(sort_order), 0) FROM item_shop WHERE tab_id = ? FOR UPDATE');
+            $sortStmt->execute([(int) $data['tab_id']]);
+            $maxSort = (int) $sortStmt->fetchColumn();
+            $data['id'] = $id;
+            $data['sort_order'] = $maxSort + 1;
+            $stmt = $pdo->prepare(
+                'INSERT INTO item_shop (id, tab_id, temp_id, quantity, is_new, is_sell, type_sell, cost, icon_spec, options_json, sort_order)
+                 VALUES (:id, :tab_id, :temp_id, :quantity, :is_new, :is_sell, :type_sell, :cost, :icon_spec, :options_json, :sort_order)'
+            );
+            $stmt->execute($data);
+            $pdo->commit();
+            return $id;
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
     }
 
     /** @param array<string, mixed> $data */
@@ -417,8 +439,7 @@ class AdminShopRepository
     public static function listOptionTemplates(): array
     {
         try {
-            $pdo = Database::getInstance();
-            return $pdo->query('SELECT id, NAME AS name FROM item_option_template ORDER BY id ASC')->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            return AdminItemRepository::getAllOptionTemplates();
         } catch (\Throwable) {
             return [];
         }

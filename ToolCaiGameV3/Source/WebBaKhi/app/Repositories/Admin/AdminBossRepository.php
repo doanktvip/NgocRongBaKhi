@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories\Admin;
 
 use App\Core\Database;
+use App\Core\FileCache;
 use PDO;
 
 /**
@@ -240,6 +241,7 @@ class AdminBossRepository
                 )';
         $stmt = $pdo->prepare($sql);
         $stmt->execute($data);
+        self::clearCache();
     }
 
     /**
@@ -276,6 +278,7 @@ class AdminBossRepository
                 WHERE id = :id';
         $stmt = $pdo->prepare($sql);
         $stmt->execute($data);
+        self::clearCache();
     }
 
     public static function toggleActive(int $id): ?int
@@ -290,6 +293,7 @@ class AdminBossRepository
         $next = (int) $curr === 1 ? 0 : 1;
         $upd = $pdo->prepare('UPDATE boss_template SET is_active = ? WHERE id = ?');
         $upd->execute([$next, $id]);
+        self::clearCache();
         return $next;
     }
 
@@ -298,7 +302,16 @@ class AdminBossRepository
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare('DELETE FROM boss_template WHERE id = ?');
         $stmt->execute([$id]);
-        return $stmt->rowCount() > 0;
+        $deleted = $stmt->rowCount() > 0;
+        if ($deleted) {
+            self::clearCache();
+        }
+        return $deleted;
+    }
+
+    public static function clearCache(): void
+    {
+        (new FileCache())->forget('admin_boss_summary');
     }
 
     /**
@@ -307,9 +320,11 @@ class AdminBossRepository
      */
     public static function listOptionsSummary(): array
     {
-        $pdo = Database::getInstance();
-        $stmt = $pdo->query('SELECT id, code, name, boss_group FROM boss_template ORDER BY id DESC');
-        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        return (new FileCache())->remember('admin_boss_summary', 1800, static function (): array {
+            $pdo = Database::getInstance();
+            $stmt = $pdo->query('SELECT id, code, name, boss_group FROM boss_template ORDER BY id DESC');
+            return $stmt ? ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
+        });
     }
 
     // ==================== BOSS DROP TEMPLATE ====================
@@ -438,9 +453,11 @@ class AdminBossRepository
     public static function listMapTemplates(): array
     {
         try {
-            $pdo = Database::getInstance();
-            $stmt = $pdo->query('SELECT id, NAME AS name FROM map_template ORDER BY id ASC');
-            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            return (new FileCache())->remember('admin_map_templates', 3600, static function (): array {
+                $pdo = Database::getInstance();
+                $stmt = $pdo->query('SELECT id, NAME AS name FROM map_template ORDER BY id ASC');
+                return $stmt ? ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
+            });
         } catch (\Throwable) {
             return [];
         }
@@ -452,9 +469,7 @@ class AdminBossRepository
     public static function listOptionTemplates(): array
     {
         try {
-            $pdo = Database::getInstance();
-            $stmt = $pdo->query('SELECT id, NAME AS name FROM item_option_template ORDER BY id ASC');
-            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            return AdminItemRepository::getAllOptionTemplates();
         } catch (\Throwable) {
             return [];
         }
@@ -468,9 +483,12 @@ class AdminBossRepository
     {
         $map = [];
         try {
-            $pdo = Database::getInstance();
-            $stmt = $pdo->query('SELECT DISTINCT id, name FROM skill_template ORDER BY id ASC');
-            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
+            $rows = (new FileCache())->remember('admin_skill_templates', 3600, static function (): array {
+                $pdo = Database::getInstance();
+                $stmt = $pdo->query('SELECT DISTINCT id, name FROM skill_template ORDER BY id ASC');
+                return $stmt ? ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
+            });
+            foreach ($rows as $row) {
                 $id = (int) $row['id'];
                 if (!isset($map[$id])) {
                     $map[$id] = (string) $row['name'];
