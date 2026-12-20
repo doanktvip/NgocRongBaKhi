@@ -106,6 +106,24 @@ class GiftcodeRepository
         });
     }
 
+    /**
+     * Danh sách icon_id thực sự xuất hiện trong các giftcode công khai (dùng chống cào icon).
+     * @return array<int, true>
+     */
+    public static function getPublicIconIds(): array
+    {
+        $allowed = [];
+        foreach (self::getPublicActive() as $row) {
+            foreach (($row['rewards'] ?? []) as $reward) {
+                $iconId = (int) ($reward['icon_id'] ?? 0);
+                if ($iconId > 0) {
+                    $allowed[$iconId] = true;
+                }
+            }
+        }
+        return $allowed;
+    }
+
     private static function fetchItemMap(PDO $pdo, array $ids): array
     {
         if (empty($ids)) {

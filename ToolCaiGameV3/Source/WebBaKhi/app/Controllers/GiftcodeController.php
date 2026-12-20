@@ -32,6 +32,13 @@ class GiftcodeController extends Controller
             return;
         }
 
+        // Chỉ cho phép trả về icon thuộc các giftcode công khai (chống cào toàn bộ kho icon game)
+        $allowedIcons = GiftcodeRepository::getPublicIconIds();
+        if (!isset($allowedIcons[$iconId])) {
+            http_response_code(404);
+            return;
+        }
+
         $file = null;
         foreach (['x2', 'x4', 'x1'] as $zoom) {
             $resolved = GameIconService::resolveFile($zoom, $iconId);
@@ -52,6 +59,7 @@ class GiftcodeController extends Controller
         $maxAge = max(3600, (int) config('cache.icon_http_max_age_sec', 86400));
 
         header('Content-Type: image/png');
+        header('X-Robots-Tag: noindex, noimageindex');
         header('Cache-Control: public, max-age=' . $maxAge . ', immutable');
         header('ETag: ' . $etag);
         if ($mtime > 0) {
