@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Core\Controller;
+use App\Core\Database;
 use App\Core\Flash;
 use App\Core\Paginator;
 use App\Core\Request;
@@ -14,6 +15,7 @@ use App\Repositories\Admin\AdminMapRepository;
 use App\Repositories\Admin\AdminNpcRepository;
 use App\Services\Admin\MapInputParser;
 use App\Services\Admin\MapTileService;
+use PDO;
 
 class AdminMapController extends Controller
 {
@@ -202,7 +204,53 @@ class AdminMapController extends Controller
 
     public function tileData(string $id): void
     {
-        $this->json(MapTileService::readTileMap((int) $id));
+        $mapId = (int) $id;
+        $map = AdminMapRepository::findById($mapId);
+        $tileSetId = $map ? (int) ($map['tile_id'] ?? 0) : 0;
+        $this->json(MapTileService::readTileMap($mapId, $tileSetId));
+    }
+
+    public function saveTiles(string $id): void
+    {
+        $mapId = (int) $id;
+        if (!AdminMapRepository::exists($mapId)) {
+            $this->json(['ok' => false, 'error' => "Không tìm thấy map #{$mapId}."], 404);
+            return;
+        }
+        $payload = Request::json();
+        if (!is_array($payload)) {
+            $this->json(['ok' => false, 'error' => 'Payload JSON không hợp lệ.'], 400);
+            return;
+        }
+        $width = (int) ($payload['width'] ?? 0);
+        $height = (int) ($payload['height'] ?? 0);
+        $tiles = $payload['tiles'] ?? null;
+        if (!is_array($tiles)) {
+            $this->json(['ok' => false, 'error' => 'Thiếu dữ liệu tiles.'], 400);
+            return;
+        }
+
+        $res = MapTileService::saveTileMap($mapId, $width, $height, $tiles);
+        $this->json($res, !empty($res['ok']) ? 200 : 400);
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private static function loadNpcAvatars(): array
+    {
+        try {
+            $stmt = Database::getInstance()->query('SELECT id, avatar FROM npc_template');
+            $out = [];
+            if ($stmt) {
+                while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                    $out[(int) $row['id']] = (int) $row['avatar'];
+                }
+            }
+            return $out;
+        } catch (\Throwable) {
+            return [];
+        }
     }
 
     /**
@@ -229,6 +277,7 @@ class AdminMapController extends Controller
             'mapList' => AdminMapRepository::listSummary(),
             'mobTemplates' => AdminMapRepository::listMobTemplates(),
             'npcList' => AdminNpcRepository::listAllSummary(),
+            'npcAvatars' => $isCreate ? [] : self::loadNpcAvatars(),
             'optionTemplates' => AdminItemRepository::getAllOptionTemplates(),
             'relatedBosses' => $isCreate ? [] : AdminMapRepository::listRelatedBosses($mapId),
             'planets' => AdminMapRepository::PLANETS,

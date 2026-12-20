@@ -27,7 +27,7 @@ $returnQuery = $currentListUrl !== '/admin/items' ? '?return_url=' . rawurlencod
 
 <?php if (empty($iconConfigured)): ?>
     <div class="flash flash--error" style="margin-bottom: 14px;">
-        Chưa cấu hình <code>GAME_ICON_PATH</code> hợp lệ trong <code>.env</code> (ví dụ: <code>D:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/data/icon/</code>) nên không thể tải ảnh icon.
+        Chưa cấu hình <code>GAME_DATA_PATH</code> hợp lệ trong <code>.env</code> (ví dụ: <code>D:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/data</code>) nên không thể tải ảnh icon.
     </div>
 <?php endif; ?>
 

@@ -8,12 +8,18 @@ class GameIconService
 
     public static function baseDir(): string
     {
-        $raw = trim((string) env('GAME_ICON_PATH', ''));
-        if ($raw === '') {
+        $dir = GameDataPath::iconDir();
+        if ($dir !== '') {
+            return $dir;
+        }
+
+        // Tương thích ngược nếu .env cũ vẫn còn GAME_ICON_PATH
+        $legacy = trim((string) env('GAME_ICON_PATH', ''));
+        if ($legacy === '') {
             return '';
         }
 
-        $normalized = rtrim(str_replace('\\', '/', $raw), '/');
+        $normalized = rtrim(str_replace('\\', '/', $legacy), '/');
         foreach (self::ZOOMS as $zoom) {
             $suffix = '/' . $zoom;
             if (str_ends_with($normalized, $suffix)) {

@@ -64,11 +64,23 @@ $iconBase = url('/admin/items/icon/x2/');
 
     <?php if (!$isCreate): ?>
     <div class="card u-mb-md" id="map-canvas-card"
-         data-tile-url="<?= e(url('/admin/maps/' . $mapId . '/tile-data')) ?>">
+         data-tile-url="<?= e(url('/admin/maps/' . $mapId . '/tile-data')) ?>"
+         data-save-tile-url="<?= e(url('/admin/maps/' . $mapId . '/tile-data')) ?>"
+         data-csrf="<?= e(\App\Core\Csrf::token()) ?>"
+         data-npc-avatars='<?= e(json_encode($npcAvatars ?? [], JSON_UNESCAPED_UNICODE)) ?>'>
         <div class="u-flex-wrap u-gap-sm u-items-center u-mb-sm">
-            <strong>Xem trước bản đồ 2D</strong>
+            <strong>Bản đồ 2D</strong>
             <span id="mc-status" class="u-muted u-text-xs">Đang tải tile_map_data...</span>
             <div class="u-flex-wrap u-gap-xs u-items-center u-ml-auto">
+                <button type="button" class="btn btn--primary btn--xs js-mc-tool" data-tool="select">Chọn/Kéo</button>
+                <button type="button" class="btn btn--ghost btn--xs js-mc-tool" data-tool="paint">Tô gạch</button>
+                <button type="button" class="btn btn--ghost btn--xs js-mc-tool" data-tool="erase">Xóa gạch</button>
+                <label class="u-flex u-gap-xs u-items-center u-text-xs" id="mc-tile-picker" hidden>
+                    Tile:
+                    <input type="number" id="mc-tile-id" class="form-input" min="1" max="255" value="1" style="width:62px;padding:2px 6px;font-size:.75rem;">
+                </label>
+                <button type="button" class="btn btn--primary btn--xs" id="mc-save-tiles" hidden>Lưu địa hình</button>
+                <span style="opacity:.35;">|</span>
                 <button type="button" class="btn btn--ghost btn--xs" id="mc-zoom-out" title="Thu nhỏ">-</button>
                 <span id="mc-zoom" class="u-text-xs" style="min-width:40px;text-align:center;">100%</span>
                 <button type="button" class="btn btn--ghost btn--xs" id="mc-zoom-in" title="Phóng to">+</button>
@@ -77,10 +89,15 @@ $iconBase = url('/admin/items/icon/x2/');
         </div>
         <div class="u-flex-wrap u-gap-md u-items-center u-mb-sm u-text-xs">
             <label class="u-flex u-gap-xs u-items-center"><input type="checkbox" class="js-mc-layer" data-layer="tiles" checked> Địa hình</label>
+            <label class="u-flex u-gap-xs u-items-center"><input type="checkbox" class="js-mc-layer" data-layer="solidTop" checked> Mặt đất rắn</label>
             <label class="u-flex u-gap-xs u-items-center"><input type="checkbox" class="js-mc-layer" data-layer="grid"> Lưới 24px</label>
             <label class="u-flex u-gap-xs u-items-center"><input type="checkbox" class="js-mc-layer" data-layer="waypoints" checked> Cổng</label>
             <label class="u-flex u-gap-xs u-items-center"><input type="checkbox" class="js-mc-layer" data-layer="mobs" checked> Quái</label>
             <label class="u-flex u-gap-xs u-items-center"><input type="checkbox" class="js-mc-layer" data-layer="npcs" checked> NPC</label>
+            <span style="opacity:.35;">|</span>
+            <label class="u-flex u-gap-xs u-items-center"><input type="checkbox" id="mc-drag-mode" checked> Kéo đối tượng</label>
+            <label class="u-flex u-gap-xs u-items-center"><input type="checkbox" id="mc-snap" checked> Snap 24px</label>
+            <span id="mc-selected" class="u-text-xs" style="color:#38bdf8;"></span>
             <span id="mc-coords" class="u-muted u-ml-auto">x: 0, y: 0 (ô 0, 0)</span>
         </div>
         <canvas id="map-preview-canvas" style="width:100%;height:380px;display:block;cursor:grab;border-radius:8px;"></canvas>

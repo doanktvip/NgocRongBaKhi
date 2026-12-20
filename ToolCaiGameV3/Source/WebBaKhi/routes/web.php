@@ -201,6 +201,7 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::get('/maps/items/search', [AdminMapController::class, 'searchItems']);
     Router::get('/maps/{id}/edit', [AdminMapController::class, 'edit']);
     Router::get('/maps/{id}/tile-data', [AdminMapController::class, 'tileData']);
+    Router::post('/maps/{id}/tile-data', [AdminMapController::class, 'saveTiles']);
     Router::post('/maps/{id}/update', [AdminMapController::class, 'update'], [RateLimitMiddleware::sensitive()]);
     Router::post('/maps/{id}/delete', [AdminMapController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
     Router::post('/maps/{mapId}/drops', [AdminMapController::class, 'storeDrop'], [RateLimitMiddleware::sensitive()]);
