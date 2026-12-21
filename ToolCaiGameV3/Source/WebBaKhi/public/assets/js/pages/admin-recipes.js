@@ -12,6 +12,12 @@
     const matsJson = document.getElementById('r-materials-json');
     const searchInput = document.getElementById('r-item-search');
     const resultsBox = document.getElementById('r-item-results');
+    const resultIdInput = document.getElementById('r-result');
+    const resultSearchInput = document.getElementById('r-result-search');
+    const resultClearBtn = document.getElementById('r-result-clear');
+    const resultResultsBox = document.getElementById('r-result-results');
+    const extraInput = document.getElementById('r-extra');
+    const extraErrorEl = document.getElementById('r-extra-error');
     const esc = window.escapeHtml || function (v) { return String(v ?? ''); };
 
     let materials = [];
@@ -19,6 +25,46 @@
     function syncJson() {
         if (matsJson) {
             matsJson.value = JSON.stringify(materials);
+        }
+    }
+
+    function setResultItem(id, name) {
+        if (!resultIdInput || !resultSearchInput) return;
+        if (id === null || id === undefined || String(id).trim() === '') {
+            resultIdInput.value = '';
+            resultSearchInput.value = '';
+            if (resultClearBtn) resultClearBtn.hidden = true;
+            return;
+        }
+        resultIdInput.value = String(id);
+        resultSearchInput.value = name ? ('#' + id + ' — ' + name) : ('#' + id);
+        if (resultClearBtn) resultClearBtn.hidden = false;
+    }
+
+    function validateExtraJson() {
+        if (!extraInput || !extraErrorEl) return true;
+        const raw = extraInput.value.trim();
+        if (raw === '') {
+            extraErrorEl.textContent = '';
+            extraErrorEl.hidden = true;
+            extraInput.setCustomValidity('');
+            return true;
+        }
+        try {
+            const parsed = JSON.parse(raw);
+            if (parsed === null || typeof parsed !== 'object') {
+                throw new Error('extra_json phải là đối tượng hoặc mảng JSON.');
+            }
+            extraErrorEl.textContent = '';
+            extraErrorEl.hidden = true;
+            extraInput.setCustomValidity('');
+            return true;
+        } catch (err) {
+            const msg = 'JSON không hợp lệ: ' + (err instanceof Error ? err.message : 'cú pháp sai');
+            extraErrorEl.textContent = msg;
+            extraErrorEl.hidden = false;
+            extraInput.setCustomValidity(msg);
+            return false;
         }
     }
 
@@ -55,57 +101,100 @@
         renderMaterials();
     });
 
-    let searchTimer = null;
-    searchInput?.addEventListener('input', function () {
-        const q = searchInput.value.trim();
-        clearTimeout(searchTimer);
-        if (q.length < 1 || !resultsBox) {
-            if (resultsBox) resultsBox.hidden = true;
-            return;
-        }
-        searchTimer = setTimeout(async function () {
-            try {
-                const res = await fetch(searchUrl + '?q=' + encodeURIComponent(q), {
-                    headers: { 'Accept': 'application/json' },
-                });
-                const data = await res.json();
-                const list = Array.isArray(data.items) ? data.items : (Array.isArray(data) ? data : []);
-                if (list.length === 0) {
-                    resultsBox.innerHTML = '<div style="padding:8px 10px;" class="u-muted">Không tìm thấy vật phẩm.</div>';
-                    resultsBox.hidden = false;
-                    return;
-                }
-                resultsBox.innerHTML = list.slice(0, 15).map(function (it) {
-                    return '<button type="button" class="js-pick-item" data-id="' + esc(it.id) + '" data-name="' + esc(it.name || it.NAME || '') + '" style="display:block;width:100%;text-align:left;padding:7px 10px;background:transparent;border:0;border-bottom:1px solid var(--border);color:var(--text);cursor:pointer;">'
-                        + '<strong>#' + esc(it.id) + '</strong> ' + esc(it.name || it.NAME || '')
-                        + '</button>';
-                }).join('');
-                resultsBox.hidden = false;
-            } catch (_) {
-                resultsBox.hidden = true;
+    function bindItemAutocomplete(inputEl, boxEl, pickClass, onPick) {
+        let timer = null;
+        inputEl?.addEventListener('input', function () {
+            const q = inputEl.value.trim();
+            clearTimeout(timer);
+            if (q.length < 1 || !boxEl) {
+                if (boxEl) boxEl.hidden = true;
+                return;
             }
-        }, 220);
-    });
+            timer = setTimeout(async function () {
+                try {
+                    const res = await fetch(searchUrl + '?q=' + encodeURIComponent(q), {
+                        headers: { 'Accept': 'application/json' },
+                    });
+                    const data = await res.json();
+                    const list = Array.isArray(data.items) ? data.items : (Array.isArray(data) ? data : []);
+                    if (list.length === 0) {
+                        boxEl.innerHTML = '<div style="padding:8px 10px;" class="u-muted">Không tìm thấy vật phẩm.</div>';
+                        boxEl.hidden = false;
+                        return;
+                    }
+                    boxEl.innerHTML = list.slice(0, 15).map(function (it) {
+                        const name = it.name || it.NAME || '';
+                        return '<button type="button" class="' + pickClass + '" data-id="' + esc(it.id) + '" data-name="' + esc(name) + '" style="display:block;width:100%;text-align:left;padding:7px 10px;background:transparent;border:0;border-bottom:1px solid var(--border);color:var(--text);cursor:pointer;">'
+                            + '<strong>#' + esc(it.id) + '</strong> ' + esc(name)
+                            + '</button>';
+                    }).join('');
+                    boxEl.hidden = false;
+                } catch (_) {
+                    boxEl.hidden = true;
+                }
+            }, 220);
+        });
 
-    resultsBox?.addEventListener('click', function (e) {
-        const btn = e.target instanceof Element ? e.target.closest('.js-pick-item') : null;
-        if (!btn) return;
+        boxEl?.addEventListener('click', function (e) {
+            const btn = e.target instanceof Element ? e.target.closest('.' + pickClass) : null;
+            if (!btn) return;
+            onPick(Number(btn.getAttribute('data-id')), btn.getAttribute('data-name') || '');
+            boxEl.hidden = true;
+        });
+    }
+
+    bindItemAutocomplete(searchInput, resultsBox, 'js-pick-item', function (id, name) {
         materials.push({
-            item_id: Number(btn.getAttribute('data-id')),
+            item_id: id,
             qty: 1,
             fail_qty: 0,
-            note: btn.getAttribute('data-name') || '',
+            note: name,
         });
         renderMaterials();
-        resultsBox.hidden = true;
         if (searchInput) searchInput.value = '';
     });
+
+    bindItemAutocomplete(resultSearchInput, resultResultsBox, 'js-pick-result-item', function (id, name) {
+        setResultItem(id, name);
+    });
+
+    resultSearchInput?.addEventListener('input', function () {
+        const val = resultSearchInput.value.trim();
+        if (val === '') {
+            if (resultIdInput) resultIdInput.value = '';
+            if (resultClearBtn) resultClearBtn.hidden = true;
+        } else if (/^\d+$/.test(val)) {
+            if (resultIdInput) resultIdInput.value = val;
+            if (resultClearBtn) resultClearBtn.hidden = false;
+        }
+    });
+
+    resultClearBtn?.addEventListener('click', function () {
+        setResultItem(null, '');
+        if (resultResultsBox) resultResultsBox.hidden = true;
+        resultSearchInput?.focus();
+    });
+
+    document.addEventListener('click', function (e) {
+        const target = e.target;
+        if (resultsBox && !resultsBox.hidden && target instanceof Node && !resultsBox.contains(target) && target !== searchInput) {
+            resultsBox.hidden = true;
+        }
+        if (resultResultsBox && !resultResultsBox.hidden && target instanceof Node && !resultResultsBox.contains(target) && target !== resultSearchInput) {
+            resultResultsBox.hidden = true;
+        }
+    });
+
+    extraInput?.addEventListener('input', validateExtraJson);
+    extraInput?.addEventListener('blur', validateExtraJson);
 
     function resetForm() {
         form.action = createUrl;
         form.reset();
         materials = [];
         renderMaterials();
+        setResultItem(null, '');
+        validateExtraJson();
         if (titleEl) titleEl.textContent = 'Thêm công thức mới';
         if (resetBtn) resetBtn.hidden = true;
     }
@@ -124,10 +213,11 @@
             document.getElementById('r-gem').value = String(data.gem_cost ?? 0);
             document.getElementById('r-ruby').value = String(data.ruby_cost ?? 0);
             document.getElementById('r-rate').value = String(data.success_rate ?? 100);
-            document.getElementById('r-result').value = data.result_item_id ?? '';
-            document.getElementById('r-npc').value = data.npc_id ?? '';
-            document.getElementById('r-map').value = data.map_id ?? '';
+            setResultItem(data.result_item_id, data.result_item_name || '');
+            document.getElementById('r-npc').value = data.npc_id === null || data.npc_id === undefined ? '' : String(data.npc_id);
+            document.getElementById('r-map').value = data.map_id === null || data.map_id === undefined ? '' : String(data.map_id);
             document.getElementById('r-extra').value = data.extra_json || '';
+            validateExtraJson();
             document.getElementById('r-active').value = String(data.is_active ?? 1);
             try {
                 const parsed = JSON.parse(data.materials_json || '[]');
@@ -144,5 +234,11 @@
         }
     });
 
-    form.addEventListener('submit', syncJson);
+    form.addEventListener('submit', function (e) {
+        syncJson();
+        if (!validateExtraJson()) {
+            e.preventDefault();
+            extraInput?.focus();
+        }
+    });
 })();

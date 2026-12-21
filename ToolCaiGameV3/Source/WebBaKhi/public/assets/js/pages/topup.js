@@ -4,43 +4,61 @@
     const cfgEl = document.getElementById('topup-page-config');
     const cfg = cfgEl ? JSON.parse(cfgEl.textContent || '{}') : {};
 
-    const toastEl = document.getElementById('topup-toast');
-    let toastTimer = null;
-
     function showToast(msg) {
-        if (!toastEl) return;
-        toastEl.textContent = msg;
-        toastEl.hidden = false;
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-            toastEl.hidden = true;
-        }, 2200);
+        if (typeof window.showToast === 'function') {
+            window.showToast(msg, 2400);
+        }
     }
 
     function formatNumber(n) {
-        return Number(n || 0).toLocaleString('en-US');
+        return Number(n || 0).toLocaleString('vi-VN');
+    }
+
+    function formatDateTime(raw) {
+        if (!raw) return '';
+        const normalized = String(raw).replace(' ', 'T');
+        const dt = new Date(normalized);
+        if (Number.isNaN(dt.getTime())) {
+            return String(raw);
+        }
+        const pad = function (v) { return String(v).padStart(2, '0'); };
+        return pad(dt.getDate()) + '/' + pad(dt.getMonth() + 1) + '/' + dt.getFullYear()
+            + ' ' + pad(dt.getHours()) + ':' + pad(dt.getMinutes());
+    }
+
+    function activateTab(target) {
+        document.querySelectorAll('[data-topup-tab]').forEach(function (b) {
+            const active = b.getAttribute('data-topup-tab') === target;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('[data-topup-pane]').forEach(function (pane) {
+            pane.hidden = pane.getAttribute('data-topup-pane') !== target;
+        });
+        try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('tab', target);
+            window.history.replaceState({}, '', url.toString());
+        } catch (_) {
+            // bỏ qua nếu trình duyệt không hỗ trợ replaceState
+        }
     }
 
     // Chuyển tab Nạp VNĐ / Đổi Hồng Ngọc
     document.querySelectorAll('[data-topup-tab]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-            const target = btn.getAttribute('data-topup-tab');
-            document.querySelectorAll('[data-topup-tab]').forEach(function (b) {
-                const active = b.getAttribute('data-topup-tab') === target;
-                b.classList.toggle('is-active', active);
-                b.setAttribute('aria-selected', active ? 'true' : 'false');
-            });
-            document.querySelectorAll('[data-topup-pane]').forEach(function (pane) {
-                pane.hidden = pane.getAttribute('data-topup-pane') !== target;
-            });
-            try {
-                const url = new URL(window.location.href);
-                url.searchParams.set('tab', target);
-                window.history.replaceState({}, '', url.toString());
-            } catch (_) {
-                // bỏ qua nếu trình duyệt không hỗ trợ replaceState
-            }
+            activateTab(btn.getAttribute('data-topup-tab'));
         });
+    });
+
+    // Nút phụ "Nạp thêm VNĐ" ở tab Quy đổi
+    document.addEventListener('click', function (e) {
+        const btn = e.target instanceof Element ? e.target.closest('[data-switch-topup-tab]') : null;
+        if (!btn) return;
+        const target = btn.getAttribute('data-switch-topup-tab');
+        if (!target) return;
+        activateTab(target);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     // Cập nhật mã VietQR khi đổi mệnh giá
@@ -134,35 +152,79 @@
                 + '<td>' + esc(tx.bank_name || '—') + '</td>'
                 + '<td>' + esc(tx.description || '') + '</td>'
                 + '<td><span class="badge ' + cls + '">' + label + '</span></td>'
-                + '<td class="tabular">' + esc(tx.created_at || '') + '</td>'
+                + '<td class="tabular">' + esc(formatDateTime(tx.created_at)) + '</td>'
                 + '</tr>';
         }).join('');
     }
 
-    if (checkBtn && cfg.statusUrl) {
-        checkBtn.addEventListener('click', async function () {
-            checkBtn.disabled = true;
-            if (checkStatus) checkStatus.textContent = 'Đang kiểm tra...';
-            try {
-                const res = await fetch(cfg.statusUrl, {
-                    headers: { 'Accept': 'application/json' },
-                });
-                const data = await res.json();
-                if (data && data.ok) {
-                    if (vndEl) vndEl.textContent = formatNumber(data.vnd) + ' đ';
-                    if (hnEl) hnEl.textContent = formatNumber(data.hong_ngoc);
-                    if (tnEl) tnEl.textContent = formatNumber(data.tongnap) + ' đ';
-                    renderTransfers(data.transfers);
-                    if (checkStatus) checkStatus.textContent = 'Đã cập nhật lúc ' + new Date().toLocaleTimeString('vi-VN');
-                    showToast('Đã cập nhật số dư & lịch sử nạp!');
-                } else if (checkStatus) {
-                    checkStatus.textContent = 'Không thể cập nhật trạng thái.';
+    let lastVnd = Number(cfg.initialVnd || 0);
+    let pollTimer = null;
+    let pollCount = 0;
+    const MAX_POLLS = 12; // 12 * 10s = 2 phút
+
+    async function fetchStatus(manual) {
+        if (!cfg.statusUrl) return false;
+        if (manual && checkBtn) checkBtn.disabled = true;
+        if (manual && checkStatus) checkStatus.textContent = 'Đang kiểm tra...';
+        try {
+            const res = await fetch(cfg.statusUrl, {
+                headers: { 'Accept': 'application/json' },
+            });
+            const data = await res.json();
+            if (data && data.ok) {
+                const newVnd = Number(data.vnd || 0);
+                if (vndEl) vndEl.textContent = formatNumber(newVnd) + ' đ';
+                if (hnEl) hnEl.textContent = formatNumber(data.hong_ngoc);
+                if (tnEl) tnEl.textContent = formatNumber(data.tongnap) + ' đ';
+                renderTransfers(data.transfers);
+                if (checkStatus) {
+                    checkStatus.textContent = 'Đã cập nhật lúc ' + new Date().toLocaleTimeString('vi-VN');
                 }
-            } catch (_) {
-                if (checkStatus) checkStatus.textContent = 'Lỗi kết nối, vui lòng thử lại.';
-            } finally {
-                checkBtn.disabled = false;
+                if (newVnd > lastVnd) {
+                    const diff = newVnd - lastVnd;
+                    lastVnd = newVnd;
+                    showToast('Đã nhận +' + formatNumber(diff) + ' đ vào tài khoản!');
+                    if (pollTimer) {
+                        clearInterval(pollTimer);
+                        pollTimer = null;
+                    }
+                    return true;
+                }
+                lastVnd = newVnd;
+                if (manual) {
+                    showToast('Đã cập nhật số dư & lịch sử nạp!');
+                }
+            } else if (manual && checkStatus) {
+                checkStatus.textContent = 'Không thể cập nhật trạng thái.';
             }
+        } catch (_) {
+            if (manual && checkStatus) checkStatus.textContent = 'Lỗi kết nối, vui lòng thử lại.';
+        } finally {
+            if (manual && checkBtn) checkBtn.disabled = false;
+        }
+        return false;
+    }
+
+    if (checkBtn && cfg.statusUrl) {
+        checkBtn.addEventListener('click', function () {
+            fetchStatus(true);
         });
+    }
+
+    // Tự động kiểm tra giao dịch mỗi 10s (tối đa 2 phút) khi đang ở tab Nạp VNĐ
+    if (!cfg.isGuest && cfg.statusUrl) {
+        pollTimer = setInterval(function () {
+            if (pollCount >= MAX_POLLS) {
+                clearInterval(pollTimer);
+                pollTimer = null;
+                return;
+            }
+            const bankPane = document.querySelector('[data-topup-pane="bank"]');
+            if (!bankPane || bankPane.hidden || document.visibilityState !== 'visible') {
+                return;
+            }
+            pollCount += 1;
+            fetchStatus(false);
+        }, 10000);
     }
 })();

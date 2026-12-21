@@ -85,9 +85,9 @@ Router::post('/logout', [AuthController::class, 'logout'], [AuthMiddleware::clas
 // Webhook thanh toán SePay (đã miễn CSRF qua CsrfMiddleware, xác thực bằng Authorization: Apikey)
 Router::post('/api/webhook/sepay', [SepayWebhookController::class, 'handle']);
 
-// Nạp VNĐ & Quy đổi Hồng Ngọc
+// Nạp VNĐ & Quy đổi Hồng Ngọc (cho phép khách xem trước bảng giá quy đổi)
+Router::get('/topup', [TopupController::class, 'index']);
 Router::group(['prefix' => '/topup', 'middleware' => AuthMiddleware::class], function () {
-    Router::get('/', [TopupController::class, 'index']);
     Router::post('/exchange', [TopupController::class, 'exchange'], [RateLimitMiddleware::sensitive()]);
     Router::get('/status', [TopupController::class, 'status']);
 });

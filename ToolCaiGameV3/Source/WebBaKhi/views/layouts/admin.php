@@ -17,6 +17,7 @@
 <?php
 $currentPath = \App\Core\Request::path();
 $adminUser   = auth() ?? [];
+$pendingTransfersCount = \App\Repositories\Admin\AdminStatsRepository::countPendingTransfers();
 $isNavActive = static function (string $prefix) use ($currentPath): bool {
     if ($prefix === '/admin') {
         return $currentPath === '/admin';
@@ -29,20 +30,32 @@ $isNavActive = static function (string $prefix) use ($currentPath): bool {
 
     <aside id="adminSidebar" class="admin-sidebar" aria-label="Menu quản trị">
         <div class="admin-sidebar__brand">
-            <a href="<?= url('/admin') ?>" class="admin-sidebar__logo">BA KHI <span>ADMIN</span></a>
+            <a href="<?= url('/admin') ?>" class="admin-sidebar__logo">BÁ KHÍ <span>ADMIN</span></a>
             <button id="adminNavClose" class="admin-sidebar__close" type="button" aria-label="Đóng menu">&times;</button>
         </div>
         <nav id="adminNav" class="admin-nav">
+            <div class="admin-nav__group-title">Hệ thống</div>
             <a href="<?= url('/admin') ?>" class="admin-nav__link <?= $isNavActive('/admin') ? 'is-active' : '' ?>">Tổng quan</a>
             <a href="<?= url('/admin/accounts') ?>" class="admin-nav__link <?= $isNavActive('/admin/accounts') ? 'is-active' : '' ?>">Tài khoản</a>
-            <a href="<?= url('/admin/content') ?>" class="admin-nav__link <?= $isNavActive('/admin/content') ? 'is-active' : '' ?>">Nội dung và Diễn đàn</a>
-            <a href="<?= url('/admin/settings') ?>" class="admin-nav__link <?= $isNavActive('/admin/settings') ? 'is-active' : '' ?>">Cấu hình Web</a>
             <a href="<?= url('/admin/servers') ?>" class="admin-nav__link <?= $isNavActive('/admin/servers') ? 'is-active' : '' ?>">Máy chủ</a>
-            <a href="<?= url('/admin/giftcodes') ?>" class="admin-nav__link <?= $isNavActive('/admin/giftcodes') ? 'is-active' : '' ?>">Giftcode</a>
-            <a href="<?= url('/admin/transfers') ?>" class="admin-nav__link <?= $isNavActive('/admin/transfers') ? 'is-active' : '' ?>">Giao dịch nạp</a>
+            <a href="<?= url('/admin/settings') ?>" class="admin-nav__link <?= $isNavActive('/admin/settings') ? 'is-active' : '' ?>">Cấu hình Web</a>
+
+            <div class="admin-nav__group-title">Tài chính</div>
+            <a href="<?= url('/admin/transfers') ?>" class="admin-nav__link <?= $isNavActive('/admin/transfers') ? 'is-active' : '' ?>">
+                <span>Giao dịch nạp</span>
+                <?php if ($pendingTransfersCount > 0): ?>
+                    <span class="admin-nav__badge tabular"><?= $pendingTransfersCount ?></span>
+                <?php endif; ?>
+            </a>
             <a href="<?= url('/admin/packages') ?>" class="admin-nav__link <?= $isNavActive('/admin/packages') ? 'is-active' : '' ?>">Gói quy đổi</a>
-            <a href="<?= url('/admin/recipes') ?>" class="admin-nav__link <?= $isNavActive('/admin/recipes') ? 'is-active' : '' ?>">Công thức</a>
+
+            <div class="admin-nav__group-title">Cộng đồng</div>
+            <a href="<?= url('/admin/content') ?>" class="admin-nav__link <?= $isNavActive('/admin/content') ? 'is-active' : '' ?>">Nội dung và Diễn đàn</a>
             <a href="<?= url('/admin/guides') ?>" class="admin-nav__link <?= $isNavActive('/admin/guides') ? 'is-active' : '' ?>">Cẩm nang</a>
+            <a href="<?= url('/admin/giftcodes') ?>" class="admin-nav__link <?= $isNavActive('/admin/giftcodes') ? 'is-active' : '' ?>">Giftcode</a>
+
+            <div class="admin-nav__group-title">Dữ liệu Game</div>
+            <a href="<?= url('/admin/recipes') ?>" class="admin-nav__link <?= $isNavActive('/admin/recipes') ? 'is-active' : '' ?>">Công thức</a>
             <a href="<?= url('/admin/items') ?>" class="admin-nav__link <?= $isNavActive('/admin/items') ? 'is-active' : '' ?>">Vật phẩm</a>
             <a href="<?= url('/admin/item-options') ?>" class="admin-nav__link <?= $isNavActive('/admin/item-options') ? 'is-active' : '' ?>">Chỉ số Option</a>
             <a href="<?= url('/admin/tasks') ?>" class="admin-nav__link <?= $isNavActive('/admin/tasks') ? 'is-active' : '' ?>">Nhiệm vụ</a>
@@ -50,6 +63,7 @@ $isNavActive = static function (string $prefix) use ($currentPath): bool {
             <a href="<?= url('/admin/npcs') ?>" class="admin-nav__link <?= $isNavActive('/admin/npcs') ? 'is-active' : '' ?>">NPC</a>
             <a href="<?= url('/admin/shops') ?>" class="admin-nav__link <?= $isNavActive('/admin/shops') ? 'is-active' : '' ?>">Shop</a>
             <a href="<?= url('/admin/maps') ?>" class="admin-nav__link <?= $isNavActive('/admin/maps') ? 'is-active' : '' ?>">Map</a>
+
             <a href="<?= url('/') ?>" class="admin-nav__link admin-nav__link--muted">&larr; Về trang chủ</a>
         </nav>
     </aside>

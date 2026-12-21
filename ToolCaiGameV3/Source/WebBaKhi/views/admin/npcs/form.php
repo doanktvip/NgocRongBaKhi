@@ -85,18 +85,20 @@ $navReturnAmp = ($returnUrl ?? '/admin/npcs') !== '/admin/npcs' ? '&return_url='
             <?php if (empty($relatedMaps)): ?>
                 <p class="u-muted">Chưa thấy NPC này xuất hiện trong <code>map_template.npcs</code>.</p>
             <?php else: ?>
-                <table class="admin-table" style="width:100%;">
-                    <thead><tr><th>Map ID</th><th>Tên bản đồ</th><th class="u-text-center">Số lượng</th></tr></thead>
-                    <tbody>
-                    <?php foreach ($relatedMaps as $m): ?>
-                        <tr>
-                            <td><code>#<?= (int) $m['id'] ?></code></td>
-                            <td><?= e($m['name']) ?></td>
-                            <td class="u-text-center"><?= (int) $m['count'] ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
+                <div class="table-wrap">
+                    <table class="admin-table" style="width:100%;">
+                        <thead><tr><th>Map ID</th><th>Tên bản đồ</th><th class="u-text-center">Số lượng</th></tr></thead>
+                        <tbody>
+                        <?php foreach ($relatedMaps as $m): ?>
+                            <tr>
+                                <td><code>#<?= (int) $m['id'] ?></code></td>
+                                <td><?= e($m['name']) ?></td>
+                                <td class="u-text-center"><?= (int) $m['count'] ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
             <?php endif; ?>
         </div>
 
@@ -108,22 +110,24 @@ $navReturnAmp = ($returnUrl ?? '/admin/npcs') !== '/admin/npcs' ? '&return_url='
             <?php if (empty($relatedShops)): ?>
                 <p class="u-muted">NPC này chưa có shop nào.</p>
             <?php else: ?>
-                <table class="admin-table" style="width:100%;">
-                    <thead><tr><th>Shop ID</th><th>Tag</th><th>Loại</th><th class="u-text-center">Tab / Món</th><th class="u-text-right">Thao tác</th></tr></thead>
-                    <tbody>
-                    <?php foreach ($relatedShops as $s): ?>
-                        <tr>
-                            <td><code>#<?= (int) $s['id'] ?></code></td>
-                            <td><strong><?= e((string) $s['tag_name']) ?></strong></td>
-                            <td><?= (int) $s['type_shop'] ?></td>
-                            <td class="u-text-center"><?= (int) $s['tab_count'] ?> tab · <?= (int) $s['item_count'] ?> món</td>
-                            <td class="u-text-right">
-                                <a class="btn btn--primary btn--sm" href="<?= e(url('/admin/shops/' . (int) $s['id'])) ?>">Mở shop</a>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
+                <div class="table-wrap">
+                    <table class="admin-table" style="width:100%;">
+                        <thead><tr><th>Shop ID</th><th>Tag</th><th>Loại</th><th class="u-text-center">Tab / Món</th><th class="u-text-right">Thao tác</th></tr></thead>
+                        <tbody>
+                        <?php foreach ($relatedShops as $s): ?>
+                            <tr>
+                                <td><code>#<?= (int) $s['id'] ?></code></td>
+                                <td><strong><?= e((string) $s['tag_name']) ?></strong></td>
+                                <td><?= (int) $s['type_shop'] ?></td>
+                                <td class="u-text-center"><?= (int) $s['tab_count'] ?> tab · <?= (int) $s['item_count'] ?> món</td>
+                                <td class="u-text-right">
+                                    <a class="btn btn--primary btn--sm" href="<?= e(url('/admin/shops/' . (int) $s['id'])) ?>">Mở shop</a>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
             <?php endif; ?>
         </div>
         <?php endif; ?>

@@ -25,7 +25,19 @@ class AuthMiddleware implements MiddlewareInterface
                 return false;
             }
             Flash::error('Vui lòng đăng nhập để tiếp tục.');
-            Response::redirect('/login');
+            $loginUrl = '/login';
+            if (Request::method() === 'GET') {
+                $currentPath = Request::path();
+                if ($currentPath !== '/login') {
+                    $queryParams = Request::query();
+                    $target = $currentPath;
+                    if (is_array($queryParams) && !empty($queryParams)) {
+                        $target .= '?' . http_build_query($queryParams);
+                    }
+                    $loginUrl .= '?redirect=' . rawurlencode($target);
+                }
+            }
+            Response::redirect($loginUrl);
             return false;
         }
 

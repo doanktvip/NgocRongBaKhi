@@ -19,25 +19,30 @@ class TopupController extends Controller
 {
     public function index(): void
     {
-        $accountId = (int) (auth()['id'] ?? 0);
-        $account   = AccountRepository::findById($accountId);
-        if ($account === null) {
+        $authUser  = auth();
+        $accountId = is_array($authUser) ? (int) ($authUser['id'] ?? 0) : 0;
+        $account   = $accountId > 0 ? AccountRepository::findById($accountId) : null;
+        if ($accountId > 0 && $account === null) {
             AuthService::logout();
-            $this->redirect('/login');
-            return;
+            $accountId = 0;
         }
+        $isGuest = $account === null;
 
-        $activeTab = (string) Request::query('tab', 'bank');
-        if (!in_array($activeTab, ['bank', 'exchange'], true)) {
-            $activeTab = 'bank';
-        }
+        $tabQuery  = Request::query('tab');
+        $activeTab = is_string($tabQuery) && in_array($tabQuery, ['bank', 'exchange'], true)
+            ? $tabQuery
+            : ($isGuest ? 'exchange' : 'bank');
 
         $tPage = max(1, (int) Request::query('tpage', 1));
         $ePage = max(1, (int) Request::query('epage', 1));
 
-        $transfersData = TopupRepository::paginateTransfersByAccount($accountId, $tPage, 10);
-        $exchangesData = TopupRepository::paginateExchangesByAccount($accountId, $ePage, 10);
-        $packages      = TopupRepository::getActivePackages();
+        $transfersData = $isGuest
+            ? ['items' => [], 'total' => 0]
+            : TopupRepository::paginateTransfersByAccount($accountId, $tPage, 10);
+        $exchangesData = $isGuest
+            ? ['items' => [], 'total' => 0]
+            : TopupRepository::paginateExchangesByAccount($accountId, $ePage, 10);
+        $packages = TopupRepository::getActivePackages();
 
         $bankName     = trim((string) Settings::get('bank_name', ''));
         $bankAccount  = trim((string) Settings::get('bank_account', ''));
@@ -50,27 +55,30 @@ class TopupController extends Controller
             $qrTemplate = 'compact2';
         }
 
-        $transferCode  = TopupService::buildTransferCode($accountId, $prefix);
+        $transferCode  = $isGuest ? '' : TopupService::buildTransferCode($accountId, $prefix);
         $defaultAmount = $minAmount;
         if (!empty($packages)) {
             $firstCost = (int) ($packages[0]['vnd_cost'] ?? $minAmount);
             $defaultAmount = max($minAmount, $firstCost);
         }
 
-        $vietQrUrl = TopupService::buildVietQrUrl(
-            $bankName,
-            $bankAccount,
-            $bankOwner,
-            $defaultAmount,
-            $transferCode,
-            $qrTemplate
-        );
+        $vietQrUrl = $isGuest
+            ? ''
+            : TopupService::buildVietQrUrl(
+                $bankName,
+                $bankAccount,
+                $bankOwner,
+                $defaultAmount,
+                $transferCode,
+                $qrTemplate
+            );
 
         $this->view('topup/index', [
             'title'              => 'Nạp tiền và Quy đổi Hồng Ngọc',
             'styles'             => ['css/pages/topup.css'],
             'scripts'            => ['js/pages/topup.js'],
-            'account'            => $account,
+            'isGuest'            => $isGuest,
+            'account'            => $account ?? [],
             'activeTab'          => $activeTab,
             'packages'           => $packages,
             'transfers'          => $transfersData['items'],
@@ -115,8 +123,8 @@ class TopupController extends Controller
                 ]);
                 Flash::success(
                     'Đổi thành công ' . ($result['package_name'] ?? '')
-                    . ': -' . number_format((int) ($result['vnd_spent'] ?? 0)) . ' VNĐ'
-                    . ', +' . number_format((int) ($result['hong_ngoc_received'] ?? 0)) . ' Hồng Ngọc!'
+                    . ': -' . number_format((int) ($result['vnd_spent'] ?? 0), 0, ',', '.') . ' đ'
+                    . ', +' . number_format((int) ($result['hong_ngoc_received'] ?? 0), 0, ',', '.') . ' Hồng Ngọc!'
                 );
                 break;
 
@@ -127,8 +135,8 @@ class TopupController extends Controller
             case 'insufficient':
                 Flash::error(
                     'Số dư VNĐ không đủ. Bạn có '
-                    . number_format((int) ($result['vnd'] ?? 0)) . ' VNĐ, cần '
-                    . number_format((int) ($result['required'] ?? 0)) . ' VNĐ.'
+                    . number_format((int) ($result['vnd'] ?? 0), 0, ',', '.') . ' đ, cần '
+                    . number_format((int) ($result['required'] ?? 0), 0, ',', '.') . ' đ.'
                 );
                 break;
 

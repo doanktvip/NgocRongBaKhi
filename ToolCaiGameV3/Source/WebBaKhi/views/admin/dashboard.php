@@ -15,6 +15,10 @@
         <div class="admin-stat__label">Tổng nạp hệ thống</div>
         <div class="admin-stat__value tabular" style="color: var(--gold);"><?= number_format((int) $stats['total_topup'], 0, ',', '.') ?> đ</div>
     </div>
+    <a class="admin-stat admin-stat--link" href="<?= e(url('/admin/transfers?status=0')) ?>">
+        <div class="admin-stat__label">Chờ duyệt</div>
+        <div class="admin-stat__value tabular" style="color: #fb923c;"><?= number_format((int) ($stats['pending_transfers'] ?? 0), 0, ',', '.') ?></div>
+    </a>
 </div>
 
 <div class="card">
@@ -30,13 +34,19 @@
                         <th>Tài khoản</th>
                         <th>Ngân hàng</th>
                         <th>Số tiền</th>
-                        <th>Hồng ngọc</th>
+                        <th>Cộng tiền</th>
                         <th>Trạng thái</th>
                         <th>Thời gian</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($stats['recent_transfers'] as $tx): ?>
+                        <?php
+                        $isCredited = (int) ($tx['is_credited'] ?? 0) === 1;
+                        $txStatus = (int) ($tx['status'] ?? 0);
+                        $statusBadgeClass = $txStatus === 1 ? 'badge--green' : ($txStatus === -1 ? 'badge--red' : 'badge--orange');
+                        $statusLabel = $txStatus === 1 ? 'Thành công' : ($txStatus === -1 ? 'Từ chối' : 'Chờ duyệt');
+                        ?>
                         <tr>
                             <td class="tabular">#<?= (int) $tx['id'] ?></td>
                             <td>
@@ -50,8 +60,12 @@
                             </td>
                             <td><?= e($tx['bank_name']) ?></td>
                             <td class="tabular"><?= number_format((int) $tx['amount'], 0, ',', '.') ?> đ</td>
-                            <td class="tabular"><?= number_format((int) $tx['hong_ngoc_nhan'], 0, ',', '.') ?></td>
-                            <td><span class="badge badge--orange"><?= e($tx['status']) ?></span></td>
+                            <td>
+                                <span class="badge <?= $isCredited ? 'badge--green' : 'badge--orange' ?>">
+                                    <?= $isCredited ? 'Đã cộng' : 'Chưa cộng' ?>
+                                </span>
+                            </td>
+                            <td><span class="badge <?= $statusBadgeClass ?>"><?= $statusLabel ?></span></td>
                             <td class="tabular"><?= e(date('d/m/Y H:i', strtotime((string) $tx['created_at']))) ?></td>
                         </tr>
                     <?php endforeach; ?>

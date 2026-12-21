@@ -27,6 +27,7 @@ use App\Services\PlayerJsonParser;
             <?php if ($user !== null && !$canPost): ?>
                 <div class="alert alert--info" style="margin-bottom: 16px;">
                     Tài khoản của bạn chưa mở thành viên (Active) nên chỉ có thể xem bài viết.
+                    <a href="<?= e(url('/account')) ?>" class="u-ml-xs" style="color: var(--accent-hover); font-weight: 600;">Mở thành viên ngay &rarr;</a>
                 </div>
             <?php endif; ?>
 

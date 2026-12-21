@@ -6,8 +6,9 @@ $isActive = static function (string $target) use ($currentPath): bool {
     }
     return $currentPath === $target || str_starts_with($currentPath, $target . '/');
 };
-$isForumSection = $isActive('/forum') || $isActive('/guide');
 $user = auth();
+$isAdmin = is_admin();
+$pinVerified = $isAdmin && \App\Services\AuthService::isAdminPinVerified();
 ?>
 <header class="site-header">
     <div class="container site-header__inner">
@@ -24,24 +25,48 @@ $user = auth();
         <nav class="site-nav" id="siteNav">
             <div class="site-nav__links">
                 <a href="<?= url('/') ?>" class="site-nav__link <?= $isActive('/') ? 'is-active' : '' ?>" <?= $isActive('/') ? 'aria-current="page"' : '' ?>>Trang chủ</a>
-                <a href="<?= url('/ranking') ?>" class="site-nav__link <?= $isActive('/ranking') ? 'is-active' : '' ?>" <?= $isActive('/ranking') ? 'aria-current="page"' : '' ?>>Bảng xếp hạng</a>
-                <a href="<?= url('/forum') ?>" class="site-nav__link <?= $isForumSection ? 'is-active' : '' ?>" <?= $isForumSection ? 'aria-current="page"' : '' ?>>Diễn đàn</a>
-                <a href="<?= url('/download') ?>" class="site-nav__link <?= $isActive('/download') ? 'is-active' : '' ?>" <?= $isActive('/download') ? 'aria-current="page"' : '' ?>>Tải game</a>
+                <a href="<?= url('/ranking') ?>" class="site-nav__link <?= $isActive('/ranking') ? 'is-active' : '' ?>" <?= $isActive('/ranking') ? 'aria-current="page"' : '' ?>>Xếp hạng</a>
+                <a href="<?= url('/forum') ?>" class="site-nav__link <?= $isActive('/forum') ? 'is-active' : '' ?>" <?= $isActive('/forum') ? 'aria-current="page"' : '' ?>>Diễn đàn</a>
+                <a href="<?= url('/guide') ?>" class="site-nav__link <?= $isActive('/guide') ? 'is-active' : '' ?>" <?= $isActive('/guide') ? 'aria-current="page"' : '' ?>>Cẩm nang</a>
                 <a href="<?= url('/giftcode') ?>" class="site-nav__link <?= $isActive('/giftcode') ? 'is-active' : '' ?>" <?= $isActive('/giftcode') ? 'aria-current="page"' : '' ?>>Giftcode</a>
-                <a href="<?= url('/topup') ?>" class="site-nav__link <?= $isActive('/topup') ? 'is-active' : '' ?>" <?= $isActive('/topup') ? 'aria-current="page"' : '' ?>>Nạp tiền</a>
+                <a href="<?= url('/download') ?>" class="site-nav__link <?= $isActive('/download') ? 'is-active' : '' ?>" <?= $isActive('/download') ? 'aria-current="page"' : '' ?>>Tải game</a>
             </div>
             <div class="site-nav__actions">
+                <a href="<?= url('/topup') ?>" class="btn btn--gold <?= $isActive('/topup') ? 'is-active' : '' ?>" <?= $isActive('/topup') ? 'aria-current="page"' : '' ?>>Nạp tiền</a>
                 <?php if ($user): ?>
-                    <?php if (is_admin()): ?>
-                        <a href="<?= url('/admin') ?>" class="btn btn--gold <?= $isActive('/admin') ? 'is-active' : '' ?>" <?= !\App\Services\AuthService::isAdminPinVerified() ? 'data-admin-pin-trigger="1"' : '' ?>>Quản trị</a>
-                    <?php endif; ?>
-                    <a href="<?= url('/account') ?>" class="btn btn--ghost <?= $isActive('/account') ? 'is-active' : '' ?>">
-                        <?= e($user['username'] ?? 'Tài khoản') ?>
-                    </a>
-                    <form method="POST" action="<?= url('/logout') ?>">
-                        <?= csrf_field() ?>
-                        <button type="submit" class="btn btn--primary btn--full">Đăng xuất</button>
-                    </form>
+                    <div class="account-menu">
+                        <button
+                            id="accountMenuBtn"
+                            type="button"
+                            class="btn btn--ghost account-menu__trigger"
+                            aria-expanded="false"
+                            aria-haspopup="menu"
+                            aria-controls="accountMenu"
+                        >
+                            <span class="account-menu__name"><?= e($user['username'] ?? 'Tài khoản') ?></span>
+                            <span class="account-menu__caret" aria-hidden="true">&#9662;</span>
+                        </button>
+                        <div id="accountMenu" class="account-menu__panel" role="menu" hidden>
+                            <div class="account-menu__balances">
+                                <div class="account-menu__balance-row">
+                                    <span>VNĐ</span>
+                                    <strong class="tabular"><?= number_format((int) ($user['vnd'] ?? 0), 0, ',', '.') ?> đ</strong>
+                                </div>
+                                <div class="account-menu__balance-row">
+                                    <span>Hồng Ngọc</span>
+                                    <strong class="tabular account-menu__balance-ruby"><?= number_format((int) ($user['hong_ngoc'] ?? 0), 0, ',', '.') ?></strong>
+                                </div>
+                            </div>
+                            <a href="<?= url('/account') ?>" class="account-menu__item" role="menuitem">Hồ sơ tài khoản</a>
+                            <?php if ($isAdmin): ?>
+                                <a href="<?= url('/admin') ?>" class="account-menu__item account-menu__item--admin" role="menuitem" <?= !$pinVerified ? 'data-admin-pin-trigger="1"' : '' ?>>Quản trị</a>
+                            <?php endif; ?>
+                            <form method="POST" action="<?= url('/logout') ?>" class="account-menu__logout-form">
+                                <?= csrf_field() ?>
+                                <button type="submit" class="account-menu__logout" role="menuitem">Đăng xuất</button>
+                            </form>
+                        </div>
+                    </div>
                 <?php else: ?>
                     <a href="<?= url('/login') ?>" class="btn btn--ghost <?= $isActive('/login') ? 'is-active' : '' ?>">Đăng nhập</a>
                     <a href="<?= url('/register') ?>" class="btn btn--primary <?= $isActive('/register') ? 'is-active' : '' ?>">Đăng ký</a>

@@ -19,8 +19,8 @@ class AuthController extends Controller
 {
     public function showLogin(): void
     {
-        $redirect = (string) Request::query('redirect', '');
-        if ($redirect !== '' && str_starts_with($redirect, '/') && !str_starts_with($redirect, '//')) {
+        $redirect = $this->sanitizeRedirect((string) Request::query('redirect', ''));
+        if ($redirect !== null) {
             Session::set('_login_redirect', $redirect);
         }
         $errors      = Session::get('_login_errors', []);
@@ -107,14 +107,29 @@ class AuthController extends Controller
         CaptchaService::clearLoginFails();
         AuthService::loginAccount($account, $remember);
 
-        $redirect = (string) Session::get('_login_redirect', '/');
+        $postRedirect = $this->sanitizeRedirect((string) Request::post('redirect', ''));
+        $sessRedirect = $this->sanitizeRedirect((string) Session::get('_login_redirect', ''));
         Session::remove('_login_redirect');
-        if (!str_starts_with($redirect, '/') || str_starts_with($redirect, '//')) {
-            $redirect = '/';
-        }
+        $redirect = $postRedirect ?? $sessRedirect ?? '/';
 
         Flash::success('Đăng nhập thành công! Chào mừng ' . $account['username'] . '.');
         $this->redirect($redirect);
+    }
+
+    private function sanitizeRedirect(string $redirect): ?string
+    {
+        $redirect = trim($redirect);
+        if (
+            $redirect === ''
+            || !str_starts_with($redirect, '/')
+            || str_starts_with($redirect, '//')
+            || str_contains($redirect, "\r")
+            || str_contains($redirect, "\n")
+        ) {
+            return null;
+        }
+
+        return $redirect;
     }
 
     public function showRegister(): void

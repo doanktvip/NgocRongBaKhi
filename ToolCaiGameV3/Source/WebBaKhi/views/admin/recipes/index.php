@@ -35,16 +35,33 @@
                 <input id="r-ruby" class="form-input" type="number" name="ruby_cost" min="0" value="0">
             </div>
             <div class="form-group">
-                <label class="form-label" for="r-result">Item kết quả ID</label>
-                <input id="r-result" class="form-input" type="number" name="result_item_id" placeholder="VD: 921">
+                <label class="form-label" for="r-result-search">Item kết quả</label>
+                <div style="position: relative;">
+                    <div class="u-flex u-gap-xs u-items-center">
+                        <input id="r-result-search" class="form-input" type="text" autocomplete="off" placeholder="Gõ tên hoặc ID vật phẩm...">
+                        <button type="button" id="r-result-clear" class="btn btn--ghost btn--sm" hidden title="Xóa chọn">&times;</button>
+                    </div>
+                    <input id="r-result" type="hidden" name="result_item_id" value="">
+                    <div id="r-result-results" hidden style="position:absolute;z-index:20;left:0;right:0;top:100%;max-height:220px;overflow:auto;background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;"></div>
+                </div>
             </div>
             <div class="form-group">
-                <label class="form-label" for="r-npc">NPC ID</label>
-                <input id="r-npc" class="form-input" type="number" name="npc_id" placeholder="VD: 21">
+                <label class="form-label" for="r-npc">NPC</label>
+                <select id="r-npc" class="form-input" name="npc_id">
+                    <option value="">— Không gắn —</option>
+                    <?php foreach ($npcOptions ?? [] as $npc): ?>
+                        <option value="<?= (int) $npc['id'] ?>">#<?= (int) $npc['id'] ?> — <?= e((string) $npc['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
             </div>
             <div class="form-group">
-                <label class="form-label" for="r-map">Map ID</label>
-                <input id="r-map" class="form-input" type="number" name="map_id" placeholder="VD: 5">
+                <label class="form-label" for="r-map">Map</label>
+                <select id="r-map" class="form-input" name="map_id">
+                    <option value="">— Không gắn —</option>
+                    <?php foreach ($mapOptions ?? [] as $mp): ?>
+                        <option value="<?= (int) $mp['id'] ?>">#<?= (int) $mp['id'] ?> — <?= e((string) $mp['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
             </div>
         </div>
 
@@ -62,6 +79,7 @@
             <div class="form-group">
                 <label class="form-label" for="r-extra">extra_json (tùy chọn)</label>
                 <textarea id="r-extra" class="form-input" name="extra_json" rows="2" placeholder='{"param_min":5,"param_max":15}'></textarea>
+                <div id="r-extra-error" class="form-error" hidden></div>
             </div>
             <div class="form-group">
                 <label class="form-label" for="r-active">Trạng thái</label>
@@ -100,20 +118,23 @@
                         <?php
                         $rid = (int) $r['id'];
                         $active = (int) ($r['is_active'] ?? 0) === 1;
+                        $resultId = $r['result_item_id'] !== null ? (int) $r['result_item_id'] : null;
+                        $resultName = ($resultId !== null && isset($itemNames[$resultId])) ? (string) $itemNames[$resultId] : '';
                         $payload = [
-                            'update_url'     => url("/admin/recipes/{$rid}/update"),
-                            'code'           => (string) $r['code'],
-                            'name'           => (string) $r['name'],
-                            'gold_cost'      => (int) $r['gold_cost'],
-                            'gem_cost'       => (int) $r['gem_cost'],
-                            'ruby_cost'      => (int) $r['ruby_cost'],
-                            'success_rate'   => (int) $r['success_rate'],
-                            'materials_json' => (string) $r['materials_json'],
-                            'result_item_id' => $r['result_item_id'],
-                            'npc_id'         => $r['npc_id'],
-                            'map_id'         => $r['map_id'],
-                            'extra_json'     => (string) ($r['extra_json'] ?? ''),
-                            'is_active'      => (int) $r['is_active'],
+                            'update_url'       => url("/admin/recipes/{$rid}/update"),
+                            'code'             => (string) $r['code'],
+                            'name'             => (string) $r['name'],
+                            'gold_cost'        => (int) $r['gold_cost'],
+                            'gem_cost'         => (int) $r['gem_cost'],
+                            'ruby_cost'        => (int) $r['ruby_cost'],
+                            'success_rate'     => (int) $r['success_rate'],
+                            'materials_json'   => (string) $r['materials_json'],
+                            'result_item_id'   => $resultId,
+                            'result_item_name' => $resultName,
+                            'npc_id'           => $r['npc_id'],
+                            'map_id'           => $r['map_id'],
+                            'extra_json'       => (string) ($r['extra_json'] ?? ''),
+                            'is_active'        => (int) $r['is_active'],
                         ];
                         ?>
                         <tr>

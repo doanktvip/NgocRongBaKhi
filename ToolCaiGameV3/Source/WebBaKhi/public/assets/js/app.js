@@ -7,6 +7,28 @@ window.escapeHtml = window.escapeHtml || function (value) {
         .replace(/'/g, '&#39;');
 };
 
+window.showToast = window.showToast || (function () {
+    let timer = null;
+    return function (message, durationMs) {
+        let el = document.getElementById('app-toast');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'app-toast';
+            el.className = 'app-toast';
+            el.setAttribute('role', 'status');
+            el.setAttribute('aria-live', 'polite');
+            el.hidden = true;
+            document.body.appendChild(el);
+        }
+        el.textContent = String(message ?? '');
+        el.hidden = false;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            el.hidden = true;
+        }, typeof durationMs === 'number' && durationMs > 0 ? durationMs : 2400);
+    };
+})();
+
 (() => {
     const toggle = document.getElementById('navToggle');
     const nav = document.getElementById('siteNav');
@@ -36,9 +58,44 @@ window.escapeHtml = window.escapeHtml || function (value) {
             }
         });
 
-        // Tự đóng trạng thái mobile drawer khi kéo màn hình lên PC (>= 1024px)
-        window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
+        // Tự đóng trạng thái mobile drawer khi kéo màn hình lên PC (> 1024px)
+        window.matchMedia('(min-width: 1025px)').addEventListener('change', (e) => {
             if (e.matches) setOpen(false);
+        });
+    }
+
+    // Account dropdown menu
+    const accountBtn = document.getElementById('accountMenuBtn');
+    const accountPanel = document.getElementById('accountMenu');
+    if (accountBtn && accountPanel) {
+        const setAccountOpen = (isOpen) => {
+            accountPanel.hidden = !isOpen;
+            accountBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        };
+
+        accountBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setAccountOpen(accountPanel.hidden);
+        });
+
+        accountPanel.addEventListener('click', (e) => {
+            const target = e.target;
+            if (target instanceof Element && target.closest('a[role="menuitem"]')) {
+                setAccountOpen(false);
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!accountPanel.hidden && !accountPanel.contains(e.target) && !accountBtn.contains(e.target)) {
+                setAccountOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !accountPanel.hidden) {
+                setAccountOpen(false);
+                accountBtn.focus();
+            }
         });
     }
 

@@ -15,10 +15,21 @@ class AdminRecipeController extends Controller
 {
     public function index(): void
     {
+        $recipes = AdminRecipeRepository::all();
+        $resultItemIds = [];
+        foreach ($recipes as $r) {
+            if (isset($r['result_item_id']) && $r['result_item_id'] !== null) {
+                $resultItemIds[] = (int) $r['result_item_id'];
+            }
+        }
+
         $this->view('admin/recipes/index', [
-            'title'   => 'Quản lý Công thức (combine_recipes)',
-            'scripts' => ['js/pages/admin-recipes.js'],
-            'recipes' => AdminRecipeRepository::all(),
+            'title'      => 'Quản lý Công thức',
+            'scripts'    => ['js/pages/admin-recipes.js'],
+            'recipes'    => $recipes,
+            'npcOptions' => AdminRecipeRepository::getNpcOptions(),
+            'mapOptions' => AdminRecipeRepository::getMapOptions(),
+            'itemNames'  => AdminRecipeRepository::getItemNamesByIds($resultItemIds),
         ], 'layouts/admin');
     }
 

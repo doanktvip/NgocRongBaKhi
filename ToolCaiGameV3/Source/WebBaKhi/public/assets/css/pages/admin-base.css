@@ -107,17 +107,59 @@
 
 .admin-nav {
     display: grid;
-    gap: 6px;
+    gap: 4px;
+}
+
+.admin-nav__group-title {
+    margin: 12px 10px 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim, var(--text-muted));
+}
+
+.admin-nav__group-title:first-child {
+    margin-top: 2px;
 }
 
 .admin-nav__link {
-    display: block;
-    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
     border-radius: 8px;
     color: var(--text-muted);
-    font-size: 0.92rem;
+    font-size: 0.91rem;
     font-weight: 600;
+    text-decoration: none;
     transition: all 0.15s ease;
+}
+
+.admin-nav__badge {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ea580c;
+    color: #fff;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.admin-stat--link {
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.admin-stat--link:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
 }
 
 .admin-nav__link:hover {

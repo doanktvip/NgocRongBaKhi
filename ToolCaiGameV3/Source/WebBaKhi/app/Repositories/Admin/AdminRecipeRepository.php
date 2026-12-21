@@ -109,4 +109,60 @@ class AdminRecipeRepository
 
         return $stmt->rowCount() > 0;
     }
+
+    /** @return array<int, array{id: int, name: string}> */
+    public static function getNpcOptions(): array
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->query('SELECT id, name FROM npc_template ORDER BY id ASC');
+        $out = [];
+        foreach ($stmt ? ($stmt->fetchAll() ?: []) : [] as $row) {
+            $out[] = [
+                'id'   => (int) $row['id'],
+                'name' => (string) $row['name'],
+            ];
+        }
+
+        return $out;
+    }
+
+    /** @return array<int, array{id: int, name: string}> */
+    public static function getMapOptions(): array
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->query('SELECT id, NAME AS name FROM map_template ORDER BY id ASC');
+        $out = [];
+        foreach ($stmt ? ($stmt->fetchAll() ?: []) : [] as $row) {
+            $out[] = [
+                'id'   => (int) $row['id'],
+                'name' => (string) $row['name'],
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param array<int, int> $ids
+     * @return array<int, string>
+     */
+    public static function getItemNamesByIds(array $ids): array
+    {
+        $cleanIds = array_values(array_unique(array_filter($ids, static fn (int $id): bool => $id >= 0)));
+        if (empty($cleanIds)) {
+            return [];
+        }
+
+        $pdo = Database::getInstance();
+        $ph = implode(',', array_fill(0, count($cleanIds), '?'));
+        $stmt = $pdo->prepare("SELECT id, NAME AS name FROM item_template WHERE id IN ({$ph})");
+        $stmt->execute($cleanIds);
+
+        $map = [];
+        foreach ($stmt->fetchAll() ?: [] as $row) {
+            $map[(int) $row['id']] = (string) $row['name'];
+        }
+
+        return $map;
+    }
 }

@@ -8,6 +8,14 @@ use App\Core\Database;
 
 class AdminStatsRepository
 {
+    public static function countPendingTransfers(): int
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->query('SELECT COUNT(*) FROM bank_transfers WHERE status = 0');
+
+        return $stmt ? (int) $stmt->fetchColumn() : 0;
+    }
+
     /** @return array<string, mixed> */
     public static function getSummary(): array
     {
@@ -26,7 +34,7 @@ class AdminStatsRepository
         $totalPosts = $postStmt ? (int) $postStmt->fetchColumn() : 0;
 
         $txStmt = $pdo->query(
-            'SELECT bt.id, bt.account_id, bt.bank_name, bt.amount, bt.hong_ngoc_nhan, bt.status, bt.created_at,
+            'SELECT bt.id, bt.account_id, bt.bank_name, bt.amount, bt.is_credited, bt.status, bt.created_at,
                     a.username
              FROM bank_transfers bt
              LEFT JOIN account a ON a.id = bt.account_id
@@ -36,12 +44,13 @@ class AdminStatsRepository
         $recentTransfers = $txStmt ? ($txStmt->fetchAll() ?: []) : [];
 
         return [
-            'total_accounts'   => (int) ($acc['total_accounts'] ?? 0),
-            'online_accounts'  => (int) ($acc['online_accounts'] ?? 0),
-            'banned_accounts'  => (int) ($acc['banned_accounts'] ?? 0),
-            'total_topup'      => (int) ($acc['total_topup'] ?? 0),
-            'total_posts'      => $totalPosts,
-            'recent_transfers' => $recentTransfers,
+            'total_accounts'    => (int) ($acc['total_accounts'] ?? 0),
+            'online_accounts'   => (int) ($acc['online_accounts'] ?? 0),
+            'banned_accounts'   => (int) ($acc['banned_accounts'] ?? 0),
+            'total_topup'       => (int) ($acc['total_topup'] ?? 0),
+            'pending_transfers' => self::countPendingTransfers(),
+            'total_posts'       => $totalPosts,
+            'recent_transfers'  => $recentTransfers,
         ];
     }
 }

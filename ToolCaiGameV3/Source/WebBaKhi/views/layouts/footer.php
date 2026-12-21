@@ -37,7 +37,7 @@ $user       = auth();
                 <ul class="footer-links">
                     <?php if ($user): ?>
                         <li><a href="<?= url('/account') ?>" class="footer-link">Hồ sơ của tôi</a></li>
-                        <li><a href="<?= url('/topup') ?>" class="footer-link">Lịch sử nạp</a></li>
+                        <li><a href="<?= url('/topup?tab=bank#topup-history') ?>" class="footer-link">Lịch sử nạp</a></li>
                     <?php else: ?>
                         <li><a href="<?= url('/login') ?>" class="footer-link">Đăng nhập</a></li>
                         <li><a href="<?= url('/register') ?>" class="footer-link">Đăng ký tài khoản</a></li>
@@ -50,29 +50,25 @@ $user       = auth();
             <div class="footer-col">
                 <h2 class="footer-col__title">Cộng đồng</h2>
                 <p class="footer-col__text">Tham gia nhóm để nhận giftcode, cập nhật sự kiện và được Admin hỗ trợ nhanh nhất.</p>
+                <?php if ($zaloUrl !== '' || $fanpageUrl !== '' || $groupUrl !== ''): ?>
                 <div class="footer-socials">
-                    <a
-                        href="<?= e($zaloUrl !== '' ? $zaloUrl : '#') ?>"
-                        class="footer-social"
-                        <?= $zaloUrl !== '' ? 'target="_blank" rel="noopener noreferrer"' : '' ?>
-                    >
-                        Box Zalo
-                    </a>
-                    <a
-                        href="<?= e($fanpageUrl !== '' ? $fanpageUrl : '#') ?>"
-                        class="footer-social"
-                        <?= $fanpageUrl !== '' ? 'target="_blank" rel="noopener noreferrer"' : '' ?>
-                    >
-                        Fanpage
-                    </a>
-                    <a
-                        href="<?= e($groupUrl !== '' ? $groupUrl : '#') ?>"
-                        class="footer-social"
-                        <?= $groupUrl !== '' ? 'target="_blank" rel="noopener noreferrer"' : '' ?>
-                    >
-                        Group Cộng Đồng
-                    </a>
+                    <?php if ($zaloUrl !== ''): ?>
+                        <a href="<?= e($zaloUrl) ?>" class="footer-social" target="_blank" rel="noopener noreferrer">
+                            Box Zalo
+                        </a>
+                    <?php endif; ?>
+                    <?php if ($fanpageUrl !== ''): ?>
+                        <a href="<?= e($fanpageUrl) ?>" class="footer-social" target="_blank" rel="noopener noreferrer">
+                            Fanpage
+                        </a>
+                    <?php endif; ?>
+                    <?php if ($groupUrl !== ''): ?>
+                        <a href="<?= e($groupUrl) ?>" class="footer-social" target="_blank" rel="noopener noreferrer">
+                            Group Cộng Đồng
+                        </a>
+                    <?php endif; ?>
                 </div>
+                <?php endif; ?>
             </div>
         </div>
 
