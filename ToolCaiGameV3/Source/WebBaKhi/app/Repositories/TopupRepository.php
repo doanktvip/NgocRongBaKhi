@@ -8,6 +8,7 @@ use App\Core\Database;
 use App\Core\FileCache;
 use App\Services\TopupService;
 use PDO;
+use PDOException;
 
 class TopupRepository
 {
@@ -119,64 +120,71 @@ class TopupRepository
         string $description,
         string $bankName
     ): array {
-        return Database::transaction(function (PDO $pdo) use ($transactionId, $accountId, $amount, $description, $bankName): array {
-            $dupStmt = $pdo->prepare(
-                'SELECT id FROM bank_transfers WHERE transaction_id = ? LIMIT 1 FOR UPDATE'
-            );
-            $dupStmt->execute([$transactionId]);
-            if ($dupStmt->fetch()) {
-                return ['status' => 'duplicate'];
-            }
-
-            $accStmt = $pdo->prepare(
-                'SELECT id, username, server_login FROM account WHERE id = ? LIMIT 1 FOR UPDATE'
-            );
-            $accStmt->execute([$accountId]);
-            $acc = $accStmt->fetch();
-            if (!is_array($acc)) {
-                return ['status' => 'account_not_found'];
-            }
-
-            $username    = (string) $acc['username'];
-            $serverLogin = (int) ($acc['server_login'] ?? -1);
-            $safeDesc    = mb_substr(trim($description), 0, 255);
-            $safeBank    = mb_substr(trim($bankName), 0, 100);
-
-            if ($serverLogin <= 0) {
-                $updAcc = $pdo->prepare(
-                    'UPDATE account SET vnd = vnd + ?, tongnap = tongnap + ? WHERE id = ?'
+        try {
+            return Database::transaction(function (PDO $pdo) use ($transactionId, $accountId, $amount, $description, $bankName): array {
+                $dupStmt = $pdo->prepare(
+                    'SELECT id FROM bank_transfers WHERE transaction_id = ? LIMIT 1 FOR UPDATE'
                 );
-                $updAcc->execute([$amount, $amount, $accountId]);
+                $dupStmt->execute([$transactionId]);
+                if ($dupStmt->fetch()) {
+                    return ['status' => 'duplicate'];
+                }
+
+                $accStmt = $pdo->prepare(
+                    'SELECT id, username, server_login FROM account WHERE id = ? LIMIT 1 FOR UPDATE'
+                );
+                $accStmt->execute([$accountId]);
+                $acc = $accStmt->fetch();
+                if (!is_array($acc)) {
+                    return ['status' => 'account_not_found'];
+                }
+
+                $username    = (string) $acc['username'];
+                $serverLogin = (int) ($acc['server_login'] ?? -1);
+                $safeDesc    = mb_substr(trim($description), 0, 255);
+                $safeBank    = mb_substr(trim($bankName), 0, 50);
+
+                if ($serverLogin <= 0) {
+                    $updAcc = $pdo->prepare(
+                        'UPDATE account SET vnd = vnd + ?, tongnap = tongnap + ? WHERE id = ?'
+                    );
+                    $updAcc->execute([$amount, $amount, $accountId]);
+
+                    $ins = $pdo->prepare(
+                        'INSERT INTO bank_transfers
+                            (transaction_id, account_id, username, amount, hong_ngoc_nhan, description, bank_name, status, is_credited)
+                         VALUES (?, ?, ?, ?, 0, ?, ?, 1, 1)'
+                    );
+                    $ins->execute([$transactionId, $accountId, $username, $amount, $safeDesc, $safeBank]);
+
+                    return [
+                        'status'       => 'credited',
+                        'transfer_id'  => (int) $pdo->lastInsertId(),
+                        'username'     => $username,
+                        'server_login' => -1,
+                    ];
+                }
 
                 $ins = $pdo->prepare(
                     'INSERT INTO bank_transfers
                         (transaction_id, account_id, username, amount, hong_ngoc_nhan, description, bank_name, status, is_credited)
-                     VALUES (?, ?, ?, ?, 0, ?, ?, 1, 1)'
+                     VALUES (?, ?, ?, ?, 0, ?, ?, 0, 0)'
                 );
                 $ins->execute([$transactionId, $accountId, $username, $amount, $safeDesc, $safeBank]);
 
                 return [
-                    'status'       => 'credited',
+                    'status'       => 'pending_online',
                     'transfer_id'  => (int) $pdo->lastInsertId(),
                     'username'     => $username,
-                    'server_login' => -1,
+                    'server_login' => $serverLogin,
                 ];
+            });
+        } catch (PDOException $e) {
+            if ((string) $e->getCode() === '23000') {
+                return ['status' => 'duplicate'];
             }
-
-            $ins = $pdo->prepare(
-                'INSERT INTO bank_transfers
-                    (transaction_id, account_id, username, amount, hong_ngoc_nhan, description, bank_name, status, is_credited)
-                 VALUES (?, ?, ?, ?, 0, ?, ?, 0, 0)'
-            );
-            $ins->execute([$transactionId, $accountId, $username, $amount, $safeDesc, $safeBank]);
-
-            return [
-                'status'       => 'pending_online',
-                'transfer_id'  => (int) $pdo->lastInsertId(),
-                'username'     => $username,
-                'server_login' => $serverLogin,
-            ];
-        });
+            throw $e;
+        }
     }
 
     /**

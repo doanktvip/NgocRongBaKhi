@@ -124,8 +124,21 @@ class Request
         if (isset($_SERVER['HTTP_' . $normalized])) {
             return (string)$_SERVER['HTTP_' . $normalized];
         }
+        if (isset($_SERVER['REDIRECT_HTTP_' . $normalized])) {
+            return (string)$_SERVER['REDIRECT_HTTP_' . $normalized];
+        }
         if (isset($_SERVER[$normalized])) {
             return (string)$_SERVER[$normalized];
+        }
+        if (function_exists('getallheaders')) {
+            $headers = getallheaders();
+            if (is_array($headers)) {
+                foreach ($headers as $name => $value) {
+                    if (strcasecmp((string) $name, $key) === 0) {
+                        return (string) $value;
+                    }
+                }
+            }
         }
         return $default;
     }
