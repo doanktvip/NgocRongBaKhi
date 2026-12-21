@@ -173,11 +173,14 @@
 
     .site-nav__link {
         min-height: 38px;
+        padding: 0 var(--sp-2);
+        white-space: nowrap;
     }
 
     .site-nav__actions {
         flex-direction: row;
         align-items: center;
+        flex-shrink: 0;
         padding-top: 0;
         border-top: 0;
     }
@@ -185,5 +188,6 @@
     .site-nav__actions > .btn,
     .site-nav__actions > form {
         width: auto;
+        white-space: nowrap;
     }
 }

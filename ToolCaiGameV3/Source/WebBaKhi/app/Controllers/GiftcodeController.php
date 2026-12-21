@@ -9,6 +9,7 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
 use App\Repositories\GiftcodeRepository;
+use App\Repositories\GuideRepository;
 use App\Services\GameIconService;
 
 class GiftcodeController extends Controller
@@ -36,9 +37,10 @@ class GiftcodeController extends Controller
             return;
         }
 
-        // Chỉ cho phép trả về icon thuộc các giftcode công khai (chống cào toàn bộ kho icon game)
-        $allowedIcons = GiftcodeRepository::getPublicIconIds();
-        if (!isset($allowedIcons[$iconId])) {
+        // Chỉ cho phép trả về icon thuộc các giftcode hoặc cẩm nang công khai (chống cào toàn bộ kho icon game)
+        $allowedGiftcodeIcons = GiftcodeRepository::getPublicIconIds();
+        $allowedGuideIcons    = GuideRepository::getPublicIconIds();
+        if (!isset($allowedGiftcodeIcons[$iconId]) && !isset($allowedGuideIcons[$iconId])) {
             Response::empty(404);
             return;
         }

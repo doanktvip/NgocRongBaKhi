@@ -41,6 +41,8 @@ $isNavActive = static function (string $prefix) use ($currentPath): bool {
             <a href="<?= url('/admin/giftcodes') ?>" class="admin-nav__link <?= $isNavActive('/admin/giftcodes') ? 'is-active' : '' ?>">Giftcode</a>
             <a href="<?= url('/admin/transfers') ?>" class="admin-nav__link <?= $isNavActive('/admin/transfers') ? 'is-active' : '' ?>">Giao dịch nạp</a>
             <a href="<?= url('/admin/packages') ?>" class="admin-nav__link <?= $isNavActive('/admin/packages') ? 'is-active' : '' ?>">Gói quy đổi</a>
+            <a href="<?= url('/admin/recipes') ?>" class="admin-nav__link <?= $isNavActive('/admin/recipes') ? 'is-active' : '' ?>">Công thức</a>
+            <a href="<?= url('/admin/guides') ?>" class="admin-nav__link <?= $isNavActive('/admin/guides') ? 'is-active' : '' ?>">Cẩm nang</a>
             <a href="<?= url('/admin/items') ?>" class="admin-nav__link <?= $isNavActive('/admin/items') ? 'is-active' : '' ?>">Vật phẩm</a>
             <a href="<?= url('/admin/item-options') ?>" class="admin-nav__link <?= $isNavActive('/admin/item-options') ? 'is-active' : '' ?>">Chỉ số Option</a>
             <a href="<?= url('/admin/tasks') ?>" class="admin-nav__link <?= $isNavActive('/admin/tasks') ? 'is-active' : '' ?>">Nhiệm vụ</a>

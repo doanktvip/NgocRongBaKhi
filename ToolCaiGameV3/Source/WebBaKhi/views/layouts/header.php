@@ -6,6 +6,7 @@ $isActive = static function (string $target) use ($currentPath): bool {
     }
     return $currentPath === $target || str_starts_with($currentPath, $target . '/');
 };
+$isForumSection = $isActive('/forum') || $isActive('/guide');
 $user = auth();
 ?>
 <header class="site-header">
@@ -24,7 +25,7 @@ $user = auth();
             <div class="site-nav__links">
                 <a href="<?= url('/') ?>" class="site-nav__link <?= $isActive('/') ? 'is-active' : '' ?>" <?= $isActive('/') ? 'aria-current="page"' : '' ?>>Trang chủ</a>
                 <a href="<?= url('/ranking') ?>" class="site-nav__link <?= $isActive('/ranking') ? 'is-active' : '' ?>" <?= $isActive('/ranking') ? 'aria-current="page"' : '' ?>>Bảng xếp hạng</a>
-                <a href="<?= url('/forum') ?>" class="site-nav__link <?= $isActive('/forum') ? 'is-active' : '' ?>" <?= $isActive('/forum') ? 'aria-current="page"' : '' ?>>Diễn đàn</a>
+                <a href="<?= url('/forum') ?>" class="site-nav__link <?= $isForumSection ? 'is-active' : '' ?>" <?= $isForumSection ? 'aria-current="page"' : '' ?>>Diễn đàn</a>
                 <a href="<?= url('/download') ?>" class="site-nav__link <?= $isActive('/download') ? 'is-active' : '' ?>" <?= $isActive('/download') ? 'aria-current="page"' : '' ?>>Tải game</a>
                 <a href="<?= url('/giftcode') ?>" class="site-nav__link <?= $isActive('/giftcode') ? 'is-active' : '' ?>" <?= $isActive('/giftcode') ? 'aria-current="page"' : '' ?>>Giftcode</a>
                 <a href="<?= url('/topup') ?>" class="site-nav__link <?= $isActive('/topup') ? 'is-active' : '' ?>" <?= $isActive('/topup') ? 'aria-current="page"' : '' ?>>Nạp tiền</a>

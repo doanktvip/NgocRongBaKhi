@@ -6,10 +6,12 @@ use App\Controllers\Admin\AdminAccountController;
 use App\Controllers\Admin\AdminContentController;
 use App\Controllers\Admin\AdminDashboardController;
 use App\Controllers\Admin\AdminGiftcodeController;
+use App\Controllers\Admin\AdminGuideController;
 use App\Controllers\Admin\FlagBagController;
 use App\Controllers\Admin\ItemCrudController;
 use App\Controllers\Admin\ItemMediaController;
 use App\Controllers\Admin\ItemOptionController;
+use App\Controllers\Admin\AdminRecipeController;
 use App\Controllers\Admin\AdminServerController;
 use App\Controllers\Admin\AdminSettingsController;
 use App\Controllers\Admin\AdminTopupPackageController;
@@ -23,6 +25,7 @@ use App\Controllers\AuthController;
 use App\Controllers\DownloadController;
 use App\Controllers\ForumController;
 use App\Controllers\GiftcodeController;
+use App\Controllers\GuideController;
 use App\Controllers\HomeController;
 use App\Controllers\PasswordResetController;
 use App\Controllers\PinController;
@@ -45,6 +48,11 @@ Router::get('/download', [DownloadController::class, 'index']);
 
 // Giftcode công khai
 Router::get('/giftcode', [GiftcodeController::class, 'index']);
+
+// Cẩm nang Hướng dẫn công khai
+Router::get('/guide', [GuideController::class, 'index']);
+Router::get('/guide/search', [GuideController::class, 'search'], [RateLimitMiddleware::forumSearch()]);
+Router::get('/guide/{slug}', [GuideController::class, 'show']);
 
 // Xác thực tài khoản
 Router::get('/login', [AuthController::class, 'showLogin'], [GuestMiddleware::class]);
@@ -160,6 +168,24 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::post('/packages/{id}/update', [AdminTopupPackageController::class, 'update'], [RateLimitMiddleware::sensitive()]);
     Router::post('/packages/{id}/toggle', [AdminTopupPackageController::class, 'toggle'], [RateLimitMiddleware::sensitive()]);
     Router::post('/packages/{id}/delete', [AdminTopupPackageController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
+
+    Router::get('/recipes', [AdminRecipeController::class, 'index']);
+    Router::post('/recipes', [AdminRecipeController::class, 'store'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/recipes/{id}/update', [AdminRecipeController::class, 'update'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/recipes/{id}/toggle', [AdminRecipeController::class, 'toggle'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/recipes/{id}/delete', [AdminRecipeController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
+
+    Router::get('/guides', [AdminGuideController::class, 'index']);
+    Router::get('/guides/create', [AdminGuideController::class, 'create']);
+    Router::post('/guides', [AdminGuideController::class, 'store'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/guides/categories', [AdminGuideController::class, 'storeCategory'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/guides/categories/{id}/update', [AdminGuideController::class, 'updateCategory'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/guides/categories/{id}/delete', [AdminGuideController::class, 'deleteCategory'], [RateLimitMiddleware::sensitive()]);
+    Router::get('/guides/{id}/edit', [AdminGuideController::class, 'edit']);
+    Router::post('/guides/{id}/update', [AdminGuideController::class, 'update'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/guides/{id}/toggle', [AdminGuideController::class, 'toggle'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/guides/{id}/clone', [AdminGuideController::class, 'clone'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/guides/{id}/delete', [AdminGuideController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
 
     Router::get('/items', [ItemCrudController::class, 'index']);
     Router::get('/items/create', [ItemCrudController::class, 'create']);

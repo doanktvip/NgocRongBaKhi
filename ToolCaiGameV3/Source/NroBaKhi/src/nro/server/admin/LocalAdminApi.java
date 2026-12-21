@@ -99,6 +99,7 @@ public final class LocalAdminApi {
             case "/api/admin/reload/events" -> AdminReloadHandler.reloadEvents();
             case "/api/admin/reload/notifies" -> AdminReloadHandler.reloadNotifies();
             case "/api/admin/reload/tasks" -> AdminReloadHandler.reloadTasks();
+            case "/api/admin/reload/recipes" -> AdminReloadHandler.reloadRecipes();
             case "/api/admin/server/config" -> AdminServerHandler.updateConfig(body);
             case "/api/admin/server/maintenance" -> AdminServerHandler.maintenance(body);
             case "/api/admin/player/kick" -> AdminPlayerHandler.kick(body);

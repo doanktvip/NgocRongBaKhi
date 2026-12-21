@@ -1,0 +1,167 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\Services\GuideService;
+use PHPUnit\Framework\TestCase;
+
+final class GuideServiceTest extends TestCase
+{
+    public function testToAsciiSearchNormalizesVietnameseAndWhitespace(): void
+    {
+        $this->assertSame(
+            'huong dan nang cap bong tai porata c1 c3',
+            GuideService::toAsciiSearch('  Hướng dẫn nâng cấp Bông Tai Porata C1 → C3!  ')
+        );
+        $this->assertSame(
+            'dat ten nhan vat dinh cao',
+            GuideService::toAsciiSearch('Đặt tên nhân vật ĐỈNH CAO')
+        );
+        $this->assertSame('', GuideService::toAsciiSearch('   '));
+        $this->assertSame('', GuideService::toAsciiSearch('!!! --- ...'));
+    }
+
+    public function testSlugifyProducesCleanAsciiSlug(): void
+    {
+        $this->assertSame(
+            'lam-bong-tai-porata-cap-2-cap-3',
+            GuideService::slugify('Làm Bông Tai Porata Cấp 2 & Cấp 3!')
+        );
+        $this->assertSame(
+            'huong-dan',
+            GuideService::slugify('   ***   ')
+        );
+
+        $longTitle = str_repeat('hướng dẫn ', 30);
+        $this->assertLessThanOrEqual(140, strlen(GuideService::slugify($longTitle)));
+    }
+
+    public function testSanitizeSectionsAcceptsValidBlocksAndDropsInvalidOnes(): void
+    {
+        $raw = [
+            'not-an-array',
+            ['type' => 'unknown_type', 'title' => 'Skip'],
+            ['type' => 'recipe_ref', 'title' => 'Bông Tai C2', 'recipe_code' => 'Nang_Cap_Bong_Tai_C2'],
+            ['type' => 'recipe_ref', 'title' => 'Bad code', 'recipe_code' => 'DROP TABLE;--'],
+            ['type' => 'boss_ref', 'title' => 'Boss', 'boss_id' => 15],
+            ['type' => 'boss_ref', 'title' => 'Boss Zero', 'boss_id' => 0],
+            ['type' => 'map_drop_ref', 'title' => 'Map 0', 'map_id' => 0],
+            ['type' => 'map_drop_ref', 'title' => 'Map Neg', 'map_id' => -1],
+            [
+                'type' => 'materials',
+                'title' => 'Nguyên liệu',
+                'items' => [
+                    ['item_id' => 454, 'qty' => -5, 'fail_qty' => 2, 'note' => '  BT C1  '],
+                    ['item_id' => -1, 'qty' => 1],
+                ],
+            ],
+            ['type' => 'materials', 'title' => 'Empty', 'items' => []],
+            [
+                'type' => 'costs',
+                'title' => 'Chi phí',
+                'gold' => -100,
+                'gem' => 500,
+                'ruby' => 10,
+                'success_rate' => 150,
+                'note' => '  Test  ',
+            ],
+            ['type' => 'steps', 'title' => 'Các bước', 'items' => ['  Bước 1  ', '', 'Bước 2']],
+            ['type' => 'steps', 'title' => 'Empty', 'items' => ['   ']],
+            [
+                'type' => 'table',
+                'title' => 'Bảng',
+                'headers' => ['Cột 1', ''],
+                'rows' => [[' A ', ' B '], 'invalid-row'],
+            ],
+            ['type' => 'callout', 'tone' => 'invalid', 'title' => 'Lưu ý', 'text' => '  Nội dung  '],
+            ['type' => 'callout', 'tone' => 'warn', 'title' => 'Empty', 'text' => '   '],
+        ];
+
+        $result = GuideService::sanitizeSections($raw);
+
+        $this->assertCount(8, $result);
+
+        $this->assertSame([
+            'type' => 'recipe_ref',
+            'title' => 'Bông Tai C2',
+            'recipe_code' => 'nang_cap_bong_tai_c2',
+        ], $result[0]);
+
+        $this->assertSame([
+            'type' => 'boss_ref',
+            'title' => 'Boss',
+            'boss_id' => 15,
+        ], $result[1]);
+
+        $this->assertSame([
+            'type' => 'map_drop_ref',
+            'title' => 'Map 0',
+            'map_id' => 0,
+        ], $result[2]);
+
+        $this->assertSame([
+            'type' => 'materials',
+            'title' => 'Nguyên liệu',
+            'items' => [
+                ['item_id' => 454, 'qty' => 0, 'fail_qty' => 2, 'note' => 'BT C1'],
+            ],
+        ], $result[3]);
+
+        $this->assertSame([
+            'type' => 'costs',
+            'title' => 'Chi phí',
+            'gold' => 0,
+            'gem' => 500,
+            'ruby' => 10,
+            'success_rate' => 100,
+            'note' => 'Test',
+        ], $result[4]);
+
+        $this->assertSame([
+            'type' => 'steps',
+            'title' => 'Các bước',
+            'items' => ['Bước 1', 'Bước 2'],
+        ], $result[5]);
+
+        $this->assertSame([
+            'type' => 'table',
+            'title' => 'Bảng',
+            'headers' => ['Cột 1'],
+            'rows' => [['A', 'B']],
+        ], $result[6]);
+
+        $this->assertSame([
+            'type' => 'callout',
+            'tone' => 'info',
+            'title' => 'Lưu ý',
+            'text' => 'Nội dung',
+        ], $result[7]);
+    }
+
+    public function testSanitizeSectionsStripsXssInRichtext(): void
+    {
+        $raw = [
+            [
+                'type' => 'richtext',
+                'title' => 'Chi tiết',
+                'html' => '<p>Xin chào</p><script>alert(1)</script><img src="x" onerror="alert(2)"><a href="javascript:alert(3)">Bấm</a>',
+            ],
+            [
+                'type' => 'richtext',
+                'title' => 'Chỉ script',
+                'html' => '<script>evil()</script>',
+            ],
+        ];
+
+        $result = GuideService::sanitizeSections($raw);
+
+        $this->assertCount(1, $result);
+        $html = (string) $result[0]['html'];
+        $this->assertStringContainsString('<p>Xin chào</p>', $html);
+        $this->assertStringNotContainsString('<script', strtolower($html));
+        $this->assertStringNotContainsString('onerror', strtolower($html));
+        $this->assertStringNotContainsString('javascript:', strtolower($html));
+    }
+}

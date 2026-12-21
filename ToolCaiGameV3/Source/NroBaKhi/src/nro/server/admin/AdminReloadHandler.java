@@ -12,6 +12,7 @@ import nro.repositories.ShopRepository;
 import nro.repositories.SkillAndClassRepository;
 import nro.repositories.TaskRepository;
 import nro.server.admin.LocalAdminApi.ApiResponse;
+import nro.server.managers.CombineRecipeManager;
 import nro.server.managers.GiftCodeManager;
 
 /**
@@ -92,5 +93,10 @@ public final class AdminReloadHandler {
         } catch (Exception e) {
             return ApiResponse.error(500, "RELOAD_FAILED: " + e.getMessage());
         }
+    }
+
+    public static ApiResponse reloadRecipes() {
+        int count = CombineRecipeManager.gI().reload();
+        return ApiResponse.ok("RELOADED_RECIPES", Map.of("recipes", count));
     }
 }

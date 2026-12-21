@@ -23,6 +23,7 @@ import nro.models.clan.Clan;
 import nro.models.clan.ClanMember;
 import static nro.data.DataGame.MAP_MOUNT_NUM;
 import nro.models.player.system.GiftCode;
+import nro.server.managers.CombineRecipeManager;
 import nro.server.managers.GiftCodeManager;
 import nro.models.intrinsic.Intrinsic;
 import nro.models.item.Item;
@@ -282,6 +283,7 @@ public final class Manager {
 
     private void loadDatabase() {
         DatabaseLoader.gI().loadDatabase();
+        CombineRecipeManager.gI().reload();
     }
 
     public static void initRankings() {

@@ -19,6 +19,11 @@ use App\Services\PlayerJsonParser;
                 <?php endif; ?>
             </div>
 
+            <nav class="forum-subnav" aria-label="Điều hướng diễn đàn">
+                <a class="forum-subnav__tab is-active" href="<?= e(url('/forum')) ?>" aria-current="page">Thảo luận</a>
+                <a class="forum-subnav__tab" href="<?= e(url('/guide')) ?>">Cẩm nang Hướng dẫn</a>
+            </nav>
+
             <?php if ($user !== null && !$canPost): ?>
                 <div class="alert alert--info" style="margin-bottom: 16px;">
                     Tài khoản của bạn chưa mở thành viên (Active) nên chỉ có thể xem bài viết.
