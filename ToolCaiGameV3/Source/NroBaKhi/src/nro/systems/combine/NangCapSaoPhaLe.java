@@ -3,145 +3,158 @@ package nro.systems.combine;
 import nro.consts.ConstNpc;
 import nro.models.item.Item;
 import nro.models.player.Player;
+import nro.server.managers.CombineRecipeManager;
 import nro.services.InventoryService;
-import nro.services.ItemService;
 import nro.services.Service;
-import nro.models.player.system.Template.ItemTemplate;
 import nro.utils.Util;
 
 /**
  *
  * @author By Mr Blue
  */
-
 public class NangCapSaoPhaLe {
 
-    private static final int GOLD_NANG_CAP = 200_000_000;
-    private static final int GEM_NANG_CAP = 10;
-    private static final int RATIO_NANG_CAP = 50;
+    private static final long DEFAULT_GOLD = 200_000_000L;
+    private static final int DEFAULT_GEM = 10;
+    private static final double DEFAULT_RATIO = 50.0;
+    private static final int DEFAULT_HEMATITE_QTY = 1;
 
     public static void showInfoCombine(Player player) {
-        if (player.combineNew.itemsCombine.size() == 2) {
-            Item saoPhaLe = null;
-            Item hematite = null;
-
-            for (Item item : player.combineNew.itemsCombine) {
-                if (item.template.id >= 441 && item.template.id <= 447) {
-                    saoPhaLe = item;
-                } else if (item.template.id == 1423) {
-                    hematite = item;
-                }
-            }
-
-            if (saoPhaLe != null && hematite != null) {
-                player.combineNew.goldCombine = GOLD_NANG_CAP;
-                player.combineNew.gemCombine = GEM_NANG_CAP;
-                player.combineNew.ratioCombine = RATIO_NANG_CAP;
-
-                String npcSay = "|2|Nâng cấp Sao Pha Lê từ cấp 1 lên cấp 2\n";
-                npcSay += "|2|Tỉ lệ thành công: " + player.combineNew.ratioCombine + "%\n";
-                npcSay += "|2|Cần 1 đá Hematite\n";
-                npcSay += "|2|Cần: " + Util.numberToMoney(player.combineNew.gemCombine) + " ngọc\n";
-                npcSay += "|2|Cần: " + Util.numberToMoney(player.combineNew.goldCombine) + " vàng\n";
-                npcSay += "|7|Thất bại -1 đá Hematite\n";
-
-                if (player.inventory.getGem() < player.combineNew.gemCombine) {
-                    npcSay += "|7|Còn thiếu " + (player.combineNew.gemCombine - player.inventory.gem) + " ngọc xanh\n";
-                    CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU, npcSay, "Đóng");
-                } else if (player.inventory.gold < player.combineNew.goldCombine) {
-                    npcSay += "|7|Còn thiếu " + Util.powerToString(player.combineNew.goldCombine - player.inventory.gold) + " vàng\n";
-                    CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU, npcSay, "Đóng");
-                } else {
-                    CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.MENU_START_COMBINE, npcSay,
-                            "Nâng cấp\n" + Util.numberToMoney(player.combineNew.goldCombine) + " vàng\n"
-                            + Util.numberToMoney(player.combineNew.gemCombine) + " ngọc\n", "Từ chối");
-                }
-            } else {
-                CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU,
-                        "Cần 1 Sao Pha Lê cấp 1 và 1 đá Hematite", "Đóng");
-            }
-        } else {
+        if (player.combineNew.itemsCombine.size() != 2) {
             CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU,
                     "Cần 1 Sao Pha Lê cấp 1 và 1 đá Hematite", "Đóng");
+            return;
+        }
+
+        Item saoPhaLe = null;
+        Item hematite = null;
+        for (Item item : player.combineNew.itemsCombine) {
+            if (CombineSystem.isSaoPhaLeCap1(item.template.id)) {
+                saoPhaLe = item;
+            } else if (item.template.id == CombineSystem.ITEM_HEMATITE) {
+                hematite = item;
+            }
+        }
+
+        if (saoPhaLe == null || hematite == null) {
+            CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU,
+                    "Cần 1 Sao Pha Lê cấp 1 (9 màu) và 1 đá Hematite", "Đóng");
+            return;
+        }
+
+        long gold = CombineRecipeManager.getGoldCost(CombineSystem.RECIPE_NANG_CAP_SPL, 1, DEFAULT_GOLD);
+        int gem = CombineRecipeManager.getGemCost(CombineSystem.RECIPE_NANG_CAP_SPL, 1, DEFAULT_GEM);
+        double ratio = CombineRecipeManager.getSuccessRateDouble(CombineSystem.RECIPE_NANG_CAP_SPL, 1, DEFAULT_RATIO);
+        int hematiteQty = CombineRecipeManager.getMaterialQty(
+                CombineSystem.RECIPE_NANG_CAP_SPL, 1, CombineSystem.ITEM_HEMATITE, DEFAULT_HEMATITE_QTY);
+        int hematiteFailQty = CombineRecipeManager.getMaterialFailQty(
+                CombineSystem.RECIPE_NANG_CAP_SPL, 1, CombineSystem.ITEM_HEMATITE, hematiteQty);
+
+        if (hematite.quantity < hematiteQty) {
+            CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU,
+                    "Cần " + hematiteQty + " đá Hematite", "Đóng");
+            return;
+        }
+
+        player.combineNew.goldCombine = (int) Math.min(Integer.MAX_VALUE, gold);
+        player.combineNew.gemCombine = gem;
+        player.combineNew.ratioCombine = (float) ratio;
+
+        String npcSay = "|2|Nâng cấp " + saoPhaLe.template.name + " lên cấp 2\n";
+        npcSay += "|2|Tỉ lệ thành công: " + formatRate(ratio) + "%\n";
+        npcSay += "|2|Cần " + hematiteQty + " đá Hematite\n";
+        npcSay += "|2|Cần: " + Util.numberToMoney(player.combineNew.gemCombine) + " ngọc\n";
+        npcSay += "|2|Cần: " + Util.numberToMoney(player.combineNew.goldCombine) + " vàng\n";
+        npcSay += "|7|Thất bại -" + hematiteFailQty + " đá Hematite\n";
+
+        if (player.inventory.getGem() < player.combineNew.gemCombine) {
+            npcSay += "|7|Còn thiếu " + (player.combineNew.gemCombine - player.inventory.gem) + " ngọc xanh\n";
+            CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU, npcSay, "Đóng");
+        } else if (player.inventory.gold < player.combineNew.goldCombine) {
+            npcSay += "|7|Còn thiếu " + Util.powerToString(player.combineNew.goldCombine - player.inventory.gold) + " vàng\n";
+            CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.IGNORE_MENU, npcSay, "Đóng");
+        } else {
+            CombineService.gI().baHatMit.createOtherMenu(player, ConstNpc.MENU_START_COMBINE, npcSay,
+                    "Nâng cấp\n" + Util.numberToMoney(player.combineNew.goldCombine) + " vàng\n"
+                    + Util.numberToMoney(player.combineNew.gemCombine) + " ngọc\n", "Từ chối");
         }
     }
 
     public static void nangCapSaoPhaLe(Player player) {
-        if (player.combineNew.itemsCombine.size() == 2) {
-            int gold = player.combineNew.goldCombine;
-            int gem = player.combineNew.gemCombine;
+        if (player.combineNew.itemsCombine.size() != 2) {
+            return;
+        }
+        if (InventoryService.gI().getCountEmptyBag(player) <= 0) {
+            Service.gI().sendThongBao(player, "Hành trang cần ít nhất 1 chỗ trống");
+            return;
+        }
 
-            if (player.inventory.gold < gold) {
-                Service.gI().sendThongBao(player, "Không đủ vàng để thực hiện");
-                return;
-            }
-            if (player.inventory.gem < gem) {
-                Service.gI().sendThongBao(player, "Không đủ ngọc để thực hiện");
-                return;
-            }
-
-            Item saoPhaLe = null;
-            Item hematite = null;
-
-            for (Item item : player.combineNew.itemsCombine) {
-                if (item.template.id >= 441 && item.template.id <= 447) {
-                    saoPhaLe = item;
-                } else if (item.template.id == 1423) {
-                    hematite = item;
-                }
-            }
-
-            if (saoPhaLe != null && hematite != null) {
-                player.inventory.gold -= gold;
-                player.inventory.gem -= gem;
-                
-                if (Util.isTrue(player.combineNew.ratioCombine, 100)) {
-                    int getSaoPhaLeCap2Id = getSaoPhaLeCap2Id(saoPhaLe.template.id);
-                    ItemTemplate newTemplate = ItemService.gI().getTemplate(getSaoPhaLeCap2Id);
-                    Item newItem = new Item();
-                    newItem.template = newTemplate;
-                    newItem.quantity = 1;
-                    newItem.itemOptions.clear();
-                    
-                    for (Item.ItemOption option : saoPhaLe.itemOptions) {
-                        newItem.itemOptions.add(new Item.ItemOption(option.optionTemplate.id, option.param));
-                    }
-
-                    InventoryService.gI().addItemBag(player, newItem);
-                    
-                    InventoryService.gI().subQuantityItemsBag(player, saoPhaLe, 1);
-                    CombineService.gI().sendEffectSuccessCombine(player);
-                } else {
-                    CombineService.gI().sendEffectFailCombine(player);
-                }
-
-                InventoryService.gI().subQuantityItemsBag(player, hematite, 1); 
-                InventoryService.gI().sendItemBags(player);
-                Service.gI().sendMoney(player);
-                CombineService.gI().reOpenItemCombine(player);
+        Item saoPhaLe = null;
+        Item hematite = null;
+        for (Item item : player.combineNew.itemsCombine) {
+            if (CombineSystem.isSaoPhaLeCap1(item.template.id)) {
+                saoPhaLe = item;
+            } else if (item.template.id == CombineSystem.ITEM_HEMATITE) {
+                hematite = item;
             }
         }
+        if (saoPhaLe == null || hematite == null) {
+            return;
+        }
+
+        int targetId = CombineSystem.getSaoPhaLeCap2Id(saoPhaLe.template.id);
+        if (targetId <= 0) {
+            Service.gI().sendThongBao(player, "Không tìm thấy Sao Pha Lê cấp 2 tương ứng");
+            return;
+        }
+
+        int gold = (int) Math.min(Integer.MAX_VALUE,
+                CombineRecipeManager.getGoldCost(CombineSystem.RECIPE_NANG_CAP_SPL, 1, DEFAULT_GOLD));
+        int gem = CombineRecipeManager.getGemCost(CombineSystem.RECIPE_NANG_CAP_SPL, 1, DEFAULT_GEM);
+        double ratio = CombineRecipeManager.getSuccessRateDouble(CombineSystem.RECIPE_NANG_CAP_SPL, 1, DEFAULT_RATIO);
+        int hematiteQty = CombineRecipeManager.getMaterialQty(
+                CombineSystem.RECIPE_NANG_CAP_SPL, 1, CombineSystem.ITEM_HEMATITE, DEFAULT_HEMATITE_QTY);
+        int hematiteFailQty = CombineRecipeManager.getMaterialFailQty(
+                CombineSystem.RECIPE_NANG_CAP_SPL, 1, CombineSystem.ITEM_HEMATITE, hematiteQty);
+
+        if (hematite.quantity < hematiteQty) {
+            Service.gI().sendThongBao(player, "Không đủ đá Hematite");
+            return;
+        }
+        if (player.inventory.gold < gold) {
+            Service.gI().sendThongBao(player, "Không đủ vàng để thực hiện");
+            return;
+        }
+        if (player.inventory.gem < gem) {
+            Service.gI().sendThongBao(player, "Không đủ ngọc để thực hiện");
+            return;
+        }
+
+        player.inventory.gold -= gold;
+        player.inventory.gem -= gem;
+
+        if (Util.isTrue((float) ratio, 100L)) {
+            Item newItem = CombineSystem.createSaoPhaLeItem(targetId, 1, CombineSystem.RECIPE_NANG_CAP_SPL);
+            InventoryService.gI().addItemBag(player, newItem);
+            InventoryService.gI().subQuantityItemsBag(player, saoPhaLe, 1);
+            InventoryService.gI().subQuantityItemsBag(player, hematite, hematiteQty);
+            CombineService.gI().sendEffectSuccessCombine(player);
+        } else {
+            if (hematiteFailQty > 0) {
+                InventoryService.gI().subQuantityItemsBag(player, hematite, hematiteFailQty);
+            }
+            CombineService.gI().sendEffectFailCombine(player);
+        }
+
+        InventoryService.gI().sendItemBags(player);
+        Service.gI().sendMoney(player);
+        CombineService.gI().reOpenItemCombine(player);
     }
 
-    private static int getSaoPhaLeCap2Id(int saoPhaLeCap1Id) {
-        switch (saoPhaLeCap1Id) {
-            case 441:
-                return 1416; // Sao pha lê đỏ
-            case 442:
-                return 1417; // Sao pha lê lam
-            case 443:
-                return 1418; // Sao pha lê hồng
-            case 444:
-                return 1419; // Sao pha lê tím
-            case 445:
-                return 1420; // Sao pha lê cam
-            case 446:
-                return 1421; // Sao pha lê vàng
-            case 447:
-                return 1422; // Sao pha lê lục
-            default:
-                return -1;
+    private static String formatRate(double rate) {
+        if (rate == Math.rint(rate)) {
+            return String.valueOf((int) rate);
         }
+        return String.valueOf(rate);
     }
 }
-

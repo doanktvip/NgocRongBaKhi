@@ -3,6 +3,7 @@ package nro.systems.combine;
 import nro.consts.ConstNpc;
 import nro.models.item.Item;
 import nro.models.player.Player;
+import nro.server.managers.CombineRecipeManager;
 import nro.services.InventoryService;
 import nro.services.Service;
 import nro.utils.Util;
@@ -27,7 +28,7 @@ public class PhaLeHoaTrangBi {
 
         int star = 0;
         for (Item.ItemOption io : item.itemOptions) {
-            if (io.optionTemplate.id == 107) {
+            if (io.optionTemplate.id == CombineSystem.OPTION_LO_SAO_PHA_LE) {
                 star = io.param;
             }
         }
@@ -36,21 +37,29 @@ public class PhaLeHoaTrangBi {
             return;
         }
 
-        QuyTrinh(player, item, star);
+        showMenu(player, item, star);
     }
 
-    private static void QuyTrinh(Player player, Item item, int star) {
-        player.combineNew.goldCombine = CombineSystem.getGoldPhaLeHoa(star);
-        player.combineNew.gemCombine = CombineSystem.getGemPhaLeHoa(star);
-        player.combineNew.ratioCombine = getFakeRatio(star);
+    private static void showMenu(Player player, Item item, int star) {
+        int tier = star + 1;
+        long gold = CombineRecipeManager.getGoldCost(
+                CombineSystem.RECIPE_PHA_LE_HOA, tier, CombineSystem.getGoldPhaLeHoa(star));
+        int gem = CombineRecipeManager.getGemCost(
+                CombineSystem.RECIPE_PHA_LE_HOA, tier, CombineSystem.getGemPhaLeHoa(star));
+        double ratio = CombineRecipeManager.getSuccessRateDouble(
+                CombineSystem.RECIPE_PHA_LE_HOA, tier, CombineSystem.getRatioPhaLeHoa(star));
+
+        player.combineNew.goldCombine = (int) Math.min(Integer.MAX_VALUE, gold);
+        player.combineNew.gemCombine = gem;
+        player.combineNew.ratioCombine = (float) ratio;
 
         String npcSay = item.template.name + "\n|2|";
         for (Item.ItemOption io : item.itemOptions) {
-            if (io.optionTemplate.id != 102) {
+            if (io.optionTemplate.id != CombineSystem.OPTION_SAO_DA_EP) {
                 npcSay += io.getOptionString() + "\n";
             }
         }
-        npcSay += "|7|Tỉ lệ thành công: " + player.combineNew.ratioCombine + "%" + "\n";
+        npcSay += "|7|Tỉ lệ thành công: " + formatRate(ratio) + "%" + "\n";
 
         if (player.combineNew.goldCombine <= player.inventory.gold) {
             npcSay += "|1|Cần " + Util.numberToMoney(player.combineNew.goldCombine) + " vàng";
@@ -63,130 +72,104 @@ public class PhaLeHoaTrangBi {
     }
 
     public static float getRatio(int star) {
-        switch (star) {
-            case 0:
-                return 50f;
-            case 1:
-                return 20f;
-            case 2:
-                return 10f;
-            case 3:
-                return 5f;
-            case 4:
-                return 1f;
-            case 5:
-                return 0.7f;
-            case 6:
-                return 0.5f;
-            case 7:
-                return 0.1f;
-            case 8:
-                return 0.1f;
-        }
-
-        return 0;
+        int tier = star + 1;
+        double rate = CombineRecipeManager.getSuccessRateDouble(
+                CombineSystem.RECIPE_PHA_LE_HOA, tier, CombineSystem.getRatioPhaLeHoa(star));
+        return (float) rate;
     }
 
-    private static int getFakeRatio(int star) {
-        return switch (star) {
-            case 0 ->
-                80;
-            case 1 ->
-                40;
-            case 2 ->
-                30;
-            case 3 ->
-                20;
-            case 4 ->
-                10;
-            case 5 ->
-                5;
-            case 6 ->
-                3;
-            case 7 ->
-                2;
-            case 8 ->
-                1;
-            default ->
-                0;
-        };
+    private static String formatRate(double rate) {
+        if (rate == Math.rint(rate)) {
+            return String.valueOf((int) rate);
+        }
+        return String.valueOf(rate);
     }
 
     public static void phaLeHoa(Player player, int... numm) {
         if (player.idMark != null && !Util.canDoWithTime(player.idMark.getLastTimeCombine(), 500)) {
             return;
         }
-        player.idMark.setLastTimeCombine(System.currentTimeMillis());
+        if (player.idMark != null) {
+            player.idMark.setLastTimeCombine(System.currentTimeMillis());
+        }
         int n = numm.length > 0 ? numm[0] : 1;
 
         if (!player.combineNew.itemsCombine.isEmpty()) {
-            int gold = player.combineNew.goldCombine;
-            int gem = player.combineNew.gemCombine;
-            if (player.inventory.gold < gold) {
+            Item item = player.combineNew.itemsCombine.get(0);
+            if (!CombineSystem.isTrangBiPhaLeHoa(item)) {
+                return;
+            }
+
+            int star = 0;
+            Item.ItemOption optionStar = null;
+            for (Item.ItemOption io : item.itemOptions) {
+                if (io.optionTemplate.id == CombineSystem.OPTION_LO_SAO_PHA_LE) {
+                    star = io.param;
+                    optionStar = io;
+                    break;
+                }
+            }
+            if (star >= CombineService.MAX_STAR_ITEM) {
+                Service.gI().sendThongBao(player, "Vật phẩm đã đạt tối đa sao pha lê");
+                return;
+            }
+
+            int firstTier = star + 1;
+            int firstGold = (int) Math.min(Integer.MAX_VALUE, CombineRecipeManager.getGoldCost(
+                    CombineSystem.RECIPE_PHA_LE_HOA, firstTier, CombineSystem.getGoldPhaLeHoa(star)));
+            int firstGem = CombineRecipeManager.getGemCost(
+                    CombineSystem.RECIPE_PHA_LE_HOA, firstTier, CombineSystem.getGemPhaLeHoa(star));
+            if (player.inventory.gold < firstGold) {
                 Service.gI().sendThongBao(player, "Không đủ vàng để thực hiện");
                 return;
-            } else if (player.inventory.gem < gem) {
+            } else if (player.inventory.gem < firstGem) {
                 Service.gI().sendThongBao(player, "Không đủ ngọc để thực hiện");
                 return;
             }
 
-            int num = 0;
-            int star = 0;
             boolean success = false;
-            int fail = 0;
-            Item item = null;
-            Item.ItemOption optionStar = null;
+            boolean executed = false;
 
             for (int i = 0; i < n; i++) {
-                num = i;
-                gold = player.combineNew.goldCombine;
-                gem = player.combineNew.gemCombine;
+                if (star >= CombineService.MAX_STAR_ITEM) {
+                    break;
+                }
+                int tier = star + 1;
+                int gold = (int) Math.min(Integer.MAX_VALUE, CombineRecipeManager.getGoldCost(
+                        CombineSystem.RECIPE_PHA_LE_HOA, tier, CombineSystem.getGoldPhaLeHoa(star)));
+                int gem = CombineRecipeManager.getGemCost(
+                        CombineSystem.RECIPE_PHA_LE_HOA, tier, CombineSystem.getGemPhaLeHoa(star));
+                double baseRatio = CombineRecipeManager.getSuccessRateDouble(
+                        CombineSystem.RECIPE_PHA_LE_HOA, tier, CombineSystem.getRatioPhaLeHoa(star));
+
                 if (player.inventory.gem < gem || player.inventory.gold < gold) {
                     break;
                 }
 
-                item = player.combineNew.itemsCombine.get(0);
-                if (CombineSystem.isTrangBiPhaLeHoa(item)) {
-                    star = 0;
-                    optionStar = null;
-                    for (Item.ItemOption io : item.itemOptions) {
-                        if (io.optionTemplate.id == 107) {
-                            star = io.param;
-                            optionStar = io;
-                            break;
-                        }
-                    }
-                    if (star < CombineService.MAX_STAR_ITEM) {
-                        player.combineNew.goldCombine = CombineSystem.getGoldPhaLeHoa(star);
-                        player.combineNew.gemCombine = CombineSystem.getGemPhaLeHoa(star);
+                player.combineNew.goldCombine = gold;
+                player.combineNew.gemCombine = gem;
+                player.combineNew.ratioCombine = (float) baseRatio;
 
-                        float baseRatio = getRatio(star);
-                        player.inventory.gold -= gold;
-                        player.inventory.gem -= gem;
+                player.inventory.gold -= gold;
+                player.inventory.gem -= gem;
+                executed = true;
 
-                        boolean succ = Util.isTrue(baseRatio, 100);
-
-                        if (succ) {
-                            success = true;
-                            break;
-                        } else {
-                            fail++;
-                        }
-                    }
-                } else {
+                if (Util.isTrue((float) baseRatio, 100L)) {
+                    success = true;
                     break;
                 }
             }
 
+            if (!executed) {
+                return;
+            }
+
             if (success) {
                 star++;
-                if (item != null) {
-                    if (optionStar == null) {
-                        item.itemOptions.add(new Item.ItemOption(107, star));
-                    } else {
-                        optionStar.param = star;
-                    }
-                    //  ChatGlobalService.gI().ThongBaoDapDo(player, "Chúc mừng " + player.name + " vừa pha lê hóa thành công " + item.template.name + " lên " + star + " sao pha lê");
+                if (optionStar == null) {
+                    item.itemOptions.add(new Item.ItemOption(CombineSystem.OPTION_LO_SAO_PHA_LE, star));
+                } else {
+                    optionStar.param = star;
                 }
                 CombineService.gI().sendEffectSuccessCombine(player);
                 CombineService.gI().baHatMit.npcChat(player, "Chúc mừng con nhé");

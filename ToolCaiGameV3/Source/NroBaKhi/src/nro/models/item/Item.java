@@ -5,6 +5,7 @@ import nro.consts.ConstOption;
 import nro.models.player.system.Template;
 import nro.models.player.system.Template.ItemTemplate;
 import nro.services.ItemService;
+import nro.systems.combine.CombineSystem;
 import nro.utils.Util;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -228,73 +229,15 @@ public class Item {
     }
 
     public ItemOption getOptionDaPhaLe() {
-        return switch (template.id) {
-            case 20 ->
-                new ItemOption(ConstOption.HP_PERCENT, 5);
-            case 19 ->
-                new ItemOption(ConstOption.KI_PERCENT, 5);
-            case 18 ->
-                new ItemOption(80, 5);
-            case 17 ->
-                new ItemOption(81, 5);
-            case 16 ->
-                new ItemOption(ConstOption.SUC_DANH_PERCENT, 3);
-            case 15 ->
-                new ItemOption(ConstOption.GIAP_PERCENT, 2);
-            case 14 ->
-                new ItemOption(ConstOption.NE_DON_PERCENT, 2);
-
-            case 441 ->
-                new ItemOption(ConstOption.HUT_HP, 5);
-            case 442 ->
-                new ItemOption(ConstOption.HUT_KI, 5);
-            case 443 ->
-                new ItemOption(ConstOption.PHAN_SAT_THUONG, 5);
-            case 444 ->
-                new ItemOption(98, 5);
-            case 445 ->
-                new ItemOption(99, 5);
-            case 446 ->
-                new ItemOption(100, 5);
-            case 447 ->
-                new ItemOption(ConstOption.TNSM_PERCENT, 5);
-
-            case 1416 ->
-                new ItemOption(ConstOption.HUT_HP, 5);
-            case 1417 ->
-                new ItemOption(ConstOption.HUT_KI, 5);
-            case 1418 ->
-                new ItemOption(ConstOption.PHAN_SAT_THUONG, 5);
-            case 1419 ->
-                new ItemOption(98, 5);
-            case 1420 ->
-                new ItemOption(99, 5);
-            case 1421 ->
-                new ItemOption(100, 5);
-            case 1422 ->
-                new ItemOption(ConstOption.TNSM_PERCENT, 5);
-
-            case 1426 ->
-                new ItemOption(ConstOption.HUT_HP, 5);
-            case 1427 ->
-                new ItemOption(ConstOption.HUT_KI, 5);
-            case 1428 ->
-                new ItemOption(ConstOption.PHAN_SAT_THUONG, 5);
-            case 1429 ->
-                new ItemOption(98, 5);
-            case 1430 ->
-                new ItemOption(99, 5);
-            case 1431 ->
-                new ItemOption(100, 5);
-            case 1432 ->
-                new ItemOption(ConstOption.TNSM_PERCENT, 5);
-            case 1433 ->
-                new ItemOption(153, 5);
-            case 1434 ->
-                new ItemOption(160, 5);
-            default ->
-                itemOptions.get(0);
-        };
+        int optionId = CombineSystem.getOptionDaPhaLe(this);
+        int param = CombineSystem.getParamDaPhaLe(this);
+        if (optionId >= 0 && param > 0) {
+            return new ItemOption(optionId, param);
+        }
+        if (itemOptions != null && !itemOptions.isEmpty()) {
+            return itemOptions.get(0);
+        }
+        return new ItemOption(ConstOption.HP_PERCENT, 0);
     }
 
     public boolean canPhaLeHoa() {

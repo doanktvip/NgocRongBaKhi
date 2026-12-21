@@ -38,8 +38,9 @@
     let selectSeq = 0;
     let selectAbort = null;
 
-    const previewApi = typeof window.createAdminItemPreview === 'function'
-        ? window.createAdminItemPreview({
+    let previewApi = { drawParts: function () {} };
+    if (typeof window.createAdminItemPreview === 'function') {
+        previewApi = window.createAdminItemPreview({
             partWrap: partWrap,
             canvas: canvas,
             caption: caption,
@@ -52,11 +53,14 @@
             iconBase: cfg.iconBase || '/admin/items/icon/',
             partBase: cfg.partBase || '/admin/items/part-preview',
             isCurrentSeq: function (seq) { return seq === undefined || seq === selectSeq; }
-        })
-        : { drawParts: function () {} };
+        });
+    } else {
+        console.error('[admin-items] Thiếu module window.createAdminItemPreview (kiểm tra script admin-items-preview.js).');
+    }
 
-    const optionsApi = typeof window.createAdminItemOptions === 'function'
-        ? window.createAdminItemOptions({
+    let optionsApi = { renderOptions: function () {} };
+    if (typeof window.createAdminItemOptions === 'function') {
+        optionsApi = window.createAdminItemOptions({
             optListEl: optListEl,
             optStatusEl: optStatusEl,
             addOptForm: addOptForm,
@@ -64,8 +68,10 @@
             detailBase: detailBase,
             detailCache: detailCache,
             getCurrentItemId: function () { return currentItemId; }
-        })
-        : { renderOptions: function () {} };
+        });
+    } else {
+        console.error('[admin-items] Thiếu module window.createAdminItemOptions (kiểm tra script admin-item-options.js).');
+    }
     const renderOptions = optionsApi.renderOptions;
 
     async function selectItem(itemId, rowEl) {

@@ -4,7 +4,11 @@
     const wrap = document.getElementById('map-canvas-card');
     const canvas = document.getElementById('map-preview-canvas');
     const root = document.getElementById('map-form-root');
-    if (!wrap || !canvas || !root || typeof window.createAdminMapRenderer !== 'function') return;
+    if (!wrap || !canvas || !root) return;
+    if (typeof window.createAdminMapRenderer !== 'function') {
+        console.error('[admin-map-canvas] Thiếu module window.createAdminMapRenderer (kiểm tra script admin-map-renderer.js).');
+        return;
+    }
 
     const ctx = canvas.getContext('2d');
     const tileDataUrl = wrap.dataset.tileUrl || '';

@@ -434,7 +434,9 @@
             if (persist) {
                 try {
                     localStorage.setItem(MODE_STORAGE_KEY, isBatch ? 'batch' : 'single');
-                } catch (_) {}
+                } catch (err) {
+                    console.warn('[admin-giftcodes] Không lưu được mode vào localStorage:', err);
+                }
             }
         };
 
@@ -445,7 +447,9 @@
         let savedMode = 'single';
         try {
             savedMode = localStorage.getItem(MODE_STORAGE_KEY) || 'single';
-        } catch (_) {}
+        } catch (err) {
+            console.warn('[admin-giftcodes] Không đọc được mode từ localStorage:', err);
+        }
         if (document.getElementById('gc-batch-output')) {
             savedMode = 'batch';
         }

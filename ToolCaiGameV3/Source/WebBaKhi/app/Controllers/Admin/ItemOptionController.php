@@ -142,7 +142,7 @@ class ItemOptionController extends Controller
         $this->view('admin/items/options', [
             'title'     => 'Danh sách Chỉ số (Option Template)',
             'styles'    => ['css/pages/admin-items.css'],
-            'scripts'   => ['js/pages/admin-item-options.js'],
+            'scripts'   => ['js/pages/admin-item-option-templates.js'],
             'options'   => $data['items'],
             'total'     => $data['total'],
             'typeList'  => AdminItemRepository::getOptionTemplateTypes(),
@@ -154,8 +154,22 @@ class ItemOptionController extends Controller
         ], 'layouts/admin');
     }
 
+    private function sanitizeOptionReturnUrl(?string $raw): string
+    {
+        $raw = trim((string) $raw);
+        if ($raw === '' || str_contains($raw, "\r") || str_contains($raw, "\n")) {
+            return '/admin/item-options';
+        }
+        if ($raw === '/admin/item-options' || str_starts_with($raw, '/admin/item-options?')) {
+            return $raw;
+        }
+
+        return '/admin/item-options';
+    }
+
     public function storeTemplate(): void
     {
+        $returnUrl = $this->sanitizeOptionReturnUrl((string) Request::post('return_url', ''));
         $idRaw = trim((string) Request::post('id', ''));
         $id    = ctype_digit($idRaw) ? (int) $idRaw : -1;
         $name  = trim((string) Request::post('name', ''));
@@ -163,22 +177,22 @@ class ItemOptionController extends Controller
 
         if ($id < 0) {
             Flash::error('ID chỉ số phải là số nguyên >= 0.');
-            $this->redirect('/admin/item-options');
+            $this->redirect($returnUrl);
             return;
         }
         if ($name === '' || mb_strlen($name) > 150) {
             Flash::error('Tên hiển thị chỉ số phải dài từ 1 đến 150 ký tự.');
-            $this->redirect('/admin/item-options');
+            $this->redirect($returnUrl);
             return;
         }
         if ($type < 0) {
             Flash::error('Loại (type) phải >= 0.');
-            $this->redirect('/admin/item-options');
+            $this->redirect($returnUrl);
             return;
         }
         if (AdminItemRepository::optionTemplateExists($id)) {
             Flash::error("Option ID #{$id} đã tồn tại.");
-            $this->redirect('/admin/item-options');
+            $this->redirect($returnUrl);
             return;
         }
 
@@ -191,28 +205,29 @@ class ItemOptionController extends Controller
         ]);
         $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/item-options');
         Flash::success("Đã thêm chỉ số #{$id}. (" . $sync['message'] . ')');
-        $this->redirect('/admin/item-options');
+        $this->redirect($returnUrl);
     }
 
     public function updateTemplate(string $id): void
     {
+        $returnUrl = $this->sanitizeOptionReturnUrl((string) Request::post('return_url', ''));
         $optId = ctype_digit($id) ? (int) $id : -1;
         $name  = trim((string) Request::post('name', ''));
         $type  = (int) Request::post('type', 0);
 
         if ($optId < 0 || !AdminItemRepository::optionTemplateExists($optId)) {
             Flash::error('Không tìm thấy chỉ số cần cập nhật.');
-            $this->redirect('/admin/item-options');
+            $this->redirect($returnUrl);
             return;
         }
         if ($name === '' || mb_strlen($name) > 150) {
             Flash::error('Tên hiển thị chỉ số phải dài từ 1 đến 150 ký tự.');
-            $this->redirect('/admin/item-options');
+            $this->redirect($returnUrl);
             return;
         }
         if ($type < 0) {
             Flash::error('Loại (type) phải >= 0.');
-            $this->redirect('/admin/item-options');
+            $this->redirect($returnUrl);
             return;
         }
 
@@ -225,15 +240,16 @@ class ItemOptionController extends Controller
         ]);
         $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/item-options');
         Flash::success("Đã cập nhật chỉ số #{$optId}. (" . $sync['message'] . ')');
-        $this->redirect('/admin/item-options');
+        $this->redirect($returnUrl);
     }
 
     public function deleteTemplate(string $id): void
     {
+        $returnUrl = $this->sanitizeOptionReturnUrl((string) Request::post('return_url', ''));
         $optId = ctype_digit($id) ? (int) $id : -1;
         if ($optId < 0) {
             Flash::error('ID chỉ số không hợp lệ.');
-            $this->redirect('/admin/item-options');
+            $this->redirect($returnUrl);
             return;
         }
 
@@ -251,7 +267,7 @@ class ItemOptionController extends Controller
             Flash::success("Đã xóa chỉ số #{$optId}. (" . $sync['message'] . ')');
         }
 
-        $this->redirect('/admin/item-options');
+        $this->redirect($returnUrl);
     }
 
     public function itemsUsingTemplate(string $id): void

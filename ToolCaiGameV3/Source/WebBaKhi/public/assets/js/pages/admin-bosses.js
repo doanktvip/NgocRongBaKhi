@@ -250,7 +250,9 @@
             metaSkills = parsed.skills || [];
             metaOptions = parsed.options || [];
         }
-    } catch (_) {}
+    } catch (err) {
+        console.error('[admin-bosses] Lỗi parse JSON boss-form-options-data:', err);
+    }
 
     const escHtml = window.escapeHtml || (s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
 

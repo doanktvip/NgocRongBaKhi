@@ -143,7 +143,7 @@
     const esc = window.escapeHtml || (s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
 
     let metaOptions = [];
-    try { metaOptions = (JSON.parse(document.getElementById('ns-shop-options-data')?.textContent || '{}')).options || []; } catch (_) {}
+    try { metaOptions = (JSON.parse(document.getElementById('ns-shop-options-data')?.textContent || '{}')).options || []; } catch (err) { console.error('[admin-npcs-shops] Lỗi parse options JSON:', err); }
     const buildOptSelect = sel => metaOptions.map(ot => `<option value="${ot.id}" ${Number(sel) === Number(ot.id) ? 'selected' : ''}>#${ot.id} — ${esc(ot.name)}</option>`).join('');
 
     const optWrap = document.getElementById('si-opt-wrap');

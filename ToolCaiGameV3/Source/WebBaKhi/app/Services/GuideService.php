@@ -371,6 +371,9 @@ class GuideService
                             if (isset($res['item_id']) && (int) $res['item_id'] >= 0) {
                                 $itemIds[] = (int) $res['item_id'];
                             }
+                            if (isset($res['source_item_id']) && (int) $res['source_item_id'] >= 0) {
+                                $itemIds[] = (int) $res['source_item_id'];
+                            }
                             if (is_array($res['options'] ?? null)) {
                                 foreach ($res['options'] as $op) {
                                     if (is_array($op) && isset($op['id'])) {
@@ -593,6 +596,16 @@ class GuideService
                                     ? (string) $res['label']
                                     : ($itemsMap[$iid]['name'] ?? ('Item #' . $iid));
                                 $res['icon_id'] = $itemsMap[$iid]['icon_id'] ?? 0;
+
+                                if (isset($res['source_item_id']) && (int) $res['source_item_id'] >= 0) {
+                                    $srcId = (int) $res['source_item_id'];
+                                    $res['source_item'] = [
+                                        'item_id' => $srcId,
+                                        'name'    => $itemsMap[$srcId]['name'] ?? ('Item #' . $srcId),
+                                        'icon_id' => $itemsMap[$srcId]['icon_id'] ?? 0,
+                                        'qty'     => max(1, (int) ($res['source_qty'] ?? 1)),
+                                    ];
+                                }
 
                                 $fixedList = [];
                                 if (is_array($res['options'] ?? null)) {

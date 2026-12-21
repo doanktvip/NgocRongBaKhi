@@ -292,6 +292,11 @@ class AdminRecipeController extends Controller
                     'label'   => trim((string) ($res['label'] ?? '')),
                 ];
 
+                if (isset($res['source_item_id']) && is_numeric($res['source_item_id']) && (int) $res['source_item_id'] >= 0) {
+                    $resItem['source_item_id'] = (int) $res['source_item_id'];
+                    $resItem['source_qty']     = max(1, (int) ($res['source_qty'] ?? 1));
+                }
+
                 $cleanFixed = [];
                 foreach ((is_array($res['options'] ?? null) ? $res['options'] : []) as $op) {
                     if (!is_array($op) || !isset($op['id'])) {

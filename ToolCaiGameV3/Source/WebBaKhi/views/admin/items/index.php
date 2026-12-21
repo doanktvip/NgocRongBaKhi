@@ -218,7 +218,8 @@ $returnQuery = $currentListUrl !== '/admin/items' ? '?return_url=' . rawurlencod
                 <span id="detail-opt-status" class="text-muted" style="font-size: 0.76rem;"></span>
             </div>
             <div id="detail-options-list" class="stack stack--sm" style="margin-bottom: 10px;"></div>
-            <form id="detail-add-option-form" style="display: flex; gap: 6px; align-items: center;">
+            <form id="detail-add-option-form" method="POST" action="<?= e(url('/admin/items')) ?>" style="display: flex; gap: 6px; align-items: center;">
+                <?= \App\Core\Csrf::field() ?>
                 <select id="detail-opt-select" class="form-input" style="flex: 1; min-width: 0; padding: 5px 8px; font-size: 0.8rem;" required>
                     <?php foreach ($optionTemplates ?? [] as $tpl): ?>
                         <option value="<?= (int) $tpl['id'] ?>">#<?= (int) $tpl['id'] ?> &mdash; <?= e((string) $tpl['name']) ?></option>

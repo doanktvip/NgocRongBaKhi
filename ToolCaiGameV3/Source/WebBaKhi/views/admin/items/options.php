@@ -15,6 +15,12 @@ $queryArgs = array_filter([
     'type' => $type !== null ? (string) $type : null,
     'sort' => $sort !== 'id_asc' ? $sort : null,
 ], static fn ($v) => $v !== null);
+$pageNum = max(1, (int) \App\Core\Request::query('page', 1));
+$listQueryArgs = $queryArgs;
+if ($pageNum > 1) {
+    $listQueryArgs['page'] = (string) $pageNum;
+}
+$currentListUrl = '/admin/item-options' . (!empty($listQueryArgs) ? '?' . http_build_query($listQueryArgs) : '');
 $baseUrl = url('/admin/item-options' . (!empty($queryArgs) ? '?' . http_build_query($queryArgs) : ''));
 
 $highlightHash = static function (string $name): string {
@@ -124,6 +130,7 @@ $highlightHash = static function (string $name): string {
                                           data-confirm="Xóa chỉ số #<?= $optId ?> (<?= e($optName) ?>)?"
                                           style="margin: 0;">
                                         <?= \App\Core\Csrf::field() ?>
+                                        <input type="hidden" name="return_url" value="<?= e($currentListUrl) ?>">
                                         <button type="submit"
                                                 class="btn btn--danger opt-btn-sm"
                                                 <?= $itemCount > 0 ? 'disabled title="Đang có ' . $itemCount . ' vật phẩm sử dụng, không thể xóa"' : '' ?>>Xóa</button>
@@ -149,6 +156,7 @@ $highlightHash = static function (string $name): string {
         </div>
         <form method="POST" id="optTemplateForm" action="<?= e(url('/admin/item-options')) ?>" class="opt-modal__body">
             <?= \App\Core\Csrf::field() ?>
+            <input type="hidden" name="return_url" value="<?= e($currentListUrl) ?>">
             <div class="grid grid--2" style="gap: 12px;">
                 <div class="form-group">
                     <label class="form-label" for="opt-form-id">Option ID</label>

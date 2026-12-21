@@ -42,7 +42,7 @@ class ItemCrudController extends Controller
         $this->view('admin/items/index', [
             'title'          => 'Quản lý Vật phẩm',
             'styles'         => ['css/pages/admin-items.css'],
-            'scripts'        => ['js/pages/admin-items-options.js', 'js/pages/admin-items-preview.js', 'js/pages/admin-items.js'],
+            'scripts'        => ['js/pages/admin-item-options.js', 'js/pages/admin-items-preview.js', 'js/pages/admin-items.js'],
             'items'          => $data['items'],
             'itemOptionsMap' => $itemOptionsMap,
             'total'          => $data['total'],

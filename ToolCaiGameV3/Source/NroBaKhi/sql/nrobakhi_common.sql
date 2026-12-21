@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 21, 2026 lúc 09:22 AM
+-- Thời gian đã tạo: Th12 21, 2026 lúc 01:38 PM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -58,7 +58,7 @@ CREATE TABLE `account` (
 --
 
 INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`, `pin`, `pin_unlocked`, `pin_reset_token`) VALUES
-(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-21 08:05:15', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '::1', 1, 278100, -1, 6500000, 10000000, '1f4b87917dcd312c4ff11c5ed532d14ff046fcbc99f488143237ad36e117ba34|1798445115', 'f4bec7b7d58c7c188d32f0eff73aa00ef281ec39406baec696b08077ce02bcde', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
+(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-21 12:23:22', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '::1', 1, 278100, -1, 6500000, 10000000, '54945960550f5283e22046877e2d5c8296f863feffecd98852832bf8c3b32add|1798460602', '4f5c00cb8cf16be2d46b0f64e6499335377a08e26f3e62e319116bb866ddcb21', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
 (2, 'doan', 'pbkdf2$100000$7d38b8386cdf188c$ab03f682b3de60180a05d5a3a230f4896781e697710d4be21809ea7c7e454308', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-21 04:49:56', 0, 0, '2026-12-08 15:58:27', '2026-12-08 15:58:40', '::1', 0, 0, -1, 0, 0, 'f3f802ca834b753f3a0106161c2150bdecf697949b80dfe8c4ea27bb006efff4|1798433396', '4fb6569637217c1dddb2f0ac329950b6adb3cac9bff4ea4933caedee0a82ade3', NULL, NULL, 0, NULL);
 
 -- --------------------------------------------------------
@@ -1673,7 +1673,13 @@ INSERT INTO `combine_recipes` (`id`, `code`, `group_code`, `recipe_type`, `name`
 (1, 'nang_cap_bong_tai_c2', 'bong_tai', 'single', 'Nâng cấp Bông tai Porata Cấp 2', 'Ghép Bông tai Porata Cấp 1 với Mảnh vỡ bông tai để nâng lên Cấp 2.', '[21]', '[42,43,44,84]', -1, NULL, 1, 1, '2026-12-21 07:39:44'),
 (2, 'nang_cap_bong_tai_c3', 'bong_tai', 'single', 'Nâng cấp Bông tai Porata Cấp 3', 'Ghép Bông tai Porata Cấp 2 với Mảnh vỡ bông tai C3 để nâng lên Cấp 3.', '[21]', '[42,43,44,84]', -1, NULL, 2, 1, '2026-12-21 07:39:44'),
 (3, 'mo_chi_so_bong_tai_c2', 'bong_tai', 'random_option', 'Mở chỉ số Bông tai Porata Cấp 2', 'Quay ngẫu nhiên 1 dòng chỉ số cho Bông tai Porata Cấp 2.', '[21]', '[42,43,44,84]', -1, NULL, 3, 1, '2026-12-21 07:39:44'),
-(4, 'mo_chi_so_bong_tai_c3', 'bong_tai', 'random_option', 'Mở chỉ số Bông tai Porata Cấp 3', 'Quay ngẫu nhiên 1 dòng chỉ số theo cấu hình cho Bông tai Porata Cấp 3.', '[21]', '[42,43,44,84]', -1, NULL, 4, 1, '2026-12-21 07:39:44');
+(4, 'mo_chi_so_bong_tai_c3', 'bong_tai', 'random_option', 'Mở chỉ số Bông tai Porata Cấp 3', 'Quay ngẫu nhiên 1 dòng chỉ số theo cấu hình cho Bông tai Porata Cấp 3.', '[21]', '[42,43,44,84]', -1, NULL, 4, 1, '2026-12-21 07:39:44'),
+(5, 'pha_le_hoa_trang_bi', 'sao_pha_le', 'tiered', 'Pha lê hóa trang bị (Đục lỗ sao)', 'Đục lỗ sao pha lê cho trang bị (Áo, Quần, Găng, Giày, Rađa) từ ô 1 đến ô 9.', '[21]', '[5]', -1, NULL, 10, 1, '2026-12-21 11:34:29'),
+(6, 'cuong_hoa_lo_sao_pha_le', 'sao_pha_le', 'tiered', 'Cường hóa lỗ sao pha lê', 'Mở khóa khả năng ép sao cho lỗ thứ 8 và lỗ thứ 9. Yêu cầu trang bị có ít nhất 7 lỗ sao pha lê.', '[21]', '[5]', -1, '{\"min_star_slots\":7}', 11, 1, '2026-12-21 11:34:29'),
+(7, 'nang_cap_sao_pha_le', 'sao_pha_le', 'single', 'Nâng cấp Sao Pha Lê (Cấp 1 lên Cấp 2)', 'Nâng cấp bất kỳ màu nào trong 9 Sao Pha Lê Cấp 1 lên Cấp 2 cùng màu bằng Đá Hematite.', '[21]', '[5]', -1, NULL, 12, 1, '2026-12-21 11:34:29'),
+(8, 'danh_bong_sao_pha_le', 'sao_pha_le', 'single', 'Đánh bóng Sao Pha Lê (Cấp 2 lên Lấp lánh)', 'Ghép 2 viên Sao Pha Lê Cấp 2 cùng màu với 1 Đá mài để tạo thành 1 viên Sao Pha Lê Lấp lánh cùng màu.', '[21]', '[5]', -1, NULL, 13, 1, '2026-12-21 11:34:29'),
+(9, 'ep_sao_trang_bi', 'sao_pha_le', 'tiered', 'Ép sao trang bị', 'Ép tự do Sao Pha Lê Cấp 1, Cấp 2 hoặc Lấp lánh vào mọi ô từ 1 đến 9. Ô thứ 8 và ô thứ 9 bắt buộc phải cường hóa lỗ trước.', '[21]', '[5]', -1, NULL, 14, 1, '2026-12-21 11:34:29'),
+(10, 'tay_sao_trang_bi', 'sao_pha_le', 'tiered', 'Tẩy sao trang bị', 'Xóa toàn bộ sao pha lê đã ép về 0, giữ nguyên số lỗ đã đục và trạng thái cường hóa lỗ 8-9, không hoàn lại sao cũ.', '[21]', '[5]', -1, NULL, 15, 1, '2026-12-21 11:34:29');
 
 -- --------------------------------------------------------
 
@@ -1705,7 +1711,38 @@ INSERT INTO `combine_recipe_tiers` (`id`, `recipe_id`, `tier`, `label`, `gold_co
 (11, 1, 1, 'Cấp 1 → 2', 200000000, 1000, 50, 50.00, '[{\"item_id\":454,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata C1\"},{\"item_id\":933,\"qty\":9999,\"fail_qty\":99,\"note\":\"Mảnh vỡ bông tai\"}]', '[{\"item_id\":921,\"qty\":1,\"rate\":100,\"label\":\"Bông tai Porata cấp 2\",\"options\":[{\"id\":44,\"value\":2,\"mode\":\"fixed\"}]}]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Giữ nguyên Bông tai C1, trừ 99 Mảnh vỡ bông tai khi thất bại.\"}', NULL),
 (13, 4, 1, 'Mở chỉ số C3', 10000000, 0, 20, 50.00, '[{\"item_id\":1819,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata C3\"},{\"item_id\":934,\"qty\":99,\"fail_qty\":99,\"note\":\"Mảnh hồn bông tai\"},{\"item_id\":935,\"qty\":1,\"fail_qty\":1,\"note\":\"Đá xanh lam\"}]', '[{\"item_id\":1819,\"qty\":1,\"rate\":100,\"label\":\"Bông tai Porata cấp 3\",\"options\":[{\"id\":44,\"value\":3,\"mode\":\"fixed\"}],\"random_options\":{\"roll_count\":1,\"pool\":[{\"id\":1,\"min\":5,\"max\":10,\"weight\":1},{\"id\":2,\"min\":5,\"max\":10,\"weight\":1},{\"id\":3,\"min\":5,\"max\":10,\"weight\":1},{\"id\":8,\"min\":5,\"max\":15,\"weight\":1},{\"id\":10,\"min\":5,\"max\":15,\"weight\":1},{\"id\":14,\"min\":5,\"max\":10,\"weight\":1},{\"id\":15,\"min\":5,\"max\":10,\"weight\":1},{\"id\":21,\"min\":5,\"max\":15,\"weight\":1},{\"id\":22,\"min\":5,\"max\":15,\"weight\":1},{\"id\":25,\"min\":5,\"max\":15,\"weight\":1},{\"id\":31,\"min\":5,\"max\":10,\"weight\":1},{\"id\":50,\"min\":5,\"max\":25,\"weight\":1}]}}]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Mất 99 Mảnh hồn bông tai và 1 Đá xanh lam khi thất bại.\"}', '{\"param_min\":5,\"param_max\":15,\"upgrade_options\":[1,2,3,8,10,14,15,21,22,25,31,50]}'),
 (17, 3, 1, 'Mở chỉ số C2', 10000000, 0, 20, 50.00, '[{\"item_id\":921,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata C2\"},{\"item_id\":934,\"qty\":99,\"fail_qty\":99,\"note\":\"Mảnh hồn bông tai\"},{\"item_id\":935,\"qty\":1,\"fail_qty\":1,\"note\":\"Đá xanh lam\"}]', '[{\"item_id\":921,\"qty\":1,\"rate\":100,\"label\":\"Bông tai Porata cấp 2\",\"options\":[{\"id\":44,\"value\":2,\"mode\":\"fixed\"}],\"random_options\":{\"roll_count\":1,\"pool\":[{\"id\":1,\"min\":5,\"max\":10,\"weight\":1},{\"id\":2,\"min\":5,\"max\":10,\"weight\":1},{\"id\":3,\"min\":5,\"max\":10,\"weight\":1},{\"id\":8,\"min\":5,\"max\":15,\"weight\":1},{\"id\":10,\"min\":5,\"max\":15,\"weight\":1},{\"id\":14,\"min\":5,\"max\":10,\"weight\":1},{\"id\":15,\"min\":5,\"max\":10,\"weight\":1},{\"id\":21,\"min\":5,\"max\":15,\"weight\":1},{\"id\":22,\"min\":5,\"max\":15,\"weight\":1},{\"id\":25,\"min\":5,\"max\":15,\"weight\":1},{\"id\":31,\"min\":5,\"max\":10,\"weight\":1},{\"id\":50,\"min\":5,\"max\":25,\"weight\":1}]}}]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Mất 99 Mảnh hồn bông tai và 1 Đá xanh lam khi thất bại.\"}', '{\"param_min\":5,\"param_max\":15,\"upgrade_options\":[1,2,3,8,10,14,15,21,22,25,31,50]}'),
-(18, 2, 1, 'Cấp 2 → 3', 200000000, 1000, 50, 50.00, '[{\"item_id\":921,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata C2\"},{\"item_id\":1820,\"qty\":19999,\"fail_qty\":199,\"note\":\"Mảnh vỡ bông tai C3\"}]', '[{\"item_id\":1819,\"qty\":1,\"rate\":100,\"label\":\"Bông tai Porata cấp 3\",\"options\":[{\"id\":44,\"value\":3,\"mode\":\"fixed\"}]}]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Giữ nguyên Bông tai C2, trừ 199 Mảnh vỡ bông tai C3 khi thất bại.\"}', NULL);
+(18, 2, 1, 'Cấp 2 → 3', 200000000, 1000, 50, 50.00, '[{\"item_id\":921,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata C2\"},{\"item_id\":1820,\"qty\":19999,\"fail_qty\":199,\"note\":\"Mảnh vỡ bông tai C3\"}]', '[{\"item_id\":1819,\"qty\":1,\"rate\":100,\"label\":\"Bông tai Porata cấp 3\",\"options\":[{\"id\":44,\"value\":3,\"mode\":\"fixed\"}]}]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Giữ nguyên Bông tai C2, trừ 199 Mảnh vỡ bông tai C3 khi thất bại.\"}', NULL),
+(86, 5, 1, 'Ô sao 1', 5000000, 1, 0, 50.00, '[{\"group\":\"trang_bi\",\"label\":\"Trang bị (Áo, Quần, Găng, Giày, Rađa)\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên khi thất bại\"}]', '[]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Thất bại mất vàng và ngọc, giữ nguyên trang bị và số lỗ đã đục\"}', NULL),
+(87, 5, 2, 'Ô sao 2', 10000000, 2, 0, 20.00, '[{\"group\":\"trang_bi\",\"label\":\"Trang bị (Áo, Quần, Găng, Giày, Rađa)\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên khi thất bại\"}]', '[]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Thất bại mất vàng và ngọc, giữ nguyên trang bị và số lỗ đã đục\"}', NULL),
+(88, 5, 3, 'Ô sao 3', 20000000, 3, 0, 10.00, '[{\"group\":\"trang_bi\",\"label\":\"Trang bị (Áo, Quần, Găng, Giày, Rađa)\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên khi thất bại\"}]', '[]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Thất bại mất vàng và ngọc, giữ nguyên trang bị và số lỗ đã đục\"}', NULL),
+(89, 5, 4, 'Ô sao 4', 40000000, 4, 0, 5.00, '[{\"group\":\"trang_bi\",\"label\":\"Trang bị (Áo, Quần, Găng, Giày, Rađa)\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên khi thất bại\"}]', '[]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Thất bại mất vàng và ngọc, giữ nguyên trang bị và số lỗ đã đục\"}', NULL),
+(90, 5, 5, 'Ô sao 5', 60000000, 5, 0, 2.00, '[{\"group\":\"trang_bi\",\"label\":\"Trang bị (Áo, Quần, Găng, Giày, Rađa)\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên khi thất bại\"}]', '[]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Thất bại mất vàng và ngọc, giữ nguyên trang bị và số lỗ đã đục\"}', NULL),
+(91, 5, 6, 'Ô sao 6', 90000000, 6, 0, 1.00, '[{\"group\":\"trang_bi\",\"label\":\"Trang bị (Áo, Quần, Găng, Giày, Rađa)\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên khi thất bại\"}]', '[]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Thất bại mất vàng và ngọc, giữ nguyên trang bị và số lỗ đã đục\"}', NULL),
+(92, 5, 7, 'Ô sao 7', 120000000, 7, 0, 1.00, '[{\"group\":\"trang_bi\",\"label\":\"Trang bị (Áo, Quần, Găng, Giày, Rađa)\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên khi thất bại\"}]', '[]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Thất bại mất vàng và ngọc, giữ nguyên trang bị và số lỗ đã đục\"}', NULL),
+(93, 5, 8, 'Ô sao 8', 200000000, 8, 0, 0.50, '[{\"group\":\"trang_bi\",\"label\":\"Trang bị (Áo, Quần, Găng, Giày, Rađa)\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên khi thất bại\"}]', '[]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Thất bại mất vàng và ngọc, giữ nguyên trang bị và số lỗ đã đục\"}', NULL),
+(94, 5, 9, 'Ô sao 9', 300000000, 9, 0, 0.30, '[{\"group\":\"trang_bi\",\"label\":\"Trang bị (Áo, Quần, Găng, Giày, Rađa)\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên khi thất bại\"}]', '[]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Thất bại mất vàng và ngọc, giữ nguyên trang bị và số lỗ đã đục\"}', NULL),
+(135, 7, 1, 'Cấp 1 lên Cấp 2', 100000000, 100, 10, 20.00, '[{\"group\":\"sao_pha_le_c1\",\"label\":\"Sao Pha Lê Cấp 1 (1 trong 9 màu)\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên khi thất bại\"},{\"item_id\":1439,\"qty\":1,\"fail_qty\":1,\"note\":\"Đá mài\"}]', '[{\"item_id\":1416,\"qty\":1,\"rate\":100,\"label\":\"Sao pha lê đỏ cấp 2\",\"source_item_id\":441,\"source_qty\":1,\"options\":[{\"id\":8,\"value\":7,\"mode\":\"fixed\"}]},{\"item_id\":1417,\"qty\":1,\"rate\":100,\"label\":\"Sao pha lê lam cấp 2\",\"source_item_id\":442,\"source_qty\":1,\"options\":[{\"id\":10,\"value\":7,\"mode\":\"fixed\"}]},{\"item_id\":1418,\"qty\":1,\"rate\":100,\"label\":\"Sao pha lê hồng cấp 2\",\"source_item_id\":443,\"source_qty\":1,\"options\":[{\"id\":25,\"value\":6,\"mode\":\"fixed\"}]},{\"item_id\":1419,\"qty\":1,\"rate\":100,\"label\":\"Sao pha lê tím cấp 2\",\"source_item_id\":444,\"source_qty\":1,\"options\":[{\"id\":14,\"value\":5,\"mode\":\"fixed\"}]},{\"item_id\":1420,\"qty\":1,\"rate\":100,\"label\":\"Sao pha lê cam cấp 2\",\"source_item_id\":445,\"source_qty\":1,\"options\":[{\"id\":1,\"value\":5,\"mode\":\"fixed\"}]},{\"item_id\":1421,\"qty\":1,\"rate\":100,\"label\":\"Sao pha lê vàng cấp 2\",\"source_item_id\":446,\"source_qty\":1,\"options\":[{\"id\":54,\"value\":8,\"mode\":\"fixed\"}]},{\"item_id\":1422,\"qty\":1,\"rate\":100,\"label\":\"Sao pha lê lục cấp 2\",\"source_item_id\":447,\"source_qty\":1,\"options\":[{\"id\":50,\"value\":8,\"mode\":\"fixed\"}]},{\"item_id\":1827,\"qty\":1,\"rate\":100,\"label\":\"Sao pha lê đen cấp 2\",\"source_item_id\":964,\"source_qty\":1,\"options\":[{\"id\":15,\"value\":3,\"mode\":\"fixed\"}]},{\"item_id\":1826,\"qty\":1,\"rate\":100,\"label\":\"Sao pha lê trắng cấp 2\",\"source_item_id\":965,\"source_qty\":1,\"options\":[{\"id\":2,\"value\":2,\"mode\":\"fixed\"}]}]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Thất bại mất 1 Đá mài, vàng và ngọc; giữ nguyên Sao Pha Lê Cấp 1\"}', NULL),
+(136, 8, 1, 'Cấp 2 lên Lấp lánh', 200000000, 200, 20, 10.00, '[{\"group\":\"sao_pha_le_c2\",\"label\":\"Sao Pha Lê Cấp 2 cùng màu\",\"qty\":2,\"fail_qty\":0,\"note\":\"Cần 2 viên cùng màu\"},{\"item_id\":1439,\"qty\":1,\"fail_qty\":1,\"note\":\"Đá mài\"}]', '[{\"item_id\":1426,\"qty\":1,\"rate\":100,\"label\":\"Sao pha lê đỏ lấp lánh\",\"source_item_id\":1416,\"source_qty\":2,\"options\":[{\"id\":8,\"value\":9,\"mode\":\"fixed\"}]},{\"item_id\":1427,\"qty\":1,\"rate\":100,\"label\":\"Sao pha lê lam lấp lánh\",\"source_item_id\":1417,\"source_qty\":2,\"options\":[{\"id\":10,\"value\":9,\"mode\":\"fixed\"}]},{\"item_id\":1428,\"qty\":1,\"rate\":100,\"label\":\"Sao pha lê hồng lấp lánh\",\"source_item_id\":1418,\"source_qty\":2,\"options\":[{\"id\":25,\"value\":8,\"mode\":\"fixed\"}]},{\"item_id\":1429,\"qty\":1,\"rate\":100,\"label\":\"Sao pha lê tím lấp lánh\",\"source_item_id\":1419,\"source_qty\":2,\"options\":[{\"id\":14,\"value\":7,\"mode\":\"fixed\"}]},{\"item_id\":1430,\"qty\":1,\"rate\":100,\"label\":\"Sao pha lê cam lấp lánh\",\"source_item_id\":1420,\"source_qty\":2,\"options\":[{\"id\":1,\"value\":7,\"mode\":\"fixed\"}]},{\"item_id\":1431,\"qty\":1,\"rate\":100,\"label\":\"Sao pha lê vàng lấp lánh\",\"source_item_id\":1421,\"source_qty\":2,\"options\":[{\"id\":54,\"value\":10,\"mode\":\"fixed\"}]},{\"item_id\":1432,\"qty\":1,\"rate\":100,\"label\":\"Sao pha lê lục lấp lánh\",\"source_item_id\":1422,\"source_qty\":2,\"options\":[{\"id\":50,\"value\":10,\"mode\":\"fixed\"}]},{\"item_id\":1433,\"qty\":1,\"rate\":100,\"label\":\"Sao pha lê đen lấp lánh\",\"source_item_id\":1827,\"source_qty\":2,\"options\":[{\"id\":15,\"value\":4,\"mode\":\"fixed\"}]},{\"item_id\":1434,\"qty\":1,\"rate\":100,\"label\":\"Sao pha lê trắng lấp lánh\",\"source_item_id\":1826,\"source_qty\":2,\"options\":[{\"id\":2,\"value\":3,\"mode\":\"fixed\"}]}]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Thất bại mất 1 Đá mài, vàng và ngọc; giữ nguyên Sao Pha Lê Cấp 2\"}', NULL),
+(137, 6, 1, 'Cường hóa lỗ 8', 500000000, 500, 50, 30.00, '[{\"group\":\"trang_bi_7_lo\",\"label\":\"Trang bị có từ 7 lỗ sao trở lên\",\"qty\":1,\"fail_qty\":0,\"note\":\"Yêu cầu tối thiểu 7 lỗ\"},{\"item_id\":1423,\"qty\":1,\"fail_qty\":1,\"note\":\"Đá Hematite\"},{\"item_id\":1438,\"qty\":1,\"fail_qty\":1,\"note\":\"Dùi đục\"}]', '[]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Thất bại mất 1 Đá Hematite, 1 Dùi đục và vàng\"}', NULL),
+(138, 6, 2, 'Cường hóa lỗ 9', 500000000, 500, 50, 50.00, '[{\"group\":\"trang_bi_8_lo\",\"label\":\"Trang bị đã cường hóa lỗ 8\",\"qty\":1,\"fail_qty\":0,\"note\":\"Yêu cầu đã cường hóa lỗ 8\"},{\"item_id\":1423,\"qty\":1,\"fail_qty\":1,\"note\":\"Đá Hematite\"},{\"item_id\":1438,\"qty\":1,\"fail_qty\":1,\"note\":\"Dùi đục\"}]', '[]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Thất bại mất 1 Đá Hematite, 1 Dùi đục và vàng, ngọc, hồng ngọc\"}', NULL),
+(139, 9, 1, 'Ép ô sao 1', 0, 0, 10, 100.00, '[{\"group\":\"trang_bi_co_lo\",\"label\":\"Trang bị có lỗ sao trống\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"},{\"group\":\"sao_pha_le_all\",\"label\":\"Sao Pha Lê (Cấp 1, Cấp 2 hoặc Lấp lánh)\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"}]', '[]', NULL, NULL),
+(140, 9, 2, 'Ép ô sao 2', 0, 0, 20, 100.00, '[{\"group\":\"trang_bi_co_lo\",\"label\":\"Trang bị có lỗ sao trống\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"},{\"group\":\"sao_pha_le_all\",\"label\":\"Sao Pha Lê (Cấp 1, Cấp 2 hoặc Lấp lánh)\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"}]', '[]', NULL, NULL),
+(141, 9, 3, 'Ép ô sao 3', 0, 0, 30, 100.00, '[{\"group\":\"trang_bi_co_lo\",\"label\":\"Trang bị có lỗ sao trống\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"},{\"group\":\"sao_pha_le_all\",\"label\":\"Sao Pha Lê (Cấp 1, Cấp 2 hoặc Lấp lánh)\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"}]', '[]', NULL, NULL),
+(142, 9, 4, 'Ép ô sao 4', 0, 0, 40, 100.00, '[{\"group\":\"trang_bi_co_lo\",\"label\":\"Trang bị có lỗ sao trống\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"},{\"group\":\"sao_pha_le_all\",\"label\":\"Sao Pha Lê (Cấp 1, Cấp 2 hoặc Lấp lánh)\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"}]', '[]', NULL, NULL),
+(143, 9, 5, 'Ép ô sao 5', 0, 0, 50, 100.00, '[{\"group\":\"trang_bi_co_lo\",\"label\":\"Trang bị có lỗ sao trống\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"},{\"group\":\"sao_pha_le_all\",\"label\":\"Sao Pha Lê (Cấp 1, Cấp 2 hoặc Lấp lánh)\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"}]', '[]', NULL, NULL),
+(144, 9, 6, 'Ép ô sao 6', 0, 0, 60, 100.00, '[{\"group\":\"trang_bi_co_lo\",\"label\":\"Trang bị có lỗ sao trống\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"},{\"group\":\"sao_pha_le_all\",\"label\":\"Sao Pha Lê (Cấp 1, Cấp 2 hoặc Lấp lánh)\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"}]', '[]', NULL, NULL),
+(145, 9, 7, 'Ép ô sao 7', 0, 0, 70, 100.00, '[{\"group\":\"trang_bi_co_lo\",\"label\":\"Trang bị có lỗ sao trống\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"},{\"group\":\"sao_pha_le_all\",\"label\":\"Sao Pha Lê (Cấp 1, Cấp 2 hoặc Lấp lánh)\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"}]', '[]', NULL, NULL),
+(146, 9, 8, 'Ép ô sao 8', 0, 0, 80, 100.00, '[{\"group\":\"trang_bi_co_lo\",\"label\":\"Trang bị đã cường hóa lỗ 8\",\"qty\":1,\"fail_qty\":0,\"note\":\"Bắt buộc cường hóa lỗ 8 trước\"},{\"group\":\"sao_pha_le_all\",\"label\":\"Sao Pha Lê (Cấp 1, Cấp 2 hoặc Lấp lánh)\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"}]', '[]', NULL, NULL),
+(147, 9, 9, 'Ép ô sao 9', 0, 0, 90, 100.00, '[{\"group\":\"trang_bi_co_lo\",\"label\":\"Trang bị đã cường hóa lỗ 9\",\"qty\":1,\"fail_qty\":0,\"note\":\"Bắt buộc cường hóa lỗ 9 trước\"},{\"group\":\"sao_pha_le_all\",\"label\":\"Sao Pha Lê (Cấp 1, Cấp 2 hoặc Lấp lánh)\",\"qty\":1,\"fail_qty\":0,\"note\":\"\"}]', '[]', NULL, NULL),
+(148, 10, 1, 'Đang ép 1 sao', 100000000, 1000, 100, 100.00, '[{\"group\":\"trang_bi_da_ep_sao\",\"label\":\"Trang bị đang ép 1 sao\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên lỗ và cường hóa lỗ 8-9, không hoàn sao cũ\"}]', '[]', NULL, NULL),
+(149, 10, 2, 'Đang ép 2 sao', 200000000, 2000, 200, 100.00, '[{\"group\":\"trang_bi_da_ep_sao\",\"label\":\"Trang bị đang ép 2 sao\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên lỗ và cường hóa lỗ 8-9, không hoàn sao cũ\"}]', '[]', NULL, NULL),
+(150, 10, 3, 'Đang ép 3 sao', 300000000, 3000, 300, 100.00, '[{\"group\":\"trang_bi_da_ep_sao\",\"label\":\"Trang bị đang ép 3 sao\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên lỗ và cường hóa lỗ 8-9, không hoàn sao cũ\"}]', '[]', NULL, NULL),
+(151, 10, 4, 'Đang ép 4 sao', 400000000, 4000, 400, 100.00, '[{\"group\":\"trang_bi_da_ep_sao\",\"label\":\"Trang bị đang ép 4 sao\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên lỗ và cường hóa lỗ 8-9, không hoàn sao cũ\"}]', '[]', NULL, NULL),
+(152, 10, 5, 'Đang ép 5 sao', 500000000, 5000, 500, 100.00, '[{\"group\":\"trang_bi_da_ep_sao\",\"label\":\"Trang bị đang ép 5 sao\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên lỗ và cường hóa lỗ 8-9, không hoàn sao cũ\"}]', '[]', NULL, NULL),
+(153, 10, 6, 'Đang ép 6 sao', 600000000, 6000, 600, 100.00, '[{\"group\":\"trang_bi_da_ep_sao\",\"label\":\"Trang bị đang ép 6 sao\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên lỗ và cường hóa lỗ 8-9, không hoàn sao cũ\"}]', '[]', NULL, NULL),
+(154, 10, 7, 'Đang ép 7 sao', 700000000, 7000, 700, 100.00, '[{\"group\":\"trang_bi_da_ep_sao\",\"label\":\"Trang bị đang ép 7 sao\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên lỗ và cường hóa lỗ 8-9, không hoàn sao cũ\"}]', '[]', NULL, NULL),
+(155, 10, 8, 'Đang ép 8 sao', 800000000, 8000, 800, 100.00, '[{\"group\":\"trang_bi_da_ep_sao\",\"label\":\"Trang bị đang ép 8 sao\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên lỗ và cường hóa lỗ 8-9, không hoàn sao cũ\"}]', '[]', NULL, NULL),
+(156, 10, 9, 'Đang ép 9 sao', 900000000, 9000, 900, 100.00, '[{\"group\":\"trang_bi_da_ep_sao\",\"label\":\"Trang bị đang ép 9 sao\",\"qty\":1,\"fail_qty\":0,\"note\":\"Giữ nguyên lỗ và cường hóa lỗ 8-9, không hoàn sao cũ\"}]', '[]', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -2064,7 +2101,8 @@ CREATE TABLE `guides` (
 --
 
 INSERT INTO `guides` (`id`, `category_id`, `slug`, `title`, `summary`, `keywords`, `search_text`, `meta_json`, `sections_json`, `schema_version`, `is_pinned`, `status`, `is_active`, `sort_order`, `updated_by`, `created_at`, `updated_at`) VALUES
-(1, 2, 'lam-bong-tai-porata', 'Hướng dẫn làm và nâng cấp Bông Tai Porata C1 → C3', 'Tổng hợp công thức, nguyên liệu, chi phí và tỷ lệ nâng cấp và mở chỉ số Bông tai Porata cấp 2, cấp 3.', 'bong tai, porata, c2, c3, manh vo, manh hon, da xanh lam, ba hat mit', 'huong dan lam va nang cap bong tai porata c1 c3 tong hop cong thuc nguyen lieu chi phi va ty le nang cap va mo chi so bong tai porata cap 2 cap 3 bong tai porata c2 c3 manh vo manh hon da xanh lam ba hat mit', '{}', '[{\"type\":\"callout\",\"tone\":\"info\",\"title\":\"Đồng bộ trực tiếp với Game\",\"text\":\"Mọi con số chi phí, nguyên liệu và tỷ lệ dưới đây được nạp sống trực tiếp từ máy chủ game.\"},{\"type\":\"steps\",\"title\":\"Quy trình nâng cấp nhanh\",\"items\":[\"Kiếm Bông tai Porata Cấp 1 và thu thập Mảnh vỡ bông tai.\",\"Gặp Bà Hạt Mít tại các Vách núi hoặc Siêu thị, chọn chức năng Nâng cấp Bông tai Porata để lên Cấp 2 và Cấp 3.\",\"Dùng Mảnh hồn bông tai và Đá xanh lam để mở chỉ số: 2 dòng chỉ số hoàn toàn độc lập.\"]},{\"type\":\"recipe_ref\",\"title\":\"1. Nâng cấp Bông tai Porata Cấp 2\",\"recipe_code\":\"nang_cap_bong_tai_c2\"},{\"type\":\"recipe_ref\",\"title\":\"2. Mở chỉ số Bông tai Porata Cấp 2\",\"recipe_code\":\"mo_chi_so_bong_tai_c2\"},{\"type\":\"recipe_ref\",\"title\":\"3. Nâng cấp Bông tai Porata Cấp 3\",\"recipe_code\":\"nang_cap_bong_tai_c3\"},{\"type\":\"recipe_ref\",\"title\":\"4. Mở chỉ số Bông tai Porata Cấp 3\",\"recipe_code\":\"mo_chi_so_bong_tai_c3\"},{\"type\":\"callout\",\"tone\":\"warn\",\"title\":\"Lưu ý khi mở chỉ số\",\"text\":\"Mỗi lần mở chỉ số sẽ xóa dòng chỉ số ngẫu nhiên cũ trên bông tai và thay bằng chỉ số mới nếu thành công.\"}]', 1, 1, 'published', 1, 1, 1, '2026-12-21 06:13:19', '2026-12-21 08:19:50');
+(1, 2, 'lam-bong-tai-porata', 'Hướng dẫn làm và nâng cấp Bông Tai Porata C1 → C3', 'Tổng hợp công thức, nguyên liệu, chi phí và tỷ lệ nâng cấp và mở chỉ số Bông tai Porata cấp 2, cấp 3.', 'bong tai, porata, c2, c3, manh vo, manh hon, da xanh lam, ba hat mit', 'huong dan lam va nang cap bong tai porata c1 c3 tong hop cong thuc nguyen lieu chi phi va ty le nang cap va mo chi so bong tai porata cap 2 cap 3 bong tai porata c2 c3 manh vo manh hon da xanh lam ba hat mit', '{}', '[{\"type\":\"callout\",\"tone\":\"info\",\"title\":\"Đồng bộ trực tiếp với Game\",\"text\":\"Mọi con số chi phí, nguyên liệu và tỷ lệ dưới đây được nạp sống trực tiếp từ máy chủ game.\"},{\"type\":\"steps\",\"title\":\"Quy trình nâng cấp nhanh\",\"items\":[\"Kiếm Bông tai Porata Cấp 1 và thu thập Mảnh vỡ bông tai.\",\"Gặp Bà Hạt Mít tại các Vách núi hoặc Siêu thị, chọn chức năng Nâng cấp Bông tai Porata để lên Cấp 2 và Cấp 3.\",\"Dùng Mảnh hồn bông tai và Đá xanh lam để mở chỉ số: 2 dòng chỉ số hoàn toàn độc lập.\"]},{\"type\":\"recipe_ref\",\"title\":\"1. Nâng cấp Bông tai Porata Cấp 2\",\"recipe_code\":\"nang_cap_bong_tai_c2\"},{\"type\":\"recipe_ref\",\"title\":\"2. Mở chỉ số Bông tai Porata Cấp 2\",\"recipe_code\":\"mo_chi_so_bong_tai_c2\"},{\"type\":\"recipe_ref\",\"title\":\"3. Nâng cấp Bông tai Porata Cấp 3\",\"recipe_code\":\"nang_cap_bong_tai_c3\"},{\"type\":\"recipe_ref\",\"title\":\"4. Mở chỉ số Bông tai Porata Cấp 3\",\"recipe_code\":\"mo_chi_so_bong_tai_c3\"},{\"type\":\"callout\",\"tone\":\"warn\",\"title\":\"Lưu ý khi mở chỉ số\",\"text\":\"Mỗi lần mở chỉ số sẽ xóa dòng chỉ số ngẫu nhiên cũ trên bông tai và thay bằng chỉ số mới nếu thành công.\"}]', 1, 1, 'published', 1, 1, 1, '2026-12-21 06:13:19', '2026-12-21 08:19:50'),
+(2, 2, 'huong-dan-sao-pha-le', 'Hướng dẫn Sao Pha Lê (Đục lỗ, Nâng cấp, Ép và Tẩy sao)', 'Tổng hợp đầy đủ 9 màu Sao Pha Lê (Cấp 1, Cấp 2, Lấp lánh) cùng công thức đục lỗ, cường hóa lỗ 8-9, nâng cấp, đánh bóng, ép sao và tẩy sao đồng bộ trực tiếp với máy chủ game.', 'sao pha le, pha le hoa, duc lo, cuong hoa lo, danh bong, nang cap sao, ep sao, tay sao, hematite, dui duc, da mai, ba hat mit', 'huong dan sao pha le duc lo nang cap ep va tay sao tong hop day du 9 mau sao pha le cap 1 cap 2 lap lanh cung cong thuc duc lo cuong hoa lo 8 9 nang cap danh bong ep sao va tay sao dong bo truc tiep voi may chu game hematite dui duc da mai ba hat mit dao kame', NULL, '[{\"type\":\"callout\",\"tone\":\"info\",\"title\":\"Quy tắc ép sao và tẩy sao\",\"text\":\"Bạn có thể ép thoải mái Sao Pha Lê Cấp 1, Cấp 2 hoặc Lấp lánh vào mọi ô từ 1 đến 9. Riêng ô thứ 8 và ô thứ 9 bắt buộc phải cường hóa lỗ trước. Khi Tẩy sao, toàn bộ sao đã ép bị xóa về 0 (không hoàn lại sao cũ), số lỗ đã đục và trạng thái cường hóa lỗ 8-9 được giữ nguyên, chỉ số gốc của trang bị không bị ảnh hưởng. Phí tẩy sao tăng dần theo số sao đang ép.\"},{\"type\":\"table\",\"title\":\"Bảng chuẩn 9 màu Sao Pha Lê (Cấp 1, Cấp 2 và Lấp lánh)\",\"headers\":[\"Màu sao\",\"Chỉ số\",\"Cấp 1\",\"Cấp 2\",\"Lấp lánh\"],\"rows\":[[\"Đỏ (441 / 1416 / 1426)\",\"HP\",\"+5%\",\"+7%\",\"+9%\"],[\"Lam (442 / 1417 / 1427)\",\"KI\",\"+5%\",\"+7%\",\"+9%\"],[\"Hồng (443 / 1418 / 1428)\",\"Phản sát thương\",\"+4%\",\"+6%\",\"+8%\"],[\"Tím (444 / 1419 / 1429)\",\"Giáp\",\"+3%\",\"+5%\",\"+7%\"],[\"Cam (445 / 1420 / 1430)\",\"Sức đánh\",\"+3%\",\"+5%\",\"+7%\"],[\"Vàng (446 / 1421 / 1431)\",\"Vàng từ quái\",\"+5%\",\"+8%\",\"+10%\"],[\"Lục (447 / 1422 / 1432)\",\"Tiềm năng, sức mạnh\",\"+5%\",\"+8%\",\"+10%\"],[\"Đen (964 / 1827 / 1433)\",\"Né đòn\",\"+2%\",\"+3%\",\"+4%\"],[\"Trắng (965 / 1826 / 1434)\",\"Chí mạng\",\"+1%\",\"+2%\",\"+3%\"]]},{\"type\":\"recipe_ref\",\"title\":\"1. Pha lê hóa trang bị (Đục lỗ sao 1 đến 9)\",\"recipe_code\":\"pha_le_hoa_trang_bi\"},{\"type\":\"recipe_ref\",\"title\":\"2. Cường hóa lỗ sao pha lê (Lỗ 8 và 9)\",\"recipe_code\":\"cuong_hoa_lo_sao_pha_le\"},{\"type\":\"recipe_ref\",\"title\":\"3. Nâng cấp Sao Pha Lê (Cấp 1 lên Cấp 2)\",\"recipe_code\":\"nang_cap_sao_pha_le\"},{\"type\":\"recipe_ref\",\"title\":\"4. Đánh bóng Sao Pha Lê (Cấp 2 lên Lấp lánh)\",\"recipe_code\":\"danh_bong_sao_pha_le\"},{\"type\":\"recipe_ref\",\"title\":\"5. Ép sao trang bị\",\"recipe_code\":\"ep_sao_trang_bi\"},{\"type\":\"recipe_ref\",\"title\":\"6. Tẩy sao trang bị\",\"recipe_code\":\"tay_sao_trang_bi\"}]', 1, 1, 'published', 1, 2, NULL, '2026-12-21 11:34:29', '2026-12-21 11:34:29');
 
 -- --------------------------------------------------------
 
@@ -7428,7 +7466,34 @@ INSERT INTO `item_template_option` (`id`, `item_id`, `option_id`, `param`) VALUE
 (1939, 799, 102, 0),
 (1940, 1522, 102, 0),
 (1941, 1691, 102, 0),
-(1942, 1692, 102, 0);
+(1942, 1692, 102, 0),
+(1947, 441, 8, 5),
+(1948, 442, 10, 5),
+(1949, 445, 1, 3),
+(1950, 964, 15, 2),
+(1951, 965, 2, 1),
+(1952, 444, 14, 3),
+(1953, 443, 25, 4),
+(1954, 447, 50, 5),
+(1955, 446, 54, 5),
+(1956, 1416, 8, 7),
+(1957, 1417, 10, 7),
+(1958, 1420, 1, 5),
+(1959, 1827, 15, 3),
+(1960, 1826, 2, 2),
+(1961, 1419, 14, 5),
+(1962, 1418, 25, 6),
+(1963, 1422, 50, 8),
+(1964, 1421, 54, 8),
+(1965, 1426, 8, 9),
+(1966, 1427, 10, 9),
+(1967, 1430, 1, 7),
+(1968, 1433, 15, 4),
+(1969, 1434, 2, 3),
+(1970, 1429, 14, 7),
+(1971, 1428, 25, 8),
+(1972, 1432, 50, 10),
+(1973, 1431, 54, 10);
 
 -- --------------------------------------------------------
 
@@ -11748,13 +11813,13 @@ ALTER TABLE `caption`
 -- AUTO_INCREMENT cho bảng `combine_recipes`
 --
 ALTER TABLE `combine_recipes`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT cho bảng `combine_recipe_tiers`
 --
 ALTER TABLE `combine_recipe_tiers`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=157;
 
 --
 -- AUTO_INCREMENT cho bảng `comments`
@@ -11778,7 +11843,7 @@ ALTER TABLE `giftcode`
 -- AUTO_INCREMENT cho bảng `guides`
 --
 ALTER TABLE `guides`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT cho bảng `guide_categories`
@@ -11808,7 +11873,7 @@ ALTER TABLE `item_shop`
 -- AUTO_INCREMENT cho bảng `item_template_option`
 --
 ALTER TABLE `item_template_option`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1943;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1974;
 
 --
 -- AUTO_INCREMENT cho bảng `mob_drop_template`

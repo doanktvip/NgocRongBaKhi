@@ -96,7 +96,96 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                 <?php endif; ?>
 
                                 <?php if (count($tiers) === 1): ?>
-                                    <?php $t = $tiers[0]; ?>
+                                    <?php
+                                    $t = $tiers[0];
+                                    $hasPairedResults = false;
+                                    foreach ($t['results'] ?? [] as $resCheck) {
+                                        if (!empty($resCheck['source_item'])) {
+                                            $hasPairedResults = true;
+                                            break;
+                                        }
+                                    }
+                                    ?>
+                                    <?php if ($hasPairedResults): ?>
+                                        <div class="guide-pair-summary">
+                                            <div class="guide-costs">
+                                                <?php if ((int) ($t['gold_cost'] ?? 0) > 0): ?>
+                                                    <div class="guide-cost-pill">Vàng: <strong class="tabular"><?= $fmtNum((int) $t['gold_cost']) ?></strong></div>
+                                                <?php endif; ?>
+                                                <?php if ((int) ($t['gem_cost'] ?? 0) > 0): ?>
+                                                    <div class="guide-cost-pill">Ngọc xanh: <strong class="tabular"><?= $fmtNum((int) $t['gem_cost']) ?></strong></div>
+                                                <?php endif; ?>
+                                                <?php if ((int) ($t['ruby_cost'] ?? 0) > 0): ?>
+                                                    <div class="guide-cost-pill">Hồng ngọc: <strong class="tabular"><?= $fmtNum((int) $t['ruby_cost']) ?></strong></div>
+                                                <?php endif; ?>
+                                                <?php foreach ($t['materials'] ?? [] as $m): ?>
+                                                    <?php if (empty($m['group'])): ?>
+                                                        <div class="guide-cost-pill guide-cost-pill--mat">
+                                                            <?php if (!empty($m['icon_id'])): ?>
+                                                                <img src="<?= e(url('/giftcode/icon/' . (int) $m['icon_id'])) ?>" alt="" width="20" height="20" class="guide-mat-icon">
+                                                            <?php endif; ?>
+                                                            <span><strong><?= e((string) ($m['item_name'] ?? '')) ?></strong> <span class="tabular">&times;<?= $fmtNum((int) ($m['qty'] ?? 0)) ?></span></span>
+                                                            <?php if ((int) ($m['fail_qty'] ?? 0) > 0): ?>
+                                                                <span class="guide-mat-fail tabular">Thất bại -<?= $fmtNum((int) $m['fail_qty']) ?></span>
+                                                            <?php endif; ?>
+                                                        </div>
+                                                    <?php endif; ?>
+                                                <?php endforeach; ?>
+                                            </div>
+                                            <?php if (!empty($t['fail_penalty']['note'])): ?>
+                                                <p class="guide-fail-note"><?= e((string) $t['fail_penalty']['note']) ?></p>
+                                            <?php endif; ?>
+                                        </div>
+
+                                        <div class="guide-pair-list">
+                                            <?php foreach ($t['results'] ?? [] as $res): ?>
+                                                <?php $src = is_array($res['source_item'] ?? null) ? $res['source_item'] : null; ?>
+                                                <div class="guide-pair-row">
+                                                    <div class="guide-pair-side guide-pair-side--from">
+                                                        <?php if ($src !== null): ?>
+                                                            <?php if (!empty($src['icon_id'])): ?>
+                                                                <img src="<?= e(url('/giftcode/icon/' . (int) $src['icon_id'])) ?>" alt="" width="34" height="34" class="guide-mat-icon">
+                                                            <?php endif; ?>
+                                                            <div class="guide-pair-info">
+                                                                <strong><?= e((string) $src['name']) ?></strong>
+                                                                <span class="guide-pair-qty tabular">&times;<?= $fmtNum((int) $src['qty']) ?></span>
+                                                            </div>
+                                                        <?php else: ?>
+                                                            <span class="u-muted">—</span>
+                                                        <?php endif; ?>
+                                                    </div>
+
+                                                    <div class="guide-pair-arrow" aria-hidden="true">&rarr;</div>
+
+                                                    <div class="guide-pair-side guide-pair-side--to">
+                                                        <?php if (!empty($res['icon_id'])): ?>
+                                                            <img src="<?= e(url('/giftcode/icon/' . (int) $res['icon_id'])) ?>" alt="" width="34" height="34" class="guide-mat-icon">
+                                                        <?php endif; ?>
+                                                        <div class="guide-pair-info">
+                                                            <strong><?= e((string) ($res['item_name'] ?? ('Item #' . (int) ($res['item_id'] ?? 0)))) ?></strong>
+                                                            <?php if (!empty($res['fixed_options'])): ?>
+                                                                <div class="guide-pair-opts">
+                                                                    <?php foreach ($res['fixed_options'] as $fop): ?>
+                                                                        <span class="guide-opt-chip guide-opt-chip--fixed tabular"><?= e((string) $fop['formatted']) ?></span>
+                                                                    <?php endforeach; ?>
+                                                                </div>
+                                                            <?php endif; ?>
+                                                            <?php if (!empty($res['random_pool'])): ?>
+                                                                <div class="guide-pair-opts">
+                                                                    <?php foreach ($res['random_pool'] as $rop): ?>
+                                                                        <span class="guide-opt-chip tabular">
+                                                                            <?= e((string) $rop['formatted']) ?>
+                                                                            <small class="guide-opt-max">Max: <?= (int) $rop['max'] ?></small>
+                                                                        </span>
+                                                                    <?php endforeach; ?>
+                                                                </div>
+                                                            <?php endif; ?>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    <?php else: ?>
                                     <div class="guide-recipe__grid">
                                         <div>
                                             <h3 class="guide-recipe__sub">Nguyên liệu cần</h3>
@@ -186,23 +275,40 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                             <?php endif; ?>
                                         </div>
                                     </div>
+                                    <?php endif; ?>
                                 <?php else: ?>
+                                    <?php
+                                    $hasFailNote = false;
+                                    $hasResults = false;
+                                    foreach ($tiers as $tCheck) {
+                                        if (!empty($tCheck['fail_penalty']['note'])) {
+                                            $hasFailNote = true;
+                                        }
+                                        if (!empty($tCheck['results'])) {
+                                            $hasResults = true;
+                                        }
+                                    }
+                                    ?>
                                     <div class="table-wrap">
-                                        <table class="table">
+                                        <table class="table guide-tier-table">
                                             <thead>
                                                 <tr>
                                                     <th>Bậc</th>
                                                     <th>Nguyên liệu</th>
                                                     <th>Chi phí</th>
                                                     <th>Tỷ lệ</th>
-                                                    <th>Thất bại</th>
-                                                    <th>Thành phẩm và Chỉ số</th>
+                                                    <?php if ($hasFailNote): ?>
+                                                        <th>Thất bại</th>
+                                                    <?php endif; ?>
+                                                    <?php if ($hasResults): ?>
+                                                        <th>Thành phẩm và Chỉ số</th>
+                                                    <?php endif; ?>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <?php foreach ($tiers as $t): ?>
                                                     <tr>
-                                                        <td class="u-nowrap"><strong><?= e((string) ($t['label'] !== '' ? $t['label'] : ('Bậc ' . (int) $t['tier']))) ?></strong></td>
+                                                        <td class="guide-tier-label"><strong><?= e((string) ($t['label'] !== '' ? $t['label'] : ('Bậc ' . (int) $t['tier']))) ?></strong></td>
                                                         <td>
                                                             <?php foreach ($t['materials'] ?? [] as $m): ?>
                                                                 <div class="guide-tier-mat">
@@ -213,35 +319,39 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                                                 </div>
                                                             <?php endforeach; ?>
                                                         </td>
-                                                        <td class="tabular">
+                                                        <td class="tabular guide-tier-cost">
                                                             <?php if ((int) ($t['gold_cost'] ?? 0) > 0): ?><div>Vàng: <?= $fmtNum((int) $t['gold_cost']) ?></div><?php endif; ?>
                                                             <?php if ((int) ($t['gem_cost'] ?? 0) > 0): ?><div>Ngọc: <?= $fmtNum((int) $t['gem_cost']) ?></div><?php endif; ?>
-                                                            <?php if ((int) ($t['ruby_cost'] ?? 0) > 0): ?><div>HN: <?= $fmtNum((int) $t['ruby_cost']) ?></div><?php endif; ?>
+                                                            <?php if ((int) ($t['ruby_cost'] ?? 0) > 0): ?><div>Hồng ngọc: <?= $fmtNum((int) $t['ruby_cost']) ?></div><?php endif; ?>
                                                         </td>
                                                         <td class="tabular"><span class="badge badge--orange"><?= e($fmtRate($t['success_rate'] ?? 100)) ?></span></td>
-                                                        <td>
-                                                            <?php if (!empty($t['fail_penalty']['note'])): ?>
-                                                                <small class="guide-mat-note"><?= e((string) $t['fail_penalty']['note']) ?></small>
-                                                            <?php else: ?>
-                                                                <span class="u-muted">—</span>
-                                                            <?php endif; ?>
-                                                        </td>
-                                                        <td>
-                                                            <?php foreach ($t['results'] ?? [] as $res): ?>
-                                                                <div class="u-mb-xs">
-                                                                    <strong><?= e((string) ($res['item_name'] ?? '')) ?></strong>
-                                                                    <?php foreach ($res['fixed_options'] ?? [] as $fop): ?>
-                                                                        <div class="u-text-xs u-muted">&bull; <?= e((string) $fop['formatted']) ?></div>
-                                                                    <?php endforeach; ?>
-                                                                    <?php if (!empty($res['random_pool'])): ?>
-                                                                        <div class="u-text-xs u-muted">
-                                                                            Ngẫu nhiên <?= (int) ($res['random_roll_count'] ?? 1) ?> dòng:
-                                                                            <?= e(implode(', ', array_map(static fn (array $op): string => (string) $op['formatted'], $res['random_pool']))) ?>
-                                                                        </div>
-                                                                    <?php endif; ?>
-                                                                </div>
-                                                            <?php endforeach; ?>
-                                                        </td>
+                                                        <?php if ($hasFailNote): ?>
+                                                            <td>
+                                                                <?php if (!empty($t['fail_penalty']['note'])): ?>
+                                                                    <small class="guide-mat-note"><?= e((string) $t['fail_penalty']['note']) ?></small>
+                                                                <?php else: ?>
+                                                                    <span class="u-muted">—</span>
+                                                                <?php endif; ?>
+                                                            </td>
+                                                        <?php endif; ?>
+                                                        <?php if ($hasResults): ?>
+                                                            <td>
+                                                                <?php foreach ($t['results'] ?? [] as $res): ?>
+                                                                    <div class="u-mb-xs">
+                                                                        <strong><?= e((string) ($res['item_name'] ?? '')) ?></strong>
+                                                                        <?php foreach ($res['fixed_options'] ?? [] as $fop): ?>
+                                                                            <div class="u-text-xs u-muted">&bull; <?= e((string) $fop['formatted']) ?></div>
+                                                                        <?php endforeach; ?>
+                                                                        <?php if (!empty($res['random_pool'])): ?>
+                                                                            <div class="u-text-xs u-muted">
+                                                                                Ngẫu nhiên <?= (int) ($res['random_roll_count'] ?? 1) ?> dòng:
+                                                                                <?= e(implode(', ', array_map(static fn (array $op): string => (string) $op['formatted'], $res['random_pool']))) ?>
+                                                                            </div>
+                                                                        <?php endif; ?>
+                                                                    </div>
+                                                                <?php endforeach; ?>
+                                                            </td>
+                                                        <?php endif; ?>
                                                     </tr>
                                                 <?php endforeach; ?>
                                             </tbody>

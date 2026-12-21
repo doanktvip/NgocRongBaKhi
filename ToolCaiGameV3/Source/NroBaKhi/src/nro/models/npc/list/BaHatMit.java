@@ -138,7 +138,8 @@ public class BaHatMit extends Npc {
                                         "Nâng cấp\nSao pha lê",
                                         "Đánh bóng\nSao pha lê",
                                         "Cường hóa\nlỗ sao\npha lê",
-                                        "Tạo đá\nHematite");
+                                        "Tạo đá\nHematite",
+                                        "Tẩy sao\ntrang bị");
                             case 1 ->
                                 createOtherMenu(player, 4,
                                         "Ta có thể giúp gì cho ngươi ?",
@@ -171,6 +172,9 @@ public class BaHatMit extends Npc {
                             case 5:
                                 CombineService.gI().openTabCombine(player, CombineService.TAO_DA_HEMATITE);
                                 break;
+                            case 6:
+                                CombineService.gI().openTabCombine(player, CombineService.TAY_SAO_TRANG_BI);
+                                break;
                         }
                     } else if (player.idMark.getIndexMenu() == 4) {
                         switch (select) {
@@ -192,6 +196,11 @@ public class BaHatMit extends Npc {
                                         CombineService.gI().startCombineVip(player, 100);
                                     default -> {
                                     }
+                                }
+                            }
+                            case CombineService.TAY_SAO_TRANG_BI -> {
+                                if (select == 0) {
+                                    CombineService.gI().startCombine(player);
                                 }
                             }
                         }

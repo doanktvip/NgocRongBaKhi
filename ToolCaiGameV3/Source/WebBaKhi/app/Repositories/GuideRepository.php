@@ -202,8 +202,14 @@ class GuideRepository
                     $res = json_decode((string) ($r['results_json'] ?? '[]'), true);
                     if (is_array($res)) {
                         foreach ($res as $rv) {
-                            if (is_array($rv) && isset($rv['item_id'])) {
+                            if (!is_array($rv)) {
+                                continue;
+                            }
+                            if (isset($rv['item_id'])) {
                                 $itemIds[] = (int) $rv['item_id'];
+                            }
+                            if (isset($rv['source_item_id'])) {
+                                $itemIds[] = (int) $rv['source_item_id'];
                             }
                         }
                     }
