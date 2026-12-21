@@ -21,10 +21,6 @@ class MapInputParser
         $type = max(0, min(5, (int) Request::post('type', 0)));
         $planetId = max(0, min(2, (int) Request::post('planet_id', 0)));
         $genderType = max(0, min(3, (int) Request::post('genderType', 3)));
-        $bgType = max(0, (int) Request::post('bg_type', 0));
-        $tileId = max(0, (int) Request::post('tile_id', 1));
-        $bgId = max(0, (int) Request::post('bg_id', 0));
-
         // Cổng dịch chuyển: [name, minX, minY, maxX, maxY, isEnter, isOffline, goMap, goX, goY]
         $waypoints = self::parseWaypoints();
         // Quái: [mobId, level, hp, x, y]
@@ -41,9 +37,6 @@ class MapInputParser
             'max_player' => $maxPlayer,
             'type' => $type,
             'planet_id' => $planetId,
-            'bg_type' => $bgType,
-            'tile_id' => $tileId,
-            'bg_id' => $bgId,
             'waypoints' => json_encode($waypoints, JSON_UNESCAPED_UNICODE),
             'mobs' => json_encode($mobs['list'], JSON_UNESCAPED_UNICODE),
             'npcs' => json_encode($npcs, JSON_UNESCAPED_UNICODE),
@@ -51,6 +44,9 @@ class MapInputParser
         ];
         if ($isCreate) {
             $data['id'] = $id;
+            $data['bg_type'] = max(0, (int) Request::post('bg_type', 0));
+            $data['tile_id'] = max(0, (int) Request::post('tile_id', 1));
+            $data['bg_id'] = max(0, (int) Request::post('bg_id', 0));
         }
         return ['data' => $data];
     }
@@ -141,21 +137,24 @@ class MapInputParser
         return $out;
     }
 
-    /** @return array{data?: array<string, mixed>, error?: string} */
+    /**
+     * Đọc cấu hình rớt đồ quái từ trang Quản lý Map.
+     * map_id luôn bị khóa cứng vào $currentMapId:
+     * - mob_id = NULL -> Mọi quái trong map này
+     * - mob_id = X    -> Riêng quái X ở map này
+     * (Rule toàn map map_id = NULL được quản lý riêng ở trang Quản lý Mob.)
+     *
+     * @return array{data?: array<string, mixed>, error?: string}
+     */
     public static function readDropFromPost(int $currentMapId): array
     {
         $itemId = (int) Request::post('item_id', -1);
         if ($itemId < 0) {
             return ['error' => 'Vui lòng chọn vật phẩm hợp lệ.'];
         }
-        $scope = (string) Request::post('scope', 'map');
-        $mapId = $scope === 'global' ? null : $currentMapId;
+        $mapId = $currentMapId;
         $rawMob = trim((string) Request::post('mob_id', ''));
         $mobId = $rawMob === '' ? null : max(0, (int) $rawMob);
-
-        if ($mapId === null && $mobId === null) {
-            return ['error' => 'Phải chọn ít nhất 1 phạm vi: áp dụng riêng map này hoặc chọn loài mob cụ thể.'];
-        }
 
         $qMin = max(1, (int) Request::post('quantity_min', 1));
         $qMax = max($qMin, (int) Request::post('quantity_max', $qMin));
@@ -195,8 +194,8 @@ class MapInputParser
                 'quantity_max' => $qMax,
                 'rate_pct' => round($rate, 3),
                 'options_json' => json_encode($opts, JSON_UNESCAPED_UNICODE),
-                'owner_only' => ((int) Request::post('owner_only', 1)) === 1 ? 1 : 0,
-                'note' => mb_substr(trim((string) Request::post('note', '')), 0, 255),
+                'owner_only' => 1,
+                'note' => '',
                 'is_active' => ((int) Request::post('is_active', 1)) === 1 ? 1 : 0,
             ],
         ];

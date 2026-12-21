@@ -168,7 +168,13 @@ class AdminMapController extends Controller
             $this->redirect('/admin/maps/' . $returnMapId . '/edit?tab=drops');
             return;
         }
-        $parsed = MapInputParser::readDropFromPost($returnMapId);
+        if ($row['map_id'] === null) {
+            Flash::set('error', 'Dòng drop chung (Mọi map) phải chỉnh ở trang Quản lý Mob.');
+            $this->redirect('/admin/maps/' . $returnMapId . '/edit?tab=drops');
+            return;
+        }
+        $targetMapId = (int) $row['map_id'];
+        $parsed = MapInputParser::readDropFromPost($targetMapId);
         if (isset($parsed['error'])) {
             Flash::set('error', $parsed['error']);
             $this->redirect('/admin/maps/' . $returnMapId . '/edit?tab=drops');
@@ -183,6 +189,12 @@ class AdminMapController extends Controller
     {
         $did = (int) $dropId;
         $returnMapId = (int) Request::post('return_map_id', 0);
+        $row = AdminMapDropRepository::findById($did);
+        if (!$row || $row['map_id'] === null) {
+            Flash::set('error', 'Dòng drop chung (Mọi map) phải chỉnh ở trang Quản lý Mob.');
+            $this->redirect('/admin/maps/' . $returnMapId . '/edit?tab=drops');
+            return;
+        }
         AdminMapDropRepository::toggleActive($did);
         Flash::set('success', 'Đã đổi trạng thái dòng drop.');
         $this->redirect('/admin/maps/' . $returnMapId . '/edit?tab=drops');
@@ -192,6 +204,12 @@ class AdminMapController extends Controller
     {
         $did = (int) $dropId;
         $returnMapId = (int) Request::post('return_map_id', 0);
+        $row = AdminMapDropRepository::findById($did);
+        if (!$row || $row['map_id'] === null) {
+            Flash::set('error', 'Dòng drop chung (Mọi map) phải xóa ở trang Quản lý Mob.');
+            $this->redirect('/admin/maps/' . $returnMapId . '/edit?tab=drops');
+            return;
+        }
         AdminMapDropRepository::delete($did);
         Flash::set('success', 'Đã xóa dòng drop.');
         $this->redirect('/admin/maps/' . $returnMapId . '/edit?tab=drops');
@@ -293,7 +311,6 @@ class AdminMapController extends Controller
             'npcList' => AdminNpcRepository::listAllSummary(),
             'npcAvatars' => $isCreate ? [] : self::loadNpcAvatars(),
             'optionTemplates' => AdminItemRepository::getAllOptionTemplates(),
-            'relatedBosses' => $isCreate ? [] : AdminMapRepository::listRelatedBosses($mapId),
             'planets' => AdminMapRepository::PLANETS,
             'mapTypes' => AdminMapRepository::MAP_TYPES,
             'genderTypes' => AdminMapRepository::GENDER_TYPES,

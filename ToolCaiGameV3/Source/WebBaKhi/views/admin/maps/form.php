@@ -22,6 +22,15 @@ $mobNames = [];
 foreach ($mobTemplates as $mt) {
     $mobNames[(int) $mt['id']] = (string) $mt['name'];
 }
+$mapDrops = [];
+$globalDrops = [];
+foreach ($drops as $d) {
+    if ($d['map_id'] === null) {
+        $globalDrops[] = $d;
+    } else {
+        $mapDrops[] = $d;
+    }
+}
 $tabs = [
     'info' => 'Thông tin chung',
     'waypoints' => 'Cổng (' . count($waypoints) . ')',
@@ -29,7 +38,7 @@ $tabs = [
     'npcs' => 'NPC (' . count($npcs) . ')',
 ];
 if (!$isCreate) {
-    $tabs['drops'] = 'Rớt đồ & Boss (' . count($drops) . ')';
+    $tabs['drops'] = 'Rớt đồ quái (' . count($mapDrops) . ')';
 }
 $iconBase = url('/admin/items/icon/x2/');
 ?>
@@ -65,30 +74,18 @@ $iconBase = url('/admin/items/icon/x2/');
     <?php if (!$isCreate): ?>
     <div class="card u-mb-md" id="map-canvas-card"
          data-tile-url="<?= e(url('/admin/maps/' . $mapId . '/tile-data')) ?>"
-         data-save-tile-url="<?= e(url('/admin/maps/' . $mapId . '/tile-data')) ?>"
          data-tileset-base="<?= e(url('/admin/maps/tileset/')) ?>"
-         data-csrf="<?= e(\App\Core\Csrf::token()) ?>"
          data-npc-avatars='<?= e(json_encode($npcAvatars ?? [], JSON_UNESCAPED_UNICODE)) ?>'>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
             <strong>Bản đồ 2D</strong>
             <span id="mc-status" class="u-muted u-text-xs">Đang tải tile_map_data...</span>
+            <span id="mc-selected" class="u-text-xs" style="color:#38bdf8;"></span>
             <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:auto;">
                 <button type="button" class="btn btn--ghost btn--xs" id="mc-zoom-out" title="Thu nhỏ">-</button>
                 <span id="mc-zoom" class="u-text-xs" style="min-width:40px;text-align:center;">100%</span>
                 <button type="button" class="btn btn--ghost btn--xs" id="mc-zoom-in" title="Phóng to">+</button>
                 <button type="button" class="btn btn--ghost btn--xs" id="mc-fit">Vừa khung</button>
             </div>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
-            <button type="button" class="btn btn--primary btn--xs js-mc-tool" data-tool="select">Chọn/Kéo</button>
-            <button type="button" class="btn btn--ghost btn--xs js-mc-tool" data-tool="paint">Tô gạch</button>
-            <button type="button" class="btn btn--ghost btn--xs js-mc-tool" data-tool="erase">Xóa gạch</button>
-            <label style="display:inline-flex;gap:4px;align-items:center;font-size:.78rem;" id="mc-tile-picker" hidden>
-                Tile:
-                <input type="number" id="mc-tile-id" class="form-input" min="1" max="255" value="1" style="width:62px;padding:2px 6px;font-size:.75rem;">
-            </label>
-            <button type="button" class="btn btn--primary btn--xs" id="mc-save-tiles" hidden>Lưu địa hình</button>
-            <span id="mc-selected" class="u-text-xs" style="color:#38bdf8;margin-left:auto;"></span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px;font-size:.78rem;">
             <label style="display:inline-flex;gap:4px;align-items:center;"><input type="checkbox" class="js-mc-layer" data-layer="tiles" checked> Địa hình</label>
@@ -102,7 +99,6 @@ $iconBase = url('/admin/items/icon/x2/');
             <label style="display:inline-flex;gap:4px;align-items:center;"><input type="checkbox" id="mc-snap" checked> Snap 24px</label>
             <span id="mc-coords" class="u-muted" style="margin-left:auto;">x: 0, y: 0 (ô 0, 0)</span>
         </div>
-        <div id="mc-palette" hidden style="display:none;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;margin-bottom:8px;background:#0d1117;border:1px solid rgba(255,255,255,.12);border-radius:8px;max-height:140px;overflow:auto;"></div>
         <canvas id="map-preview-canvas" style="width:100%;height:380px;display:block;cursor:grab;border-radius:8px;"></canvas>
     </div>
     <?php endif; ?>
@@ -163,18 +159,6 @@ $iconBase = url('/admin/items/icon/x2/');
                             <option value="<?= (int) $k ?>" <?= (int) $map['genderType'] === (int) $k ? 'selected' : '' ?>><?= e($lbl) ?></option>
                         <?php endforeach; ?>
                     </select>
-                </div>
-                <div style="width:100px;">
-                    <label class="form-label">bg_type</label>
-                    <input type="number" name="bg_type" class="form-input" min="0" value="<?= (int) $map['bg_type'] ?>">
-                </div>
-                <div style="width:100px;">
-                    <label class="form-label">tile_id</label>
-                    <input type="number" name="tile_id" class="form-input" min="0" value="<?= (int) $map['tile_id'] ?>">
-                </div>
-                <div style="width:100px;">
-                    <label class="form-label">bg_id</label>
-                    <input type="number" name="bg_id" class="form-input" min="0" value="<?= (int) $map['bg_id'] ?>">
                 </div>
             </div>
         </div>
@@ -300,42 +284,27 @@ $iconBase = url('/admin/items/icon/x2/');
     </form>
 
     <?php if (!$isCreate): ?>
-    <!-- TAB 5: RỚT ĐỒ QUÁI & BOSS LIÊN QUAN -->
+    <!-- TAB 5: RỚT ĐỒ QUÁI TRONG MAP (KHÓA CỨNG map_id) -->
     <div class="js-map-pane" data-pane="drops" <?= $activeTab === 'drops' ? '' : 'hidden' ?>>
         <div class="card u-mb-md">
-            <h3 class="u-mb-sm">Boss xuất hiện ở map này (chỉ xem)</h3>
-            <?php if (empty($relatedBosses)): ?>
-                <p class="u-muted u-text-sm">Chưa có boss nào khai báo map #<?= $mapId ?> trong <code>boss_template.map_join_json</code>.</p>
-            <?php else: ?>
-                <div class="u-flex-wrap u-gap-sm">
-                    <?php foreach ($relatedBosses as $b): ?>
-                        <a class="btn btn--ghost btn--sm <?= (int) $b['is_active'] === 1 ? '' : 'u-opacity-dim' ?>"
-                           href="<?= e(url('/admin/bosses/' . (int) $b['id'] . '/edit')) ?>">
-                            #<?= (int) $b['id'] ?> <?= e($b['name']) ?>
-                        </a>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
-        </div>
-
-        <div class="card u-mb-md">
-            <h3 class="u-mb-sm">Rớt đồ quái áp dụng cho map #<?= $mapId ?> (<code>mob_drop_template</code>)</h3>
+            <h3 class="u-mb-sm">Rớt đồ riêng của map #<?= $mapId ?> (<code>mob_drop_template</code>)</h3>
+            <p class="u-muted u-text-xs u-mb-sm">
+                Chỉ quản lý 2 loại: <strong>mọi quái trong map #<?= $mapId ?></strong> hoặc <strong>1 loài quái riêng ở map #<?= $mapId ?></strong>.
+            </p>
             <div class="table-wrap">
                 <table class="table">
                     <thead>
-                        <tr><th>Phạm vi</th><th>Loài quái</th><th>Nhóm</th><th>Vật phẩm</th><th>SL</th><th>Tỷ lệ</th><th>Options</th><th>TT</th><th class="u-text-right">Thao tác</th></tr>
+                        <tr><th>Áp dụng cho</th><th>Nhóm</th><th>Vật phẩm</th><th>SL</th><th>Tỷ lệ</th><th>Options</th><th>TT</th><th class="u-text-right">Thao tác</th></tr>
                     </thead>
                     <tbody>
-                    <?php if (empty($drops)): ?>
-                        <tr><td colspan="9" class="u-text-center u-muted">Chưa có cấu hình rớt đồ nào.</td></tr>
+                    <?php if (empty($mapDrops)): ?>
+                        <tr><td colspan="8" class="u-text-center u-muted">Chưa có cấu hình rớt đồ riêng nào cho map #<?= $mapId ?>.</td></tr>
                     <?php endif; ?>
-                    <?php foreach ($drops as $d):
+                    <?php foreach ($mapDrops as $d):
                         $did = (int) $d['id'];
-                        $isGlobal = $d['map_id'] === null;
                     ?>
                         <tr class="<?= (int) $d['is_active'] === 1 ? '' : 'u-opacity-dim' ?>">
-                            <td><span class="badge"><?= $isGlobal ? 'Mọi map' : 'Map #' . $mapId ?></span></td>
-                            <td><?= $d['mob_id'] === null ? 'Mọi quái' : ('#' . (int) $d['mob_id'] . ' ' . e((string) ($d['mob_name'] ?? ''))) ?></td>
+                            <td><?= $d['mob_id'] === null ? 'Mọi quái trong map' : ('#' . (int) $d['mob_id'] . ' ' . e((string) ($d['mob_name'] ?? ''))) ?></td>
                             <td><?= e((string) $d['group_code']) ?></td>
                             <td class="u-nowrap">
                                 <?php if (!empty($d['item_icon_id'])): ?>
@@ -358,16 +327,14 @@ $iconBase = url('/admin/items/icon/x2/');
                                         data-drop='<?= e(json_encode([
                                             'id' => $did,
                                             'update_url' => url('/admin/maps/drops/' . $did . '/update'),
-                                            'scope' => $isGlobal ? 'global' : 'map',
                                             'mob_id' => $d['mob_id'],
+                                            'mob_name' => (string) ($d['mob_name'] ?? ''),
                                             'group_code' => $d['group_code'],
                                             'item_id' => (int) $d['item_id'],
                                             'item_name' => (string) ($d['item_name'] ?? ''),
                                             'quantity_min' => (int) $d['quantity_min'],
                                             'quantity_max' => (int) $d['quantity_max'],
                                             'rate_pct' => (float) $d['rate_pct'],
-                                            'owner_only' => (int) $d['owner_only'],
-                                            'note' => (string) $d['note'],
                                             'is_active' => (int) $d['is_active'],
                                             'options_json' => (string) $d['options_json'],
                                         ], JSON_UNESCAPED_UNICODE)) ?>'>Sửa</button>
@@ -385,7 +352,7 @@ $iconBase = url('/admin/items/icon/x2/');
             </div>
         </div>
 
-        <div class="card">
+        <div class="card u-mb-md">
             <h3 class="u-mb-sm" id="drop-form-title">Thêm dòng rớt đồ quái</h3>
             <form method="POST" id="map-drop-form"
                   action="<?= e(url('/admin/maps/' . $mapId . '/drops')) ?>"
@@ -394,20 +361,17 @@ $iconBase = url('/admin/items/icon/x2/');
                 <input type="hidden" name="return_map_id" value="<?= $mapId ?>">
                 <div class="u-flex-wrap u-gap-md u-items-end">
                     <div>
-                        <label class="form-label">Phạm vi map</label>
-                        <select name="scope" id="df-scope" class="form-input">
-                            <option value="map">Riêng map #<?= $mapId ?></option>
-                            <option value="global">Mọi map (phải chọn mob)</option>
-                        </select>
+                        <label class="form-label">Map áp dụng</label>
+                        <input type="text" class="form-input" value="Map #<?= $mapId ?> (khóa cứng)" readonly style="width:165px;opacity:.8;">
                     </div>
                     <div>
-                        <label class="form-label">Loài quái (để trống = mọi quái)</label>
+                        <label class="form-label">Loài quái (để trống = mọi quái trong map)</label>
                         <select name="mob_id" id="df-mob-id" class="form-input">
-                            <option value="">-- Mọi quái --</option>
+                            <option value="">-- Mọi quái trong map #<?= $mapId ?> --</option>
                             <?php foreach ($mobTemplates as $mt):
-                                $inMap = isset($mobIdsInMap[(int) $mt['id']]) ? ' ★' : '';
+                                if (!isset($mobIdsInMap[(int) $mt['id']])) continue;
                             ?>
-                                <option value="<?= (int) $mt['id'] ?>">#<?= (int) $mt['id'] ?> <?= e((string) $mt['name']) ?><?= $inMap ?></option>
+                                <option value="<?= (int) $mt['id'] ?>">#<?= (int) $mt['id'] ?> <?= e((string) $mt['name']) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -424,10 +388,6 @@ $iconBase = url('/admin/items/icon/x2/');
                     <div style="width:75px;"><label class="form-label">SL min</label><input type="number" name="quantity_min" id="df-qmin" class="form-input" min="1" value="1"></div>
                     <div style="width:75px;"><label class="form-label">SL max</label><input type="number" name="quantity_max" id="df-qmax" class="form-input" min="1" value="1"></div>
                     <div style="width:95px;"><label class="form-label">Tỷ lệ %</label><input type="number" step="0.001" min="0" max="100" name="rate_pct" id="df-rate" class="form-input" value="5"></div>
-                </div>
-                <div class="u-flex-wrap u-gap-md u-items-end u-mt-sm">
-                    <div style="flex:1;min-width:200px;"><label class="form-label">Ghi chú</label><input type="text" name="note" id="df-note" class="form-input" maxlength="255"></div>
-                    <div><label class="form-label">Chủ nhặt</label><select name="owner_only" id="df-owner" class="form-input"><option value="1">Chỉ người giết</option><option value="0">Tự do</option></select></div>
                     <div><label class="form-label">Trạng thái</label><select name="is_active" id="df-active" class="form-input"><option value="1">Bật</option><option value="0">Tắt</option></select></div>
                 </div>
                 <div class="u-mt-md">
@@ -443,6 +403,40 @@ $iconBase = url('/admin/items/icon/x2/');
                 </div>
             </form>
         </div>
+
+        <?php if (!empty($globalDrops)): ?>
+        <div class="card">
+            <h3 class="u-mb-sm">Rớt đồ chung của các mob trong map (Mọi map — chỉ xem)</h3>
+            <p class="u-muted u-text-xs u-mb-sm">
+                Các dòng này áp dụng cho loài quái ở <strong>mọi map</strong> (<code>map_id IS NULL</code>) nên chỉnh sửa ở trang Quản lý Mob để tránh cấu hình trùng.
+            </p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr><th>Loài quái</th><th>Nhóm</th><th>Vật phẩm</th><th>SL</th><th>Tỷ lệ</th><th>Options</th><th>TT</th></tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($globalDrops as $d): ?>
+                        <tr class="<?= (int) $d['is_active'] === 1 ? '' : 'u-opacity-dim' ?>">
+                            <td>#<?= (int) $d['mob_id'] ?> <?= e((string) ($d['mob_name'] ?? '')) ?></td>
+                            <td><?= e((string) $d['group_code']) ?></td>
+                            <td class="u-nowrap">
+                                <?php if (!empty($d['item_icon_id'])): ?>
+                                    <img src="<?= e($iconBase . (int) $d['item_icon_id']) ?>" class="pixel-icon--sm" alt="">
+                                <?php endif; ?>
+                                #<?= (int) $d['item_id'] ?> <?= e((string) ($d['item_name'] ?? '')) ?>
+                            </td>
+                            <td class="u-nowrap"><?= (int) $d['quantity_min'] ?>–<?= (int) $d['quantity_max'] ?></td>
+                            <td><?= e((string) (float) $d['rate_pct']) ?>%</td>
+                            <td><code class="u-text-xs"><?= e((string) $d['options_json']) ?></code></td>
+                            <td><span class="badge"><?= (int) $d['is_active'] === 1 ? 'Bật' : 'Tắt' ?></span></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <?php endif; ?>
     </div>
     <?php endif; ?>
 </div>

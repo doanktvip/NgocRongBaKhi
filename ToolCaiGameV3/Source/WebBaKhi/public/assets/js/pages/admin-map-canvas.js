@@ -8,9 +8,7 @@
 
     const ctx = canvas.getContext('2d');
     const tileDataUrl = wrap.dataset.tileUrl || '';
-    const saveTileUrl = wrap.dataset.saveTileUrl || '';
     const tilesetBase = wrap.dataset.tilesetBase || '/admin/maps/tileset/';
-    const csrfToken = wrap.dataset.csrf || '';
     const iconBase = root.dataset.iconBase || '/admin/items/icon/x2/';
 
     const statusEl = document.getElementById('mc-status');
@@ -19,10 +17,6 @@
     const selectedEl = document.getElementById('mc-selected');
     const dragModeEl = document.getElementById('mc-drag-mode');
     const snapEl = document.getElementById('mc-snap');
-    const tilePickerEl = document.getElementById('mc-tile-picker');
-    const tileIdInput = document.getElementById('mc-tile-id');
-    const paletteEl = document.getElementById('mc-palette');
-    const saveTilesBtn = document.getElementById('mc-save-tiles');
 
     const parseJson = (raw, fb) => { try { return JSON.parse(raw || '[]'); } catch { return fb; } };
     const mobNames = Object.create(null);
@@ -45,9 +39,10 @@
         return entry;
     };
 
-    // Tileset ảnh thật: ưu tiên frame rời data/res/x2/{tileSetId}${tid} (PNG không đuôi)
+    // Toàn bộ ảnh gạch được tải sẵn trong 1 request /tile-data (data URI base64) -> 0 lỗi 429
     let tilesetImg = null;
     let tilesetLoaded = false;
+    let frameDataMap = Object.create(null);
     const frameCache = new Map();
     let useSplitFrames = false;
     let availableFrames = [];
@@ -59,16 +54,12 @@
     let mapW = 1200;
     let mapH = 600;
     let tileSize = 24;
-    let hoverCell = null;
 
     let zoom = 0.7;
     let panX = 24;
     let panY = 24;
 
-    let activeTool = 'select'; // 'select' | 'paint' | 'erase'
     let isPanning = false;
-    let isPainting = false;
-    let paintButton = 0;
     let dragTarget = null;
     let selected = null;
     let lastHighlightedRow = null;
@@ -191,8 +182,7 @@
             const mobs = readFormMobs();
             for (let i = mobs.length - 1; i >= 0; i--) {
                 const m = mobs[i];
-                const dx = wx - m.x;
-                const dy = wy - (m.y - 10);
+                const dx = wx - m.x, dy = wy - (m.y - 10);
                 if (dx * dx + dy * dy <= 144) return { kind: 'mob', index: m.index, x: m.x, y: m.y, w: 0, h: 0 };
             }
         }
@@ -276,16 +266,16 @@
 
     const tileColor = tid => (tid <= 0 ? null : `hsl(${(tid * 37) % 360}, 26%, 32%)`);
 
-    const frameUrl = (tileSetId, tid) => `${tilesetBase.replace(/\/$/, '')}/${tileSetId}?frame=${tid}`;
-
-    const getSplitFrameImg = (tileSetId, tid) => {
-        const key = `${tileSetId}_${tid}`;
+    const getBundleFrameImg = tid => {
+        const key = String(tid);
         if (frameCache.has(key)) return frameCache.get(key);
+        const src = frameDataMap[key];
+        if (!src) return null;
         const img = new Image();
         const entry = { img, loaded: false, failed: false };
         img.onload = () => { entry.loaded = true; scheduleRebuild(); };
         img.onerror = () => { entry.failed = true; };
-        img.src = frameUrl(tileSetId, tid);
+        img.src = src; // data:image/png;base64,... -> ZERO HTTP request!
         frameCache.set(key, entry);
         return entry;
     };
@@ -297,8 +287,8 @@
         if (tid <= 0) return;
 
         let drawnReal = false;
-        if (useSplitFrames && tileData && tileData.tileSetId > 0) {
-            const fEntry = getSplitFrameImg(tileData.tileSetId, tid);
+        if (useSplitFrames) {
+            const fEntry = getBundleFrameImg(tid);
             if (fEntry && fEntry.loaded && !fEntry.failed) {
                 octx.imageSmoothingEnabled = false;
                 octx.drawImage(fEntry.img, px, py, tileSize, tileSize);
@@ -344,75 +334,6 @@
         }
     };
 
-    const setDirty = dirty => {
-        if (saveTilesBtn) {
-            saveTilesBtn.hidden = !dirty;
-            saveTilesBtn.textContent = dirty ? 'Lưu địa hình *' : 'Lưu địa hình';
-        }
-    };
-
-    const syncPaletteHighlight = tid => {
-        if (!paletteEl) return;
-        paletteEl.querySelectorAll('.js-mc-pal-item').forEach(btn => {
-            const active = Number(btn.dataset.tid) === tid;
-            btn.style.borderColor = active ? '#38bdf8' : 'rgba(255,255,255,.15)';
-            btn.style.background = active ? 'rgba(56,189,248,.22)' : '#161b26';
-        });
-    };
-
-    const renderPalette = () => {
-        if (!paletteEl || !tileData || !availableFrames.length) return;
-        const curTid = Number(tileIdInput?.value || 1);
-        paletteEl.innerHTML = '';
-        availableFrames.forEach(tid => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'js-mc-pal-item';
-            btn.dataset.tid = String(tid);
-            btn.title = `Tile #${tid}` + (solidTopSet.has(tid) ? ' (mặt đất rắn)' : '');
-            btn.style.cssText = 'display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:3px;border-radius:6px;border:2px solid rgba(255,255,255,.15);background:#161b26;color:#cbd5e1;font-size:10px;cursor:pointer;';
-            const img = document.createElement('img');
-            img.src = frameUrl(tileData.tileSetId, tid);
-            img.alt = `#${tid}`;
-            img.loading = 'lazy';
-            img.style.cssText = 'width:32px;height:32px;image-rendering:pixelated;display:block;';
-            const lbl = document.createElement('span');
-            lbl.textContent = String(tid) + (solidTopSet.has(tid) ? '•' : '');
-            if (solidTopSet.has(tid)) lbl.style.color = '#4ade80';
-            btn.appendChild(img);
-            btn.appendChild(lbl);
-            btn.addEventListener('click', () => {
-                if (tileIdInput) tileIdInput.value = String(tid);
-                syncPaletteHighlight(tid);
-                if (activeTool !== 'paint') {
-                    const paintBtn = wrap.querySelector('.js-mc-tool[data-tool="paint"]');
-                    if (paintBtn) paintBtn.click();
-                }
-            });
-            paletteEl.appendChild(btn);
-        });
-        syncPaletteHighlight(curTid);
-    };
-
-    const togglePaletteVisibility = () => {
-        if (!paletteEl) return;
-        const show = activeTool === 'paint' && availableFrames.length > 0;
-        paletteEl.hidden = !show;
-        paletteEl.style.display = show ? 'flex' : 'none';
-    };
-
-    const paintTileAt = (wx, wy, newTid) => {
-        if (!tileData || !tileData.exists || !offscreen) return;
-        const tx = Math.floor(wx / tileSize);
-        const ty = Math.floor(wy / tileSize);
-        if (tx < 0 || ty < 0 || tx >= tileData.width || ty >= tileData.height) return;
-        if (tileData.tiles[ty][tx] === newTid) return;
-        tileData.tiles[ty][tx] = newTid;
-        drawSingleTileOnOffscreen(offscreen.getContext('2d'), tx, ty, newTid);
-        setDirty(true);
-        draw();
-    };
-
     const computeBoundsFallback = () => {
         let maxX = 1200, maxY = 500;
         readFormWaypoints().forEach(w => { maxX = Math.max(maxX, w.x1 + w.w + 80); maxY = Math.max(maxY, w.y1 + w.h + 80); });
@@ -451,8 +372,7 @@
 
     const draw = () => {
         const dpr = window.devicePixelRatio || 1;
-        const cw = canvas.clientWidth || 800;
-        const ch = canvas.clientHeight || 380;
+        const cw = canvas.clientWidth || 800, ch = canvas.clientHeight || 380;
         if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
             canvas.width = Math.round(cw * dpr);
             canvas.height = Math.round(ch * dpr);
@@ -476,24 +396,13 @@
             ctx.drawImage(offscreen, 0, 0);
         }
 
-        if (layers.grid || activeTool === 'paint' || activeTool === 'erase') {
-            ctx.strokeStyle = activeTool === 'select' ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.14)';
+        if (layers.grid) {
+            ctx.strokeStyle = 'rgba(255,255,255,.07)';
             ctx.lineWidth = 1 / zoom;
             ctx.beginPath();
             for (let x = tileSize; x < mapW; x += tileSize) { ctx.moveTo(x, 0); ctx.lineTo(x, mapH); }
             for (let y = tileSize; y < mapH; y += tileSize) { ctx.moveTo(0, y); ctx.lineTo(mapW, y); }
             ctx.stroke();
-        }
-
-        if ((activeTool === 'paint' || activeTool === 'erase') && hoverCell && tileData && tileData.exists) {
-            const { tx, ty } = hoverCell;
-            if (tx >= 0 && ty >= 0 && tx < tileData.width && ty < tileData.height) {
-                ctx.fillStyle = activeTool === 'erase' ? 'rgba(244, 63, 94, 0.28)' : 'rgba(56, 189, 248, 0.28)';
-                ctx.strokeStyle = activeTool === 'erase' ? '#f43f5e' : '#38bdf8';
-                ctx.lineWidth = 2 / zoom;
-                ctx.fillRect(tx * tileSize, ty * tileSize, tileSize, tileSize);
-                ctx.strokeRect(tx * tileSize, ty * tileSize, tileSize, tileSize);
-            }
         }
 
         const fontPx = Math.max(9, Math.round(11 / Math.sqrt(zoom)));
@@ -583,55 +492,10 @@
     const loadStripTileset = tileSetId => {
         if (!tileSetId || tileSetId <= 0) return;
         const img = new Image();
-        img.onload = () => {
-            tilesetImg = img;
-            tilesetLoaded = true;
-            buildOffscreenTiles();
-            updateStatusText();
-            draw();
-        };
+        img.onload = () => { tilesetImg = img; tilesetLoaded = true; buildOffscreenTiles(); updateStatusText(); draw(); };
         img.onerror = () => { tilesetLoaded = false; updateStatusText(); };
         img.src = tilesetBase.replace(/\/$/, '') + '/' + tileSetId;
     };
-
-    wrap.querySelectorAll('.js-mc-tool').forEach(btn => {
-        btn.addEventListener('click', () => {
-            activeTool = btn.dataset.tool || 'select';
-            wrap.querySelectorAll('.js-mc-tool').forEach(b => {
-                b.classList.toggle('btn--primary', b === btn);
-                b.classList.toggle('btn--ghost', b !== btn);
-            });
-            if (tilePickerEl) tilePickerEl.hidden = activeTool !== 'paint';
-            togglePaletteVisibility();
-            canvas.style.cursor = activeTool === 'select' ? 'grab' : 'crosshair';
-            draw();
-        });
-    });
-
-    tileIdInput?.addEventListener('input', () => syncPaletteHighlight(Number(tileIdInput.value || 1)));
-
-    saveTilesBtn?.addEventListener('click', async () => {
-        if (!tileData || !tileData.exists || !saveTileUrl) return;
-        saveTilesBtn.disabled = true;
-        try {
-            const res = await fetch(saveTileUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
-                body: JSON.stringify({ _csrf: csrfToken, width: tileData.width, height: tileData.height, tiles: tileData.tiles }),
-            });
-            const json = await res.json();
-            if (json && json.ok) {
-                setDirty(false);
-                if (statusEl) statusEl.textContent = json.message || 'Đã lưu địa hình thành công.';
-            } else {
-                alert((json && json.error) ? json.error : 'Lưu địa hình thất bại.');
-            }
-        } catch {
-            alert('Lỗi kết nối khi lưu địa hình.');
-        } finally {
-            saveTilesBtn.disabled = false;
-        }
-    });
 
     wrap.querySelectorAll('.js-mc-layer').forEach(cb => {
         cb.addEventListener('change', () => {
@@ -643,10 +507,6 @@
     document.getElementById('mc-zoom-in')?.addEventListener('click', () => { zoom = Math.min(3, zoom * 1.25); draw(); });
     document.getElementById('mc-zoom-out')?.addEventListener('click', () => { zoom = Math.max(0.2, zoom / 1.25); draw(); });
     document.getElementById('mc-fit')?.addEventListener('click', fitView);
-
-    canvas.addEventListener('contextmenu', e => {
-        if (activeTool === 'paint' || activeTool === 'erase') e.preventDefault();
-    });
 
     canvas.addEventListener('wheel', e => {
         e.preventDefault();
@@ -662,14 +522,6 @@
 
     canvas.addEventListener('mousedown', e => {
         const w = toWorld(e.clientX, e.clientY);
-        if (activeTool === 'paint' || activeTool === 'erase') {
-            if (!tileData || !tileData.exists) return;
-            isPainting = true;
-            paintButton = e.button;
-            const tid = (activeTool === 'erase' || e.button === 2) ? 0 : Math.max(1, Math.min(255, Number(tileIdInput?.value || 1)));
-            paintTileAt(w.x, w.y, tid);
-            return;
-        }
         if (e.button !== 0) return;
         const hit = hitTest(w.x, w.y);
         if (hit && dragModeEl?.checked) {
@@ -692,27 +544,15 @@
         canvas.style.cursor = 'grabbing';
     });
 
-    canvas.addEventListener('mouseleave', () => {
-        hoverCell = null;
-        if (activeTool !== 'select') draw();
-    });
-
     window.addEventListener('mousemove', e => {
         const w = toWorld(e.clientX, e.clientY);
-        const tx = Math.floor(Math.round(w.x) / tileSize);
-        const ty = Math.floor(Math.round(w.y) / tileSize);
+        const tx = Math.floor(Math.round(w.x) / tileSize), ty = Math.floor(Math.round(w.y) / tileSize);
         if (e.target === canvas) {
-            hoverCell = { tx, ty };
             if (coordsEl) {
                 const wx = Math.round(w.x), wy = Math.round(w.y);
                 const tid = (tileData && tileData.exists && tileData.tiles[ty] && tileData.tiles[ty][tx] !== undefined) ? tileData.tiles[ty][tx] : null;
                 coordsEl.textContent = tid !== null ? `x: ${wx}, y: ${wy} (ô ${tx}, ${ty} | tile #${tid})` : `x: ${wx}, y: ${wy} (ô ${tx}, ${ty})`;
             }
-        }
-        if (isPainting) {
-            const tid = (activeTool === 'erase' || paintButton === 2) ? 0 : Math.max(1, Math.min(255, Number(tileIdInput?.value || 1)));
-            paintTileAt(w.x, w.y, tid);
-            return;
         }
         if (dragTarget) {
             if (Math.abs(e.clientX - dragTarget.startClientX) > 3 || Math.abs(e.clientY - dragTarget.startClientY) > 3) dragTarget.moved = true;
@@ -729,16 +569,12 @@
             return;
         }
         if (e.target === canvas) {
-            if (activeTool !== 'select') { canvas.style.cursor = 'crosshair'; draw(); }
-            else {
-                const hoverHit = hitTest(w.x, w.y);
-                canvas.style.cursor = (hoverHit && dragModeEl?.checked) ? 'move' : (hoverHit ? 'pointer' : 'grab');
-            }
+            const hoverHit = hitTest(w.x, w.y);
+            canvas.style.cursor = (hoverHit && dragModeEl?.checked) ? 'move' : (hoverHit ? 'pointer' : 'grab');
         }
     });
 
     window.addEventListener('mouseup', () => {
-        isPainting = false;
         if (dragTarget) {
             const wasClick = !dragTarget.moved;
             const sel = { kind: dragTarget.kind, index: dragTarget.index };
@@ -749,11 +585,11 @@
             return;
         }
         isPanning = false;
-        if (activeTool === 'select') canvas.style.cursor = 'grab';
+        canvas.style.cursor = 'grab';
     });
 
     window.addEventListener('keydown', e => {
-        if (!selected || activeTool !== 'select') return;
+        if (!selected) return;
         const tag = (document.activeElement?.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
         const step = e.shiftKey ? tileSize : 1;
@@ -798,13 +634,12 @@
                 tileData = json;
                 tileSize = json.tileSize || 24;
                 solidTopSet = new Set(Array.isArray(json.solidTop) ? json.solidTop : []);
+                frameDataMap = (json.frameImages && typeof json.frameImages === 'object') ? json.frameImages : Object.create(null);
                 availableFrames = Array.isArray(json.tileFrames) ? json.tileFrames : [];
-                useSplitFrames = availableFrames.length > 0;
+                useSplitFrames = availableFrames.length > 0 && Object.keys(frameDataMap).length > 0;
                 mapW = json.width * tileSize;
                 mapH = json.height * tileSize;
                 buildOffscreenTiles();
-                renderPalette();
-                togglePaletteVisibility();
                 updateStatusText();
                 if (!useSplitFrames && json.hasTilesetStrip && json.tileSetId > 0) {
                     loadStripTileset(json.tileSetId);

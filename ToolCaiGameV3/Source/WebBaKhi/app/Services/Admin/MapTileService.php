@@ -9,7 +9,8 @@ use App\Services\GameDataPath;
 /**
  * Đọc / ghi file nhị phân data/map/tile_map_data/{mapId} đúng định dạng NroBaKhi,
  * đọc cờ mặt đất rắn (T_TOP = 2) từ data/map/tile_set_info,
- * và tìm/liệt kê ảnh gạch thật trong data/res/x{1..4}/{tileSetId}${frameTid} (PNG không đuôi).
+ * và đóng gói toàn bộ ảnh gạch thật data/res/x{1..4}/{tileSetId}${frameTid}
+ * thành 1 response duy nhất (data URI base64) để tránh spam request gây lỗi 429.
  */
 class MapTileService
 {
@@ -55,6 +56,17 @@ class MapTileService
      */
     public static function listTileFrames(int $tileSetId): array
     {
+        return array_map('intval', array_keys(self::readTilesetFrameImages($tileSetId)));
+    }
+
+    /**
+     * Đóng gói toàn bộ ảnh gạch của một tileset trong 1 lần đọc (mỗi frame -> 'data:image/png;base64,...').
+     * Có cache file để những lần mở map tiếp theo phản hồi tức thì.
+     *
+     * @return array<string, string>
+     */
+    public static function readTilesetFrameImages(int $tileSetId): array
+    {
         if ($tileSetId <= 0) {
             return [];
         }
@@ -65,6 +77,9 @@ class MapTileService
 
         $prefix = $tileSetId . '$';
         $prefixLen = strlen($prefix);
+        $matchedDir = '';
+        $files = [];
+
         foreach (self::ZOOMS as $z) {
             $dir = "{$root}/res/{$z}";
             if (!is_dir($dir)) {
@@ -74,7 +89,6 @@ class MapTileService
             if (!is_array($entries)) {
                 continue;
             }
-            $ids = [];
             foreach ($entries as $name) {
                 if (!str_starts_with($name, $prefix)) {
                     continue;
@@ -86,21 +100,63 @@ class MapTileService
                 if ($rest !== '' && ctype_digit($rest)) {
                     $tid = (int) $rest;
                     if ($tid > 0 && $tid <= 255) {
-                        $ids[$tid] = $tid;
+                        $files[$tid] = "{$dir}/{$name}";
                     }
                 }
             }
-            if (!empty($ids)) {
-                sort($ids);
-                return array_values($ids);
+            if (!empty($files)) {
+                $matchedDir = $dir;
+                break;
             }
         }
 
-        return [];
+        if (empty($files)) {
+            return [];
+        }
+
+        ksort($files);
+
+        // Cache JSON trên disk (hủy tự động nếu thư mục res/ thay đổi mtime hoặc số lượng file)
+        $cacheDir = dirname(APP_ROOT) . '/storage/cache/tilesets';
+        if (defined('APP_ROOT')) {
+            $cacheDir = APP_ROOT . '/storage/cache/tilesets';
+        }
+        $dirMtime = (int) (@filemtime($matchedDir) ?: 0);
+        $cacheKey = "{$cacheDir}/ts_{$tileSetId}_" . count($files) . "_{$dirMtime}.json";
+        if (is_file($cacheKey)) {
+            $cached = @file_get_contents($cacheKey);
+            if ($cached !== false) {
+                $decoded = json_decode($cached, true);
+                if (is_array($decoded)) {
+                    return $decoded;
+                }
+            }
+        }
+
+        $out = [];
+        foreach ($files as $tid => $path) {
+            $raw = @file_get_contents($path);
+            if ($raw === false || $raw === '') {
+                continue;
+            }
+            $out[(string) $tid] = 'data:image/png;base64,' . base64_encode($raw);
+        }
+
+        if (!is_dir($cacheDir)) {
+            @mkdir($cacheDir, 0775, true);
+        }
+        if (is_dir($cacheDir)) {
+            $json = json_encode($out, JSON_UNESCAPED_SLASHES);
+            if ($json !== false) {
+                @file_put_contents($cacheKey, $json, LOCK_EX);
+            }
+        }
+
+        return $out;
     }
 
     /**
-     * Tìm file PNG của tileset (ưu tiên đúng định dạng server NroBaKhi: data/res/x2/{tileSetId}${frameTid} không đuôi .png).
+     * Tìm file PNG đơn của tileset (giữ tương thích cho route /admin/maps/tileset/{id}).
      */
     public static function resolveTileSetImage(int $tileSetId, int $frameTid = 0): ?string
     {
@@ -218,16 +274,17 @@ class MapTileService
     }
 
     /**
-     * @return array{exists: bool, mapId: int, tileSetId: int, width: int, height: int, tileSize: int, tiles: array<int, array<int, int>>, solidTop: int[], tileFrames: int[], hasTilesetStrip: bool, error?: string}
+     * @return array{exists: bool, mapId: int, tileSetId: int, width: int, height: int, tileSize: int, tiles: array<int, array<int, int>>, solidTop: int[], tileFrames: int[], frameImages: array<string, string>, hasTilesetStrip: bool, error?: string}
      */
     public static function readTileMap(int $mapId, int $tileSetId = 0): array
     {
         $solidTop = $tileSetId > 0 ? self::readTileSetTopFlags($tileSetId) : [];
-        $tileFrames = $tileSetId > 0 ? self::listTileFrames($tileSetId) : [];
-        $hasStrip = $tileSetId > 0 && empty($tileFrames) && self::resolveTileSetImage($tileSetId) !== null;
+        $frameImages = $tileSetId > 0 ? self::readTilesetFrameImages($tileSetId) : [];
+        $tileFrames = array_map('intval', array_keys($frameImages));
+        $hasStrip = $tileSetId > 0 && empty($frameImages) && self::resolveTileSetImage($tileSetId) !== null;
 
         if ($mapId < 0) {
-            return ['exists' => false, 'mapId' => $mapId, 'tileSetId' => $tileSetId, 'width' => 0, 'height' => 0, 'tileSize' => self::TILE_SIZE, 'tiles' => [], 'solidTop' => [], 'tileFrames' => [], 'hasTilesetStrip' => false, 'error' => 'Invalid map id'];
+            return ['exists' => false, 'mapId' => $mapId, 'tileSetId' => $tileSetId, 'width' => 0, 'height' => 0, 'tileSize' => self::TILE_SIZE, 'tiles' => [], 'solidTop' => [], 'tileFrames' => [], 'frameImages' => [], 'hasTilesetStrip' => false, 'error' => 'Invalid map id'];
         }
 
         $dir = self::resolveTileDataDir();
@@ -242,6 +299,7 @@ class MapTileService
                 'tiles' => [],
                 'solidTop' => $solidTop,
                 'tileFrames' => $tileFrames,
+                'frameImages' => $frameImages,
                 'hasTilesetStrip' => $hasStrip,
                 'error' => 'Chưa tìm thấy thư mục map/tile_map_data. Kiểm tra GAME_DATA_PATH trong .env.',
             ];
@@ -259,6 +317,7 @@ class MapTileService
                 'tiles' => [],
                 'solidTop' => $solidTop,
                 'tileFrames' => $tileFrames,
+                'frameImages' => $frameImages,
                 'hasTilesetStrip' => $hasStrip,
                 'error' => "Không tìm thấy file tile_map_data/{$mapId}.",
             ];
@@ -266,19 +325,19 @@ class MapTileService
 
         $raw = @file_get_contents($file);
         if ($raw === false || strlen($raw) < 2) {
-            return ['exists' => false, 'mapId' => $mapId, 'tileSetId' => $tileSetId, 'width' => 0, 'height' => 0, 'tileSize' => self::TILE_SIZE, 'tiles' => [], 'solidTop' => $solidTop, 'tileFrames' => $tileFrames, 'hasTilesetStrip' => $hasStrip, 'error' => 'File tile_map_data rỗng hoặc lỗi.'];
+            return ['exists' => false, 'mapId' => $mapId, 'tileSetId' => $tileSetId, 'width' => 0, 'height' => 0, 'tileSize' => self::TILE_SIZE, 'tiles' => [], 'solidTop' => $solidTop, 'tileFrames' => $tileFrames, 'frameImages' => $frameImages, 'hasTilesetStrip' => $hasStrip, 'error' => 'File tile_map_data rỗng hoặc lỗi.'];
         }
 
         $bytes = unpack('C*', $raw);
         if (!is_array($bytes) || count($bytes) < 2) {
-            return ['exists' => false, 'mapId' => $mapId, 'tileSetId' => $tileSetId, 'width' => 0, 'height' => 0, 'tileSize' => self::TILE_SIZE, 'tiles' => [], 'solidTop' => $solidTop, 'tileFrames' => $tileFrames, 'hasTilesetStrip' => $hasStrip, 'error' => 'Không giải mã được file nhị phân.'];
+            return ['exists' => false, 'mapId' => $mapId, 'tileSetId' => $tileSetId, 'width' => 0, 'height' => 0, 'tileSize' => self::TILE_SIZE, 'tiles' => [], 'solidTop' => $solidTop, 'tileFrames' => $tileFrames, 'frameImages' => $frameImages, 'hasTilesetStrip' => $hasStrip, 'error' => 'Không giải mã được file nhị phân.'];
         }
 
         $w = (int) $bytes[1];
         $h = (int) $bytes[2];
         $expected = 2 + ($w * $h);
         if ($w <= 0 || $h <= 0 || count($bytes) < $expected) {
-            return ['exists' => false, 'mapId' => $mapId, 'tileSetId' => $tileSetId, 'width' => $w, 'height' => $h, 'tileSize' => self::TILE_SIZE, 'tiles' => [], 'solidTop' => $solidTop, 'tileFrames' => $tileFrames, 'hasTilesetStrip' => $hasStrip, 'error' => 'Kích thước tile_map_data không khớp.'];
+            return ['exists' => false, 'mapId' => $mapId, 'tileSetId' => $tileSetId, 'width' => $w, 'height' => $h, 'tileSize' => self::TILE_SIZE, 'tiles' => [], 'solidTop' => $solidTop, 'tileFrames' => $tileFrames, 'frameImages' => $frameImages, 'hasTilesetStrip' => $hasStrip, 'error' => 'Kích thước tile_map_data không khớp.'];
         }
 
         $tiles = [];
@@ -301,6 +360,7 @@ class MapTileService
             'tiles' => $tiles,
             'solidTop' => $solidTop,
             'tileFrames' => $tileFrames,
+            'frameImages' => $frameImages,
             'hasTilesetStrip' => $hasStrip,
         ];
     }

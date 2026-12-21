@@ -102,7 +102,7 @@
         npcBody.appendChild(tr);
     });
 
-    // 6. Quản lý drop options & tìm kiếm item
+    // 6. Quản lý drop options & tìm kiếm item (map_id khóa cứng ở server)
     const dropForm = document.getElementById('map-drop-form');
     if (!dropForm) return;
 
@@ -167,6 +167,7 @@
         fTitle.textContent = 'Thêm dòng rớt đồ quái';
         fCancel.hidden = true;
         dropForm.reset();
+        document.getElementById('df-mob-id')?.querySelectorAll('option[data-legacy="1"]').forEach(o => o.remove());
         sId.value = '';
         if (optsWrap) optsWrap.innerHTML = '';
     };
@@ -180,17 +181,26 @@
         dropForm.action = d.update_url;
         fTitle.textContent = `Sửa dòng drop #${d.id}`;
         fCancel.hidden = false;
-        document.getElementById('df-scope').value = d.scope || 'map';
-        document.getElementById('df-mob-id').value = d.mob_id === null ? '' : String(d.mob_id);
+        const mobSel = document.getElementById('df-mob-id');
+        if (mobSel) {
+            mobSel.querySelectorAll('option[data-legacy="1"]').forEach(o => o.remove());
+            const mVal = d.mob_id === null ? '' : String(d.mob_id);
+            if (mVal !== '' && !Array.from(mobSel.options).some(o => o.value === mVal)) {
+                const opt = document.createElement('option');
+                opt.value = mVal;
+                opt.dataset.legacy = '1';
+                opt.textContent = `#${mVal}${d.mob_name ? ' ' + d.mob_name : ''} (không còn trong map)`;
+                mobSel.appendChild(opt);
+            }
+            mobSel.value = mVal;
+        }
         document.getElementById('df-group').value = d.group_code || 'COMMON';
         sId.value = String(d.item_id);
         sInput.value = `#${d.item_id} ${d.item_name || ''}`;
         document.getElementById('df-qmin').value = String(d.quantity_min || 1);
         document.getElementById('df-qmax').value = String(d.quantity_max || 1);
         document.getElementById('df-rate').value = String(d.rate_pct ?? 1);
-        document.getElementById('df-owner').value = String(d.owner_only ?? 1);
         document.getElementById('df-active').value = String(d.is_active ?? 1);
-        document.getElementById('df-note').value = d.note || '';
         if (optsWrap) {
             optsWrap.innerHTML = '';
             const opts = parseJson(d.options_json, []);

@@ -139,7 +139,7 @@ class AdminMapRepository
         $stmt = $pdo->prepare(
             'UPDATE map_template
              SET NAME = :NAME, zones = :zones, max_player = :max_player, type = :type,
-                 planet_id = :planet_id, bg_type = :bg_type, tile_id = :tile_id, bg_id = :bg_id,
+                 planet_id = :planet_id,
                  waypoints = :waypoints, mobs = :mobs, npcs = :npcs, genderType = :genderType
              WHERE id = :id'
         );
