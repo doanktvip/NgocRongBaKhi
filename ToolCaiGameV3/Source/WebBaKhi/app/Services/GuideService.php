@@ -344,7 +344,7 @@ class GuideService
                     $tph = implode(',', array_fill(0, count($recipeIds), '?'));
                     $tStmt = $pdo->prepare(
                         "SELECT id, recipe_id, tier, label, gold_cost, gem_cost, ruby_cost, success_rate,
-                                materials_json, results_json, option_pool_json, fail_penalty_json, extra_json
+                                materials_json, results_json, fail_penalty_json, extra_json
                          FROM combine_recipe_tiers
                          WHERE recipe_id IN ({$tph})
                          ORDER BY recipe_id ASC, tier ASC"
@@ -365,16 +365,24 @@ class GuideService
                         $results = json_decode((string) ($tr['results_json'] ?? '[]'), true);
                         $results = is_array($results) ? $results : [];
                         foreach ($results as $res) {
-                            if (is_array($res) && isset($res['item_id']) && (int) $res['item_id'] >= 0) {
+                            if (!is_array($res)) {
+                                continue;
+                            }
+                            if (isset($res['item_id']) && (int) $res['item_id'] >= 0) {
                                 $itemIds[] = (int) $res['item_id'];
                             }
-                        }
-                        $optPool = json_decode((string) ($tr['option_pool_json'] ?? 'null'), true);
-                        $optPool = is_array($optPool) ? $optPool : null;
-                        if ($optPool !== null && is_array($optPool['options'] ?? null)) {
-                            foreach ($optPool['options'] as $op) {
-                                if (is_array($op) && isset($op['id'])) {
-                                    $optionIds[] = (int) $op['id'];
+                            if (is_array($res['options'] ?? null)) {
+                                foreach ($res['options'] as $op) {
+                                    if (is_array($op) && isset($op['id'])) {
+                                        $optionIds[] = (int) $op['id'];
+                                    }
+                                }
+                            }
+                            if (is_array($res['random_options']['pool'] ?? null)) {
+                                foreach ($res['random_options']['pool'] as $op) {
+                                    if (is_array($op) && isset($op['id'])) {
+                                        $optionIds[] = (int) $op['id'];
+                                    }
                                 }
                             }
                         }
@@ -383,7 +391,6 @@ class GuideService
 
                         $tr['materials']    = $mats;
                         $tr['results']      = $results;
-                        $tr['option_pool']  = $optPool;
                         $tr['fail_penalty'] = is_array($failPenalty) ? $failPenalty : null;
                         $tr['extra']        = is_array($extra) ? $extra : null;
                         $recipesById[$rid]['tiers'][] = $tr;
@@ -561,15 +568,16 @@ class GuideService
                         }
                         $mapNames = [];
                         foreach ($recipe['map_ids'] as $mid) {
-                            $mapNames[] = $mapsMap[$mid] ?? ('Map #' . $mid);
+                            $mName = $mapsMap[$mid] ?? ('Map #' . $mid);
+                            $mapNames[] = "{$mName} ({$mid})";
                         }
                         $recipe['npc_names'] = $npcNames;
                         $recipe['map_names'] = $mapNames;
 
                         foreach ($recipe['tiers'] as &$tier) {
                             foreach ($tier['materials'] as &$mat) {
-                                if (!empty($mat['group'])) {
-                                    $mat['item_name'] = (string) ($mat['label'] ?? $mat['group']);
+                                if (!empty($mat['group']) || !empty($mat['tag'])) {
+                                    $mat['item_name'] = (string) ($mat['label'] ?? $mat['group'] ?? $mat['tag']);
                                     $mat['icon_id']   = 0;
                                     continue;
                                 }
@@ -581,18 +589,59 @@ class GuideService
 
                             foreach ($tier['results'] as &$res) {
                                 $iid = (int) ($res['item_id'] ?? -1);
-                                $res['item_name'] = $itemsMap[$iid]['name'] ?? ('Item #' . $iid);
-                                $res['icon_id']   = $itemsMap[$iid]['icon_id'] ?? 0;
+                                $res['item_name'] = !empty($res['label'])
+                                    ? (string) $res['label']
+                                    : ($itemsMap[$iid]['name'] ?? ('Item #' . $iid));
+                                $res['icon_id'] = $itemsMap[$iid]['icon_id'] ?? 0;
+
+                                $fixedList = [];
+                                if (is_array($res['options'] ?? null)) {
+                                    foreach ($res['options'] as $op) {
+                                        if (!is_array($op) || !isset($op['id'])) {
+                                            continue;
+                                        }
+                                        $oid = (int) $op['id'];
+                                        $tpl = $optionsMap[$oid] ?? ('Option #' . $oid);
+                                        $fixedList[] = [
+                                            'id'        => $oid,
+                                            'mode'      => (string) ($op['mode'] ?? 'fixed'),
+                                            'formatted' => self::formatOptionLabel($tpl, $op),
+                                        ];
+                                    }
+                                }
+                                $res['fixed_options'] = $fixedList;
+
+                                $randList = [];
+                                $rollCount = 1;
+                                if (is_array($res['random_options'] ?? null)) {
+                                    $rollCount = max(1, (int) ($res['random_options']['roll_count'] ?? 1));
+                                    if (is_array($res['random_options']['pool'] ?? null)) {
+                                        foreach ($res['random_options']['pool'] as $op) {
+                                            if (!is_array($op) || !isset($op['id'])) {
+                                                continue;
+                                            }
+                                            $oid = (int) $op['id'];
+                                            $tpl = $optionsMap[$oid] ?? ('Option #' . $oid);
+                                            $min = (int) ($op['min'] ?? 0);
+                                            $max = max($min, (int) ($op['max'] ?? $min));
+                                            $randList[] = [
+                                                'id'        => $oid,
+                                                'min'       => $min,
+                                                'max'       => $max,
+                                                'weight'    => max(1, (int) ($op['weight'] ?? 1)),
+                                                'formatted' => self::formatOptionLabel($tpl, [
+                                                    'mode' => 'fixed_range',
+                                                    'min'  => $min,
+                                                    'max'  => $max,
+                                                ]),
+                                            ];
+                                        }
+                                    }
+                                }
+                                $res['random_roll_count'] = $rollCount;
+                                $res['random_pool']       = $randList;
                             }
                             unset($res);
-
-                            if (is_array($tier['option_pool'] ?? null) && is_array($tier['option_pool']['options'] ?? null)) {
-                                foreach ($tier['option_pool']['options'] as &$op) {
-                                    $oid = (int) ($op['id'] ?? -1);
-                                    $op['name'] = $optionsMap[$oid] ?? ('Option #' . $oid);
-                                }
-                                unset($op);
-                            }
                         }
                         unset($tier);
                     }
@@ -657,8 +706,31 @@ class GuideService
         return $sections;
     }
 
+    /**
+     * Format nhãn option từ item_option_template cho fixed / fixed_range / pool.
+     *
+     * @param array<string, mixed> $opt
+     */
+    public static function formatOptionLabel(string $templateName, array $opt): string
+    {
+        $mode = (string) ($opt['mode'] ?? 'fixed');
+        if ($mode === 'fixed_range' || (isset($opt['min']) && isset($opt['max']) && $mode !== 'fixed')) {
+            $min = (int) ($opt['min'] ?? 0);
+            $max = max($min, (int) ($opt['max'] ?? $min));
+            $valText = $min === $max ? (string) $min : "{$min}–{$max}";
+        } else {
+            $valText = (string) ((int) ($opt['value'] ?? $opt['min'] ?? 0));
+        }
+
+        if (str_contains($templateName, '#')) {
+            return str_replace('#', $valText, $templateName);
+        }
+
+        return trim($templateName);
+    }
+
     /** @return array<int, int> */
-    private static function decodeIntList(string $raw): array
+    public static function decodeIntList(string $raw): array
     {
         $decoded = json_decode($raw, true);
         if (!is_array($decoded)) {

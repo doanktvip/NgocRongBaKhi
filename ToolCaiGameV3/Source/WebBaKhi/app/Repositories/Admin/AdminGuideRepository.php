@@ -110,7 +110,7 @@ class AdminGuideRepository
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->query(
-            'SELECT g.id, g.category_id, g.slug, g.title, g.summary, g.schema_version, g.is_pinned, g.status, g.sort_order, g.updated_at,
+            'SELECT g.id, g.category_id, g.slug, g.title, g.summary, g.schema_version, g.is_pinned, g.status, g.is_active, g.sort_order, g.updated_at,
                     c.name AS category_name
              FROM guides g
              LEFT JOIN guide_categories c ON c.id = g.category_id
@@ -125,7 +125,7 @@ class AdminGuideRepository
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
-            'SELECT id, category_id, slug, title, summary, keywords, search_text, meta_json, sections_json, schema_version, is_pinned, status, sort_order, updated_by
+            'SELECT id, category_id, slug, title, summary, keywords, search_text, meta_json, sections_json, schema_version, is_pinned, status, is_active, sort_order, updated_by
              FROM guides
              WHERE id = ?
              LIMIT 1'
@@ -151,9 +151,9 @@ class AdminGuideRepository
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
             'INSERT INTO guides
-                (category_id, slug, title, summary, keywords, search_text, meta_json, sections_json, schema_version, is_pinned, status, sort_order, updated_by)
+                (category_id, slug, title, summary, keywords, search_text, meta_json, sections_json, schema_version, is_pinned, status, is_active, sort_order, updated_by)
              VALUES
-                (:category_id, :slug, :title, :summary, :keywords, :search_text, :meta_json, :sections_json, :schema_version, :is_pinned, :status, :sort_order, :updated_by)'
+                (:category_id, :slug, :title, :summary, :keywords, :search_text, :meta_json, :sections_json, :schema_version, :is_pinned, :status, :is_active, :sort_order, :updated_by)'
         );
         $stmt->execute($data);
         GuideRepository::forgetCache();
@@ -170,8 +170,8 @@ class AdminGuideRepository
             'UPDATE guides
              SET category_id = :category_id, slug = :slug, title = :title, summary = :summary, keywords = :keywords,
                  search_text = :search_text, meta_json = :meta_json, sections_json = :sections_json,
-                 schema_version = :schema_version, is_pinned = :is_pinned, status = :status, sort_order = :sort_order,
-                 updated_by = :updated_by
+                 schema_version = :schema_version, is_pinned = :is_pinned, status = :status, is_active = :is_active,
+                 sort_order = :sort_order, updated_by = :updated_by
              WHERE id = :id'
         );
         $stmt->execute($data);
@@ -185,9 +185,10 @@ class AdminGuideRepository
             return null;
         }
         $next = (string) ($cur['status'] ?? 'draft') === 'published' ? 'draft' : 'published';
+        $nextActive = $next === 'published' ? 1 : 0;
         $pdo = Database::getInstance();
-        $stmt = $pdo->prepare('UPDATE guides SET status = ? WHERE id = ?');
-        $stmt->execute([$next, $id]);
+        $stmt = $pdo->prepare('UPDATE guides SET status = ?, is_active = ? WHERE id = ?');
+        $stmt->execute([$next, $nextActive, $id]);
         GuideRepository::forgetCache();
 
         return $next;
@@ -230,6 +231,7 @@ class AdminGuideRepository
             'schema_version' => (int) ($src['schema_version'] ?? 1),
             'is_pinned'      => 0,
             'status'         => 'draft',
+            'is_active'      => 0,
             'sort_order'     => (int) $src['sort_order'] + 1,
             'updated_by'     => $updatedBy,
         ]);

@@ -55,7 +55,7 @@ class GuideRepository
         $keyword = trim($keyword);
         $ascii   = GuideService::toAsciiSearch($keyword);
 
-        $conditions = ["g.status = 'published'"];
+        $conditions = ["g.status = 'published'", 'g.is_active = 1'];
         $params = [];
 
         if ($categorySlug !== '') {
@@ -132,7 +132,7 @@ class GuideRepository
                         c.name AS category_name, c.slug AS category_slug
                  FROM guides g
                  INNER JOIN guide_categories c ON c.id = g.category_id
-                 WHERE g.slug = ? AND g.status = 'published'
+                 WHERE g.slug = ? AND g.status = 'published' AND g.is_active = 1
                  LIMIT 1"
             );
             $stmt->execute([$slug]);
@@ -153,7 +153,7 @@ class GuideRepository
             $stmt = $pdo->prepare(
                 "SELECT id, slug, title, summary
                  FROM guides
-                 WHERE category_id = ? AND id <> ? AND status = 'published'
+                 WHERE category_id = ? AND id <> ? AND status = 'published' AND is_active = 1
                  ORDER BY is_pinned DESC, sort_order ASC, id DESC
                  LIMIT ?"
             );
@@ -209,7 +209,7 @@ class GuideRepository
                     }
                 }
 
-                $gStmt = $pdo->query("SELECT sections_json FROM guides WHERE status = 'published'");
+                $gStmt = $pdo->query("SELECT sections_json FROM guides WHERE status = 'published' AND is_active = 1");
                 foreach ($gStmt ? ($gStmt->fetchAll() ?: []) : [] as $g) {
                     $secs = json_decode((string) ($g['sections_json'] ?? '[]'), true);
                     if (!is_array($secs)) {

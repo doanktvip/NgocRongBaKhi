@@ -1,6 +1,5 @@
 package nro.systems.combine;
 
-import java.util.List;
 import nro.consts.ConstNpc;
 import nro.models.item.Item;
 import nro.models.player.Player;
@@ -145,14 +144,13 @@ public class NangChiSoBongTai3 {
 
             boolean success = Util.isTrue(ratio, 100);
             if (success) {
-                List<OptionPoolEntry> pool = CombineRecipeManager.getOptionPool(RECIPE_CODE);
+                OptionPoolEntry e1 = CombineRecipeManager.pickWeightedOption(RECIPE_CODE);
+                OptionPoolEntry e2 = CombineRecipeManager.pickWeightedOption(RECIPE_CODE);
                 byte opt1;
                 byte p1;
                 byte opt2;
                 byte p2;
-                if (!pool.isEmpty()) {
-                    OptionPoolEntry e1 = pool.get(Util.nextInt(0, pool.size() - 1));
-                    OptionPoolEntry e2 = pool.get(Util.nextInt(0, pool.size() - 1));
+                if (e1 != null && e2 != null) {
                     opt1 = (byte) e1.optionId();
                     p1 = (byte) Util.nextInt(e1.min(), e1.max());
                     opt2 = (byte) e2.optionId();

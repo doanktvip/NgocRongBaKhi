@@ -12,17 +12,25 @@ class AdminRecipeRepository
     public const RECIPE_TYPES = ['single', 'tiered', 'random_option', 'decompose', 'exchange'];
 
     /** @return array<int, array<string, mixed>> */
-    public static function all(?string $groupCode = null): array
+    public static function all(?string $groupCode = null, ?string $recipeType = null): array
     {
         $pdo = Database::getInstance();
         $sql = 'SELECT r.id, r.code, r.group_code, r.recipe_type, r.name, r.description,
                        r.npc_ids_json, r.map_ids_json, r.planet_filter, r.is_active, r.sort_order, r.updated_at,
                        (SELECT COUNT(*) FROM combine_recipe_tiers t WHERE t.recipe_id = r.id) AS tier_count
                 FROM combine_recipes r';
+        $conds = [];
         $params = [];
         if ($groupCode !== null && $groupCode !== '') {
-            $sql .= ' WHERE r.group_code = ?';
+            $conds[] = 'r.group_code = ?';
             $params[] = $groupCode;
+        }
+        if ($recipeType !== null && in_array($recipeType, self::RECIPE_TYPES, true)) {
+            $conds[] = 'r.recipe_type = ?';
+            $params[] = $recipeType;
+        }
+        if (!empty($conds)) {
+            $sql .= ' WHERE ' . implode(' AND ', $conds);
         }
         $sql .= ' ORDER BY r.sort_order ASC, r.id ASC';
 
@@ -75,7 +83,7 @@ class AdminRecipeRepository
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
             'SELECT id, recipe_id, tier, label, gold_cost, gem_cost, ruby_cost, success_rate,
-                    materials_json, results_json, option_pool_json, fail_penalty_json, extra_json
+                    materials_json, results_json, fail_penalty_json, extra_json
              FROM combine_recipe_tiers
              WHERE recipe_id = ?
              ORDER BY tier ASC'
@@ -159,10 +167,10 @@ class AdminRecipeRepository
         $ins = $pdo->prepare(
             'INSERT INTO combine_recipe_tiers
                 (recipe_id, tier, label, gold_cost, gem_cost, ruby_cost, success_rate,
-                 materials_json, results_json, option_pool_json, fail_penalty_json, extra_json)
+                 materials_json, results_json, fail_penalty_json, extra_json)
              VALUES
                 (:recipe_id, :tier, :label, :gold_cost, :gem_cost, :ruby_cost, :success_rate,
-                 :materials_json, :results_json, :option_pool_json, :fail_penalty_json, :extra_json)'
+                 :materials_json, :results_json, :fail_penalty_json, :extra_json)'
         );
         foreach ($tiers as $t) {
             $t['recipe_id'] = $recipeId;

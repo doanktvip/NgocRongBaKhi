@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 21, 2026 lúc 08:25 AM
+-- Thời gian đã tạo: Th12 21, 2026 lúc 09:22 AM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -58,7 +58,7 @@ CREATE TABLE `account` (
 --
 
 INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`, `pin`, `pin_unlocked`, `pin_reset_token`) VALUES
-(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-21 06:04:03', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '::1', 1, 278100, -1, 6500000, 10000000, 'b060a3c2430c6166a17f6436899a59fc3bc1ebf23de5b201d0d3e1043216f35c|1798437843', '59ce599799af4aee4588b5388da699eab450be7818f79c89bcd540c531f69077', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
+(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-21 08:05:15', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '::1', 1, 278100, -1, 6500000, 10000000, '1f4b87917dcd312c4ff11c5ed532d14ff046fcbc99f488143237ad36e117ba34|1798445115', 'f4bec7b7d58c7c188d32f0eff73aa00ef281ec39406baec696b08077ce02bcde', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
 (2, 'doan', 'pbkdf2$100000$7d38b8386cdf188c$ab03f682b3de60180a05d5a3a230f4896781e697710d4be21809ea7c7e454308', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-21 04:49:56', 0, 0, '2026-12-08 15:58:27', '2026-12-08 15:58:40', '::1', 0, 0, -1, 0, 0, 'f3f802ca834b753f3a0106161c2150bdecf697949b80dfe8c4ea27bb006efff4|1798433396', '4fb6569637217c1dddb2f0ac329950b6adb3cac9bff4ea4933caedee0a82ade3', NULL, NULL, 0, NULL);
 
 -- --------------------------------------------------------
@@ -1660,8 +1660,8 @@ CREATE TABLE `combine_recipes` (
   `map_ids_json` text NOT NULL,
   `planet_filter` tinyint(4) NOT NULL DEFAULT -1 COMMENT '-1: moi hanh tinh, 0: TD, 1: NM, 2: XD',
   `requirements_json` text DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `sort_order` int(11) NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -1669,11 +1669,11 @@ CREATE TABLE `combine_recipes` (
 -- Đang đổ dữ liệu cho bảng `combine_recipes`
 --
 
-INSERT INTO `combine_recipes` (`id`, `code`, `group_code`, `recipe_type`, `name`, `description`, `npc_ids_json`, `map_ids_json`, `planet_filter`, `requirements_json`, `is_active`, `sort_order`, `updated_at`) VALUES
-(1, 'nang_cap_bong_tai_c2', 'bong_tai', 'single', 'Nâng cấp Bông tai Porata Cấp 2', 'Ghép Bông tai Porata Cấp 1 với Mảnh vỡ bông tai để nâng lên Cấp 2.', '[21]', '[5,42,43,44,84]', -1, NULL, 1, 1, '2026-12-21 07:20:52'),
-(2, 'nang_cap_bong_tai_c3', 'bong_tai', 'single', 'Nâng cấp Bông tai Porata Cấp 3', 'Ghép Bông tai Porata Cấp 2 với Mảnh vỡ bông tai C3 để nâng lên Cấp 3.', '[21]', '[5,42,43,44,84]', -1, NULL, 1, 2, '2026-12-21 07:20:52'),
-(3, 'mo_chi_so_bong_tai_c2', 'bong_tai', 'random_option', 'Mở chỉ số Bông tai Porata Cấp 2', 'Quay ngẫu nhiên 1 dòng chỉ số cho Bông tai Porata Cấp 2.', '[21]', '[5,42,43,44,84]', -1, NULL, 1, 3, '2026-12-21 07:20:52'),
-(4, 'mo_chi_so_bong_tai_c3', 'bong_tai', 'random_option', 'Mở chỉ số Bông tai Porata Cấp 3', 'Quay ngẫu nhiên 2 dòng chỉ số (có thể trùng nhau) cho Bông tai Porata Cấp 3.', '[21]', '[5,42,43,44,84]', -1, NULL, 1, 4, '2026-12-21 07:20:52');
+INSERT INTO `combine_recipes` (`id`, `code`, `group_code`, `recipe_type`, `name`, `description`, `npc_ids_json`, `map_ids_json`, `planet_filter`, `requirements_json`, `sort_order`, `is_active`, `updated_at`) VALUES
+(1, 'nang_cap_bong_tai_c2', 'bong_tai', 'single', 'Nâng cấp Bông tai Porata Cấp 2', 'Ghép Bông tai Porata Cấp 1 với Mảnh vỡ bông tai để nâng lên Cấp 2.', '[21]', '[42,43,44,84]', -1, NULL, 1, 1, '2026-12-21 07:39:44'),
+(2, 'nang_cap_bong_tai_c3', 'bong_tai', 'single', 'Nâng cấp Bông tai Porata Cấp 3', 'Ghép Bông tai Porata Cấp 2 với Mảnh vỡ bông tai C3 để nâng lên Cấp 3.', '[21]', '[42,43,44,84]', -1, NULL, 2, 1, '2026-12-21 07:39:44'),
+(3, 'mo_chi_so_bong_tai_c2', 'bong_tai', 'random_option', 'Mở chỉ số Bông tai Porata Cấp 2', 'Quay ngẫu nhiên 1 dòng chỉ số cho Bông tai Porata Cấp 2.', '[21]', '[42,43,44,84]', -1, NULL, 3, 1, '2026-12-21 07:39:44'),
+(4, 'mo_chi_so_bong_tai_c3', 'bong_tai', 'random_option', 'Mở chỉ số Bông tai Porata Cấp 3', 'Quay ngẫu nhiên 1 dòng chỉ số theo cấu hình cho Bông tai Porata Cấp 3.', '[21]', '[42,43,44,84]', -1, NULL, 4, 1, '2026-12-21 07:39:44');
 
 -- --------------------------------------------------------
 
@@ -1691,9 +1691,8 @@ CREATE TABLE `combine_recipe_tiers` (
   `gem_cost` int(10) UNSIGNED NOT NULL DEFAULT 0,
   `ruby_cost` int(10) UNSIGNED NOT NULL DEFAULT 0,
   `success_rate` decimal(5,2) NOT NULL DEFAULT 100.00,
-  `materials_json` text NOT NULL,
-  `results_json` text DEFAULT NULL,
-  `option_pool_json` text DEFAULT NULL,
+  `materials_json` longtext NOT NULL,
+  `results_json` longtext NOT NULL,
   `fail_penalty_json` text DEFAULT NULL,
   `extra_json` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1702,11 +1701,11 @@ CREATE TABLE `combine_recipe_tiers` (
 -- Đang đổ dữ liệu cho bảng `combine_recipe_tiers`
 --
 
-INSERT INTO `combine_recipe_tiers` (`id`, `recipe_id`, `tier`, `label`, `gold_cost`, `gem_cost`, `ruby_cost`, `success_rate`, `materials_json`, `results_json`, `option_pool_json`, `fail_penalty_json`, `extra_json`) VALUES
-(1, 1, 1, 'Cấp 1 → 2', 200000000, 1000, 0, 50.00, '[{\"item_id\":454,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata Cấp 1\"},{\"item_id\":933,\"qty\":9999,\"fail_qty\":99,\"note\":\"Mảnh vỡ bông tai\"}]', '[{\"item_id\":921,\"qty\":1,\"rate\":100}]', NULL, '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Giữ nguyên Bông tai C1, trừ 99 Mảnh vỡ bông tai khi thất bại.\"}', NULL),
-(2, 2, 1, 'Cấp 2 → 3', 200000000, 1000, 0, 50.00, '[{\"item_id\":921,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata Cấp 2\"},{\"item_id\":1820,\"qty\":20000,\"fail_qty\":200,\"note\":\"Mảnh vỡ bông tai C3\"}]', '[{\"item_id\":1819,\"qty\":1,\"rate\":100}]', NULL, '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Giữ nguyên Bông tai C2, trừ 200 Mảnh vỡ bông tai C3 khi thất bại.\"}', NULL),
-(3, 3, 1, 'Mở chỉ số C2', 0, 1000, 0, 45.00, '[{\"item_id\":921,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata Cấp 2\"},{\"item_id\":934,\"qty\":200,\"fail_qty\":200,\"note\":\"Mảnh hồn bông tai\"},{\"item_id\":935,\"qty\":1,\"fail_qty\":1,\"note\":\"Đá xanh lam\"}]', '[{\"item_id\":921,\"qty\":1,\"rate\":100}]', '{\"roll_count\":1,\"is_random\":true,\"options\":[{\"id\":77,\"min\":5,\"max\":15},{\"id\":80,\"min\":5,\"max\":15},{\"id\":81,\"min\":5,\"max\":15},{\"id\":103,\"min\":5,\"max\":15},{\"id\":50,\"min\":5,\"max\":15},{\"id\":94,\"min\":5,\"max\":15},{\"id\":5,\"min\":5,\"max\":15}]}', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Mất 200 Mảnh hồn bông tai và 1 Đá xanh lam khi thất bại.\"}', '{\"param_min\":5,\"param_max\":15,\"upgrade_options\":[77,80,81,103,50,94,5]}'),
-(4, 4, 1, 'Mở chỉ số C3', 0, 1000, 0, 30.00, '[{\"item_id\":1819,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata Cấp 3\"},{\"item_id\":934,\"qty\":99,\"fail_qty\":99,\"note\":\"Mảnh hồn bông tai\"},{\"item_id\":935,\"qty\":1,\"fail_qty\":1,\"note\":\"Đá xanh lam\"}]', '[{\"item_id\":1819,\"qty\":1,\"rate\":100}]', '{\"roll_count\":2,\"is_random\":true,\"options\":[{\"id\":77,\"min\":5,\"max\":15},{\"id\":80,\"min\":5,\"max\":15},{\"id\":81,\"min\":5,\"max\":15},{\"id\":103,\"min\":5,\"max\":15},{\"id\":50,\"min\":5,\"max\":15},{\"id\":94,\"min\":5,\"max\":15},{\"id\":5,\"min\":5,\"max\":15}]}', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Mất 99 Mảnh hồn bông tai và 1 Đá xanh lam khi thất bại.\"}', '{\"param_min\":5,\"param_max\":15,\"upgrade_options\":[77,80,81,103,50,94,5]}');
+INSERT INTO `combine_recipe_tiers` (`id`, `recipe_id`, `tier`, `label`, `gold_cost`, `gem_cost`, `ruby_cost`, `success_rate`, `materials_json`, `results_json`, `fail_penalty_json`, `extra_json`) VALUES
+(11, 1, 1, 'Cấp 1 → 2', 200000000, 1000, 50, 50.00, '[{\"item_id\":454,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata C1\"},{\"item_id\":933,\"qty\":9999,\"fail_qty\":99,\"note\":\"Mảnh vỡ bông tai\"}]', '[{\"item_id\":921,\"qty\":1,\"rate\":100,\"label\":\"Bông tai Porata cấp 2\",\"options\":[{\"id\":44,\"value\":2,\"mode\":\"fixed\"}]}]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Giữ nguyên Bông tai C1, trừ 99 Mảnh vỡ bông tai khi thất bại.\"}', NULL),
+(13, 4, 1, 'Mở chỉ số C3', 10000000, 0, 20, 50.00, '[{\"item_id\":1819,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata C3\"},{\"item_id\":934,\"qty\":99,\"fail_qty\":99,\"note\":\"Mảnh hồn bông tai\"},{\"item_id\":935,\"qty\":1,\"fail_qty\":1,\"note\":\"Đá xanh lam\"}]', '[{\"item_id\":1819,\"qty\":1,\"rate\":100,\"label\":\"Bông tai Porata cấp 3\",\"options\":[{\"id\":44,\"value\":3,\"mode\":\"fixed\"}],\"random_options\":{\"roll_count\":1,\"pool\":[{\"id\":1,\"min\":5,\"max\":10,\"weight\":1},{\"id\":2,\"min\":5,\"max\":10,\"weight\":1},{\"id\":3,\"min\":5,\"max\":10,\"weight\":1},{\"id\":8,\"min\":5,\"max\":15,\"weight\":1},{\"id\":10,\"min\":5,\"max\":15,\"weight\":1},{\"id\":14,\"min\":5,\"max\":10,\"weight\":1},{\"id\":15,\"min\":5,\"max\":10,\"weight\":1},{\"id\":21,\"min\":5,\"max\":15,\"weight\":1},{\"id\":22,\"min\":5,\"max\":15,\"weight\":1},{\"id\":25,\"min\":5,\"max\":15,\"weight\":1},{\"id\":31,\"min\":5,\"max\":10,\"weight\":1},{\"id\":50,\"min\":5,\"max\":25,\"weight\":1}]}}]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Mất 99 Mảnh hồn bông tai và 1 Đá xanh lam khi thất bại.\"}', '{\"param_min\":5,\"param_max\":15,\"upgrade_options\":[1,2,3,8,10,14,15,21,22,25,31,50]}'),
+(17, 3, 1, 'Mở chỉ số C2', 10000000, 0, 20, 50.00, '[{\"item_id\":921,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata C2\"},{\"item_id\":934,\"qty\":99,\"fail_qty\":99,\"note\":\"Mảnh hồn bông tai\"},{\"item_id\":935,\"qty\":1,\"fail_qty\":1,\"note\":\"Đá xanh lam\"}]', '[{\"item_id\":921,\"qty\":1,\"rate\":100,\"label\":\"Bông tai Porata cấp 2\",\"options\":[{\"id\":44,\"value\":2,\"mode\":\"fixed\"}],\"random_options\":{\"roll_count\":1,\"pool\":[{\"id\":1,\"min\":5,\"max\":10,\"weight\":1},{\"id\":2,\"min\":5,\"max\":10,\"weight\":1},{\"id\":3,\"min\":5,\"max\":10,\"weight\":1},{\"id\":8,\"min\":5,\"max\":15,\"weight\":1},{\"id\":10,\"min\":5,\"max\":15,\"weight\":1},{\"id\":14,\"min\":5,\"max\":10,\"weight\":1},{\"id\":15,\"min\":5,\"max\":10,\"weight\":1},{\"id\":21,\"min\":5,\"max\":15,\"weight\":1},{\"id\":22,\"min\":5,\"max\":15,\"weight\":1},{\"id\":25,\"min\":5,\"max\":15,\"weight\":1},{\"id\":31,\"min\":5,\"max\":10,\"weight\":1},{\"id\":50,\"min\":5,\"max\":25,\"weight\":1}]}}]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Mất 99 Mảnh hồn bông tai và 1 Đá xanh lam khi thất bại.\"}', '{\"param_min\":5,\"param_max\":15,\"upgrade_options\":[1,2,3,8,10,14,15,21,22,25,31,50]}'),
+(18, 2, 1, 'Cấp 2 → 3', 200000000, 1000, 50, 50.00, '[{\"item_id\":921,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata C2\"},{\"item_id\":1820,\"qty\":19999,\"fail_qty\":199,\"note\":\"Mảnh vỡ bông tai C3\"}]', '[{\"item_id\":1819,\"qty\":1,\"rate\":100,\"label\":\"Bông tai Porata cấp 3\",\"options\":[{\"id\":44,\"value\":3,\"mode\":\"fixed\"}]}]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Giữ nguyên Bông tai C2, trừ 199 Mảnh vỡ bông tai C3 khi thất bại.\"}', NULL);
 
 -- --------------------------------------------------------
 
@@ -2053,6 +2052,7 @@ CREATE TABLE `guides` (
   `schema_version` smallint(5) UNSIGNED NOT NULL DEFAULT 1,
   `is_pinned` tinyint(1) NOT NULL DEFAULT 0,
   `status` enum('draft','published','archived') NOT NULL DEFAULT 'published',
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `sort_order` int(11) NOT NULL DEFAULT 0,
   `updated_by` int(11) DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -2063,8 +2063,8 @@ CREATE TABLE `guides` (
 -- Đang đổ dữ liệu cho bảng `guides`
 --
 
-INSERT INTO `guides` (`id`, `category_id`, `slug`, `title`, `summary`, `keywords`, `search_text`, `meta_json`, `sections_json`, `schema_version`, `is_pinned`, `status`, `sort_order`, `updated_by`, `created_at`, `updated_at`) VALUES
-(1, 2, 'lam-bong-tai-porata', 'Hướng dẫn làm và nâng cấp Bông Tai Porata C1 → C3', 'Tổng hợp công thức, nguyên liệu, chi phí và tỷ lệ nâng cấp và mở chỉ số Bông tai Porata cấp 2, cấp 3 (đồng bộ trực tiếp từ máy chủ game).', 'bong tai, porata, c2, c3, manh vo, manh hon, da xanh lam, ba hat mit', 'huong dan lam nang cap bong tai porata c1 c3 tong hop cong thuc nguyen lieu chi phi va ty le nang cap mo chi so bong tai porata cap 2 cap 3 bong tai porata c2 c3 manh vo manh hon da xanh lam ba hat mit', '{\"npc\":\"Bà Hạt Mít\",\"map\":\"Đảo Kame (Map 5)\",\"requirement\":\"Bông tai Porata C1\"}', '[{\"type\":\"callout\",\"tone\":\"info\",\"title\":\"Đồng bộ trực tiếp với Game\",\"text\":\"Mọi con số chi phí, nguyên liệu và tỷ lệ dưới đây được nạp sống trực tiếp từ máy chủ game.\"},{\"type\":\"steps\",\"title\":\"Quy trình nâng cấp nhanh\",\"items\":[\"Kiếm Bông tai Porata Cấp 1 (#454) và thu thập Mảnh vỡ bông tai (#933).\",\"Gặp Bà Hạt Mít tại Đảo Kame, chọn chức năng Nâng cấp Bông tai Porata.\",\"Sau khi lên Cấp 2 hoặc Cấp 3, dùng Mảnh hồn bông tai (#934) và Đá xanh lam (#935) để mở chỉ số ngẫu nhiên.\"]},{\"type\":\"recipe_ref\",\"recipe_code\":\"nang_cap_bong_tai_c2\",\"title\":\"1. Nâng cấp Bông tai Porata Cấp 2\"},{\"type\":\"recipe_ref\",\"recipe_code\":\"mo_chi_so_bong_tai_c2\",\"title\":\"2. Mở chỉ số Bông tai Porata Cấp 2\"},{\"type\":\"recipe_ref\",\"recipe_code\":\"nang_cap_bong_tai_c3\",\"title\":\"3. Nâng cấp Bông tai Porata Cấp 3\"},{\"type\":\"recipe_ref\",\"recipe_code\":\"mo_chi_so_bong_tai_c3\",\"title\":\"4. Mở chỉ số Bông tai Porata Cấp 3\"},{\"type\":\"callout\",\"tone\":\"warn\",\"title\":\"Lưu ý khi mở chỉ số\",\"text\":\"Mỗi lần mở chỉ số sẽ xóa dòng chỉ số ngẫu nhiên cũ trên bông tai và thay bằng chỉ số mới nếu thành công.\"}]', 1, 1, 'published', 1, NULL, '2026-12-21 06:13:19', '2026-12-21 07:20:53');
+INSERT INTO `guides` (`id`, `category_id`, `slug`, `title`, `summary`, `keywords`, `search_text`, `meta_json`, `sections_json`, `schema_version`, `is_pinned`, `status`, `is_active`, `sort_order`, `updated_by`, `created_at`, `updated_at`) VALUES
+(1, 2, 'lam-bong-tai-porata', 'Hướng dẫn làm và nâng cấp Bông Tai Porata C1 → C3', 'Tổng hợp công thức, nguyên liệu, chi phí và tỷ lệ nâng cấp và mở chỉ số Bông tai Porata cấp 2, cấp 3.', 'bong tai, porata, c2, c3, manh vo, manh hon, da xanh lam, ba hat mit', 'huong dan lam va nang cap bong tai porata c1 c3 tong hop cong thuc nguyen lieu chi phi va ty le nang cap va mo chi so bong tai porata cap 2 cap 3 bong tai porata c2 c3 manh vo manh hon da xanh lam ba hat mit', '{}', '[{\"type\":\"callout\",\"tone\":\"info\",\"title\":\"Đồng bộ trực tiếp với Game\",\"text\":\"Mọi con số chi phí, nguyên liệu và tỷ lệ dưới đây được nạp sống trực tiếp từ máy chủ game.\"},{\"type\":\"steps\",\"title\":\"Quy trình nâng cấp nhanh\",\"items\":[\"Kiếm Bông tai Porata Cấp 1 và thu thập Mảnh vỡ bông tai.\",\"Gặp Bà Hạt Mít tại các Vách núi hoặc Siêu thị, chọn chức năng Nâng cấp Bông tai Porata để lên Cấp 2 và Cấp 3.\",\"Dùng Mảnh hồn bông tai và Đá xanh lam để mở chỉ số: 2 dòng chỉ số hoàn toàn độc lập.\"]},{\"type\":\"recipe_ref\",\"title\":\"1. Nâng cấp Bông tai Porata Cấp 2\",\"recipe_code\":\"nang_cap_bong_tai_c2\"},{\"type\":\"recipe_ref\",\"title\":\"2. Mở chỉ số Bông tai Porata Cấp 2\",\"recipe_code\":\"mo_chi_so_bong_tai_c2\"},{\"type\":\"recipe_ref\",\"title\":\"3. Nâng cấp Bông tai Porata Cấp 3\",\"recipe_code\":\"nang_cap_bong_tai_c3\"},{\"type\":\"recipe_ref\",\"title\":\"4. Mở chỉ số Bông tai Porata Cấp 3\",\"recipe_code\":\"mo_chi_so_bong_tai_c3\"},{\"type\":\"callout\",\"tone\":\"warn\",\"title\":\"Lưu ý khi mở chỉ số\",\"text\":\"Mỗi lần mở chỉ số sẽ xóa dòng chỉ số ngẫu nhiên cũ trên bông tai và thay bằng chỉ số mới nếu thành công.\"}]', 1, 1, 'published', 1, 1, 1, '2026-12-21 06:13:19', '2026-12-21 08:19:50');
 
 -- --------------------------------------------------------
 
@@ -2090,9 +2090,9 @@ CREATE TABLE `guide_categories` (
 
 INSERT INTO `guide_categories` (`id`, `parent_id`, `slug`, `name`, `description`, `icon`, `sort_order`, `is_active`) VALUES
 (1, NULL, 'tan-thu', 'Tân thủ', NULL, 'book', 1, 1),
-(2, NULL, 'trang-bi-bong-tai', 'Trang bị & Bông tai', NULL, 'gem', 2, 1),
-(3, NULL, 'che-tao-nang-cap', 'Chế tạo & Nâng cấp', NULL, 'hammer', 3, 1),
-(4, NULL, 'boss-su-kien', 'Săn Boss & Sự kiện', NULL, 'flame', 4, 1);
+(2, NULL, 'che-tao-nang-cap', 'Chế tạo và Nâng cấp', NULL, 'gem', 2, 1),
+(3, NULL, 'nhan-vat-de-tu', 'Nhân vật và Đệ tử', NULL, 'hammer', 3, 1),
+(4, NULL, 'boss-su-kien', 'Boss và Sự kiện', NULL, 'flame', 4, 1);
 
 -- --------------------------------------------------------
 
@@ -11473,7 +11473,8 @@ ALTER TABLE `giftcode`
 ALTER TABLE `guides`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_guide_slug` (`slug`),
-  ADD KEY `idx_cat_status` (`category_id`,`status`,`sort_order`);
+  ADD KEY `idx_cat_status` (`category_id`,`status`,`sort_order`),
+  ADD KEY `idx_cat_status_active` (`category_id`,`status`,`is_active`,`sort_order`);
 ALTER TABLE `guides` ADD FULLTEXT KEY `ft_guide_search` (`title`,`summary`,`keywords`,`search_text`);
 
 --
@@ -11753,7 +11754,7 @@ ALTER TABLE `combine_recipes`
 -- AUTO_INCREMENT cho bảng `combine_recipe_tiers`
 --
 ALTER TABLE `combine_recipe_tiers`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT cho bảng `comments`

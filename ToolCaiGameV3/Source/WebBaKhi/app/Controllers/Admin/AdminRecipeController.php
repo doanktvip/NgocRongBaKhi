@@ -16,11 +16,13 @@ class AdminRecipeController extends Controller
     public function index(): void
     {
         $group = trim((string) Request::query('group', ''));
+        $type  = trim((string) Request::query('type', ''));
         $this->view('admin/recipes/index', [
             'title'       => 'Quản lý Công thức',
-            'recipes'     => AdminRecipeRepository::all($group !== '' ? $group : null),
+            'recipes'     => AdminRecipeRepository::all($group !== '' ? $group : null, $type !== '' ? $type : null),
             'groups'      => AdminRecipeRepository::getGroups(),
             'activeGroup' => $group,
+            'activeType'  => $type,
         ], 'layouts/admin');
     }
 
@@ -52,7 +54,6 @@ class AdminRecipeController extends Controller
                     'success_rate'      => '100.00',
                     'materials_json'    => '[]',
                     'results_json'      => '[]',
-                    'option_pool_json'  => '',
                     'fail_penalty_json' => '',
                     'extra_json'        => '',
                 ]],
@@ -284,31 +285,64 @@ class AdminRecipeController extends Controller
                 if (!is_array($res) || !isset($res['item_id']) || (int) $res['item_id'] < 0) {
                     continue;
                 }
-                $cleanResults[] = [
+                $resItem = [
                     'item_id' => (int) $res['item_id'],
                     'qty'     => max(1, (int) ($res['qty'] ?? 1)),
                     'rate'    => max(0.0, min(100.0, (float) ($res['rate'] ?? 100))),
+                    'label'   => trim((string) ($res['label'] ?? '')),
                 ];
-            }
 
-            $optPoolJson = null;
-            if (is_array($tr['option_pool'] ?? null)) {
-                $cleanOpts = [];
-                foreach ((is_array($tr['option_pool']['options'] ?? null) ? $tr['option_pool']['options'] : []) as $op) {
+                $cleanFixed = [];
+                foreach ((is_array($res['options'] ?? null) ? $res['options'] : []) as $op) {
                     if (!is_array($op) || !isset($op['id'])) {
                         continue;
                     }
-                    $min = (int) ($op['min'] ?? 0);
-                    $max = max($min, (int) ($op['max'] ?? $min));
-                    $cleanOpts[] = ['id' => (int) $op['id'], 'min' => $min, 'max' => $max];
+                    $mode = (string) ($op['mode'] ?? 'fixed');
+                    if ($mode === 'fixed_range') {
+                        $min = (int) ($op['min'] ?? 0);
+                        $max = max($min, (int) ($op['max'] ?? $min));
+                        $cleanFixed[] = [
+                            'id'   => (int) $op['id'],
+                            'min'  => $min,
+                            'max'  => $max,
+                            'mode' => 'fixed_range',
+                        ];
+                    } else {
+                        $cleanFixed[] = [
+                            'id'    => (int) $op['id'],
+                            'value' => (int) ($op['value'] ?? $op['min'] ?? 0),
+                            'mode'  => 'fixed',
+                        ];
+                    }
                 }
-                if (!empty($cleanOpts)) {
-                    $optPoolJson = (string) json_encode([
-                        'roll_count' => max(1, (int) ($tr['option_pool']['roll_count'] ?? 1)),
-                        'is_random'  => true,
-                        'options'    => $cleanOpts,
-                    ], JSON_UNESCAPED_UNICODE);
+                if (!empty($cleanFixed)) {
+                    $resItem['options'] = $cleanFixed;
                 }
+
+                if (is_array($res['random_options'] ?? null)) {
+                    $cleanPool = [];
+                    foreach ((is_array($res['random_options']['pool'] ?? null) ? $res['random_options']['pool'] : []) as $op) {
+                        if (!is_array($op) || !isset($op['id'])) {
+                            continue;
+                        }
+                        $min = (int) ($op['min'] ?? 0);
+                        $max = max($min, (int) ($op['max'] ?? $min));
+                        $cleanPool[] = [
+                            'id'     => (int) $op['id'],
+                            'min'    => $min,
+                            'max'    => $max,
+                            'weight' => max(1, (int) ($op['weight'] ?? 1)),
+                        ];
+                    }
+                    if (!empty($cleanPool)) {
+                        $resItem['random_options'] = [
+                            'roll_count' => max(1, (int) ($res['random_options']['roll_count'] ?? 1)),
+                            'pool'       => $cleanPool,
+                        ];
+                    }
+                }
+
+                $cleanResults[] = $resItem;
             }
 
             $failPenaltyJson = null;
@@ -346,7 +380,6 @@ class AdminRecipeController extends Controller
                 'success_rate'      => number_format($rate, 2, '.', ''),
                 'materials_json'    => (string) json_encode($cleanMats, JSON_UNESCAPED_UNICODE),
                 'results_json'      => (string) json_encode($cleanResults, JSON_UNESCAPED_UNICODE),
-                'option_pool_json'  => $optPoolJson,
                 'fail_penalty_json' => $failPenaltyJson,
                 'extra_json'        => $extraJson,
             ];

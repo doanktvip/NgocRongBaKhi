@@ -22,15 +22,6 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                 <?php endif; ?>
 
                 <div class="guide-meta-row">
-                    <?php if (!empty($meta['npc'])): ?>
-                        <span class="guide-meta-pill"><strong>NPC:</strong> <?= e((string) $meta['npc']) ?></span>
-                    <?php endif; ?>
-                    <?php if (!empty($meta['map'])): ?>
-                        <span class="guide-meta-pill"><strong>Map:</strong> <?= e((string) $meta['map']) ?></span>
-                    <?php endif; ?>
-                    <?php if (!empty($meta['requirement'])): ?>
-                        <span class="guide-meta-pill"><strong>Yêu cầu:</strong> <?= e((string) $meta['requirement']) ?></span>
-                    <?php endif; ?>
                     <button type="button" class="btn btn--ghost btn--xs" id="btn-copy-guide-link">Copy link chia sẻ</button>
                 </div>
             </header>
@@ -148,14 +139,45 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                             </div>
 
                                             <?php foreach ($t['results'] ?? [] as $res): ?>
-                                                <div class="guide-result-box">
-                                                    <?php if (!empty($res['icon_id'])): ?>
-                                                        <img src="<?= e(url('/giftcode/icon/' . (int) $res['icon_id'])) ?>" alt="" width="34" height="34" class="guide-mat-icon">
-                                                    <?php endif; ?>
-                                                    <div>
-                                                        <span class="guide-result-label">Thành phẩm<?= (int) ($res['qty'] ?? 1) > 1 ? ' (&times;' . (int) $res['qty'] . ')' : '' ?></span>
-                                                        <strong><?= e((string) ($res['item_name'] ?? ('Item #' . (int) ($res['item_id'] ?? 0)))) ?></strong>
+                                                <div class="guide-result-card">
+                                                    <div class="guide-result-box">
+                                                        <?php if (!empty($res['icon_id'])): ?>
+                                                            <img src="<?= e(url('/giftcode/icon/' . (int) $res['icon_id'])) ?>" alt="" width="34" height="34" class="guide-mat-icon">
+                                                        <?php endif; ?>
+                                                        <div>
+                                                            <span class="guide-result-label">
+                                                                Thành phẩm<?= (int) ($res['qty'] ?? 1) > 1 ? ' (&times;' . (int) $res['qty'] . ')' : '' ?><?= (float) ($res['rate'] ?? 100) < 100 ? ' · ' . e($fmtRate($res['rate'])) : '' ?>
+                                                            </span>
+                                                            <strong><?= e((string) ($res['item_name'] ?? ('Item #' . (int) ($res['item_id'] ?? 0)))) ?></strong>
+                                                        </div>
                                                     </div>
+
+                                                    <?php if (!empty($res['fixed_options'])): ?>
+                                                        <div class="guide-reward-opts">
+                                                            <span class="guide-reward-opts__label">Chỉ số cố định:</span>
+                                                            <div class="guide-opt-grid">
+                                                                <?php foreach ($res['fixed_options'] as $fop): ?>
+                                                                    <span class="guide-opt-chip guide-opt-chip--fixed tabular"><?= e((string) $fop['formatted']) ?></span>
+                                                                <?php endforeach; ?>
+                                                            </div>
+                                                        </div>
+                                                    <?php endif; ?>
+
+                                                    <?php if (!empty($res['random_pool'])): ?>
+                                                        <div class="guide-reward-opts">
+                                                            <span class="guide-reward-opts__label">
+                                                                Chỉ số có thể nhận (ngẫu nhiên <?= (int) ($res['random_roll_count'] ?? 1) ?> dòng):
+                                                            </span>
+                                                            <div class="guide-opt-grid">
+                                                                <?php foreach ($res['random_pool'] as $rop): ?>
+                                                                    <span class="guide-opt-chip tabular">
+                                                                        <?= e((string) $rop['formatted']) ?>
+                                                                        <small class="guide-opt-max">Max: <?= (int) $rop['max'] ?></small>
+                                                                    </span>
+                                                                <?php endforeach; ?>
+                                                            </div>
+                                                        </div>
+                                                    <?php endif; ?>
                                                 </div>
                                             <?php endforeach; ?>
 
@@ -164,26 +186,6 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                             <?php endif; ?>
                                         </div>
                                     </div>
-
-                                    <?php if (is_array($t['option_pool'] ?? null) && !empty($t['option_pool']['options'])): ?>
-                                        <div class="guide-opt-pool">
-                                            <h3 class="guide-recipe__sub">
-                                                Chỉ số ngẫu nhiên (quay <?= max(1, (int) ($t['option_pool']['roll_count'] ?? 1)) ?> dòng)
-                                            </h3>
-                                            <div class="guide-opt-grid">
-                                                <?php foreach ($t['option_pool']['options'] as $op): ?>
-                                                    <?php
-                                                    $optName = (string) ($op['name'] ?? ('Option #' . (int) ($op['id'] ?? 0)));
-                                                    $rangeText = ((int) ($op['min'] ?? 0)) . '–' . ((int) ($op['max'] ?? 0));
-                                                    $display = str_contains($optName, '#')
-                                                        ? str_replace('#', $rangeText, $optName)
-                                                        : ($optName . ' ' . $rangeText);
-                                                    ?>
-                                                    <span class="guide-opt-chip tabular"><?= e($display) ?></span>
-                                                <?php endforeach; ?>
-                                            </div>
-                                        </div>
-                                    <?php endif; ?>
                                 <?php else: ?>
                                     <div class="table-wrap">
                                         <table class="table">
@@ -193,7 +195,8 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                                     <th>Nguyên liệu</th>
                                                     <th>Chi phí</th>
                                                     <th>Tỷ lệ</th>
-                                                    <th>Thành phẩm và Thất bại</th>
+                                                    <th>Thất bại</th>
+                                                    <th>Thành phẩm và Chỉ số</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -217,12 +220,27 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                                         </td>
                                                         <td class="tabular"><span class="badge badge--orange"><?= e($fmtRate($t['success_rate'] ?? 100)) ?></span></td>
                                                         <td>
-                                                            <?php foreach ($t['results'] ?? [] as $res): ?>
-                                                                <div><strong><?= e((string) ($res['item_name'] ?? '')) ?></strong></div>
-                                                            <?php endforeach; ?>
                                                             <?php if (!empty($t['fail_penalty']['note'])): ?>
                                                                 <small class="guide-mat-note"><?= e((string) $t['fail_penalty']['note']) ?></small>
+                                                            <?php else: ?>
+                                                                <span class="u-muted">—</span>
                                                             <?php endif; ?>
+                                                        </td>
+                                                        <td>
+                                                            <?php foreach ($t['results'] ?? [] as $res): ?>
+                                                                <div class="u-mb-xs">
+                                                                    <strong><?= e((string) ($res['item_name'] ?? '')) ?></strong>
+                                                                    <?php foreach ($res['fixed_options'] ?? [] as $fop): ?>
+                                                                        <div class="u-text-xs u-muted">&bull; <?= e((string) $fop['formatted']) ?></div>
+                                                                    <?php endforeach; ?>
+                                                                    <?php if (!empty($res['random_pool'])): ?>
+                                                                        <div class="u-text-xs u-muted">
+                                                                            Ngẫu nhiên <?= (int) ($res['random_roll_count'] ?? 1) ?> dòng:
+                                                                            <?= e(implode(', ', array_map(static fn (array $op): string => (string) $op['formatted'], $res['random_pool']))) ?>
+                                                                        </div>
+                                                                    <?php endif; ?>
+                                                                </div>
+                                                            <?php endforeach; ?>
                                                         </td>
                                                     </tr>
                                                 <?php endforeach; ?>

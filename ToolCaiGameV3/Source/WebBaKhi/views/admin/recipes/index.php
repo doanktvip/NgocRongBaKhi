@@ -14,11 +14,17 @@ $typeLabels = [
             <p class="u-muted u-text-sm" style="margin: 0;">Mọi thay đổi tự xóa cache <code>/guide</code> và gửi hot-reload <code>/api/admin/reload/recipes</code> tới Game Server.</p>
         </div>
         <div class="u-flex u-gap-sm u-items-center u-flex-wrap">
-            <form method="GET" action="<?= e(url('/admin/recipes')) ?>" class="u-flex u-gap-xs u-items-center">
-                <select name="group" class="form-input js-auto-submit" style="min-width: 150px;">
+            <form method="GET" action="<?= e(url('/admin/recipes')) ?>" class="u-flex u-gap-xs u-items-center u-flex-wrap">
+                <select name="group" class="form-input js-auto-submit" style="min-width: 140px;">
                     <option value="">Tất cả nhóm</option>
                     <?php foreach ($groups ?? [] as $g): ?>
                         <option value="<?= e((string) $g) ?>" <?= ($activeGroup ?? '') === $g ? 'selected' : '' ?>><?= e((string) $g) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <select name="type" class="form-input js-auto-submit" style="min-width: 140px;">
+                    <option value="">Tất cả loại</option>
+                    <?php foreach ($typeLabels as $tk => $tl): ?>
+                        <option value="<?= e($tk) ?>" <?= ($activeType ?? '') === $tk ? 'selected' : '' ?>><?= e($tl) ?></option>
                     <?php endforeach; ?>
                 </select>
             </form>

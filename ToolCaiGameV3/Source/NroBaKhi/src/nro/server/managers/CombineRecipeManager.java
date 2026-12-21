@@ -20,7 +20,9 @@ import nro.server.managers.CombineRecipeTier.FailPenalty;
 import nro.server.managers.CombineRecipeTier.MaterialSpec;
 import nro.server.managers.CombineRecipeTier.OptionPoolEntry;
 import nro.server.managers.CombineRecipeTier.ResultSpec;
+import nro.server.managers.CombineRecipeTier.RewardOptionSpec;
 import nro.utils.Logger;
+import nro.utils.Util;
 
 /**
  * Quản lý cache RAM công thức nâng cấp/chế tạo từ combine_recipes + combine_recipe_tiers.
@@ -46,7 +48,7 @@ public final class CombineRecipeManager {
                 + "npc_ids_json, map_ids_json, planet_filter, requirements_json "
                 + "FROM combine_recipes WHERE is_active = 1 ORDER BY sort_order ASC, id ASC";
         String tierSql = "SELECT recipe_id, tier, label, gold_cost, gem_cost, ruby_cost, success_rate, "
-                + "materials_json, results_json, option_pool_json, fail_penalty_json, extra_json "
+                + "materials_json, results_json, fail_penalty_json, extra_json "
                 + "FROM combine_recipe_tiers ORDER BY recipe_id ASC, tier ASC";
 
         ConcurrentHashMap<String, CombineRecipe> fresh = new ConcurrentHashMap<>();
@@ -89,7 +91,7 @@ public final class CombineRecipeManager {
             }
 
             this.recipes = fresh;
-            Logger.success("Da nap " + fresh.size() + " cong thuc (v2 cha-con) tu combine_recipes.\n");
+            Logger.success("Da nap " + fresh.size() + " cong thuc (v2 per-reward) tu combine_recipes.\n");
             return fresh.size();
         } catch (Exception e) {
             Logger.logException(CombineRecipeManager.class, e,
@@ -184,6 +186,32 @@ public final class CombineRecipeManager {
         return t != null ? t.getOptionPool() : Collections.emptyList();
     }
 
+    /**
+     * Chọn ngẫu nhiên 1 option từ random_options.pool theo trọng số (weight).
+     */
+    public static OptionPoolEntry pickWeightedOption(String code) {
+        return pickWeightedOption(getOptionPool(code));
+    }
+
+    public static OptionPoolEntry pickWeightedOption(List<OptionPoolEntry> pool) {
+        if (pool == null || pool.isEmpty()) {
+            return null;
+        }
+        int totalWeight = 0;
+        for (OptionPoolEntry entry : pool) {
+            totalWeight += Math.max(1, entry.weight());
+        }
+        int roll = Util.nextInt(1, totalWeight);
+        int cursor = 0;
+        for (OptionPoolEntry entry : pool) {
+            cursor += Math.max(1, entry.weight());
+            if (roll <= cursor) {
+                return entry;
+            }
+        }
+        return pool.get(pool.size() - 1);
+    }
+
     public static int getExtraInt(String code, String key, int defaultValue) {
         CombineRecipe r = gI().get(code);
         return r != null ? r.getExtraInt(key, defaultValue) : defaultValue;
@@ -198,8 +226,6 @@ public final class CombineRecipeManager {
         Map<Integer, MaterialSpec> byItemId = new HashMap<>();
         List<MaterialSpec> materials = parseMaterials(rs.getString("materials_json"), byItemId);
         List<ResultSpec> results = parseResults(rs.getString("results_json"));
-        int[] rollCountHolder = new int[]{1};
-        List<OptionPoolEntry> optionPool = parseOptionPool(rs.getString("option_pool_json"), rollCountHolder);
         FailPenalty failPenalty = parseFailPenalty(rs.getString("fail_penalty_json"));
         JsonObject extra = parseJsonObject(rs.getString("extra_json"));
 
@@ -213,8 +239,6 @@ public final class CombineRecipeManager {
                 byItemId,
                 materials,
                 results,
-                rollCountHolder[0],
-                optionPool,
                 failPenalty,
                 extra
         );
@@ -258,8 +282,12 @@ public final class CombineRecipeManager {
                 JsonObject obj = el.getAsJsonObject();
                 Integer itemId = (obj.has("item_id") && !obj.get("item_id").isJsonNull())
                         ? obj.get("item_id").getAsInt() : null;
-                String group = (obj.has("group") && !obj.get("group").isJsonNull())
-                        ? obj.get("group").getAsString() : null;
+                String group = null;
+                if (obj.has("group") && !obj.get("group").isJsonNull()) {
+                    group = obj.get("group").getAsString();
+                } else if (obj.has("tag") && !obj.get("tag").isJsonNull()) {
+                    group = obj.get("tag").getAsString();
+                }
                 String label = (obj.has("label") && !obj.get("label").isJsonNull())
                         ? obj.get("label").getAsString() : "";
                 int qty = (obj.has("qty") && !obj.get("qty").isJsonNull())
@@ -304,7 +332,21 @@ public final class CombineRecipeManager {
                         ? Math.max(1, obj.get("qty").getAsInt()) : 1;
                 double rate = (obj.has("rate") && !obj.get("rate").isJsonNull())
                         ? obj.get("rate").getAsDouble() : 100.0;
-                list.add(new ResultSpec(itemId, qty, rate));
+                String label = (obj.has("label") && !obj.get("label").isJsonNull())
+                        ? obj.get("label").getAsString() : "";
+
+                List<RewardOptionSpec> fixedOpts = parseRewardOptions(obj);
+                int rollCount = 1;
+                List<OptionPoolEntry> pool = Collections.emptyList();
+                if (obj.has("random_options") && obj.get("random_options").isJsonObject()) {
+                    JsonObject ro = obj.getAsJsonObject("random_options");
+                    if (ro.has("roll_count") && !ro.get("roll_count").isJsonNull()) {
+                        rollCount = Math.max(1, ro.get("roll_count").getAsInt());
+                    }
+                    pool = parsePoolArray(ro);
+                }
+
+                list.add(new ResultSpec(itemId, qty, rate, label, fixedOpts, rollCount, pool));
             }
         } catch (RuntimeException e) {
             Logger.logException(CombineRecipeManager.class, e, "Loi parse results_json trong combine_recipe_tiers");
@@ -312,41 +354,53 @@ public final class CombineRecipeManager {
         return list;
     }
 
-    private static List<OptionPoolEntry> parseOptionPool(String raw, int[] rollCountHolder) {
+    private static List<RewardOptionSpec> parseRewardOptions(JsonObject resultObj) {
+        List<RewardOptionSpec> out = new ArrayList<>();
+        if (!resultObj.has("options") || !resultObj.get("options").isJsonArray()) {
+            return Collections.emptyList();
+        }
+        JsonArray arr = resultObj.getAsJsonArray("options");
+        for (JsonElement el : arr) {
+            if (!el.isJsonObject()) {
+                continue;
+            }
+            JsonObject o = el.getAsJsonObject();
+            if (!o.has("id") || o.get("id").isJsonNull()) {
+                continue;
+            }
+            int optId = o.get("id").getAsInt();
+            String mode = (o.has("mode") && !o.get("mode").isJsonNull())
+                    ? o.get("mode").getAsString() : "fixed";
+            int value = (o.has("value") && !o.get("value").isJsonNull()) ? o.get("value").getAsInt() : 0;
+            int min = (o.has("min") && !o.get("min").isJsonNull()) ? o.get("min").getAsInt() : value;
+            int max = (o.has("max") && !o.get("max").isJsonNull()) ? o.get("max").getAsInt() : min;
+            out.add(new RewardOptionSpec(optId, value, min, Math.max(min, max), mode));
+        }
+        return Collections.unmodifiableList(out);
+    }
+
+    private static List<OptionPoolEntry> parsePoolArray(JsonObject randomOptsObj) {
         List<OptionPoolEntry> list = new ArrayList<>();
-        if (raw == null || raw.isBlank()) {
-            return list;
+        if (!randomOptsObj.has("pool") || !randomOptsObj.get("pool").isJsonArray()) {
+            return Collections.emptyList();
         }
-        try {
-            JsonElement root = new JsonParser().parse(raw);
-            if (!root.isJsonObject()) {
-                return list;
+        JsonArray opts = randomOptsObj.getAsJsonArray("pool");
+        for (JsonElement el : opts) {
+            if (!el.isJsonObject()) {
+                continue;
             }
-            JsonObject obj = root.getAsJsonObject();
-            if (obj.has("roll_count") && !obj.get("roll_count").isJsonNull()) {
-                rollCountHolder[0] = Math.max(1, obj.get("roll_count").getAsInt());
+            JsonObject o = el.getAsJsonObject();
+            if (!o.has("id") || o.get("id").isJsonNull()) {
+                continue;
             }
-            if (!obj.has("options") || !obj.get("options").isJsonArray()) {
-                return list;
-            }
-            JsonArray opts = obj.getAsJsonArray("options");
-            for (JsonElement el : opts) {
-                if (!el.isJsonObject()) {
-                    continue;
-                }
-                JsonObject o = el.getAsJsonObject();
-                if (!o.has("id") || o.get("id").isJsonNull()) {
-                    continue;
-                }
-                int optId = o.get("id").getAsInt();
-                int min = (o.has("min") && !o.get("min").isJsonNull()) ? o.get("min").getAsInt() : 0;
-                int max = (o.has("max") && !o.get("max").isJsonNull()) ? o.get("max").getAsInt() : min;
-                list.add(new OptionPoolEntry(optId, min, Math.max(min, max)));
-            }
-        } catch (RuntimeException e) {
-            Logger.logException(CombineRecipeManager.class, e, "Loi parse option_pool_json trong combine_recipe_tiers");
+            int optId = o.get("id").getAsInt();
+            int min = (o.has("min") && !o.get("min").isJsonNull()) ? o.get("min").getAsInt() : 0;
+            int max = (o.has("max") && !o.get("max").isJsonNull()) ? o.get("max").getAsInt() : min;
+            int weight = (o.has("weight") && !o.get("weight").isJsonNull())
+                    ? Math.max(1, o.get("weight").getAsInt()) : 1;
+            list.add(new OptionPoolEntry(optId, min, Math.max(min, max), weight));
         }
-        return list;
+        return Collections.unmodifiableList(list);
     }
 
     private static FailPenalty parseFailPenalty(String raw) {

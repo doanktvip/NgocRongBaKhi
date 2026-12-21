@@ -1,6 +1,4 @@
 <?php
-$meta = json_decode((string) ($guide['meta_json'] ?? '{}'), true);
-$meta = is_array($meta) ? $meta : [];
 $formAction = $isCreate ? url('/admin/guides') : url('/admin/guides/' . (int) $guide['id'] . '/update');
 ?>
 
@@ -42,21 +40,6 @@ $formAction = $isCreate ? url('/admin/guides') : url('/admin/guides/' . (int) $g
     <div class="form-group">
         <label class="form-label" for="g-summary">Tóm tắt ngắn</label>
         <textarea id="g-summary" class="form-input" name="summary" rows="2" maxlength="300"><?= e((string) $guide['summary']) ?></textarea>
-    </div>
-
-    <div class="grid grid--3" style="gap: 10px;">
-        <div class="form-group">
-            <label class="form-label" for="g-npc">Meta NPC</label>
-            <input id="g-npc" class="form-input" type="text" name="meta_npc" value="<?= e((string) ($meta['npc'] ?? '')) ?>" placeholder="Bà Hạt Mít">
-        </div>
-        <div class="form-group">
-            <label class="form-label" for="g-map">Meta Map</label>
-            <input id="g-map" class="form-input" type="text" name="meta_map" value="<?= e((string) ($meta['map'] ?? '')) ?>" placeholder="Đảo Kame (Map 5)">
-        </div>
-        <div class="form-group">
-            <label class="form-label" for="g-req">Meta Yêu cầu</label>
-            <input id="g-req" class="form-input" type="text" name="meta_requirement" value="<?= e((string) ($meta['requirement'] ?? '')) ?>" placeholder="Bông tai C1">
-        </div>
     </div>
 
     <div class="grid grid--3 u-mb-md" style="gap: 10px;">

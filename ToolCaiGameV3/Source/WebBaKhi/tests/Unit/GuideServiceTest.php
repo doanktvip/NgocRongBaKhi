@@ -188,4 +188,27 @@ final class GuideServiceTest extends TestCase
         $this->assertStringNotContainsString('onerror', strtolower($html));
         $this->assertStringNotContainsString('javascript:', strtolower($html));
     }
+
+    public function testFormatOptionLabelAndDecodeIntList(): void
+    {
+        $this->assertSame(
+            'Cấp 2',
+            GuideService::formatOptionLabel('Cấp #', ['mode' => 'fixed', 'value' => 2])
+        );
+        $this->assertSame(
+            'HP +5–15%',
+            GuideService::formatOptionLabel('HP +#%', ['mode' => 'fixed_range', 'min' => 5, 'max' => 15])
+        );
+        $this->assertSame(
+            'Chí mạng +5%',
+            GuideService::formatOptionLabel('Chí mạng +#%', ['mode' => 'fixed_range', 'min' => 5, 'max' => 5])
+        );
+        $this->assertSame(
+            'Không thể giao dịch, bán hoặc vứt bỏ',
+            GuideService::formatOptionLabel('Không thể giao dịch, bán hoặc vứt bỏ', ['mode' => 'fixed', 'value' => 2])
+        );
+
+        $this->assertSame([42, 43, 44, 84], GuideService::decodeIntList('[42, 43, 44, 84, 42]'));
+        $this->assertSame([], GuideService::decodeIntList('invalid-json'));
+    }
 }

@@ -41,6 +41,7 @@ class AdminGuideController extends Controller
                 'schema_version' => 1,
                 'is_pinned'      => 0,
                 'status'         => 'draft',
+                'is_active'      => 0,
                 'sort_order'     => 0,
             ],
             'categories' => AdminGuideRepository::allCategories(),
@@ -253,12 +254,6 @@ class AdminGuideController extends Controller
             return ['error' => "Slug \"{$slug}\" đã tồn tại, vui lòng đổi slug khác."];
         }
 
-        $meta = array_filter([
-            'npc'         => trim((string) Request::post('meta_npc', '')),
-            'map'         => trim((string) Request::post('meta_map', '')),
-            'requirement' => trim((string) Request::post('meta_requirement', '')),
-        ], static fn (string $v): bool => $v !== '');
-
         $rawSections = json_decode((string) Request::post('sections_json', '[]'), true);
         if (!is_array($rawSections)) {
             return ['error' => 'sections_json không đúng định dạng mảng JSON.'];
@@ -274,11 +269,12 @@ class AdminGuideController extends Controller
                 'summary'        => mb_substr($summary, 0, 300),
                 'keywords'       => $keywords,
                 'search_text'    => $searchText,
-                'meta_json'      => (string) json_encode($meta, JSON_UNESCAPED_UNICODE),
+                'meta_json'      => '{}',
                 'sections_json'  => (string) json_encode($cleanSections, JSON_UNESCAPED_UNICODE),
                 'schema_version' => 1,
                 'is_pinned'      => $isPinned,
                 'status'         => $status,
+                'is_active'      => $status === 'published' ? 1 : 0,
                 'sort_order'     => $sortOrder,
                 'updated_by'     => isset(auth()['id']) ? (int) auth()['id'] : null,
             ],

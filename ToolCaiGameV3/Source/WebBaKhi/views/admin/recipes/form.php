@@ -9,7 +9,6 @@ $tiersData = [];
 foreach ($recipe['tiers'] ?? [] as $t) {
     $mats = json_decode((string) ($t['materials_json'] ?? '[]'), true);
     $res  = json_decode((string) ($t['results_json'] ?? '[]'), true);
-    $op   = json_decode((string) ($t['option_pool_json'] ?? 'null'), true);
     $fp   = json_decode((string) ($t['fail_penalty_json'] ?? 'null'), true);
     $tiersData[] = [
         'tier'         => (int) ($t['tier'] ?? 1),
@@ -20,7 +19,6 @@ foreach ($recipe['tiers'] ?? [] as $t) {
         'success_rate' => (float) ($t['success_rate'] ?? 100),
         'materials'    => is_array($mats) ? $mats : [],
         'results'      => is_array($res) ? $res : [],
-        'option_pool'  => is_array($op) ? $op : ['roll_count' => 1, 'options' => []],
         'fail_penalty' => is_array($fp) ? $fp : ['keep_base_item' => true, 'downgrade_to' => null, 'note' => ''],
         'extra_raw'    => (string) ($t['extra_json'] ?? ''),
     ];
@@ -84,24 +82,22 @@ foreach ($recipe['tiers'] ?? [] as $t) {
 
     <div class="grid grid--2" style="gap: 10px;">
         <div class="form-group">
-            <label class="form-label" for="r-npcs">NPC thực hiện (giữ Ctrl chọn nhiều)</label>
-            <select id="r-npcs" class="form-input" name="npc_ids[]" multiple size="5">
-                <?php foreach ($npcOptions ?? [] as $npc): ?>
-                    <option value="<?= (int) $npc['id'] ?>" <?= in_array((int) $npc['id'], $npcIds, true) ? 'selected' : '' ?>>
-                        #<?= (int) $npc['id'] ?> — <?= e((string) $npc['name']) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
+            <label class="form-label" for="r-npc-search">NPC thực hiện</label>
+            <div id="r-npc-picker" style="position: relative; padding: 8px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--bg);">
+                <div class="js-tp-chips u-flex u-flex-wrap u-gap-xs u-mb-xs"></div>
+                <input id="r-npc-search" class="form-input js-tp-search" type="text" autocomplete="off" placeholder="Gõ tên hoặc ID NPC để thêm (VD: ba hat mit, 21)..." style="height: 34px;">
+                <div class="js-tp-dropdown" hidden style="position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 40; max-height: 220px; overflow-y: auto; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: 0 12px 28px rgba(0,0,0,0.45);"></div>
+                <div class="js-tp-inputs"></div>
+            </div>
         </div>
         <div class="form-group">
-            <label class="form-label" for="r-maps">Map thực hiện (giữ Ctrl chọn nhiều)</label>
-            <select id="r-maps" class="form-input" name="map_ids[]" multiple size="5">
-                <?php foreach ($mapOptions ?? [] as $mp): ?>
-                    <option value="<?= (int) $mp['id'] ?>" <?= in_array((int) $mp['id'], $mapIds, true) ? 'selected' : '' ?>>
-                        #<?= (int) $mp['id'] ?> — <?= e((string) $mp['name']) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
+            <label class="form-label" for="r-map-search">Map thực hiện</label>
+            <div id="r-map-picker" style="position: relative; padding: 8px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--bg);">
+                <div class="js-tp-chips u-flex u-flex-wrap u-gap-xs u-mb-xs"></div>
+                <input id="r-map-search" class="form-input js-tp-search" type="text" autocomplete="off" placeholder="Gõ tên hoặc ID Map để thêm (VD: aru, 42, sieu thi)..." style="height: 34px;">
+                <div class="js-tp-dropdown" hidden style="position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 40; max-height: 220px; overflow-y: auto; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: 0 12px 28px rgba(0,0,0,0.45);"></div>
+                <div class="js-tp-inputs"></div>
+            </div>
         </div>
     </div>
 
@@ -131,4 +127,8 @@ foreach ($recipe['tiers'] ?? [] as $t) {
     'tiers'           => $tiersData,
     'optionTemplates' => $optionTemplates ?? [],
     'itemNames'       => $itemNames ?? [],
+    'npcOptions'      => $npcOptions ?? [],
+    'mapOptions'      => $mapOptions ?? [],
+    'selectedNpcIds'  => array_values(array_unique($npcIds)),
+    'selectedMapIds'  => array_values(array_unique($mapIds)),
 ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>

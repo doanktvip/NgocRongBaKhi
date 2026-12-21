@@ -68,9 +68,6 @@ class GuideController extends Controller
             return;
         }
 
-        $meta = json_decode((string) ($guide['meta_json'] ?? 'null'), true);
-        $meta = is_array($meta) ? $meta : [];
-
         $rawSections = json_decode((string) ($guide['sections_json'] ?? '[]'), true);
         $rawSections = is_array($rawSections) ? $rawSections : [];
         $sections    = GuideService::hydrateSections($rawSections);
@@ -83,7 +80,6 @@ class GuideController extends Controller
             'styles'      => ['css/pages/guide.css'],
             'scripts'     => ['js/pages/guide.js'],
             'guide'       => $guide,
-            'meta'        => $meta,
             'sections'    => $sections,
             'related'     => $related,
         ]);

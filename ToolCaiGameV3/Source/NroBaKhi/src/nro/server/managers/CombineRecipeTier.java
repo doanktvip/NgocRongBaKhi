@@ -9,16 +9,28 @@ import java.util.Map;
 
 /**
  * Một bậc (tier) của công thức nâng cấp/chế tạo trong nrobakhi_common.combine_recipe_tiers.
+ * Hỗ trợ per-reward options (options cố định / fixed_range và random_options theo weight) trong results_json.
  */
 public final class CombineRecipeTier {
 
     public record MaterialSpec(Integer itemId, String group, String label, int qty, int failQty, String note) {
     }
 
-    public record ResultSpec(int itemId, int qty, double rate) {
+    public record RewardOptionSpec(int optionId, int value, int min, int max, String mode) {
     }
 
-    public record OptionPoolEntry(int optionId, int min, int max) {
+    public record OptionPoolEntry(int optionId, int min, int max, int weight) {
+    }
+
+    public record ResultSpec(
+            int itemId,
+            int qty,
+            double rate,
+            String label,
+            List<RewardOptionSpec> options,
+            int rollCount,
+            List<OptionPoolEntry> randomPool
+    ) {
     }
 
     public record FailPenalty(boolean keepBaseItem, Integer downgradeTo, String note) {
@@ -33,8 +45,6 @@ public final class CombineRecipeTier {
     private final Map<Integer, MaterialSpec> materialsByItemId;
     private final List<MaterialSpec> materials;
     private final List<ResultSpec> results;
-    private final int rollCount;
-    private final List<OptionPoolEntry> optionPool;
     private final FailPenalty failPenalty;
     private final JsonObject extra;
 
@@ -48,8 +58,6 @@ public final class CombineRecipeTier {
             Map<Integer, MaterialSpec> materialsByItemId,
             List<MaterialSpec> materials,
             List<ResultSpec> results,
-            int rollCount,
-            List<OptionPoolEntry> optionPool,
             FailPenalty failPenalty,
             JsonObject extra
     ) {
@@ -62,8 +70,6 @@ public final class CombineRecipeTier {
         this.materialsByItemId = materialsByItemId == null ? Collections.emptyMap() : Collections.unmodifiableMap(materialsByItemId);
         this.materials = materials == null ? Collections.emptyList() : Collections.unmodifiableList(materials);
         this.results = results == null ? Collections.emptyList() : Collections.unmodifiableList(results);
-        this.rollCount = Math.max(1, rollCount);
-        this.optionPool = optionPool == null ? Collections.emptyList() : Collections.unmodifiableList(optionPool);
         this.failPenalty = failPenalty;
         this.extra = extra;
     }
@@ -109,11 +115,15 @@ public final class CombineRecipeTier {
     }
 
     public int getRollCount() {
-        return rollCount;
+        return results.isEmpty() ? 1 : Math.max(1, results.get(0).rollCount());
     }
 
     public List<OptionPoolEntry> getOptionPool() {
-        return optionPool;
+        if (results.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<OptionPoolEntry> pool = results.get(0).randomPool();
+        return pool == null ? Collections.emptyList() : pool;
     }
 
     public FailPenalty getFailPenalty() {
