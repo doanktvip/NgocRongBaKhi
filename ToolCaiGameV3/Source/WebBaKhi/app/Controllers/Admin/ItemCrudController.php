@@ -10,7 +10,6 @@ use App\Core\Logger;
 use App\Core\Paginator;
 use App\Core\Request;
 use App\Core\Session;
-use App\Http\Requests\StoreItemRequest;
 use App\Repositories\Admin\AdminItemRepository;
 use App\Services\GameIconService;
 use App\Services\GameServerBridge;
@@ -35,14 +34,15 @@ class ItemCrudController extends Controller
 
         $perPage   = max(1, (int) config('pagination.admin_items_per_page', 25));
         $data      = AdminItemRepository::paginate($page, $perPage, $keyword, $type, $gender, $level);
-        $itemIds   = array_map(static fn(array $row): int => (int) ($row['id'] ?? -1), $data['items']);
+        $itemIds   = array_map(static fn (array $row): int => (int) ($row['id'] ?? -1), $data['items']);
         $itemOptionsMap = AdminItemRepository::getOptionsForItems($itemIds);
         $paginator = new Paginator($data['total'], $page, $perPage);
         $iconDir   = GameIconService::baseDir();
 
         $this->view('admin/items/index', [
             'title'          => 'Quản lý Vật phẩm',
-            'scripts'        => ['js/pages/admin-items-options.js', 'js/pages/admin-items.js'],
+            'styles'         => ['css/pages/admin-items.css'],
+            'scripts'        => ['js/pages/admin-items-options.js', 'js/pages/admin-items-preview.js', 'js/pages/admin-items.js'],
             'items'          => $data['items'],
             'itemOptionsMap' => $itemOptionsMap,
             'total'          => $data['total'],
@@ -103,6 +103,7 @@ class ItemCrudController extends Controller
 
         $this->view('admin/items/form', [
             'title'           => 'Thêm vật phẩm mới',
+            'styles'          => ['css/pages/admin-items.css'],
             'scripts'         => ['js/pages/admin-item-form.js'],
             'isEdit'          => false,
             'item'            => $item,
@@ -157,6 +158,7 @@ class ItemCrudController extends Controller
 
         $this->view('admin/items/form', [
             'title'           => 'Sửa vật phẩm #' . $itemId,
+            'styles'          => ['css/pages/admin-items.css'],
             'scripts'         => ['js/pages/admin-item-form.js'],
             'isEdit'          => true,
             'item'            => $item,
@@ -261,6 +263,7 @@ class ItemCrudController extends Controller
     }
 
 
+    /** @return array<string, mixed> */
     private function readPayload(bool $withId): array
     {
         $data = [
@@ -282,6 +285,7 @@ class ItemCrudController extends Controller
         return $data;
     }
 
+    /** @param array<string, mixed> $data */
     private function validatePayload(array $data, bool $isCreate): ?string
     {
         if ($isCreate) {

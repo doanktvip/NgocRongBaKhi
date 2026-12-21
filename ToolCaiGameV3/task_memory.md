@@ -4141,3 +4141,27 @@
 - **`AdminAccountRepository.php` & `AdminAccountController.php`**: Cho phép cộng/trừ `hong_ngoc` trực tiếp DB khi online, chỉ gọi `sync-account` khi `$currency === 'vnd'` và ghi `Logger::warning`.
 - **`AdminTransferRepository.php` & `AdminTransferController.php`**: Thêm `findPendingWithAccount()` & `markApprovedAfterOnlineVndSync()` để duyệt giao dịch nạp khi tài khoản đang online qua `GameServerBridge` mà không cộng đúp `vnd`.
 - **Nghiệm thu**: `compile_check.bat` đạt `[COMPILE_SUCCESS]`; `php -l` 6 file PHP đạt **0** lỗi.
+
+### [2026-12-21] Nâng cấp chất lượng mã nguồn, bảo mật, kiểm thử & cấu trúc mô-đun (`WebBaKhi` Phase 1–4)
+- **Phase 1 (Vá bảo mật & dọn rò rỉ kiến trúc)**:
+  - `public/index.php`: đồng bộ kiểm tra `TRUST_PROXY` cho HSTS theo `Session.php`.
+  - `routes/web.php`: gắn `[RateLimitMiddleware::sensitive()]` cho `POST /admin/maps/{id}/tile-data`.
+  - `AdminNpcRepository::getAvatarMap()` + xóa SQL/`Database`/`PDO` khỏi `AdminMapController`.
+  - `Request.php` thêm `cookie()`, `referer()`, `host()`; `Response::file()` tự động gửi `Content-Length`.
+  - Refactor `AdminMapController::tilesetImage()`, `GiftcodeController::icon()`, `MapInputParser.php`, `ItemMediaController.php`, `AdminMiddleware.php`, `AuthService.php` bỏ truy cập trực tiếp `$_POST`/`$_GET`/`$_SERVER`/`$_COOKIE`.
+- **Phase 2 (PHPUnit, CS-Fixer, strict_types, PHPStan Level 6)**:
+  - Tạo `phpunit.xml` & 7 file unit test (`tests/Unit/*Test.php`, 24 tests / 108 assertions — pass 100%).
+  - Bổ sung `declare(strict_types=1);` & chuẩn hóa PSR-12 trên 100% file `app/` và `tests/` (CS-Fixer: 0/101 files cần sửa).
+  - Sửa 6 bug thật do PHPStan phát hiện (`AdminItemRepository::paginateOptionTemplates` thiếu tham số `$sort`, `AuthController` thiếu `use Logger`/check `$password` sai/duplicate `isWeakPassword`, `ForumController` thiếu `$adminPinVerified`, `MaintenanceMiddleware` thừa `!is_admin()`, `RegisterRequest` gọi hàm không tồn tại, `PlayerJsonParser::countClanMembers`).
+  - Bổ sung `treatPhpDocTypesAsCertain: false` & `dynamicConstantNames: [APP_ROOT]` trong `phpstan.neon`; bổ sung PHPDoc/type-hints trên `Core/`, `Controllers/`, `Repositories/`.
+- **Phase 3 (Siết chặt CSP)**:
+  - Tách 2 inline `<script>` sang `public/assets/js/pages/error-503.js` và `error-debug.js`; thêm `JSON_HEX_TAG | JSON_HEX_AMP` vào `views/admin/bosses/form.php` & `views/admin/shops/show.php`.
+  - Gỡ 3 inline event handler (`onerror`/`onchange`) ở `views/admin/items/index.php`, `views/admin/tasks/index.php`, `views/giftcode/index.php` và xử lý qua `public/assets/js/app.js`.
+  - Gỡ `'unsafe-inline'` khỏi `script-src` tại `public/index.php`.
+- **Phase 4 (Tách mô-đun backend & frontend)**:
+  - Tách `PasswordResetController.php` từ `AuthController.php`, `PinController.php` từ `AccountController.php`, cập nhật `routes/web.php`.
+  - Tách `admin.css` thành `admin-base.css`, `admin-items.css`, `admin-maps.css`, `admin-bosses.css`, `admin-shops.css` và xóa `admin.css`.
+  - Tách `admin-items-preview.js` từ `admin-items.js`; tách `admin-map-renderer.js` từ `admin-map-canvas.js`.
+  - Tách `views/admin/bosses/form.php` thành `_basic.php`, `_skills.php`, `_drops.php`.
+- **Nghiệm thu trong sandbox**: `scripts/check_quality.bat` `[OK]`, `composer test` `OK (24 tests, 108 assertions)`, `php-cs-fixer --dry-run` `Found 0 of 101 files that can be fixed`. (Cần chạy `composer analyse` ngoài sandbox do giới hạn `is_readable('phpstan.neon')` trên Windows sandbox.)
+

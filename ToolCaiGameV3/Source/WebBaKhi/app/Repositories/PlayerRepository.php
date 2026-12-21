@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repositories;
 
 use App\Core\Database;
 
 class PlayerRepository
 {
+    /** @return array<string, mixed>|null */
     public static function findBasicByAccountId(int $accountId, int $serverId = 1): ?array
     {
         $pdo = Database::serverConnection($serverId);

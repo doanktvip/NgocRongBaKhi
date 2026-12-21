@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 class PlayerJsonParser
@@ -47,18 +49,31 @@ class PlayerJsonParser
      * Trả về đường dẫn ảnh avatar tương ứng trong public/assets/img/avatar/.
      */
     public static function avatarPath(?int $gender, bool $isAdmin = false): string
-{
-    if ($isAdmin) {
-        return 'img/avatar/admin.gif';
+    {
+        if ($isAdmin) {
+            return 'img/avatar/admin.gif';
+        }
+
+        return match ($gender) {
+            0 => 'img/avatar/traidat.png',
+            1 => 'img/avatar/namec.png',
+            2 => 'img/avatar/xayda.png',
+            default => 'img/avatar/vodanh.png',
+        };
     }
 
-    return match ($gender) {
-        0 => 'img/avatar/traidat.png',
-        1 => 'img/avatar/namec.png',
-        2 => 'img/avatar/xayda.png',
-        default => 'img/avatar/vodanh.png',
-    };
-}
+    /**
+     * Đếm số thành viên từ cột JSON clan.members.
+     */
+    public static function countClanMembers(?string $membersJson): int
+    {
+        if ($membersJson === null || trim($membersJson) === '' || trim($membersJson) === '[]') {
+            return 0;
+        }
+
+        $decoded = json_decode($membersJson, true);
+        return is_array($decoded) ? count($decoded) : 0;
+    }
 
     public static function genderLabel(?int $gender): string
     {

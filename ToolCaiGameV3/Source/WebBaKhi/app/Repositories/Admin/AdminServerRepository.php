@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repositories\Admin;
 
 use App\Core\Database;
 
 class AdminServerRepository
 {
+    /** @return array<int, array<string, mixed>> */
     public static function all(): array
     {
         $pdo = Database::getInstance();

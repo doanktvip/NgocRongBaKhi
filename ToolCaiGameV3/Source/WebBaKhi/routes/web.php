@@ -23,6 +23,8 @@ use App\Controllers\DownloadController;
 use App\Controllers\ForumController;
 use App\Controllers\GiftcodeController;
 use App\Controllers\HomeController;
+use App\Controllers\PasswordResetController;
+use App\Controllers\PinController;
 use App\Controllers\RankingController;
 use App\Middlewares\AdminMiddleware;
 use App\Middlewares\AuthMiddleware;
@@ -48,24 +50,24 @@ Router::post('/login', [AuthController::class, 'login'], [GuestMiddleware::class
 Router::get('/register', [AuthController::class, 'showRegister'], [GuestMiddleware::class]);
 Router::post('/register', [AuthController::class, 'register'], [GuestMiddleware::class, RateLimitMiddleware::register()]);
 
-Router::get('/forgot-password', [AuthController::class, 'showForgotPassword'], [GuestMiddleware::class]);
-Router::post('/forgot-password', [AuthController::class, 'forgotPassword'], [GuestMiddleware::class, RateLimitMiddleware::forgotPassword()]);
-Router::get('/forgot-password/waiting', [AuthController::class, 'showForgotWaiting'], [GuestMiddleware::class]);
-Router::get('/forgot-password/status', [AuthController::class, 'forgotStatus'], [GuestMiddleware::class]);
-Router::get('/reset-password/confirm', [AuthController::class, 'confirmResetPassword']);
-Router::post('/reset-password/confirm', [AuthController::class, 'processConfirmResetPassword'], [RateLimitMiddleware::sensitive()]);
-Router::get('/reset-password/cancel', [AuthController::class, 'showCancelResetPassword']);
-Router::post('/reset-password/cancel', [AuthController::class, 'processCancelResetPassword'], [RateLimitMiddleware::sensitive()]);
-Router::get('/pin-reset/waiting', [AccountController::class, 'showPinWaiting'], [AuthMiddleware::class]);
-Router::get('/pin-reset/status', [AccountController::class, 'pinResetStatus'], [AuthMiddleware::class]);
-Router::get('/pin-reset/confirm', [AccountController::class, 'confirmResetPin']);
-Router::post('/pin-reset/confirm', [AccountController::class, 'processConfirmResetPin'], [RateLimitMiddleware::sensitive()]);
-Router::get('/pin-reset', [AccountController::class, 'showResetPin']);
-Router::post('/pin-reset', [AccountController::class, 'processResetPin'], [RateLimitMiddleware::sensitive()]);
-Router::get('/pin-reset/cancel', [AccountController::class, 'showCancelPinResetEmail']);
-Router::post('/pin-reset/cancel', [AccountController::class, 'processCancelPinResetEmail'], [RateLimitMiddleware::sensitive()]);
-Router::get('/reset-password', [AuthController::class, 'showResetPassword']);
-Router::post('/reset-password', [AuthController::class, 'resetPassword'], [RateLimitMiddleware::sensitive()]);
+Router::get('/forgot-password', [PasswordResetController::class, 'showForgotPassword'], [GuestMiddleware::class]);
+Router::post('/forgot-password', [PasswordResetController::class, 'forgotPassword'], [GuestMiddleware::class, RateLimitMiddleware::forgotPassword()]);
+Router::get('/forgot-password/waiting', [PasswordResetController::class, 'showForgotWaiting'], [GuestMiddleware::class]);
+Router::get('/forgot-password/status', [PasswordResetController::class, 'forgotStatus'], [GuestMiddleware::class]);
+Router::get('/reset-password/confirm', [PasswordResetController::class, 'confirmResetPassword']);
+Router::post('/reset-password/confirm', [PasswordResetController::class, 'processConfirmResetPassword'], [RateLimitMiddleware::sensitive()]);
+Router::get('/reset-password/cancel', [PasswordResetController::class, 'showCancelResetPassword']);
+Router::post('/reset-password/cancel', [PasswordResetController::class, 'processCancelResetPassword'], [RateLimitMiddleware::sensitive()]);
+Router::get('/pin-reset/waiting', [PinController::class, 'showPinWaiting'], [AuthMiddleware::class]);
+Router::get('/pin-reset/status', [PinController::class, 'pinResetStatus'], [AuthMiddleware::class]);
+Router::get('/pin-reset/confirm', [PinController::class, 'confirmResetPin']);
+Router::post('/pin-reset/confirm', [PinController::class, 'processConfirmResetPin'], [RateLimitMiddleware::sensitive()]);
+Router::get('/pin-reset', [PinController::class, 'showResetPin']);
+Router::post('/pin-reset', [PinController::class, 'processResetPin'], [RateLimitMiddleware::sensitive()]);
+Router::get('/pin-reset/cancel', [PinController::class, 'showCancelPinResetEmail']);
+Router::post('/pin-reset/cancel', [PinController::class, 'processCancelPinResetEmail'], [RateLimitMiddleware::sensitive()]);
+Router::get('/reset-password', [PasswordResetController::class, 'showResetPassword']);
+Router::post('/reset-password', [PasswordResetController::class, 'resetPassword'], [RateLimitMiddleware::sensitive()]);
 Router::get('/giftcode/icon/{id}', [GiftcodeController::class, 'icon']);
 Router::post('/logout', [AuthController::class, 'logout'], [AuthMiddleware::class]);
 
@@ -75,17 +77,17 @@ Router::group(['prefix' => '/account', 'middleware' => AuthMiddleware::class], f
     Router::post('/activate', [AccountController::class, 'activate'], [RateLimitMiddleware::sensitive()]);
     Router::post('/password', [AccountController::class, 'changePassword'], [RateLimitMiddleware::sensitive()]);
     Router::post('/email', [AccountController::class, 'updateEmail'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/pin', [AccountController::class, 'updatePin'], [RateLimitMiddleware::pinVerify()]);
-    Router::post('/pin/verify', [AccountController::class, 'verifyPinSession'], [RateLimitMiddleware::pinVerify()]);
-    Router::post('/pin/lock', [AccountController::class, 'lockPin']);
-    Router::post('/pin/reset-request', [AccountController::class, 'requestPinReset'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/pin/reset-cancel', [AccountController::class, 'cancelPinReset'], [RateLimitMiddleware::pinVerify()]);
+    Router::post('/pin', [PinController::class, 'updatePin'], [RateLimitMiddleware::pinVerify()]);
+    Router::post('/pin/verify', [PinController::class, 'verifyPinSession'], [RateLimitMiddleware::pinVerify()]);
+    Router::post('/pin/lock', [PinController::class, 'lockPin']);
+    Router::post('/pin/reset-request', [PinController::class, 'requestPinReset'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/pin/reset-cancel', [PinController::class, 'cancelPinReset'], [RateLimitMiddleware::pinVerify()]);
     Router::post('/password-reset/cancel', [AccountController::class, 'cancelPasswordReset'], [RateLimitMiddleware::sensitive()]);
 });
 
 // Xác thực PIN Admin
-Router::get('/admin/pin', [AccountController::class, 'showAdminPin'], [AuthMiddleware::class]);
-Router::post('/admin/pin', [AccountController::class, 'verifyAdminPin'], [AuthMiddleware::class, RateLimitMiddleware::pinVerify()]);
+Router::get('/admin/pin', [PinController::class, 'showAdminPin'], [AuthMiddleware::class]);
+Router::post('/admin/pin', [PinController::class, 'verifyAdminPin'], [AuthMiddleware::class, RateLimitMiddleware::pinVerify()]);
 
 // Khu vực Quản trị
 Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], function () {
@@ -201,7 +203,7 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::get('/maps/items/search', [AdminMapController::class, 'searchItems']);
     Router::get('/maps/{id}/edit', [AdminMapController::class, 'edit']);
     Router::get('/maps/{id}/tile-data', [AdminMapController::class, 'tileData']);
-    Router::post('/maps/{id}/tile-data', [AdminMapController::class, 'saveTiles']);
+    Router::post('/maps/{id}/tile-data', [AdminMapController::class, 'saveTiles'], [RateLimitMiddleware::sensitive()]);
     Router::get('/maps/tileset/{tileSetId}', [AdminMapController::class, 'tilesetImage']);
     Router::post('/maps/{id}/update', [AdminMapController::class, 'update'], [RateLimitMiddleware::sensitive()]);
     Router::post('/maps/{id}/delete', [AdminMapController::class, 'delete'], [RateLimitMiddleware::sensitive()]);

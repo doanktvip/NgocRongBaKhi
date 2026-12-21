@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Core;
 
 use Throwable;
@@ -7,8 +9,10 @@ use Throwable;
 class Settings
 {
     private const CACHE_TTL = 300;
+    /** @var array<string, mixed>|null */
     private static ?array $cache = null;
 
+    /** @return array<string, mixed> */
     public static function all(): array
     {
         if (self::$cache !== null) {
@@ -32,7 +36,7 @@ class Settings
         return self::$cache;
     }
 
-    public static function get(string $key, $default = null)
+    public static function get(string $key, mixed $default = null): mixed
     {
         $all = self::all();
         if (!array_key_exists($key, $all) || $all[$key] === null || $all[$key] === '') {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Core\Config;
 use App\Core\Csrf;
 use App\Core\Flash;
@@ -8,29 +10,35 @@ use App\Core\Session;
 use App\Core\Settings;
 
 if (!function_exists('env')) {
-    function env(string $key, $default = null)
+    function env(string $key, mixed $default = null): mixed
     {
         $val = $_ENV[$key] ?? $_SERVER[$key] ?? getenv($key);
-        if ($val === false || $val === null) {
+        if ($val === false) {
             return $default;
         }
         $lower = strtolower((string)$val);
-        if ($lower === 'true') return true;
-        if ($lower === 'false') return false;
-        if ($lower === 'null') return null;
+        if ($lower === 'true') {
+            return true;
+        }
+        if ($lower === 'false') {
+            return false;
+        }
+        if ($lower === 'null') {
+            return null;
+        }
         return $val;
     }
 }
 
 if (!function_exists('setting')) {
-    function setting(string $key, $default = null)
+    function setting(string $key, mixed $default = null): mixed
     {
         return Settings::get($key, $default);
     }
 }
 
 if (!function_exists('config')) {
-    function config(string $key, $default = null)
+    function config(string $key, mixed $default = null): mixed
     {
         return Config::get($key, $default);
     }
@@ -77,7 +85,7 @@ if (!function_exists('csrf_field')) {
 }
 
 if (!function_exists('flash')) {
-    function flash(string $type, ?string $message = null)
+    function flash(string $type, ?string $message = null): ?string
     {
         if ($message !== null) {
             Flash::set($type, $message);
@@ -88,6 +96,7 @@ if (!function_exists('flash')) {
 }
 
 if (!function_exists('auth')) {
+    /** @return array<string, mixed>|null */
     function auth(): ?array
     {
         // Không tự gọi Session::start() cho request ẩn danh chưa có session cookie

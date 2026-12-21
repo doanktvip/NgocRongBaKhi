@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="<?= asset('css/tokens.css') ?>">
     <link rel="stylesheet" href="<?= asset('css/base.css') ?>">
     <link rel="stylesheet" href="<?= asset('css/components.css') ?>">
-    <link rel="stylesheet" href="<?= asset('css/pages/admin.css') ?>">
+    <link rel="stylesheet" href="<?= asset('css/pages/admin-base.css') ?>">
     <script src="<?= asset('js/favicon.js') ?>" data-base="<?= e(url('assets/img/')) ?>" data-count="<?= (int) config('ui.favicon_count', 7) ?>" data-interval="<?= (int) config('ui.favicon_interval_ms', 1000) ?>" defer></script>
     <?php foreach ($styles ?? [] as $css): ?>
         <link rel="stylesheet" href="<?= asset($css) ?>">

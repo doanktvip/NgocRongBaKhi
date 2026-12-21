@@ -54,28 +54,37 @@ class MapInputParser
     /** @return array<int, array<int, int|string>> */
     private static function parseWaypoints(): array
     {
-        $names = $_POST['wp_name'] ?? [];
+        $names = Request::post('wp_name', []);
         if (!is_array($names)) {
             return [];
         }
+        $goMaps = Request::post('wp_go_map', []);
+        $minXs = Request::post('wp_min_x', []);
+        $minYs = Request::post('wp_min_y', []);
+        $maxXs = Request::post('wp_max_x', []);
+        $maxYs = Request::post('wp_max_y', []);
+        $isEnters = Request::post('wp_is_enter', []);
+        $isOfflines = Request::post('wp_is_offline', []);
+        $goXs = Request::post('wp_go_x', []);
+        $goYs = Request::post('wp_go_y', []);
         $out = [];
         foreach ($names as $i => $rawName) {
             $nm = trim((string) $rawName);
-            $goMap = (int) ($_POST['wp_go_map'][$i] ?? -1);
+            $goMap = (int) (is_array($goMaps) ? ($goMaps[$i] ?? -1) : -1);
             if ($nm === '' || $goMap < 0) {
                 continue;
             }
             $out[] = [
                 $nm,
-                (int) ($_POST['wp_min_x'][$i] ?? 0),
-                (int) ($_POST['wp_min_y'][$i] ?? 0),
-                (int) ($_POST['wp_max_x'][$i] ?? 0),
-                (int) ($_POST['wp_max_y'][$i] ?? 0),
-                ((int) ($_POST['wp_is_enter'][$i] ?? 0)) === 1 ? 1 : 0,
-                ((int) ($_POST['wp_is_offline'][$i] ?? 0)) === 1 ? 1 : 0,
+                (int) (is_array($minXs) ? ($minXs[$i] ?? 0) : 0),
+                (int) (is_array($minYs) ? ($minYs[$i] ?? 0) : 0),
+                (int) (is_array($maxXs) ? ($maxXs[$i] ?? 0) : 0),
+                (int) (is_array($maxYs) ? ($maxYs[$i] ?? 0) : 0),
+                ((int) (is_array($isEnters) ? ($isEnters[$i] ?? 0) : 0)) === 1 ? 1 : 0,
+                ((int) (is_array($isOfflines) ? ($isOfflines[$i] ?? 0) : 0)) === 1 ? 1 : 0,
                 $goMap,
-                (int) ($_POST['wp_go_x'][$i] ?? 0),
-                (int) ($_POST['wp_go_y'][$i] ?? 0),
+                (int) (is_array($goXs) ? ($goXs[$i] ?? 0) : 0),
+                (int) (is_array($goYs) ? ($goYs[$i] ?? 0) : 0),
             ];
         }
         return $out;
@@ -84,10 +93,14 @@ class MapInputParser
     /** @return array{list?: array<int, array<int, int>>, error?: string} */
     private static function parseMobs(): array
     {
-        $ids = $_POST['mob_id'] ?? [];
+        $ids = Request::post('mob_id', []);
         if (!is_array($ids)) {
             return ['list' => []];
         }
+        $levels = Request::post('mob_level', []);
+        $hps = Request::post('mob_hp', []);
+        $xs = Request::post('mob_x', []);
+        $ys = Request::post('mob_y', []);
         $out = [];
         foreach ($ids as $i => $rawId) {
             $s = trim((string) $rawId);
@@ -95,8 +108,8 @@ class MapInputParser
                 continue;
             }
             $mobId = (int) $s;
-            $level = max(1, (int) ($_POST['mob_level'][$i] ?? 1));
-            $hp = (int) ($_POST['mob_hp'][$i] ?? 0);
+            $level = max(1, (int) (is_array($levels) ? ($levels[$i] ?? 1) : 1));
+            $hp = (int) (is_array($hps) ? ($hps[$i] ?? 0) : 0);
             if ($mobId < 0 || $hp <= 0) {
                 return ['error' => 'Mỗi quái phải có mobId >= 0 và HP > 0.'];
             }
@@ -104,8 +117,8 @@ class MapInputParser
                 $mobId,
                 $level,
                 $hp,
-                (int) ($_POST['mob_x'][$i] ?? 0),
-                (int) ($_POST['mob_y'][$i] ?? 0),
+                (int) (is_array($xs) ? ($xs[$i] ?? 0) : 0),
+                (int) (is_array($ys) ? ($ys[$i] ?? 0) : 0),
             ];
         }
         return ['list' => $out];
@@ -114,10 +127,12 @@ class MapInputParser
     /** @return array<int, array<int, int>> */
     private static function parseNpcs(): array
     {
-        $ids = $_POST['npc_id'] ?? [];
+        $ids = Request::post('npc_id', []);
         if (!is_array($ids)) {
             return [];
         }
+        $xs = Request::post('npc_x', []);
+        $ys = Request::post('npc_y', []);
         $out = [];
         foreach ($ids as $i => $rawId) {
             $s = trim((string) $rawId);
@@ -130,8 +145,8 @@ class MapInputParser
             }
             $out[] = [
                 $npcId,
-                (int) ($_POST['npc_x'][$i] ?? 0),
-                (int) ($_POST['npc_y'][$i] ?? 0),
+                (int) (is_array($xs) ? ($xs[$i] ?? 0) : 0),
+                (int) (is_array($ys) ? ($ys[$i] ?? 0) : 0),
             ];
         }
         return $out;
@@ -165,7 +180,10 @@ class MapInputParser
         }
 
         $opts = [];
-        $optIds = $_POST['opt_id'] ?? [];
+        $optIds = Request::post('opt_id', []);
+        $optMins = Request::post('opt_min', []);
+        $optMaxs = Request::post('opt_max', []);
+        $optRates = Request::post('opt_rate', []);
         if (is_array($optIds)) {
             foreach ($optIds as $i => $rawOid) {
                 $s = trim((string) $rawOid);
@@ -173,12 +191,12 @@ class MapInputParser
                     continue;
                 }
                 $oid = (int) $s;
-                $min = (int) ($_POST['opt_min'][$i] ?? 0);
-                $max = (int) ($_POST['opt_max'][$i] ?? $min);
+                $min = (int) (is_array($optMins) ? ($optMins[$i] ?? 0) : 0);
+                $max = (int) (is_array($optMaxs) ? ($optMaxs[$i] ?? $min) : $min);
                 if ($max < $min) {
                     $max = $min;
                 }
-                $oRateRaw = trim((string) ($_POST['opt_rate'][$i] ?? ''));
+                $oRateRaw = trim((string) (is_array($optRates) ? ($optRates[$i] ?? '') : ''));
                 $oRate = $oRateRaw === '' ? 100.0 : max(0.0, min(100.0, (float) $oRateRaw));
                 $opts[] = $oRate < 100.0 ? [$oid, $min, $max, round($oRate, 2)] : [$oid, $min, $max];
             }

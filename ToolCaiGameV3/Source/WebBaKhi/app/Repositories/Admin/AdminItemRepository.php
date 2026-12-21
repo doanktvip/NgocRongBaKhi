@@ -1,9 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repositories\Admin;
 
 use App\Core\Database;
-use App\Core\FileCache;
 use PDO;
 
 class AdminItemRepository
@@ -81,6 +82,7 @@ class AdminItemRepository
         return false;
     }
 
+    /** @return array{items: array<int, array<string, mixed>>, total: int} */
     public static function paginate(
         int $page,
         int $perPage = 25,
@@ -153,6 +155,7 @@ class AdminItemRepository
         ];
     }
 
+    /** @return array<string, mixed>|null */
     public static function findById(int $id): ?array
     {
         $pdo = Database::getInstance();
@@ -183,6 +186,7 @@ class AdminItemRepository
         return (int) $pdo->query('SELECT COALESCE(MAX(id), -1) + 1 FROM item_template')->fetchColumn();
     }
 
+    /** @param array<string, mixed> $data */
     public static function create(array $data): void
     {
         $pdo = Database::getInstance();
@@ -206,6 +210,7 @@ class AdminItemRepository
         ]);
     }
 
+    /** @param array<string, mixed> $data */
     public static function update(int $id, array $data): bool
     {
         $pdo = Database::getInstance();
@@ -233,6 +238,10 @@ class AdminItemRepository
         return $stmt->rowCount() >= 0;
     }
 
+    /**
+     * @param array<int, int> $partIds
+     * @return array<int, array<string, mixed>>
+     */
     public static function getPartsByIds(array $partIds): array
     {
         $ids = array_values(array_unique(array_filter(array_map('intval', $partIds), static fn (int $v): bool => $v >= 0)));
@@ -255,6 +264,7 @@ class AdminItemRepository
         return $map;
     }
 
+    /** @return array<string, mixed>|null */
     public static function findFlagBag(int $id): ?array
     {
         if ($id < 0) {
@@ -323,16 +333,22 @@ class AdminItemRepository
         return $stmt->rowCount() >= 0;
     }
 
+    /** @return array<int, array<string, mixed>> */
     public static function getOptionsForItem(int $itemId): array
     {
         return AdminItemOptionRepository::getOptionsForItem($itemId);
     }
 
+    /**
+     * @param array<int, int> $itemIds
+     * @return array<int, array<int, array<string, mixed>>>
+     */
     public static function getOptionsForItems(array $itemIds): array
     {
         return AdminItemOptionRepository::getOptionsForItems($itemIds);
     }
 
+    /** @return array<int, array<string, mixed>> */
     public static function getAllOptionTemplates(): array
     {
         return AdminItemOptionRepository::getAllOptionTemplates();
@@ -357,6 +373,7 @@ class AdminItemRepository
     {
         return AdminItemOptionRepository::deleteItemOption($itemId, $rowId);
     }
+    /** @return array<int, array<string, mixed>> */
     public static function searchQuick(string $keyword, int $limit = 120): array
     {
         $pdo = Database::getInstance();
@@ -370,7 +387,7 @@ class AdminItemRepository
             return $stmt->fetchAll() ?: [];
         }
 
-        $escapeLike = static fn(string $s): string => str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $s);
+        $escapeLike = static fn (string $s): string => str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $s);
 
         if (ctype_digit($keyword)) {
             $like = '%' . $escapeLike($keyword) . '%';
@@ -415,15 +432,20 @@ class AdminItemRepository
         return $stmt->fetchAll() ?: [];
     }
 
+    /**
+     * @return array{items: array<int, array<string, mixed>>, total: int}
+     */
     public static function paginateOptionTemplates(
         int $page,
         int $perPage = 30,
         string $keyword = '',
-        ?int $type = null
+        ?int $type = null,
+        string $sort = 'id_asc'
     ): array {
-        return AdminItemOptionRepository::paginateOptionTemplates($page, $perPage, $keyword, $type);
+        return AdminItemOptionRepository::paginateOptionTemplates($page, $perPage, $keyword, $type, $sort);
     }
 
+    /** @return array<int, int> */
     public static function getOptionTemplateTypes(): array
     {
         return AdminItemOptionRepository::getOptionTemplateTypes();
@@ -434,6 +456,7 @@ class AdminItemRepository
         return AdminItemOptionRepository::nextOptionTemplateId();
     }
 
+    /** @return array<string, mixed>|null */
     public static function findOptionTemplateById(int $id): ?array
     {
         return AdminItemOptionRepository::findOptionTemplateById($id);
@@ -454,6 +477,7 @@ class AdminItemRepository
         return AdminItemOptionRepository::deleteOptionTemplate($id);
     }
 
+    /** @return array<int, array<string, mixed>> */
     public static function getItemsUsingOption(int $optionId, int $limit = 60): array
     {
         return AdminItemOptionRepository::getItemsUsingOption($optionId, $limit);

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Core;
 
 use Throwable;
@@ -337,6 +339,9 @@ class RateLimiter
         return @mkdir($dir, 0755, true) || is_dir($dir);
     }
 
+    /**
+     * @return array{allowed: bool, limit: int, remaining: int, retry_after: int, reset_at: int}
+     */
     private function failOpenResult(int $maxAttempts, int $windowSeconds, float $now): array
     {
         return [

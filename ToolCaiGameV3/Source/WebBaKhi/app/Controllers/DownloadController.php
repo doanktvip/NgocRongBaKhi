@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controllers;
 
 use App\Core\Controller;
@@ -27,6 +29,10 @@ class DownloadController extends Controller
         ]);
     }
 
+    /**
+     * @param array<string, mixed> $item
+     * @return array<string, mixed>
+     */
     private function normalizeItem(array $item): array
     {
         $size = trim((string) ($item['size'] ?? ''));

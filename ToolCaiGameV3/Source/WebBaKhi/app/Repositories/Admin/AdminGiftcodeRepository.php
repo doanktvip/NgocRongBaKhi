@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repositories\Admin;
 
 use App\Core\Database;
@@ -8,6 +10,7 @@ use PDO;
 
 class AdminGiftcodeRepository
 {
+    /** @return array{items: array<int, array<string, mixed>>, total: int} */
     public static function paginate(int $page, int $perPage = 15, string $keyword = '', string $visibility = 'all'): array
     {
         $pdo = Database::getInstance();

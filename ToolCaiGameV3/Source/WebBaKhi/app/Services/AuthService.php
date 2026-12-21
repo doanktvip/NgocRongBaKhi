@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 use App\Core\Csrf;
@@ -107,8 +109,8 @@ class AuthService
             return;
         }
 
-        $cookie = $_COOKIE[self::REMEMBER_COOKIE] ?? '';
-        if (!is_string($cookie) || !str_contains($cookie, ':')) {
+        $cookie = Request::cookie(self::REMEMBER_COOKIE, '');
+        if ($cookie === null || !str_contains($cookie, ':')) {
             return;
         }
 

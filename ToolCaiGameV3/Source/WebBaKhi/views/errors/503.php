@@ -18,7 +18,7 @@
             <div class="error-card">
                 <div class="error-card__glow" aria-hidden="true"></div>
 
-                <div id="maint-secret-trigger" class="error-badge" style="cursor: default; user-select: none;">
+                <div id="maint-secret-trigger" class="error-badge" data-login-url="<?= e(url('/login')) ?>" style="cursor: default; user-select: none;">
                     <img src="<?= asset('img/4.png') ?>" alt="" class="error-badge__orb" width="18" height="18" aria-hidden="true">
                     <span>MÃ LỖI 503 &bull; BẢO TRÌ HỆ THỐNG</span>
                 </div>
@@ -48,22 +48,6 @@
         </div>
     </section>
 
-    <script>
-        (function () {
-            const trigger = document.getElementById('maint-secret-trigger');
-            if (!trigger) return;
-            let clicks = 0;
-            let timer = null;
-            trigger.addEventListener('click', function () {
-                clicks += 1;
-                clearTimeout(timer);
-                if (clicks >= 5) {
-                    window.location.href = <?= json_encode(url('/login')) ?>;
-                    return;
-                }
-                timer = setTimeout(function () { clicks = 0; }, 1500);
-            });
-        })();
-    </script>
+    <script src="<?= asset('js/pages/error-503.js') ?>" defer></script>
 </body>
 </html>

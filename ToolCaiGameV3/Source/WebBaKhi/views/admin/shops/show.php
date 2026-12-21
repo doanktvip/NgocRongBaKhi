@@ -250,4 +250,4 @@ $shopId     = (int) $shop['id'];
     <?php endif; ?>
 </div>
 
-<script type="application/json" id="ns-shop-options-data"><?= json_encode(['options' => $optionTemplates ?? []], JSON_UNESCAPED_UNICODE) ?></script>
+<script type="application/json" id="ns-shop-options-data"><?= json_encode(['options' => $optionTemplates ?? []], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>

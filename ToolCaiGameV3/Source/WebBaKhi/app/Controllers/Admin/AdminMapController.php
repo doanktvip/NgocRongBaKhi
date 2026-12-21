@@ -5,17 +5,16 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Core\Controller;
-use App\Core\Database;
 use App\Core\Flash;
 use App\Core\Paginator;
 use App\Core\Request;
+use App\Core\Response;
 use App\Repositories\Admin\AdminItemRepository;
 use App\Repositories\Admin\AdminMapDropRepository;
 use App\Repositories\Admin\AdminMapRepository;
 use App\Repositories\Admin\AdminNpcRepository;
 use App\Services\Admin\MapInputParser;
 use App\Services\Admin\MapTileService;
-use PDO;
 
 class AdminMapController extends Controller
 {
@@ -32,6 +31,7 @@ class AdminMapController extends Controller
 
         $this->view('admin/maps/index', [
             'title' => 'Quản lý Map',
+            'styles' => ['css/pages/admin-maps.css'],
             'maps' => $result['items'],
             'total' => $result['total'],
             'paginator' => $paginator,
@@ -233,13 +233,13 @@ class AdminMapController extends Controller
         $frameTid = max(0, (int) Request::query('frame', 0));
         $file = MapTileService::resolveTileSetImage((int) $tileSetId, $frameTid);
         if ($file === null) {
-            http_response_code(404);
-            exit;
+            Response::abort(404);
+            return;
         }
-        header('Content-Type: image/png');
-        header('Cache-Control: public, max-age=86400');
-        readfile($file);
-        exit;
+        Response::file($file, [
+            'Content-Type' => 'image/png',
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
     }
 
     public function saveTiles(string $id): void
@@ -267,25 +267,6 @@ class AdminMapController extends Controller
     }
 
     /**
-     * @return array<int, int>
-     */
-    private static function loadNpcAvatars(): array
-    {
-        try {
-            $stmt = Database::getInstance()->query('SELECT id, avatar FROM npc_template');
-            $out = [];
-            if ($stmt) {
-                while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                    $out[(int) $row['id']] = (int) $row['avatar'];
-                }
-            }
-            return $out;
-        } catch (\Throwable) {
-            return [];
-        }
-    }
-
-    /**
      * @param array<string, mixed> $map
      * @param array<int, array<string, mixed>> $drops
      */
@@ -309,14 +290,15 @@ class AdminMapController extends Controller
             'mapList' => AdminMapRepository::listSummary(),
             'mobTemplates' => AdminMapRepository::listMobTemplates(),
             'npcList' => AdminNpcRepository::listAllSummary(),
-            'npcAvatars' => $isCreate ? [] : self::loadNpcAvatars(),
+            'npcAvatars' => $isCreate ? [] : AdminNpcRepository::getAvatarMap(),
             'optionTemplates' => AdminItemRepository::getAllOptionTemplates(),
             'planets' => AdminMapRepository::PLANETS,
             'mapTypes' => AdminMapRepository::MAP_TYPES,
             'genderTypes' => AdminMapRepository::GENDER_TYPES,
+            'styles' => ['css/pages/admin-maps.css'],
             'scripts' => $isCreate
                 ? ['js/pages/admin-maps.js']
-                : ['js/pages/admin-maps.js', 'js/pages/admin-map-canvas.js'],
+                : ['js/pages/admin-maps.js', 'js/pages/admin-map-renderer.js', 'js/pages/admin-map-canvas.js'],
         ], 'layouts/admin');
     }
 }

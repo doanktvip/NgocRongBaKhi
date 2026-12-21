@@ -141,6 +141,7 @@ class ItemOptionController extends Controller
 
         $this->view('admin/items/options', [
             'title'     => 'Danh sách Chỉ số (Option Template)',
+            'styles'    => ['css/pages/admin-items.css'],
             'scripts'   => ['js/pages/admin-item-options.js'],
             'options'   => $data['items'],
             'total'     => $data['total'],

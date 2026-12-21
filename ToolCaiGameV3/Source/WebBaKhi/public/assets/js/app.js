@@ -101,4 +101,26 @@ window.escapeHtml = window.escapeHtml || function (value) {
             if (form) form.submit();
         }
     });
+
+    const handleImgError = (img) => {
+        if (!(img instanceof HTMLImageElement)) return;
+        if (img.hasAttribute('data-fallback-sibling')) {
+            img.style.display = 'none';
+            if (img.nextElementSibling instanceof HTMLElement) {
+                img.nextElementSibling.style.display = 'inline-block';
+            }
+        } else if (img.hasAttribute('data-hide-parent-on-error') && img.parentElement instanceof HTMLElement) {
+            img.parentElement.style.display = 'none';
+        }
+    };
+
+    document.addEventListener('error', (e) => {
+        handleImgError(e.target);
+    }, true);
+
+    document.querySelectorAll('img[data-fallback-sibling], img[data-hide-parent-on-error]').forEach((img) => {
+        if (img.complete && img.naturalWidth === 0) {
+            handleImgError(img);
+        }
+    });
 })();

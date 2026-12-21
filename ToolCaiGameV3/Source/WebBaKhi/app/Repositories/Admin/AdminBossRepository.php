@@ -329,6 +329,7 @@ class AdminBossRepository
 
     // ==================== BOSS DROP TEMPLATE ====================
 
+    /** @return array<int, array<string, mixed>> */
     public static function listDrops(int $bossId): array
     {
         return AdminBossDropRepository::listDrops($bossId);
@@ -372,6 +373,7 @@ class AdminBossRepository
     {
         return AdminBossDropRepository::addThanLinhSet($bossId, $totalPct, $groupCode, $ownerOnly);
     }
+    /** @return array<int, array<string, mixed>> */
     public static function searchItems(string $q): array
     {
         $pdo = Database::getInstance();

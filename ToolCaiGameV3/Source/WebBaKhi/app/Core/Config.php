@@ -1,11 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Core;
 
 class Config
 {
+    /** @var array<string, mixed>|null */
     private static ?array $data = null;
 
+    /** @return array<string, mixed> */
     public static function all(): array
     {
         if (self::$data !== null) {
@@ -25,7 +29,7 @@ class Config
         return self::$data;
     }
 
-    public static function get(string $key, $default = null)
+    public static function get(string $key, mixed $default = null): mixed
     {
         $segments = explode('.', $key);
         $value = self::all();

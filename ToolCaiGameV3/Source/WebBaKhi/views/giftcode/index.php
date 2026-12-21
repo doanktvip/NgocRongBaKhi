@@ -61,7 +61,7 @@
                                                         <img src="<?= e(url("/giftcode/icon/{$iconId}")) ?>"
                                                              alt="<?= e((string) $rw['name']) ?>"
                                                              loading="lazy"
-                                                             onerror="this.parentElement.style.display='none'">
+                                                             data-hide-parent-on-error="1">
                                                     </div>
                                                 <?php endif; ?>
                                                 <div class="giftcode-reward__body">

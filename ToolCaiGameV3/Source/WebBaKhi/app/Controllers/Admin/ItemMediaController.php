@@ -21,7 +21,7 @@ class ItemMediaController extends Controller
             http_response_code(404);
             return;
         }
-        $reqZoom = (string) ($_GET['zoom'] ?? 'x4');
+        $reqZoom = (string) Request::query('zoom', 'x4');
         if (!in_array($reqZoom, ['x1', 'x2', 'x3', 'x4'], true)) {
             $reqZoom = 'x4';
         }
@@ -62,7 +62,7 @@ class ItemMediaController extends Controller
             $this->json(['ok' => false, 'n_frame' => 4, 'layers' => []]);
             return;
         }
-        $reqZoom = (string) ($_GET['zoom'] ?? 'x4');
+        $reqZoom = (string) Request::query('zoom', 'x4');
         if (!in_array($reqZoom, ['x1', 'x2', 'x3', 'x4'], true)) {
             $reqZoom = 'x4';
         }
@@ -121,16 +121,22 @@ class ItemMediaController extends Controller
         $pos = 0;
         $len = strlen($bin);
         $readByte = static function () use ($bin, &$pos, $len): int {
-            if ($pos >= $len) return 0;
+            if ($pos >= $len) {
+                return 0;
+            }
             $v = ord($bin[$pos++]);
             return $v > 127 ? $v - 256 : $v;
         };
         $readUByte = static function () use ($bin, &$pos, $len): int {
-            if ($pos >= $len) return 0;
+            if ($pos >= $len) {
+                return 0;
+            }
             return ord($bin[$pos++]);
         };
         $readShort = static function () use ($bin, &$pos, $len): int {
-            if ($pos + 1 >= $len) return 0;
+            if ($pos + 1 >= $len) {
+                return 0;
+            }
             $v = (ord($bin[$pos]) << 8) | ord($bin[$pos + 1]);
             $pos += 2;
             return $v > 32767 ? $v - 65536 : $v;
@@ -219,7 +225,7 @@ class ItemMediaController extends Controller
             http_response_code(404);
             return;
         }
-        $reqZoom = (string) ($_GET['zoom'] ?? 'x4');
+        $reqZoom = (string) Request::query('zoom', 'x4');
         if (!in_array($reqZoom, ['x1', 'x2', 'x3', 'x4'], true)) {
             $reqZoom = 'x4';
         }

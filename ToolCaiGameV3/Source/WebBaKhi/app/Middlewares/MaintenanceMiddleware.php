@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Middlewares;
 
 use App\Core\Request;
@@ -20,7 +22,7 @@ class MaintenanceMiddleware
         }
 
         $path = Request::path();
-        if ($path === '/login' && auth() !== null && !is_admin()) {
+        if ($path === '/login' && auth() !== null) {
             \App\Services\AuthService::logout();
         }
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repositories;
 
 use App\Core\Database;
@@ -7,6 +9,7 @@ use PDO;
 
 class AccountRepository
 {
+    /** @return array<string, mixed>|null */
     public static function findByUsername(string $username): ?array
     {
         $pdo = Database::getInstance();
@@ -24,6 +27,7 @@ class AccountRepository
         return is_array($row) ? $row : null;
     }
 
+    /** @return array<string, mixed>|null */
     public static function findById(int $id): ?array
     {
         $pdo = Database::getInstance();
@@ -87,6 +91,7 @@ class AccountRepository
         $stmt->execute([$passwordHash, $id]);
     }
 
+    /** @return array<string, mixed>|null */
     public static function findByEmail(string $email): ?array
     {
         $pdo = Database::getInstance();
@@ -102,6 +107,7 @@ class AccountRepository
         return is_array($row) ? $row : null;
     }
 
+    /** @return array<string, mixed>|null */
     public static function findResetCandidateById(int $id): ?array
     {
         $pdo = Database::getInstance();
@@ -192,6 +198,7 @@ class AccountRepository
         $stmt->execute([$id]);
     }
 
+    /** @return array<int, array<string, mixed>> */
     public static function getRecentTransfers(int $accountId, int $limit = 5): array
     {
         $limit = max(1, min(20, $limit));
@@ -254,6 +261,7 @@ class AccountRepository
     /**
      * @return array<string, mixed>|null
      */
+    /** @return array<string, mixed>|null */
     public static function findAdminAuthById(int $id): ?array
     {
         $pdo = Database::getInstance();
@@ -266,6 +274,7 @@ class AccountRepository
     /**
      * @return array<string, mixed>|null
      */
+    /** @return array<string, mixed>|null */
     public static function findSessionAccountById(int $id): ?array
     {
         $pdo = Database::getInstance();

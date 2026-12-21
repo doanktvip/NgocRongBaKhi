@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repositories\Admin;
 
 use App\Core\Database;
@@ -7,6 +9,7 @@ use PDO;
 
 class AdminContentRepository
 {
+    /** @return array{items: array<int, array<string, mixed>>, total: int} */
     public static function paginateEvents(int $page, int $perPage = 5): array
     {
         $pdo = Database::getInstance();
@@ -54,6 +57,7 @@ class AdminContentRepository
         return $stmt->rowCount() > 0;
     }
 
+    /** @return array{items: array<int, array<string, mixed>>, total: int} */
     public static function paginateNotifies(int $page, int $perPage = 5): array
     {
         $pdo = Database::getInstance();
@@ -91,6 +95,7 @@ class AdminContentRepository
         return $stmt->rowCount() > 0;
     }
 
+    /** @return array{items: array<int, array<string, mixed>>, total: int} */
     public static function paginatePosts(int $page, int $perPage = 15): array
     {
         $pdo = Database::getInstance();

@@ -28,7 +28,7 @@ $rewardShort = [
     <div class="task-toolbar" style="margin-bottom: 0;">
         <form method="GET" action="<?= e(url('/admin/tasks')) ?>" class="task-toolbar__search">
             <input class="form-input" type="search" name="q" value="<?= e($keyword) ?>" placeholder="Tìm theo ID, mã code hoặc tên nhiệm vụ...">
-            <select class="form-input" name="status" onchange="this.form.submit()" style="width: auto; min-width: 165px;">
+            <select class="form-input js-auto-submit" name="status" style="width: auto; min-width: 165px;">
                 <option value="all" <?= $status === 'all' ? 'selected' : '' ?>>Tất cả trạng thái</option>
                 <option value="active" <?= $status === 'active' ? 'selected' : '' ?>>Đang bật</option>
                 <option value="inactive" <?= $status === 'inactive' ? 'selected' : '' ?>>Đang tắt</option>

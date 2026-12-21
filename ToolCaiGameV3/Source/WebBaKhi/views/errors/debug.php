@@ -34,34 +34,7 @@
         <pre><?= e($exception->getTraceAsString()) ?></pre>
     </div>
 
-    <script>
-        (function () {
-            const btn = document.getElementById('btn-copy-debug');
-            if (!btn) return;
-            const payload = <?= json_encode($debugText, JSON_UNESCAPED_UNICODE) ?>;
-
-            btn.addEventListener('click', function () {
-                const done = function () {
-                    btn.textContent = 'Đã copy!';
-                    setTimeout(function () { btn.textContent = 'Copy thông tin lỗi'; }, 2000);
-                };
-
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(payload).then(done);
-                    return;
-                }
-
-                const ta = document.createElement('textarea');
-                ta.value = payload;
-                ta.style.position = 'fixed';
-                ta.style.opacity = '0';
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
-                done();
-            });
-        })();
-    </script>
+    <script type="application/json" id="debug-payload"><?= json_encode($debugText, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+    <script src="<?= asset('js/pages/error-debug.js') ?>" defer></script>
 </body>
 </html>

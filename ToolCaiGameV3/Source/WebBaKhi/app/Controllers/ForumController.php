@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controllers;
 
 use App\Core\Config;
@@ -7,7 +9,6 @@ use App\Core\Controller;
 use App\Core\Flash;
 use App\Core\Paginator;
 use App\Core\Request;
-use App\Core\View;
 use App\Middlewares\RateLimitMiddleware;
 use App\Repositories\PostRepository;
 use App\Services\AuthService;
@@ -127,6 +128,7 @@ class ForumController extends Controller
         $user = auth();
         $canComment = $this->canParticipate($user);
         $isAdmin = $user !== null && (int) ($user['is_admin'] ?? 0) === 1;
+        $adminPinVerified = $isAdmin && AuthService::isAdminPinVerified();
         $repliesByParent = $commentData['repliesByParent'];
 
         ob_start();
@@ -452,6 +454,7 @@ class ForumController extends Controller
         $this->redirect('/forum/' . $postId . '#comments');
     }
 
+    /** @param array<string, mixed>|null $user */
     private function canParticipate(?array $user): bool
     {
         if ($user === null) {

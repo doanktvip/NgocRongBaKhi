@@ -121,7 +121,7 @@ $returnQuery = $currentListUrl !== '/admin/items' ? '?return_url=' . rawurlencod
                                      alt="#<?= $iconId ?>"
                                      loading="lazy"
                                      class="icon-thumb <?= $isPix ? 'icon-thumb--pixelated' : '' ?>"
-                                     onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';">
+                                     data-fallback-sibling="1">
                                 <span class="badge badge--orange" style="display: none;">#<?= $iconId ?></span>
                             </td>
                             <td class="tabular">

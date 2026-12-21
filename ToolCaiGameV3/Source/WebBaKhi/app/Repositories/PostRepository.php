@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repositories;
 
 use App\Core\Database;
@@ -26,6 +28,7 @@ class PostRepository
      *
      * @return array{items: array, total: int}
      */
+    /** @return array{items: array<int, array<string, mixed>>, total: int} */
     public static function paginatePublishedCached(int $page, int $perPage = 6, int $ttl = 30): array
     {
         $page = max(1, $page);
@@ -58,6 +61,7 @@ class PostRepository
     /**
      * @return array{items: array, total: int}
      */
+    /** @return array{items: array<int, array<string, mixed>>, total: int} */
     public static function paginatePublished(
         int $page,
         int $perPage = 10,
@@ -173,6 +177,7 @@ class PostRepository
         ];
     }
 
+    /** @return array<string, mixed>|null */
     public static function findPublishedById(int $id): ?array
     {
         $pdo = Database::getInstance();
@@ -201,6 +206,7 @@ class PostRepository
     /**
      * @return array{liked: bool, likes: int}
      */
+    /** @return array{liked: bool, count: int} */
     public static function toggleLike(int $postId, int $accountId): array
     {
         $result = Database::transaction(function (PDO $pdo) use ($postId, $accountId): array {
@@ -277,6 +283,7 @@ class PostRepository
     /**
      * @return array{roots: array, repliesByParent: array, hasMore: bool}
      */
+    /** @return array{roots: array<int, array<string, mixed>>, repliesByParent: array<int, array<int, array<string, mixed>>>, hasMore: bool} */
     public static function paginateRootComments(int $postId, int $limit = 10, int $offset = 0): array
     {
         $pdo = Database::getInstance();
@@ -330,6 +337,7 @@ class PostRepository
         ];
     }
 
+    /** @return array<string, mixed>|null */
     public static function findValidParentComment(int $commentId, int $postId): ?array
     {
         $pdo = Database::getInstance();

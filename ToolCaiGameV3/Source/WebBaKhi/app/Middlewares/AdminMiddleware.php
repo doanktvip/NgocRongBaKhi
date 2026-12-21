@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Middlewares;
 
 use App\Contracts\MiddlewareInterface;
@@ -94,9 +96,9 @@ class AdminMiddleware implements MiddlewareInterface
             if (Request::method() === 'GET') {
                 $redirectTarget = Request::path();
             } else {
-                $referer = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+                $referer = Request::referer();
                 $refHost = (string) parse_url($referer, PHP_URL_HOST);
-                $curHost = (string) (parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST) ?? '');
+                $curHost = (string) (parse_url('http://' . Request::host(), PHP_URL_HOST) ?? '');
                 $refPath = (string) parse_url($referer, PHP_URL_PATH);
                 if ($refHost !== '' && $curHost !== '' && strcasecmp($refHost, $curHost) === 0 && str_starts_with($refPath, '/')) {
                     $basePath = Request::resolveBasePath();

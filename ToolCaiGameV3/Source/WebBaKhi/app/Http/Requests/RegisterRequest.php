@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Core\Request;
-use App\Core\Validator;
 
 class RegisterRequest
 {
@@ -30,10 +29,10 @@ class RegisterRequest
 
     public function validate(): ?string
     {
-        if (!Validator::username($this->username)) {
+        if (preg_match('/^[a-zA-Z0-9_]{4,20}$/', $this->username) !== 1) {
             return 'Tên đăng nhập từ 4–20 ký tự, chỉ gồm chữ, số và dấu gạch dưới.';
         }
-        if ($this->email !== '' && !Validator::email($this->email)) {
+        if ($this->email !== '' && filter_var($this->email, FILTER_VALIDATE_EMAIL) === false) {
             return 'Địa chỉ email không hợp lệ.';
         }
         if (strlen($this->password) < 6) {

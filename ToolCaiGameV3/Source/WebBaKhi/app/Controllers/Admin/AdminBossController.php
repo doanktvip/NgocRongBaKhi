@@ -34,6 +34,7 @@ class AdminBossController extends Controller
 
         $this->view('admin/bosses/index', [
             'title'       => 'Quản lý Boss',
+            'styles'      => ['css/pages/admin-bosses.css'],
             'scripts'     => ['js/pages/admin-bosses.js'],
             'bosses'      => $data['items'],
             'total'       => $data['total'],
@@ -354,6 +355,7 @@ class AdminBossController extends Controller
 
         $this->view('admin/bosses/form', [
             'title'            => $isCreate ? 'Thêm Boss mới' : 'Sửa Boss: ' . $boss['name'],
+            'styles'           => ['css/pages/admin-bosses.css'],
             'scripts'          => ['js/pages/admin-bosses.js'],
             'boss'             => $boss,
             'isCreate'         => $isCreate,

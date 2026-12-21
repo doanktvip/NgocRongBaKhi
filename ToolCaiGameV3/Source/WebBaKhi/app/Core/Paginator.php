@@ -1,16 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Core;
 
 class Paginator
 {
+    /** @var array<int, mixed> */
     private array $items = [];
     private int $page;
     private int $perPage;
     private int $total;
     private int $totalPages;
 
-    public function __construct($arg1, int $arg2 = 1, ?int $arg3 = null, int $arg4 = 15)
+    /**
+     * @param array<int, mixed>|int $arg1
+     */
+    public function __construct(array|int $arg1, int $arg2 = 1, ?int $arg3 = null, int $arg4 = 15)
     {
         if (is_array($arg1)) {
             // Dạng 1: new Paginator($items, $total, $page, $perPage)
@@ -29,27 +35,59 @@ class Paginator
         $this->page       = min(max(1, $this->page), $this->totalPages);
     }
 
+    /** @return array<int, mixed> */
     public function getItems(): array
     {
         return $this->items;
     }
 
+    /** @param array<int, mixed> $items */
     public function setItems(array $items): self
     {
         $this->items = $items;
         return $this;
     }
 
-    public function getCurrentPage(): int { return $this->page; }
-    public function getTotalPages(): int  { return $this->totalPages; }
-    public function getTotal(): int       { return $this->total; }
-    public function offset(): int         { return ($this->page - 1) * $this->perPage; }
-    public function limit(): int          { return $this->perPage; }
-    public function page(): int           { return $this->page; }
-    public function totalPages(): int     { return $this->totalPages; }
-    public function total(): int          { return $this->total; }
-    public function hasPrev(): bool       { return $this->page > 1; }
-    public function hasNext(): bool       { return $this->page < $this->totalPages; }
+    public function getCurrentPage(): int
+    {
+        return $this->page;
+    }
+    public function getTotalPages(): int
+    {
+        return $this->totalPages;
+    }
+    public function getTotal(): int
+    {
+        return $this->total;
+    }
+    public function offset(): int
+    {
+        return ($this->page - 1) * $this->perPage;
+    }
+    public function limit(): int
+    {
+        return $this->perPage;
+    }
+    public function page(): int
+    {
+        return $this->page;
+    }
+    public function totalPages(): int
+    {
+        return $this->totalPages;
+    }
+    public function total(): int
+    {
+        return $this->total;
+    }
+    public function hasPrev(): bool
+    {
+        return $this->page > 1;
+    }
+    public function hasNext(): bool
+    {
+        return $this->page < $this->totalPages;
+    }
 
     public function render(string $baseUrl, string $pageParam = 'page'): string
     {

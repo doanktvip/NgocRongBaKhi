@@ -163,6 +163,25 @@ class AdminNpcRepository
     }
 
     /**
+     * @return array<int, int>
+     */
+    public static function getAvatarMap(): array
+    {
+        try {
+            $stmt = Database::getInstance()->query('SELECT id, avatar FROM npc_template');
+            $out = [];
+            if ($stmt) {
+                while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                    $out[(int) $row['id']] = (int) $row['avatar'];
+                }
+            }
+            return $out;
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /**
      * Quét `map_template.npcs` để hiển thị các bản đồ đang đặt NPC này (chỉ xem).
      * @return array<int, array{id: int, name: string, count: int}>
      */

@@ -1,9 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controllers\Admin;
 
 use App\Core\Controller;
-use App\Core\Database;
 use App\Core\Flash;
 use App\Core\Logger;
 use App\Core\Paginator;
@@ -13,7 +14,6 @@ use App\Repositories\Admin\AdminGiftcodeRepository;
 use App\Repositories\Admin\AdminItemRepository;
 use App\Services\GameServerBridge;
 use DateTimeImmutable;
-use PDO;
 
 class AdminGiftcodeController extends Controller
 {
@@ -272,6 +272,10 @@ class AdminGiftcodeController extends Controller
         $this->redirect('/admin/giftcodes');
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $giftcodes
+     * @return array<int, array<string, mixed>>
+     */
     private function loadItemMetaMap(array $giftcodes): array
     {
         $ids = [];

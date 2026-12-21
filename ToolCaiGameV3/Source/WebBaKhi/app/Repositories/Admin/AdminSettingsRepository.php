@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repositories\Admin;
 
 use App\Core\Database;
 
 class AdminSettingsRepository
 {
+    /** @return array<string, mixed> */
     public static function get(): array
     {
         $pdo = Database::getInstance();
@@ -15,6 +18,7 @@ class AdminSettingsRepository
         return is_array($row) ? $row : [];
     }
 
+    /** @param array<string, mixed> $data */
     public static function update(array $data): void
     {
         $allowed = [

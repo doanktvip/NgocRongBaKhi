@@ -1,19 +1,33 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Core;
 
 class Validator
 {
+    /** @var array<string, mixed> */
     private array $data;
+    /** @var array<string, string> */
     private array $labels = [];
+    /** @var array<string, array<int, string>> */
     private array $errors = [];
 
+    /**
+     * @param array<string, mixed> $data
+     * @param array<string, string> $labels
+     */
     public function __construct(array $data, array $labels = [])
     {
         $this->data = $data;
         $this->labels = $labels;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     * @param array<string, string|array<int, string>> $rules
+     * @param array<string, string> $labels
+     */
     public static function make(array $data, array $rules, array $labels = []): self
     {
         $validator = new self($data, $labels);
@@ -21,6 +35,10 @@ class Validator
         return $validator;
     }
 
+    /**
+     * @param array<string, string|array<int, string>> $rules
+     * @param array<string, string> $labels
+     */
     public function validate(array $rules, array $labels = []): void
     {
         if (!empty($labels)) {
@@ -46,7 +64,10 @@ class Validator
         }
     }
 
-    private function applyRule(string $field, $value, string $rule, array $params, bool $isNumericField = false): void
+    /**
+     * @param array<int, string> $params
+     */
+    private function applyRule(string $field, mixed $value, string $rule, array $params, bool $isNumericField = false): void
     {
         $label = $this->labels[$field] ?? $field;
 
@@ -168,6 +189,7 @@ class Validator
         return !$this->passes();
     }
 
+    /** @return array<string, array<int, string>> */
     public function errors(): array
     {
         return $this->errors;

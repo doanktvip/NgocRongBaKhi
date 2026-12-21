@@ -28,6 +28,19 @@ class Response
             self::abort(404);
             return;
         }
+        $hasContentLength = false;
+        foreach (array_keys($headers) as $name) {
+            if (strcasecmp($name, 'Content-Length') === 0) {
+                $hasContentLength = true;
+                break;
+            }
+        }
+        if (!$hasContentLength) {
+            $size = @filesize($path);
+            if (is_int($size) && $size > 0) {
+                $headers['Content-Length'] = (string) $size;
+            }
+        }
         http_response_code(200);
         self::withHeaders($headers);
         readfile($path);

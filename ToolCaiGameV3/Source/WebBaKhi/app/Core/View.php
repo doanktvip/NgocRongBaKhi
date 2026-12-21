@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Core;
 
 use RuntimeException;
@@ -7,6 +9,7 @@ use Throwable;
 
 class View
 {
+    /** @param array<string, mixed> $data */
     public static function render(string $view, array $data = [], ?string $layout = 'layouts/base'): void
     {
         $viewPath = self::resolvePath($view);
@@ -29,6 +32,7 @@ class View
         echo self::renderFile($layoutPath, array_merge($data, ['content' => $content]));
     }
 
+    /** @param array<string, mixed> $data */
     public static function partial(string $partial, array $data = []): void
     {
         $path = self::resolvePath($partial);
@@ -47,6 +51,7 @@ class View
         return dirname(__DIR__, 2) . '/views/' . ltrim($name, '/') . '.php';
     }
 
+    /** @param array<string, mixed> $__data */
     private static function renderFile(string $__path, array $__data): string
     {
         extract($__data, EXTR_SKIP);

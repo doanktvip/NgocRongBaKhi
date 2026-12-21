@@ -1,5 +1,8 @@
 parameters:
     level: 6
+    treatPhpDocTypesAsCertain: false
+    dynamicConstantNames:
+        - APP_ROOT
     paths:
         - app
     bootstrapFiles:

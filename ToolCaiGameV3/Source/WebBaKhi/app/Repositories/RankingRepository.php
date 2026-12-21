@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repositories;
 
 use App\Core\Database;
@@ -21,6 +23,7 @@ class RankingRepository
     /**
      * Top Sức mạnh lọc theo server (tổng sức mạnh bản thân + sức mạnh đệ tử, ưu tiên đạt mốc sớm nhất).
      */
+    /** @return array<int, array<string, mixed>> */
     public static function topPower(int $serverId, int $limit = 20): array
     {
         $limit = max(1, min(100, $limit));
@@ -65,6 +68,7 @@ class RankingRepository
     /**
      * Top Nhiệm vụ lọc theo server (sắp xếp theo đúng chuỗi next_task_id, ưu tiên hoàn thành sớm nhất).
      */
+    /** @return array<int, array<string, mixed>> */
     public static function topTask(int $serverId, int $limit = 20): array
     {
         $limit = max(1, min(100, $limit));
@@ -114,6 +118,7 @@ class RankingRepository
     /**
      * Top Nạp thẻ toàn hệ thống (không lọc theo server).
      */
+    /** @return array<int, array<string, mixed>> */
     public static function topTopup(int $limit = 20): array
     {
         $limit = max(1, min(100, $limit));
@@ -137,6 +142,7 @@ class RankingRepository
     /**
      * Top Bang hội theo Tổng lực hoặc Phó bản (BDKB, Khí Gas, Con Đường Rắn Độc).
      */
+    /** @return array<int, array<string, mixed>> */
     public static function topClan(int $serverId, string $dungeon = 'power', int $limit = 20): array
     {
         $limit = max(1, min(100, $limit));
@@ -198,6 +204,7 @@ class RankingRepository
      *
      * @return array<int, true>
      */
+    /** @return array<int, bool> */
     private static function getBannedAccountMap(): array
     {
         return self::rememberWithTtl('banned_accounts_map', 300, static function (): array {
@@ -221,25 +228,34 @@ class RankingRepository
      *
      * @return array<int, int> [task_id => order_rank]
      */
+    /** @return array<int, int> */
     private static function getTaskOrderMap(): array
     {
         return RankingTaskMapRepository::getTaskOrderMap();
     }
 
+    /** @param array<int, int> $orderMap */
     private static function buildTaskOrderSql(array $orderMap): string
     {
         return RankingTaskMapRepository::buildTaskOrderSql($orderMap);
     }
 
+    /** @return array<int, string> */
     private static function getTaskNameMap(): array
     {
         return RankingTaskMapRepository::getTaskNameMap();
     }
 
+    /** @return array<string, string> */
     private static function getSubTaskNameMap(): array
     {
         return RankingTaskMapRepository::getSubTaskNameMap();
     }
+    /**
+     * @param array<int, array<string, mixed>> $rows
+     * @param array<int, bool> $bannedMap
+     * @return array<int, array<string, mixed>>
+     */
     private static function filterBannedAndSlice(array $rows, array $bannedMap, int $limit): array
     {
         if (empty($bannedMap)) {
@@ -276,6 +292,10 @@ class RankingRepository
         return (int) ($res['clan_id'] ?? 0);
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $allRows
+     * @return array<string, mixed>|null
+     */
     public static function findMyRank(
         string $tab,
         int $serverId,
@@ -397,6 +417,7 @@ class RankingRepository
         return !empty($cached['row']) ? $cached : null;
     }
 
+    /** @return array<int, array<string, mixed>> */
     private static function remember(string $cacheKey, callable $loader): array
     {
         $baseTtl = max(0, (int) config('ranking.cache_ttl_sec', 60));
@@ -406,6 +427,7 @@ class RankingRepository
         return self::rememberWithTtl($cacheKey, $ttl, $loader);
     }
 
+    /** @return array<int, array<string, mixed>> */
     private static function rememberWithTtl(string $cacheKey, int $ttl, callable $loader): array
     {
         try {

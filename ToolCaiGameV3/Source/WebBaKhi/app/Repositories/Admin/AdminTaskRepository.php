@@ -255,6 +255,7 @@ class AdminTaskRepository
         }
     }
 
+    /** @return array<string, mixed>|null */
     public static function findSubById(int $id): ?array
     {
         $pdo = Database::getInstance();

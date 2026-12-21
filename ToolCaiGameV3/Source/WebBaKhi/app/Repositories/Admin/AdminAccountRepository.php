@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repositories\Admin;
 
 use App\Core\Database;
@@ -7,6 +9,7 @@ use PDO;
 
 class AdminAccountRepository
 {
+    /** @return array{items: array<int, array<string, mixed>>, total: int} */
     public static function paginate(int $page, int $perPage = 20, string $keyword = '', string $filter = 'all'): array
     {
         $pdo = Database::getInstance();
@@ -61,6 +64,7 @@ class AdminAccountRepository
         ];
     }
 
+    /** @return array<string, mixed>|null */
     public static function findById(int $id): ?array
     {
         $pdo = Database::getInstance();

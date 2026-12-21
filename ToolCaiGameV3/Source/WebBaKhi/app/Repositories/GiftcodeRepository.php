@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repositories;
 
 use App\Core\Database;
@@ -14,6 +16,7 @@ class GiftcodeRepository
         -3 => ['name' => 'Hồng ngọc', 'icon_id' => 0],
     ];
 
+    /** @return array<int, array<string, mixed>> */
     public static function getPublicActive(): array
     {
         $ttl = max(0, (int) config('cache.giftcodes_ttl_sec', 60));
@@ -110,6 +113,7 @@ class GiftcodeRepository
      * Danh sách icon_id thực sự xuất hiện trong các giftcode công khai (dùng chống cào icon).
      * @return array<int, true>
      */
+    /** @return array<int, bool> */
     public static function getPublicIconIds(): array
     {
         $allowed = [];
@@ -124,6 +128,10 @@ class GiftcodeRepository
         return $allowed;
     }
 
+    /**
+     * @param array<int, int> $ids
+     * @return array<int, array<string, mixed>>
+     */
     private static function fetchItemMap(PDO $pdo, array $ids): array
     {
         if (empty($ids)) {
@@ -147,6 +155,10 @@ class GiftcodeRepository
         return $map;
     }
 
+    /**
+     * @param array<int, int> $ids
+     * @return array<int, string>
+     */
     private static function fetchNameMap(PDO $pdo, string $table, array $ids): array
     {
         if (empty($ids)) {

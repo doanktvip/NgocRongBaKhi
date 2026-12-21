@@ -1,14 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Core;
 
 class Request
 {
     private static ?self $instance = null;
+    /** @var array<string, mixed> */
     private array $data = [];
+    /** @var array<string, mixed> */
     private array $query = [];
+    /** @var array<string, mixed> */
     private array $post = [];
+    /** @var array<string, mixed> */
     private array $json = [];
+    /** @var array<string, mixed> */
     private array $files = [];
     private string $method;
     private string $path;
@@ -71,17 +78,18 @@ class Request
         return self::instance()->path;
     }
 
-    public static function input(string $key, $default = null)
+    public static function input(string $key, mixed $default = null): mixed
     {
         return self::instance()->data[$key] ?? $default;
     }
 
+    /** @return array<string, mixed> */
     public static function all(): array
     {
         return self::instance()->data;
     }
 
-    public static function query(?string $key = null, $default = null)
+    public static function query(?string $key = null, mixed $default = null): mixed
     {
         $query = self::instance()->query;
         if ($key === null) {
@@ -90,7 +98,7 @@ class Request
         return $query[$key] ?? $default;
     }
 
-    public static function post(?string $key = null, $default = null)
+    public static function post(?string $key = null, mixed $default = null): mixed
     {
         $post = self::instance()->post;
         if ($key === null) {
@@ -99,7 +107,7 @@ class Request
         return $post[$key] ?? $default;
     }
 
-    public static function file(string $key, $default = null)
+    public static function file(string $key, mixed $default = null): mixed
     {
         return self::instance()->files[$key] ?? $default;
     }
@@ -110,7 +118,7 @@ class Request
         return is_array($file) && isset($file['error']) && $file['error'] === UPLOAD_ERR_OK;
     }
 
-    public static function header(string $key, $default = null): ?string
+    public static function header(string $key, ?string $default = null): ?string
     {
         $normalized = strtoupper(str_replace('-', '_', $key));
         if (isset($_SERVER['HTTP_' . $normalized])) {
@@ -120,6 +128,22 @@ class Request
             return (string)$_SERVER[$normalized];
         }
         return $default;
+    }
+
+    public static function cookie(string $key, ?string $default = null): ?string
+    {
+        $val = $_COOKIE[$key] ?? null;
+        return is_string($val) ? $val : $default;
+    }
+
+    public static function referer(): string
+    {
+        return (string) self::header('Referer', '');
+    }
+
+    public static function host(): string
+    {
+        return (string) self::header('Host', '');
     }
 
     public static function wantsJson(): bool
@@ -136,7 +160,7 @@ class Request
     /**
      * Lấy giá trị từ JSON body (tách riêng khỏi query string và form data)
      */
-    public static function json(?string $key = null, $default = null)
+    public static function json(?string $key = null, mixed $default = null): mixed
     {
         $json = self::instance()->json;
         if ($key === null) {

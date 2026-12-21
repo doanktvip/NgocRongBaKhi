@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Core;
 
 use PDO;
@@ -12,8 +14,12 @@ class Database
     /** @var array<int, PDO> */
     private static array $serverConnections = [];
 
-    private function __construct() {}
-    private function __clone() {}
+    private function __construct()
+    {
+    }
+    private function __clone()
+    {
+    }
 
     public static function getInstance(): PDO
     {
@@ -44,6 +50,8 @@ class Database
 
     /**
      * Lấy danh sách máy chủ từ bảng `servers` trong DB chung.
+     *
+     * @return array<int, array<string, mixed>>
      */
     public static function getServers(bool $onlyActive = true): array
     {
@@ -122,7 +130,7 @@ class Database
     /**
      * Bọc thực thi callback trong transaction trên DB riêng của máy chủ.
      */
-    public static function serverTransaction(int $serverId, callable $fn)
+    public static function serverTransaction(int $serverId, callable $fn): mixed
     {
         $pdo = self::serverConnection($serverId);
         $isExisting = $pdo->inTransaction();
@@ -148,7 +156,7 @@ class Database
     /**
      * Bọc thực thi callback trong transaction an toàn, tự động commit hoặc rollback
      */
-    public static function transaction(callable $fn)
+    public static function transaction(callable $fn): mixed
     {
         $pdo = self::getInstance();
         $isExisting = $pdo->inTransaction();

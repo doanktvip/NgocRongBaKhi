@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Core;
 
 use App\Middlewares\CsrfMiddleware;
@@ -9,14 +11,17 @@ use ReflectionNamedType;
 
 class Router
 {
+    /** @var array<int, array{method: string, path: string, pattern: string, handler: mixed, middlewares: array<int, mixed>}> */
     private static array $routes = [];
+    /** @var array<int, array<string, mixed>> */
     private static array $groupStack = [];
+    /** @var array<int, mixed> */
     private static array $globalMiddlewares = [
         RateLimitMiddleware::class,
         CsrfMiddleware::class,
     ];
 
-    public static function middleware($middleware): void
+    public static function middleware(mixed $middleware): void
     {
         if (is_array($middleware)) {
             self::$globalMiddlewares = array_merge(self::$globalMiddlewares, $middleware);
@@ -25,6 +30,7 @@ class Router
         }
     }
 
+    /** @param array<string, mixed> $attributes */
     public static function group(array $attributes, callable $callback): void
     {
         self::$groupStack[] = $attributes;
@@ -32,32 +38,38 @@ class Router
         array_pop(self::$groupStack);
     }
 
-    public static function get(string $path, $handler, array $middlewares = []): void
+    /** @param array<int, mixed> $middlewares */
+    public static function get(string $path, mixed $handler, array $middlewares = []): void
     {
         self::add('GET', $path, $handler, $middlewares);
     }
 
-    public static function post(string $path, $handler, array $middlewares = []): void
+    /** @param array<int, mixed> $middlewares */
+    public static function post(string $path, mixed $handler, array $middlewares = []): void
     {
         self::add('POST', $path, $handler, $middlewares);
     }
 
-    public static function put(string $path, $handler, array $middlewares = []): void
+    /** @param array<int, mixed> $middlewares */
+    public static function put(string $path, mixed $handler, array $middlewares = []): void
     {
         self::add('PUT', $path, $handler, $middlewares);
     }
 
-    public static function delete(string $path, $handler, array $middlewares = []): void
+    /** @param array<int, mixed> $middlewares */
+    public static function delete(string $path, mixed $handler, array $middlewares = []): void
     {
         self::add('DELETE', $path, $handler, $middlewares);
     }
 
-    public static function patch(string $path, $handler, array $middlewares = []): void
+    /** @param array<int, mixed> $middlewares */
+    public static function patch(string $path, mixed $handler, array $middlewares = []): void
     {
         self::add('PATCH', $path, $handler, $middlewares);
     }
 
-    private static function add(string $method, string $path, $handler, array $middlewares = []): void
+    /** @param array<int, mixed> $middlewares */
+    private static function add(string $method, string $path, mixed $handler, array $middlewares = []): void
     {
         $prefix = '';
         $groupMiddlewares = [];
@@ -78,9 +90,6 @@ class Router
 
         $fullPath = $prefix . '/' . ltrim($path, '/');
         $normalized = '/' . trim($fullPath, '/');
-        if ($normalized === '') {
-            $normalized = '/';
-        }
 
         // Escape các ký tự đặc biệt của regex (như dấu chấm .) trước khi thay thế {param}
         $pattern = preg_quote($normalized, '#');
@@ -117,7 +126,7 @@ class Router
 
             $params = array_values(array_filter(
                 $matches,
-                static fn($key): bool => is_string($key),
+                static fn ($key): bool => is_string($key),
                 ARRAY_FILTER_USE_KEY
             ));
 

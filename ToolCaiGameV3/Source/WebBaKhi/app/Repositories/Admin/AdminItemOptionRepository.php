@@ -14,6 +14,7 @@ use PDO;
  */
 class AdminItemOptionRepository
 {
+    /** @return array<int, array<string, mixed>> */
     public static function getOptionsForItem(int $itemId): array
     {
         $pdo = Database::getInstance();
@@ -29,9 +30,13 @@ class AdminItemOptionRepository
         return $stmt->fetchAll() ?: [];
     }
 
+    /**
+     * @param array<int, int> $itemIds
+     * @return array<int, array<int, array<string, mixed>>>
+     */
     public static function getOptionsForItems(array $itemIds): array
     {
-        $ids = array_values(array_unique(array_filter(array_map('intval', $itemIds), static fn(int $id): bool => $id >= 0)));
+        $ids = array_values(array_unique(array_filter(array_map('intval', $itemIds), static fn (int $id): bool => $id >= 0)));
         if (empty($ids)) {
             return [];
         }
@@ -57,6 +62,7 @@ class AdminItemOptionRepository
         return $map;
     }
 
+    /** @return array<int, array<string, mixed>> */
     public static function getAllOptionTemplates(): array
     {
         $ttl = max(0, (int) config('cache.item_options_ttl_sec', 600));
@@ -104,6 +110,7 @@ class AdminItemOptionRepository
     }
 
 
+    /** @return array{items: array<int, array<string, mixed>>, total: int} */
     public static function paginateOptionTemplates(
         int $page,
         int $perPage = 30,
@@ -174,6 +181,7 @@ class AdminItemOptionRepository
     /**
      * @return array<int, array{type: int, cnt: int}>
      */
+    /** @return array<int, int> */
     public static function getOptionTemplateTypes(): array
     {
         $pdo = Database::getInstance();
@@ -187,6 +195,7 @@ class AdminItemOptionRepository
         return (int) $pdo->query('SELECT COALESCE(MAX(id), -1) + 1 FROM item_option_template')->fetchColumn();
     }
 
+    /** @return array<string, mixed>|null */
     public static function findOptionTemplateById(int $id): ?array
     {
         $pdo = Database::getInstance();
@@ -235,6 +244,7 @@ class AdminItemOptionRepository
     /**
      * @return array<int, array{id: int, name: string, icon_id: int, type: int, param: int}>
      */
+    /** @return array<int, array<string, mixed>> */
     public static function getItemsUsingOption(int $optionId, int $limit = 60): array
     {
         $pdo = Database::getInstance();
