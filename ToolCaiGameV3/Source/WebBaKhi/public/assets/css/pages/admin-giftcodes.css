@@ -1,0 +1,539 @@
+/* === Giftcodes Admin === */
+.gc-builder {
+    background: rgba(15, 23, 42, 0.45);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+}
+.gc-search-wrap {
+    position: relative;
+}
+.gc-search-results {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background: #131b2e;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.gc-search-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.gc-search-item:last-child {
+    border-bottom: 0;
+}
+.gc-search-item:hover {
+    background: rgba(249, 115, 22, 0.14);
+}
+.gc-icon-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+.gc-icon-box img {
+    max-width: 32px;
+    max-height: 32px;
+    image-rendering: pixelated;
+}
+.gc-reward-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+.gc-reward-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+.gc-reward-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+}
+.gc-reward-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+.gc-reward-opts {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.gc-opt-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+.gc-preview-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.gc-preview-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.82rem;
+}
+.gc-preview-chip img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+.gc-quick-exp {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+.gc-quick-exp button {
+    padding: 3px 9px;
+    font-size: 0.74rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: #cbd5e1;
+    cursor: pointer;
+}
+.gc-quick-exp button:hover {
+    border-color: rgba(249, 115, 22, 0.55);
+    color: #fff;
+}
+.gc-edit-panel {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.12);
+}
+.gc-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.2s, background 0.2s;
+    width: fit-content;
+}
+.gc-switch:hover {
+    border-color: rgba(249, 115, 22, 0.45);
+    background: rgba(249, 115, 22, 0.06);
+}
+.gc-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.gc-switch__track {
+    position: relative;
+    width: 38px;
+    height: 22px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: background 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+}
+.gc-switch__track::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s;
+}
+.gc-switch input:checked + .gc-switch__track {
+    background: #f97316;
+    border-color: #fb923c;
+}
+.gc-switch input:checked + .gc-switch__track::after {
+    transform: translateX(16px);
+}
+.gc-switch__text {
+    font-size: 0.85rem;
+    color: #e2e8f0;
+}
+.gc-pub-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: rgba(148, 163, 184, 0.1);
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.gc-pub-btn::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #64748b;
+}
+.gc-pub-btn.is-on {
+    background: rgba(34, 197, 94, 0.14);
+    border-color: rgba(34, 197, 94, 0.45);
+    color: #86efac;
+}
+.gc-pub-btn.is-on::before {
+    background: #22c55e;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
+}
+.gc-pub-btn:hover {
+    filter: brightness(1.12);
+}
+
+/* === Batch Giftcode Generator === */
+.gc-mode-tabs { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--border); border-radius: 8px; background: rgba(255,255,255,0.03); }
+.gc-mode-tab { background: transparent; border: 0; color: var(--text-muted); padding: 6px 12px; border-radius: 6px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+.gc-mode-tab.is-active { background: var(--accent, #ea580c); color: #fff; }
+.gc-batch-result { border-color: rgba(234, 88, 12, 0.45); }
+.gc-batch-result__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.gc-batch-result__box { font-family: monospace; font-size: 0.86rem; line-height: 1.5; resize: vertical; }
+
+/* === Nâng cấp Admin Giftcodes === */
+.gc-list-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.gc-stats-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 6px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.gc-stats-inline strong {
+    color: var(--text);
+}
+
+.gc-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+.gc-filter-bar .form-input {
+    width: auto;
+    height: 38px;
+    font-size: 0.88rem;
+}
+
+.gc-filter-bar__search {
+    min-width: 210px;
+}
+
+.gc-filter-bar .btn {
+    height: 38px;
+    padding: 0 16px;
+    flex-shrink: 0;
+}
+
+.js-gc-item {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: border-color var(--transition);
+}
+
+.js-gc-item:hover {
+    border-color: var(--border-strong);
+}
+
+.gc-item-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.gc-item-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.gc-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.gc-id-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-dim);
+}
+
+.gc-code-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.96rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--accent-hover);
+    background: rgba(234, 88, 12, 0.12);
+    border: 1px dashed rgba(249, 115, 22, 0.45);
+    padding: 3px 10px;
+    border-radius: 6px;
+}
+
+.gc-mini-copy {
+    height: 26px;
+    padding: 0 8px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.gc-mini-copy:hover {
+    color: var(--text);
+    border-color: var(--accent);
+}
+
+.gc-chip-more {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px dashed var(--border-strong);
+}
+
+@media (max-width: 768px) {
+    .gc-filter-bar {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .gc-filter-bar__search {
+        flex: 1;
+        min-width: 140px;
+    }
+}
+/* === Nâng cấp bộ chọn Item Admin Giftcodes === */
+.gc-quick-picks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.gc-quick-sep {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin: 0 2px;
+}
+
+.gc-quick-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+}
+
+.gc-quick-chip img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.gc-quick-chip:hover {
+    color: var(--text);
+    border-color: var(--accent);
+    background: rgba(234, 88, 12, 0.12);
+}
+
+.gc-quick-chip--preset {
+    border-style: dashed;
+    border-color: rgba(249, 115, 22, 0.45);
+    color: var(--accent-hover);
+    background: rgba(234, 88, 12, 0.08);
+}
+
+.gc-search-results:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px;
+    padding: 8px;
+    max-height: 300px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.gc-search-results::-webkit-scrollbar {
+    width: 6px;
+}
+
+.gc-search-results::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.gc-search-results::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+}
+
+.gc-search-empty {
+    grid-column: 1 / -1;
+    padding: 12px;
+    font-size: 0.84rem;
+    text-align: center;
+}
+
+.gc-search-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    padding: 8px 10px;
+    transition: border-color 140ms ease, background 140ms ease;
+}
+
+.gc-search-item:last-child {
+    border-bottom: 1px solid var(--border);
+}
+
+.gc-search-item:hover {
+    border-color: var(--accent);
+    background: rgba(234, 88, 12, 0.1);
+}
+
+.gc-search-item.is-picked {
+    border-color: rgba(34, 197, 94, 0.45);
+    background: rgba(34, 197, 94, 0.08);
+}
+
+.gc-search-item__info {
+    min-width: 0;
+    flex: 1;
+}
+
+.gc-search-item__name {
+    font-size: 0.84rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gc-search-add,
+.gc-search-picked {
+    flex-shrink: 0;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+}
+
+.gc-search-add {
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.gc-search-picked {
+    color: #86efac;
+    background: rgba(34, 197, 94, 0.18);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+@media (max-width: 640px) {
+    /* Select giới hạn độ dài random code ở Giftcode */
+    #gc-rand-len {
+        max-width: 96px !important;
+    }
+
+    /* Lưới chọn vật phẩm giftcode gọn 1 cột trên màn nhỏ */
+    .gc-item-grid,
+    .gc-quick-picks {
+        gap: 6px;
+    }
+
+    .gc-item-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+
+

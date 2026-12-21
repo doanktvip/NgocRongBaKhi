@@ -22,6 +22,7 @@ class AdminTaskController extends Controller
 
         $this->view('admin/tasks/index', [
             'title'          => 'Quản lý Nhiệm vụ',
+            'styles'         => ['css/pages/admin-tasks.css'],
             'scripts'        => ['js/pages/admin-tasks.js'],
             'tasks'          => $tasks,
             'nextId'         => AdminTaskRepository::nextMainId(),

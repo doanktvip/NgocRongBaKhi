@@ -32,14 +32,14 @@ class GiftcodeController extends Controller
 
         $iconId = ctype_digit($id) ? (int) $id : -1;
         if ($iconId <= 0) {
-            Response::abort(404);
+            Response::empty(404);
             return;
         }
 
         // Chỉ cho phép trả về icon thuộc các giftcode công khai (chống cào toàn bộ kho icon game)
         $allowedIcons = GiftcodeRepository::getPublicIconIds();
         if (!isset($allowedIcons[$iconId])) {
-            Response::abort(404);
+            Response::empty(404);
             return;
         }
 
@@ -53,7 +53,7 @@ class GiftcodeController extends Controller
         }
 
         if ($file === null) {
-            Response::abort(404);
+            Response::empty(404);
             return;
         }
 

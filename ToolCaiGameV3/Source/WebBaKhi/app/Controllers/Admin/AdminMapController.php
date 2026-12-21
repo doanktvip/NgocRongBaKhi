@@ -31,7 +31,6 @@ class AdminMapController extends Controller
 
         $this->view('admin/maps/index', [
             'title' => 'Quản lý Map',
-            'styles' => ['css/pages/admin-maps.css'],
             'maps' => $result['items'],
             'total' => $result['total'],
             'paginator' => $paginator,
@@ -233,7 +232,7 @@ class AdminMapController extends Controller
         $frameTid = max(0, (int) Request::query('frame', 0));
         $file = MapTileService::resolveTileSetImage((int) $tileSetId, $frameTid);
         if ($file === null) {
-            Response::abort(404);
+            Response::empty(404);
             return;
         }
         Response::file($file, [
@@ -295,7 +294,6 @@ class AdminMapController extends Controller
             'planets' => AdminMapRepository::PLANETS,
             'mapTypes' => AdminMapRepository::MAP_TYPES,
             'genderTypes' => AdminMapRepository::GENDER_TYPES,
-            'styles' => ['css/pages/admin-maps.css'],
             'scripts' => $isCreate
                 ? ['js/pages/admin-maps.js']
                 : ['js/pages/admin-maps.js', 'js/pages/admin-map-renderer.js', 'js/pages/admin-map-canvas.js'],

@@ -57,6 +57,13 @@ class Response
         exit();
     }
 
+    public static function empty(int $status = 204): void
+    {
+        if (!headers_sent()) {
+            http_response_code($status);
+        }
+    }
+
     /**
      * @param array<mixed> $data
      */

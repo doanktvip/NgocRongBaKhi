@@ -30,7 +30,6 @@ class AdminShopController extends Controller
 
         $this->view('admin/shops/index', [
             'title'     => 'Quản lý Shop',
-            'styles'    => ['css/pages/admin-shops.css'],
             'scripts'   => ['js/pages/admin-npcs-shops.js'],
             'shops'     => $data['items'],
             'total'     => $data['total'],
@@ -102,7 +101,6 @@ class AdminShopController extends Controller
 
         $this->view('admin/shops/show', [
             'title'           => 'Shop: ' . ($shop['tag_name'] ?? '#' . $shopId),
-            'styles'          => ['css/pages/admin-shops.css'],
             'scripts'         => ['js/pages/admin-npcs-shops.js'],
             'shop'            => $shop,
             'tabs'            => $tabs,

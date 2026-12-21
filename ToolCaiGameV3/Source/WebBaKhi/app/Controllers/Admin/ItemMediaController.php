@@ -18,7 +18,7 @@ class ItemMediaController extends Controller
         Session::close();
         $safe = preg_replace('/[^a-zA-Z0-9_\-]/', '', $name);
         if ($safe === '') {
-            http_response_code(404);
+            Response::empty(404);
             return;
         }
         $reqZoom = (string) Request::query('zoom', 'x4');
@@ -51,7 +51,7 @@ class ItemMediaController extends Controller
                 return;
             }
         }
-        http_response_code(404);
+        Response::empty(404);
     }
 
     public function imgByNameMeta(string $name): void
@@ -222,7 +222,7 @@ class ItemMediaController extends Controller
         Session::close();
         $effectId = ctype_digit($id) ? (int) $id : -1;
         if ($effectId <= 0) {
-            http_response_code(404);
+            Response::empty(404);
             return;
         }
         $reqZoom = (string) Request::query('zoom', 'x4');
@@ -241,14 +241,14 @@ class ItemMediaController extends Controller
                 return;
             }
         }
-        Response::abort(404);
+        Response::empty(404);
     }
 
     public function icon(string $zoom, string $id): void
     {
         Session::releaseLock();
         if (!GameIconService::isValidZoom($zoom) || !ctype_digit($id)) {
-            Response::abort(404);
+            Response::empty(404);
             return;
         }
 
@@ -265,7 +265,7 @@ class ItemMediaController extends Controller
             }
         }
         if ($file === null) {
-            Response::abort(404);
+            Response::empty(404);
             return;
         }
 
