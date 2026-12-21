@@ -60,7 +60,7 @@ $hasNotifies  = !empty($notifies);
 
     <div class="card">
         <div class="card__header">
-            <h2>Tin tức &amp; Bài viết mới nhất</h2>
+            <h2>Tin tức và Bài viết mới nhất</h2>
         </div>
 
         <?php if (empty($posts)): ?>

@@ -3,7 +3,7 @@
 
     <div class="grid grid--2" style="gap: 18px;">
         <div class="card">
-            <h2 class="card__title">Thông tin chung &amp; Trạng thái</h2>
+            <h2 class="card__title">Thông tin chung và Trạng thái</h2>
             <div class="stack stack--sm">
                 <div class="form-group">
                     <label class="form-label" for="ServerName">Tên Server</label>
@@ -32,7 +32,7 @@
         </div>
 
         <div class="card">
-            <h2 class="card__title">Liên kết cộng đồng &amp; Hỗ trợ</h2>
+            <h2 class="card__title">Liên kết cộng đồng và Hỗ trợ</h2>
             <div class="stack stack--sm">
                 <div class="form-group">
                     <label class="form-label" for="Fanpage">Fanpage</label>

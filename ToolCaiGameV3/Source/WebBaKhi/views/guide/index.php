@@ -1,10 +1,5 @@
 <section class="guide-page">
     <div class="container">
-        <nav class="guide-subnav" aria-label="Điều hướng diễn đàn">
-            <a class="guide-subnav__tab" href="<?= e(url('/forum')) ?>">Thảo luận</a>
-            <a class="guide-subnav__tab is-active" href="<?= e(url('/guide')) ?>" aria-current="page">Cẩm nang Hướng dẫn</a>
-        </nav>
-
         <div class="guide-hero">
             <h1 class="guide-hero__title">Cẩm nang Hướng dẫn</h1>
             <p class="guide-hero__sub">Tra cứu nhanh công thức, nguyên liệu, tỷ lệ nâng cấp và mẹo chơi — số liệu đồng bộ trực tiếp từ server game.</p>
@@ -67,7 +62,6 @@
                         <h2 class="guide-card__title"><?= e((string) $g['title']) ?></h2>
                         <p class="guide-card__summary"><?= e((string) $g['summary']) ?></p>
                         <div class="guide-card__meta">
-                            <span class="tabular"><?= number_format((int) ($g['views'] ?? 0)) ?> lượt xem</span>
                             <span>Cập nhật <?= e(date('d/m/Y', strtotime((string) ($g['updated_at'] ?? 'now')))) ?></span>
                         </div>
                     </a>

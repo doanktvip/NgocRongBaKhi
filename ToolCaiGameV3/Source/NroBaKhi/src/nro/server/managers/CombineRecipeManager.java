@@ -7,15 +7,23 @@ import com.google.gson.JsonParser;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import nro.data.LocalManager;
-import nro.server.managers.CombineRecipe.MaterialSpec;
+import nro.server.managers.CombineRecipeTier.FailPenalty;
+import nro.server.managers.CombineRecipeTier.MaterialSpec;
+import nro.server.managers.CombineRecipeTier.OptionPoolEntry;
+import nro.server.managers.CombineRecipeTier.ResultSpec;
 import nro.utils.Logger;
 
 /**
- * Quản lý cache RAM công thức nâng cấp/chế tạo từ nrobakhi_common.combine_recipes.
+ * Quản lý cache RAM công thức nâng cấp/chế tạo từ combine_recipes + combine_recipe_tiers.
  * Thread-safe khi hot-reload bằng cách nạp map mới rồi swap tham chiếu volatile.
  */
 public final class CombineRecipeManager {
@@ -34,42 +42,54 @@ public final class CombineRecipeManager {
     }
 
     public synchronized int reload() {
-        String sql = "SELECT code, name, gold_cost, gem_cost, ruby_cost, success_rate, "
-                + "materials_json, result_item_id, npc_id, map_id, extra_json "
-                + "FROM combine_recipes WHERE is_active = 1";
+        String headerSql = "SELECT id, code, group_code, recipe_type, name, description, "
+                + "npc_ids_json, map_ids_json, planet_filter, requirements_json "
+                + "FROM combine_recipes WHERE is_active = 1 ORDER BY sort_order ASC, id ASC";
+        String tierSql = "SELECT recipe_id, tier, label, gold_cost, gem_cost, ruby_cost, success_rate, "
+                + "materials_json, results_json, option_pool_json, fail_penalty_json, extra_json "
+                + "FROM combine_recipe_tiers ORDER BY recipe_id ASC, tier ASC";
+
         ConcurrentHashMap<String, CombineRecipe> fresh = new ConcurrentHashMap<>();
-        try (Connection con = LocalManager.getCommonConnection();
-                PreparedStatement ps = con.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                String code = rs.getString("code");
-                if (code == null || code.isBlank()) {
-                    continue;
+        try (Connection con = LocalManager.getCommonConnection()) {
+            Map<Integer, NavigableMap<Integer, CombineRecipeTier>> tiersByRecipeId = new HashMap<>();
+            try (PreparedStatement tps = con.prepareStatement(tierSql);
+                    ResultSet trs = tps.executeQuery()) {
+                while (trs.next()) {
+                    int recipeId = trs.getInt("recipe_id");
+                    CombineRecipeTier tier = parseTierRow(trs);
+                    tiersByRecipeId
+                            .computeIfAbsent(recipeId, k -> new TreeMap<>())
+                            .put(tier.getTier(), tier);
                 }
-                Map<Integer, MaterialSpec> materials = parseMaterials(rs.getString("materials_json"));
-                JsonObject extra = parseExtra(rs.getString("extra_json"));
-
-                Integer resultItemId = getNullableInt(rs, "result_item_id");
-                Integer npcId = getNullableInt(rs, "npc_id");
-                Integer mapId = getNullableInt(rs, "map_id");
-
-                CombineRecipe recipe = new CombineRecipe(
-                        code.trim(),
-                        rs.getString("name"),
-                        rs.getLong("gold_cost"),
-                        rs.getInt("gem_cost"),
-                        rs.getInt("ruby_cost"),
-                        rs.getInt("success_rate"),
-                        resultItemId,
-                        npcId,
-                        mapId,
-                        materials,
-                        extra
-                );
-                fresh.put(recipe.getCode(), recipe);
             }
+
+            try (PreparedStatement ps = con.prepareStatement(headerSql);
+                    ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String code = rs.getString("code");
+                    if (code == null || code.isBlank()) {
+                        continue;
+                    }
+                    int id = rs.getInt("id");
+                    CombineRecipe recipe = new CombineRecipe(
+                            id,
+                            code.trim(),
+                            rs.getString("group_code"),
+                            rs.getString("recipe_type"),
+                            rs.getString("name"),
+                            rs.getString("description"),
+                            parseIntList(rs.getString("npc_ids_json")),
+                            parseIntList(rs.getString("map_ids_json")),
+                            rs.getInt("planet_filter"),
+                            parseJsonObject(rs.getString("requirements_json")),
+                            tiersByRecipeId.getOrDefault(id, new TreeMap<>())
+                    );
+                    fresh.put(recipe.getCode(), recipe);
+                }
+            }
+
             this.recipes = fresh;
-            Logger.success("Da nap " + fresh.size() + " cong thuc tu combine_recipes.\n");
+            Logger.success("Da nap " + fresh.size() + " cong thuc (v2 cha-con) tu combine_recipes.\n");
             return fresh.size();
         } catch (Exception e) {
             Logger.logException(CombineRecipeManager.class, e,
@@ -85,6 +105,11 @@ public final class CombineRecipeManager {
         return this.recipes.get(code);
     }
 
+    public CombineRecipeTier getTier(String code, int tier) {
+        CombineRecipe r = get(code);
+        return r != null ? r.getTier(tier) : null;
+    }
+
     public int size() {
         return this.recipes.size();
     }
@@ -94,9 +119,19 @@ public final class CombineRecipeManager {
         return r != null ? r.getGoldCost() : defaultValue;
     }
 
+    public static long getGoldCost(String code, int tier, long defaultValue) {
+        CombineRecipeTier t = gI().getTier(code, tier);
+        return t != null ? t.getGoldCost() : defaultValue;
+    }
+
     public static int getGemCost(String code, int defaultValue) {
         CombineRecipe r = gI().get(code);
         return r != null ? r.getGemCost() : defaultValue;
+    }
+
+    public static int getGemCost(String code, int tier, int defaultValue) {
+        CombineRecipeTier t = gI().getTier(code, tier);
+        return t != null ? t.getGemCost() : defaultValue;
     }
 
     public static int getRubyCost(String code, int defaultValue) {
@@ -104,9 +139,19 @@ public final class CombineRecipeManager {
         return r != null ? r.getRubyCost() : defaultValue;
     }
 
+    public static int getRubyCost(String code, int tier, int defaultValue) {
+        CombineRecipeTier t = gI().getTier(code, tier);
+        return t != null ? t.getRubyCost() : defaultValue;
+    }
+
     public static int getSuccessRate(String code, int defaultValue) {
         CombineRecipe r = gI().get(code);
         return r != null ? r.getSuccessRate() : defaultValue;
+    }
+
+    public static double getSuccessRateDouble(String code, int tier, double defaultValue) {
+        CombineRecipeTier t = gI().getTier(code, tier);
+        return t != null ? t.getSuccessRateDouble() : defaultValue;
     }
 
     public static int getMaterialQty(String code, int itemId, int defaultQty) {
@@ -114,9 +159,29 @@ public final class CombineRecipeManager {
         return r != null ? r.getMaterialQty(itemId, defaultQty) : defaultQty;
     }
 
+    public static int getMaterialQty(String code, int tier, int itemId, int defaultQty) {
+        CombineRecipeTier t = gI().getTier(code, tier);
+        return t != null ? t.getMaterialQty(itemId, defaultQty) : defaultQty;
+    }
+
     public static int getMaterialFailQty(String code, int itemId, int defaultFailQty) {
         CombineRecipe r = gI().get(code);
         return r != null ? r.getMaterialFailQty(itemId, defaultFailQty) : defaultFailQty;
+    }
+
+    public static int getMaterialFailQty(String code, int tier, int itemId, int defaultFailQty) {
+        CombineRecipeTier t = gI().getTier(code, tier);
+        return t != null ? t.getMaterialFailQty(itemId, defaultFailQty) : defaultFailQty;
+    }
+
+    public static List<OptionPoolEntry> getOptionPool(String code) {
+        CombineRecipe r = gI().get(code);
+        return r != null ? r.getOptionPool() : Collections.emptyList();
+    }
+
+    public static List<OptionPoolEntry> getOptionPool(String code, int tier) {
+        CombineRecipeTier t = gI().getTier(code, tier);
+        return t != null ? t.getOptionPool() : Collections.emptyList();
     }
 
     public static int getExtraInt(String code, String key, int defaultValue) {
@@ -129,45 +194,176 @@ public final class CombineRecipeManager {
         return r != null ? r.getExtraByteArray(key, defaultValue) : defaultValue;
     }
 
-    private static Integer getNullableInt(ResultSet rs, String col) throws Exception {
-        int val = rs.getInt(col);
-        return rs.wasNull() ? null : val;
+    private static CombineRecipeTier parseTierRow(ResultSet rs) throws Exception {
+        Map<Integer, MaterialSpec> byItemId = new HashMap<>();
+        List<MaterialSpec> materials = parseMaterials(rs.getString("materials_json"), byItemId);
+        List<ResultSpec> results = parseResults(rs.getString("results_json"));
+        int[] rollCountHolder = new int[]{1};
+        List<OptionPoolEntry> optionPool = parseOptionPool(rs.getString("option_pool_json"), rollCountHolder);
+        FailPenalty failPenalty = parseFailPenalty(rs.getString("fail_penalty_json"));
+        JsonObject extra = parseJsonObject(rs.getString("extra_json"));
+
+        return new CombineRecipeTier(
+                rs.getInt("tier"),
+                rs.getString("label"),
+                rs.getLong("gold_cost"),
+                rs.getInt("gem_cost"),
+                rs.getInt("ruby_cost"),
+                rs.getDouble("success_rate"),
+                byItemId,
+                materials,
+                results,
+                rollCountHolder[0],
+                optionPool,
+                failPenalty,
+                extra
+        );
     }
 
-    private static Map<Integer, MaterialSpec> parseMaterials(String raw) {
-        Map<Integer, MaterialSpec> map = new HashMap<>();
+    private static List<Integer> parseIntList(String raw) {
+        List<Integer> list = new ArrayList<>();
         if (raw == null || raw.isBlank()) {
-            return map;
+            return list;
         }
         try {
             JsonElement root = new JsonParser().parse(raw);
             if (!root.isJsonArray()) {
-                return map;
+                return list;
             }
-            JsonArray arr = root.getAsJsonArray();
-            for (JsonElement el : arr) {
+            for (JsonElement el : root.getAsJsonArray()) {
+                if (el != null && !el.isJsonNull()) {
+                    list.add(el.getAsInt());
+                }
+            }
+        } catch (RuntimeException e) {
+            Logger.logException(CombineRecipeManager.class, e, "Loi parse danh sach ID JSON trong combine_recipes");
+        }
+        return list;
+    }
+
+    private static List<MaterialSpec> parseMaterials(String raw, Map<Integer, MaterialSpec> byItemId) {
+        List<MaterialSpec> list = new ArrayList<>();
+        if (raw == null || raw.isBlank()) {
+            return list;
+        }
+        try {
+            JsonElement root = new JsonParser().parse(raw);
+            if (!root.isJsonArray()) {
+                return list;
+            }
+            for (JsonElement el : root.getAsJsonArray()) {
                 if (!el.isJsonObject()) {
                     continue;
                 }
                 JsonObject obj = el.getAsJsonObject();
-                if (!obj.has("item_id")) {
+                Integer itemId = (obj.has("item_id") && !obj.get("item_id").isJsonNull())
+                        ? obj.get("item_id").getAsInt() : null;
+                String group = (obj.has("group") && !obj.get("group").isJsonNull())
+                        ? obj.get("group").getAsString() : null;
+                String label = (obj.has("label") && !obj.get("label").isJsonNull())
+                        ? obj.get("label").getAsString() : "";
+                int qty = (obj.has("qty") && !obj.get("qty").isJsonNull())
+                        ? Math.max(0, obj.get("qty").getAsInt()) : 0;
+                int failQty = (obj.has("fail_qty") && !obj.get("fail_qty").isJsonNull())
+                        ? Math.max(0, obj.get("fail_qty").getAsInt()) : 0;
+                String note = (obj.has("note") && !obj.get("note").isJsonNull())
+                        ? obj.get("note").getAsString() : "";
+
+                MaterialSpec spec = new MaterialSpec(itemId, group, label, qty, failQty, note);
+                list.add(spec);
+                if (itemId != null && itemId >= 0) {
+                    byItemId.put(itemId, spec);
+                }
+            }
+        } catch (RuntimeException e) {
+            Logger.logException(CombineRecipeManager.class, e, "Loi parse materials_json trong combine_recipe_tiers");
+        }
+        return list;
+    }
+
+    private static List<ResultSpec> parseResults(String raw) {
+        List<ResultSpec> list = new ArrayList<>();
+        if (raw == null || raw.isBlank()) {
+            return list;
+        }
+        try {
+            JsonElement root = new JsonParser().parse(raw);
+            if (!root.isJsonArray()) {
+                return list;
+            }
+            for (JsonElement el : root.getAsJsonArray()) {
+                if (!el.isJsonObject()) {
+                    continue;
+                }
+                JsonObject obj = el.getAsJsonObject();
+                if (!obj.has("item_id") || obj.get("item_id").isJsonNull()) {
                     continue;
                 }
                 int itemId = obj.get("item_id").getAsInt();
-                int qty = obj.has("qty") && !obj.get("qty").isJsonNull() ? obj.get("qty").getAsInt() : 0;
-                int failQty = obj.has("fail_qty") && !obj.get("fail_qty").isJsonNull()
-                        ? obj.get("fail_qty").getAsInt() : 0;
-                String note = obj.has("note") && !obj.get("note").isJsonNull()
-                        ? obj.get("note").getAsString() : "";
-                map.put(itemId, new MaterialSpec(itemId, Math.max(0, qty), Math.max(0, failQty), note));
+                int qty = (obj.has("qty") && !obj.get("qty").isJsonNull())
+                        ? Math.max(1, obj.get("qty").getAsInt()) : 1;
+                double rate = (obj.has("rate") && !obj.get("rate").isJsonNull())
+                        ? obj.get("rate").getAsDouble() : 100.0;
+                list.add(new ResultSpec(itemId, qty, rate));
             }
         } catch (RuntimeException e) {
-            Logger.logException(CombineRecipeManager.class, e, "Loi parse materials_json trong combine_recipes");
+            Logger.logException(CombineRecipeManager.class, e, "Loi parse results_json trong combine_recipe_tiers");
         }
-        return map;
+        return list;
     }
 
-    private static JsonObject parseExtra(String raw) {
+    private static List<OptionPoolEntry> parseOptionPool(String raw, int[] rollCountHolder) {
+        List<OptionPoolEntry> list = new ArrayList<>();
+        if (raw == null || raw.isBlank()) {
+            return list;
+        }
+        try {
+            JsonElement root = new JsonParser().parse(raw);
+            if (!root.isJsonObject()) {
+                return list;
+            }
+            JsonObject obj = root.getAsJsonObject();
+            if (obj.has("roll_count") && !obj.get("roll_count").isJsonNull()) {
+                rollCountHolder[0] = Math.max(1, obj.get("roll_count").getAsInt());
+            }
+            if (!obj.has("options") || !obj.get("options").isJsonArray()) {
+                return list;
+            }
+            JsonArray opts = obj.getAsJsonArray("options");
+            for (JsonElement el : opts) {
+                if (!el.isJsonObject()) {
+                    continue;
+                }
+                JsonObject o = el.getAsJsonObject();
+                if (!o.has("id") || o.get("id").isJsonNull()) {
+                    continue;
+                }
+                int optId = o.get("id").getAsInt();
+                int min = (o.has("min") && !o.get("min").isJsonNull()) ? o.get("min").getAsInt() : 0;
+                int max = (o.has("max") && !o.get("max").isJsonNull()) ? o.get("max").getAsInt() : min;
+                list.add(new OptionPoolEntry(optId, min, Math.max(min, max)));
+            }
+        } catch (RuntimeException e) {
+            Logger.logException(CombineRecipeManager.class, e, "Loi parse option_pool_json trong combine_recipe_tiers");
+        }
+        return list;
+    }
+
+    private static FailPenalty parseFailPenalty(String raw) {
+        JsonObject obj = parseJsonObject(raw);
+        if (obj == null) {
+            return null;
+        }
+        boolean keepBase = !obj.has("keep_base_item") || obj.get("keep_base_item").isJsonNull()
+                || obj.get("keep_base_item").getAsBoolean();
+        Integer downgradeTo = (obj.has("downgrade_to") && !obj.get("downgrade_to").isJsonNull())
+                ? obj.get("downgrade_to").getAsInt() : null;
+        String note = (obj.has("note") && !obj.get("note").isJsonNull())
+                ? obj.get("note").getAsString() : "";
+        return new FailPenalty(keepBase, downgradeTo, note);
+    }
+
+    private static JsonObject parseJsonObject(String raw) {
         if (raw == null || raw.isBlank()) {
             return null;
         }
@@ -175,7 +371,7 @@ public final class CombineRecipeManager {
             JsonElement el = new JsonParser().parse(raw);
             return el.isJsonObject() ? el.getAsJsonObject() : null;
         } catch (RuntimeException e) {
-            Logger.logException(CombineRecipeManager.class, e, "Loi parse extra_json trong combine_recipes");
+            Logger.logException(CombineRecipeManager.class, e, "Loi parse JSON object trong combine_recipes");
             return null;
         }
     }

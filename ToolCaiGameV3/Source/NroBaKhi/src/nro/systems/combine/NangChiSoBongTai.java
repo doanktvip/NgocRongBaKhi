@@ -1,9 +1,11 @@
 package nro.systems.combine;
 
+import java.util.List;
 import nro.consts.ConstNpc;
 import nro.models.item.Item;
 import nro.models.player.Player;
 import nro.server.managers.CombineRecipeManager;
+import nro.server.managers.CombineRecipeTier.OptionPoolEntry;
 import nro.services.InventoryService;
 import nro.services.Service;
 import nro.utils.Util;
@@ -125,8 +127,17 @@ public class NangChiSoBongTai {
             Item bongTai = player.combineNew.itemsCombine.stream().filter(item -> item.template.id == BONG_TAI_ID).findFirst().orElse(null);
 
             if (Util.isTrue(ratio, 100)) {
-                byte optionId = upgradeOptions[Util.nextInt(0, upgradeOptions.length - 1)];
-                byte param = (byte) Util.nextInt(paramMin, paramMax);
+                List<OptionPoolEntry> pool = CombineRecipeManager.getOptionPool(RECIPE_CODE);
+                byte optionId;
+                byte param;
+                if (!pool.isEmpty()) {
+                    OptionPoolEntry entry = pool.get(Util.nextInt(0, pool.size() - 1));
+                    optionId = (byte) entry.optionId();
+                    param = (byte) Util.nextInt(entry.min(), entry.max());
+                } else {
+                    optionId = upgradeOptions[Util.nextInt(0, upgradeOptions.length - 1)];
+                    param = (byte) Util.nextInt(paramMin, paramMax);
+                }
 
                 bongTai.itemOptions.clear();
                 bongTai.itemOptions.add(new Item.ItemOption(optionId, param));

@@ -30,17 +30,18 @@ class AdminGuideController extends Controller
             'scripts'    => ['js/pages/admin-guides.js'],
             'isCreate'   => true,
             'guide'      => [
-                'id'            => 0,
-                'category_id'   => 0,
-                'slug'          => '',
-                'title'         => '',
-                'summary'       => '',
-                'keywords'      => '',
-                'meta_json'     => '{}',
-                'sections_json' => '[]',
-                'is_pinned'     => 0,
-                'is_active'     => 1,
-                'sort_order'    => 0,
+                'id'             => 0,
+                'category_id'    => 0,
+                'slug'           => '',
+                'title'          => '',
+                'summary'        => '',
+                'keywords'       => '',
+                'meta_json'      => '{}',
+                'sections_json'  => '[]',
+                'schema_version' => 1,
+                'is_pinned'      => 0,
+                'status'         => 'draft',
+                'sort_order'     => 0,
             ],
             'categories' => AdminGuideRepository::allCategories(),
             'recipes'    => AdminRecipeRepository::all(),
@@ -107,11 +108,11 @@ class AdminGuideController extends Controller
     public function toggle(string $id): void
     {
         $guideId = ctype_digit($id) ? (int) $id : 0;
-        $next = $guideId > 0 ? AdminGuideRepository::toggleGuideActive($guideId) : null;
+        $next = $guideId > 0 ? AdminGuideRepository::toggleGuideStatus($guideId) : null;
         if ($next === null) {
             Flash::error('Không tìm thấy bài hướng dẫn.');
         } else {
-            Flash::success($next === 1 ? 'Đã bật hiển thị bài hướng dẫn.' : 'Đã tạm ẩn bài hướng dẫn.');
+            Flash::success($next === 'published' ? 'Đã xuất bản bài hướng dẫn.' : 'Đã chuyển về bản nháp.');
         }
         $this->redirect('/admin/guides');
     }
@@ -119,13 +120,14 @@ class AdminGuideController extends Controller
     public function clone(string $id): void
     {
         $guideId = ctype_digit($id) ? (int) $id : 0;
-        $newId = $guideId > 0 ? AdminGuideRepository::cloneGuide($guideId) : null;
+        $adminId = isset(auth()['id']) ? (int) auth()['id'] : null;
+        $newId = $guideId > 0 ? AdminGuideRepository::cloneGuide($guideId, $adminId) : null;
         if ($newId === null) {
             Flash::error('Không tìm thấy bài hướng dẫn để nhân bản.');
             $this->redirect('/admin/guides');
             return;
         }
-        Flash::success("Đã nhân bản sang bài mới #{$newId} (đang tạm ẩn).");
+        Flash::success("Đã nhân bản sang bài mới #{$newId} (trạng thái Bản nháp).");
         $this->redirect('/admin/guides/' . $newId . '/edit');
     }
 
@@ -146,6 +148,9 @@ class AdminGuideController extends Controller
         $name      = trim((string) Request::post('name', ''));
         $slugRaw   = trim((string) Request::post('slug', ''));
         $slug      = $slugRaw !== '' ? GuideService::slugify($slugRaw) : GuideService::slugify($name);
+        $parentRaw = trim((string) Request::post('parent_id', ''));
+        $parentId  = ($parentRaw !== '' && ctype_digit($parentRaw) && (int) $parentRaw > 0) ? (int) $parentRaw : null;
+        $desc      = trim((string) Request::post('description', ''));
         $icon      = trim((string) Request::post('icon', ''));
         $sortOrder = (int) Request::post('sort_order', 0);
         $isActive  = (int) Request::post('is_active', 1) === 1 ? 1 : 0;
@@ -157,11 +162,13 @@ class AdminGuideController extends Controller
         }
 
         AdminGuideRepository::createCategory([
-            'slug'       => $slug,
-            'name'       => $name,
-            'icon'       => mb_substr($icon, 0, 30),
-            'sort_order' => $sortOrder,
-            'is_active'  => $isActive,
+            'parent_id'   => $parentId,
+            'slug'        => $slug,
+            'name'        => $name,
+            'description' => $desc !== '' ? mb_substr($desc, 0, 200) : null,
+            'icon'        => mb_substr($icon, 0, 30),
+            'sort_order'  => $sortOrder,
+            'is_active'   => $isActive,
         ]);
         Flash::success("Đã tạo danh mục \"{$name}\".");
         $this->redirect('/admin/guides');
@@ -179,6 +186,11 @@ class AdminGuideController extends Controller
         $name      = trim((string) Request::post('name', ''));
         $slugRaw   = trim((string) Request::post('slug', ''));
         $slug      = $slugRaw !== '' ? GuideService::slugify($slugRaw) : GuideService::slugify($name);
+        $parentRaw = trim((string) Request::post('parent_id', ''));
+        $parentId  = ($parentRaw !== '' && ctype_digit($parentRaw) && (int) $parentRaw > 0 && (int) $parentRaw !== $catId)
+            ? (int) $parentRaw
+            : null;
+        $desc      = trim((string) Request::post('description', ''));
         $icon      = trim((string) Request::post('icon', ''));
         $sortOrder = (int) Request::post('sort_order', 0);
         $isActive  = (int) Request::post('is_active', 1) === 1 ? 1 : 0;
@@ -190,11 +202,13 @@ class AdminGuideController extends Controller
         }
 
         AdminGuideRepository::updateCategory($catId, [
-            'slug'       => $slug,
-            'name'       => $name,
-            'icon'       => mb_substr($icon, 0, 30),
-            'sort_order' => $sortOrder,
-            'is_active'  => $isActive,
+            'parent_id'   => $parentId,
+            'slug'        => $slug,
+            'name'        => $name,
+            'description' => $desc !== '' ? mb_substr($desc, 0, 200) : null,
+            'icon'        => mb_substr($icon, 0, 30),
+            'sort_order'  => $sortOrder,
+            'is_active'   => $isActive,
         ]);
         Flash::success("Đã cập nhật danh mục \"{$name}\".");
         $this->redirect('/admin/guides');
@@ -204,7 +218,7 @@ class AdminGuideController extends Controller
     {
         $catId = ctype_digit($id) ? (int) $id : 0;
         if ($catId <= 0 || !AdminGuideRepository::deleteCategory($catId)) {
-            Flash::error('Không thể xóa danh mục (không tồn tại hoặc vẫn còn bài viết bên trong).');
+            Flash::error('Không thể xóa danh mục (không tồn tại, còn bài viết hoặc còn danh mục con).');
         } else {
             Flash::success("Đã xóa danh mục #{$catId}.");
         }
@@ -223,7 +237,10 @@ class AdminGuideController extends Controller
         $summary    = trim((string) Request::post('summary', ''));
         $keywords   = trim((string) Request::post('keywords', ''));
         $isPinned   = (int) Request::post('is_pinned', 0) === 1 ? 1 : 0;
-        $isActive   = (int) Request::post('is_active', 1) === 1 ? 1 : 0;
+        $status     = trim((string) Request::post('status', 'published'));
+        if (!in_array($status, AdminGuideRepository::STATUSES, true)) {
+            $status = 'draft';
+        }
         $sortOrder  = (int) Request::post('sort_order', 0);
 
         if ($categoryId <= 0) {
@@ -251,17 +268,19 @@ class AdminGuideController extends Controller
 
         return [
             'data' => [
-                'category_id'   => $categoryId,
-                'slug'          => $slug,
-                'title'         => $title,
-                'summary'       => mb_substr($summary, 0, 300),
-                'keywords'      => $keywords,
-                'search_text'   => $searchText,
-                'meta_json'     => (string) json_encode($meta, JSON_UNESCAPED_UNICODE),
-                'sections_json' => (string) json_encode($cleanSections, JSON_UNESCAPED_UNICODE),
-                'is_pinned'     => $isPinned,
-                'is_active'     => $isActive,
-                'sort_order'    => $sortOrder,
+                'category_id'    => $categoryId,
+                'slug'           => $slug,
+                'title'          => $title,
+                'summary'        => mb_substr($summary, 0, 300),
+                'keywords'       => $keywords,
+                'search_text'    => $searchText,
+                'meta_json'      => (string) json_encode($meta, JSON_UNESCAPED_UNICODE),
+                'sections_json'  => (string) json_encode($cleanSections, JSON_UNESCAPED_UNICODE),
+                'schema_version' => 1,
+                'is_pinned'      => $isPinned,
+                'status'         => $status,
+                'sort_order'     => $sortOrder,
+                'updated_by'     => isset(auth()['id']) ? (int) auth()['id'] : null,
             ],
         ];
     }

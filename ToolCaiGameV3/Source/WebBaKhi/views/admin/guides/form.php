@@ -72,10 +72,12 @@ $formAction = $isCreate ? url('/admin/guides') : url('/admin/guides/' . (int) $g
             </select>
         </div>
         <div class="form-group">
-            <label class="form-label" for="g-active">Trạng thái</label>
-            <select id="g-active" class="form-input" name="is_active">
-                <option value="1" <?= (int) $guide['is_active'] === 1 ? 'selected' : '' ?>>Đang bật</option>
-                <option value="0" <?= (int) $guide['is_active'] === 0 ? 'selected' : '' ?>>Tạm ẩn</option>
+            <label class="form-label" for="g-status">Trạng thái</label>
+            <select id="g-status" class="form-input" name="status">
+                <?php $curStatus = (string) ($guide['status'] ?? 'draft'); ?>
+                <option value="published" <?= $curStatus === 'published' ? 'selected' : '' ?>>Đã xuất bản</option>
+                <option value="draft" <?= $curStatus === 'draft' ? 'selected' : '' ?>>Bản nháp</option>
+                <option value="archived" <?= $curStatus === 'archived' ? 'selected' : '' ?>>Lưu trữ</option>
             </select>
         </div>
     </div>
@@ -93,6 +95,7 @@ $formAction = $isCreate ? url('/admin/guides') : url('/admin/guides/' . (int) $g
             <button type="button" class="btn btn--ghost btn--xs js-add-block" data-type="table">+ Bảng</button>
             <button type="button" class="btn btn--ghost btn--xs js-add-block" data-type="boss_ref">+ Boss</button>
             <button type="button" class="btn btn--ghost btn--xs js-add-block" data-type="map_drop_ref">+ Drop Map</button>
+            <button type="button" class="btn btn--ghost btn--xs js-add-block" data-type="shop_ref">+ Shop</button>
             <button type="button" class="btn btn--ghost btn--xs js-add-block" data-type="richtext">+ Văn bản</button>
         </div>
     </div>

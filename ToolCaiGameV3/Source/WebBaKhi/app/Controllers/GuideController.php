@@ -68,8 +68,6 @@ class GuideController extends Controller
             return;
         }
 
-        GuideRepository::incrementViews((int) $guide['id']);
-
         $meta = json_decode((string) ($guide['meta_json'] ?? 'null'), true);
         $meta = is_array($meta) ? $meta : [];
 

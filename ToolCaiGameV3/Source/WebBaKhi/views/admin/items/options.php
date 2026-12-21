@@ -90,10 +90,7 @@ $highlightHash = static function (string $name): string {
                         ?>
                         <tr>
                             <td class="tabular">
-                                <div class="opt-id-cell">
-                                    <span class="opt-id-pill">#<?= $optId ?></span>
-                                    <button type="button" class="opt-copy-id js-opt-copy-id" data-copy-id="<?= $optId ?>" title="Copy ID <?= $optId ?>">Copy</button>
-                                </div>
+                                <span class="opt-id-pill">#<?= $optId ?></span>
                             </td>
                             <td>
                                 <span class="opt-name-text"><?= $highlightHash($optName) ?></span>

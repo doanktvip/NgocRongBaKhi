@@ -22,6 +22,7 @@
         table: 'Bảng (table)',
         boss_ref: 'Tham chiếu Boss (boss_ref)',
         map_drop_ref: 'Drop theo Map (map_drop_ref)',
+        shop_ref: 'Cửa hàng (shop_ref)',
         richtext: 'Văn bản HTML (richtext)',
     };
 
@@ -39,6 +40,7 @@
             case 'table': return { type: 'table', title: 'Bảng dữ liệu', headers: ['Cột 1', 'Cột 2'], rows: [['', '']] };
             case 'boss_ref': return { type: 'boss_ref', title: '', boss_id: -1 };
             case 'map_drop_ref': return { type: 'map_drop_ref', title: '', map_id: 5 };
+            case 'shop_ref': return { type: 'shop_ref', title: '', shop_id: 1 };
             default: return { type: 'richtext', title: '', html: '<p></p>' };
         }
     }
@@ -72,6 +74,10 @@
         if (b.type === 'map_drop_ref') {
             return '<div class="grid grid--2" style="gap:8px;">' + titleField
                 + '<input class="form-input" type="number" data-k="map_id" value="' + esc(b.map_id ?? 0) + '" placeholder="Map ID"></div>';
+        }
+        if (b.type === 'shop_ref') {
+            return '<div class="grid grid--2" style="gap:8px;">' + titleField
+                + '<input class="form-input" type="number" min="1" data-k="shop_id" value="' + esc(b.shop_id ?? 1) + '" placeholder="Shop ID"></div>';
         }
         if (b.type === 'costs') {
             return titleField + '<div class="grid grid--4" style="gap:8px;">'
@@ -161,7 +167,7 @@
             } catch (_) {
                 // giữ nguyên dữ liệu cũ khi đang gõ JSON dở
             }
-        } else if (k === 'boss_id' || k === 'map_id' || k === 'gold' || k === 'gem' || k === 'ruby' || k === 'success_rate') {
+        } else if (k === 'boss_id' || k === 'map_id' || k === 'shop_id' || k === 'gold' || k === 'gem' || k === 'ruby' || k === 'success_rate') {
             blocks[idx][k] = Number(v || 0);
         } else {
             blocks[idx][k] = v;

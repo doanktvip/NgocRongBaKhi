@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 21, 2026 lúc 07:18 AM
+-- Thời gian đã tạo: Th12 21, 2026 lúc 08:25 AM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -27,6 +27,7 @@ SET time_zone = "+00:00";
 -- Cấu trúc bảng cho bảng `account`
 --
 
+DROP TABLE IF EXISTS `account`;
 CREATE TABLE `account` (
   `id` int(11) NOT NULL,
   `username` varchar(20) NOT NULL,
@@ -66,6 +67,7 @@ INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `up
 -- Cấu trúc bảng cho bảng `achievement_template`
 --
 
+DROP TABLE IF EXISTS `achievement_template`;
 CREATE TABLE `achievement_template` (
   `id` int(11) NOT NULL COMMENT 'ID thành tựu (1 -> 20)',
   `info1` varchar(255) NOT NULL COMMENT 'Tên thành tựu',
@@ -106,6 +108,7 @@ INSERT INTO `achievement_template` (`id`, `info1`, `info2`, `money`, `max_count`
 -- Cấu trúc bảng cho bảng `array_head_2_frames`
 --
 
+DROP TABLE IF EXISTS `array_head_2_frames`;
 CREATE TABLE `array_head_2_frames` (
   `id` int(11) NOT NULL,
   `data` text NOT NULL
@@ -175,6 +178,7 @@ INSERT INTO `array_head_2_frames` (`id`, `data`) VALUES
 -- Cấu trúc bảng cho bảng `bank_transfers`
 --
 
+DROP TABLE IF EXISTS `bank_transfers`;
 CREATE TABLE `bank_transfers` (
   `id` int(11) NOT NULL,
   `transaction_id` varchar(100) NOT NULL COMMENT 'Mã giao dịch ngân hàng (chống cộng tiền trùng lặp)',
@@ -195,6 +199,7 @@ CREATE TABLE `bank_transfers` (
 -- Cấu trúc bảng cho bảng `bg_item_template`
 --
 
+DROP TABLE IF EXISTS `bg_item_template`;
 CREATE TABLE `bg_item_template` (
   `id` int(11) NOT NULL COMMENT 'Mã định danh mẫu đạo cụ cảnh nền bản đồ (BgItem Template ID)',
   `image_id` int(11) NOT NULL COMMENT 'Mã hình ảnh tài nguyên (trỏ tới file data/item_bg_temp/xN/<image_id>.png)',
@@ -812,6 +817,7 @@ INSERT INTO `bg_item_template` (`id`, `image_id`, `layer`, `dx`, `dy`) VALUES
 -- Cấu trúc bảng cho bảng `boss_drop_template`
 --
 
+DROP TABLE IF EXISTS `boss_drop_template`;
 CREATE TABLE `boss_drop_template` (
   `id` int(11) NOT NULL COMMENT 'Khóa chính tự tăng',
   `boss_id` int(11) NOT NULL COMMENT 'Khớp boss_template.id (hỗ trợ số âm)',
@@ -1249,6 +1255,7 @@ INSERT INTO `boss_drop_template` (`id`, `boss_id`, `group_code`, `item_id`, `qua
 -- Cấu trúc bảng cho bảng `boss_template`
 --
 
+DROP TABLE IF EXISTS `boss_template`;
 CREATE TABLE `boss_template` (
   `id` int(11) NOT NULL COMMENT 'Khớp trực tiếp BossID (hỗ trợ số âm)',
   `code` varchar(64) NOT NULL COMMENT 'Mã định danh duy nhất, vd: KUKU, FIDE, COOLER',
@@ -1440,6 +1447,7 @@ INSERT INTO `boss_template` (`id`, `code`, `name`, `gender`, `outfit_json`, `dam
 -- Cấu trúc bảng cho bảng `caption`
 --
 
+DROP TABLE IF EXISTS `caption`;
 CREATE TABLE `caption` (
   `id` int(11) NOT NULL COMMENT 'Mã bậc danh hiệu sức mạnh (1 -> 25)',
   `power` bigint(20) NOT NULL COMMENT 'Ngưỡng sức mạnh yêu cầu để đạt danh hiệu',
@@ -1485,6 +1493,7 @@ INSERT INTO `caption` (`id`, `power`, `earth`, `saiya`, `namek`) VALUES
 -- Cấu trúc bảng cho bảng `clan_flag`
 --
 
+DROP TABLE IF EXISTS `clan_flag`;
 CREATE TABLE `clan_flag` (
   `flag_bag_id` int(11) NOT NULL COMMENT 'FK trỏ sang flag_bag.id',
   `name` varchar(255) NOT NULL DEFAULT '' COMMENT 'Tên cờ bang hiển thị trong menu chọn cờ',
@@ -1557,6 +1566,7 @@ INSERT INTO `clan_flag` (`flag_bag_id`, `name`, `icon_id`, `cost_type`, `cost_ic
 -- Cấu trúc bảng cho bảng `clan_task_template`
 --
 
+DROP TABLE IF EXISTS `clan_task_template`;
 CREATE TABLE `clan_task_template` (
   `id` int(11) NOT NULL,
   `name` varchar(255) NOT NULL,
@@ -1638,32 +1648,65 @@ INSERT INTO `clan_task_template` (`id`, `name`, `max_count_lv1`, `max_count_lv2`
 -- Cấu trúc bảng cho bảng `combine_recipes`
 --
 
+DROP TABLE IF EXISTS `combine_recipes`;
 CREATE TABLE `combine_recipes` (
   `id` int(10) UNSIGNED NOT NULL,
   `code` varchar(64) NOT NULL,
+  `group_code` varchar(40) NOT NULL DEFAULT 'general',
+  `recipe_type` enum('single','tiered','random_option','decompose','exchange') NOT NULL DEFAULT 'single',
   `name` varchar(120) NOT NULL,
-  `gold_cost` bigint(20) UNSIGNED NOT NULL DEFAULT 0,
-  `gem_cost` int(10) UNSIGNED NOT NULL DEFAULT 0,
-  `ruby_cost` int(10) UNSIGNED NOT NULL DEFAULT 0,
-  `success_rate` int(10) UNSIGNED NOT NULL DEFAULT 100,
-  `materials_json` text NOT NULL,
-  `result_item_id` int(11) DEFAULT NULL,
-  `npc_id` int(11) DEFAULT NULL,
-  `map_id` int(11) DEFAULT NULL,
-  `extra_json` text DEFAULT NULL,
+  `description` varchar(300) NOT NULL DEFAULT '',
+  `npc_ids_json` text NOT NULL,
+  `map_ids_json` text NOT NULL,
+  `planet_filter` tinyint(4) NOT NULL DEFAULT -1 COMMENT '-1: moi hanh tinh, 0: TD, 1: NM, 2: XD',
+  `requirements_json` text DEFAULT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `combine_recipes`
 --
 
-INSERT INTO `combine_recipes` (`id`, `code`, `name`, `gold_cost`, `gem_cost`, `ruby_cost`, `success_rate`, `materials_json`, `result_item_id`, `npc_id`, `map_id`, `extra_json`, `is_active`, `updated_at`) VALUES
-(1, 'nang_cap_bong_tai_c2', 'Nâng cấp Bông tai Porata Cấp 2', 200000000, 1000, 0, 50, '[{\"item_id\":454,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata Cấp 1\"},{\"item_id\":933,\"qty\":9999,\"fail_qty\":99,\"note\":\"Mảnh vỡ bông tai\"}]', 921, 21, 5, NULL, 1, '2026-12-21 06:13:19'),
-(2, 'nang_cap_bong_tai_c3', 'Nâng cấp Bông tai Porata Cấp 3', 200000000, 1000, 0, 50, '[{\"item_id\":921,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata Cấp 2\"},{\"item_id\":1820,\"qty\":20000,\"fail_qty\":200,\"note\":\"Mảnh vỡ bông tai C3\"}]', 1819, 21, 5, NULL, 1, '2026-12-21 06:13:19'),
-(3, 'mo_chi_so_bong_tai_c2', 'Mở chỉ số Bông tai Porata Cấp 2', 0, 1000, 0, 45, '[{\"item_id\":921,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata Cấp 2\"},{\"item_id\":934,\"qty\":200,\"fail_qty\":200,\"note\":\"Mảnh hồn bông tai\"},{\"item_id\":935,\"qty\":1,\"fail_qty\":1,\"note\":\"Đá xanh lam\"}]', 921, 21, 5, '{\"param_min\":5,\"param_max\":15,\"upgrade_options\":[77,80,81,103,50,94,5]}', 1, '2026-12-21 06:13:19'),
-(4, 'mo_chi_so_bong_tai_c3', 'Mở chỉ số Bông tai Porata Cấp 3', 0, 1000, 0, 30, '[{\"item_id\":1819,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata Cấp 3\"},{\"item_id\":934,\"qty\":99,\"fail_qty\":99,\"note\":\"Mảnh hồn bông tai\"},{\"item_id\":935,\"qty\":1,\"fail_qty\":1,\"note\":\"Đá xanh lam\"}]', 1819, 21, 5, '{\"param_min\":5,\"param_max\":15,\"upgrade_options\":[77,80,81,103,50,94,5]}', 1, '2026-12-21 06:13:19');
+INSERT INTO `combine_recipes` (`id`, `code`, `group_code`, `recipe_type`, `name`, `description`, `npc_ids_json`, `map_ids_json`, `planet_filter`, `requirements_json`, `is_active`, `sort_order`, `updated_at`) VALUES
+(1, 'nang_cap_bong_tai_c2', 'bong_tai', 'single', 'Nâng cấp Bông tai Porata Cấp 2', 'Ghép Bông tai Porata Cấp 1 với Mảnh vỡ bông tai để nâng lên Cấp 2.', '[21]', '[5,42,43,44,84]', -1, NULL, 1, 1, '2026-12-21 07:20:52'),
+(2, 'nang_cap_bong_tai_c3', 'bong_tai', 'single', 'Nâng cấp Bông tai Porata Cấp 3', 'Ghép Bông tai Porata Cấp 2 với Mảnh vỡ bông tai C3 để nâng lên Cấp 3.', '[21]', '[5,42,43,44,84]', -1, NULL, 1, 2, '2026-12-21 07:20:52'),
+(3, 'mo_chi_so_bong_tai_c2', 'bong_tai', 'random_option', 'Mở chỉ số Bông tai Porata Cấp 2', 'Quay ngẫu nhiên 1 dòng chỉ số cho Bông tai Porata Cấp 2.', '[21]', '[5,42,43,44,84]', -1, NULL, 1, 3, '2026-12-21 07:20:52'),
+(4, 'mo_chi_so_bong_tai_c3', 'bong_tai', 'random_option', 'Mở chỉ số Bông tai Porata Cấp 3', 'Quay ngẫu nhiên 2 dòng chỉ số (có thể trùng nhau) cho Bông tai Porata Cấp 3.', '[21]', '[5,42,43,44,84]', -1, NULL, 1, 4, '2026-12-21 07:20:52');
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `combine_recipe_tiers`
+--
+
+DROP TABLE IF EXISTS `combine_recipe_tiers`;
+CREATE TABLE `combine_recipe_tiers` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `recipe_id` int(10) UNSIGNED NOT NULL,
+  `tier` smallint(5) UNSIGNED NOT NULL DEFAULT 1,
+  `label` varchar(60) NOT NULL DEFAULT 'Mặc định',
+  `gold_cost` bigint(20) UNSIGNED NOT NULL DEFAULT 0,
+  `gem_cost` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `ruby_cost` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `success_rate` decimal(5,2) NOT NULL DEFAULT 100.00,
+  `materials_json` text NOT NULL,
+  `results_json` text DEFAULT NULL,
+  `option_pool_json` text DEFAULT NULL,
+  `fail_penalty_json` text DEFAULT NULL,
+  `extra_json` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `combine_recipe_tiers`
+--
+
+INSERT INTO `combine_recipe_tiers` (`id`, `recipe_id`, `tier`, `label`, `gold_cost`, `gem_cost`, `ruby_cost`, `success_rate`, `materials_json`, `results_json`, `option_pool_json`, `fail_penalty_json`, `extra_json`) VALUES
+(1, 1, 1, 'Cấp 1 → 2', 200000000, 1000, 0, 50.00, '[{\"item_id\":454,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata Cấp 1\"},{\"item_id\":933,\"qty\":9999,\"fail_qty\":99,\"note\":\"Mảnh vỡ bông tai\"}]', '[{\"item_id\":921,\"qty\":1,\"rate\":100}]', NULL, '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Giữ nguyên Bông tai C1, trừ 99 Mảnh vỡ bông tai khi thất bại.\"}', NULL),
+(2, 2, 1, 'Cấp 2 → 3', 200000000, 1000, 0, 50.00, '[{\"item_id\":921,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata Cấp 2\"},{\"item_id\":1820,\"qty\":20000,\"fail_qty\":200,\"note\":\"Mảnh vỡ bông tai C3\"}]', '[{\"item_id\":1819,\"qty\":1,\"rate\":100}]', NULL, '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Giữ nguyên Bông tai C2, trừ 200 Mảnh vỡ bông tai C3 khi thất bại.\"}', NULL),
+(3, 3, 1, 'Mở chỉ số C2', 0, 1000, 0, 45.00, '[{\"item_id\":921,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata Cấp 2\"},{\"item_id\":934,\"qty\":200,\"fail_qty\":200,\"note\":\"Mảnh hồn bông tai\"},{\"item_id\":935,\"qty\":1,\"fail_qty\":1,\"note\":\"Đá xanh lam\"}]', '[{\"item_id\":921,\"qty\":1,\"rate\":100}]', '{\"roll_count\":1,\"is_random\":true,\"options\":[{\"id\":77,\"min\":5,\"max\":15},{\"id\":80,\"min\":5,\"max\":15},{\"id\":81,\"min\":5,\"max\":15},{\"id\":103,\"min\":5,\"max\":15},{\"id\":50,\"min\":5,\"max\":15},{\"id\":94,\"min\":5,\"max\":15},{\"id\":5,\"min\":5,\"max\":15}]}', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Mất 200 Mảnh hồn bông tai và 1 Đá xanh lam khi thất bại.\"}', '{\"param_min\":5,\"param_max\":15,\"upgrade_options\":[77,80,81,103,50,94,5]}'),
+(4, 4, 1, 'Mở chỉ số C3', 0, 1000, 0, 30.00, '[{\"item_id\":1819,\"qty\":1,\"fail_qty\":0,\"note\":\"Bông tai Porata Cấp 3\"},{\"item_id\":934,\"qty\":99,\"fail_qty\":99,\"note\":\"Mảnh hồn bông tai\"},{\"item_id\":935,\"qty\":1,\"fail_qty\":1,\"note\":\"Đá xanh lam\"}]', '[{\"item_id\":1819,\"qty\":1,\"rate\":100}]', '{\"roll_count\":2,\"is_random\":true,\"options\":[{\"id\":77,\"min\":5,\"max\":15},{\"id\":80,\"min\":5,\"max\":15},{\"id\":81,\"min\":5,\"max\":15},{\"id\":103,\"min\":5,\"max\":15},{\"id\":50,\"min\":5,\"max\":15},{\"id\":94,\"min\":5,\"max\":15},{\"id\":5,\"min\":5,\"max\":15}]}', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Mất 99 Mảnh hồn bông tai và 1 Đá xanh lam khi thất bại.\"}', '{\"param_min\":5,\"param_max\":15,\"upgrade_options\":[77,80,81,103,50,94,5]}');
 
 -- --------------------------------------------------------
 
@@ -1671,6 +1714,7 @@ INSERT INTO `combine_recipes` (`id`, `code`, `name`, `gold_cost`, `gem_cost`, `r
 -- Cấu trúc bảng cho bảng `comments`
 --
 
+DROP TABLE IF EXISTS `comments`;
 CREATE TABLE `comments` (
   `id` int(11) NOT NULL,
   `post_id` int(11) NOT NULL COMMENT 'ID bài viết (liên kết posts.id)',
@@ -1688,6 +1732,7 @@ CREATE TABLE `comments` (
 -- Cấu trúc bảng cho bảng `event`
 --
 
+DROP TABLE IF EXISTS `event`;
 CREATE TABLE `event` (
   `id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL COMMENT 'Mã định danh sự kiện (khớp EventManager.java)',
@@ -1730,6 +1775,7 @@ INSERT INTO `event` (`id`, `name`, `title`, `is_active`) VALUES
 -- Cấu trúc bảng cho bảng `flag_bag`
 --
 
+DROP TABLE IF EXISTS `flag_bag`;
 CREATE TABLE `flag_bag` (
   `id` int(11) NOT NULL COMMENT 'ID cờ đeo lưng (0 -> 219)',
   `icon_data` text NOT NULL COMMENT 'Chuỗi danh sách ID frame sprite hoạt ảnh ghép chuyển động'
@@ -1967,6 +2013,7 @@ INSERT INTO `flag_bag` (`id`, `icon_data`) VALUES
 -- Cấu trúc bảng cho bảng `giftcode`
 --
 
+DROP TABLE IF EXISTS `giftcode`;
 CREATE TABLE `giftcode` (
   `id` int(11) NOT NULL,
   `code` varchar(255) NOT NULL,
@@ -1992,6 +2039,7 @@ INSERT INTO `giftcode` (`id`, `code`, `count_left`, `detail`, `datecreate`, `exp
 -- Cấu trúc bảng cho bảng `guides`
 --
 
+DROP TABLE IF EXISTS `guides`;
 CREATE TABLE `guides` (
   `id` int(10) UNSIGNED NOT NULL,
   `category_id` int(10) UNSIGNED NOT NULL,
@@ -2002,10 +2050,11 @@ CREATE TABLE `guides` (
   `search_text` text NOT NULL,
   `meta_json` text DEFAULT NULL,
   `sections_json` longtext NOT NULL,
-  `views` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `schema_version` smallint(5) UNSIGNED NOT NULL DEFAULT 1,
   `is_pinned` tinyint(1) NOT NULL DEFAULT 0,
-  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `status` enum('draft','published','archived') NOT NULL DEFAULT 'published',
   `sort_order` int(11) NOT NULL DEFAULT 0,
+  `updated_by` int(11) DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -2014,8 +2063,8 @@ CREATE TABLE `guides` (
 -- Đang đổ dữ liệu cho bảng `guides`
 --
 
-INSERT INTO `guides` (`id`, `category_id`, `slug`, `title`, `summary`, `keywords`, `search_text`, `meta_json`, `sections_json`, `views`, `is_pinned`, `is_active`, `sort_order`, `created_at`, `updated_at`) VALUES
-(1, 2, 'lam-bong-tai-porata', 'Hướng dẫn làm & nâng cấp Bông Tai Porata C1 → C3', 'Tổng hợp công thức, nguyên liệu, chi phí và tỷ lệ nâng cấp & mở chỉ số Bông tai Porata cấp 2, cấp 3 (đồng bộ trực tiếp từ server game).', 'bong tai, porata, c2, c3, manh vo, manh hon, da xanh lam, ba hat mit', 'huong dan lam nang cap bong tai porata c1 c3 tong hop cong thuc nguyen lieu chi phi va ty le nang cap mo chi so bong tai porata cap 2 cap 3 bong tai porata c2 c3 manh vo manh hon da xanh lam ba hat mit', '{\"npc\":\"Bà Hạt Mít\",\"map\":\"Đảo Kame (Map 5)\",\"requirement\":\"Bông tai Porata C1\"}', '[{\"type\":\"callout\",\"tone\":\"info\",\"title\":\"Đồng bộ trực tiếp với Game\",\"text\":\"Mọi con số chi phí, nguyên liệu và tỷ lệ dưới đây được nạp sống từ bảng combine_recipes giống hệt máy chủ game.\"},{\"type\":\"steps\",\"title\":\"Quy trình nâng cấp nhanh\",\"items\":[\"Kiếm Bông tai Porata Cấp 1 (#454) và thu thập Mảnh vỡ bông tai (#933).\",\"Gặp Bà Hạt Mít tại Đảo Kame, chọn chức năng Nâng cấp Bông tai Porata.\",\"Sau khi lên Cấp 2 hoặc Cấp 3, dùng Mảnh hồn bông tai (#934) và Đá xanh lam (#935) để mở chỉ số ngẫu nhiên.\"]},{\"type\":\"recipe_ref\",\"recipe_code\":\"nang_cap_bong_tai_c2\",\"title\":\"1. Nâng cấp Bông tai Porata Cấp 2\"},{\"type\":\"recipe_ref\",\"recipe_code\":\"mo_chi_so_bong_tai_c2\",\"title\":\"2. Mở chỉ số Bông tai Porata Cấp 2\"},{\"type\":\"recipe_ref\",\"recipe_code\":\"nang_cap_bong_tai_c3\",\"title\":\"3. Nâng cấp Bông tai Porata Cấp 3\"},{\"type\":\"recipe_ref\",\"recipe_code\":\"mo_chi_so_bong_tai_c3\",\"title\":\"4. Mở chỉ số Bông tai Porata Cấp 3\"},{\"type\":\"callout\",\"tone\":\"warn\",\"title\":\"Lưu ý khi mở chỉ số\",\"text\":\"Mỗi lần mở chỉ số sẽ xóa dòng chỉ số ngẫu nhiên cũ trên bông tai và thay bằng chỉ số mới nếu thành công.\"}]', 0, 1, 1, 1, '2026-12-21 06:13:19', '2026-12-21 06:13:19');
+INSERT INTO `guides` (`id`, `category_id`, `slug`, `title`, `summary`, `keywords`, `search_text`, `meta_json`, `sections_json`, `schema_version`, `is_pinned`, `status`, `sort_order`, `updated_by`, `created_at`, `updated_at`) VALUES
+(1, 2, 'lam-bong-tai-porata', 'Hướng dẫn làm và nâng cấp Bông Tai Porata C1 → C3', 'Tổng hợp công thức, nguyên liệu, chi phí và tỷ lệ nâng cấp và mở chỉ số Bông tai Porata cấp 2, cấp 3 (đồng bộ trực tiếp từ máy chủ game).', 'bong tai, porata, c2, c3, manh vo, manh hon, da xanh lam, ba hat mit', 'huong dan lam nang cap bong tai porata c1 c3 tong hop cong thuc nguyen lieu chi phi va ty le nang cap mo chi so bong tai porata cap 2 cap 3 bong tai porata c2 c3 manh vo manh hon da xanh lam ba hat mit', '{\"npc\":\"Bà Hạt Mít\",\"map\":\"Đảo Kame (Map 5)\",\"requirement\":\"Bông tai Porata C1\"}', '[{\"type\":\"callout\",\"tone\":\"info\",\"title\":\"Đồng bộ trực tiếp với Game\",\"text\":\"Mọi con số chi phí, nguyên liệu và tỷ lệ dưới đây được nạp sống trực tiếp từ máy chủ game.\"},{\"type\":\"steps\",\"title\":\"Quy trình nâng cấp nhanh\",\"items\":[\"Kiếm Bông tai Porata Cấp 1 (#454) và thu thập Mảnh vỡ bông tai (#933).\",\"Gặp Bà Hạt Mít tại Đảo Kame, chọn chức năng Nâng cấp Bông tai Porata.\",\"Sau khi lên Cấp 2 hoặc Cấp 3, dùng Mảnh hồn bông tai (#934) và Đá xanh lam (#935) để mở chỉ số ngẫu nhiên.\"]},{\"type\":\"recipe_ref\",\"recipe_code\":\"nang_cap_bong_tai_c2\",\"title\":\"1. Nâng cấp Bông tai Porata Cấp 2\"},{\"type\":\"recipe_ref\",\"recipe_code\":\"mo_chi_so_bong_tai_c2\",\"title\":\"2. Mở chỉ số Bông tai Porata Cấp 2\"},{\"type\":\"recipe_ref\",\"recipe_code\":\"nang_cap_bong_tai_c3\",\"title\":\"3. Nâng cấp Bông tai Porata Cấp 3\"},{\"type\":\"recipe_ref\",\"recipe_code\":\"mo_chi_so_bong_tai_c3\",\"title\":\"4. Mở chỉ số Bông tai Porata Cấp 3\"},{\"type\":\"callout\",\"tone\":\"warn\",\"title\":\"Lưu ý khi mở chỉ số\",\"text\":\"Mỗi lần mở chỉ số sẽ xóa dòng chỉ số ngẫu nhiên cũ trên bông tai và thay bằng chỉ số mới nếu thành công.\"}]', 1, 1, 'published', 1, NULL, '2026-12-21 06:13:19', '2026-12-21 07:20:53');
 
 -- --------------------------------------------------------
 
@@ -2023,10 +2072,13 @@ INSERT INTO `guides` (`id`, `category_id`, `slug`, `title`, `summary`, `keywords
 -- Cấu trúc bảng cho bảng `guide_categories`
 --
 
+DROP TABLE IF EXISTS `guide_categories`;
 CREATE TABLE `guide_categories` (
   `id` int(10) UNSIGNED NOT NULL,
+  `parent_id` int(10) UNSIGNED DEFAULT NULL,
   `slug` varchar(80) NOT NULL,
   `name` varchar(100) NOT NULL,
+  `description` varchar(200) DEFAULT NULL,
   `icon` varchar(30) NOT NULL DEFAULT '',
   `sort_order` int(11) NOT NULL DEFAULT 0,
   `is_active` tinyint(1) NOT NULL DEFAULT 1
@@ -2036,11 +2088,11 @@ CREATE TABLE `guide_categories` (
 -- Đang đổ dữ liệu cho bảng `guide_categories`
 --
 
-INSERT INTO `guide_categories` (`id`, `slug`, `name`, `icon`, `sort_order`, `is_active`) VALUES
-(1, 'tan-thu', 'Tân thủ', 'book', 1, 1),
-(2, 'trang-bi-bong-tai', 'Trang bị & Bông tai', 'gem', 2, 1),
-(3, 'che-tao-nang-cap', 'Chế tạo & Nâng cấp', 'hammer', 3, 1),
-(4, 'boss-su-kien', 'Săn Boss & Sự kiện', 'flame', 4, 1);
+INSERT INTO `guide_categories` (`id`, `parent_id`, `slug`, `name`, `description`, `icon`, `sort_order`, `is_active`) VALUES
+(1, NULL, 'tan-thu', 'Tân thủ', NULL, 'book', 1, 1),
+(2, NULL, 'trang-bi-bong-tai', 'Trang bị & Bông tai', NULL, 'gem', 2, 1),
+(3, NULL, 'che-tao-nang-cap', 'Chế tạo & Nâng cấp', NULL, 'hammer', 3, 1),
+(4, NULL, 'boss-su-kien', 'Săn Boss & Sự kiện', NULL, 'flame', 4, 1);
 
 -- --------------------------------------------------------
 
@@ -2048,6 +2100,7 @@ INSERT INTO `guide_categories` (`id`, `slug`, `name`, `icon`, `sort_order`, `is_
 -- Cấu trúc bảng cho bảng `head_avatar`
 --
 
+DROP TABLE IF EXISTS `head_avatar`;
 CREATE TABLE `head_avatar` (
   `head_id` int(11) NOT NULL,
   `avatar_id` int(11) NOT NULL
@@ -2568,6 +2621,7 @@ INSERT INTO `head_avatar` (`head_id`, `avatar_id`) VALUES
 -- Cấu trúc bảng cho bảng `hong_ngoc_packages`
 --
 
+DROP TABLE IF EXISTS `hong_ngoc_packages`;
 CREATE TABLE `hong_ngoc_packages` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(100) NOT NULL,
@@ -2598,6 +2652,7 @@ INSERT INTO `hong_ngoc_packages` (`id`, `name`, `vnd_cost`, `hong_ngoc`, `badge`
 -- Cấu trúc bảng cho bảng `img_by_name`
 --
 
+DROP TABLE IF EXISTS `img_by_name`;
 CREATE TABLE `img_by_name` (
   `id` int(11) NOT NULL COMMENT 'ID hình ảnh',
   `name` varchar(55) NOT NULL COMMENT 'Tên tệp hình ảnh trong data/img_by_name',
@@ -2794,6 +2849,7 @@ INSERT INTO `img_by_name` (`id`, `name`, `n_frame`) VALUES
 -- Cấu trúc bảng cho bảng `intrinsic`
 --
 
+DROP TABLE IF EXISTS `intrinsic`;
 CREATE TABLE `intrinsic` (
   `id` int(11) NOT NULL COMMENT 'Mã định danh nội tại',
   `name` varchar(255) NOT NULL COMMENT 'Tên hiển thị và công thức mô tả nội tại (chứa p0%, p1%)',
@@ -2838,6 +2894,7 @@ INSERT INTO `intrinsic` (`id`, `name`, `param_from`, `param_to`, `icon`, `gender
 -- Cấu trúc bảng cho bảng `item_option_template`
 --
 
+DROP TABLE IF EXISTS `item_option_template`;
 CREATE TABLE `item_option_template` (
   `id` int(11) NOT NULL COMMENT 'ID của dòng chỉ số/hiệu ứng (0 đến 250+)',
   `name` varchar(255) NOT NULL COMMENT 'Tên mô tả hiển thị (dấu # là giá trị biến động param)',
@@ -2963,6 +3020,7 @@ INSERT INTO `item_option_template` (`id`, `name`, `type`) VALUES
 -- Cấu trúc bảng cho bảng `item_shop`
 --
 
+DROP TABLE IF EXISTS `item_shop`;
 CREATE TABLE `item_shop` (
   `id` int(11) NOT NULL,
   `tab_id` int(11) NOT NULL,
@@ -4332,6 +4390,7 @@ INSERT INTO `item_shop` (`id`, `tab_id`, `temp_id`, `quantity`, `is_new`, `is_se
 -- Cấu trúc bảng cho bảng `item_template`
 --
 
+DROP TABLE IF EXISTS `item_template`;
 CREATE TABLE `item_template` (
   `id` int(11) NOT NULL COMMENT 'ID mẫu vật phẩm (0-2433)',
   `type` tinyint(4) NOT NULL DEFAULT 99 COMMENT 'Loại item: [A.Mặc]: 0:Áo, 1:Quần, 2:Găng, 3:Giày, 4:Rada, 5:Cải trang, 6:Avatar, 7:Giáp tập luyện, 8:Đeo lưng, 9:Thú cưỡi, 10:Linh thú, 11:Pet theo sau, 12:Sách tuyệt kỹ 13:Danh hiệu, 14:Ngọc bội, 15:Chân thiên tử. [B.Túi]: 16:Vĩnh viễn(Porata,Capsule), 17:Tiêu hao(Đậu,Thuốc), 18:Hộp quà/Rương, 19:Hệ thống(Vàng,Ngọc rơi), 20:Bùa, 21:Đá & Sao pha lê, 22:Ngọc rồng(1-7s), 23:Sách võ công, 24:Thẻ sưu tập, 25:Tiền tệ tích lũy, 26:Vé & Thẻ dịch vụ, 27:Nguyên liệu, 28:Nhiệm vụ, 29:Sự kiện, 30: Cờ. [C.Khác]: 99:Rác',
@@ -6362,6 +6421,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 -- Cấu trúc bảng cho bảng `item_template_option`
 --
 
+DROP TABLE IF EXISTS `item_template_option`;
 CREATE TABLE `item_template_option` (
   `id` int(11) NOT NULL,
   `item_id` smallint(6) NOT NULL,
@@ -7376,6 +7436,7 @@ INSERT INTO `item_template_option` (`id`, `item_id`, `option_id`, `param`) VALUE
 -- Cấu trúc bảng cho bảng `map_template`
 --
 
+DROP TABLE IF EXISTS `map_template`;
 CREATE TABLE `map_template` (
   `id` int(11) NOT NULL COMMENT 'ID bản đồ (duy nhất)',
   `NAME` varchar(55) NOT NULL COMMENT 'Tên bản đồ hiển thị trong game',
@@ -7653,6 +7714,7 @@ INSERT INTO `map_template` (`id`, `NAME`, `zones`, `max_player`, `type`, `planet
 -- Cấu trúc bảng cho bảng `mob_drop_template`
 --
 
+DROP TABLE IF EXISTS `mob_drop_template`;
 CREATE TABLE `mob_drop_template` (
   `id` int(11) NOT NULL COMMENT 'Mã dòng cấu hình rớt đồ quái',
   `map_id` int(11) DEFAULT NULL COMMENT 'ID bản đồ (NULL = áp dụng mọi map)',
@@ -7674,6 +7736,7 @@ CREATE TABLE `mob_drop_template` (
 -- Cấu trúc bảng cho bảng `mob_template`
 --
 
+DROP TABLE IF EXISTS `mob_template`;
 CREATE TABLE `mob_template` (
   `id` int(11) NOT NULL COMMENT 'Mã định danh loài quái (khớp ID hình ảnh sprite data/mob/x4/{id})',
   `type` tinyint(4) NOT NULL DEFAULT 0 COMMENT 'Phân loại Client: 0: Quái đi bộ mặt đất, 4: Quái bay, 1/2/3: Đặc biệt',
@@ -7822,6 +7885,7 @@ INSERT INTO `mob_template` (`id`, `type`, `name`, `range_move`, `dart_type`, `sp
 -- Cấu trúc bảng cho bảng `nclass`
 --
 
+DROP TABLE IF EXISTS `nclass`;
 CREATE TABLE `nclass` (
   `id` int(11) NOT NULL COMMENT 'Mã định danh hành tinh',
   `name` varchar(100) NOT NULL COMMENT 'Tên hiển thị của hành tinh'
@@ -7842,6 +7906,7 @@ INSERT INTO `nclass` (`id`, `name`) VALUES
 -- Cấu trúc bảng cho bảng `notify`
 --
 
+DROP TABLE IF EXISTS `notify`;
 CREATE TABLE `notify` (
   `id` int(11) NOT NULL,
   `name` varchar(255) NOT NULL,
@@ -7854,6 +7919,7 @@ CREATE TABLE `notify` (
 -- Cấu trúc bảng cho bảng `npc_template`
 --
 
+DROP TABLE IF EXISTS `npc_template`;
 CREATE TABLE `npc_template` (
   `id` int(11) NOT NULL COMMENT 'Mã định danh NPC (0 - 117)',
   `name` varchar(50) NOT NULL DEFAULT '' COMMENT 'Tên hiển thị NPC trong game (rỗng nếu là vật thể map/event)',
@@ -7993,6 +8059,7 @@ INSERT INTO `npc_template` (`id`, `name`, `head`, `body`, `leg`, `avatar`) VALUE
 -- Cấu trúc bảng cho bảng `part`
 --
 
+DROP TABLE IF EXISTS `part`;
 CREATE TABLE `part` (
   `id` int(11) NOT NULL,
   `type` int(11) NOT NULL,
@@ -10114,6 +10181,7 @@ INSERT INTO `part` (`id`, `type`, `data`) VALUES
 -- Cấu trúc bảng cho bảng `planet_terms`
 --
 
+DROP TABLE IF EXISTS `planet_terms`;
 CREATE TABLE `planet_terms` (
   `planet` tinyint(3) UNSIGNED NOT NULL COMMENT '0: Trái Đất, 1: Namếc, 2: Xayda',
   `token` varchar(32) NOT NULL COMMENT 'Ví dụ: {elder}, {home_village}',
@@ -10183,6 +10251,7 @@ INSERT INTO `planet_terms` (`planet`, `token`, `value`) VALUES
 -- Cấu trúc bảng cho bảng `posts`
 --
 
+DROP TABLE IF EXISTS `posts`;
 CREATE TABLE `posts` (
   `id` int(11) NOT NULL,
   `account_id` int(11) NOT NULL COMMENT 'Tài khoản người đăng (lấy username & is_admin)',
@@ -10204,6 +10273,7 @@ CREATE TABLE `posts` (
 -- Cấu trúc bảng cho bảng `post_likes`
 --
 
+DROP TABLE IF EXISTS `post_likes`;
 CREATE TABLE `post_likes` (
   `post_id` int(11) NOT NULL,
   `account_id` int(11) NOT NULL,
@@ -10216,6 +10286,7 @@ CREATE TABLE `post_likes` (
 -- Cấu trúc bảng cho bảng `power_limit`
 --
 
+DROP TABLE IF EXISTS `power_limit`;
 CREATE TABLE `power_limit` (
   `id` int(11) NOT NULL COMMENT 'Mốc giới hạn sức mạnh (0 -> 13, khớp player.nPoint.limitPower)',
   `power` bigint(20) NOT NULL COMMENT 'Ngưỡng sức mạnh tối đa cho phép ở mốc này',
@@ -10252,6 +10323,7 @@ INSERT INTO `power_limit` (`id`, `power`, `hp`, `mp`, `damage`, `defense`, `crit
 -- Cấu trúc bảng cho bảng `radar`
 --
 
+DROP TABLE IF EXISTS `radar`;
 CREATE TABLE `radar` (
   `id` int(11) NOT NULL COMMENT 'Mã thẻ Rada (Item ID thẻ)',
   `iconId` int(11) DEFAULT 0 COMMENT 'Icon hiển thị thẻ',
@@ -10301,6 +10373,7 @@ INSERT INTO `radar` (`id`, `iconId`, `rank`, `max`, `type`, `mob_id`, `body`, `n
 -- Cấu trúc bảng cho bảng `reward_black_ball`
 --
 
+DROP TABLE IF EXISTS `reward_black_ball`;
 CREATE TABLE `reward_black_ball` (
   `id` int(11) NOT NULL,
   `star` tinyint(4) NOT NULL COMMENT 'Số sao từ 1 đến 7',
@@ -10328,6 +10401,7 @@ INSERT INTO `reward_black_ball` (`id`, `star`, `name`, `reward`, `param`) VALUES
 -- Cấu trúc bảng cho bảng `servers`
 --
 
+DROP TABLE IF EXISTS `servers`;
 CREATE TABLE `servers` (
   `id` int(11) NOT NULL COMMENT 'ID máy chủ (khớp server.sv trong Config.properties)',
   `name` varchar(100) NOT NULL COMMENT 'Tên hiển thị trên Client & Web',
@@ -10360,6 +10434,7 @@ INSERT INTO `servers` (`id`, `name`, `ip`, `port`, `admin_api_host`, `admin_api_
 -- Cấu trúc bảng cho bảng `settings`
 --
 
+DROP TABLE IF EXISTS `settings`;
 CREATE TABLE `settings` (
   `id` int(11) NOT NULL,
   `Title` varchar(255) NOT NULL,
@@ -10391,7 +10466,7 @@ CREATE TABLE `settings` (
 --
 
 INSERT INTO `settings` (`id`, `Title`, `Description`, `Keywords`, `SiteKey`, `SecretKey`, `ServerName`, `Fanpage`, `Group`, `Zalo`, `EmailSupport`, `status`, `link_android`, `link_ios`, `link_windows`, `link_java`, `bank_name`, `bank_account`, `bank_owner`, `topup_prefix`, `topup_min_amount`, `topup_promo_percent`, `vietqr_template`) VALUES
-(1, 'Ngọc Rồng Ba Khi', 'Máy chủ Ngọc Rồng Ba Khi - Phiên bản chuẩn AWN Version', 'nro, ngọc rồng, ngoc rong ba khi, chu be rong', '', '', 'Ngọc Rồng Ba Khi', 'https://facebook.com/nrobakhi', 'https://facebook.com/groups/nrobakhi', 'https://facebook.com/groups/nrobakhi', 'admin@nrobakhi.com', 1, '/download/NroBaKhi.apk', '/download/NroBaKhi.ipa', '/download/NroBaKhi_PC.zip', '/download/NroBaKhi.jar', 'Agribank', '5109281001943', 'NGUYEN VAN DOAN', 'NROBK', 10000, 0, 'compact2');
+(1, 'Ngọc Rồng Bá Khí', 'Máy chủ Ngọc Rồng Bá Khí', 'nro, ngọc rồng, ngoc rong ba khi, chu be rong', '', '', 'Ngọc Rồng Bá Khí', 'https://facebook.com/nrobakhi', 'https://facebook.com/groups/nrobakhi', 'https://facebook.com/groups/nrobakhi', 'admin@nrobakhi.com', 1, '/download/NroBaKhi.apk', '/download/NroBaKhi.ipa', '/download/NroBaKhi_PC.zip', '/download/NroBaKhi.jar', 'Agribank', '5109281001943', 'NGUYEN VAN DOAN', 'NROBK', 10000, 0, 'compact2');
 
 -- --------------------------------------------------------
 
@@ -10399,6 +10474,7 @@ INSERT INTO `settings` (`id`, `Title`, `Description`, `Keywords`, `SiteKey`, `Se
 -- Cấu trúc bảng cho bảng `shop`
 --
 
+DROP TABLE IF EXISTS `shop`;
 CREATE TABLE `shop` (
   `id` int(11) NOT NULL,
   `npc_id` int(11) NOT NULL,
@@ -10478,6 +10554,7 @@ INSERT INTO `shop` (`id`, `npc_id`, `tag_name`, `type_shop`, `is_active`) VALUES
 -- Cấu trúc bảng cho bảng `side_task_template`
 --
 
+DROP TABLE IF EXISTS `side_task_template`;
 CREATE TABLE `side_task_template` (
   `id` int(11) NOT NULL COMMENT 'ID nhiệm vụ phụ hàng ngày Bò Mộng',
   `name` varchar(255) NOT NULL COMMENT 'Tên/Mô tả nhiệm vụ phụ với biến %1 là số lượng',
@@ -10504,6 +10581,7 @@ INSERT INTO `side_task_template` (`id`, `name`, `max_count_lv1`, `max_count_lv2`
 -- Cấu trúc bảng cho bảng `skill_template`
 --
 
+DROP TABLE IF EXISTS `skill_template`;
 CREATE TABLE `skill_template` (
   `nclass_id` int(11) NOT NULL COMMENT 'ID class hành tinh (0: Trái Đất, 1: Namếc, 2: Xayda)',
   `id` int(11) NOT NULL COMMENT 'ID template kỹ năng (0 -> 26)',
@@ -10556,6 +10634,7 @@ INSERT INTO `skill_template` (`nclass_id`, `id`, `name`, `max_point`, `mana_use_
 -- Cấu trúc bảng cho bảng `tab_shop`
 --
 
+DROP TABLE IF EXISTS `tab_shop`;
 CREATE TABLE `tab_shop` (
   `id` int(11) NOT NULL,
   `shop_id` int(11) NOT NULL,
@@ -10665,6 +10744,7 @@ INSERT INTO `tab_shop` (`id`, `shop_id`, `NAME`, `sort_order`, `is_active`) VALU
 -- Cấu trúc bảng cho bảng `task_badges_template`
 --
 
+DROP TABLE IF EXISTS `task_badges_template`;
 CREATE TABLE `task_badges_template` (
   `id` int(11) NOT NULL COMMENT 'Mã nhiệm vụ danh hiệu (1-15)',
   `name` varchar(255) NOT NULL COMMENT 'Tên và mô tả yêu cầu nhiệm vụ',
@@ -10699,6 +10779,7 @@ INSERT INTO `task_badges_template` (`id`, `name`, `maxCount`, `id_item`) VALUES
 -- Cấu trúc bảng cho bảng `task_kol_template`
 --
 
+DROP TABLE IF EXISTS `task_kol_template`;
 CREATE TABLE `task_kol_template` (
   `id` int(11) NOT NULL COMMENT 'Mã nhiệm vụ KOL (0-6)',
   `info` varchar(255) NOT NULL COMMENT 'Nội dung và tiêu chí hoàn thành nhiệm vụ',
@@ -10724,6 +10805,7 @@ INSERT INTO `task_kol_template` (`id`, `info`, `max_count`) VALUES
 -- Cấu trúc bảng cho bảng `task_main_template`
 --
 
+DROP TABLE IF EXISTS `task_main_template`;
 CREATE TABLE `task_main_template` (
   `id` int(11) NOT NULL COMMENT 'ID nhiệm vụ cố định',
   `code` varchar(64) NOT NULL COMMENT 'Mã định danh gợi nhớ',
@@ -10791,6 +10873,7 @@ INSERT INTO `task_main_template` (`id`, `code`, `name`, `detail`, `is_active`, `
 -- Cấu trúc bảng cho bảng `task_reward`
 --
 
+DROP TABLE IF EXISTS `task_reward`;
 CREATE TABLE `task_reward` (
   `id` int(10) UNSIGNED NOT NULL,
   `task_main_id` int(11) NOT NULL,
@@ -11035,6 +11118,7 @@ INSERT INTO `task_reward` (`id`, `task_main_id`, `reward_type`, `amount`) VALUES
 -- Cấu trúc bảng cho bảng `task_sub_template`
 --
 
+DROP TABLE IF EXISTS `task_sub_template`;
 CREATE TABLE `task_sub_template` (
   `id` int(11) NOT NULL,
   `task_main_id` int(11) NOT NULL,
@@ -11242,6 +11326,7 @@ INSERT INTO `task_sub_template` (`id`, `task_main_id`, `step`, `name`, `notify`,
 -- Cấu trúc bảng cho bảng `vnd_exchange_logs`
 --
 
+DROP TABLE IF EXISTS `vnd_exchange_logs`;
 CREATE TABLE `vnd_exchange_logs` (
   `id` int(10) UNSIGNED NOT NULL,
   `account_id` int(11) NOT NULL,
@@ -11343,8 +11428,15 @@ ALTER TABLE `clan_task_template`
 --
 ALTER TABLE `combine_recipes`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `uq_combine_recipe_code` (`code`),
-  ADD KEY `idx_combine_recipe_active` (`is_active`);
+  ADD UNIQUE KEY `uq_combine_recipes_code` (`code`),
+  ADD KEY `idx_combine_recipes_group` (`group_code`,`is_active`,`sort_order`);
+
+--
+-- Chỉ mục cho bảng `combine_recipe_tiers`
+--
+ALTER TABLE `combine_recipe_tiers`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_recipe_tier` (`recipe_id`,`tier`);
 
 --
 -- Chỉ mục cho bảng `comments`
@@ -11381,7 +11473,7 @@ ALTER TABLE `giftcode`
 ALTER TABLE `guides`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_guide_slug` (`slug`),
-  ADD KEY `idx_cat_active` (`category_id`,`is_active`,`sort_order`);
+  ADD KEY `idx_cat_status` (`category_id`,`status`,`sort_order`);
 ALTER TABLE `guides` ADD FULLTEXT KEY `ft_guide_search` (`title`,`summary`,`keywords`,`search_text`);
 
 --
@@ -11390,7 +11482,8 @@ ALTER TABLE `guides` ADD FULLTEXT KEY `ft_guide_search` (`title`,`summary`,`keyw
 ALTER TABLE `guide_categories`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_guide_cat_slug` (`slug`),
-  ADD KEY `idx_guide_cat_active` (`is_active`,`sort_order`);
+  ADD KEY `idx_guide_cat_active` (`is_active`,`sort_order`),
+  ADD KEY `idx_guide_categories_parent` (`parent_id`);
 
 --
 -- Chỉ mục cho bảng `head_avatar`
@@ -11657,6 +11750,12 @@ ALTER TABLE `combine_recipes`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
+-- AUTO_INCREMENT cho bảng `combine_recipe_tiers`
+--
+ALTER TABLE `combine_recipe_tiers`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
 -- AUTO_INCREMENT cho bảng `comments`
 --
 ALTER TABLE `comments`
@@ -11797,6 +11896,12 @@ ALTER TABLE `boss_drop_template`
 --
 ALTER TABLE `clan_flag`
   ADD CONSTRAINT `fk_clan_flag_bag` FOREIGN KEY (`flag_bag_id`) REFERENCES `flag_bag` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Các ràng buộc cho bảng `combine_recipe_tiers`
+--
+ALTER TABLE `combine_recipe_tiers`
+  ADD CONSTRAINT `fk_recipe_tiers_recipe` FOREIGN KEY (`recipe_id`) REFERENCES `combine_recipes` (`id`) ON DELETE CASCADE;
 
 --
 -- Các ràng buộc cho bảng `comments`

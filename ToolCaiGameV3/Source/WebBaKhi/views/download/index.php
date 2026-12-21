@@ -57,11 +57,11 @@
         </div>
 
         <div class="card">
-            <h2 class="card__title">Hướng dẫn cài đặt &amp; Lưu ý</h2>
+            <h2 class="card__title">Hướng dẫn cài đặt và Lưu ý</h2>
             <ul class="download-guide__list">
                 <li><strong>PC (Windows):</strong> Tải file về rồi giải nén toàn bộ thư mục trước khi mở game. Nếu Windows Defender cảnh báo nhầm, hãy thêm thư mục game vào danh sách loại trừ (Exclusions).</li>
                 <li><strong>Android (APK):</strong> Bật tùy chọn <em>"Cài đặt ứng dụng từ nguồn không xác định"</em> trong phần Cài đặt bảo mật của điện thoại rồi mở file <code>.apk</code> để cài.</li>
-                <li><strong>iOS (iPhone/iPad):</strong> Cài đặt qua TestFlight hoặc ứng dụng cài đặt; nếu dùng bản ký chứng chỉ doanh nghiệp, vào <em>Cài đặt → Cài đặt chung → Quản lý VPN &amp; Thiết bị</em> để tin cậy nhà phát triển.</li>
+                <li><strong>iOS (iPhone/iPad):</strong> Cài đặt qua TestFlight hoặc ứng dụng cài đặt; nếu dùng bản ký chứng chỉ doanh nghiệp, vào <em>Cài đặt → Cài đặt chung → Quản lý VPN và Thiết bị</em> để tin cậy nhà phát triển.</li>
             </ul>
         </div>
     </div>

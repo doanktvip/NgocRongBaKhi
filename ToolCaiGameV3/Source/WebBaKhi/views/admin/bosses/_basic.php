@@ -1,6 +1,6 @@
             <!-- TAB 1: THÔNG TIN & CHỈ SỐ -->
             <div class="admin-card" data-boss-pane="stats" <?= $activeTab !== 'stats' ? 'hidden' : '' ?>>
-                <h3 style="margin-top:0;">Thông tin cơ bản &amp; Chỉ số chiến đấu</h3>
+                <h3 style="margin-top:0;">Thông tin cơ bản và Chỉ số chiến đấu</h3>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
                     <div>
                         <label class="form-label" for="b-id">ID Boss (số âm)</label>

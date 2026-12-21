@@ -1,9 +1,11 @@
 package nro.systems.combine;
 
+import java.util.List;
 import nro.consts.ConstNpc;
 import nro.models.item.Item;
 import nro.models.player.Player;
 import nro.server.managers.CombineRecipeManager;
+import nro.server.managers.CombineRecipeTier.OptionPoolEntry;
 import nro.services.InventoryService;
 import nro.services.Service;
 import nro.utils.Util;
@@ -143,10 +145,24 @@ public class NangChiSoBongTai3 {
 
             boolean success = Util.isTrue(ratio, 100);
             if (success) {
-                byte opt1 = randomOpt(upgradeOptions);
-                byte opt2 = randomOpt(upgradeOptions);
-                byte p1 = (byte) Util.nextInt(paramMin, paramMax);
-                byte p2 = (byte) Util.nextInt(paramMin, paramMax);
+                List<OptionPoolEntry> pool = CombineRecipeManager.getOptionPool(RECIPE_CODE);
+                byte opt1;
+                byte p1;
+                byte opt2;
+                byte p2;
+                if (!pool.isEmpty()) {
+                    OptionPoolEntry e1 = pool.get(Util.nextInt(0, pool.size() - 1));
+                    OptionPoolEntry e2 = pool.get(Util.nextInt(0, pool.size() - 1));
+                    opt1 = (byte) e1.optionId();
+                    p1 = (byte) Util.nextInt(e1.min(), e1.max());
+                    opt2 = (byte) e2.optionId();
+                    p2 = (byte) Util.nextInt(e2.min(), e2.max());
+                } else {
+                    opt1 = randomOpt(upgradeOptions);
+                    opt2 = randomOpt(upgradeOptions);
+                    p1 = (byte) Util.nextInt(paramMin, paramMax);
+                    p2 = (byte) Util.nextInt(paramMin, paramMax);
+                }
                 bongTai.itemOptions.clear();
                 bongTai.itemOptions.add(new Item.ItemOption(opt1, p1));
                 bongTai.itemOptions.add(new Item.ItemOption(opt2, p2));

@@ -1,135 +1,175 @@
 package nro.server.managers;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.Collections;
-import java.util.Map;
+import java.util.List;
+import java.util.NavigableMap;
+import java.util.TreeMap;
+import nro.server.managers.CombineRecipeTier.MaterialSpec;
+import nro.server.managers.CombineRecipeTier.OptionPoolEntry;
 
 /**
- * Bản ghi công thức nâng cấp/chế tạo nạp từ bảng nrobakhi_common.combine_recipes.
+ * Bản ghi công thức nâng cấp/chế tạo nạp từ combine_recipes + combine_recipe_tiers (nrobakhi_common).
  */
 public final class CombineRecipe {
 
-    public record MaterialSpec(int itemId, int qty, int failQty, String note) {
-    }
-
+    private final int id;
     private final String code;
+    private final String groupCode;
+    private final String recipeType;
     private final String name;
-    private final long goldCost;
-    private final int gemCost;
-    private final int rubyCost;
-    private final int successRate;
-    private final Integer resultItemId;
-    private final Integer npcId;
-    private final Integer mapId;
-    private final Map<Integer, MaterialSpec> materials;
-    private final JsonObject extra;
+    private final String description;
+    private final List<Integer> npcIds;
+    private final List<Integer> mapIds;
+    private final int planetFilter;
+    private final JsonObject requirements;
+    private final NavigableMap<Integer, CombineRecipeTier> tiers;
 
     public CombineRecipe(
+            int id,
             String code,
+            String groupCode,
+            String recipeType,
             String name,
-            long goldCost,
-            int gemCost,
-            int rubyCost,
-            int successRate,
-            Integer resultItemId,
-            Integer npcId,
-            Integer mapId,
-            Map<Integer, MaterialSpec> materials,
-            JsonObject extra
+            String description,
+            List<Integer> npcIds,
+            List<Integer> mapIds,
+            int planetFilter,
+            JsonObject requirements,
+            NavigableMap<Integer, CombineRecipeTier> tiers
     ) {
+        this.id = id;
         this.code = code;
-        this.name = name;
-        this.goldCost = Math.max(0L, goldCost);
-        this.gemCost = Math.max(0, gemCost);
-        this.rubyCost = Math.max(0, rubyCost);
-        this.successRate = Math.max(0, Math.min(100, successRate));
-        this.resultItemId = resultItemId;
-        this.npcId = npcId;
-        this.mapId = mapId;
-        this.materials = materials == null ? Collections.emptyMap() : Collections.unmodifiableMap(materials);
-        this.extra = extra;
+        this.groupCode = groupCode == null ? "general" : groupCode;
+        this.recipeType = recipeType == null ? "single" : recipeType;
+        this.name = name == null ? "" : name;
+        this.description = description == null ? "" : description;
+        this.npcIds = npcIds == null ? Collections.emptyList() : Collections.unmodifiableList(npcIds);
+        this.mapIds = mapIds == null ? Collections.emptyList() : Collections.unmodifiableList(mapIds);
+        this.planetFilter = planetFilter;
+        this.requirements = requirements;
+        this.tiers = tiers == null
+                ? Collections.emptyNavigableMap()
+                : Collections.unmodifiableNavigableMap(new TreeMap<>(tiers));
+    }
+
+    public int getId() {
+        return id;
     }
 
     public String getCode() {
         return code;
     }
 
+    public String getGroupCode() {
+        return groupCode;
+    }
+
+    public String getRecipeType() {
+        return recipeType;
+    }
+
     public String getName() {
         return name;
     }
 
+    public String getDescription() {
+        return description;
+    }
+
+    public List<Integer> getNpcIds() {
+        return npcIds;
+    }
+
+    public List<Integer> getMapIds() {
+        return mapIds;
+    }
+
+    public int getPlanetFilter() {
+        return planetFilter;
+    }
+
+    public JsonObject getRequirements() {
+        return requirements;
+    }
+
+    public NavigableMap<Integer, CombineRecipeTier> getTiers() {
+        return tiers;
+    }
+
+    public CombineRecipeTier getTier(int tier) {
+        return tiers.get(tier);
+    }
+
+    public CombineRecipeTier getFirstTier() {
+        return tiers.isEmpty() ? null : tiers.firstEntry().getValue();
+    }
+
     public long getGoldCost() {
-        return goldCost;
+        CombineRecipeTier t = getFirstTier();
+        return t != null ? t.getGoldCost() : 0L;
     }
 
     public int getGemCost() {
-        return gemCost;
+        CombineRecipeTier t = getFirstTier();
+        return t != null ? t.getGemCost() : 0;
     }
 
     public int getRubyCost() {
-        return rubyCost;
+        CombineRecipeTier t = getFirstTier();
+        return t != null ? t.getRubyCost() : 0;
     }
 
     public int getSuccessRate() {
-        return successRate;
+        CombineRecipeTier t = getFirstTier();
+        return t != null ? t.getSuccessRate() : 100;
+    }
+
+    public double getSuccessRateDouble() {
+        CombineRecipeTier t = getFirstTier();
+        return t != null ? t.getSuccessRateDouble() : 100.0;
     }
 
     public Integer getResultItemId() {
-        return resultItemId;
+        CombineRecipeTier t = getFirstTier();
+        return t != null ? t.getFirstResultItemId() : null;
     }
 
     public Integer getNpcId() {
-        return npcId;
+        return npcIds.isEmpty() ? null : npcIds.get(0);
     }
 
     public Integer getMapId() {
-        return mapId;
+        return mapIds.isEmpty() ? null : mapIds.get(0);
     }
 
-    public Map<Integer, MaterialSpec> getMaterials() {
-        return materials;
+    public List<MaterialSpec> getMaterials() {
+        CombineRecipeTier t = getFirstTier();
+        return t != null ? t.getMaterials() : Collections.emptyList();
+    }
+
+    public List<OptionPoolEntry> getOptionPool() {
+        CombineRecipeTier t = getFirstTier();
+        return t != null ? t.getOptionPool() : Collections.emptyList();
     }
 
     public int getMaterialQty(int itemId, int defaultQty) {
-        MaterialSpec spec = materials.get(itemId);
-        return spec != null && spec.qty() >= 0 ? spec.qty() : defaultQty;
+        CombineRecipeTier t = getFirstTier();
+        return t != null ? t.getMaterialQty(itemId, defaultQty) : defaultQty;
     }
 
     public int getMaterialFailQty(int itemId, int defaultFailQty) {
-        MaterialSpec spec = materials.get(itemId);
-        return spec != null && spec.failQty() >= 0 ? spec.failQty() : defaultFailQty;
+        CombineRecipeTier t = getFirstTier();
+        return t != null ? t.getMaterialFailQty(itemId, defaultFailQty) : defaultFailQty;
     }
 
     public int getExtraInt(String key, int defaultValue) {
-        if (extra == null || key == null || !extra.has(key) || extra.get(key).isJsonNull()) {
-            return defaultValue;
-        }
-        try {
-            return extra.get(key).getAsInt();
-        } catch (RuntimeException e) {
-            return defaultValue;
-        }
+        CombineRecipeTier t = getFirstTier();
+        return t != null ? t.getExtraInt(key, defaultValue) : defaultValue;
     }
 
     public byte[] getExtraByteArray(String key, byte[] defaultValue) {
-        if (extra == null || key == null || !extra.has(key) || !extra.get(key).isJsonArray()) {
-            return defaultValue;
-        }
-        JsonArray arr = extra.getAsJsonArray(key);
-        if (arr.size() == 0) {
-            return defaultValue;
-        }
-        byte[] out = new byte[arr.size()];
-        for (int i = 0; i < arr.size(); i++) {
-            JsonElement el = arr.get(i);
-            try {
-                out[i] = (byte) el.getAsInt();
-            } catch (RuntimeException e) {
-                return defaultValue;
-            }
-        }
-        return out;
+        CombineRecipeTier t = getFirstTier();
+        return t != null ? t.getExtraByteArray(key, defaultValue) : defaultValue;
     }
 }

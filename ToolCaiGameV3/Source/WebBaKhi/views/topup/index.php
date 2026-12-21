@@ -36,7 +36,7 @@ $loginExchangeUrl = url('/login?redirect=' . rawurlencode('/topup?tab=exchange')
                     <strong>Xem trước bảng giá quy đổi Hồng Ngọc</strong>
                     <p class="text-muted">Đăng nhập để lấy mã VietQR nạp tiền riêng và thực hiện quy đổi.</p>
                 </div>
-                <a href="<?= e($loginTopupUrl) ?>" class="btn btn--primary">Đăng nhập để nạp VNĐ &amp; quy đổi</a>
+                <a href="<?= e($loginTopupUrl) ?>" class="btn btn--primary">Đăng nhập để nạp VNĐ và quy đổi</a>
             </div>
         <?php else: ?>
             <div class="topup-balances">
@@ -93,7 +93,7 @@ $loginExchangeUrl = url('/login?redirect=' . rawurlencode('/topup?tab=exchange')
                             <div class="topup-qr-box">
                                 <img id="vietqr-img" src="<?= e($vietQrUrl) ?>" alt="Mã VietQR nạp tiền">
                             </div>
-                            <p class="topup-qr-hint">Mở ứng dụng ngân hàng và quét mã — số tiền &amp; nội dung sẽ tự điền sẵn.</p>
+                            <p class="topup-qr-hint">Mở ứng dụng ngân hàng và quét mã — số tiền và nội dung sẽ tự điền sẵn.</p>
                         </div>
 
                         <div class="card">

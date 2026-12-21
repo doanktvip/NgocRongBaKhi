@@ -100,7 +100,7 @@ $returnQuery = $currentListUrl !== '/admin/items' ? '?return_url=' . rawurlencod
                     <tr>
                         <th>Ảnh (<?= e($zoom) ?>)</th>
                         <th>ID / Icon</th>
-                        <th>Tên &amp; Mô tả</th>
+                        <th>Tên và Mô tả</th>
                         <th>Loại</th>
                         <th>Level</th>
                     </tr>
@@ -176,7 +176,7 @@ $returnQuery = $currentListUrl !== '/admin/items' ? '?return_url=' . rawurlencod
 
 <aside id="item-detail-panel" class="card items-detail-panel">
     <div id="item-detail-empty" class="text-muted" style="text-align: center; padding: 36px 12px;">
-        Bấm vào một vật phẩm bên trái (hoặc nút <strong>Xem</strong>) để xem chi tiết &amp; vẽ part nhân vật.
+        Bấm vào một vật phẩm bên trái (hoặc nút <strong>Xem</strong>) để xem chi tiết và vẽ part nhân vật.
     </div>
 
     <div id="item-detail-body" hidden>

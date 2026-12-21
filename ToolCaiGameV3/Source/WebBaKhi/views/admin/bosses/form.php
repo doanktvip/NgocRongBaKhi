@@ -36,7 +36,7 @@ $navReturnAmp = ($returnUrl ?? '/admin/bosses') !== '/admin/bosses' ? '&return_u
         <?php endif; ?>
     </div>
     <div style="display:flex;gap:8px;">
-        <button type="button" class="btn <?= $activeTab === 'stats' ? 'btn--primary' : 'btn--ghost' ?>" data-boss-tab="stats">1. Thông tin &amp; Chỉ số</button>
+        <button type="button" class="btn <?= $activeTab === 'stats' ? 'btn--primary' : 'btn--ghost' ?>" data-boss-tab="stats">1. Thông tin và Chỉ số</button>
         <button type="button" class="btn <?= $activeTab === 'visual' ? 'btn--primary' : 'btn--ghost' ?>" data-boss-tab="visual">2. Part / Map / Skill / Thoại</button>
         <?php if (!$isCreate): ?>
             <button type="button" class="btn <?= $activeTab === 'drops' ? 'btn--primary' : 'btn--ghost' ?>" data-boss-tab="drops">3. Vật phẩm rớt (<?= count($drops) ?>)</button>

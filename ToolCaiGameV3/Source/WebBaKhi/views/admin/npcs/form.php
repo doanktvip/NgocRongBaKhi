@@ -23,7 +23,7 @@ $navReturnAmp = ($returnUrl ?? '/admin/npcs') !== '/admin/npcs' ? '&return_url='
         <?php endif; ?>
     </div>
     <div style="display:flex;gap:8px;">
-        <button type="button" class="btn <?= $activeTab === 'info' ? 'btn--primary' : 'btn--ghost' ?>" data-ns-tab="info">1. Thông tin &amp; Part</button>
+        <button type="button" class="btn <?= $activeTab === 'info' ? 'btn--primary' : 'btn--ghost' ?>" data-ns-tab="info">1. Thông tin và Part</button>
         <?php if (!$isCreate): ?>
             <button type="button" class="btn <?= $activeTab === 'maps' ? 'btn--primary' : 'btn--ghost' ?>" data-ns-tab="maps">2. Map xuất hiện (<?= count($relatedMaps) ?>)</button>
             <button type="button" class="btn <?= $activeTab === 'shops' ? 'btn--primary' : 'btn--ghost' ?>" data-ns-tab="shops">3. Shop (<?= count($relatedShops) ?>)</button>
@@ -40,7 +40,7 @@ $navReturnAmp = ($returnUrl ?? '/admin/npcs') !== '/admin/npcs' ? '&return_url='
             <input type="hidden" name="return_url" value="<?= e($returnUrl ?? '/admin/npcs') ?>">
 
             <div class="admin-card" data-ns-pane="info" <?= $activeTab !== 'info' ? 'hidden' : '' ?>>
-                <h3 style="margin-top:0;">Thông tin &amp; Ngoại hình NPC</h3>
+                <h3 style="margin-top:0;">Thông tin và Ngoại hình NPC</h3>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
                     <div>
                         <label class="form-label" for="n-id">ID NPC</label>

@@ -192,7 +192,7 @@
                 }
                 lastVnd = newVnd;
                 if (manual) {
-                    showToast('Đã cập nhật số dư & lịch sử nạp!');
+                    showToast('Đã cập nhật số dư và lịch sử nạp!');
                 }
             } else if (manual && checkStatus) {
                 checkStatus.textContent = 'Không thể cập nhật trạng thái.';

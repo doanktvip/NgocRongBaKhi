@@ -14,6 +14,7 @@ class GuideService
         'recipe_ref',
         'boss_ref',
         'map_drop_ref',
+        'shop_ref',
         'materials',
         'costs',
         'steps',
@@ -118,12 +119,40 @@ class GuideService
                     ];
                     break;
 
+                case 'shop_ref':
+                    $shopId = (int) ($raw['shop_id'] ?? 0);
+                    if ($shopId <= 0) {
+                        continue 2;
+                    }
+                    $out[] = [
+                        'type'    => 'shop_ref',
+                        'title'   => $title,
+                        'shop_id' => $shopId,
+                    ];
+                    break;
+
                 case 'materials':
                     $items = [];
                     foreach ((is_array($raw['items'] ?? null) ? $raw['items'] : []) as $m) {
                         if (!is_array($m)) {
                             continue;
                         }
+                        $group = trim((string) ($m['group'] ?? ''));
+                        $label = trim((string) ($m['label'] ?? ''));
+                        if ($group !== '') {
+                            if ($label === '') {
+                                continue;
+                            }
+                            $items[] = [
+                                'group'    => $group,
+                                'label'    => $label,
+                                'qty'      => max(0, (int) ($m['qty'] ?? 1)),
+                                'fail_qty' => max(0, (int) ($m['fail_qty'] ?? 0)),
+                                'note'     => trim((string) ($m['note'] ?? '')),
+                            ];
+                            continue;
+                        }
+
                         $itemId = (int) ($m['item_id'] ?? -1);
                         if ($itemId < 0) {
                             continue;
@@ -250,8 +279,10 @@ class GuideService
         $recipeCodes = [];
         $bossIds     = [];
         $mapIds      = [];
+        $shopIds     = [];
         $itemIds     = [];
         $npcIds      = [];
+        $optionIds   = [];
 
         foreach ($sections as $sec) {
             $type = (string) ($sec['type'] ?? '');
@@ -261,6 +292,8 @@ class GuideService
                 $bossIds[] = (int) $sec['boss_id'];
             } elseif ($type === 'map_drop_ref' && isset($sec['map_id'])) {
                 $mapIds[] = (int) $sec['map_id'];
+            } elseif ($type === 'shop_ref' && isset($sec['shop_id']) && (int) $sec['shop_id'] > 0) {
+                $shopIds[] = (int) $sec['shop_id'];
             } elseif ($type === 'materials' && is_array($sec['items'] ?? null)) {
                 foreach ($sec['items'] as $m) {
                     if (is_array($m) && isset($m['item_id']) && (int) $m['item_id'] >= 0) {
@@ -273,40 +306,90 @@ class GuideService
         try {
             $pdo = Database::getInstance();
 
-            // 1. Nạp combine_recipes theo batch
+            // 1. Nạp combine_recipes + combine_recipe_tiers theo batch (v2 cha-con)
             $recipesByCode = [];
             $recipeCodes = array_values(array_unique($recipeCodes));
             if (!empty($recipeCodes)) {
                 $ph = implode(',', array_fill(0, count($recipeCodes), '?'));
                 $stmt = $pdo->prepare(
-                    "SELECT id, code, name, gold_cost, gem_cost, ruby_cost, success_rate,
-                            materials_json, result_item_id, npc_id, map_id, extra_json, is_active
+                    "SELECT id, code, group_code, recipe_type, name, description,
+                            npc_ids_json, map_ids_json, planet_filter, requirements_json, is_active
                      FROM combine_recipes
                      WHERE code IN ({$ph}) AND is_active = 1"
                 );
                 $stmt->execute($recipeCodes);
+                $recipeIds = [];
+                $recipesById = [];
                 foreach ($stmt->fetchAll() ?: [] as $row) {
-                    $mats = json_decode((string) ($row['materials_json'] ?? '[]'), true);
-                    $mats = is_array($mats) ? $mats : [];
-                    $row['materials'] = $mats;
-                    foreach ($mats as $m) {
-                        if (is_array($m) && isset($m['item_id']) && (int) $m['item_id'] >= 0) {
-                            $itemIds[] = (int) $m['item_id'];
-                        }
+                    $rid = (int) $row['id'];
+                    $recipeIds[] = $rid;
+                    $rowNpcIds = self::decodeIntList((string) ($row['npc_ids_json'] ?? '[]'));
+                    $rowMapIds = self::decodeIntList((string) ($row['map_ids_json'] ?? '[]'));
+                    foreach ($rowNpcIds as $nid) {
+                        $npcIds[] = $nid;
                     }
-                    if ($row['result_item_id'] !== null) {
-                        $itemIds[] = (int) $row['result_item_id'];
+                    foreach ($rowMapIds as $mid) {
+                        $mapIds[] = $mid;
                     }
-                    if ($row['npc_id'] !== null) {
-                        $npcIds[] = (int) $row['npc_id'];
-                    }
-                    if ($row['map_id'] !== null) {
-                        $mapIds[] = (int) $row['map_id'];
-                    }
-                    $extra = json_decode((string) ($row['extra_json'] ?? 'null'), true);
-                    $row['extra'] = is_array($extra) ? $extra : null;
-                    $recipesByCode[(string) $row['code']] = $row;
+                    $row['npc_ids'] = $rowNpcIds;
+                    $row['map_ids'] = $rowMapIds;
+                    $req = json_decode((string) ($row['requirements_json'] ?? 'null'), true);
+                    $row['requirements'] = is_array($req) ? $req : null;
+                    $row['tiers'] = [];
+                    $recipesById[$rid] = $row;
+                    $recipesByCode[(string) $row['code']] = &$recipesById[$rid];
                 }
+
+                if (!empty($recipeIds)) {
+                    $tph = implode(',', array_fill(0, count($recipeIds), '?'));
+                    $tStmt = $pdo->prepare(
+                        "SELECT id, recipe_id, tier, label, gold_cost, gem_cost, ruby_cost, success_rate,
+                                materials_json, results_json, option_pool_json, fail_penalty_json, extra_json
+                         FROM combine_recipe_tiers
+                         WHERE recipe_id IN ({$tph})
+                         ORDER BY recipe_id ASC, tier ASC"
+                    );
+                    $tStmt->execute($recipeIds);
+                    foreach ($tStmt->fetchAll() ?: [] as $tr) {
+                        $rid = (int) $tr['recipe_id'];
+                        if (!isset($recipesById[$rid])) {
+                            continue;
+                        }
+                        $mats = json_decode((string) ($tr['materials_json'] ?? '[]'), true);
+                        $mats = is_array($mats) ? $mats : [];
+                        foreach ($mats as $m) {
+                            if (is_array($m) && isset($m['item_id']) && (int) $m['item_id'] >= 0) {
+                                $itemIds[] = (int) $m['item_id'];
+                            }
+                        }
+                        $results = json_decode((string) ($tr['results_json'] ?? '[]'), true);
+                        $results = is_array($results) ? $results : [];
+                        foreach ($results as $res) {
+                            if (is_array($res) && isset($res['item_id']) && (int) $res['item_id'] >= 0) {
+                                $itemIds[] = (int) $res['item_id'];
+                            }
+                        }
+                        $optPool = json_decode((string) ($tr['option_pool_json'] ?? 'null'), true);
+                        $optPool = is_array($optPool) ? $optPool : null;
+                        if ($optPool !== null && is_array($optPool['options'] ?? null)) {
+                            foreach ($optPool['options'] as $op) {
+                                if (is_array($op) && isset($op['id'])) {
+                                    $optionIds[] = (int) $op['id'];
+                                }
+                            }
+                        }
+                        $failPenalty = json_decode((string) ($tr['fail_penalty_json'] ?? 'null'), true);
+                        $extra = json_decode((string) ($tr['extra_json'] ?? 'null'), true);
+
+                        $tr['materials']    = $mats;
+                        $tr['results']      = $results;
+                        $tr['option_pool']  = $optPool;
+                        $tr['fail_penalty'] = is_array($failPenalty) ? $failPenalty : null;
+                        $tr['extra']        = is_array($extra) ? $extra : null;
+                        $recipesById[$rid]['tiers'][] = $tr;
+                    }
+                }
+                unset($recipesById);
             }
 
             // 2. Nạp boss_template + boss_drop_template theo batch
@@ -356,7 +439,68 @@ class GuideService
                 }
             }
 
-            // 4. Nạp item_template, npc_template, map_template theo batch
+            // 4. Nạp shop + tab_shop + item_shop theo batch cho shop_ref
+            $shopsById = [];
+            $shopIds = array_values(array_unique($shopIds));
+            if (!empty($shopIds)) {
+                $ph = implode(',', array_fill(0, count($shopIds), '?'));
+                $sStmt = $pdo->prepare(
+                    "SELECT id, npc_id, tag_name, type_shop
+                     FROM shop
+                     WHERE id IN ({$ph}) AND is_active = 1"
+                );
+                $sStmt->execute($shopIds);
+                $tabShopMap = [];
+                foreach ($sStmt->fetchAll() ?: [] as $s) {
+                    $sid = (int) $s['id'];
+                    $npcIds[] = (int) $s['npc_id'];
+                    $s['tabs'] = [];
+                    $shopsById[$sid] = $s;
+                }
+
+                $tbStmt = $pdo->prepare(
+                    "SELECT id, shop_id, NAME AS name, sort_order
+                     FROM tab_shop
+                     WHERE shop_id IN ({$ph}) AND is_active = 1
+                     ORDER BY shop_id ASC, sort_order ASC, id ASC"
+                );
+                $tbStmt->execute($shopIds);
+                $tabIds = [];
+                foreach ($tbStmt->fetchAll() ?: [] as $tb) {
+                    $tid = (int) $tb['id'];
+                    $sid = (int) $tb['shop_id'];
+                    if (!isset($shopsById[$sid])) {
+                        continue;
+                    }
+                    $tabIds[] = $tid;
+                    $tb['items'] = [];
+                    $idx = count($shopsById[$sid]['tabs']);
+                    $shopsById[$sid]['tabs'][$idx] = $tb;
+                    $tabShopMap[$tid] = [$sid, $idx];
+                }
+
+                if (!empty($tabIds)) {
+                    $isph = implode(',', array_fill(0, count($tabIds), '?'));
+                    $itStmt = $pdo->prepare(
+                        "SELECT id, tab_id, temp_id, quantity, type_sell, cost, sort_order
+                         FROM item_shop
+                         WHERE tab_id IN ({$isph}) AND is_sell = 1
+                         ORDER BY tab_id ASC, sort_order ASC, id ASC"
+                    );
+                    $itStmt->execute($tabIds);
+                    foreach ($itStmt->fetchAll() ?: [] as $si) {
+                        $tid = (int) $si['tab_id'];
+                        if (!isset($tabShopMap[$tid])) {
+                            continue;
+                        }
+                        $itemIds[] = (int) $si['temp_id'];
+                        [$sid, $tIdx] = $tabShopMap[$tid];
+                        $shopsById[$sid]['tabs'][$tIdx]['items'][] = $si;
+                    }
+                }
+            }
+
+            // 5. Nạp item_template, npc_template, map_template, item_option_template theo batch
             $itemsMap = [];
             $itemIds = array_values(array_unique(array_filter($itemIds, static fn (int $id): bool => $id >= 0)));
             if (!empty($itemIds)) {
@@ -393,29 +537,73 @@ class GuideService
                 }
             }
 
-            // 5. Gắn dữ liệu đã hydrate vào từng section
+            $optionsMap = [];
+            $optionIds = array_values(array_unique(array_filter($optionIds, static fn (int $id): bool => $id >= 0)));
+            if (!empty($optionIds)) {
+                $ph = implode(',', array_fill(0, count($optionIds), '?'));
+                $oStmt = $pdo->prepare("SELECT id, NAME AS name FROM item_option_template WHERE id IN ({$ph})");
+                $oStmt->execute($optionIds);
+                foreach ($oStmt->fetchAll() ?: [] as $op) {
+                    $optionsMap[(int) $op['id']] = (string) $op['name'];
+                }
+            }
+
+            // 6. Gắn dữ liệu đã hydrate vào từng section
             foreach ($sections as &$sec) {
                 $type = (string) ($sec['type'] ?? '');
                 if ($type === 'recipe_ref') {
                     $code = (string) ($sec['recipe_code'] ?? '');
                     $recipe = $recipesByCode[$code] ?? null;
                     if ($recipe !== null) {
-                        foreach ($recipe['materials'] as &$mat) {
-                            $iid = (int) ($mat['item_id'] ?? -1);
-                            $mat['item_name'] = $itemsMap[$iid]['name'] ?? ('Item #' . $iid);
-                            $mat['icon_id']   = $itemsMap[$iid]['icon_id'] ?? 0;
+                        $npcNames = [];
+                        foreach ($recipe['npc_ids'] as $nid) {
+                            $npcNames[] = $npcsMap[$nid] ?? ('NPC #' . $nid);
                         }
-                        unset($mat);
-                        $resId = $recipe['result_item_id'] !== null ? (int) $recipe['result_item_id'] : null;
-                        $recipe['result_item'] = ($resId !== null && isset($itemsMap[$resId])) ? $itemsMap[$resId] : null;
-                        $npcId = $recipe['npc_id'] !== null ? (int) $recipe['npc_id'] : null;
-                        $recipe['npc_name'] = ($npcId !== null && isset($npcsMap[$npcId])) ? $npcsMap[$npcId] : null;
-                        $mapId = $recipe['map_id'] !== null ? (int) $recipe['map_id'] : null;
-                        $recipe['map_name'] = ($mapId !== null && isset($mapsMap[$mapId])) ? $mapsMap[$mapId] : null;
+                        $mapNames = [];
+                        foreach ($recipe['map_ids'] as $mid) {
+                            $mapNames[] = $mapsMap[$mid] ?? ('Map #' . $mid);
+                        }
+                        $recipe['npc_names'] = $npcNames;
+                        $recipe['map_names'] = $mapNames;
+
+                        foreach ($recipe['tiers'] as &$tier) {
+                            foreach ($tier['materials'] as &$mat) {
+                                if (!empty($mat['group'])) {
+                                    $mat['item_name'] = (string) ($mat['label'] ?? $mat['group']);
+                                    $mat['icon_id']   = 0;
+                                    continue;
+                                }
+                                $iid = (int) ($mat['item_id'] ?? -1);
+                                $mat['item_name'] = $itemsMap[$iid]['name'] ?? ('Item #' . $iid);
+                                $mat['icon_id']   = $itemsMap[$iid]['icon_id'] ?? 0;
+                            }
+                            unset($mat);
+
+                            foreach ($tier['results'] as &$res) {
+                                $iid = (int) ($res['item_id'] ?? -1);
+                                $res['item_name'] = $itemsMap[$iid]['name'] ?? ('Item #' . $iid);
+                                $res['icon_id']   = $itemsMap[$iid]['icon_id'] ?? 0;
+                            }
+                            unset($res);
+
+                            if (is_array($tier['option_pool'] ?? null) && is_array($tier['option_pool']['options'] ?? null)) {
+                                foreach ($tier['option_pool']['options'] as &$op) {
+                                    $oid = (int) ($op['id'] ?? -1);
+                                    $op['name'] = $optionsMap[$oid] ?? ('Option #' . $oid);
+                                }
+                                unset($op);
+                            }
+                        }
+                        unset($tier);
                     }
                     $sec['recipe'] = $recipe;
                 } elseif ($type === 'materials' && is_array($sec['items'] ?? null)) {
                     foreach ($sec['items'] as &$mat) {
+                        if (!empty($mat['group'])) {
+                            $mat['item_name'] = (string) ($mat['label'] ?? $mat['group']);
+                            $mat['icon_id']   = 0;
+                            continue;
+                        }
                         $iid = (int) ($mat['item_id'] ?? -1);
                         $mat['item_name'] = $itemsMap[$iid]['name'] ?? ('Item #' . $iid);
                         $mat['icon_id']   = $itemsMap[$iid]['icon_id'] ?? 0;
@@ -443,6 +631,22 @@ class GuideService
                     unset($d);
                     $sec['map_name'] = $mapsMap[$mid] ?? ('Map #' . $mid);
                     $sec['drops'] = $drops;
+                } elseif ($type === 'shop_ref') {
+                    $sid = (int) ($sec['shop_id'] ?? 0);
+                    $shop = $shopsById[$sid] ?? null;
+                    if ($shop !== null) {
+                        $shop['npc_name'] = $npcsMap[(int) $shop['npc_id']] ?? ('NPC #' . (int) $shop['npc_id']);
+                        foreach ($shop['tabs'] as &$tab) {
+                            foreach ($tab['items'] as &$si) {
+                                $iid = (int) $si['temp_id'];
+                                $si['item_name'] = $itemsMap[$iid]['name'] ?? ('Item #' . $iid);
+                                $si['icon_id']   = $itemsMap[$iid]['icon_id'] ?? 0;
+                            }
+                            unset($si);
+                        }
+                        unset($tab);
+                    }
+                    $sec['shop'] = $shop;
                 }
             }
             unset($sec);
@@ -451,5 +655,22 @@ class GuideService
         }
 
         return $sections;
+    }
+
+    /** @return array<int, int> */
+    private static function decodeIntList(string $raw): array
+    {
+        $decoded = json_decode($raw, true);
+        if (!is_array($decoded)) {
+            return [];
+        }
+        $out = [];
+        foreach ($decoded as $v) {
+            if (is_numeric($v)) {
+                $out[] = (int) $v;
+            }
+        }
+
+        return array_values(array_unique($out));
     }
 }

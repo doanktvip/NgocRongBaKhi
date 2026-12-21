@@ -97,23 +97,6 @@
     border-radius: 6px;
 }
 
-.opt-copy-id {
-    height: 24px;
-    padding: 0 7px;
-    font-size: 0.72rem;
-    font-weight: 600;
-    border-radius: 5px;
-    border: 1px solid var(--border);
-    background: transparent;
-    color: var(--text-muted);
-    cursor: pointer;
-}
-
-.opt-copy-id:hover {
-    color: var(--text);
-    border-color: var(--accent);
-}
-
 .opt-name-text {
     font-weight: 500;
     color: var(--text);

@@ -24,7 +24,7 @@ class GuideRepository
             $data = (new FileCache())->remember(self::CACHE_CATEGORIES, self::CACHE_TTL, static function (): array {
                 $pdo = Database::getInstance();
                 $stmt = $pdo->query(
-                    'SELECT id, slug, name, icon, sort_order
+                    'SELECT id, parent_id, slug, name, description, icon, sort_order
                      FROM guide_categories
                      WHERE is_active = 1
                      ORDER BY sort_order ASC, id ASC'
@@ -55,7 +55,7 @@ class GuideRepository
         $keyword = trim($keyword);
         $ascii   = GuideService::toAsciiSearch($keyword);
 
-        $conditions = ['g.is_active = 1'];
+        $conditions = ["g.status = 'published'"];
         $params = [];
 
         if ($categorySlug !== '') {
@@ -91,11 +91,11 @@ class GuideRepository
             $orderParams = [];
             if ($keyword !== '') {
                 $escapedRaw = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $keyword);
-                $orderSql = "g.is_pinned DESC, (CASE WHEN g.title LIKE ? ESCAPE '\\\\' THEN 0 ELSE 1 END) ASC, g.sort_order ASC, g.views DESC, g.id DESC";
+                $orderSql = "g.is_pinned DESC, (CASE WHEN g.title LIKE ? ESCAPE '\\\\' THEN 0 ELSE 1 END) ASC, g.sort_order ASC, g.id DESC";
                 $orderParams[] = '%' . $escapedRaw . '%';
             }
 
-            $sql = "SELECT g.id, g.category_id, g.slug, g.title, g.summary, g.keywords, g.views, g.is_pinned, g.updated_at,
+            $sql = "SELECT g.id, g.category_id, g.slug, g.title, g.summary, g.keywords, g.is_pinned, g.updated_at,
                            c.name AS category_name, c.slug AS category_slug, c.icon AS category_icon
                     FROM guides g
                     INNER JOIN guide_categories c ON c.id = g.category_id
@@ -127,13 +127,13 @@ class GuideRepository
         try {
             $pdo = Database::getInstance();
             $stmt = $pdo->prepare(
-                'SELECT g.id, g.category_id, g.slug, g.title, g.summary, g.keywords,
-                        g.meta_json, g.sections_json, g.views, g.is_pinned, g.updated_at,
+                "SELECT g.id, g.category_id, g.slug, g.title, g.summary, g.keywords,
+                        g.meta_json, g.sections_json, g.schema_version, g.is_pinned, g.updated_at,
                         c.name AS category_name, c.slug AS category_slug
                  FROM guides g
                  INNER JOIN guide_categories c ON c.id = g.category_id
-                 WHERE g.slug = ? AND g.is_active = 1
-                 LIMIT 1'
+                 WHERE g.slug = ? AND g.status = 'published'
+                 LIMIT 1"
             );
             $stmt->execute([$slug]);
             $row = $stmt->fetch();
@@ -145,28 +145,17 @@ class GuideRepository
         }
     }
 
-    public static function incrementViews(int $id): void
-    {
-        try {
-            $pdo = Database::getInstance();
-            $stmt = $pdo->prepare('UPDATE guides SET views = views + 1 WHERE id = ?');
-            $stmt->execute([$id]);
-        } catch (Throwable $e) {
-            Logger::warning('GuideRepository::incrementViews error: ' . $e->getMessage());
-        }
-    }
-
     /** @return array<int, array<string, mixed>> */
     public static function getRelatedGuides(int $categoryId, int $excludeId, int $limit = 4): array
     {
         try {
             $pdo = Database::getInstance();
             $stmt = $pdo->prepare(
-                'SELECT id, slug, title, summary, views
+                "SELECT id, slug, title, summary
                  FROM guides
-                 WHERE category_id = ? AND id <> ? AND is_active = 1
-                 ORDER BY is_pinned DESC, sort_order ASC, views DESC, id DESC
-                 LIMIT ?'
+                 WHERE category_id = ? AND id <> ? AND status = 'published'
+                 ORDER BY is_pinned DESC, sort_order ASC, id DESC
+                 LIMIT ?"
             );
             $stmt->bindValue(1, $categoryId, PDO::PARAM_INT);
             $stmt->bindValue(2, $excludeId, PDO::PARAM_INT);
@@ -181,7 +170,7 @@ class GuideRepository
     }
 
     /**
-     * Allowlist icon vật phẩm xuất hiện trong combine_recipes & guides công khai.
+     * Allowlist icon vật phẩm xuất hiện trong combine_recipe_tiers và guides công khai.
      *
      * @return array<int, bool>
      */
@@ -193,8 +182,14 @@ class GuideRepository
                 $itemIds = [];
                 $bossIds = [];
                 $mapIds  = [];
+                $shopIds = [];
 
-                $rStmt = $pdo->query('SELECT materials_json, result_item_id FROM combine_recipes WHERE is_active = 1');
+                $rStmt = $pdo->query(
+                    'SELECT t.materials_json, t.results_json
+                     FROM combine_recipe_tiers t
+                     INNER JOIN combine_recipes r ON r.id = t.recipe_id
+                     WHERE r.is_active = 1'
+                );
                 foreach ($rStmt ? ($rStmt->fetchAll() ?: []) : [] as $r) {
                     $mats = json_decode((string) ($r['materials_json'] ?? '[]'), true);
                     if (is_array($mats)) {
@@ -204,12 +199,17 @@ class GuideRepository
                             }
                         }
                     }
-                    if ($r['result_item_id'] !== null) {
-                        $itemIds[] = (int) $r['result_item_id'];
+                    $res = json_decode((string) ($r['results_json'] ?? '[]'), true);
+                    if (is_array($res)) {
+                        foreach ($res as $rv) {
+                            if (is_array($rv) && isset($rv['item_id'])) {
+                                $itemIds[] = (int) $rv['item_id'];
+                            }
+                        }
                     }
                 }
 
-                $gStmt = $pdo->query('SELECT sections_json FROM guides WHERE is_active = 1');
+                $gStmt = $pdo->query("SELECT sections_json FROM guides WHERE status = 'published'");
                 foreach ($gStmt ? ($gStmt->fetchAll() ?: []) : [] as $g) {
                     $secs = json_decode((string) ($g['sections_json'] ?? '[]'), true);
                     if (!is_array($secs)) {
@@ -230,6 +230,8 @@ class GuideRepository
                             $bossIds[] = (int) $sec['boss_id'];
                         } elseif ($type === 'map_drop_ref' && isset($sec['map_id'])) {
                             $mapIds[] = (int) $sec['map_id'];
+                        } elseif ($type === 'shop_ref' && isset($sec['shop_id'])) {
+                            $shopIds[] = (int) $sec['shop_id'];
                         }
                     }
                 }
@@ -251,6 +253,22 @@ class GuideRepository
                     $mStmt->execute($mapIds);
                     foreach ($mStmt->fetchAll() ?: [] as $row) {
                         $itemIds[] = (int) $row['item_id'];
+                    }
+                }
+
+                if (!empty($shopIds)) {
+                    $shopIds = array_values(array_unique($shopIds));
+                    $ph = implode(',', array_fill(0, count($shopIds), '?'));
+                    $sStmt = $pdo->prepare(
+                        "SELECT ishop.temp_id
+                         FROM item_shop ishop
+                         INNER JOIN tab_shop ts ON ts.id = ishop.tab_id
+                         INNER JOIN shop s ON s.id = ts.shop_id
+                         WHERE s.id IN ({$ph}) AND s.is_active = 1 AND ts.is_active = 1 AND ishop.is_sell = 1"
+                    );
+                    $sStmt->execute($shopIds);
+                    foreach ($sStmt->fetchAll() ?: [] as $row) {
+                        $itemIds[] = (int) $row['temp_id'];
                     }
                 }
 

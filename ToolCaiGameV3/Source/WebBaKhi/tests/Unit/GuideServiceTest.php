@@ -77,11 +77,21 @@ final class GuideServiceTest extends TestCase
             ],
             ['type' => 'callout', 'tone' => 'invalid', 'title' => 'Lưu ý', 'text' => '  Nội dung  '],
             ['type' => 'callout', 'tone' => 'warn', 'title' => 'Empty', 'text' => '   '],
+            ['type' => 'shop_ref', 'title' => 'Cửa hàng Santa', 'shop_id' => 5],
+            ['type' => 'shop_ref', 'title' => 'Shop lỗi', 'shop_id' => 0],
+            [
+                'type' => 'materials',
+                'title' => 'Nguyên liệu nhóm',
+                'items' => [
+                    ['group' => 'huy_diet', 'label' => 'Trang bị Hủy Diệt', 'qty' => 3, 'fail_qty' => 0, 'note' => 'Tùy hành tinh'],
+                    ['group' => 'no_label', 'label' => '', 'qty' => 1],
+                ],
+            ],
         ];
 
         $result = GuideService::sanitizeSections($raw);
 
-        $this->assertCount(8, $result);
+        $this->assertCount(10, $result);
 
         $this->assertSame([
             'type' => 'recipe_ref',
@@ -138,6 +148,20 @@ final class GuideServiceTest extends TestCase
             'title' => 'Lưu ý',
             'text' => 'Nội dung',
         ], $result[7]);
+
+        $this->assertSame([
+            'type' => 'shop_ref',
+            'title' => 'Cửa hàng Santa',
+            'shop_id' => 5,
+        ], $result[8]);
+
+        $this->assertSame([
+            'type' => 'materials',
+            'title' => 'Nguyên liệu nhóm',
+            'items' => [
+                ['group' => 'huy_diet', 'label' => 'Trang bị Hủy Diệt', 'qty' => 3, 'fail_qty' => 0, 'note' => 'Tùy hành tinh'],
+            ],
+        ], $result[9]);
     }
 
     public function testSanitizeSectionsStripsXssInRichtext(): void

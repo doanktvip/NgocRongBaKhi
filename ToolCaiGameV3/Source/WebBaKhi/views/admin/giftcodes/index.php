@@ -50,7 +50,7 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
                 <input id="gc-prefix" class="form-input" type="text" name="prefix" maxlength="20" pattern="[a-z0-9]{0,20}" title="Chỉ gồm chữ thường (a-z) và số (0-9)" placeholder="vd: vip2026" disabled>
             </div>
             <div class="form-group js-batch-only" hidden>
-                <label class="form-label" for="gc-qty">Số lượng mã (1–200) &amp; độ dài</label>
+                <label class="form-label" for="gc-qty">Số lượng mã (1–200) và độ dài</label>
                 <div style="display: flex; gap: 8px;">
                     <input id="gc-qty" class="form-input" type="number" name="quantity" min="1" max="200" value="20" disabled title="Số lượng mã cần tạo">
                     <select id="gc-rand-len" class="form-input" name="random_length" disabled style="max-width: 110px;" title="Độ dài phần ngẫu nhiên">
@@ -136,7 +136,7 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
                 <option value="all" <?= $visibility === 'all' ? 'selected' : '' ?>>Tất cả</option>
                 <option value="public" <?= $visibility === 'public' ? 'selected' : '' ?>>Công khai</option>
                 <option value="private" <?= $visibility === 'private' ? 'selected' : '' ?>>Riêng tư</option>
-                <option value="active" <?= $visibility === 'active' ? 'selected' : '' ?>>Còn lượt &amp; hạn</option>
+                <option value="active" <?= $visibility === 'active' ? 'selected' : '' ?>>Còn lượt và hạn</option>
             </select>
             <input class="form-input gc-filter-bar__search" type="search" name="q" value="<?= e($keyword ?? '') ?>" placeholder="Tìm theo mã code...">
             <button class="btn btn--primary" type="submit">Tìm</button>

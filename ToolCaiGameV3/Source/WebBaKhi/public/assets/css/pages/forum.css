@@ -27,37 +27,6 @@
     font-size: 0.92rem;
 }
 
-.forum-subnav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin-bottom: 18px;
-    border-bottom: 1px solid var(--border);
-}
-
-.forum-subnav__tab {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    padding: 10px 16px;
-    color: var(--text-muted);
-    font-size: 0.92rem;
-    font-weight: 600;
-    text-decoration: none;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-    transition: color 0.15s ease, border-color 0.15s ease;
-}
-
-.forum-subnav__tab:hover {
-    color: var(--text);
-}
-
-.forum-subnav__tab.is-active {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-}
-
 .forum-toolbar {
     display: flex;
     flex-wrap: wrap;

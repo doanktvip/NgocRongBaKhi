@@ -170,7 +170,9 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::post('/packages/{id}/delete', [AdminTopupPackageController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
 
     Router::get('/recipes', [AdminRecipeController::class, 'index']);
+    Router::get('/recipes/create', [AdminRecipeController::class, 'create']);
     Router::post('/recipes', [AdminRecipeController::class, 'store'], [RateLimitMiddleware::sensitive()]);
+    Router::get('/recipes/{id}/edit', [AdminRecipeController::class, 'edit']);
     Router::post('/recipes/{id}/update', [AdminRecipeController::class, 'update'], [RateLimitMiddleware::sensitive()]);
     Router::post('/recipes/{id}/toggle', [AdminRecipeController::class, 'toggle'], [RateLimitMiddleware::sensitive()]);
     Router::post('/recipes/{id}/delete', [AdminRecipeController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
