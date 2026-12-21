@@ -59,6 +59,7 @@ public class CombineService {
     public static final int DUI_DUC = 109;
     public static final int DA_MAI = 110;
     public static final int TAY_SAO_TRANG_BI = 111;
+    public static final int GIAI_PHONG_HOA_DA = 112;
     public static final int NANG_CAP_VAT_PHAM = 510;
     public static final int NANG_CAP_BONG_TAI = 511;
     public static final int NHAP_NGOC_RONG = 513;
@@ -97,6 +98,7 @@ public class CombineService {
         RECIPES.put(DUI_DUC, new CombineRecipe(CheTaoDuiDuc::showInfoCombine, CheTaoDuiDuc::CheTaoDuiDuc));
         RECIPES.put(DA_MAI, new CombineRecipe(TaoDaMai::showInfoCombine, TaoDaMai::CheTaoDuiDuc));
         RECIPES.put(TAY_SAO_TRANG_BI, new CombineRecipe(TaySaoTrangBi::showInfoCombine, TaySaoTrangBi::taySaoTrangBi));
+        RECIPES.put(GIAI_PHONG_HOA_DA, new CombineRecipe(GiaiPhongHoaDa::showInfoCombine, GiaiPhongHoaDa::giaiPhongHoaDa));
     }
 
     public final Npc baHatMit;
@@ -373,6 +375,8 @@ public class CombineService {
                 return "Cường hóa\nÔ Sao Pha Lê";
             case TAY_SAO_TRANG_BI:
                 return "Tẩy sao\ntrang bị";
+            case GIAI_PHONG_HOA_DA:
+                return "Giải phong\nhóa đá";
             case TAO_DA_HEMATITE:
                 return "Ta sẽ phù phép\ntạo đá hematite";
             case DUI_DUC:
@@ -446,6 +450,8 @@ public class CombineService {
                 return "Vào hành trang\nChọn trang bị có Ô sao thứ 8 trở lên chưa cường hóa\nChọn đá Hematite\nChọn dùi đục\nSau đó chọn 'Cường hóa'";
             case TAY_SAO_TRANG_BI:
                 return "Vào hành trang\nChọn 1 trang bị đã ép sao pha lê\n(Xóa sạch sao về 0, giữ nguyên số lỗ và cường hóa lỗ 8-9, không hoàn lại sao cũ)";
+            case GIAI_PHONG_HOA_DA:
+                return "Vào hành trang\nChọn 1 Đá phong hóa (362, 569, 589, 712, 714)\nChọn 1 Bình nước phép (226)\nSau đó chọn 'Giải phong hóa'";
             case TAO_DA_HEMATITE:
                 return "Vào hành trang\nChọn 5 sao pha lê cấp 1 cùng màu\nChọn 'Tạo đá Hematite'";
             case DUI_DUC:

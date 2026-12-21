@@ -54,8 +54,7 @@ $navReturnAmp = ($returnUrl ?? '/admin/npcs') !== '/admin/npcs' ? '&return_url='
                         <label class="form-label" for="n-avatar">Avatar Icon ID</label>
                         <div class="u-flex u-gap-sm u-items-center">
                             <input id="n-avatar" class="form-input" type="number" name="avatar" min="0" value="<?= (int) $npc['avatar'] ?>">
-                            <img id="n-avatar-preview" src="<?= (int) $npc['avatar'] > 0 ? e($iconBase . (int) $npc['avatar']) : '' ?>"
-                                 width="34" height="34" alt="" style="image-rendering:pixelated;border-radius:6px;background:rgba(255,255,255,.05);<?= (int) $npc['avatar'] > 0 ? '' : 'display:none;' ?>">
+                            <img id="n-avatar-preview" src="<?= (int) $npc['avatar'] > 0 ? e($iconBase . (int) $npc['avatar']) : '' ?>" alt="Avatar NPC" width="34" height="34" style="image-rendering:pixelated;border-radius:6px;background:rgba(255,255,255,.05);<?= (int) $npc['avatar'] > 0 ? '' : 'display:none;' ?>">
                         </div>
                     </div>
                 </div>

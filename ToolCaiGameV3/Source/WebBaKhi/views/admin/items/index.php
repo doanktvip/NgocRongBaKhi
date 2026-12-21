@@ -117,11 +117,7 @@ $returnQuery = $currentListUrl !== '/admin/items' ? '?return_url=' . rawurlencod
                         ?>
                         <tr class="items-row" data-item-id="<?= $itemId ?>" style="cursor: pointer;">
                             <td>
-                                <img src="<?= e(url("/admin/items/icon/{$zoom}/{$iconId}")) ?>"
-                                     alt="#<?= $iconId ?>"
-                                     loading="lazy"
-                                     class="icon-thumb <?= $isPix ? 'icon-thumb--pixelated' : '' ?>"
-                                     data-fallback-sibling="1">
+                                <img src="<?= e(url("/admin/items/icon/{$zoom}/{$iconId}")) ?>" alt="#<?= $iconId ?>" loading="lazy" class="icon-thumb <?= $isPix ? 'icon-thumb--pixelated' : '' ?>" data-fallback-sibling="1">
                                 <span class="badge badge--orange" style="display: none;">#<?= $iconId ?></span>
                             </td>
                             <td class="tabular">

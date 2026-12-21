@@ -1,5 +1,29 @@
 <?php
 $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', '.');
+$itemTypeLabels = [
+    '0' => 'Áo',
+    '1' => 'Quần',
+    '2' => 'Găng',
+    '3' => 'Giày',
+    '4' => 'Rađa',
+];
+$renderItemChip = static function (string $name, int $iconId = 0, int $itemId = -1, ?int $qty = null, bool $isGroup = false, string $extraClass = '') use ($fmtNum): string {
+    $safeName = e($name);
+    $titleAttr = $itemId >= 0 ? ' title="#' . $itemId . '"' : '';
+    $cls = 'guide-item-chip' . ($isGroup ? ' guide-item-chip--group' : '') . ($extraClass !== '' ? ' ' . $extraClass : '');
+    $html = '<span class="' . $cls . '"' . $titleAttr . '>';
+    if ($isGroup) {
+        $html .= '<span class="badge guide-item-chip__badge">Nhóm</span>';
+    } elseif ($iconId > 0) {
+        $html .= '<img src="' . e(url('/guide/icon/' . $iconId)) . '" alt="' . $safeName . '" width="22" height="22" class="guide-mat-icon" loading="lazy">';
+    }
+    $html .= '<span class="guide-item-chip__name">' . $safeName . '</span>';
+    if ($qty !== null && $qty > 0) {
+        $html .= '<span class="guide-item-chip__qty tabular">&times;' . $fmtNum($qty) . '</span>';
+    }
+    $html .= '</span>';
+    return $html;
+};
 ?>
 <section class="guide-page">
     <div class="container">
@@ -122,7 +146,7 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                                     <?php if (empty($m['group'])): ?>
                                                         <div class="guide-cost-pill guide-cost-pill--mat">
                                                             <?php if (!empty($m['icon_id'])): ?>
-                                                                <img src="<?= e(url('/giftcode/icon/' . (int) $m['icon_id'])) ?>" alt="" width="20" height="20" class="guide-mat-icon">
+                                                                <img src="<?= e(url('/guide/icon/' . (int) $m['icon_id'])) ?>" alt="<?= e((string) ($m['item_name'] ?? '')) ?>" width="20" height="20" class="guide-mat-icon">
                                                             <?php endif; ?>
                                                             <span><strong><?= e((string) ($m['item_name'] ?? '')) ?></strong> <span class="tabular">&times;<?= $fmtNum((int) ($m['qty'] ?? 0)) ?></span></span>
                                                             <?php if ((int) ($m['fail_qty'] ?? 0) > 0): ?>
@@ -144,7 +168,7 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                                     <div class="guide-pair-side guide-pair-side--from">
                                                         <?php if ($src !== null): ?>
                                                             <?php if (!empty($src['icon_id'])): ?>
-                                                                <img src="<?= e(url('/giftcode/icon/' . (int) $src['icon_id'])) ?>" alt="" width="34" height="34" class="guide-mat-icon">
+                                                                <img src="<?= e(url('/guide/icon/' . (int) $src['icon_id'])) ?>" alt="<?= e((string) $src['name']) ?>" width="34" height="34" class="guide-mat-icon">
                                                             <?php endif; ?>
                                                             <div class="guide-pair-info">
                                                                 <strong><?= e((string) $src['name']) ?></strong>
@@ -159,7 +183,7 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
 
                                                     <div class="guide-pair-side guide-pair-side--to">
                                                         <?php if (!empty($res['icon_id'])): ?>
-                                                            <img src="<?= e(url('/giftcode/icon/' . (int) $res['icon_id'])) ?>" alt="" width="34" height="34" class="guide-mat-icon">
+                                                            <img src="<?= e(url('/guide/icon/' . (int) $res['icon_id'])) ?>" alt="<?= e((string) ($res['item_name'] ?? '')) ?>" width="34" height="34" class="guide-mat-icon">
                                                         <?php endif; ?>
                                                         <div class="guide-pair-info">
                                                             <strong><?= e((string) ($res['item_name'] ?? ('Item #' . (int) ($res['item_id'] ?? 0)))) ?></strong>
@@ -193,7 +217,7 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                                 <?php foreach ($t['materials'] ?? [] as $m): ?>
                                                     <li class="guide-mat-item">
                                                         <?php if (!empty($m['icon_id'])): ?>
-                                                            <img src="<?= e(url('/giftcode/icon/' . (int) $m['icon_id'])) ?>" alt="" width="32" height="32" class="guide-mat-icon" data-hide-parent-on-error="1">
+                                                            <img src="<?= e(url('/guide/icon/' . (int) $m['icon_id'])) ?>" alt="<?= e((string) ($m['item_name'] ?? '')) ?>" width="32" height="32" class="guide-mat-icon" data-hide-parent-on-error="1">
                                                         <?php endif; ?>
                                                         <div class="guide-mat-info">
                                                             <strong><?= e((string) ($m['item_name'] ?? ('Item #' . (int) ($m['item_id'] ?? 0)))) ?></strong>
@@ -231,7 +255,7 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                                 <div class="guide-result-card">
                                                     <div class="guide-result-box">
                                                         <?php if (!empty($res['icon_id'])): ?>
-                                                            <img src="<?= e(url('/giftcode/icon/' . (int) $res['icon_id'])) ?>" alt="" width="34" height="34" class="guide-mat-icon">
+                                                            <img src="<?= e(url('/guide/icon/' . (int) $res['icon_id'])) ?>" alt="<?= e((string) ($res['item_name'] ?? '')) ?>" width="34" height="34" class="guide-mat-icon">
                                                         <?php endif; ?>
                                                         <div>
                                                             <span class="guide-result-label">
@@ -278,17 +302,83 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                     <?php endif; ?>
                                 <?php else: ?>
                                     <?php
-                                    $hasFailNote = false;
+                                    $reqs = is_array($recipe['requirements'] ?? null) ? $recipe['requirements'] : [];
+                                    $itemsMeta = is_array($recipe['items_meta'] ?? null) ? $recipe['items_meta'] : [];
+                                    $stoneByType = is_array($reqs['stone_by_item_type'] ?? null) ? $reqs['stone_by_item_type'] : [];
+                                    $guarByType = is_array($reqs['guaranteed_stone_by_item_type'] ?? null) ? $reqs['guaranteed_stone_by_item_type'] : [];
+                                    $reqProtectId = isset($reqs['protect_stone_id']) && is_numeric($reqs['protect_stone_id'])
+                                        ? (int) $reqs['protect_stone_id']
+                                        : -1;
+                                    $hasReqStrip = !empty($stoneByType) || !empty($guarByType) || $reqProtectId >= 0;
+
+                                    $hasFailCol = false;
                                     $hasResults = false;
                                     foreach ($tiers as $tCheck) {
-                                        if (!empty($tCheck['fail_penalty']['note'])) {
-                                            $hasFailNote = true;
+                                        if (!empty($tCheck['fail_penalty']) || (float) ($tCheck['success_rate'] ?? 100) < 100.0) {
+                                            $hasFailCol = true;
                                         }
                                         if (!empty($tCheck['results'])) {
                                             $hasResults = true;
                                         }
                                     }
                                     ?>
+
+                                    <?php if ($hasReqStrip): ?>
+                                        <div class="guide-req-panel">
+                                            <h3 class="guide-recipe__sub">Ánh xạ theo trang bị và Vật phẩm tùy chọn</h3>
+                                            <?php if (!empty($stoneByType) || !empty($guarByType)): ?>
+                                                <div class="guide-req-grid">
+                                                    <?php foreach ($itemTypeLabels as $typeKey => $typeName): ?>
+                                                        <?php
+                                                        $baseId = isset($stoneByType[$typeKey]) ? (int) $stoneByType[$typeKey] : -1;
+                                                        $guarId = isset($guarByType[$typeKey]) ? (int) $guarByType[$typeKey] : -1;
+                                                        if ($baseId < 0 && $guarId < 0) {
+                                                            continue;
+                                                        }
+                                                        $baseMeta = $itemsMeta[$baseId] ?? ['name' => 'Item #' . $baseId, 'icon_id' => 0];
+                                                        $guarMeta = $itemsMeta[$guarId] ?? ['name' => 'Item #' . $guarId, 'icon_id' => 0];
+                                                        ?>
+                                                        <div class="guide-req-card">
+                                                            <div class="guide-req-card__type"><?= e($typeName) ?></div>
+                                                            <?php if ($baseId >= 0): ?>
+                                                                <div class="guide-req-card__row">
+                                                                    <span class="guide-req-card__lbl">Cơ bản</span>
+                                                                    <?= $renderItemChip((string) $baseMeta['name'], (int) $baseMeta['icon_id'], $baseId) ?>
+                                                                </div>
+                                                            <?php endif; ?>
+                                                            <?php if ($guarId >= 0): ?>
+                                                                <div class="guide-req-card__row">
+                                                                    <span class="guide-req-card__lbl guide-req-card__lbl--ok">100%</span>
+                                                                    <?= $renderItemChip((string) $guarMeta['name'], (int) $guarMeta['icon_id'], $guarId, null, false, 'guide-item-chip--ok') ?>
+                                                                </div>
+                                                            <?php endif; ?>
+                                                        </div>
+                                                    <?php endforeach; ?>
+                                                </div>
+                                            <?php endif; ?>
+
+                                            <div class="guide-req-supports">
+                                                <?php if ($reqProtectId >= 0): ?>
+                                                    <?php $pMeta = $itemsMeta[$reqProtectId] ?? ['name' => 'Đá bảo vệ', 'icon_id' => 0]; ?>
+                                                    <div class="guide-support-badge">
+                                                        <?= $renderItemChip((string) $pMeta['name'], (int) $pMeta['icon_id'], $reqProtectId) ?>
+                                                        <span class="guide-support-badge__desc">giữ cấp khi thất bại ở mốc rớt cấp</span>
+                                                    </div>
+                                                <?php endif; ?>
+                                                <?php if (!empty($guarByType)): ?>
+                                                    <?php
+                                                    $firstGuarId = (int) reset($guarByType);
+                                                    $firstGuarMeta = $itemsMeta[$firstGuarId] ?? ['name' => 'Đá nguyên bản', 'icon_id' => 0];
+                                                    ?>
+                                                    <div class="guide-support-badge guide-support-badge--ok">
+                                                        <?= $renderItemChip('Đá nguyên bản đúng loại', (int) $firstGuarMeta['icon_id'], -1) ?>
+                                                        <span class="guide-support-badge__desc">chắc chắn 100% lên cấp</span>
+                                                    </div>
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
+                                    <?php endif; ?>
+
                                     <div class="table-wrap">
                                         <table class="table guide-tier-table">
                                             <thead>
@@ -297,7 +387,7 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                                     <th>Nguyên liệu</th>
                                                     <th>Chi phí</th>
                                                     <th>Tỷ lệ</th>
-                                                    <?php if ($hasFailNote): ?>
+                                                    <?php if ($hasFailCol): ?>
                                                         <th>Thất bại</th>
                                                     <?php endif; ?>
                                                     <?php if ($hasResults): ?>
@@ -307,17 +397,35 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                             </thead>
                                             <tbody>
                                                 <?php foreach ($tiers as $t): ?>
+                                                    <?php
+                                                    $fp = is_array($t['fail_penalty'] ?? null) ? $t['fail_penalty'] : null;
+                                                    $downgradeTo = ($fp !== null && array_key_exists('downgrade_to', $fp) && $fp['downgrade_to'] !== null)
+                                                        ? (int) $fp['downgrade_to']
+                                                        : null;
+                                                    $fpNote = trim((string) ($fp['note'] ?? ''));
+                                                    $tierProtectId = isset($t['extra']['protect_stone_id']) && is_numeric($t['extra']['protect_stone_id'])
+                                                        ? (int) $t['extra']['protect_stone_id']
+                                                        : $reqProtectId;
+                                                    $tierProtectMeta = ($tierProtectId >= 0 && isset($itemsMeta[$tierProtectId])) ? $itemsMeta[$tierProtectId] : null;
+                                                    ?>
                                                     <tr>
                                                         <td class="guide-tier-label"><strong><?= e((string) ($t['label'] !== '' ? $t['label'] : ('Bậc ' . (int) $t['tier']))) ?></strong></td>
                                                         <td>
-                                                            <?php foreach ($t['materials'] ?? [] as $m): ?>
-                                                                <div class="guide-tier-mat">
-                                                                    <?php if (!empty($m['icon_id'])): ?>
-                                                                        <img src="<?= e(url('/giftcode/icon/' . (int) $m['icon_id'])) ?>" alt="" width="22" height="22" class="guide-mat-icon">
-                                                                    <?php endif; ?>
-                                                                    <span><?= e((string) ($m['item_name'] ?? '')) ?> &times;<?= $fmtNum((int) ($m['qty'] ?? 0)) ?></span>
-                                                                </div>
-                                                            <?php endforeach; ?>
+                                                            <div class="guide-tier-mats">
+                                                                <?php foreach ($t['materials'] ?? [] as $m): ?>
+                                                                    <?php
+                                                                    $isMatGroup = !empty($m['group']) || !empty($m['tag']);
+                                                                    $matId = (!$isMatGroup && isset($m['item_id'])) ? (int) $m['item_id'] : -1;
+                                                                    echo $renderItemChip(
+                                                                        (string) ($m['item_name'] ?? ('Item #' . $matId)),
+                                                                        (int) ($m['icon_id'] ?? 0),
+                                                                        $matId,
+                                                                        (int) ($m['qty'] ?? 0),
+                                                                        $isMatGroup
+                                                                    );
+                                                                    ?>
+                                                                <?php endforeach; ?>
+                                                            </div>
                                                         </td>
                                                         <td class="tabular guide-tier-cost">
                                                             <?php if ((int) ($t['gold_cost'] ?? 0) > 0): ?><div>Vàng: <?= $fmtNum((int) $t['gold_cost']) ?></div><?php endif; ?>
@@ -325,12 +433,21 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                                             <?php if ((int) ($t['ruby_cost'] ?? 0) > 0): ?><div>Hồng ngọc: <?= $fmtNum((int) $t['ruby_cost']) ?></div><?php endif; ?>
                                                         </td>
                                                         <td class="tabular"><span class="badge badge--orange"><?= e($fmtRate($t['success_rate'] ?? 100)) ?></span></td>
-                                                        <?php if ($hasFailNote): ?>
+                                                        <?php if ($hasFailCol): ?>
                                                             <td>
-                                                                <?php if (!empty($t['fail_penalty']['note'])): ?>
-                                                                    <small class="guide-mat-note"><?= e((string) $t['fail_penalty']['note']) ?></small>
+                                                                <?php if ($downgradeTo !== null): ?>
+                                                                    <div class="guide-fail-warn">
+                                                                        <span><?= e($fpNote !== '' ? $fpNote : ('Rớt xuống +' . $downgradeTo . ' nếu không dùng Đá bảo vệ')) ?></span>
+                                                                        <?php if ($tierProtectMeta !== null && (int) $tierProtectMeta['icon_id'] > 0): ?>
+                                                                            <img src="<?= e(url('/guide/icon/' . (int) $tierProtectMeta['icon_id'])) ?>" alt="<?= e((string) $tierProtectMeta['name']) ?>" title="<?= e((string) $tierProtectMeta['name']) ?> (#<?= $tierProtectId ?>)" width="18" height="18" class="guide-mat-icon" loading="lazy">
+                                                                        <?php endif; ?>
+                                                                    </div>
+                                                                <?php elseif ($fpNote !== ''): ?>
+                                                                    <small class="guide-mat-note"><?= e($fpNote) ?></small>
+                                                                <?php elseif ((float) ($t['success_rate'] ?? 100) < 100.0): ?>
+                                                                    <small class="guide-mat-note">Mất vàng và nguyên liệu tiêu hao, giữ nguyên cấp trang bị</small>
                                                                 <?php else: ?>
-                                                                    <span class="u-muted">—</span>
+                                                                    <small class="guide-mat-note">Thành công 100%</small>
                                                                 <?php endif; ?>
                                                             </td>
                                                         <?php endif; ?>
@@ -338,7 +455,12 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                                             <td>
                                                                 <?php foreach ($t['results'] ?? [] as $res): ?>
                                                                     <div class="u-mb-xs">
-                                                                        <strong><?= e((string) ($res['item_name'] ?? '')) ?></strong>
+                                                                        <?= $renderItemChip(
+                                                                            (string) ($res['item_name'] ?? ''),
+                                                                            (int) ($res['icon_id'] ?? 0),
+                                                                            isset($res['item_id']) ? (int) $res['item_id'] : -1,
+                                                                            (int) ($res['qty'] ?? 1) > 1 ? (int) $res['qty'] : null
+                                                                        ) ?>
                                                                         <?php foreach ($res['fixed_options'] ?? [] as $fop): ?>
                                                                             <div class="u-text-xs u-muted">&bull; <?= e((string) $fop['formatted']) ?></div>
                                                                         <?php endforeach; ?>
@@ -380,7 +502,7 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                         <?php foreach ($tab['items'] ?? [] as $si): ?>
                                             <li class="guide-mat-item">
                                                 <?php if (!empty($si['icon_id'])): ?>
-                                                    <img src="<?= e(url('/giftcode/icon/' . (int) $si['icon_id'])) ?>" alt="" width="28" height="28" class="guide-mat-icon">
+                                                    <img src="<?= e(url('/guide/icon/' . (int) $si['icon_id'])) ?>" alt="<?= e((string) ($si['item_name'] ?? '')) ?>" width="28" height="28" class="guide-mat-icon">
                                                 <?php endif; ?>
                                                 <div class="guide-mat-info">
                                                     <strong><?= e((string) $si['item_name']) ?></strong>
@@ -405,7 +527,7 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                 <?php foreach ($sec['items'] ?? [] as $m): ?>
                                     <li class="guide-mat-item">
                                         <?php if (!empty($m['icon_id'])): ?>
-                                            <img src="<?= e(url('/giftcode/icon/' . (int) $m['icon_id'])) ?>" alt="" width="32" height="32" class="guide-mat-icon">
+                                            <img src="<?= e(url('/guide/icon/' . (int) $m['icon_id'])) ?>" alt="<?= e((string) ($m['item_name'] ?? '')) ?>" width="32" height="32" class="guide-mat-icon">
                                         <?php endif; ?>
                                         <div class="guide-mat-info">
                                             <strong><?= e((string) ($m['item_name'] ?? ('Item #' . (int) ($m['item_id'] ?? 0)))) ?></strong>
@@ -443,8 +565,21 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                         <thead><tr><?php foreach ($sec['headers'] as $h): ?><th><?= e((string) $h) ?></th><?php endforeach; ?></tr></thead>
                                     <?php endif; ?>
                                     <tbody>
-                                        <?php foreach ($sec['rows'] ?? [] as $row): ?>
-                                            <tr><?php foreach ($row as $cell): ?><td><?= e((string) $cell) ?></td><?php endforeach; ?></tr>
+                                        <?php foreach ($sec['hydrated_rows'] ?? $sec['rows'] ?? [] as $row): ?>
+                                            <tr>
+                                                <?php foreach ($row as $cell): ?>
+                                                    <td>
+                                                        <?php if (is_array($cell) && (int) ($cell['icon_id'] ?? 0) > 0): ?>
+                                                            <span class="guide-table-cell-item">
+                                                                <img src="<?= e(url('/guide/icon/' . (int) $cell['icon_id'])) ?>" alt="<?= e((string) ($cell['item_name'] ?: $cell['text'])) ?>" width="24" height="24" class="guide-mat-icon">
+                                                                <span><?= e((string) ($cell['text'] ?? '')) ?></span>
+                                                            </span>
+                                                        <?php else: ?>
+                                                            <?= e((string) (is_array($cell) ? ($cell['text'] ?? '') : $cell)) ?>
+                                                        <?php endif; ?>
+                                                    </td>
+                                                <?php endforeach; ?>
+                                            </tr>
                                         <?php endforeach; ?>
                                     </tbody>
                                 </table>
@@ -465,7 +600,7 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                     <?php foreach ($sec['drops'] as $d): ?>
                                         <li class="guide-mat-item">
                                             <?php if (!empty($d['icon_id'])): ?>
-                                                <img src="<?= e(url('/giftcode/icon/' . (int) $d['icon_id'])) ?>" alt="" width="28" height="28" class="guide-mat-icon">
+                                                <img src="<?= e(url('/guide/icon/' . (int) $d['icon_id'])) ?>" alt="<?= e((string) ($d['item_name'] ?? '')) ?>" width="28" height="28" class="guide-mat-icon">
                                             <?php endif; ?>
                                             <div class="guide-mat-info">
                                                 <strong><?= e((string) $d['item_name']) ?></strong>
@@ -487,7 +622,7 @@ $fmtNum = static fn (int|float $n): string => number_format((float) $n, 0, ',', 
                                     <?php foreach ($sec['drops'] as $d): ?>
                                         <li class="guide-mat-item">
                                             <?php if (!empty($d['icon_id'])): ?>
-                                                <img src="<?= e(url('/giftcode/icon/' . (int) $d['icon_id'])) ?>" alt="" width="28" height="28" class="guide-mat-icon">
+                                                <img src="<?= e(url('/guide/icon/' . (int) $d['icon_id'])) ?>" alt="<?= e((string) ($d['item_name'] ?? '')) ?>" width="28" height="28" class="guide-mat-icon">
                                             <?php endif; ?>
                                             <div class="guide-mat-info">
                                                 <strong><?= e((string) $d['item_name']) ?></strong>

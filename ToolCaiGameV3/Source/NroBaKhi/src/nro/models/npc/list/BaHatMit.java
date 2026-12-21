@@ -95,7 +95,8 @@ public class BaHatMit extends Npc {
                             "Cửa hàng\nBùa",
                             "Nâng cấp\nVật phẩm",
                             "Làm phép\nNhập đá",
-                            "Nhập\nNgọc Rồng"
+                            "Nhập\nNgọc Rồng",
+                            "Giải phong\nhóa đá"
                     ));
 
                     // Nếu có BT1/2 thì chèn mục BT2 đúng slot (để mapping select giữ nguyên)
@@ -106,11 +107,12 @@ public class BaHatMit extends Npc {
                                 "Nâng cấp\nVật phẩm",
                                 hasBt2 ? "Mở chỉ số\nBông tai\nPorata cấp\n2" : "Nâng cấp\nBông tai\nPorata",
                                 "Làm phép\nNhập đá",
-                                "Nhập\nNgọc Rồng"
+                                "Nhập\nNgọc Rồng",
+                                "Giải phong\nhóa đá"
                         ));
                     }
 
-                    // Thêm mục BT3 ở CUỐI danh sách (case 6 trong handler)
+                    // Thêm mục BT3 ở CUỐI danh sách (case 7 trong handler)
                     if (hasBt2 || hasBt3) {
                         menu.add(hasBt3
                                 ? "Mở chỉ số\nBông tai\nPorata cấp\n3"
@@ -355,7 +357,10 @@ public class BaHatMit extends Npc {
                             case 5:
                                 CombineService.gI().openTabCombine(player, CombineService.NHAP_NGOC_RONG);
                                 break;
-                            case 6: {
+                            case 6:
+                                CombineService.gI().openTabCombine(player, CombineService.GIAI_PHONG_HOA_DA);
+                                break;
+                            case 7: {
                                 boolean hasBt3 = InventoryService.gI().findItem(player, 1819);
                                 boolean hasBt2 = InventoryService.gI().findItemBongTaiCap2(player) || InventoryService.gI().findItem(player, 921);
                                 if (hasBt3) {
@@ -426,7 +431,7 @@ public class BaHatMit extends Npc {
                         }
                     } else if (player.idMark.getIndexMenu() == ConstNpc.MENU_START_COMBINE) {
                         switch (player.combineNew.typeCombine) {
-                            case CombineService.NANG_CAP_BONG_TAI3, CombineService.NANG_CHI_SO_BONG_TAI3, CombineService.NANG_CAP_BONG_TAI, CombineService.NANG_CHI_SO_BONG_TAI, CombineService.LAM_PHEP_NHAP_DA, CombineService.NHAP_NGOC_RONG, CombineService.GIAM_DINH_SACH, CombineService.TAY_SACH, CombineService.NANG_CAP_SACH_TUYET_KY, CombineService.HOI_PHUC_SACH, CombineService.PHAN_RA_SACH -> {
+                            case CombineService.NANG_CAP_BONG_TAI3, CombineService.NANG_CHI_SO_BONG_TAI3, CombineService.NANG_CAP_BONG_TAI, CombineService.NANG_CHI_SO_BONG_TAI, CombineService.LAM_PHEP_NHAP_DA, CombineService.NHAP_NGOC_RONG, CombineService.GIAM_DINH_SACH, CombineService.TAY_SACH, CombineService.NANG_CAP_SACH_TUYET_KY, CombineService.HOI_PHUC_SACH, CombineService.PHAN_RA_SACH, CombineService.GIAI_PHONG_HOA_DA -> {
                                 if (select == 0) {
                                     CombineService.gI().startCombine(player);
                                 }
@@ -434,8 +439,6 @@ public class BaHatMit extends Npc {
                             case CombineService.NANG_CAP_VAT_PHAM -> {
                                 if (select == 0) {
                                     CombineService.gI().startCombine(player);
-                                } else if (select == 1) {
-                                    NangCapVatPham.nangCapVatPham(player);
                                 }
                             }
                         }

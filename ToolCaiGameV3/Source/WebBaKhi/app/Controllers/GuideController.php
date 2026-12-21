@@ -60,6 +60,11 @@ class GuideController extends Controller
         ]);
     }
 
+    public function icon(string $id): void
+    {
+        GiftcodeController::servePublicIcon($id);
+    }
+
     public function show(string $slug): void
     {
         $guide = GuideRepository::findBySlug(trim($slug));

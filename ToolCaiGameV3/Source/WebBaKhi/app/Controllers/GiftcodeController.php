@@ -28,6 +28,14 @@ class GiftcodeController extends Controller
 
     public function icon(string $id): void
     {
+        self::servePublicIcon($id);
+    }
+
+    /**
+     * Phục vụ icon công khai cho /giftcode và /guide (chỉ cho phép icon trong allowlist công khai).
+     */
+    public static function servePublicIcon(string $id): void
+    {
         // Nhả khóa session nếu trước đó có mở, cho phép trình duyệt tải song song nhiều icon
         Session::releaseLock();
 

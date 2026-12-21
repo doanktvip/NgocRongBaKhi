@@ -300,6 +300,19 @@ class GuideService
                         $itemIds[] = (int) $m['item_id'];
                     }
                 }
+            } elseif ($type === 'table' && is_array($sec['rows'] ?? null)) {
+                foreach ($sec['rows'] as $row) {
+                    if (!is_array($row)) {
+                        continue;
+                    }
+                    foreach ($row as $cell) {
+                        if (is_string($cell) && preg_match_all('/\[item:(\d+)\]/', $cell, $matches) > 0) {
+                            foreach ($matches[1] as $matchedId) {
+                                $itemIds[] = (int) $matchedId;
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -335,6 +348,11 @@ class GuideService
                     $row['map_ids'] = $rowMapIds;
                     $req = json_decode((string) ($row['requirements_json'] ?? 'null'), true);
                     $row['requirements'] = is_array($req) ? $req : null;
+                    if (is_array($row['requirements'])) {
+                        foreach (self::extractRequirementItemIds($row['requirements']) as $reqItemId) {
+                            $itemIds[] = $reqItemId;
+                        }
+                    }
                     $row['tiers'] = [];
                     $recipesById[$rid] = $row;
                     $recipesByCode[(string) $row['code']] = &$recipesById[$rid];
@@ -391,6 +409,9 @@ class GuideService
                         }
                         $failPenalty = json_decode((string) ($tr['fail_penalty_json'] ?? 'null'), true);
                         $extra = json_decode((string) ($tr['extra_json'] ?? 'null'), true);
+                        if (is_array($extra) && isset($extra['protect_stone_id']) && (int) $extra['protect_stone_id'] >= 0) {
+                            $itemIds[] = (int) $extra['protect_stone_id'];
+                        }
 
                         $tr['materials']    = $mats;
                         $tr['results']      = $results;
@@ -577,7 +598,14 @@ class GuideService
                         $recipe['npc_names'] = $npcNames;
                         $recipe['map_names'] = $mapNames;
 
+                        $recipeMetaIds = is_array($recipe['requirements'] ?? null)
+                            ? self::extractRequirementItemIds($recipe['requirements'])
+                            : [];
+
                         foreach ($recipe['tiers'] as &$tier) {
+                            if (is_array($tier['extra'] ?? null) && isset($tier['extra']['protect_stone_id'])) {
+                                $recipeMetaIds[] = (int) $tier['extra']['protect_stone_id'];
+                            }
                             foreach ($tier['materials'] as &$mat) {
                                 if (!empty($mat['group']) || !empty($mat['tag'])) {
                                     $mat['item_name'] = (string) ($mat['label'] ?? $mat['group'] ?? $mat['tag']);
@@ -585,6 +613,7 @@ class GuideService
                                     continue;
                                 }
                                 $iid = (int) ($mat['item_id'] ?? -1);
+                                $recipeMetaIds[] = $iid;
                                 $mat['item_name'] = $itemsMap[$iid]['name'] ?? ('Item #' . $iid);
                                 $mat['icon_id']   = $itemsMap[$iid]['icon_id'] ?? 0;
                             }
@@ -592,6 +621,7 @@ class GuideService
 
                             foreach ($tier['results'] as &$res) {
                                 $iid = (int) ($res['item_id'] ?? -1);
+                                $recipeMetaIds[] = $iid;
                                 $res['item_name'] = !empty($res['label'])
                                     ? (string) $res['label']
                                     : ($itemsMap[$iid]['name'] ?? ('Item #' . $iid));
@@ -599,6 +629,7 @@ class GuideService
 
                                 if (isset($res['source_item_id']) && (int) $res['source_item_id'] >= 0) {
                                     $srcId = (int) $res['source_item_id'];
+                                    $recipeMetaIds[] = $srcId;
                                     $res['source_item'] = [
                                         'item_id' => $srcId,
                                         'name'    => $itemsMap[$srcId]['name'] ?? ('Item #' . $srcId),
@@ -657,6 +688,18 @@ class GuideService
                             unset($res);
                         }
                         unset($tier);
+
+                        $itemsMeta = [];
+                        foreach (array_unique($recipeMetaIds) as $metaId) {
+                            if ($metaId >= 0 && isset($itemsMap[$metaId])) {
+                                $itemsMeta[$metaId] = [
+                                    'id'      => $metaId,
+                                    'name'    => $itemsMap[$metaId]['name'],
+                                    'icon_id' => $itemsMap[$metaId]['icon_id'],
+                                ];
+                            }
+                        }
+                        $recipe['items_meta'] = $itemsMeta;
                     }
                     $sec['recipe'] = $recipe;
                 } elseif ($type === 'materials' && is_array($sec['items'] ?? null)) {
@@ -709,6 +752,33 @@ class GuideService
                         unset($tab);
                     }
                     $sec['shop'] = $shop;
+                } elseif ($type === 'table' && is_array($sec['rows'] ?? null)) {
+                    $hydratedRows = [];
+                    foreach ($sec['rows'] as $row) {
+                        if (!is_array($row)) {
+                            continue;
+                        }
+                        $hRow = [];
+                        foreach ($row as $cell) {
+                            $cellStr = (string) $cell;
+                            if (preg_match('/^\[item:(\d+)\]\s*(.*)$/u', $cellStr, $m) === 1) {
+                                $iid = (int) $m[1];
+                                $hRow[] = [
+                                    'icon_id'   => $itemsMap[$iid]['icon_id'] ?? 0,
+                                    'item_name' => $itemsMap[$iid]['name'] ?? '',
+                                    'text'      => $m[2],
+                                ];
+                            } else {
+                                $hRow[] = [
+                                    'icon_id'   => 0,
+                                    'item_name' => '',
+                                    'text'      => $cellStr,
+                                ];
+                            }
+                        }
+                        $hydratedRows[] = $hRow;
+                    }
+                    $sec['hydrated_rows'] = $hydratedRows;
                 }
             }
             unset($sec);
@@ -717,6 +787,31 @@ class GuideService
         }
 
         return $sections;
+    }
+
+    /**
+     * Thu thập toàn bộ item_id từ requirements_json (stone_by_item_type, guaranteed_stone_by_item_type, protect_stone_id).
+     *
+     * @param array<string, mixed> $req
+     * @return array<int, int>
+     */
+    public static function extractRequirementItemIds(array $req): array
+    {
+        $ids = [];
+        foreach (['stone_by_item_type', 'guaranteed_stone_by_item_type'] as $mapKey) {
+            if (is_array($req[$mapKey] ?? null)) {
+                foreach ($req[$mapKey] as $val) {
+                    if (is_numeric($val) && (int) $val >= 0) {
+                        $ids[] = (int) $val;
+                    }
+                }
+            }
+        }
+        if (isset($req['protect_stone_id']) && is_numeric($req['protect_stone_id']) && (int) $req['protect_stone_id'] >= 0) {
+            $ids[] = (int) $req['protect_stone_id'];
+        }
+
+        return array_values(array_unique($ids));
     }
 
     /**

@@ -185,12 +185,22 @@ class GuideRepository
                 $shopIds = [];
 
                 $rStmt = $pdo->query(
-                    'SELECT t.materials_json, t.results_json
+                    'SELECT r.requirements_json, t.materials_json, t.results_json, t.extra_json
                      FROM combine_recipe_tiers t
                      INNER JOIN combine_recipes r ON r.id = t.recipe_id
                      WHERE r.is_active = 1'
                 );
                 foreach ($rStmt ? ($rStmt->fetchAll() ?: []) : [] as $r) {
+                    $req = json_decode((string) ($r['requirements_json'] ?? 'null'), true);
+                    if (is_array($req)) {
+                        foreach (GuideService::extractRequirementItemIds($req) as $reqItemId) {
+                            $itemIds[] = $reqItemId;
+                        }
+                    }
+                    $extra = json_decode((string) ($r['extra_json'] ?? 'null'), true);
+                    if (is_array($extra) && isset($extra['protect_stone_id']) && is_numeric($extra['protect_stone_id'])) {
+                        $itemIds[] = (int) $extra['protect_stone_id'];
+                    }
                     $mats = json_decode((string) ($r['materials_json'] ?? '[]'), true);
                     if (is_array($mats)) {
                         foreach ($mats as $m) {
@@ -238,6 +248,19 @@ class GuideRepository
                             $mapIds[] = (int) $sec['map_id'];
                         } elseif ($type === 'shop_ref' && isset($sec['shop_id'])) {
                             $shopIds[] = (int) $sec['shop_id'];
+                        } elseif ($type === 'table' && is_array($sec['rows'] ?? null)) {
+                            foreach ($sec['rows'] as $row) {
+                                if (!is_array($row)) {
+                                    continue;
+                                }
+                                foreach ($row as $cell) {
+                                    if (is_string($cell) && preg_match_all('/\[item:(\d+)\]/', $cell, $matches) > 0) {
+                                        foreach ($matches[1] as $matchedId) {
+                                            $itemIds[] = (int) $matchedId;
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }

@@ -52,6 +52,7 @@ Router::get('/giftcode', [GiftcodeController::class, 'index']);
 // Cẩm nang Hướng dẫn công khai
 Router::get('/guide', [GuideController::class, 'index']);
 Router::get('/guide/search', [GuideController::class, 'search'], [RateLimitMiddleware::forumSearch()]);
+Router::get('/guide/icon/{id}', [GuideController::class, 'icon']);
 Router::get('/guide/{slug}', [GuideController::class, 'show']);
 
 // Xác thực tài khoản

@@ -58,10 +58,7 @@
                                             <div class="giftcode-reward__main">
                                                 <?php if ($iconId > 0): ?>
                                                     <div class="giftcode-reward__icon">
-                                                        <img src="<?= e(url("/giftcode/icon/{$iconId}")) ?>"
-                                                             alt="<?= e((string) $rw['name']) ?>"
-                                                             loading="lazy"
-                                                             data-hide-parent-on-error="1">
+                                                        <img src="<?= e(url("/giftcode/icon/{$iconId}")) ?>" alt="<?= e((string) $rw['name']) ?>" loading="lazy" data-hide-parent-on-error="1">
                                                     </div>
                                                 <?php endif; ?>
                                                 <div class="giftcode-reward__body">

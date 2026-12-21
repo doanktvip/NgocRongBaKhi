@@ -9,6 +9,7 @@ import nro.models.item.Item.ItemOption;
 import nro.models.player.Player;
 import nro.server.managers.CombineRecipeManager;
 import nro.server.managers.CombineRecipeTier;
+import nro.server.managers.CombineRecipeTier.MaterialSpec;
 import nro.server.managers.CombineRecipeTier.ResultSpec;
 import nro.server.managers.CombineRecipeTier.RewardOptionSpec;
 import nro.services.ItemService;
@@ -26,10 +27,14 @@ public class CombineSystem {
     public static final String RECIPE_DANH_BONG_SPL = "danh_bong_sao_pha_le";
     public static final String RECIPE_EP_SAO = "ep_sao_trang_bi";
     public static final String RECIPE_TAY_SAO = "tay_sao_trang_bi";
+    public static final String RECIPE_NANG_CAP_VAT_PHAM = "nang_cap_vat_pham";
+    public static final String RECIPE_GIAI_PHONG_HOA_DA = "giai_phong_hoa_da";
 
     public static final int ITEM_HEMATITE = 1423;
     public static final int ITEM_DUI_DUC = 1438;
     public static final int ITEM_DA_MAI = 1439;
+    public static final int ITEM_BINH_NUOC_PHEP = 226;
+    public static final int ITEM_DA_BAO_VE = 987;
 
     public static final int OPTION_SAO_DA_EP = 102;
     public static final int OPTION_LO_SAO_PHA_LE = 107;
@@ -189,6 +194,21 @@ public class CombineSystem {
             3, 221,
             4, 220
     );
+    private static final Map<Integer, Integer> ITEM_TYPE_TO_GUARANTEED_STONE = Map.of(
+            0, 543, // Ao - Da Linh Hon
+            1, 715, // Quan - Da Hien Thuc
+            2, 713, // Gang - Da Suc Manh
+            3, 670, // Giay - Da Thoi Gian
+            4, 585  // Rada - Da Khong Gian
+    );
+    private static final Map<Integer, Integer> PHONG_HOA_TO_NGUYEN_BAN = Map.of(
+            362, 543, // Da Linh Hon phong hoa -> Da Linh Hon
+            569, 585, // Da Khong Gian phong hoa -> Da Khong Gian
+            589, 670, // Da Thoi Gian phong hoa -> Da Thoi Gian
+            712, 713, // Da Suc Manh phong hoa -> Da Suc Manh
+            714, 715  // Da Hien Thuc phong hoa -> Da Hien Thuc
+    );
+    private static final byte[] DEFAULT_DOWNGRADE_LEVELS = {2, 4, 6};
     private static final int[] COUNT_DA_NANG_CAP = {3, 7, 11, 17, 23, 35, 50, 70};
     private static final int[] GOLD_NANG_CAP = {10_000, 70_000, 300_000, 1_500_000, 7_000_000, 23_000_000, 100_000_000, 250_000_000};
     private static final double[] RATIO_NANG_CAP = {80, 50, 20, 10, 7, 5, 1, 0.3, 5, 1, 0.3, 0.3, 0.3};
@@ -342,27 +362,88 @@ public class CombineSystem {
     }
 
     public static boolean isCoupleItemNangCapCheck(Item trangBi, Item daNangCap) {
-        if (trangBi == null || daNangCap == null) {
+        if (trangBi == null || daNangCap == null || trangBi.template == null || daNangCap.template == null) {
             return false;
         }
         Integer expectedStoneId = ITEM_TYPE_TO_UPGRADE_STONE.get(trangBi.template.type);
         return expectedStoneId != null && expectedStoneId == daNangCap.template.id;
     }
 
+    public static boolean isDaNangCapCoBan(Item item) {
+        if (item == null || !item.isNotNullItem() || item.template == null) {
+            return false;
+        }
+        int id = item.template.id;
+        return (id >= 220 && id <= 224) || item.template.type == 14;
+    }
+
+    public static boolean isDaPhongHoa(int templateId) {
+        return PHONG_HOA_TO_NGUYEN_BAN.containsKey(templateId);
+    }
+
+    public static int getDaNguyenBanFromPhongHoa(int templateId) {
+        return PHONG_HOA_TO_NGUYEN_BAN.getOrDefault(templateId, -1);
+    }
+
+    public static boolean isDaNguyenBan(int templateId) {
+        return ITEM_TYPE_TO_GUARANTEED_STONE.containsValue(templateId);
+    }
+
+    public static boolean isGuaranteedStoneForItem(Item trangBi, Item stone) {
+        if (trangBi == null || stone == null || trangBi.template == null || stone.template == null) {
+            return false;
+        }
+        Integer expectedId = ITEM_TYPE_TO_GUARANTEED_STONE.get(trangBi.template.type);
+        return expectedId != null && expectedId == stone.template.id;
+    }
+
+    public static int getNangCapExtraInt(int level, String key, int defaultValue) {
+        CombineRecipeTier tier = CombineRecipeManager.gI().getTier(RECIPE_NANG_CAP_VAT_PHAM, level + 1);
+        return tier != null ? tier.getExtraInt(key, defaultValue) : defaultValue;
+    }
+
+    public static boolean isDowngradeLevel(int level) {
+        CombineRecipeTier tier = CombineRecipeManager.gI().getTier(RECIPE_NANG_CAP_VAT_PHAM, level + 1);
+        byte[] levels = tier != null
+                ? tier.getExtraByteArray("downgrade_levels", DEFAULT_DOWNGRADE_LEVELS)
+                : DEFAULT_DOWNGRADE_LEVELS;
+        for (byte lv : levels) {
+            if (lv == level) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static int getCountDaNangCapDo(int level) {
-        return (level >= 0 && level < COUNT_DA_NANG_CAP.length) ? COUNT_DA_NANG_CAP[level] : 0;
+        int fallback = (level >= 0 && level < COUNT_DA_NANG_CAP.length) ? COUNT_DA_NANG_CAP[level] : 0;
+        CombineRecipeTier tier = CombineRecipeManager.gI().getTier(RECIPE_NANG_CAP_VAT_PHAM, level + 1);
+        if (tier != null) {
+            for (MaterialSpec m : tier.getMaterials()) {
+                if ("da_nang_cap_co_ban".equals(m.group()) && m.qty() > 0) {
+                    return m.qty();
+                }
+            }
+            if (tier.getMaterials().size() >= 2 && tier.getMaterials().get(1).qty() > 0) {
+                return tier.getMaterials().get(1).qty();
+            }
+        }
+        return fallback;
     }
 
     public static int getCountDaBaoVe(int level) {
-        return 1;
+        return Math.max(1, getNangCapExtraInt(level, "protect_stone_qty", 1));
     }
 
     public static int getGoldNangCapDo(int level) {
-        return (level >= 0 && level < GOLD_NANG_CAP.length) ? GOLD_NANG_CAP[level] : 0;
+        long fallback = (level >= 0 && level < GOLD_NANG_CAP.length) ? GOLD_NANG_CAP[level] : 0L;
+        long gold = CombineRecipeManager.getGoldCost(RECIPE_NANG_CAP_VAT_PHAM, level + 1, fallback);
+        return (int) Math.min(Integer.MAX_VALUE, Math.max(0L, gold));
     }
 
     public static double getTileNangCapDo(int level) {
-        return (level >= 0 && level < RATIO_NANG_CAP.length) ? RATIO_NANG_CAP[level] : 0;
+        double fallback = (level >= 0 && level < RATIO_NANG_CAP.length) ? RATIO_NANG_CAP[level] : 0.0;
+        return CombineRecipeManager.getSuccessRateDouble(RECIPE_NANG_CAP_VAT_PHAM, level + 1, fallback);
     }
 
     private static boolean rollSuccess(Player player, Item.ItemOption optionStar) {
