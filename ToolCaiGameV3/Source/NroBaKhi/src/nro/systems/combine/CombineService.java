@@ -60,6 +60,9 @@ public class CombineService {
     public static final int DA_MAI = 110;
     public static final int TAY_SAO_TRANG_BI = 111;
     public static final int GIAI_PHONG_HOA_DA = 112;
+    public static final int GIAM_DINH_SACH_2 = 113;
+    public static final int TAY_SACH_2 = 114;
+    public static final int THEM_LUOT_TAY_SACH = 115;
     public static final int NANG_CAP_VAT_PHAM = 510;
     public static final int NANG_CAP_BONG_TAI = 511;
     public static final int NHAP_NGOC_RONG = 513;
@@ -90,9 +93,12 @@ public class CombineService {
         RECIPES.put(CUONG_HOA_LO_SAO_PHA_LE, new CombineRecipe(CuongHoaLoSaoPhaLe::showInfoCombine, CuongHoaLoSaoPhaLe::cuongHoaLoSaoPhaLe));
         RECIPES.put(TAO_DA_HEMATITE, new CombineRecipe(TaoDaHematite::showInfoCombine, TaoDaHematite::taoDaHematite));
         RECIPES.put(GIAM_DINH_SACH, new CombineRecipe(GiamDinhSach::showInfoCombine, GiamDinhSach::giamDinhSach));
+        RECIPES.put(GIAM_DINH_SACH_2, new CombineRecipe(GiamDinhSach::showInfoCombine2, GiamDinhSach::giamDinhSach2));
         RECIPES.put(TAY_SACH, new CombineRecipe(TaySach::showInfoCombine, TaySach::taySach));
+        RECIPES.put(TAY_SACH_2, new CombineRecipe(TaySach::showInfoCombine2, TaySach::taySach2));
         RECIPES.put(NANG_CAP_SACH_TUYET_KY, new CombineRecipe(NangCapSachTuyetKy::showInfoCombine, NangCapSachTuyetKy::nangCapSachTuyetKy));
         RECIPES.put(HOI_PHUC_SACH, new CombineRecipe(HoiPhucSach::showInfoCombine, HoiPhucSach::hoiPhucSach));
+        RECIPES.put(THEM_LUOT_TAY_SACH, new CombineRecipe(ThemLuotTaySach::showInfoCombine, ThemLuotTaySach::themLuotTay));
         RECIPES.put(PHAN_RA_SACH, new CombineRecipe(PhanRaSach::showInfoCombine, PhanRaSach::phanRaSach));
         RECIPES.put(CHE_TAO_TRANG_BI_THIEN_SU, new CombineRecipe(CheTaoTrangBiThienSu::showInfoCombine, CheTaoTrangBiThienSu::CheTaoTS));
         RECIPES.put(DUI_DUC, new CombineRecipe(CheTaoDuiDuc::showInfoCombine, CheTaoDuiDuc::CheTaoDuiDuc));
@@ -384,9 +390,15 @@ public class CombineService {
             case DA_MAI:
                 return "Ta sẽ phù phép\ntạo đá mài";
             case GIAM_DINH_SACH:
-                return "Ta sẽ phù phép\ngiám định sách đó cho ngươi";
+                return "Ta sẽ phù phép\ngiám định Dòng 1 sách đó cho ngươi";
+            case GIAM_DINH_SACH_2:
+                return "Ta sẽ phù phép\ngiám định Dòng 2 sách C2 cho ngươi";
             case TAY_SACH:
-                return "Ta sẽ phù phép\ntẩy sách đó cho ngươi";
+                return "Ta sẽ phù phép\ntẩy Dòng 1 sách đó cho ngươi";
+            case TAY_SACH_2:
+                return "Ta sẽ phù phép\ntẩy Dòng 2 sách C2 cho ngươi";
+            case THEM_LUOT_TAY_SACH:
+                return "Ta sẽ phù phép\nthêm lượt tẩy sách cho ngươi";
             case NANG_CAP_SACH_TUYET_KY:
                 return "Ta sẽ phù phép\nnâng cấp Sách Tuyệt Kỹ cho ngươi";
             case HOI_PHUC_SACH:
@@ -459,9 +471,15 @@ public class CombineService {
             case DA_MAI:
                 return "Vào hành trang\nChọn 5 Dùi Đục\nChọn 'Tạo đá mài'";
             case GIAM_DINH_SACH:
-                return "Vào hành trang chọn\n1 sách cần giám định";
+                return "Vào hành trang chọn\n1 Sách C1 hoặc C2 (Dòng 1 chưa giám định)\nvà 1 Bùa giám định";
+            case GIAM_DINH_SACH_2:
+                return "Vào hành trang chọn\n1 Sách C2 (Dòng 2 chưa giám định)\nvà 1 Bùa giám định";
             case TAY_SACH:
-                return "Vào hành trang chọn\n1 sách cần tẩy";
+                return "Vào hành trang chọn\n1 Sách C1 hoặc C2 cần tẩy Dòng 1";
+            case TAY_SACH_2:
+                return "Vào hành trang chọn\n1 Sách C2 cần tẩy Dòng 2";
+            case THEM_LUOT_TAY_SACH:
+                return "Vào hành trang chọn\n1 Sách Tuyệt Kỹ (còn dưới 5 lượt tẩy)\nvà 99 Trang sách cũ (cần 100 Hồng Ngọc)";
             case NANG_CAP_SACH_TUYET_KY:
                 return "Vào hành trang chọn\nSách Tuyệt Kỹ 1 cần nâng cấp và 10 Kìm bấm giấy";
             case HOI_PHUC_SACH:

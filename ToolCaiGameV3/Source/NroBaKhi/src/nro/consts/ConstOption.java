@@ -133,4 +133,6 @@ public class ConstOption {
     public static final int TINH_AN = 98;                     // Tinh ấn
     public static final int NGUYET_AN = 99;                   // Nguyệt ấn
     public static final int NHAT_AN = 100;                    // Nhật ấn
+    public static final int CHUA_GIAM_DINH = 107;             // - Chưa giám định (Sách Tuyệt Kỹ)
+    public static final int SO_LAN_TAY = 108;                 // Số lần tẩy # (Sách Tuyệt Kỹ)
 }

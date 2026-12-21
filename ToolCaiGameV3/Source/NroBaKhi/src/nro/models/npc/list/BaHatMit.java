@@ -329,10 +329,13 @@ public class BaHatMit extends Npc {
                                 createOtherMenu(player, ConstNpc.MENU_SACH_TUYET_KY, "Ta có thể giúp gì cho ngươi ?",
                                         "Đóng thành\nSách cũ",
                                         "Đổi Sách\nTuyệt kỹ",
-                                        "Giám định\nSách",
-                                        "Tẩy\nSách",
+                                        "Giám định\nDòng 1",
+                                        "Giám định\nDòng 2",
+                                        "Tẩy\nDòng 1",
+                                        "Tẩy\nDòng 2",
                                         "Nâng cấp\nSách\nTuyệt kỹ",
                                         "Hồi phục\nSách",
+                                        "Thêm lượt\ntẩy sách",
                                         "Phân rã\nSách");
                                 break;
                             case 1:
@@ -387,33 +390,31 @@ public class BaHatMit extends Npc {
                                 CombineService.gI().openTabCombine(player, CombineService.GIAM_DINH_SACH);
                                 break;
                             case 3:
-                                CombineService.gI().openTabCombine(player, CombineService.TAY_SACH);
+                                CombineService.gI().openTabCombine(player, CombineService.GIAM_DINH_SACH_2);
                                 break;
                             case 4:
-                                CombineService.gI().openTabCombine(player, CombineService.NANG_CAP_SACH_TUYET_KY);
+                                CombineService.gI().openTabCombine(player, CombineService.TAY_SACH);
                                 break;
                             case 5:
-                                CombineService.gI().openTabCombine(player, CombineService.HOI_PHUC_SACH);
+                                CombineService.gI().openTabCombine(player, CombineService.TAY_SACH_2);
                                 break;
                             case 6:
+                                CombineService.gI().openTabCombine(player, CombineService.NANG_CAP_SACH_TUYET_KY);
+                                break;
+                            case 7:
+                                CombineService.gI().openTabCombine(player, CombineService.HOI_PHUC_SACH);
+                                break;
+                            case 8:
+                                CombineService.gI().openTabCombine(player, CombineService.THEM_LUOT_TAY_SACH);
+                                break;
+                            case 9:
                                 CombineService.gI().openTabCombine(player, CombineService.PHAN_RA_SACH);
                                 break;
-                            case 7: {                                
-                                boolean hasBt3 = InventoryService.gI().findItem(player, 1819); // Bông tai Porata cấp 3
-                                boolean hasBt2 = InventoryService.gI().findItemBongTaiCap2(player) || InventoryService.gI().findItem(player, 921); // Porata 2
-
-                                if (hasBt3) {
-                                    CombineService.gI().openTabCombine(player, CombineService.NANG_CHI_SO_BONG_TAI3);
-                                } else if (hasBt2) {
-                                    CombineService.gI().openTabCombine(player, CombineService.NANG_CAP_BONG_TAI3);
-                                } else {
-                                    Service.gI().sendThongBao(player, "Cần có Bông tai Porata cấp 2 hoặc 3.");
-                                }
-                                break;
-                            }
                         }
                     } else if (player.idMark.getIndexMenu() == ConstNpc.DONG_THANH_SACH_CU) {
-                        CheTaoCuonSachCu.cheTaoCuonSachCu(player);
+                        if (select == 0) {
+                            CheTaoCuonSachCu.cheTaoCuonSachCu(player);
+                        }
                     } else if (player.idMark.getIndexMenu() == ConstNpc.DOI_SACH_TUYET_KY) {
                         if (select == 0) {
                             DoiSachTuyetKy.doiSachTuyetKy(player, false);
@@ -431,7 +432,7 @@ public class BaHatMit extends Npc {
                         }
                     } else if (player.idMark.getIndexMenu() == ConstNpc.MENU_START_COMBINE) {
                         switch (player.combineNew.typeCombine) {
-                            case CombineService.NANG_CAP_BONG_TAI3, CombineService.NANG_CHI_SO_BONG_TAI3, CombineService.NANG_CAP_BONG_TAI, CombineService.NANG_CHI_SO_BONG_TAI, CombineService.LAM_PHEP_NHAP_DA, CombineService.NHAP_NGOC_RONG, CombineService.GIAM_DINH_SACH, CombineService.TAY_SACH, CombineService.NANG_CAP_SACH_TUYET_KY, CombineService.HOI_PHUC_SACH, CombineService.PHAN_RA_SACH, CombineService.GIAI_PHONG_HOA_DA -> {
+                            case CombineService.NANG_CAP_BONG_TAI3, CombineService.NANG_CHI_SO_BONG_TAI3, CombineService.NANG_CAP_BONG_TAI, CombineService.NANG_CHI_SO_BONG_TAI, CombineService.LAM_PHEP_NHAP_DA, CombineService.NHAP_NGOC_RONG, CombineService.GIAM_DINH_SACH, CombineService.GIAM_DINH_SACH_2, CombineService.TAY_SACH, CombineService.TAY_SACH_2, CombineService.NANG_CAP_SACH_TUYET_KY, CombineService.HOI_PHUC_SACH, CombineService.THEM_LUOT_TAY_SACH, CombineService.PHAN_RA_SACH, CombineService.GIAI_PHONG_HOA_DA -> {
                                 if (select == 0) {
                                     CombineService.gI().startCombine(player);
                                 }
