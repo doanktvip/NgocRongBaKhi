@@ -10,6 +10,7 @@ use App\Core\Logger;
 use App\Core\Request;
 use App\Core\Settings;
 use App\Repositories\Admin\AdminSettingsRepository;
+use App\Services\TopupService;
 
 class AdminSettingsController extends Controller
 {
@@ -21,6 +22,7 @@ class AdminSettingsController extends Controller
             'title'          => 'Cấu hình Web',
             'settings'       => $settings,
             'hasSecretKey'   => !empty($settings['SecretKey']),
+            'banks'          => TopupService::supportedBanks(),
         ], 'layouts/admin');
     }
 
@@ -37,12 +39,38 @@ class AdminSettingsController extends Controller
         $zalo         = trim((string) Request::post('Zalo', ''));
         $emailSupport = trim((string) Request::post('EmailSupport', ''));
 
-        $bankName     = trim((string) Request::post('bank_name', ''));
-        $bankAccount  = trim((string) Request::post('bank_account', ''));
-        $bankOwner    = trim((string) Request::post('bank_owner', ''));
+        $bankName          = trim((string) Request::post('bank_name', ''));
+        $bankAccount       = trim((string) Request::post('bank_account', ''));
+        $bankOwner         = trim((string) Request::post('bank_owner', ''));
+        $topupPrefix       = strtoupper(trim((string) Request::post('topup_prefix', 'NROBK')));
+        $topupMinAmount    = (int) Request::post('topup_min_amount', 10000);
+        $topupPromoPercent = (int) Request::post('topup_promo_percent', 0);
+        $vietqrTemplate    = trim((string) Request::post('vietqr_template', 'compact2'));
 
         $siteKey      = trim((string) Request::post('SiteKey', ''));
         $secretKey    = trim((string) Request::post('SecretKey', ''));
+
+        if ($topupPrefix === '') {
+            $topupPrefix = 'NROBK';
+        }
+        if (preg_match('/^[A-Z0-9]{2,20}$/', $topupPrefix) !== 1) {
+            Flash::error('Tiền tố nội dung chuyển khoản phải dài 2–20 ký tự, chỉ gồm chữ in hoa (A-Z) và số (0-9).');
+            $this->redirect('/admin/settings');
+            return;
+        }
+        if ($topupMinAmount < 1000 || $topupMinAmount > 100000000) {
+            Flash::error('Số tiền nạp tối thiểu phải nằm trong khoảng 1.000 đến 100.000.000 VNĐ.');
+            $this->redirect('/admin/settings');
+            return;
+        }
+        if ($topupPromoPercent < 0 || $topupPromoPercent > 200) {
+            Flash::error('Khuyến mãi quy đổi Hồng Ngọc phải nằm trong khoảng 0% đến 200%.');
+            $this->redirect('/admin/settings');
+            return;
+        }
+        if (!in_array($vietqrTemplate, ['compact2', 'compact', 'qr_only', 'print'], true)) {
+            $vietqrTemplate = 'compact2';
+        }
 
         foreach (['Fanpage' => $fanpage, 'Group' => $group, 'Zalo' => $zalo] as $label => $link) {
             if ($link !== '' && !$this->isValidHttpUrl($link)) {
@@ -68,11 +96,15 @@ class AdminSettingsController extends Controller
             'Group'        => $group,
             'Zalo'         => $zalo,
             'EmailSupport' => $emailSupport,
-            'bank_name'    => $bankName,
-            'bank_account' => $bankAccount,
-            'bank_owner'   => $bankOwner,
-            'SiteKey'      => $siteKey,
-            'SecretKey'    => $secretKey,
+            'bank_name'           => $bankName,
+            'bank_account'        => $bankAccount,
+            'bank_owner'          => $bankOwner,
+            'topup_prefix'        => $topupPrefix,
+            'topup_min_amount'    => $topupMinAmount,
+            'topup_promo_percent' => $topupPromoPercent,
+            'vietqr_template'     => $vietqrTemplate,
+            'SiteKey'             => $siteKey,
+            'SecretKey'           => $secretKey,
         ]);
 
         Settings::clearCache();

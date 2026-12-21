@@ -24,6 +24,56 @@
 
 ## 📜 Danh Sách Bản Vá Đã Thực Hiện
 
+### Patch Topup & Hồng Ngọc Packages (2026-12-21): Cấu Hình Nạp Trong `settings`, Bảng `hong_ngoc_packages` & `vnd_exchange_logs`
+* **Ngày thực hiện**: 2026-12-21
+* **Mục đích**: Chuyển toàn bộ cấu hình nạp VNĐ / SePay vào bảng `settings`, thêm bảng giá quy đổi trực tiếp `hong_ngoc_packages` (seed 6 mốc mẫu) và bảng lịch sử `vnd_exchange_logs` trong `nrobakhi_common`.
+* **File migration**: [2026_12_21_topup_and_packages.sql](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebBaKhi/database/migrations/2026_12_21_topup_and_packages.sql)
+* **Lệnh thực thi** (chạy trên DB `nrobakhi_common`):
+```sql
+ALTER TABLE `settings`
+    ADD COLUMN `topup_prefix` VARCHAR(20) NOT NULL DEFAULT 'NROBK' AFTER `bank_owner`,
+    ADD COLUMN `topup_min_amount` INT UNSIGNED NOT NULL DEFAULT 10000 AFTER `topup_prefix`,
+    ADD COLUMN `topup_promo_percent` TINYINT UNSIGNED NOT NULL DEFAULT 0 AFTER `topup_min_amount`,
+    ADD COLUMN `vietqr_template` VARCHAR(30) NOT NULL DEFAULT 'compact2' AFTER `topup_promo_percent`;
+
+CREATE TABLE IF NOT EXISTS `hong_ngoc_packages` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(100) NOT NULL,
+    `vnd_cost` INT UNSIGNED NOT NULL,
+    `hong_ngoc` INT UNSIGNED NOT NULL,
+    `badge` VARCHAR(30) NULL DEFAULT NULL,
+    `sort_order` INT NOT NULL DEFAULT 0,
+    `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_active_sort` (`is_active`, `sort_order`, `vnd_cost`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS `vnd_exchange_logs` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `account_id` INT NOT NULL,
+    `username` VARCHAR(50) NOT NULL,
+    `package_id` INT UNSIGNED NOT NULL,
+    `package_name` VARCHAR(100) NOT NULL,
+    `vnd_spent` INT UNSIGNED NOT NULL,
+    `hong_ngoc_received` INT UNSIGNED NOT NULL,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_account_created` (`account_id`, `id` DESC)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+```
+* **Lệnh hoàn tác (Rollback)**:
+```sql
+DROP TABLE IF EXISTS `vnd_exchange_logs`;
+DROP TABLE IF EXISTS `hong_ngoc_packages`;
+ALTER TABLE `settings`
+    DROP COLUMN `vietqr_template`,
+    DROP COLUMN `topup_promo_percent`,
+    DROP COLUMN `topup_min_amount`,
+    DROP COLUMN `topup_prefix`;
+```
+
 ### Patch Multi-Server (2026-12-01 #2): Thêm Cột `power_updated_at` Cho Đua Top Sức Mạnh
 * **Ngày thực hiện**: 2026-12-01
 * **Mục đích**: Lưu mốc thời gian (ms) nhân vật đạt mức tổng sức mạnh (`sư phụ + đệ tử`) gần nhất để phân hạng công bằng khi bằng sức mạnh trên Bảng xếp hạng.

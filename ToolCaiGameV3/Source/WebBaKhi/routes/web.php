@@ -12,6 +12,7 @@ use App\Controllers\Admin\ItemMediaController;
 use App\Controllers\Admin\ItemOptionController;
 use App\Controllers\Admin\AdminServerController;
 use App\Controllers\Admin\AdminSettingsController;
+use App\Controllers\Admin\AdminTopupPackageController;
 use App\Controllers\Admin\AdminBossController;
 use App\Controllers\Admin\AdminTaskController;
 use App\Controllers\Admin\AdminTransferController;
@@ -26,6 +27,8 @@ use App\Controllers\HomeController;
 use App\Controllers\PasswordResetController;
 use App\Controllers\PinController;
 use App\Controllers\RankingController;
+use App\Controllers\SepayWebhookController;
+use App\Controllers\TopupController;
 use App\Middlewares\AdminMiddleware;
 use App\Middlewares\AuthMiddleware;
 use App\Middlewares\GuestMiddleware;
@@ -70,6 +73,16 @@ Router::get('/reset-password', [PasswordResetController::class, 'showResetPasswo
 Router::post('/reset-password', [PasswordResetController::class, 'resetPassword'], [RateLimitMiddleware::sensitive()]);
 Router::get('/giftcode/icon/{id}', [GiftcodeController::class, 'icon']);
 Router::post('/logout', [AuthController::class, 'logout'], [AuthMiddleware::class]);
+
+// Webhook thanh toán SePay (đã miễn CSRF qua CsrfMiddleware, xác thực bằng Authorization: Apikey)
+Router::post('/api/webhook/sepay', [SepayWebhookController::class, 'handle']);
+
+// Nạp VNĐ & Quy đổi Hồng Ngọc
+Router::group(['prefix' => '/topup', 'middleware' => AuthMiddleware::class], function () {
+    Router::get('/', [TopupController::class, 'index']);
+    Router::post('/exchange', [TopupController::class, 'exchange'], [RateLimitMiddleware::sensitive()]);
+    Router::get('/status', [TopupController::class, 'status']);
+});
 
 // Hồ sơ tài khoản
 Router::group(['prefix' => '/account', 'middleware' => AuthMiddleware::class], function () {
@@ -141,6 +154,12 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::get('/transfers', [AdminTransferController::class, 'index']);
     Router::post('/transfers/{id}/approve', [AdminTransferController::class, 'approve'], [RateLimitMiddleware::sensitive()]);
     Router::post('/transfers/{id}/reject', [AdminTransferController::class, 'reject'], [RateLimitMiddleware::sensitive()]);
+
+    Router::get('/packages', [AdminTopupPackageController::class, 'index']);
+    Router::post('/packages', [AdminTopupPackageController::class, 'store'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/packages/{id}/update', [AdminTopupPackageController::class, 'update'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/packages/{id}/toggle', [AdminTopupPackageController::class, 'toggle'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/packages/{id}/delete', [AdminTopupPackageController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
 
     Router::get('/items', [ItemCrudController::class, 'index']);
     Router::get('/items/create', [ItemCrudController::class, 'create']);
