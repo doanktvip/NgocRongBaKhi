@@ -58,7 +58,6 @@ class AdminMapController extends Controller
             'bg_type' => 0,
             'tile_id' => 1,
             'bg_id' => 0,
-            'waypoints' => '[]',
             'genderType' => 3,
             'is_active' => 1,
             'event_code' => null,

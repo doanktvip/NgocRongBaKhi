@@ -212,7 +212,7 @@ class AdminNpcController extends Controller
             'admin'        => auth()['username'] ?? '',
         ]);
         $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/npcs');
-        Flash::success("Đã {$stateText} NPC #{$updated['npc_id']} trên Map #{$updated['map_id']} và đồng bộ map_template.npcs. (" . $sync['message'] . ')');
+        Flash::success("Đã {$stateText} NPC #{$updated['npc_id']} trên Map #{$updated['map_id']} trong map_npcs. (" . $sync['message'] . ')');
         $this->redirect($this->appendReturnUrl('/admin/npcs/' . $updated['npc_id'] . '/edit?tab=maps', $returnUrl));
     }
 

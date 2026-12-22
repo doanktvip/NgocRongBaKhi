@@ -10,7 +10,7 @@ use PDO;
 
 class AdminMapRepository
 {
-    private const COLS = 'id, NAME, zones, max_player, type, planet_id, bg_type, tile_id, bg_id, waypoints, genderType, is_active, event_code';
+    private const COLS = 'id, NAME, zones, max_player, type, planet_id, bg_type, tile_id, bg_id, genderType, is_active, event_code';
 
     public const PLANETS = [
         0 => 'Trái Đất',
@@ -84,7 +84,7 @@ class AdminMapRepository
         $offset = ($page - 1) * $perPage;
 
         $sql = 'SELECT mt.id, mt.NAME, mt.zones, mt.max_player, mt.type, mt.planet_id, mt.bg_type, mt.tile_id, mt.bg_id,
-                       mt.waypoints, mt.genderType, mt.is_active, mt.event_code,
+                       mt.genderType, mt.is_active, mt.event_code,
                        COALESCE(mw_agg.wp_active_count, 0) AS wp_active_count,
                        COALESCE(mw_agg.wp_total_count, 0) AS wp_total_count,
                        COALESCE(mn_agg.npc_active_count, 0) AS npc_active_count,
@@ -165,8 +165,8 @@ class AdminMapRepository
     {
         Database::transaction(static function (PDO $pdo) use ($data, $mapNpcs, $mapMobs, $mapWaypoints): void {
             $stmt = $pdo->prepare(
-                'INSERT INTO map_template (id, NAME, zones, max_player, type, planet_id, bg_type, tile_id, bg_id, waypoints, genderType, is_active, event_code)
-                 VALUES (:id, :NAME, :zones, :max_player, :type, :planet_id, :bg_type, :tile_id, :bg_id, :waypoints, :genderType, :is_active, :event_code)'
+                'INSERT INTO map_template (id, NAME, zones, max_player, type, planet_id, bg_type, tile_id, bg_id, genderType, is_active, event_code)
+                 VALUES (:id, :NAME, :zones, :max_player, :type, :planet_id, :bg_type, :tile_id, :bg_id, :genderType, :is_active, :event_code)'
             );
             $stmt->execute($data);
             if ($mapWaypoints !== null) {
@@ -196,7 +196,7 @@ class AdminMapRepository
                 'UPDATE map_template
                  SET NAME = :NAME, zones = :zones, max_player = :max_player, type = :type,
                      planet_id = :planet_id,
-                     waypoints = :waypoints, genderType = :genderType,
+                     genderType = :genderType,
                      is_active = :is_active, event_code = :event_code
                  WHERE id = :id'
             );
@@ -305,17 +305,6 @@ class AdminMapRepository
     }
 
     /**
-     * Đồng bộ ngược từ `map_waypoints` (chỉ các dòng `is_active = 1`) về cột JSON `map_template.waypoints`.
-     */
-    public static function syncMapWaypointsToJson(int $mapId): string
-    {
-        $pdo = Database::getInstance();
-        $json = self::syncMapWaypointsToJsonInternal($pdo, $mapId);
-        self::clearCache();
-        return $json;
-    }
-
-    /**
      * @param array<int, array{name: string, min_x: int, min_y: int, max_x: int, max_y: int, is_enter: int, is_offline: int, go_map: int, go_x: int, go_y: int, is_active: int, event_code: string|null}> $entries
      */
     public static function replaceMapWaypoints(int $mapId, array $entries): void
@@ -358,39 +347,6 @@ class AdminMapRepository
                 ':sort_order' => $sort++,
             ]);
         }
-
-        self::syncMapWaypointsToJsonInternal($pdo, $mapId);
-    }
-
-    private static function syncMapWaypointsToJsonInternal(PDO $pdo, int $mapId): string
-    {
-        $stmt = $pdo->prepare(
-            'SELECT name, min_x, min_y, max_x, max_y, is_enter, is_offline, go_map, go_x, go_y
-             FROM map_waypoints
-             WHERE map_id = ? AND is_active = 1
-             ORDER BY sort_order ASC, id ASC'
-        );
-        $stmt->execute([$mapId]);
-        $rows = [];
-        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
-            $rows[] = [
-                (string) $row['name'],
-                (int) $row['min_x'],
-                (int) $row['min_y'],
-                (int) $row['max_x'],
-                (int) $row['max_y'],
-                (int) $row['is_enter'],
-                (int) $row['is_offline'],
-                (int) $row['go_map'],
-                (int) $row['go_x'],
-                (int) $row['go_y'],
-            ];
-        }
-        $json = json_encode($rows, JSON_UNESCAPED_UNICODE);
-        $jsonStr = is_string($json) ? $json : '[]';
-        $upd = $pdo->prepare('UPDATE map_template SET waypoints = ? WHERE id = ?');
-        $upd->execute([$jsonStr, $mapId]);
-        return $jsonStr;
     }
 
     /**

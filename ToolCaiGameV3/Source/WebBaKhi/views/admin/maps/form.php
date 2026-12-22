@@ -1,8 +1,6 @@
 <?php
 $mapId = (int) $map['id'];
 $formAction = $isCreate ? url('/admin/maps') : url('/admin/maps/' . $mapId . '/update');
-$waypoints = json_decode((string) ($map['waypoints'] ?? '[]'), true);
-$waypoints = is_array($waypoints) ? $waypoints : [];
 
 $mapNpcRows = is_array($mapNpcs ?? null) ? $mapNpcs : [];
 $mapMobRows = is_array($mapMobs ?? null) ? $mapMobs : [];
@@ -28,26 +26,6 @@ foreach ($drops as $d) {
     }
 }
 $mapWaypointRows = is_array($mapWaypoints ?? null) ? $mapWaypoints : [];
-if (empty($mapWaypointRows) && !empty($waypoints)) {
-    foreach ($waypoints as $wpFallback) {
-        if (is_array($wpFallback) && count($wpFallback) >= 10) {
-            $mapWaypointRows[] = [
-                'name'       => (string) $wpFallback[0],
-                'min_x'      => (int) $wpFallback[1],
-                'min_y'      => (int) $wpFallback[2],
-                'max_x'      => (int) $wpFallback[3],
-                'max_y'      => (int) $wpFallback[4],
-                'is_enter'   => ((int) $wpFallback[5]) === 1 ? 1 : 0,
-                'is_offline' => ((int) $wpFallback[6]) === 1 ? 1 : 0,
-                'go_map'     => (int) $wpFallback[7],
-                'go_x'       => (int) $wpFallback[8],
-                'go_y'       => (int) $wpFallback[9],
-                'is_active'  => 1,
-                'event_code' => null,
-            ];
-        }
-    }
-}
 $incomingWpRows = is_array($incomingWaypoints ?? null) ? $incomingWaypoints : [];
 $damageModeLabels = is_array($mobDamageModes ?? null) ? $mobDamageModes : [
     'normal'         => 'Bình thường (giáp và né)',
@@ -214,7 +192,7 @@ $iconBase = url('/admin/items/icon/x2/');
         <!-- TAB 2: CỔNG DỊCH CHUYỂN -->
         <div class="card js-map-pane" data-pane="waypoints" <?= $activeTab === 'waypoints' ? '' : 'hidden' ?>>
             <div class="u-flex u-justify-between u-items-center u-mb-sm">
-                <strong>Cổng dịch chuyển (<code>map_waypoints</code> — tự động đồng bộ về <code>map_template.waypoints</code>)</strong>
+                <strong>Cổng dịch chuyển (<code>map_waypoints</code>)</strong>
                 <button type="button" class="btn btn--primary btn--sm" id="btn-add-wp">+ Thêm cổng</button>
             </div>
             <div class="table-wrap">

@@ -6,10 +6,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import nro.models.map.WayPoint;
 import nro.models.player.system.Template.MapMobSpawn;
 import nro.models.player.system.Template.MapTemplate;
@@ -17,8 +15,6 @@ import nro.models.player.system.Template.MobTemplate;
 import nro.models.player.system.Template.NpcTemplate;
 import nro.repositories.interfaces.IMapRepository;
 import nro.utils.Logger;
-import org.json.simple.JSONArray;
-import org.json.simple.JSONValue;
 
 /**
  * Repository phụ trách truy vấn dữ liệu các bảng bản đồ:
@@ -107,12 +103,10 @@ public class MapRepository implements IMapRepository {
     }
 
     /**
-     * Nạp bảng map_template kèm waypoints (ưu tiên map_waypoints, fallback JSON map_template.waypoints),
-     * mobs (từ map_mobs) và npcs (từ map_npcs).
+     * Nạp bảng map_template kèm waypoints (từ map_waypoints), mobs (từ map_mobs) và npcs (từ map_npcs).
      */
     public void loadMapTemplates(Connection con) throws SQLException {
         Map<Integer, List<WayPoint>> mapWaypointsByMap = new HashMap<>();
-        Set<Integer> mapsWithMapWaypoints = new HashSet<>();
         String mapWpSql = "SELECT map_id, name, min_x, min_y, max_x, max_y, is_enter, is_offline, "
                 + "go_map, go_x, go_y, is_active, event_code "
                 + "FROM map_waypoints ORDER BY map_id ASC, sort_order ASC, id ASC";
@@ -120,7 +114,6 @@ public class MapRepository implements IMapRepository {
              ResultSet mwRs = mwPs.executeQuery()) {
             while (mwRs.next()) {
                 int mid = mwRs.getInt("map_id");
-                mapsWithMapWaypoints.add(mid);
                 if (mwRs.getInt("is_active") != 1) {
                     continue;
                 }
@@ -140,7 +133,7 @@ public class MapRepository implements IMapRepository {
                 mapWaypointsByMap.computeIfAbsent(mid, k -> new ArrayList<>()).add(wp);
             }
         } catch (SQLException e) {
-            Logger.warning("Khong doc duoc bang map_waypoints, fallback sang map_template.waypoints: " + e.getMessage());
+            Logger.warning("Khong doc duoc bang map_waypoints: " + e.getMessage());
         }
 
         Map<Integer, List<MapNpcRow>> mapNpcsByMap = new HashMap<>();
@@ -209,7 +202,7 @@ public class MapRepository implements IMapRepository {
         }
 
         String sql = "SELECT id, NAME, zones, max_player, type, planet_id, bg_type, tile_id, bg_id, "
-                + "waypoints, genderType, is_active, event_code FROM map_template ORDER BY id ASC";
+                + "genderType, is_active, event_code FROM map_template ORDER BY id ASC";
         List<MapTemplate> list = new ArrayList<>();
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -229,52 +222,8 @@ public class MapRepository implements IMapRepository {
                 String mapEv = rs.getString("event_code");
                 mapTemplate.eventCode = (mapEv == null || mapEv.isBlank()) ? null : mapEv.trim();
 
-                // Waypoints (ưu tiên bảng quan hệ map_waypoints, fallback JSON map_template.waypoints)
-                if (mapsWithMapWaypoints.contains(mapTemplate.id)) {
-                    List<WayPoint> wpRows = mapWaypointsByMap.getOrDefault(mapTemplate.id, List.of());
-                    mapTemplate.wayPoints.addAll(wpRows);
-                } else {
-                    String wpStr = rs.getString("waypoints");
-                    if (wpStr != null && !wpStr.isEmpty()) {
-                        JSONArray dataArray = (JSONArray) JSONValue.parse(wpStr
-                                .replaceAll("\\[\"\\[", "[[")
-                                .replaceAll("\\]\"\\]", "]]")
-                                .replaceAll("\",\"", ",")
-                        );
-                        if (dataArray != null) {
-                            for (int j = 0; j < dataArray.size(); j++) {
-                                WayPoint wp = new WayPoint();
-                                JSONArray darr = (JSONArray) dataArray.get(j);
-                                if (darr != null && darr.size() >= 10) {
-                                    wp.name = String.valueOf(darr.get(0));
-                                    wp.minX = Short.parseShort(String.valueOf(darr.get(1)));
-                                    wp.minY = Short.parseShort(String.valueOf(darr.get(2)));
-                                    wp.maxX = Short.parseShort(String.valueOf(darr.get(3)));
-                                    wp.maxY = Short.parseShort(String.valueOf(darr.get(4)));
-                                    wp.isEnter = "1".equals(String.valueOf(darr.get(5))) || Boolean.parseBoolean(String.valueOf(darr.get(5)));
-                                    wp.isOffline = "1".equals(String.valueOf(darr.get(6))) || Boolean.parseBoolean(String.valueOf(darr.get(6)));
-                                    wp.goMap = Integer.parseInt(String.valueOf(darr.get(7)));
-                                    wp.goX = Short.parseShort(String.valueOf(darr.get(8)));
-                                    wp.goY = Short.parseShort(String.valueOf(darr.get(9)));
-                                    mapTemplate.wayPoints.add(wp);
-                                } else if (darr != null && darr.size() >= 8) {
-                                    // Fallback định dạng 8 phần tử
-                                    wp.minX = Short.parseShort(String.valueOf(darr.get(0)));
-                                    wp.minY = Short.parseShort(String.valueOf(darr.get(1)));
-                                    wp.maxX = Short.parseShort(String.valueOf(darr.get(2)));
-                                    wp.maxY = Short.parseShort(String.valueOf(darr.get(3)));
-                                    wp.name = String.valueOf(darr.get(4));
-                                    wp.goMap = Integer.parseInt(String.valueOf(darr.get(5)));
-                                    wp.goX = Short.parseShort(String.valueOf(darr.get(6)));
-                                    wp.goY = Short.parseShort(String.valueOf(darr.get(7)));
-                                    mapTemplate.wayPoints.add(wp);
-                                } else {
-                                    Logger.warning("Waypoint data không hợp lệ tại map id=" + mapTemplate.id + ": " + darr);
-                                }
-                            }
-                        }
-                    }
-                }
+                // Waypoints (nguồn duy nhất từ bảng quan hệ map_waypoints)
+                mapTemplate.wayPoints.addAll(mapWaypointsByMap.getOrDefault(mapTemplate.id, List.of()));
 
                 // Mobs (nguồn duy nhất từ bảng quan hệ map_mobs)
                 List<MapMobSpawn> mobRows = mapMobsByMap.getOrDefault(mapTemplate.id, List.of());

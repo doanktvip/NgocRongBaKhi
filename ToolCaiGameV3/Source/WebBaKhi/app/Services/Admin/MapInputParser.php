@@ -26,25 +26,8 @@ class MapInputParser
         if (mb_strlen($eventCodeRaw) > 64) {
             return ['error' => 'Mã sự kiện của map tối đa 64 ký tự.'];
         }
-        // Cổng dịch chuyển: chi tiết map_waypoints + JSON tương thích ngược map_template.waypoints (chỉ is_active = 1)
+        // Cổng dịch chuyển: chi tiết map_waypoints
         $mapWaypoints = self::parseMapWaypoints();
-        $activeWaypoints = [];
-        foreach ($mapWaypoints as $wp) {
-            if ($wp['is_active'] === 1) {
-                $activeWaypoints[] = [
-                    $wp['name'],
-                    $wp['min_x'],
-                    $wp['min_y'],
-                    $wp['max_x'],
-                    $wp['max_y'],
-                    $wp['is_enter'],
-                    $wp['is_offline'],
-                    $wp['go_map'],
-                    $wp['go_x'],
-                    $wp['go_y'],
-                ];
-            }
-        }
         // Quái: chi tiết map_mobs
         $mobs = self::parseMapMobs();
         if (isset($mobs['error'])) {
@@ -59,7 +42,6 @@ class MapInputParser
             'max_player' => $maxPlayer,
             'type' => $type,
             'planet_id' => $planetId,
-            'waypoints' => json_encode($activeWaypoints, JSON_UNESCAPED_UNICODE),
             'genderType' => $genderType,
             'is_active' => $isActive,
             'event_code' => $eventCodeRaw !== '' ? $eventCodeRaw : null,

@@ -67,9 +67,8 @@ $buildUrl = static function (array $overrides = []) use ($baseArgs): string {
             <?php endif; ?>
             <?php foreach ($maps as $m):
                 $mid = (int) $m['id'];
-                $wpArr = json_decode((string) ($m['waypoints'] ?? '[]'), true);
-                $wpActiveCnt = isset($m['wp_active_count']) ? (int) $m['wp_active_count'] : (is_array($wpArr) ? count($wpArr) : 0);
-                $wpTotalCnt = isset($m['wp_total_count']) ? (int) $m['wp_total_count'] : $wpActiveCnt;
+                $wpActiveCnt = (int) ($m['wp_active_count'] ?? 0);
+                $wpTotalCnt = (int) ($m['wp_total_count'] ?? $wpActiveCnt);
                 $mobActiveCnt = (int) ($m['mob_active_count'] ?? 0);
                 $mobTotalCnt = (int) ($m['mob_total_count'] ?? $mobActiveCnt);
                 $npcActiveCnt = (int) ($m['npc_active_count'] ?? 0);
