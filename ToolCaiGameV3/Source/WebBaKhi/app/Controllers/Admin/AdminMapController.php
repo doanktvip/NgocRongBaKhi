@@ -243,7 +243,8 @@ class AdminMapController extends Controller
         }
         Response::file($file, [
             'Content-Type' => 'image/png',
-            'Cache-Control' => 'public, max-age=86400',
+            'Cache-Control' => 'private, max-age=604800, immutable',
+            'X-Robots-Tag' => 'noindex, noimageindex',
         ]);
     }
 

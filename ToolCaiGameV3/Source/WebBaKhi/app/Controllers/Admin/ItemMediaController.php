@@ -46,7 +46,8 @@ class ItemMediaController extends Controller
             if (is_file($filePath)) {
                 Response::file($filePath, [
                     'Content-Type' => 'image/png',
-                    'Cache-Control' => 'public, max-age=86400',
+                    'Cache-Control' => 'private, max-age=604800, immutable',
+                    'X-Robots-Tag' => 'noindex, noimageindex',
                 ]);
                 return;
             }
@@ -236,7 +237,8 @@ class ItemMediaController extends Controller
                 Response::file($filePath, [
                     'Content-Type' => 'image/png',
                     'X-Actual-Zoom' => $z,
-                    'Cache-Control' => 'public, max-age=86400',
+                    'Cache-Control' => 'private, max-age=604800, immutable',
+                    'X-Robots-Tag' => 'noindex, noimageindex',
                 ]);
                 return;
             }
@@ -273,18 +275,20 @@ class ItemMediaController extends Controller
         $size  = (int) (@filesize($file) ?: 0);
         $etag  = '"' . md5($file . '|' . $mtime . '|' . $size) . '"';
 
+        $privateHeaders = [
+            'Cache-Control' => 'private, max-age=604800, immutable',
+            'X-Robots-Tag' => 'noindex, noimageindex',
+            'ETag' => $etag,
+        ];
         if (Request::header('If-None-Match') === $etag) {
-            Response::notModified();
+            Response::notModified($privateHeaders);
             return;
         }
 
-        $maxAge = max(0, (int) config('cache.icon_http_max_age_sec', 86400));
-        Response::file($file, [
+        Response::file($file, array_merge($privateHeaders, [
             'Content-Type' => 'image/png',
-            'Cache-Control' => 'public, max-age=' . $maxAge,
-            'ETag' => $etag,
             'Content-Length' => (string) $size,
-        ]);
+        ]));
     }
 
     public function iconMeta(string $id): void

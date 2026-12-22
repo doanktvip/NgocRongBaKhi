@@ -30,6 +30,7 @@ $flashErr  = \App\Core\Flash::get('error');
     <?php foreach ($styles ?? [] as $css): ?>
         <link rel="stylesheet" href="<?= asset($css) ?>">
     <?php endforeach; ?>
+    <?= \App\Services\InlineIconSheet::renderStyleTag() ?>
 </head>
 <body>
     <?php \App\Core\View::partial('layouts/header', get_defined_vars()); ?>

@@ -478,7 +478,8 @@
     width: 40px;
     height: 40px;
     object-fit: contain;
-    background: var(--bg);
+    background-color: var(--bg);
+    background-origin: content-box;
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 4px;

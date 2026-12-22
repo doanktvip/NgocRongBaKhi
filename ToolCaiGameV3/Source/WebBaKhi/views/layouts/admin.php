@@ -12,6 +12,7 @@
     <?php foreach ($styles ?? [] as $css): ?>
         <link rel="stylesheet" href="<?= asset($css) ?>">
     <?php endforeach; ?>
+    <?= \App\Services\InlineIconSheet::renderStyleTag() ?>
 </head>
 <body class="admin-body">
 <?php

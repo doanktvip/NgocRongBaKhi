@@ -52,7 +52,6 @@ Router::get('/giftcode', [GiftcodeController::class, 'index']);
 // Cẩm nang Hướng dẫn công khai
 Router::get('/guide', [GuideController::class, 'index']);
 Router::get('/guide/search', [GuideController::class, 'search'], [RateLimitMiddleware::forumSearch()]);
-Router::get('/guide/icon/{id}', [GuideController::class, 'icon']);
 Router::get('/guide/{slug}', [GuideController::class, 'show']);
 
 // Xác thực tài khoản
@@ -80,7 +79,6 @@ Router::get('/pin-reset/cancel', [PinController::class, 'showCancelPinResetEmail
 Router::post('/pin-reset/cancel', [PinController::class, 'processCancelPinResetEmail'], [RateLimitMiddleware::sensitive()]);
 Router::get('/reset-password', [PasswordResetController::class, 'showResetPassword']);
 Router::post('/reset-password', [PasswordResetController::class, 'resetPassword'], [RateLimitMiddleware::sensitive()]);
-Router::get('/giftcode/icon/{id}', [GiftcodeController::class, 'icon']);
 Router::post('/logout', [AuthController::class, 'logout'], [AuthMiddleware::class]);
 
 // Webhook thanh toán SePay (đã miễn CSRF qua CsrfMiddleware, xác thực bằng Authorization: Apikey)

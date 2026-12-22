@@ -208,7 +208,7 @@ $defaultExpired  = date('Y-m-d\TH:i', strtotime('+30 days'));
                                 ?>
                                 <div class="gc-preview-chip">
                                     <?php if ($rIcon > 0): ?>
-                                        <img src="<?= e(url("/admin/items/icon/x2/{$rIcon}")) ?>" alt="#<?= $rid ?>">
+                                        <?= \App\Services\InlineIconSheet::render($rIcon, "#{$rid}", 24) ?>
                                     <?php endif; ?>
                                     <span><strong><?= e($rName) ?></strong> <span class="text-muted">(#<?= $rid ?>)</span> &times;<?= number_format($qty) ?></span>
                                     <?php if (!empty($opts)): ?>

@@ -1,6 +1,5 @@
 <?php
 $partBase = url('/admin/items/part-preview');
-$iconBase = url('/admin/items/icon/x2/');
 $activeScope = (string) ($scope ?? 'active');
 $activeRenderType = (string) ($renderType ?? 'all');
 $counts = is_array($scopeCounts ?? null) ? $scopeCounts : ['active' => 0, 'event' => 0, 'personal' => 0, 'unused' => 0, 'all' => 0];
@@ -152,7 +151,7 @@ $returnQuery     = $currentListUrl !== '/admin/npcs' ? '?return_url=' . rawurlen
                     </td>
                     <td class="u-text-center">
                         <?php if ((int) $n['avatar'] > 0): ?>
-                            <img src="<?= e($iconBase . (int) $n['avatar']) ?>" alt="<?= e((string) $n['name']) ?>" width="28" height="28" class="pixel-icon">
+                            <?= \App\Services\InlineIconSheet::render((int) $n['avatar'], (string) $n['name'], 28) ?>
                             <div style="font-size:.75em;opacity:.7;">#<?= (int) $n['avatar'] ?></div>
                         <?php else: ?>
                             <span style="opacity:.4;">—</span>

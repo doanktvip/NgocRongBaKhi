@@ -468,7 +468,7 @@ $iconBase = url('/admin/items/icon/x2/');
                             <td><?= e((string) $d['group_code']) ?></td>
                             <td class="u-nowrap">
                                 <?php if (!empty($d['item_icon_id'])): ?>
-                                    <img src="<?= e($iconBase . (int) $d['item_icon_id']) ?>" class="pixel-icon--sm" alt="">
+                                    <?= \App\Services\InlineIconSheet::render((int) $d['item_icon_id'], (string) ($d['item_name'] ?? ''), 22, 'pixel-icon--sm') ?>
                                 <?php endif; ?>
                                 #<?= (int) $d['item_id'] ?> <?= e((string) ($d['item_name'] ?? '')) ?>
                             </td>
@@ -582,7 +582,7 @@ $iconBase = url('/admin/items/icon/x2/');
                             <td><?= e((string) $d['group_code']) ?></td>
                             <td class="u-nowrap">
                                 <?php if (!empty($d['item_icon_id'])): ?>
-                                    <img src="<?= e($iconBase . (int) $d['item_icon_id']) ?>" class="pixel-icon--sm" alt="">
+                                    <?= \App\Services\InlineIconSheet::render((int) $d['item_icon_id'], (string) ($d['item_name'] ?? ''), 22, 'pixel-icon--sm') ?>
                                 <?php endif; ?>
                                 #<?= (int) $d['item_id'] ?> <?= e((string) ($d['item_name'] ?? '')) ?>
                             </td>

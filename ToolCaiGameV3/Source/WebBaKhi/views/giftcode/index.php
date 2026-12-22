@@ -57,9 +57,12 @@
                                         <li class="giftcode-reward">
                                             <div class="giftcode-reward__main">
                                                 <?php if ($iconId > 0): ?>
-                                                    <div class="giftcode-reward__icon">
-                                                        <img src="<?= e(url("/giftcode/icon/{$iconId}")) ?>" alt="<?= e((string) $rw['name']) ?>" loading="lazy" data-hide-parent-on-error="1">
-                                                    </div>
+                                                    <?php $iconHtml = \App\Services\InlineIconSheet::render($iconId, (string) $rw['name'], 32); ?>
+                                                    <?php if ($iconHtml !== ''): ?>
+                                                        <div class="giftcode-reward__icon">
+                                                            <?= $iconHtml ?>
+                                                        </div>
+                                                    <?php endif; ?>
                                                 <?php endif; ?>
                                                 <div class="giftcode-reward__body">
                                                     <div class="giftcode-reward__title">

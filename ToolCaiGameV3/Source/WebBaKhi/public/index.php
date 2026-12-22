@@ -96,23 +96,18 @@ if (!headers_sent()) {
 // 5. Thiết lập múi giờ chuẩn
 date_default_timezone_set((string) env('APP_TIMEZONE', config('app.timezone', 'Asia/Ho_Chi_Minh')));
 
-// 6. Khởi tạo Error Handler & Request sớm để tránh mở Session trên route tĩnh/icon
+// 6. Khởi tạo Error Handler & Request sớm
 \App\Core\ErrorHandler::register();
 $request = new \App\Core\Request();
-$reqPath = $request->path();
 
-// Chỉ bỏ qua Session & Auto-Login cho endpoint phục vụ ảnh tĩnh (giftcode icon)
-$isStatelessAsset = str_starts_with($reqPath, '/giftcode/icon/');
-if (!$isStatelessAsset) {
-    $hasSessionCookie = !empty($_COOKIE[session_name()]);
-    $hasRememberCookie = !empty($_COOKIE['remember_token']);
+$hasSessionCookie = !empty($_COOKIE[session_name()]);
+$hasRememberCookie = !empty($_COOKIE['remember_token']);
 
-    // Chỉ mở session sẵn khi trình duyệt đã có cookie hoặc cần xử lý ghi/auth
-    if ($hasSessionCookie || $hasRememberCookie || $request->method() !== 'GET') {
-        \App\Core\Session::start();
-        if (!$hasSessionCookie || $hasRememberCookie) {
-            \App\Services\AuthService::attemptAutoLogin();
-        }
+// Chỉ mở session sẵn khi trình duyệt đã có cookie hoặc cần xử lý ghi/auth
+if ($hasSessionCookie || $hasRememberCookie || $request->method() !== 'GET') {
+    \App\Core\Session::start();
+    if (!$hasSessionCookie || $hasRememberCookie) {
+        \App\Services\AuthService::attemptAutoLogin();
     }
 }
 

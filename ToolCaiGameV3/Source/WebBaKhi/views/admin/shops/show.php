@@ -132,7 +132,7 @@ $shopId     = (int) $shop['id'];
                         <td>
                             <div style="display:flex;align-items:center;gap:8px;">
                                 <?php if (!empty($it['item_icon_id'])): ?>
-                                    <img src="<?= e($iconBase . (int) $it['item_icon_id']) ?>" alt="" width="28" height="28" class="pixel-icon">
+                                    <?= \App\Services\InlineIconSheet::render((int) $it['item_icon_id'], (string) ($it['item_name'] ?? 'Item'), 28) ?>
                                 <?php endif; ?>
                                 <div><strong>#<?= (int) $it['temp_id'] ?></strong> <?= e((string) ($it['item_name'] ?? 'Item')) ?></div>
                             </div>
@@ -142,7 +142,7 @@ $shopId     = (int) $shop['id'];
                             <strong><?= number_format((int) $it['cost']) ?></strong>
                             <span class="u-muted">(type <?= (int) $it['type_sell'] ?>)</span>
                             <?php if ((int) $it['icon_spec'] > 0): ?>
-                                <img src="<?= e($iconBase . (int) $it['icon_spec']) ?>" alt="" width="16" height="16" style="vertical-align:middle;image-rendering:pixelated;">
+                                <?= \App\Services\InlineIconSheet::render((int) $it['icon_spec'], 'Biểu tượng tiền', 16) ?>
                             <?php endif; ?>
                         </td>
                         <td style="font-size:.8em;"><code><?= e((string) ($it['options_json'] ?? '[]')) ?></code></td>

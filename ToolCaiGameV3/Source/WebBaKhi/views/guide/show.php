@@ -14,7 +14,7 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
     if ($isGroup) {
         $html .= '<span class="badge guide-item-chip__badge">Nhóm</span>';
     } elseif ($iconId > 0) {
-        $html .= '<img src="' . e(url('/guide/icon/' . $iconId)) . '" alt="' . $safeName . '" width="22" height="22" class="guide-mat-icon" loading="lazy">';
+        $html .= \App\Services\InlineIconSheet::render($iconId, $name, 22, 'guide-mat-icon');
     }
     $html .= '<span class="guide-item-chip__name">' . $safeName . '</span>';
     if ($qty !== null && $qty > 0) {
@@ -145,7 +145,7 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                     <?php if (empty($m['group'])): ?>
                                                         <div class="guide-cost-pill guide-cost-pill--mat">
                                                             <?php if (!empty($m['icon_id'])): ?>
-                                                                <img src="<?= e(url('/guide/icon/' . (int) $m['icon_id'])) ?>" alt="<?= e((string) ($m['item_name'] ?? '')) ?>" width="20" height="20" class="guide-mat-icon">
+                                                                <?= \App\Services\InlineIconSheet::render((int) $m['icon_id'], (string) ($m['item_name'] ?? ''), 20, 'guide-mat-icon') ?>
                                                             <?php endif; ?>
                                                             <span><strong><?= e((string) ($m['item_name'] ?? '')) ?></strong> <span class="tabular">&times;<?= $fmtNum((int) ($m['qty'] ?? 0)) ?></span></span>
                                                             <?php if ((int) ($m['fail_qty'] ?? 0) > 0): ?>
@@ -167,7 +167,7 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                     <div class="guide-pair-side guide-pair-side--from">
                                                         <?php if ($src !== null): ?>
                                                             <?php if (!empty($src['icon_id'])): ?>
-                                                                <img src="<?= e(url('/guide/icon/' . (int) $src['icon_id'])) ?>" alt="<?= e((string) $src['name']) ?>" width="34" height="34" class="guide-mat-icon">
+                                                                <?= \App\Services\InlineIconSheet::render((int) $src['icon_id'], (string) $src['name'], 34, 'guide-mat-icon') ?>
                                                             <?php endif; ?>
                                                             <div class="guide-pair-info">
                                                                 <strong><?= e((string) $src['name']) ?></strong>
@@ -182,7 +182,7 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
 
                                                     <div class="guide-pair-side guide-pair-side--to">
                                                         <?php if (!empty($res['icon_id'])): ?>
-                                                            <img src="<?= e(url('/guide/icon/' . (int) $res['icon_id'])) ?>" alt="<?= e((string) ($res['item_name'] ?? '')) ?>" width="34" height="34" class="guide-mat-icon">
+                                                            <?= \App\Services\InlineIconSheet::render((int) $res['icon_id'], (string) ($res['item_name'] ?? ''), 34, 'guide-mat-icon') ?>
                                                         <?php endif; ?>
                                                         <div class="guide-pair-info">
                                                             <strong><?= e((string) ($res['item_name'] ?? ('Item #' . (int) ($res['item_id'] ?? 0)))) ?></strong>
@@ -218,7 +218,7 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                 <?php foreach ($t['materials'] ?? [] as $m): ?>
                                                     <li class="guide-mat-item">
                                                         <?php if (!empty($m['icon_id'])): ?>
-                                                            <img src="<?= e(url('/guide/icon/' . (int) $m['icon_id'])) ?>" alt="<?= e((string) ($m['item_name'] ?? '')) ?>" width="32" height="32" class="guide-mat-icon" data-hide-parent-on-error="1">
+                                                            <?= \App\Services\InlineIconSheet::render((int) $m['icon_id'], (string) ($m['item_name'] ?? ''), 32, 'guide-mat-icon') ?>
                                                         <?php endif; ?>
                                                         <div class="guide-mat-info">
                                                             <strong><?= e((string) ($m['item_name'] ?? ('Item #' . (int) ($m['item_id'] ?? 0)))) ?></strong>
@@ -256,7 +256,7 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                 <div class="guide-result-card">
                                                     <div class="guide-result-box">
                                                         <?php if (!empty($res['icon_id'])): ?>
-                                                            <img src="<?= e(url('/guide/icon/' . (int) $res['icon_id'])) ?>" alt="<?= e((string) ($res['item_name'] ?? '')) ?>" width="34" height="34" class="guide-mat-icon">
+                                                            <?= \App\Services\InlineIconSheet::render((int) $res['icon_id'], (string) ($res['item_name'] ?? ''), 34, 'guide-mat-icon') ?>
                                                         <?php endif; ?>
                                                         <div>
                                                             <span class="guide-result-label">
@@ -448,7 +448,7 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                                     <div class="guide-fail-warn">
                                                                         <span><?= e($fpNote !== '' ? $fpNote : ('Rớt xuống +' . $downgradeTo . ' nếu không dùng Đá bảo vệ')) ?></span>
                                                                         <?php if ($tierProtectMeta !== null && (int) $tierProtectMeta['icon_id'] > 0): ?>
-                                                                            <img src="<?= e(url('/guide/icon/' . (int) $tierProtectMeta['icon_id'])) ?>" alt="<?= e((string) $tierProtectMeta['name']) ?>" title="<?= e((string) $tierProtectMeta['name']) ?>" width="18" height="18" class="guide-mat-icon" loading="lazy">
+                                                                            <?= \App\Services\InlineIconSheet::render((int) $tierProtectMeta['icon_id'], (string) $tierProtectMeta['name'], 18, 'guide-mat-icon', 'x2', true, (string) $tierProtectMeta['name']) ?>
                                                                         <?php endif; ?>
                                                                     </div>
                                                                 <?php elseif ($fpNote !== ''): ?>
@@ -530,7 +530,7 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                         <?php foreach ($tab['items'] ?? [] as $si): ?>
                                             <li class="guide-mat-item">
                                                 <?php if (!empty($si['icon_id'])): ?>
-                                                    <img src="<?= e(url('/guide/icon/' . (int) $si['icon_id'])) ?>" alt="<?= e((string) ($si['item_name'] ?? '')) ?>" width="28" height="28" class="guide-mat-icon">
+                                                    <?= \App\Services\InlineIconSheet::render((int) $si['icon_id'], (string) ($si['item_name'] ?? ''), 28, 'guide-mat-icon') ?>
                                                 <?php endif; ?>
                                                 <div class="guide-mat-info">
                                                     <strong><?= e((string) $si['item_name']) ?></strong>
@@ -555,7 +555,7 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                 <?php foreach ($sec['items'] ?? [] as $m): ?>
                                     <li class="guide-mat-item">
                                         <?php if (!empty($m['icon_id'])): ?>
-                                            <img src="<?= e(url('/guide/icon/' . (int) $m['icon_id'])) ?>" alt="<?= e((string) ($m['item_name'] ?? '')) ?>" width="32" height="32" class="guide-mat-icon">
+                                            <?= \App\Services\InlineIconSheet::render((int) $m['icon_id'], (string) ($m['item_name'] ?? ''), 32, 'guide-mat-icon') ?>
                                         <?php endif; ?>
                                         <div class="guide-mat-info">
                                             <strong><?= e((string) ($m['item_name'] ?? ('Item #' . (int) ($m['item_id'] ?? 0)))) ?></strong>
@@ -611,8 +611,13 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                             <span class="guide-table-cell-item">
                                                                 <?php foreach ($segments as $seg): ?>
                                                                     <?php if (($seg['type'] ?? '') === 'item'): ?>
-                                                                        <?php if ((int) ($seg['icon_id'] ?? 0) > 0): ?>
-                                                                            <img src="<?= e(url('/guide/icon/' . (int) $seg['icon_id'])) ?>" alt="<?= e((string) $seg['name']) ?>" title="<?= e((string) $seg['name']) ?>" width="24" height="24" class="guide-mat-icon" loading="lazy">
+                                                                        <?php
+                                                                        $segIconHtml = (int) ($seg['icon_id'] ?? 0) > 0
+                                                                            ? \App\Services\InlineIconSheet::render((int) $seg['icon_id'], (string) $seg['name'], 24, 'guide-mat-icon', 'x2', true, (string) $seg['name'])
+                                                                            : '';
+                                                                        ?>
+                                                                        <?php if ($segIconHtml !== ''): ?>
+                                                                            <?= $segIconHtml ?>
                                                                         <?php else: ?>
                                                                             <span class="badge"><?= e((string) $seg['name']) ?></span>
                                                                         <?php endif; ?>
@@ -623,10 +628,15 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                                 <?php endforeach; ?>
                                                             </span>
                                                         <?php elseif (is_array($cell) && (int) ($cell['icon_id'] ?? 0) > 0): ?>
-                                                            <span class="guide-table-cell-item">
-                                                                <img src="<?= e(url('/guide/icon/' . (int) $cell['icon_id'])) ?>" alt="<?= e((string) ($cell['item_name'] ?: $cell['text'])) ?>" width="24" height="24" class="guide-mat-icon" loading="lazy">
-                                                                <span><?= e((string) ($cell['text'] ?? '')) ?></span>
-                                                            </span>
+                                                            <?php $cellIconHtml = \App\Services\InlineIconSheet::render((int) $cell['icon_id'], (string) ($cell['item_name'] ?: $cell['text']), 24, 'guide-mat-icon'); ?>
+                                                            <?php if ($cellIconHtml !== ''): ?>
+                                                                <span class="guide-table-cell-item">
+                                                                    <?= $cellIconHtml ?>
+                                                                    <span><?= e((string) ($cell['text'] ?? '')) ?></span>
+                                                                </span>
+                                                            <?php else: ?>
+                                                                <?= e((string) ($cell['text'] ?? '')) ?>
+                                                            <?php endif; ?>
                                                         <?php else: ?>
                                                             <?= e((string) (is_array($cell) ? ($cell['text'] ?? '') : $cell)) ?>
                                                         <?php endif; ?>
@@ -653,7 +663,7 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                     <?php foreach ($sec['drops'] as $d): ?>
                                         <li class="guide-mat-item">
                                             <?php if (!empty($d['icon_id'])): ?>
-                                                <img src="<?= e(url('/guide/icon/' . (int) $d['icon_id'])) ?>" alt="<?= e((string) ($d['item_name'] ?? '')) ?>" width="28" height="28" class="guide-mat-icon">
+                                                <?= \App\Services\InlineIconSheet::render((int) $d['icon_id'], (string) ($d['item_name'] ?? ''), 28, 'guide-mat-icon') ?>
                                             <?php endif; ?>
                                             <div class="guide-mat-info">
                                                 <strong><?= e((string) $d['item_name']) ?></strong>
@@ -675,7 +685,7 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                     <?php foreach ($sec['drops'] as $d): ?>
                                         <li class="guide-mat-item">
                                             <?php if (!empty($d['icon_id'])): ?>
-                                                <img src="<?= e(url('/guide/icon/' . (int) $d['icon_id'])) ?>" alt="<?= e((string) ($d['item_name'] ?? '')) ?>" width="28" height="28" class="guide-mat-icon">
+                                                <?= \App\Services\InlineIconSheet::render((int) $d['icon_id'], (string) ($d['item_name'] ?? ''), 28, 'guide-mat-icon') ?>
                                             <?php endif; ?>
                                             <div class="guide-mat-info">
                                                 <strong><?= e((string) $d['item_name']) ?></strong>

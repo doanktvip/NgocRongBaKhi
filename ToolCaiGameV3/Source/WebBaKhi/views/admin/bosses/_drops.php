@@ -32,7 +32,7 @@
                             <td>
                                 <div style="display:flex;align-items:center;gap:8px;">
                                     <?php if (!empty($d['item_icon_id'])): ?>
-                                        <img src="<?= e($iconBase . (int) $d['item_icon_id']) ?>" alt="" width="28" height="28" class="pixel-icon">
+                                        <?= \App\Services\InlineIconSheet::render((int) $d['item_icon_id'], (string) ($d['item_name'] ?? 'Item'), 28) ?>
                                     <?php endif; ?>
                                     <div>
                                         <div><strong>#<?= (int) $d['item_id'] ?></strong> <?= e($d['item_name'] ?? 'Item') ?></div>
@@ -198,7 +198,7 @@
                                         <td>
                                             <div style="display:flex;align-items:center;gap:8px;">
                                                 <?php if (!empty($qd['item_icon_id'])): ?>
-                                                    <img src="<?= e($iconBase . (int) $qd['item_icon_id']) ?>" alt="" width="24" height="24" class="pixel-icon">
+                                                    <?= \App\Services\InlineIconSheet::render((int) $qd['item_icon_id'], (string) ($qd['item_name'] ?: 'Item'), 24) ?>
                                                 <?php endif; ?>
                                                 <span><strong>#<?= (int) $qd['item_id'] ?></strong> <?= e($qd['item_name'] ?: 'Item') ?></span>
                                             </div>

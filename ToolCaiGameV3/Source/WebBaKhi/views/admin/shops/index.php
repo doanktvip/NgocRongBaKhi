@@ -1,5 +1,4 @@
 <?php
-$iconBase = url('/admin/items/icon/x2/');
 $baseArgs = array_filter([
     'q'        => $keyword !== '' ? $keyword : null,
     'npc_id'   => $npcId !== null ? (int) $npcId : null,
@@ -94,7 +93,7 @@ $buildUrl = static function (array $overrides = []) use ($baseArgs): string {
                     <td>
                         <div style="display:flex;align-items:center;gap:8px;">
                             <?php if (!empty($s['npc_avatar'])): ?>
-                                <img src="<?= e($iconBase . (int) $s['npc_avatar']) ?>" alt="" width="24" height="24" class="pixel-icon">
+                                <?= \App\Services\InlineIconSheet::render((int) $s['npc_avatar'], (string) ($s['npc_name'] ?? ''), 24) ?>
                             <?php endif; ?>
                             <a href="<?= e(url('/admin/npcs/' . (int) $s['npc_id'] . '/edit')) ?>">#<?= (int) $s['npc_id'] ?> <?= e((string) ($s['npc_name'] ?? '')) ?></a>
                         </div>
