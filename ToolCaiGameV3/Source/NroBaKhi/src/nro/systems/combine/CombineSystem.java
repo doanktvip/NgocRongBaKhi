@@ -29,12 +29,15 @@ public class CombineSystem {
     public static final String RECIPE_TAY_SAO = "tay_sao_trang_bi";
     public static final String RECIPE_NANG_CAP_VAT_PHAM = "nang_cap_vat_pham";
     public static final String RECIPE_GIAI_PHONG_HOA_DA = "giai_phong_hoa_da";
+    public static final String RECIPE_NHAP_NGOC_RONG = "nhap_ngoc_rong";
 
     public static final int ITEM_HEMATITE = 1423;
     public static final int ITEM_DUI_DUC = 1438;
     public static final int ITEM_DA_MAI = 1439;
     public static final int ITEM_BINH_NUOC_PHEP = 226;
     public static final int ITEM_DA_BAO_VE = 987;
+    public static final int ITEM_NGOC_RONG_SIEU_CAP = 1015;
+    public static final int ITEM_LO_NUOC_PHEP = 1029;
 
     public static final int OPTION_SAO_DA_EP = 102;
     public static final int OPTION_LO_SAO_PHA_LE = 107;

@@ -77,8 +77,6 @@ class GuideController extends Controller
         $rawSections = is_array($rawSections) ? $rawSections : [];
         $sections    = GuideService::hydrateSections($rawSections);
 
-        $related = GuideRepository::getRelatedGuides((int) $guide['category_id'], (int) $guide['id'], 4);
-
         $this->view('guide/show', [
             'title'       => (string) $guide['title'] . ' — Cẩm nang',
             'description' => (string) ($guide['summary'] ?? ''),
@@ -86,7 +84,6 @@ class GuideController extends Controller
             'scripts'     => ['js/pages/guide.js'],
             'guide'       => $guide,
             'sections'    => $sections,
-            'related'     => $related,
         ]);
     }
 }

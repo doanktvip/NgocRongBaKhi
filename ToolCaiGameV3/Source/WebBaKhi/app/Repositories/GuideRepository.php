@@ -145,30 +145,6 @@ class GuideRepository
         }
     }
 
-    /** @return array<int, array<string, mixed>> */
-    public static function getRelatedGuides(int $categoryId, int $excludeId, int $limit = 4): array
-    {
-        try {
-            $pdo = Database::getInstance();
-            $stmt = $pdo->prepare(
-                "SELECT id, slug, title, summary
-                 FROM guides
-                 WHERE category_id = ? AND id <> ? AND status = 'published' AND is_active = 1
-                 ORDER BY is_pinned DESC, sort_order ASC, id DESC
-                 LIMIT ?"
-            );
-            $stmt->bindValue(1, $categoryId, PDO::PARAM_INT);
-            $stmt->bindValue(2, $excludeId, PDO::PARAM_INT);
-            $stmt->bindValue(3, $limit, PDO::PARAM_INT);
-            $stmt->execute();
-
-            return $stmt->fetchAll() ?: [];
-        } catch (Throwable $e) {
-            Logger::warning('GuideRepository::getRelatedGuides error: ' . $e->getMessage());
-            return [];
-        }
-    }
-
     /**
      * Allowlist icon vật phẩm xuất hiện trong combine_recipe_tiers và guides công khai.
      *

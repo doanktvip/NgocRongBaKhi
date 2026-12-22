@@ -427,9 +427,15 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                             </div>
                                                         </td>
                                                         <td class="tabular guide-tier-cost">
-                                                            <?php if ((int) ($t['gold_cost'] ?? 0) > 0): ?><div>Vàng: <?= $fmtNum((int) $t['gold_cost']) ?></div><?php endif; ?>
-                                                            <?php if ((int) ($t['gem_cost'] ?? 0) > 0): ?><div>Ngọc: <?= $fmtNum((int) $t['gem_cost']) ?></div><?php endif; ?>
-                                                            <?php if ((int) ($t['ruby_cost'] ?? 0) > 0): ?><div>Hồng ngọc: <?= $fmtNum((int) $t['ruby_cost']) ?></div><?php endif; ?>
+                                                            <?php
+                                                            $tGold = (int) ($t['gold_cost'] ?? 0);
+                                                            $tGem  = (int) ($t['gem_cost'] ?? 0);
+                                                            $tRuby = (int) ($t['ruby_cost'] ?? 0);
+                                                            ?>
+                                                            <?php if ($tGold > 0): ?><div>Vàng: <?= $fmtNum($tGold) ?></div><?php endif; ?>
+                                                            <?php if ($tGem > 0): ?><div>Ngọc: <?= $fmtNum($tGem) ?></div><?php endif; ?>
+                                                            <?php if ($tRuby > 0): ?><div>Hồng ngọc: <?= $fmtNum($tRuby) ?></div><?php endif; ?>
+                                                            <?php if ($tGold <= 0 && $tGem <= 0 && $tRuby <= 0): ?><span class="u-muted">Miễn phí</span><?php endif; ?>
                                                         </td>
                                                         <td class="tabular"><span class="badge badge--orange"><?= e($fmtRate($t['success_rate'] ?? 100)) ?></span></td>
                                                         <?php if ($hasFailCol): ?>
@@ -670,19 +676,5 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                 <?php endforeach; ?>
             </div>
         </article>
-
-        <?php if (!empty($related)): ?>
-            <section class="guide-related">
-                <h2 class="guide-related__title">Bài viết liên quan</h2>
-                <div class="guide-grid">
-                    <?php foreach ($related as $rg): ?>
-                        <a href="<?= e(url('/guide/' . rawurlencode((string) $rg['slug']))) ?>" class="guide-card">
-                            <h3 class="guide-card__title"><?= e((string) $rg['title']) ?></h3>
-                            <p class="guide-card__summary"><?= e((string) $rg['summary']) ?></p>
-                        </a>
-                    <?php endforeach; ?>
-                </div>
-            </section>
-        <?php endif; ?>
     </div>
 </section>

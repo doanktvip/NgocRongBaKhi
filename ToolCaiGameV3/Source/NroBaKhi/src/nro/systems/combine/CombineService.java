@@ -431,7 +431,7 @@ public class CombineService {
             case CHUYEN_HOA_TRANG_BI_VANG:
                 return "Vào hành trang\nChọn trang bị gốc\n(Áo,quần,găng,giày hoặc rada)\ntừ cấp[+4] trở lên\nChọn tiếp trang bị mới\nchưa nâng cấp cần nhập thể\nsau đó chọn 'Nâng cấp'";
             case NHAP_NGOC_RONG:
-                return "Vào hành trang\nChọn 7 viên ngọc cùng sao\nSau đó chọn 'Làm phép'";
+                return "Vào hành trang\nChọn 7 viên Ngọc Rồng (2 đến 7 sao)\nhoặc 7 viên 1 sao và 1 Lọ nước phép\nSau đó chọn 'Làm phép'";
             case NANG_CAP_VAT_PHAM:
                 return "vào hành trang\nChọn trang bị\n(Áo, quần, găng, giày hoặc rađa)\nChọn loại đá để nâng cấp\n"
                         + "Sau đó chọn 'Nâng cấp'";
