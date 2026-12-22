@@ -6,6 +6,7 @@ namespace App\Services;
 
 class ContentFilter
 {
+    /** @var array<int, string>|null */
     private static ?array $wordList = null;
 
     /**

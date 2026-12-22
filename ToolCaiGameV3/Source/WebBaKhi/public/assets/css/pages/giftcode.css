@@ -131,7 +131,8 @@
     overflow: hidden;
 }
 
-.giftcode-reward__icon img {
+.giftcode-reward__icon img,
+.giftcode-reward__icon .gi-sprite {
     max-width: 32px;
     max-height: 32px;
     object-fit: contain;

@@ -16,6 +16,7 @@ class ForumImageService
     /**
      * Xác thực, re-encode qua GD và lưu ảnh upload cho diễn đàn.
      *
+     * @param array<string, mixed>|null $file
      * @return array{ok: bool, url?: string, error?: string, status?: int}
      */
     public static function store(?array $file): array

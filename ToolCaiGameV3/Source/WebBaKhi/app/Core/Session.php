@@ -7,6 +7,12 @@ namespace App\Core;
 class Session
 {
     private const LIFETIME = 7200; // 2 giờ (phiên thường khi không tick Ghi nhớ)
+    private static bool $started = false;
+
+    public static function wasStarted(): bool
+    {
+        return self::$started;
+    }
 
     public static function start(): void
     {
@@ -35,6 +41,10 @@ class Session
 
             @session_start();
         }
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            self::$started = true;
+        }
     }
 
     public static function set(string $key, mixed $value): void
@@ -45,13 +55,17 @@ class Session
 
     public static function get(string $key, mixed $default = null): mixed
     {
-        self::start();
+        if (!self::$started && session_status() !== PHP_SESSION_ACTIVE) {
+            self::start();
+        }
         return $_SESSION[$key] ?? $default;
     }
 
     public static function has(string $key): bool
     {
-        self::start();
+        if (!self::$started && session_status() !== PHP_SESSION_ACTIVE) {
+            self::start();
+        }
         return isset($_SESSION[$key]);
     }
 
@@ -87,6 +101,7 @@ class Session
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_destroy();
         }
+        self::$started = false;
     }
 
     public static function close(): void
@@ -98,6 +113,23 @@ class Session
 
     public static function releaseLock(): void
     {
+        self::close();
+    }
+
+    /**
+     * Nhả khóa session trên các route GET chỉ đọc nếu không còn flash message chờ xóa.
+     */
+    public static function releaseLockIfReadOnly(): void
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            return;
+        }
+        if (!empty($_SESSION['_flash_messages'])) {
+            return;
+        }
+        if (!empty($_SESSION['user']) && empty($_SESSION['_csrf_token'])) {
+            Csrf::token();
+        }
         self::close();
     }
 }

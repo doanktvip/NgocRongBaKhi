@@ -12,6 +12,7 @@ use App\Repositories\AccountRepository;
 
 class PinService
 {
+    /** @param array<string, mixed> $account */
     public static function isUnlocked(array $account): bool
     {
         if (empty($account['pin'])) {
@@ -24,6 +25,7 @@ class PinService
     }
 
     /**
+     * @param array<string, mixed> $account
      * @return array{ok: bool, error?: string}
      */
     public static function updatePin(
@@ -75,6 +77,7 @@ class PinService
     }
 
     /**
+     * @param array<string, mixed> $account
      * @return array{ok: bool, error?: string}
      */
     public static function unlock(array $account, string $pin): array
@@ -103,6 +106,7 @@ class PinService
     }
 
     /**
+     * @param array<string, mixed> $account
      * @return array{ok: bool, error?: string}
      */
     public static function lock(array $account): array
@@ -128,6 +132,7 @@ class PinService
     }
 
     /**
+     * @param array<string, mixed> $account
      * @return array{ok: bool, error?: string}
      */
     public static function requestReset(array $account): array
@@ -281,6 +286,7 @@ class PinService
     }
 
     /**
+     * @param array<string, mixed> $account
      * @return array{ok: bool, error?: string}
      */
     public static function cancelResetByPin(array $account, string $pin): array

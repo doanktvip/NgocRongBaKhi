@@ -8,6 +8,7 @@ use App\Core\Controller;
 use App\Core\Database;
 use App\Core\Paginator;
 use App\Core\Request;
+use App\Core\Session;
 use App\Repositories\RankingRepository;
 
 class RankingController extends Controller
@@ -21,6 +22,7 @@ class RankingController extends Controller
 
     public function index(): void
     {
+        Session::releaseLockIfReadOnly();
         $tab = (string) Request::query('tab', 'power');
         if (!array_key_exists($tab, self::TABS)) {
             $tab = 'power';

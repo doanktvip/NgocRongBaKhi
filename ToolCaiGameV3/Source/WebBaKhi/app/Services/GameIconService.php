@@ -53,6 +53,7 @@ class GameIconService
         return is_file($path) ? $path : null;
     }
 
+    /** @return array<int, array{zoom: string, exists: bool, width: int, height: int, size_bytes: int, size_label: string, url: string}> */
     public static function inspectAllZooms(int $iconId): array
     {
         $result = [];
@@ -77,8 +78,8 @@ class GameIconService
             $result[] = [
                 'zoom'       => $zoom,
                 'exists'     => true,
-                'width'      => is_array($info) ? (int) ($info[0] ?? 0) : 0,
-                'height'     => is_array($info) ? (int) ($info[1] ?? 0) : 0,
+                'width'      => is_array($info) ? (int) $info[0] : 0,
+                'height'     => is_array($info) ? (int) $info[1] : 0,
                 'size_bytes' => $bytes,
                 'size_label' => self::formatBytes($bytes),
                 'url'        => url("/admin/items/icon/{$zoom}/{$iconId}"),

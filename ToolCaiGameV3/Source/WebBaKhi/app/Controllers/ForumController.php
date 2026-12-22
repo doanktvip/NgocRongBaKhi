@@ -9,6 +9,7 @@ use App\Core\Controller;
 use App\Core\Flash;
 use App\Core\Paginator;
 use App\Core\Request;
+use App\Core\Session;
 use App\Middlewares\RateLimitMiddleware;
 use App\Repositories\PostRepository;
 use App\Services\AuthService;
@@ -20,6 +21,7 @@ class ForumController extends Controller
 {
     public function index(): void
     {
+        Session::releaseLockIfReadOnly();
         $page = max(1, (int) (Request::query('page', 1)));
         $perPage = max(1, (int) Config::get('forum.per_page', 10));
 
@@ -88,6 +90,7 @@ class ForumController extends Controller
             return;
         }
 
+        Session::releaseLockIfReadOnly();
         $user = auth();
         $hasLiked = $user !== null && PostRepository::hasLiked($postId, (int) $user['id']);
 

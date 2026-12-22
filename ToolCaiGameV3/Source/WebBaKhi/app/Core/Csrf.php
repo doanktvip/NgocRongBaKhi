@@ -10,6 +10,9 @@ class Csrf
 
     public static function token(): string
     {
+        if (Session::wasStarted() && !empty($_SESSION[self::TOKEN_KEY]) && is_string($_SESSION[self::TOKEN_KEY])) {
+            return $_SESSION[self::TOKEN_KEY];
+        }
         Session::start();
         if (empty($_SESSION[self::TOKEN_KEY])) {
             $_SESSION[self::TOKEN_KEY] = bin2hex(random_bytes(32));

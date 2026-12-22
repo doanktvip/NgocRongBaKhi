@@ -14,6 +14,7 @@ use Throwable;
  */
 class RankingTaskMapRepository
 {
+    /** @return array<int, int> */
     public static function getTaskOrderMap(): array
     {
         return (new FileCache())->remember('ranking:task_order_map', 86400, static function (): array {
@@ -45,13 +46,10 @@ class RankingTaskMapRepository
                         $maxRank = $rank;
                     }
 
-                    $explicitNext = $nextById[$tid] ?? null;
-                    if ($explicitNext !== null && $explicitNext < 0) {
-                        $children = [];
-                    } elseif ($tid === 3 && $explicitNext === null) {
+                    if ($tid === 3) {
                         $children = [4, 5, 6];
                     } else {
-                        $children = [$explicitNext !== null ? $explicitNext : ($tid + 1)];
+                        $children = [$tid + 1];
                     }
 
                     foreach ($children as $childId) {

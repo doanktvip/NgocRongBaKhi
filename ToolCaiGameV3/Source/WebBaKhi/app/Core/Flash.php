@@ -26,6 +26,11 @@ class Flash
 
     public static function get(string $type): ?string
     {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            if (empty($_SESSION[self::SESSION_KEY][$type])) {
+                return null;
+            }
+        }
         Session::start();
         if (isset($_SESSION[self::SESSION_KEY][$type])) {
             $msg = $_SESSION[self::SESSION_KEY][$type];
@@ -37,7 +42,6 @@ class Flash
 
     public static function has(string $type): bool
     {
-        Session::start();
         return !empty($_SESSION[self::SESSION_KEY][$type]);
     }
 }

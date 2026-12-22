@@ -6,5 +6,6 @@ parameters:
     paths:
         - app
     bootstrapFiles:
+        - phpstan-bootstrap.php
         - vendor/autoload.php
         - app/Core/helpers.php

@@ -109,6 +109,44 @@ final class FileCacheTest extends TestCase
         }
     }
 
+    public function testCleanupExpiredDeletesExpiredAndOrphanFiles(): void
+    {
+        $oldTs = time() - 7200;
+
+        $expiredData = $this->tempDir . '/exp_key.json';
+        $expiredLock = $expiredData . '.lock';
+        file_put_contents($expiredData, json_encode(['expires_at' => time() - 5, 'value' => 'v']));
+        file_put_contents($expiredLock, '');
+
+        $freshData = $this->tempDir . '/fresh_key.json';
+        $freshLock = $freshData . '.lock';
+        file_put_contents($freshData, json_encode(['expires_at' => time() + 300, 'value' => 'v']));
+        file_put_contents($freshLock, '');
+
+        $orphanLock = $this->tempDir . '/orphan_key.json.lock';
+        file_put_contents($orphanLock, '');
+        touch($orphanLock, $oldTs);
+
+        $orphanTmp = $this->tempDir . '/stale_write.tmp';
+        file_put_contents($orphanTmp, 'partial');
+        touch($orphanTmp, $oldTs);
+
+        $recentTmp = $this->tempDir . '/active_write.tmp';
+        file_put_contents($recentTmp, 'partial');
+
+        $stats = $this->cache->cleanupExpired(5000);
+
+        $this->assertGreaterThanOrEqual(5, $stats['scanned']);
+        $this->assertSame(3, $stats['deleted']);
+        $this->assertFileDoesNotExist($expiredData);
+        $this->assertFileDoesNotExist($expiredLock);
+        $this->assertFileDoesNotExist($orphanLock);
+        $this->assertFileDoesNotExist($orphanTmp);
+        $this->assertFileExists($freshData);
+        $this->assertFileExists($freshLock);
+        $this->assertFileExists($recentTmp);
+    }
+
     private function resetRuntimeCache(): void
     {
         $prop = new ReflectionProperty(FileCache::class, 'runtimeCache');

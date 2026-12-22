@@ -14,7 +14,14 @@ use Throwable;
 class GuideRepository
 {
     public const CACHE_CATEGORIES = 'guides:categories:active';
+    private const CACHE_VERSION_KEY = 'guides:content_version';
     private const CACHE_TTL = 300;
+
+    public static function contentVersion(): int
+    {
+        $ver = (new FileCache())->get(self::CACHE_VERSION_KEY, 1);
+        return is_numeric($ver) ? max(1, (int) $ver) : 1;
+    }
 
     /** @return array<int, array<string, mixed>> */
     public static function getActiveCategories(): array
@@ -148,5 +155,7 @@ class GuideRepository
     {
         $cache = new FileCache();
         $cache->forget(self::CACHE_CATEGORIES);
+        $nextVersion = max(time(), self::contentVersion() + 1);
+        $cache->set(self::CACHE_VERSION_KEY, $nextVersion, 0);
     }
 }

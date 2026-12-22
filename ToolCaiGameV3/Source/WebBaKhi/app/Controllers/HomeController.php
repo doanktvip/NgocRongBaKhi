@@ -8,6 +8,7 @@ use App\Core\Controller;
 use App\Core\Logger;
 use App\Core\Paginator;
 use App\Core\Request;
+use App\Core\Session;
 use App\Core\Settings;
 use App\Repositories\ContentRepository;
 use App\Repositories\PostRepository;
@@ -17,6 +18,7 @@ class HomeController extends Controller
 {
     public function index(): void
     {
+        Session::releaseLockIfReadOnly();
         $page = max(1, (int) Request::query('page', 1));
         $perPage = max(1, (int) config('pagination.home_per_page', 6));
 

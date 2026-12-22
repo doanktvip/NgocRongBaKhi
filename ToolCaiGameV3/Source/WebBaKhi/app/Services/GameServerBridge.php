@@ -13,6 +13,10 @@ class GameServerBridge
 {
     private const CIRCUIT_BREAKER_TTL_SEC = 15;
 
+    /**
+     * @param array<string, mixed> $payload
+     * @return array{synced: bool, message: string, data: array<mixed>}
+     */
     public static function callServer(int $serverId, string $endpoint, array $payload = [], string $method = 'POST'): array
     {
         if (!filter_var(config('game_bridge.enabled', true), FILTER_VALIDATE_BOOLEAN)) {
@@ -38,6 +42,10 @@ class GameServerBridge
         }
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     * @return array{synced: bool, message: string, data: array<mixed>}
+     */
     public static function broadcastAllActiveServers(string $endpoint, array $payload = [], string $method = 'POST'): array
     {
         if (!filter_var(config('game_bridge.enabled', true), FILTER_VALIDATE_BOOLEAN)) {
@@ -80,6 +88,10 @@ class GameServerBridge
         }
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     * @return array{synced: bool, message: string, data: array<mixed>}
+     */
     private static function sendToHost(string $host, int $port, string $endpoint, array $payload, string $method): array
     {
         $secretEnv = (string) config('game_bridge.secret_env', 'ADMIN_API_SECRET');

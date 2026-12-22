@@ -202,25 +202,31 @@ class RankingRepository
     /**
      * Lấy danh sách account_id bị khóa hoặc là Admin để loại khỏi BXH (cache riêng 300s).
      *
-     * @return array<int, true>
+     * @return array<int, bool>
      */
-    /** @return array<int, bool> */
     private static function getBannedAccountMap(): array
     {
-        return self::rememberWithTtl('banned_accounts_map', 300, static function (): array {
-            try {
-                $pdo = Database::getInstance();
-                $stmt = $pdo->query('SELECT id FROM account WHERE ban = 1 OR is_admin = 1');
-                $rows = $stmt ? ($stmt->fetchAll() ?: []) : [];
-                $map = [];
-                foreach ($rows as $r) {
-                    $map[(int) $r['id']] = true;
+        try {
+            $cache = new FileCache();
+            $result = $cache->remember('ranking_banned_accounts_map', 300, static function (): array {
+                try {
+                    $pdo = Database::getInstance();
+                    $stmt = $pdo->query('SELECT id FROM account WHERE ban = 1 OR is_admin = 1');
+                    $rows = $stmt ? ($stmt->fetchAll() ?: []) : [];
+                    $map = [];
+                    foreach ($rows as $r) {
+                        $map[(int) $r['id']] = true;
+                    }
+                    return $map;
+                } catch (Throwable) {
+                    return [];
                 }
-                return $map;
-            } catch (Throwable) {
-                return [];
-            }
-        });
+            });
+            return is_array($result) ? $result : [];
+        } catch (Throwable $e) {
+            Logger::warning('Ranking error: ' . $e->getMessage());
+            return [];
+        }
     }
 
     /**

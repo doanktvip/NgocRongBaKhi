@@ -9,7 +9,7 @@ use PDO;
 
 class AdminTransferRepository
 {
-    /** @return array{items: array<int, array<string, mixed>>, total: int} */
+    /** @return array{items: array<int, array<string, mixed>>, total: int, total_amount: int} */
     public static function paginate(
         int $page,
         int $perPage = 20,

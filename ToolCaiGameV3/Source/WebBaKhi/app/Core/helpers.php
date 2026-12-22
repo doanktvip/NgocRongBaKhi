@@ -101,7 +101,7 @@ if (!function_exists('auth')) {
     {
         // Không tự gọi Session::start() cho request ẩn danh chưa có session cookie
         // (tránh vô hiệu hóa tối ưu bỏ qua session trong public/index.php khi RateLimitMiddleware gọi auth()).
-        if (session_status() !== PHP_SESSION_ACTIVE) {
+        if (session_status() !== PHP_SESSION_ACTIVE && !Session::wasStarted()) {
             return null;
         }
         $user = $_SESSION['user'] ?? null;

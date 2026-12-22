@@ -13,9 +13,9 @@ use Throwable;
 
 class AuthService
 {
+    /** @var array<int, string>|null */
     private static ?array $weakPasswords = null;
     private const REMEMBER_COOKIE = 'remember_token';
-    private const REMEMBER_TTL    = 86400 * 7; // 7 ngày
 
     private const PBKDF2_PREFIX     = 'pbkdf2$';
     private const PBKDF2_ITERATIONS = 100000;
@@ -82,6 +82,8 @@ class AuthService
 
     /**
      * Thiết lập phiên đăng nhập + tùy chọn tự động đăng nhập (Remember Me).
+     *
+     * @param array<string, mixed> $account
      */
     public static function loginAccount(array $account, bool $remember = false): void
     {
@@ -282,6 +284,7 @@ class AuthService
         ]);
     }
 
+    /** @param array<string, mixed> $account */
     private static function storeUserSession(array $account): void
     {
         Session::set('user', [

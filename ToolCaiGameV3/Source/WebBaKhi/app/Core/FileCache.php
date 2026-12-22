@@ -193,6 +193,78 @@ class FileCache implements CacheInterface
     }
 
     /**
+     * Dọn các file cache hết hạn cùng file .lock / .tmp mồ côi.
+     *
+     * @return array{scanned: int, deleted: int}
+     */
+    public function cleanupExpired(int $maxFiles = 5000): array
+    {
+        if (!is_dir($this->dir)) {
+            return ['scanned' => 0, 'deleted' => 0];
+        }
+
+        $maxFiles = max(1, $maxFiles);
+        $now = time();
+        $orphanCutoff = $now - 3600;
+        $scanned = 0;
+        $deleted = 0;
+
+        $handle = @opendir($this->dir);
+        if ($handle === false) {
+            return ['scanned' => 0, 'deleted' => 0];
+        }
+
+        try {
+            while (($entry = readdir($handle)) !== false) {
+                if ($entry === '.' || $entry === '..') {
+                    continue;
+                }
+                $path = $this->dir . '/' . $entry;
+                if (!is_file($path)) {
+                    continue;
+                }
+
+                $scanned++;
+                if (str_ends_with($entry, '.json')) {
+                    $raw = @file_get_contents($path);
+                    if (is_string($raw) && $raw !== '') {
+                        $payload = json_decode($raw, true);
+                        $expiresAt = is_array($payload) ? (int) ($payload['expires_at'] ?? 0) : 0;
+                        if ($expiresAt > 0 && $now > $expiresAt) {
+                            if (@unlink($path)) {
+                                $deleted++;
+                            }
+                            $lockPath = $path . '.lock';
+                            if (is_file($lockPath)) {
+                                @unlink($lockPath);
+                            }
+                        }
+                    }
+                } elseif (str_ends_with($entry, '.lock')) {
+                    $dataPath = substr($path, 0, -5);
+                    $mtime = @filemtime($path);
+                    if (!is_file($dataPath) && $mtime !== false && $mtime < $orphanCutoff && @unlink($path)) {
+                        $deleted++;
+                    }
+                } elseif (str_ends_with($entry, '.tmp')) {
+                    $mtime = @filemtime($path);
+                    if ($mtime !== false && $mtime < $orphanCutoff && @unlink($path)) {
+                        $deleted++;
+                    }
+                }
+
+                if ($scanned >= $maxFiles) {
+                    break;
+                }
+            }
+        } finally {
+            closedir($handle);
+        }
+
+        return ['scanned' => $scanned, 'deleted' => $deleted];
+    }
+
+    /**
      * @return array{expires_at?: int, value: mixed}|null
      */
     private function readPayload(string $key): ?array

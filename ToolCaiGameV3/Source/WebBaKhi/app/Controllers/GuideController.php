@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Core\FileCache;
 use App\Core\Paginator;
 use App\Core\Request;
 use App\Core\Response;
+use App\Core\Session;
 use App\Repositories\GuideRepository;
 use App\Services\GuideService;
 
@@ -15,6 +17,7 @@ class GuideController extends Controller
 {
     public function index(): void
     {
+        Session::releaseLockIfReadOnly();
         $keyword      = trim((string) Request::query('q', ''));
         $categorySlug = trim((string) Request::query('cat', ''));
         $page         = max(1, (int) Request::query('page', 1));
@@ -38,6 +41,7 @@ class GuideController extends Controller
 
     public function search(): void
     {
+        Session::releaseLockIfReadOnly();
         $keyword      = trim((string) Request::query('q', ''));
         $categorySlug = trim((string) Request::query('cat', ''));
         $result       = GuideRepository::searchGuides($keyword, $categorySlug, 1, 8);
@@ -62,7 +66,9 @@ class GuideController extends Controller
 
     public function show(string $slug): void
     {
-        $guide = GuideRepository::findBySlug(trim($slug));
+        Session::releaseLockIfReadOnly();
+        $cleanSlug = trim($slug);
+        $guide = GuideRepository::findBySlug($cleanSlug);
         if ($guide === null) {
             Response::abort(404, 'Không tìm thấy bài hướng dẫn này.');
             return;
@@ -70,7 +76,13 @@ class GuideController extends Controller
 
         $rawSections = json_decode((string) ($guide['sections_json'] ?? '[]'), true);
         $rawSections = is_array($rawSections) ? $rawSections : [];
-        $sections    = GuideService::hydrateSections($rawSections);
+        $cacheKey = 'guide_hydrated_' . sha1($cleanSlug . '|' . GuideRepository::contentVersion() . '|' . (string) ($guide['updated_at'] ?? ''));
+        $cachedSections = (new FileCache())->remember(
+            $cacheKey,
+            600,
+            static fn (): array => GuideService::hydrateSections($rawSections)
+        );
+        $sections = is_array($cachedSections) ? $cachedSections : [];
 
         $this->view('guide/show', [
             'title'       => (string) $guide['title'] . ' — Cẩm nang',
