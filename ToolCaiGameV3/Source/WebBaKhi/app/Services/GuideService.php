@@ -593,7 +593,7 @@ class GuideService
                         $mapNames = [];
                         foreach ($recipe['map_ids'] as $mid) {
                             $mName = $mapsMap[$mid] ?? ('Map #' . $mid);
-                            $mapNames[] = "{$mName} ({$mid})";
+                            $mapNames[] = $mName;
                         }
                         $recipe['npc_names'] = $npcNames;
                         $recipe['map_names'] = $mapNames;
@@ -761,20 +761,43 @@ class GuideService
                         $hRow = [];
                         foreach ($row as $cell) {
                             $cellStr = (string) $cell;
-                            if (preg_match('/^\[item:(\d+)\]\s*(.*)$/u', $cellStr, $m) === 1) {
-                                $iid = (int) $m[1];
-                                $hRow[] = [
-                                    'icon_id'   => $itemsMap[$iid]['icon_id'] ?? 0,
-                                    'item_name' => $itemsMap[$iid]['name'] ?? '',
-                                    'text'      => $m[2],
-                                ];
-                            } else {
-                                $hRow[] = [
-                                    'icon_id'   => 0,
-                                    'item_name' => '',
-                                    'text'      => $cellStr,
-                                ];
+                            $parts = preg_split('/(\[item:\d+\])/', $cellStr, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
+                            $segments = [];
+                            $firstIconId = 0;
+                            $firstItemName = '';
+                            if (is_array($parts)) {
+                                foreach ($parts as $part) {
+                                    if (preg_match('/^\[item:(\d+)\]$/', $part, $m) === 1) {
+                                        $iid = (int) $m[1];
+                                        $iconId = (int) ($itemsMap[$iid]['icon_id'] ?? 0);
+                                        $itemName = (string) ($itemsMap[$iid]['name'] ?? ('Item #' . $iid));
+                                        if ($firstIconId === 0 && $iconId > 0) {
+                                            $firstIconId = $iconId;
+                                            $firstItemName = $itemName;
+                                        }
+                                        $segments[] = [
+                                            'type'    => 'item',
+                                            'item_id' => $iid,
+                                            'icon_id' => $iconId,
+                                            'name'    => $itemName,
+                                        ];
+                                    } else {
+                                        $trimmed = trim($part);
+                                        if ($trimmed !== '') {
+                                            $segments[] = [
+                                                'type' => 'text',
+                                                'text' => $trimmed,
+                                            ];
+                                        }
+                                    }
+                                }
                             }
+                            $hRow[] = [
+                                'icon_id'   => $firstIconId,
+                                'item_name' => $firstItemName,
+                                'text'      => trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/\[item:\d+\]/', ' ', $cellStr))),
+                                'segments'  => $segments,
+                            ];
                         }
                         $hydratedRows[] = $hRow;
                     }
@@ -798,7 +821,7 @@ class GuideService
     public static function extractRequirementItemIds(array $req): array
     {
         $ids = [];
-        foreach (['stone_by_item_type', 'guaranteed_stone_by_item_type'] as $mapKey) {
+        foreach (['stone_by_item_type', 'guaranteed_stone_by_item_type', 'normal_formula_ids', 'vip_formula_ids', 'shard_ids', 'upgrade_stone_ids', 'lucky_stone_ids'] as $mapKey) {
             if (is_array($req[$mapKey] ?? null)) {
                 foreach ($req[$mapKey] as $val) {
                     if (is_numeric($val) && (int) $val >= 0) {
@@ -809,6 +832,9 @@ class GuideService
         }
         if (isset($req['protect_stone_id']) && is_numeric($req['protect_stone_id']) && (int) $req['protect_stone_id'] >= 0) {
             $ids[] = (int) $req['protect_stone_id'];
+        }
+        if (isset($req['seal_item_id']) && is_numeric($req['seal_item_id']) && (int) $req['seal_item_id'] >= 0) {
+            $ids[] = (int) $req['seal_item_id'];
         }
 
         return array_values(array_unique($ids));

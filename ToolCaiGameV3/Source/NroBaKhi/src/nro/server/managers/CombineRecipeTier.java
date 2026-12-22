@@ -155,6 +155,22 @@ public final class CombineRecipeTier {
         }
     }
 
+    public int getExtraNestedInt(String mapKey, String entryKey, int defaultValue) {
+        if (extra == null || mapKey == null || entryKey == null
+                || !extra.has(mapKey) || !extra.get(mapKey).isJsonObject()) {
+            return defaultValue;
+        }
+        JsonObject nested = extra.getAsJsonObject(mapKey);
+        if (!nested.has(entryKey) || nested.get(entryKey).isJsonNull()) {
+            return defaultValue;
+        }
+        try {
+            return nested.get(entryKey).getAsInt();
+        } catch (RuntimeException e) {
+            return defaultValue;
+        }
+    }
+
     public byte[] getExtraByteArray(String key, byte[] defaultValue) {
         if (extra == null || key == null || !extra.has(key) || !extra.get(key).isJsonArray()) {
             return defaultValue;

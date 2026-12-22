@@ -9,9 +9,8 @@ $itemTypeLabels = [
 ];
 $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = -1, ?int $qty = null, bool $isGroup = false, string $extraClass = '') use ($fmtNum): string {
     $safeName = e($name);
-    $titleAttr = $itemId >= 0 ? ' title="#' . $itemId . '"' : '';
     $cls = 'guide-item-chip' . ($isGroup ? ' guide-item-chip--group' : '') . ($extraClass !== '' ? ' ' . $extraClass : '');
-    $html = '<span class="' . $cls . '"' . $titleAttr . '>';
+    $html = '<span class="' . $cls . '">';
     if ($isGroup) {
         $html .= '<span class="badge guide-item-chip__badge">Nhóm</span>';
     } elseif ($iconId > 0) {
@@ -439,7 +438,7 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                                     <div class="guide-fail-warn">
                                                                         <span><?= e($fpNote !== '' ? $fpNote : ('Rớt xuống +' . $downgradeTo . ' nếu không dùng Đá bảo vệ')) ?></span>
                                                                         <?php if ($tierProtectMeta !== null && (int) $tierProtectMeta['icon_id'] > 0): ?>
-                                                                            <img src="<?= e(url('/guide/icon/' . (int) $tierProtectMeta['icon_id'])) ?>" alt="<?= e((string) $tierProtectMeta['name']) ?>" title="<?= e((string) $tierProtectMeta['name']) ?> (#<?= $tierProtectId ?>)" width="18" height="18" class="guide-mat-icon" loading="lazy">
+                                                                            <img src="<?= e(url('/guide/icon/' . (int) $tierProtectMeta['icon_id'])) ?>" alt="<?= e((string) $tierProtectMeta['name']) ?>" title="<?= e((string) $tierProtectMeta['name']) ?>" width="18" height="18" class="guide-mat-icon" loading="lazy">
                                                                         <?php endif; ?>
                                                                     </div>
                                                                 <?php elseif ($fpNote !== ''): ?>
@@ -465,9 +464,18 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                                             <div class="u-text-xs u-muted">&bull; <?= e((string) $fop['formatted']) ?></div>
                                                                         <?php endforeach; ?>
                                                                         <?php if (!empty($res['random_pool'])): ?>
-                                                                            <div class="u-text-xs u-muted">
-                                                                                Ngẫu nhiên <?= (int) ($res['random_roll_count'] ?? 1) ?> dòng:
-                                                                                <?= e(implode(', ', array_map(static fn (array $op): string => (string) $op['formatted'], $res['random_pool']))) ?>
+                                                                            <div class="guide-reward-opts guide-reward-opts--compact">
+                                                                                <span class="guide-reward-opts__label">
+                                                                                    Ngẫu nhiên <?= (int) ($res['random_roll_count'] ?? 1) ?> dòng chỉ số phụ:
+                                                                                </span>
+                                                                                <div class="guide-opt-grid guide-opt-grid--compact">
+                                                                                    <?php foreach ($res['random_pool'] as $rop): ?>
+                                                                                        <span class="guide-opt-chip guide-opt-chip--compact tabular">
+                                                                                            <?= e((string) $rop['formatted']) ?>
+                                                                                            <small class="guide-opt-max">Max: <?= (int) $rop['max'] ?></small>
+                                                                                        </span>
+                                                                                    <?php endforeach; ?>
+                                                                                </div>
                                                                             </div>
                                                                         <?php endif; ?>
                                                                     </div>
@@ -569,9 +577,34 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                             <tr>
                                                 <?php foreach ($row as $cell): ?>
                                                     <td>
-                                                        <?php if (is_array($cell) && (int) ($cell['icon_id'] ?? 0) > 0): ?>
+                                                        <?php
+                                                        $segments = is_array($cell) && is_array($cell['segments'] ?? null) ? $cell['segments'] : [];
+                                                        $hasItemSegment = false;
+                                                        foreach ($segments as $segCheck) {
+                                                            if (($segCheck['type'] ?? '') === 'item') {
+                                                                $hasItemSegment = true;
+                                                                break;
+                                                            }
+                                                        }
+                                                        ?>
+                                                        <?php if ($hasItemSegment): ?>
                                                             <span class="guide-table-cell-item">
-                                                                <img src="<?= e(url('/guide/icon/' . (int) $cell['icon_id'])) ?>" alt="<?= e((string) ($cell['item_name'] ?: $cell['text'])) ?>" width="24" height="24" class="guide-mat-icon">
+                                                                <?php foreach ($segments as $seg): ?>
+                                                                    <?php if (($seg['type'] ?? '') === 'item'): ?>
+                                                                        <?php if ((int) ($seg['icon_id'] ?? 0) > 0): ?>
+                                                                            <img src="<?= e(url('/guide/icon/' . (int) $seg['icon_id'])) ?>" alt="<?= e((string) $seg['name']) ?>" title="<?= e((string) $seg['name']) ?>" width="24" height="24" class="guide-mat-icon" loading="lazy">
+                                                                        <?php else: ?>
+                                                                            <span class="badge"><?= e((string) $seg['name']) ?></span>
+                                                                        <?php endif; ?>
+                                                                    <?php else: ?>
+                                                                        <?php $segText = (string) ($seg['text'] ?? ''); ?>
+                                                                        <span<?= ($segText === '→' || $segText === '->') ? ' class="guide-table-arrow" aria-hidden="true"' : '' ?>><?= e($segText === '->' ? '→' : $segText) ?></span>
+                                                                    <?php endif; ?>
+                                                                <?php endforeach; ?>
+                                                            </span>
+                                                        <?php elseif (is_array($cell) && (int) ($cell['icon_id'] ?? 0) > 0): ?>
+                                                            <span class="guide-table-cell-item">
+                                                                <img src="<?= e(url('/guide/icon/' . (int) $cell['icon_id'])) ?>" alt="<?= e((string) ($cell['item_name'] ?: $cell['text'])) ?>" width="24" height="24" class="guide-mat-icon" loading="lazy">
                                                                 <span><?= e((string) ($cell['text'] ?? '')) ?></span>
                                                             </span>
                                                         <?php else: ?>

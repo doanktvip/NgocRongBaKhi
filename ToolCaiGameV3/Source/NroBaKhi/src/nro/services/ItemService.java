@@ -1126,6 +1126,9 @@ public class ItemService {
 
     public Item DoThienSu(int itemId, int gender) {
         Item dots = createItemSetKichHoat(itemId, 1);
+        if (dots.itemOptions == null) {
+            dots.itemOptions = new ArrayList<>();
+        }
         List<Integer> ao = Arrays.asList(1048, 1049, 1050);
         List<Integer> quan = Arrays.asList(1051, 1052, 1053);
         List<Integer> gang = Arrays.asList(1054, 1055, 1056);
@@ -1138,38 +1141,38 @@ public class ItemService {
         //quần
         if (Util.isTrue(80, 100)) {
             if (quan.contains(itemId)) {
-                dots.itemOptions.add(new ItemOption(22, Util.highlightsItem(gender == 0, new Random().nextInt(11) + 120))); // hp 120k-130k
+                dots.itemOptions.add(new ItemOption(ConstOption.HP, Util.highlightsItem(gender == 0, new Random().nextInt(10001) + 120000))); // hp 120k-130k
             }
         } else {
             if (quan.contains(itemId)) {
-                dots.itemOptions.add(new ItemOption(22, Util.highlightsItem(gender == 0, new Random().nextInt(21) + 130))); // hp 130-150k 15%
+                dots.itemOptions.add(new ItemOption(ConstOption.HP, Util.highlightsItem(gender == 0, new Random().nextInt(20001) + 130000))); // hp 130k-150k
             }
         }
         //găng
         if (Util.isTrue(80, 100)) {
             if (gang.contains(itemId)) {
-                dots.itemOptions.add(new ItemOption(ConstOption.SUC_DANH, Util.highlightsItem(gender == 2, new Random().nextInt(651) + 10350))); // 9350-10000
+                dots.itemOptions.add(new ItemOption(ConstOption.SUC_DANH, Util.highlightsItem(gender == 2, new Random().nextInt(651) + 10350))); // 10350-11000
             }
         } else {
             if (gang.contains(itemId)) {
-                dots.itemOptions.add(new ItemOption(ConstOption.SUC_DANH, Util.highlightsItem(gender == 2, new Random().nextInt(1001) + 10500))); // gang 15% 10-11k -xayda 12k1
+                dots.itemOptions.add(new ItemOption(ConstOption.SUC_DANH, Util.highlightsItem(gender == 2, new Random().nextInt(1001) + 10500))); // 10500-11500
             }
         }
         //giày
         if (Util.isTrue(80, 100)) {
             if (giay.contains(itemId)) {
-                dots.itemOptions.add(new ItemOption(23, Util.highlightsItem(gender == 1, new Random().nextInt(21) + 90))); // ki 90-110k
+                dots.itemOptions.add(new ItemOption(ConstOption.KI, Util.highlightsItem(gender == 1, new Random().nextInt(20001) + 90000))); // ki 90k-110k
             }
         } else {
             if (giay.contains(itemId)) {
-                dots.itemOptions.add(new ItemOption(23, Util.highlightsItem(gender == 1, new Random().nextInt(21) + 110))); // ki 110-130k
+                dots.itemOptions.add(new ItemOption(ConstOption.KI, Util.highlightsItem(gender == 1, new Random().nextInt(20001) + 110000))); // ki 110k-130k
             }
         }
         if (nhan.contains(itemId)) {
             dots.itemOptions.add(new ItemOption(ConstOption.CHI_MANG_PERCENT, Util.highlightsItem(gender == 1, new Random().nextInt(3) + 18))); // nhẫn 18-20%
         }
-        dots.itemOptions.add(new ItemOption(21, 30));
-        dots.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 1));
+        dots.itemOptions.add(new ItemOption(ConstOption.YEU_CAU_SUC_MANH_TI, 60));
+        dots.itemOptions.add(new ItemOption(ConstOption.KHONG_THE_GIAO_DICH, 0));
         return dots;
     }
 
