@@ -24,6 +24,68 @@ $isNavActive = static function (string $prefix) use ($currentPath): bool {
     }
     return $currentPath === $prefix || str_starts_with($currentPath, $prefix . '/');
 };
+$navGroups = [
+    'system' => [
+        'label' => 'Hệ thống',
+        'title' => 'Hệ thống',
+        'badge' => 0,
+        'items' => [
+            ['path' => '/admin', 'label' => 'Tổng quan'],
+            ['path' => '/admin/accounts', 'label' => 'Tài khoản'],
+            ['path' => '/admin/servers', 'label' => 'Máy chủ'],
+            ['path' => '/admin/settings', 'label' => 'Cấu hình Web'],
+        ],
+    ],
+    'finance' => [
+        'label' => 'Tài chính',
+        'title' => 'Tài chính',
+        'badge' => $pendingTransfersCount,
+        'items' => [
+            ['path' => '/admin/transfers', 'label' => 'Giao dịch nạp', 'badge' => $pendingTransfersCount],
+            ['path' => '/admin/packages', 'label' => 'Gói quy đổi'],
+        ],
+    ],
+    'community' => [
+        'label' => 'Cộng đồng',
+        'title' => 'Cộng đồng',
+        'badge' => 0,
+        'items' => [
+            ['path' => '/admin/content', 'label' => 'Nội dung và Diễn đàn'],
+            ['path' => '/admin/guides', 'label' => 'Cẩm nang'],
+            ['path' => '/admin/giftcodes', 'label' => 'Giftcode'],
+        ],
+    ],
+    'game' => [
+        'label' => 'Dữ liệu',
+        'title' => 'Dữ liệu Game',
+        'badge' => 0,
+        'items' => [
+            ['path' => '/admin/recipes', 'label' => 'Công thức'],
+            ['path' => '/admin/items', 'label' => 'Vật phẩm'],
+            ['path' => '/admin/item-options', 'label' => 'Chỉ số Option'],
+            ['path' => '/admin/tasks', 'label' => 'Nhiệm vụ'],
+            ['path' => '/admin/bosses', 'label' => 'Boss'],
+            ['path' => '/admin/npcs', 'label' => 'NPC'],
+            ['path' => '/admin/shops', 'label' => 'Shop'],
+            ['path' => '/admin/maps', 'label' => 'Map'],
+        ],
+    ],
+];
+$groupIcons = [
+    'system' => '<svg class="admin-nav__group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    'finance' => '<svg class="admin-nav__group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>',
+    'community' => '<svg class="admin-nav__group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    'game' => '<svg class="admin-nav__group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>',
+];
+$activeGroupKey = 'system';
+foreach ($navGroups as $groupKey => $groupData) {
+    foreach ($groupData['items'] as $navItem) {
+        if ($isNavActive($navItem['path'])) {
+            $activeGroupKey = $groupKey;
+            break 2;
+        }
+    }
+}
 ?>
 <div class="admin-shell">
     <div id="adminNavBackdrop" class="admin-sidebar-backdrop" hidden></div>
@@ -34,35 +96,45 @@ $isNavActive = static function (string $prefix) use ($currentPath): bool {
             <button id="adminNavClose" class="admin-sidebar__close" type="button" aria-label="Đóng menu">&times;</button>
         </div>
         <nav id="adminNav" class="admin-nav">
-            <div class="admin-nav__group-title">Hệ thống</div>
-            <a href="<?= url('/admin') ?>" class="admin-nav__link <?= $isNavActive('/admin') ? 'is-active' : '' ?>">Tổng quan</a>
-            <a href="<?= url('/admin/accounts') ?>" class="admin-nav__link <?= $isNavActive('/admin/accounts') ? 'is-active' : '' ?>">Tài khoản</a>
-            <a href="<?= url('/admin/servers') ?>" class="admin-nav__link <?= $isNavActive('/admin/servers') ? 'is-active' : '' ?>">Máy chủ</a>
-            <a href="<?= url('/admin/settings') ?>" class="admin-nav__link <?= $isNavActive('/admin/settings') ? 'is-active' : '' ?>">Cấu hình Web</a>
+            <?php foreach ($navGroups as $groupKey => $groupData): ?>
+                <?php $isActiveGroup = $groupKey === $activeGroupKey; ?>
+                <div class="admin-nav__group <?= $isActiveGroup ? 'is-open' : '' ?>" data-admin-group="<?= e($groupKey) ?>">
+                    <button
+                        type="button"
+                        class="admin-nav__group-btn"
+                        data-admin-group-toggle="<?= e($groupKey) ?>"
+                        aria-expanded="<?= $isActiveGroup ? 'true' : 'false' ?>"
+                        aria-controls="admin-group-list-<?= e($groupKey) ?>"
+                    >
+                        <span class="admin-nav__group-left">
+                            <?= $groupIcons[$groupKey] ?? '' ?>
+                            <span><?= e($groupData['title']) ?></span>
+                        </span>
+                        <span class="admin-nav__group-right">
+                            <?php if ($groupData['badge'] > 0): ?>
+                                <span class="admin-nav__tab-badge tabular"><?= $groupData['badge'] ?></span>
+                            <?php endif; ?>
+                            <svg class="admin-nav__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </span>
+                    </button>
 
-            <div class="admin-nav__group-title">Tài chính</div>
-            <a href="<?= url('/admin/transfers') ?>" class="admin-nav__link <?= $isNavActive('/admin/transfers') ? 'is-active' : '' ?>">
-                <span>Giao dịch nạp</span>
-                <?php if ($pendingTransfersCount > 0): ?>
-                    <span class="admin-nav__badge tabular"><?= $pendingTransfersCount ?></span>
-                <?php endif; ?>
-            </a>
-            <a href="<?= url('/admin/packages') ?>" class="admin-nav__link <?= $isNavActive('/admin/packages') ? 'is-active' : '' ?>">Gói quy đổi</a>
-
-            <div class="admin-nav__group-title">Cộng đồng</div>
-            <a href="<?= url('/admin/content') ?>" class="admin-nav__link <?= $isNavActive('/admin/content') ? 'is-active' : '' ?>">Nội dung và Diễn đàn</a>
-            <a href="<?= url('/admin/guides') ?>" class="admin-nav__link <?= $isNavActive('/admin/guides') ? 'is-active' : '' ?>">Cẩm nang</a>
-            <a href="<?= url('/admin/giftcodes') ?>" class="admin-nav__link <?= $isNavActive('/admin/giftcodes') ? 'is-active' : '' ?>">Giftcode</a>
-
-            <div class="admin-nav__group-title">Dữ liệu Game</div>
-            <a href="<?= url('/admin/recipes') ?>" class="admin-nav__link <?= $isNavActive('/admin/recipes') ? 'is-active' : '' ?>">Công thức</a>
-            <a href="<?= url('/admin/items') ?>" class="admin-nav__link <?= $isNavActive('/admin/items') ? 'is-active' : '' ?>">Vật phẩm</a>
-            <a href="<?= url('/admin/item-options') ?>" class="admin-nav__link <?= $isNavActive('/admin/item-options') ? 'is-active' : '' ?>">Chỉ số Option</a>
-            <a href="<?= url('/admin/tasks') ?>" class="admin-nav__link <?= $isNavActive('/admin/tasks') ? 'is-active' : '' ?>">Nhiệm vụ</a>
-            <a href="<?= url('/admin/bosses') ?>" class="admin-nav__link <?= $isNavActive('/admin/bosses') ? 'is-active' : '' ?>">Boss</a>
-            <a href="<?= url('/admin/npcs') ?>" class="admin-nav__link <?= $isNavActive('/admin/npcs') ? 'is-active' : '' ?>">NPC</a>
-            <a href="<?= url('/admin/shops') ?>" class="admin-nav__link <?= $isNavActive('/admin/shops') ? 'is-active' : '' ?>">Shop</a>
-            <a href="<?= url('/admin/maps') ?>" class="admin-nav__link <?= $isNavActive('/admin/maps') ? 'is-active' : '' ?>">Map</a>
+                    <div
+                        id="admin-group-list-<?= e($groupKey) ?>"
+                        class="admin-nav__group-list"
+                        <?= $isActiveGroup ? '' : 'hidden' ?>
+                    >
+                        <?php foreach ($groupData['items'] as $navItem): ?>
+                            <?php $itemBadge = (int) ($navItem['badge'] ?? 0); ?>
+                            <a href="<?= url($navItem['path']) ?>" class="admin-nav__link <?= $isNavActive($navItem['path']) ? 'is-active' : '' ?>">
+                                <span><?= e($navItem['label']) ?></span>
+                                <?php if ($itemBadge > 0): ?>
+                                    <span class="admin-nav__badge tabular"><?= $itemBadge ?></span>
+                                <?php endif; ?>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php endforeach; ?>
 
             <a href="<?= url('/') ?>" class="admin-nav__link admin-nav__link--muted">&larr; Về trang chủ</a>
         </nav>

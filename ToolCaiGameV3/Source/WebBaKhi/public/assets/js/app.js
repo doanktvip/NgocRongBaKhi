@@ -140,6 +140,24 @@ window.showToast = window.showToast || (function () {
         });
     }
 
+    // Admin sidebar collapsible accordion groups
+    const adminNav = document.getElementById('adminNav');
+    if (adminNav) {
+        adminNav.querySelectorAll('[data-admin-group-toggle]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const key = btn.getAttribute('data-admin-group-toggle');
+                if (!key) return;
+                const group = btn.closest('[data-admin-group]');
+                const list = document.getElementById('admin-group-list-' + key);
+                if (!group || !list) return;
+                const nextOpen = list.hidden;
+                list.hidden = !nextOpen;
+                group.classList.toggle('is-open', nextOpen);
+                btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+            });
+        });
+    }
+
     const scrollTopBtn = document.querySelector('[data-scroll-top]');
     if (scrollTopBtn) {
         scrollTopBtn.addEventListener('click', () => {
