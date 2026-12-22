@@ -1,13 +1,26 @@
 <?php
 $partBase = url('/admin/items/part-preview');
 $iconBase = url('/admin/items/icon/x2/');
+$activeScope = (string) ($scope ?? 'active');
+$activeRenderType = (string) ($renderType ?? 'all');
+$counts = is_array($scopeCounts ?? null) ? $scopeCounts : ['active' => 0, 'event' => 0, 'personal' => 0, 'unused' => 0, 'all' => 0];
+$scopeTabs = [
+    'active'   => 'Đang dùng',
+    'event'    => 'Sự kiện',
+    'personal' => 'Cá nhân / Trứng',
+    'unused'   => 'Chưa sử dụng',
+    'all'      => 'Tất cả',
+];
+
 $baseArgs = array_filter([
-    'q'        => $keyword !== '' ? $keyword : null,
-    'per_page' => ($perPage ?? 20) !== 20 ? (int) $perPage : null,
-], static fn($v) => $v !== null);
+    'q'           => $keyword !== '' ? $keyword : null,
+    'scope'       => $activeScope !== 'active' ? $activeScope : null,
+    'render_type' => $activeRenderType !== 'all' ? $activeRenderType : null,
+    'per_page'    => ($perPage ?? 20) !== 20 ? (int) $perPage : null,
+], static fn ($v) => $v !== null && $v !== '');
 
 $buildUrl = static function (array $overrides = []) use ($baseArgs): string {
-    $merged = array_filter(array_merge($baseArgs, $overrides), static fn($v) => $v !== null && $v !== '');
+    $merged = array_filter(array_merge($baseArgs, $overrides), static fn ($v) => $v !== null && $v !== '');
     return url('/admin/npcs' . (!empty($merged) ? '?' . http_build_query($merged) : ''));
 };
 
@@ -15,11 +28,31 @@ $currentListArgs = $paginator->page() > 1 ? array_merge($baseArgs, ['page' => $p
 $currentListUrl  = '/admin/npcs' . (!empty($currentListArgs) ? '?' . http_build_query($currentListArgs) : '');
 $returnQuery     = $currentListUrl !== '/admin/npcs' ? '?return_url=' . rawurlencode($currentListUrl) : '';
 ?>
-<div class="admin-card" style="margin-bottom:16px;">
+<div class="admin-card" style="margin-bottom:14px;">
+    <div class="u-flex-wrap u-gap-sm u-mb-md">
+        <?php foreach ($scopeTabs as $tabKey => $tabLabel): ?>
+            <a class="btn btn--sm <?= $activeScope === $tabKey ? 'btn--primary' : 'btn--ghost' ?>"
+               href="<?= e($buildUrl(['scope' => $tabKey === 'active' ? null : $tabKey, 'page' => null])) ?>">
+                <?= e($tabLabel) ?> (<?= (int) ($counts[$tabKey] ?? 0) ?>)
+            </a>
+        <?php endforeach; ?>
+    </div>
     <form method="GET" action="<?= url('/admin/npcs') ?>" class="u-flex-wrap u-gap-md u-items-end">
+        <?php if ($activeScope !== 'active'): ?>
+            <input type="hidden" name="scope" value="<?= e($activeScope) ?>">
+        <?php endif; ?>
         <div style="flex:1;min-width:220px;">
             <label class="form-label" for="npc-q">Tìm theo ID / Tên NPC</label>
             <input id="npc-q" class="form-input" type="text" name="q" value="<?= e($keyword) ?>" placeholder="VD: 7, Bunma, Santa...">
+        </div>
+        <div style="min-width:170px;">
+            <label class="form-label" for="npc-render-type">Kiểu hiển thị</label>
+            <select id="npc-render-type" class="form-input" name="render_type">
+                <option value="all" <?= $activeRenderType === 'all' ? 'selected' : '' ?>>Tất cả kiểu</option>
+                <?php foreach ($renderTypes ?? [] as $rk => $rl): ?>
+                    <option value="<?= e((string) $rk) ?>" <?= $activeRenderType === $rk ? 'selected' : '' ?>><?= e((string) $rl) ?></option>
+                <?php endforeach; ?>
+            </select>
         </div>
         <div style="min-width:110px;">
             <label class="form-label" for="npc-per-page">Mỗi trang</label>
@@ -32,7 +65,7 @@ $returnQuery     = $currentListUrl !== '/admin/npcs' ? '?return_url=' . rawurlen
         <button class="btn btn--primary" type="submit">Lọc</button>
         <a class="btn btn--ghost" href="<?= url('/admin/npcs') ?>">Reset</a>
         <a class="btn btn--ghost" href="<?= url('/admin/shops') ?>">Quản lý Shop &rarr;</a>
-        <a class="btn btn--primary" href="<?= e(url('/admin/npcs/create' . $returnQuery)) ?>" class="u-ml-auto">+ Thêm NPC</a>
+        <a class="btn btn--primary u-ml-auto" href="<?= e(url('/admin/npcs/create' . $returnQuery)) ?>">+ Thêm NPC</a>
     </form>
 </div>
 
@@ -45,9 +78,10 @@ $returnQuery     = $currentListUrl !== '/admin/npcs' ? '?return_url=' . rawurlen
             <thead>
                 <tr>
                     <th style="width:68px;">Part</th>
-                    <th style="width:60px;">ID</th>
+                    <th style="width:56px;">ID</th>
                     <th>Tên NPC</th>
-                    <th>Part [head, body, leg]</th>
+                    <th>Phân loại</th>
+                    <th>Bản đồ</th>
                     <th class="u-text-center">Avatar</th>
                     <th class="u-text-center">Shop</th>
                     <th style="width:150px;text-align:right;">Thao tác</th>
@@ -55,9 +89,22 @@ $returnQuery     = $currentListUrl !== '/admin/npcs' ? '?return_url=' . rawurlen
             </thead>
             <tbody>
             <?php if (empty($npcs)): ?>
-                <tr><td colspan="7" style="text-align:center;padding:24px;opacity:.7;">Không có NPC phù hợp.</td></tr>
+                <tr><td colspan="8" style="text-align:center;padding:24px;opacity:.7;">Không có NPC phù hợp.</td></tr>
             <?php endif; ?>
-            <?php foreach ($npcs as $n): ?>
+            <?php foreach ($npcs as $n):
+                $rType = (string) ($n['render_type'] ?? 'character');
+                $sScope = (string) ($n['spawn_scope'] ?? 'global');
+                $evCode = (string) ($n['event_code'] ?? '');
+                $mapCount = (int) ($n['map_count'] ?? 0);
+                $rawMaps = (string) ($n['map_names_raw'] ?? '');
+                $mapItems = $rawMaps !== '' ? explode('||', $rawMaps) : [];
+                $scopeBadgeClass = match ($sScope) {
+                    'global'   => 'badge--green',
+                    'event'    => 'badge--orange',
+                    'personal' => '',
+                    default    => 'badge--red',
+                };
+            ?>
                 <tr>
                     <td>
                         <canvas class="ns-mini-canvas" width="56" height="56"
@@ -68,11 +115,44 @@ $returnQuery     = $currentListUrl !== '/admin/npcs' ? '?return_url=' . rawurlen
                                 style="background:rgba(255,255,255,.04);border-radius:8px;image-rendering:pixelated;"></canvas>
                     </td>
                     <td><code><?= (int) $n['id'] ?></code></td>
-                    <td><strong><?= e($n['name']) ?></strong></td>
-                    <td style="font-size:.86em;"><code>[<?= (int) $n['head'] ?>, <?= (int) $n['body'] ?>, <?= (int) $n['leg'] ?>]</code></td>
+                    <td>
+                        <strong><?= e((string) $n['name']) ?></strong>
+                        <div class="u-muted u-text-xs"><code>[<?= (int) $n['head'] ?>, <?= (int) $n['body'] ?>, <?= (int) $n['leg'] ?>]</code></div>
+                        <?php if (!empty($n['note'])): ?>
+                            <div class="u-muted u-text-xs"><?= e((string) $n['note']) ?></div>
+                        <?php endif; ?>
+                    </td>
+                    <td>
+                        <div class="u-flex-wrap u-gap-xs">
+                            <span class="badge"><?= e((string) ($renderTypes[$rType] ?? $rType)) ?></span>
+                            <span class="badge <?= e($scopeBadgeClass) ?>"><?= e((string) ($spawnScopes[$sScope] ?? $sScope)) ?></span>
+                            <?php if ($evCode !== ''): ?>
+                                <span class="badge badge--orange" title="Sự kiện"><?= e($evCode) ?></span>
+                            <?php endif; ?>
+                        </div>
+                    </td>
+                    <td>
+                        <?php if ($mapCount === 0): ?>
+                            <span class="u-muted u-text-xs">Chưa đặt trên map</span>
+                        <?php else: ?>
+                            <div class="u-text-xs"><strong><?= $mapCount ?> map</strong></div>
+                            <div class="u-flex-wrap u-gap-xs u-mt-xs">
+                                <?php foreach (array_slice($mapItems, 0, 3) as $mp):
+                                    $parts = explode(':', $mp, 2);
+                                    $mId = (int) ($parts[0] ?? 0);
+                                    $mName = (string) ($parts[1] ?? ('Map #' . $mId));
+                                ?>
+                                    <a class="badge" href="<?= e(url('/admin/maps/' . $mId . '/edit?tab=npcs')) ?>"><?= e($mName) ?></a>
+                                <?php endforeach; ?>
+                                <?php if (count($mapItems) > 3): ?>
+                                    <span class="u-muted u-text-xs">+<?= count($mapItems) - 3 ?></span>
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
+                    </td>
                     <td class="u-text-center">
                         <?php if ((int) $n['avatar'] > 0): ?>
-                            <img src="<?= e($iconBase . (int) $n['avatar']) ?>" alt="" width="28" height="28" class="pixel-icon">
+                            <img src="<?= e($iconBase . (int) $n['avatar']) ?>" alt="<?= e((string) $n['name']) ?>" width="28" height="28" class="pixel-icon">
                             <div style="font-size:.75em;opacity:.7;">#<?= (int) $n['avatar'] ?></div>
                         <?php else: ?>
                             <span style="opacity:.4;">—</span>
@@ -86,7 +166,7 @@ $returnQuery     = $currentListUrl !== '/admin/npcs' ? '?return_url=' . rawurlen
                     <td style="text-align:right;white-space:nowrap;">
                         <a class="btn btn--primary btn--sm" href="<?= e(url('/admin/npcs/' . (int) $n['id'] . '/edit' . $returnQuery)) ?>">Sửa</a>
                         <form method="POST" action="<?= url('/admin/npcs/' . (int) $n['id'] . '/delete') ?>" class="u-inline"
-                              data-ns-confirm="Xóa NPC #<?= (int) $n['id'] ?> (<?= e($n['name']) ?>)?" data-ns-confirm-title="Xác nhận xóa NPC">
+                              data-ns-confirm="Xóa NPC #<?= (int) $n['id'] ?> (<?= e((string) $n['name']) ?>)?" data-ns-confirm-title="Xác nhận xóa NPC">
                             <?= \App\Core\Csrf::field() ?>
                             <input type="hidden" name="return_url" value="<?= e($currentListUrl) ?>">
                             <button class="btn btn--danger btn--sm" type="submit">Xóa</button>

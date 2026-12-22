@@ -59,9 +59,9 @@ class AdminMapController extends Controller
             'tile_id' => 1,
             'bg_id' => 0,
             'waypoints' => '[]',
-            'mobs' => '[]',
-            'npcs' => '[]',
             'genderType' => 3,
+            'is_active' => 1,
+            'event_code' => null,
         ];
         $this->renderForm($blank, true, []);
     }
@@ -80,7 +80,12 @@ class AdminMapController extends Controller
             $this->redirect('/admin/maps/create');
             return;
         }
-        AdminMapRepository::create($parsed['data']);
+        AdminMapRepository::create(
+            $parsed['data'],
+            $parsed['map_npcs'] ?? null,
+            $parsed['map_mobs'] ?? null,
+            $parsed['map_waypoints'] ?? null
+        );
         Flash::set('success', "Đã tạo map #{$id}.");
         $this->redirect('/admin/maps/' . $id . '/edit');
     }
@@ -94,16 +99,12 @@ class AdminMapController extends Controller
             $this->redirect('/admin/maps');
             return;
         }
-        $mobsDecoded = json_decode((string) ($map['mobs'] ?? '[]'), true);
+        $mobRows = AdminMapRepository::listMapMobs($mapId);
         $mobIdsInMap = [];
-        if (is_array($mobsDecoded)) {
-            foreach ($mobsDecoded as $m) {
-                if (is_array($m) && isset($m[0])) {
-                    $mobIdsInMap[] = (int) $m[0];
-                }
-            }
+        foreach ($mobRows as $mb) {
+            $mobIdsInMap[(int) $mb['mob_id']] = true;
         }
-        $drops = AdminMapDropRepository::listForMap($mapId, $mobIdsInMap);
+        $drops = AdminMapDropRepository::listForMap($mapId, array_keys($mobIdsInMap));
         $this->renderForm($map, false, $drops);
     }
 
@@ -121,7 +122,13 @@ class AdminMapController extends Controller
             $this->redirect('/admin/maps/' . $mapId . '/edit?tab=' . urlencode((string) Request::post('active_tab', 'info')));
             return;
         }
-        AdminMapRepository::update($mapId, $parsed['data']);
+        AdminMapRepository::update(
+            $mapId,
+            $parsed['data'],
+            $parsed['map_npcs'] ?? null,
+            $parsed['map_mobs'] ?? null,
+            $parsed['map_waypoints'] ?? null
+        );
         Flash::set('success', "Đã cập nhật map #{$mapId}.");
         $tab = (string) Request::post('active_tab', 'info');
         $this->redirect('/admin/maps/' . $mapId . '/edit?tab=' . urlencode($tab));
@@ -290,6 +297,12 @@ class AdminMapController extends Controller
             'mobTemplates' => AdminMapRepository::listMobTemplates(),
             'npcList' => AdminNpcRepository::listAllSummary(),
             'npcAvatars' => $isCreate ? [] : AdminNpcRepository::getAvatarMap(),
+            'mapNpcs' => $isCreate ? [] : AdminMapRepository::listMapNpcs($mapId),
+            'mapMobs' => $isCreate ? [] : AdminMapRepository::listMapMobs($mapId),
+            'mapWaypoints' => $isCreate ? [] : AdminMapRepository::listMapWaypoints($mapId),
+            'incomingWaypoints' => $isCreate ? [] : AdminMapRepository::listIncomingWaypoints($mapId),
+            'mobDamageModes' => AdminMapRepository::MOB_DAMAGE_MODES,
+            'events' => AdminNpcRepository::listEvents(),
             'optionTemplates' => AdminItemRepository::getAllOptionTemplates(),
             'planets' => AdminMapRepository::PLANETS,
             'mapTypes' => AdminMapRepository::MAP_TYPES,

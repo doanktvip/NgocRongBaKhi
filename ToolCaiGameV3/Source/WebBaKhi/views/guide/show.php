@@ -198,7 +198,9 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                                     <?php foreach ($res['random_pool'] as $rop): ?>
                                                                         <span class="guide-opt-chip tabular">
                                                                             <?= e((string) $rop['formatted']) ?>
-                                                                            <small class="guide-opt-max">Max: <?= (int) $rop['max'] ?></small>
+                                                                            <?php if ((int) ($rop['max'] ?? 0) > (int) ($rop['min'] ?? 0)): ?>
+                                                                                <small class="guide-opt-max">Max: <?= (int) $rop['max'] ?></small>
+                                                                            <?php endif; ?>
                                                                         </span>
                                                                     <?php endforeach; ?>
                                                                 </div>
@@ -284,7 +286,9 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                                 <?php foreach ($res['random_pool'] as $rop): ?>
                                                                     <span class="guide-opt-chip tabular">
                                                                         <?= e((string) $rop['formatted']) ?>
-                                                                        <small class="guide-opt-max">Max: <?= (int) $rop['max'] ?></small>
+                                                                        <?php if ((int) ($rop['max'] ?? 0) > (int) ($rop['min'] ?? 0)): ?>
+                                                                            <small class="guide-opt-max">Max: <?= (int) $rop['max'] ?></small>
+                                                                        <?php endif; ?>
                                                                     </span>
                                                                 <?php endforeach; ?>
                                                             </div>
@@ -469,6 +473,14 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                                         <?php foreach ($res['fixed_options'] ?? [] as $fop): ?>
                                                                             <div class="u-text-xs u-muted">&bull; <?= e((string) $fop['formatted']) ?></div>
                                                                         <?php endforeach; ?>
+                                                                        <?php $addMainPct = (int) ($t['extra']['add_main_option_percent'] ?? 0); ?>
+                                                                        <?php if ($addMainPct > 0): ?>
+                                                                            <div class="guide-reward-opts guide-reward-opts--compact">
+                                                                                <div class="guide-opt-grid guide-opt-grid--compact">
+                                                                                    <span class="guide-opt-chip guide-opt-chip--compact guide-opt-chip--fixed tabular">+<?= $addMainPct ?>% vào chỉ số chính</span>
+                                                                                </div>
+                                                                            </div>
+                                                                        <?php endif; ?>
                                                                         <?php if (!empty($res['random_pool'])): ?>
                                                                             <div class="guide-reward-opts guide-reward-opts--compact">
                                                                                 <span class="guide-reward-opts__label">
@@ -478,7 +490,9 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                                                     <?php foreach ($res['random_pool'] as $rop): ?>
                                                                                         <span class="guide-opt-chip guide-opt-chip--compact tabular">
                                                                                             <?= e((string) $rop['formatted']) ?>
-                                                                                            <small class="guide-opt-max">Max: <?= (int) $rop['max'] ?></small>
+                                                                                            <?php if ((int) ($rop['max'] ?? 0) > (int) ($rop['min'] ?? 0)): ?>
+                                                                                                <small class="guide-opt-max">Max: <?= (int) $rop['max'] ?></small>
+                                                                                            <?php endif; ?>
                                                                                         </span>
                                                                                     <?php endforeach; ?>
                                                                                 </div>

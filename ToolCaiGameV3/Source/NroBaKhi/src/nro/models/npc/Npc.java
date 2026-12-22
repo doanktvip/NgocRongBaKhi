@@ -25,6 +25,8 @@ public abstract class Npc implements IAtionNpc {
 
     public int avartar;
 
+    public String eventCode;
+
     public BaseMenu baseMenu;
 
     public int indexChat;

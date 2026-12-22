@@ -3,16 +3,12 @@ $mapId = (int) $map['id'];
 $formAction = $isCreate ? url('/admin/maps') : url('/admin/maps/' . $mapId . '/update');
 $waypoints = json_decode((string) ($map['waypoints'] ?? '[]'), true);
 $waypoints = is_array($waypoints) ? $waypoints : [];
-$mobs = json_decode((string) ($map['mobs'] ?? '[]'), true);
-$mobs = is_array($mobs) ? $mobs : [];
-$npcs = json_decode((string) ($map['npcs'] ?? '[]'), true);
-$npcs = is_array($npcs) ? $npcs : [];
 
+$mapNpcRows = is_array($mapNpcs ?? null) ? $mapNpcs : [];
+$mapMobRows = is_array($mapMobs ?? null) ? $mapMobs : [];
 $mobIdsInMap = [];
-foreach ($mobs as $mb) {
-    if (is_array($mb) && isset($mb[0])) {
-        $mobIdsInMap[(int) $mb[0]] = true;
-    }
+foreach ($mapMobRows as $mb) {
+    $mobIdsInMap[(int) ($mb['mob_id'] ?? 0)] = true;
 }
 $npcNames = [];
 foreach ($npcList as $n) {
@@ -31,11 +27,39 @@ foreach ($drops as $d) {
         $mapDrops[] = $d;
     }
 }
+$mapWaypointRows = is_array($mapWaypoints ?? null) ? $mapWaypoints : [];
+if (empty($mapWaypointRows) && !empty($waypoints)) {
+    foreach ($waypoints as $wpFallback) {
+        if (is_array($wpFallback) && count($wpFallback) >= 10) {
+            $mapWaypointRows[] = [
+                'name'       => (string) $wpFallback[0],
+                'min_x'      => (int) $wpFallback[1],
+                'min_y'      => (int) $wpFallback[2],
+                'max_x'      => (int) $wpFallback[3],
+                'max_y'      => (int) $wpFallback[4],
+                'is_enter'   => ((int) $wpFallback[5]) === 1 ? 1 : 0,
+                'is_offline' => ((int) $wpFallback[6]) === 1 ? 1 : 0,
+                'go_map'     => (int) $wpFallback[7],
+                'go_x'       => (int) $wpFallback[8],
+                'go_y'       => (int) $wpFallback[9],
+                'is_active'  => 1,
+                'event_code' => null,
+            ];
+        }
+    }
+}
+$incomingWpRows = is_array($incomingWaypoints ?? null) ? $incomingWaypoints : [];
+$damageModeLabels = is_array($mobDamageModes ?? null) ? $mobDamageModes : [
+    'normal'         => 'Bình thường (giáp và né)',
+    'max_hp_percent' => 'Trần % HP tối đa / đòn',
+    'fixed_hit'      => 'Cố định HP / đòn',
+];
+$eventRows = is_array($events ?? null) ? $events : [];
 $tabs = [
     'info' => 'Thông tin chung',
-    'waypoints' => 'Cổng (' . count($waypoints) . ')',
-    'mobs' => 'Quái (' . count($mobs) . ')',
-    'npcs' => 'NPC (' . count($npcs) . ')',
+    'waypoints' => 'Cổng (' . count($mapWaypointRows) . ')',
+    'mobs' => 'Quái (' . count($mapMobRows) . ')',
+    'npcs' => 'NPC (' . count($mapNpcRows) . ')',
 ];
 if (!$isCreate) {
     $tabs['drops'] = 'Rớt đồ quái (' . count($mapDrops) . ')';
@@ -49,6 +73,7 @@ $iconBase = url('/admin/items/icon/x2/');
      data-maps='<?= e(json_encode($mapList, JSON_UNESCAPED_UNICODE)) ?>'
      data-mobs='<?= e(json_encode($mobTemplates, JSON_UNESCAPED_UNICODE)) ?>'
      data-npcs='<?= e(json_encode($npcList, JSON_UNESCAPED_UNICODE)) ?>'
+     data-events='<?= e(json_encode($eventRows, JSON_UNESCAPED_UNICODE)) ?>'
      data-options='<?= e(json_encode($optionTemplates, JSON_UNESCAPED_UNICODE)) ?>'>
 
     <div class="u-flex-wrap u-gap-sm u-items-center u-mb-md">
@@ -160,13 +185,36 @@ $iconBase = url('/admin/items/icon/x2/');
                         <?php endforeach; ?>
                     </select>
                 </div>
+                <div>
+                    <label class="form-label">Trạng thái map</label>
+                    <select name="is_active" class="form-input">
+                        <option value="1" <?= ((int) ($map['is_active'] ?? 1)) === 1 ? 'selected' : '' ?>>Đang bật</option>
+                        <option value="0" <?= ((int) ($map['is_active'] ?? 1)) === 0 ? 'selected' : '' ?>>Tạm tắt</option>
+                    </select>
+                </div>
+                <div style="min-width:210px;">
+                    <label class="form-label">Sự kiện map</label>
+                    <select name="event_code" class="form-input">
+                        <option value="">Không gắn sự kiện</option>
+                        <?php $curMapEv = (string) ($map['event_code'] ?? ''); $foundMapEv = false; ?>
+                        <?php foreach ($eventRows as $ev): ?>
+                            <?php $evName = (string) $ev['name']; if ($evName === $curMapEv) { $foundMapEv = true; } ?>
+                            <option value="<?= e($evName) ?>" <?= $curMapEv === $evName ? 'selected' : '' ?>>
+                                <?= e((string) $ev['title'] !== '' ? $ev['title'] : $evName) ?> (<?= (int) $ev['is_active'] === 1 ? 'Bật' : 'Tắt' ?>)
+                            </option>
+                        <?php endforeach; ?>
+                        <?php if ($curMapEv !== '' && !$foundMapEv): ?>
+                            <option value="<?= e($curMapEv) ?>" selected><?= e($curMapEv) ?></option>
+                        <?php endif; ?>
+                    </select>
+                </div>
             </div>
         </div>
 
         <!-- TAB 2: CỔNG DỊCH CHUYỂN -->
         <div class="card js-map-pane" data-pane="waypoints" <?= $activeTab === 'waypoints' ? '' : 'hidden' ?>>
             <div class="u-flex u-justify-between u-items-center u-mb-sm">
-                <strong>Cổng dịch chuyển (waypoints)</strong>
+                <strong>Cổng dịch chuyển (<code>map_waypoints</code> — tự động đồng bộ về <code>map_template.waypoints</code>)</strong>
                 <button type="button" class="btn btn--primary btn--sm" id="btn-add-wp">+ Thêm cổng</button>
             </div>
             <div class="table-wrap">
@@ -174,53 +222,141 @@ $iconBase = url('/admin/items/icon/x2/');
                     <thead>
                         <tr>
                             <th>Tên cổng</th><th>minX</th><th>minY</th><th>maxX</th><th>maxY</th>
-                            <th>Enter</th><th>Offline</th><th>Map đích</th><th>goX</th><th>goY</th><th></th>
+                            <th>Enter</th><th>Offline</th><th>Map đích</th><th>goX</th><th>goY</th>
+                            <th>Sự kiện</th><th>Trạng thái</th><th></th>
                         </tr>
                     </thead>
                     <tbody id="wp-tbody">
-                    <?php foreach ($waypoints as $wp):
-                        if (!is_array($wp) || count($wp) < 10) continue;
-                        $goMap = (int) $wp[7];
+                    <?php foreach ($mapWaypointRows as $wp):
+                        $goMap = (int) ($wp['go_map'] ?? 0);
+                        $wpActive = ((int) ($wp['is_active'] ?? 1)) === 1;
+                        $wpEvent = (string) ($wp['event_code'] ?? '');
+                        $foundWpEv = false;
                     ?>
                         <tr>
-                            <td><input type="text" name="wp_name[]" class="form-input" value="<?= e((string) $wp[0]) ?>" style="min-width:130px;"></td>
-                            <td><input type="number" name="wp_min_x[]" class="form-input" value="<?= (int) $wp[1] ?>" style="width:74px;"></td>
-                            <td><input type="number" name="wp_min_y[]" class="form-input" value="<?= (int) $wp[2] ?>" style="width:74px;"></td>
-                            <td><input type="number" name="wp_max_x[]" class="form-input" value="<?= (int) $wp[3] ?>" style="width:74px;"></td>
-                            <td><input type="number" name="wp_max_y[]" class="form-input" value="<?= (int) $wp[4] ?>" style="width:74px;"></td>
-                            <td><select name="wp_is_enter[]" class="form-input"><option value="0" <?= (int) $wp[5] === 0 ? 'selected' : '' ?>>0</option><option value="1" <?= (int) $wp[5] === 1 ? 'selected' : '' ?>>1</option></select></td>
-                            <td><select name="wp_is_offline[]" class="form-input"><option value="0" <?= (int) $wp[6] === 0 ? 'selected' : '' ?>>0</option><option value="1" <?= (int) $wp[6] === 1 ? 'selected' : '' ?>>1</option></select></td>
+                            <td><input type="text" name="wp_name[]" class="form-input" value="<?= e((string) ($wp['name'] ?? '')) ?>" style="min-width:130px;"></td>
+                            <td><input type="number" name="wp_min_x[]" class="form-input" value="<?= (int) ($wp['min_x'] ?? 0) ?>" style="width:74px;"></td>
+                            <td><input type="number" name="wp_min_y[]" class="form-input" value="<?= (int) ($wp['min_y'] ?? 0) ?>" style="width:74px;"></td>
+                            <td><input type="number" name="wp_max_x[]" class="form-input" value="<?= (int) ($wp['max_x'] ?? 0) ?>" style="width:74px;"></td>
+                            <td><input type="number" name="wp_max_y[]" class="form-input" value="<?= (int) ($wp['max_y'] ?? 0) ?>" style="width:74px;"></td>
+                            <td><select name="wp_is_enter[]" class="form-input"><option value="0" <?= (int) ($wp['is_enter'] ?? 0) === 0 ? 'selected' : '' ?>>0</option><option value="1" <?= (int) ($wp['is_enter'] ?? 0) === 1 ? 'selected' : '' ?>>1</option></select></td>
+                            <td><select name="wp_is_offline[]" class="form-input"><option value="0" <?= (int) ($wp['is_offline'] ?? 0) === 0 ? 'selected' : '' ?>>0</option><option value="1" <?= (int) ($wp['is_offline'] ?? 0) === 1 ? 'selected' : '' ?>>1</option></select></td>
                             <td class="u-nowrap">
                                 <input type="number" name="wp_go_map[]" class="form-input" value="<?= $goMap ?>" style="width:70px;">
                                 <a class="btn btn--ghost btn--xs" href="<?= e(url('/admin/maps/' . $goMap . '/edit?tab=waypoints')) ?>" title="Mở map đích">&rarr;</a>
                             </td>
-                            <td><input type="number" name="wp_go_x[]" class="form-input" value="<?= (int) $wp[8] ?>" style="width:74px;"></td>
-                            <td><input type="number" name="wp_go_y[]" class="form-input" value="<?= (int) $wp[9] ?>" style="width:74px;"></td>
+                            <td><input type="number" name="wp_go_x[]" class="form-input" value="<?= (int) ($wp['go_x'] ?? 0) ?>" style="width:74px;"></td>
+                            <td><input type="number" name="wp_go_y[]" class="form-input" value="<?= (int) ($wp['go_y'] ?? 0) ?>" style="width:74px;"></td>
+                            <td>
+                                <select name="wp_event_code[]" class="form-input" style="min-width:140px;">
+                                    <option value="">Không gắn sự kiện</option>
+                                    <?php foreach ($eventRows as $ev): ?>
+                                        <?php $evName = (string) $ev['name']; if ($evName === $wpEvent) { $foundWpEv = true; } ?>
+                                        <option value="<?= e($evName) ?>" <?= $wpEvent === $evName ? 'selected' : '' ?>>
+                                            <?= e((string) $ev['title'] !== '' ? $ev['title'] : $evName) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                    <?php if ($wpEvent !== '' && !$foundWpEv): ?>
+                                        <option value="<?= e($wpEvent) ?>" selected><?= e($wpEvent) ?></option>
+                                    <?php endif; ?>
+                                </select>
+                            </td>
+                            <td>
+                                <select name="wp_is_active[]" class="form-input" style="width:86px;">
+                                    <option value="1" <?= $wpActive ? 'selected' : '' ?>>Bật</option>
+                                    <option value="0" <?= !$wpActive ? 'selected' : '' ?>>Tắt</option>
+                                </select>
+                            </td>
                             <td><button type="button" class="btn btn--danger btn--xs js-del-row">X</button></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
+
+            <?php if (!$isCreate): ?>
+            <div class="u-mt-md">
+                <strong class="u-block u-mb-xs">Các cổng dẫn vào bản đồ này (<?= count($incomingWpRows) ?>)</strong>
+                <?php if (empty($incomingWpRows)): ?>
+                    <p class="u-muted u-text-xs">Chưa có bản đồ nào đặt cổng dịch chuyển tới map #<?= $mapId ?>.</p>
+                <?php else: ?>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Map nguồn</th>
+                                    <th>Tên cổng</th>
+                                    <th>Điểm đáp (goX, goY)</th>
+                                    <th>Sự kiện</th>
+                                    <th>Trạng thái</th>
+                                    <th class="u-text-right">Liên kết</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            <?php foreach ($incomingWpRows as $inWp):
+                                $srcId = (int) $inWp['map_id'];
+                                $inActive = ((int) $inWp['is_active']) === 1;
+                                $inEv = (string) ($inWp['event_code'] ?? '');
+                            ?>
+                                <tr class="<?= $inActive ? '' : 'u-opacity-dim' ?>">
+                                    <td><strong>#<?= $srcId ?></strong> <?= e((string) $inWp['source_map_name']) ?></td>
+                                    <td><?= e((string) $inWp['name']) ?></td>
+                                    <td class="u-nowrap"><?= (int) $inWp['go_x'] ?>, <?= (int) $inWp['go_y'] ?></td>
+                                    <td><?= $inEv !== '' ? ('<span class="badge badge--orange">' . e($inEv) . '</span>') : '<span class="u-muted">—</span>' ?></td>
+                                    <td><span class="badge <?= $inActive ? 'badge--green' : 'badge--red' ?>"><?= $inActive ? 'Bật' : 'Tắt' ?></span></td>
+                                    <td class="u-text-right u-nowrap">
+                                        <a class="btn btn--ghost btn--xs" href="<?= e(url('/admin/maps/' . $srcId . '/edit?tab=waypoints')) ?>">Mở map nguồn &rarr;</a>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
         </div>
 
         <!-- TAB 3: QUÁI TRONG MAP -->
         <div class="card js-map-pane" data-pane="mobs" <?= $activeTab === 'mobs' ? '' : 'hidden' ?>>
             <div class="u-flex u-justify-between u-items-center u-mb-sm">
-                <strong>Quái trong map (mobs)</strong>
+                <strong>Quái trong map (<code>map_mobs</code>)</strong>
                 <button type="button" class="btn btn--primary btn--sm" id="btn-add-mob">+ Thêm quái</button>
             </div>
+            <p class="u-muted u-text-xs u-mb-sm">Để trống <strong>Sức đánh</strong> hoặc <strong>Hồi sinh (ms)</strong> để dùng mặc định của server. <strong>Né (%)</strong> giới hạn <code>0–80</code>. Chọn <strong>Kiểu nhận ST</strong>: <em>Trần % HP/đòn</em> (<code>0.01–100</code>) hoặc <em>Cố định HP/đòn</em> (<code>&gt;= 1</code>, bỏ qua giáp).</p>
             <div class="table-wrap">
                 <table class="table">
-                    <thead><tr><th>Loài quái (mobId)</th><th>Level</th><th>HP</th><th>X</th><th>Y</th><th></th></tr></thead>
+                    <thead>
+                        <tr>
+                            <th>Loài quái</th>
+                            <th>Lv</th>
+                            <th>HP</th>
+                            <th>Sức đánh</th>
+                            <th>Giáp</th>
+                            <th>Né (%)</th>
+                            <th>Kiểu nhận ST</th>
+                            <th>Giới hạn ST</th>
+                            <th>X</th>
+                            <th>Y</th>
+                            <th>Hồi sinh (ms)</th>
+                            <th>Trạng thái</th>
+                            <th></th>
+                        </tr>
+                    </thead>
                     <tbody id="mob-tbody">
-                    <?php foreach ($mobs as $mb):
-                        if (!is_array($mb) || count($mb) < 5) continue;
-                        $mId = (int) $mb[0];
+                    <?php foreach ($mapMobRows as $mb):
+                        $mId = (int) ($mb['mob_id'] ?? 0);
+                        $mActive = ((int) ($mb['is_active'] ?? 1)) === 1;
+                        $mMode = (string) ($mb['damage_mode'] ?? 'normal');
+                        if (!isset($damageModeLabels[$mMode])) {
+                            $mMode = 'normal';
+                        }
+                        $mCapVal = $mb['damage_cap_value'] !== null ? (string) (float) $mb['damage_cap_value'] : '';
+                        $isCapNormal = $mMode === 'normal';
                     ?>
                         <tr>
                             <td>
-                                <select name="mob_id[]" class="form-input" style="min-width:210px;">
+                                <select name="mob_id[]" class="form-input" style="min-width:190px;">
                                     <?php foreach ($mobTemplates as $mt): ?>
                                         <option value="<?= (int) $mt['id'] ?>" <?= (int) $mt['id'] === $mId ? 'selected' : '' ?>>
                                             #<?= (int) $mt['id'] ?> — <?= e((string) $mt['name']) ?> (<?= (int) $mt['type'] === 4 ? 'bay' : 'đi bộ' ?>)
@@ -228,10 +364,34 @@ $iconBase = url('/admin/items/icon/x2/');
                                     <?php endforeach; ?>
                                 </select>
                             </td>
-                            <td><input type="number" name="mob_level[]" class="form-input" min="1" value="<?= (int) $mb[1] ?>" style="width:70px;"></td>
-                            <td><input type="number" name="mob_hp[]" class="form-input" min="1" value="<?= (int) $mb[2] ?>" style="width:110px;"></td>
-                            <td><input type="number" name="mob_x[]" class="form-input" value="<?= (int) $mb[3] ?>" style="width:80px;"></td>
-                            <td><input type="number" name="mob_y[]" class="form-input" value="<?= (int) $mb[4] ?>" style="width:80px;"></td>
+                            <td><input type="number" name="mob_level[]" class="form-input" min="1" value="<?= (int) ($mb['level'] ?? 1) ?>" style="width:62px;"></td>
+                            <td><input type="number" name="mob_hp[]" class="form-input" min="1" value="<?= (int) ($mb['hp'] ?? 100) ?>" style="width:105px;"></td>
+                            <td><input type="number" name="mob_dame[]" class="form-input" min="0" value="<?= $mb['dame'] !== null ? (int) $mb['dame'] : '' ?>" placeholder="Mặc định" style="width:96px;"></td>
+                            <td><input type="number" name="mob_def[]" class="form-input" min="0" value="<?= (int) ($mb['def'] ?? 0) ?>" style="width:76px;"></td>
+                            <td><input type="number" name="mob_dodge[]" class="form-input" min="0" max="80" value="<?= (int) ($mb['dodge'] ?? 0) ?>" style="width:68px;"></td>
+                            <td>
+                                <select name="mob_damage_mode[]" class="form-input js-mob-dmg-mode" style="min-width:170px;">
+                                    <?php foreach ($damageModeLabels as $dmKey => $dmLabel): ?>
+                                        <option value="<?= e($dmKey) ?>" <?= $mMode === $dmKey ? 'selected' : '' ?>><?= e($dmLabel) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </td>
+                            <td>
+                                <input type="number" name="mob_damage_cap[]" class="form-input js-mob-dmg-cap<?= $isCapNormal ? ' u-opacity-dim' : '' ?>"
+                                       step="0.01" min="<?= $mMode === 'fixed_hit' ? '1' : '0.01' ?>" max="<?= $mMode === 'max_hp_percent' ? '100' : '9999.99' ?>"
+                                       value="<?= $isCapNormal ? '' : e($mCapVal) ?>"
+                                       placeholder="<?= $mMode === 'max_hp_percent' ? '% HP' : ($mMode === 'fixed_hit' ? 'HP/đòn' : '—') ?>"
+                                       <?= $isCapNormal ? 'readonly' : '' ?> style="width:92px;">
+                            </td>
+                            <td><input type="number" name="mob_x[]" class="form-input" value="<?= (int) ($mb['x'] ?? 0) ?>" style="width:74px;"></td>
+                            <td><input type="number" name="mob_y[]" class="form-input" value="<?= (int) ($mb['y'] ?? 0) ?>" style="width:74px;"></td>
+                            <td><input type="number" name="mob_respawn_ms[]" class="form-input" min="0" value="<?= $mb['respawn_ms'] !== null ? (int) $mb['respawn_ms'] : '' ?>" placeholder="Mặc định" style="width:96px;"></td>
+                            <td>
+                                <select name="mob_is_active[]" class="form-input" style="width:86px;">
+                                    <option value="1" <?= $mActive ? 'selected' : '' ?>>Hiện</option>
+                                    <option value="0" <?= !$mActive ? 'selected' : '' ?>>Ẩn</option>
+                                </select>
+                            </td>
                             <td><button type="button" class="btn btn--danger btn--xs js-del-row">X</button></td>
                         </tr>
                     <?php endforeach; ?>
@@ -243,20 +403,22 @@ $iconBase = url('/admin/items/icon/x2/');
         <!-- TAB 4: NPC TRONG MAP -->
         <div class="card js-map-pane" data-pane="npcs" <?= $activeTab === 'npcs' ? '' : 'hidden' ?>>
             <div class="u-flex u-justify-between u-items-center u-mb-sm">
-                <strong>NPC trong map (npcs)</strong>
+                <strong>NPC trong map (<code>map_npcs</code>)</strong>
                 <button type="button" class="btn btn--primary btn--sm" id="btn-add-npc">+ Thêm NPC</button>
             </div>
             <div class="table-wrap">
                 <table class="table">
-                    <thead><tr><th>NPC (npcId)</th><th>X</th><th>Y</th><th>Liên kết nhanh</th><th></th></tr></thead>
+                    <thead><tr><th>NPC (npcId)</th><th>X</th><th>Y</th><th>Sự kiện</th><th>Trạng thái</th><th>Liên kết nhanh</th><th></th></tr></thead>
                     <tbody id="npc-tbody">
-                    <?php foreach ($npcs as $np):
-                        if (!is_array($np) || count($np) < 3) continue;
-                        $nId = (int) $np[0];
+                    <?php foreach ($mapNpcRows as $np):
+                        $nId = (int) ($np['npc_id'] ?? 0);
+                        $nActive = ((int) ($np['is_active'] ?? 1)) === 1;
+                        $nEvent = (string) ($np['event_code'] ?? '');
+                        $foundNpcEv = false;
                     ?>
                         <tr>
                             <td>
-                                <select name="npc_id[]" class="form-input" style="min-width:220px;">
+                                <select name="npc_id[]" class="form-input" style="min-width:200px;">
                                     <?php foreach ($npcList as $n): ?>
                                         <option value="<?= (int) $n['id'] ?>" <?= (int) $n['id'] === $nId ? 'selected' : '' ?>>
                                             #<?= (int) $n['id'] ?> — <?= e((string) $n['name']) ?>
@@ -264,8 +426,28 @@ $iconBase = url('/admin/items/icon/x2/');
                                     <?php endforeach; ?>
                                 </select>
                             </td>
-                            <td><input type="number" name="npc_x[]" class="form-input" value="<?= (int) $np[1] ?>" style="width:80px;"></td>
-                            <td><input type="number" name="npc_y[]" class="form-input" value="<?= (int) $np[2] ?>" style="width:80px;"></td>
+                            <td><input type="number" name="npc_x[]" class="form-input" value="<?= (int) ($np['x'] ?? 0) ?>" style="width:78px;"></td>
+                            <td><input type="number" name="npc_y[]" class="form-input" value="<?= (int) ($np['y'] ?? 0) ?>" style="width:78px;"></td>
+                            <td>
+                                <select name="npc_event_code[]" class="form-input" style="min-width:155px;">
+                                    <option value="">Kế thừa từ NPC</option>
+                                    <?php foreach ($eventRows as $ev): ?>
+                                        <?php $evName = (string) $ev['name']; if ($evName === $nEvent) { $foundNpcEv = true; } ?>
+                                        <option value="<?= e($evName) ?>" <?= $nEvent === $evName ? 'selected' : '' ?>>
+                                            <?= e((string) $ev['title'] !== '' ? $ev['title'] : $evName) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                    <?php if ($nEvent !== '' && !$foundNpcEv): ?>
+                                        <option value="<?= e($nEvent) ?>" selected><?= e($nEvent) ?></option>
+                                    <?php endif; ?>
+                                </select>
+                            </td>
+                            <td>
+                                <select name="npc_is_active[]" class="form-input" style="width:104px;">
+                                    <option value="1" <?= $nActive ? 'selected' : '' ?>>Hiện</option>
+                                    <option value="0" <?= !$nActive ? 'selected' : '' ?>>Ẩn</option>
+                                </select>
+                            </td>
                             <td class="u-nowrap">
                                 <a class="btn btn--ghost btn--xs" href="<?= e(url('/admin/npcs/' . $nId . '/edit')) ?>">Sửa NPC</a>
                                 <a class="btn btn--ghost btn--xs" href="<?= e(url('/admin/shops?npc_id=' . $nId)) ?>">Shop</a>

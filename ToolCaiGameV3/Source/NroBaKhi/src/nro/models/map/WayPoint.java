@@ -20,4 +20,6 @@ public class WayPoint {
     public short goX;
 
     public short goY;
+
+    public String eventCode;
 }

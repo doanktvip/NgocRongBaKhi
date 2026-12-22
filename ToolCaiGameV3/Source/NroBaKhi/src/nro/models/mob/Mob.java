@@ -68,6 +68,7 @@ public class Mob {
     public long timeAttack = 2000;
     public long lastTimePhucHoi = System.currentTimeMillis();
     public long lastTimeSendEffect = System.currentTimeMillis();
+    public int respawnMs;
 
     public Mob(Mob mob) {
         this.point = new MobPoint(this);
@@ -78,6 +79,12 @@ public class Mob {
         this.level = mob.level;
         this.point.setHpFull(mob.point.getHpFull());
         this.point.sethp(this.point.getHpFull());
+        this.point.dame = mob.point.dame;
+        this.point.def = mob.point.def;
+        this.point.dodge = mob.point.dodge;
+        this.point.damageMode = mob.point.damageMode;
+        this.point.damageCapValue = mob.point.damageCapValue;
+        this.respawnMs = mob.respawnMs;
         this.location.x = mob.location.x;
         this.location.y = mob.location.y;
         this.pDame = mob.pDame;
@@ -123,6 +130,29 @@ public class Mob {
 
     public void injured(Player plAtt, long damage, boolean dieWhenHpFull) {
         if (!this.isDie()) {
+            if (damage > 0 && this.point.dodge > 0 && Util.isTrue(Math.min(this.point.dodge, 80), 100)) {
+                addTemporaryEnemies(plAtt);
+                this.sendMobStillAliveAffterAttacked(0, false);
+                return;
+            }
+            String mode = (this.point.damageMode == null || this.point.damageMode.isBlank())
+                    ? "normal"
+                    : this.point.damageMode;
+            if (damage > 0) {
+                if ("fixed_hit".equals(mode) && this.point.damageCapValue > 0) {
+                    damage = Math.max(1L, Math.round(this.point.damageCapValue));
+                } else {
+                    if (this.point.def > 0) {
+                        damage = Math.max(1L, damage - this.point.def);
+                    }
+                    if ("max_hp_percent".equals(mode) && this.point.damageCapValue > 0) {
+                        long cap = Math.max(1L, (long) Math.floor(this.point.maxHp * this.point.damageCapValue / 100.0));
+                        if (damage > cap) {
+                            damage = cap;
+                        }
+                    }
+                }
+            }
             if (damage >= this.point.hp) {
                 damage = this.point.hp;
             }
@@ -131,7 +161,9 @@ public class Mob {
                     if (this.point.hp == this.point.maxHp && damage >= this.point.hp) {
                         damage = this.point.hp - 1;
                     }
-                    if ((this.tempId == ConstMob.MOC_NHAN || this.tempId == ConstMob.BU_NHIN_MA_QUAI) && damage > this.point.maxHp / 10) {
+                    if ("normal".equals(mode)
+                            && (this.tempId == ConstMob.MOC_NHAN || this.tempId == ConstMob.BU_NHIN_MA_QUAI)
+                            && damage > this.point.maxHp / 10) {
                         damage = this.point.maxHp / 10;
                     }
                 }
@@ -306,7 +338,8 @@ public class Mob {
                     if (this.zone.isGoldenFriezaAlive && TimeUtil.is21H()) {
                         return;
                     }
-                    if (Util.canDoWithTime(lastTimeDie, 3000)) {
+                    long respawnDelay = this.respawnMs > 0 ? this.respawnMs : 3000L;
+                    if (Util.canDoWithTime(lastTimeDie, respawnDelay)) {
                         this.hoiSinh();
                         this.sendMobHoiSinh();
                     }

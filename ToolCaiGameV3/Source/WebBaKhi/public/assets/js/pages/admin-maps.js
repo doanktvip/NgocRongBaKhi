@@ -9,6 +9,7 @@
 
     const mobTemplates = parseJson(root.dataset.mobs, []);
     const npcList = parseJson(root.dataset.npcs, []);
+    const eventList = parseJson(root.dataset.events, []);
     const optTemplates = parseJson(root.dataset.options, []);
     const itemSearchUrl = root.dataset.itemSearch || '';
     const iconBase = root.dataset.iconBase || '';
@@ -47,8 +48,11 @@
         if (del) del.closest('tr')?.remove();
     });
 
-    // 3. Thêm cổng dịch chuyển (waypoints)
+    // 3. Thêm cổng dịch chuyển (map_waypoints)
     const wpBody = document.getElementById('wp-tbody');
+    const buildWpEventOptions = () => '<option value="">Không gắn sự kiện</option>' + eventList.map(ev =>
+        `<option value="${esc(ev.name)}">${esc(ev.title || ev.name)}</option>`
+    ).join('');
     document.getElementById('btn-add-wp')?.addEventListener('click', () => {
         if (!wpBody) return;
         const tr = document.createElement('tr');
@@ -63,6 +67,8 @@
             <td><input type="number" name="wp_go_map[]" class="form-input" value="0" style="width:70px;"></td>
             <td><input type="number" name="wp_go_x[]" class="form-input" value="60" style="width:74px;"></td>
             <td><input type="number" name="wp_go_y[]" class="form-input" value="360" style="width:74px;"></td>
+            <td><select name="wp_event_code[]" class="form-input" style="min-width:140px;">${buildWpEventOptions()}</select></td>
+            <td><select name="wp_is_active[]" class="form-input" style="width:86px;"><option value="1" selected>Bật</option><option value="0">Tắt</option></select></td>
             <td><button type="button" class="btn btn--danger btn--xs js-del-row">X</button></td>`;
         wpBody.appendChild(tr);
     });
@@ -72,31 +78,74 @@
     const buildMobOptions = () => mobTemplates.map(m =>
         `<option value="${m.id}">#${m.id} — ${esc(m.name)} (${Number(m.type) === 4 ? 'bay' : 'đi bộ'})</option>`
     ).join('');
+    mobBody?.addEventListener('change', e => {
+        const sel = e.target.closest('.js-mob-dmg-mode');
+        if (!sel) return;
+        const cap = sel.closest('tr')?.querySelector('.js-mob-dmg-cap');
+        if (!cap) return;
+        const mode = sel.value;
+        if (mode === 'normal') {
+            cap.readOnly = true;
+            cap.classList.add('u-opacity-dim');
+            cap.value = '';
+            cap.placeholder = '—';
+        } else if (mode === 'max_hp_percent') {
+            cap.readOnly = false;
+            cap.classList.remove('u-opacity-dim');
+            cap.min = '0.01';
+            cap.max = '100';
+            cap.placeholder = '% HP';
+        } else {
+            cap.readOnly = false;
+            cap.classList.remove('u-opacity-dim');
+            cap.min = '1';
+            cap.max = '9999.99';
+            cap.placeholder = 'HP/đòn';
+        }
+    });
     document.getElementById('btn-add-mob')?.addEventListener('click', () => {
         if (!mobBody) return;
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td><select name="mob_id[]" class="form-input" style="min-width:210px;">${buildMobOptions()}</select></td>
-            <td><input type="number" name="mob_level[]" class="form-input" min="1" value="1" style="width:70px;"></td>
-            <td><input type="number" name="mob_hp[]" class="form-input" min="1" value="100" style="width:110px;"></td>
-            <td><input type="number" name="mob_x[]" class="form-input" value="200" style="width:80px;"></td>
-            <td><input type="number" name="mob_y[]" class="form-input" value="360" style="width:80px;"></td>
+            <td><select name="mob_id[]" class="form-input" style="min-width:190px;">${buildMobOptions()}</select></td>
+            <td><input type="number" name="mob_level[]" class="form-input" min="1" value="1" style="width:62px;"></td>
+            <td><input type="number" name="mob_hp[]" class="form-input" min="1" value="100" style="width:105px;"></td>
+            <td><input type="number" name="mob_dame[]" class="form-input" min="0" value="" placeholder="Mặc định" style="width:96px;"></td>
+            <td><input type="number" name="mob_def[]" class="form-input" min="0" value="0" style="width:76px;"></td>
+            <td><input type="number" name="mob_dodge[]" class="form-input" min="0" max="80" value="0" style="width:68px;"></td>
+            <td>
+                <select name="mob_damage_mode[]" class="form-input js-mob-dmg-mode" style="min-width:170px;">
+                    <option value="normal" selected>Bình thường (giáp và né)</option>
+                    <option value="max_hp_percent">Trần % HP tối đa / đòn</option>
+                    <option value="fixed_hit">Cố định HP / đòn</option>
+                </select>
+            </td>
+            <td><input type="number" name="mob_damage_cap[]" class="form-input js-mob-dmg-cap u-opacity-dim" step="0.01" min="0.01" max="100" value="" placeholder="—" readonly style="width:92px;"></td>
+            <td><input type="number" name="mob_x[]" class="form-input" value="200" style="width:74px;"></td>
+            <td><input type="number" name="mob_y[]" class="form-input" value="360" style="width:74px;"></td>
+            <td><input type="number" name="mob_respawn_ms[]" class="form-input" min="0" value="" placeholder="Mặc định" style="width:96px;"></td>
+            <td><select name="mob_is_active[]" class="form-input" style="width:86px;"><option value="1" selected>Hiện</option><option value="0">Ẩn</option></select></td>
             <td><button type="button" class="btn btn--danger btn--xs js-del-row">X</button></td>`;
         mobBody.appendChild(tr);
     });
 
-    // 5. Thêm NPC (npcs)
+    // 5. Thêm NPC (map_npcs)
     const npcBody = document.getElementById('npc-tbody');
     const buildNpcOptions = () => npcList.map(n =>
         `<option value="${n.id}">#${n.id} — ${esc(n.name)}</option>`
+    ).join('');
+    const buildEventOptions = () => '<option value="">Kế thừa từ NPC</option>' + eventList.map(ev =>
+        `<option value="${esc(ev.name)}">${esc(ev.title || ev.name)}</option>`
     ).join('');
     document.getElementById('btn-add-npc')?.addEventListener('click', () => {
         if (!npcBody) return;
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td><select name="npc_id[]" class="form-input" style="min-width:220px;">${buildNpcOptions()}</select></td>
-            <td><input type="number" name="npc_x[]" class="form-input" value="200" style="width:80px;"></td>
-            <td><input type="number" name="npc_y[]" class="form-input" value="360" style="width:80px;"></td>
+            <td><select name="npc_id[]" class="form-input" style="min-width:200px;">${buildNpcOptions()}</select></td>
+            <td><input type="number" name="npc_x[]" class="form-input" value="200" style="width:78px;"></td>
+            <td><input type="number" name="npc_y[]" class="form-input" value="360" style="width:78px;"></td>
+            <td><select name="npc_event_code[]" class="form-input" style="min-width:155px;">${buildEventOptions()}</select></td>
+            <td><select name="npc_is_active[]" class="form-input" style="width:104px;"><option value="1" selected>Hiện</option><option value="0">Ẩn</option></select></td>
             <td><span class="u-muted u-text-xs">Lưu để mở link</span></td>
             <td><button type="button" class="btn btn--danger btn--xs js-del-row">X</button></td>`;
         npcBody.appendChild(tr);

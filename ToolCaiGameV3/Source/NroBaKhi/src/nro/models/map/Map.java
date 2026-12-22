@@ -172,12 +172,26 @@ public class Map implements Runnable {
     }
 
     public void initNpc(byte[] npcId, short[] npcX, short[] npcY) {
+        initNpc(npcId, npcX, npcY, null);
+    }
+
+    public void initNpc(byte[] npcId, short[] npcX, short[] npcY, String[] npcEventCode) {
+        if (npcId == null || npcX == null || npcY == null) {
+            return;
+        }
         for (int i = 0; i < npcId.length; i++) {
             if (npcId[i] == ConstNpc.BO_MONG
                     && (this.mapId == 21 || this.mapId == 22 || this.mapId == 23)) {
                 continue;
             }
-            this.npcs.add(NpcFactory.createNPC(this.mapId, 1, npcX[i], npcY[i], npcId[i]));
+            Npc npc = NpcFactory.createNPC(this.mapId, 1, npcX[i], npcY[i], npcId[i]);
+            if (npc != null) {
+                if (npcEventCode != null && i < npcEventCode.length
+                        && npcEventCode[i] != null && !npcEventCode[i].isBlank()) {
+                    npc.eventCode = npcEventCode[i].trim();
+                }
+                this.npcs.add(npc);
+            }
         }
     }
 
@@ -223,6 +237,64 @@ public class Map implements Runnable {
         } catch (Exception e) {
             Logger.logException(Map.class, e, "Lỗi nạp " + label);
             return null;
+        }
+    }
+
+    public void initMobSpawns(List<Template.MapMobSpawn> mobSpawns) {
+        if (mobSpawns == null || mobSpawns.isEmpty()) {
+            return;
+        }
+        for (int i = 0; i < mobSpawns.size(); i++) {
+            Template.MapMobSpawn sp = mobSpawns.get(i);
+            Template.MobTemplate temp = Manager.getMobTemplateByTemp(sp.mobId());
+            if (temp == null) {
+                continue;
+            }
+            Mob mob = new Mob();
+            mob.id = i;
+            mob.tempId = sp.mobId();
+            mob.level = sp.level();
+            mob.point.setHpFull(Math.max(1L, sp.hp()));
+            mob.point.sethp(mob.point.getHpFull());
+            mob.point.dame = (sp.dame() != null && sp.dame() > 0) ? sp.dame() : 0L;
+            mob.point.def = Math.max(0, sp.def());
+            mob.point.dodge = Math.max(0, Math.min(80, sp.dodge()));
+            mob.point.damageMode = (sp.damageMode() == null || sp.damageMode().isBlank()) ? "normal" : sp.damageMode();
+            mob.point.damageCapValue = sp.damageCapValue() > 0 ? sp.damageCapValue() : 0.0;
+            mob.respawnMs = (sp.respawnMs() != null && sp.respawnMs() > 0) ? sp.respawnMs() : 0;
+            mob.location.x = sp.x();
+            mob.location.y = sp.y();
+            mob.pDame = temp.percentDame;
+            mob.pTiemNang = temp.percentTiemNang;
+            mob.type = temp.type;
+            mob.setTiemNang();
+            for (Zone zone : this.zones) {
+                Mob mobZone;
+                switch (mob.tempId) {
+                    case ConstMob.HIRUDEGARN ->
+                        mobZone = new Hirudegarn(mob);
+                    case ConstMob.VUA_BACH_TUOC ->
+                        mobZone = new VuaBachTuoc(mob);
+                    case ConstMob.ROBOT_BAO_VE ->
+                        mobZone = new RobotBaoVe(mob);
+                    case ConstMob.GAU_TUONG_CUOP ->
+                        mobZone = new GauTuongCuop(mob);
+                    case ConstMob.VOI_CHIN_NGA ->
+                        mobZone = new VoiChinNga(mob);
+                    case ConstMob.GA_CHIN_CUA ->
+                        mobZone = new GaChinCua(mob);
+                    case ConstMob.NGUA_CHIN_LMAO ->
+                        mobZone = new NguaChinLmao(mob);
+                    case ConstMob.PIANO ->
+                        mobZone = new Piano(mob);
+                    case ConstMob.MAY_DO_SUC_MANH ->
+                        mobZone = new MayDoSucManh(mob);
+                    default ->
+                        mobZone = new Mob(mob);
+                }
+                mobZone.zone = zone;
+                zone.mobs.add(mobZone);
+            }
         }
     }
 

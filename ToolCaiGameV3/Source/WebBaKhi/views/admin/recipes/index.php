@@ -6,6 +6,14 @@ $typeLabels = [
     'decompose'     => 'Phân rã',
     'exchange'      => 'Trao đổi',
 ];
+$groupLabels = [
+    'bong_tai'      => 'Bông Tai',
+    'sao_pha_le'    => 'Sao Pha Lê',
+    'sach_tuyet_ky' => 'Sách Tuyệt Kỹ',
+    'trang_bi'      => 'Trang bị',
+    'ngoc_rong'     => 'Ngọc Rồng',
+    'chan_thien_tu' => 'Chân Thiên Tử',
+];
 ?>
 <div class="card">
     <div class="u-flex u-justify-between u-items-center u-flex-wrap u-gap-md u-mb-md">
@@ -18,7 +26,8 @@ $typeLabels = [
                 <select name="group" class="form-input js-auto-submit" style="min-width: 140px;">
                     <option value="">Tất cả nhóm</option>
                     <?php foreach ($groups ?? [] as $g): ?>
-                        <option value="<?= e((string) $g) ?>" <?= ($activeGroup ?? '') === $g ? 'selected' : '' ?>><?= e((string) $g) ?></option>
+                        <?php $gKey = (string) $g; ?>
+                        <option value="<?= e($gKey) ?>" <?= ($activeGroup ?? '') === $gKey ? 'selected' : '' ?>><?= e($groupLabels[$gKey] ?? $gKey) ?></option>
                     <?php endforeach; ?>
                 </select>
                 <select name="type" class="form-input js-auto-submit" style="min-width: 140px;">
@@ -63,7 +72,8 @@ $typeLabels = [
                                     <div class="u-muted u-text-xs"><?= e((string) $r['description']) ?></div>
                                 <?php endif; ?>
                             </td>
-                            <td><span class="badge"><?= e((string) ($r['group_code'] ?? 'general')) ?></span></td>
+                            <?php $rGroup = (string) ($r['group_code'] ?? 'general'); ?>
+                            <td><span class="badge"><?= e($groupLabels[$rGroup] ?? $rGroup) ?></span></td>
                             <td><?= e($typeLabels[$typeKey] ?? $typeKey) ?></td>
                             <td class="u-text-center tabular"><?= (int) ($r['tier_count'] ?? 0) ?></td>
                             <td class="u-text-center">

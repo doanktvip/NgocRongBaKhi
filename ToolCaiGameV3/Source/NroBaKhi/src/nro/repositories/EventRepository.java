@@ -3,6 +3,7 @@ package nro.repositories;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.concurrent.ConcurrentHashMap;
 import lombok.Getter;
 import lombok.Setter;
 import nro.data.LocalManager;
@@ -20,6 +21,8 @@ import nro.utils.Logger;
 public class EventRepository implements IEventRepository {
 
     private static final EventRepository INSTANCE = new EventRepository();
+
+    private volatile ConcurrentHashMap<String, Boolean> activeEvents = new ConcurrentHashMap<>();
 
     @Setter
     @Getter
@@ -40,6 +43,7 @@ public class EventRepository implements IEventRepository {
 
     public int reloadFromDatabase(Connection con) {
         int count = 0;
+        ConcurrentHashMap<String, Boolean> fresh = new ConcurrentHashMap<>();
         String sql = "SELECT id, name, title, is_active FROM event";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -49,8 +53,10 @@ public class EventRepository implements IEventRepository {
                 if (name == null) {
                     continue;
                 }
+                String key = name.trim();
+                fresh.put(key, active);
                 count++;
-                switch (name) {
+                switch (key) {
                     case "international_womens_day" -> EventManager.INTERNATIONAL_WOMANS_DAY = active;
                     case "luna_new_year" -> EventManager.LUNNAR_NEW_YEAR = active;
                     case "christ_mas" -> EventManager.CHRISTMAS = active;
@@ -60,6 +66,7 @@ public class EventRepository implements IEventRepository {
                     }
                 }
             }
+            this.activeEvents = fresh;
             Logger.success("Successfully loaded events (" + count + ")\n");
         } catch (Exception e) {
             Logger.logException(EventRepository.class, e, "Loi reloadFromDatabase");
@@ -105,10 +112,15 @@ public class EventRepository implements IEventRepository {
      * Kiểm tra trạng thái kích hoạt của một sự kiện từ RAM (EventManager)
      */
     public boolean isEventActive(String eventName) {
-        if (eventName == null) {
+        if (eventName == null || eventName.isBlank()) {
             return false;
         }
-        return switch (eventName) {
+        String key = eventName.trim();
+        Boolean loaded = this.activeEvents.get(key);
+        if (loaded != null) {
+            return loaded;
+        }
+        return switch (key) {
             case "international_womens_day" -> EventManager.INTERNATIONAL_WOMANS_DAY;
             case "luna_new_year" -> EventManager.LUNNAR_NEW_YEAR;
             case "christ_mas" -> EventManager.CHRISTMAS;

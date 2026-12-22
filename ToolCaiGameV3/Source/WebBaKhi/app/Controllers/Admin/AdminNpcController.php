@@ -9,6 +9,7 @@ use App\Core\Flash;
 use App\Core\Logger;
 use App\Core\Paginator;
 use App\Core\Request;
+use App\Repositories\Admin\AdminMapRepository;
 use App\Repositories\Admin\AdminNpcRepository;
 use App\Services\GameServerBridge;
 
@@ -16,21 +17,40 @@ class AdminNpcController extends Controller
 {
     public function index(): void
     {
-        $page    = max(1, (int) Request::query('page', 1));
-        $perPage = max(1, min(100, (int) Request::query('per_page', 20)));
-        $keyword = trim((string) Request::query('q', ''));
+        $page       = max(1, (int) Request::query('page', 1));
+        $perPage    = max(1, min(100, (int) Request::query('per_page', 20)));
+        $keyword    = trim((string) Request::query('q', ''));
+        $scope      = trim((string) Request::query('scope', 'active'));
+        $renderType = trim((string) Request::query('render_type', 'all'));
 
-        $data      = AdminNpcRepository::paginate($page, $perPage, $keyword);
-        $paginator = new Paginator($data['total'], $page, $perPage);
+        if (!in_array($scope, ['active', 'event', 'personal', 'unused', 'all'], true)) {
+            $scope = 'active';
+        }
+        if ($renderType !== 'all' && !isset(AdminNpcRepository::RENDER_TYPES[$renderType])) {
+            $renderType = 'all';
+        }
+
+        $data        = AdminNpcRepository::paginate($page, $perPage, $keyword, $scope, $renderType);
+        $paginator   = new Paginator($data['total'], $page, $perPage);
+        $eventsMap   = [];
+        foreach (AdminNpcRepository::listEvents() as $ev) {
+            $eventsMap[$ev['name']] = $ev;
+        }
 
         $this->view('admin/npcs/index', [
-            'title'     => 'Quản lý NPC',
-            'scripts'   => ['js/pages/admin-npcs-shops.js'],
-            'npcs'      => $data['items'],
-            'total'     => $data['total'],
-            'paginator' => $paginator,
-            'perPage'   => $perPage,
-            'keyword'   => $keyword,
+            'title'       => 'Quản lý NPC',
+            'scripts'     => ['js/pages/admin-npcs-shops.js'],
+            'npcs'        => $data['items'],
+            'total'       => $data['total'],
+            'paginator'   => $paginator,
+            'perPage'     => $perPage,
+            'keyword'     => $keyword,
+            'scope'       => $scope,
+            'renderType'  => $renderType,
+            'scopeCounts' => AdminNpcRepository::countByScope(),
+            'renderTypes' => AdminNpcRepository::RENDER_TYPES,
+            'spawnScopes' => AdminNpcRepository::SPAWN_SCOPES,
+            'eventsMap'   => $eventsMap,
         ], 'layouts/admin');
     }
 
@@ -60,12 +80,16 @@ class AdminNpcController extends Controller
     {
         $returnUrl = $this->sanitizeReturnUrl((string) Request::query('return_url', '/admin/npcs'));
         $npc = [
-            'id'     => AdminNpcRepository::nextId(),
-            'name'   => '',
-            'head'   => 0,
-            'body'   => 1,
-            'leg'    => 2,
-            'avatar' => 0,
+            'id'          => AdminNpcRepository::nextId(),
+            'name'        => '',
+            'head'        => 0,
+            'body'        => 1,
+            'leg'         => 2,
+            'avatar'      => 0,
+            'render_type' => 'character',
+            'spawn_scope' => 'global',
+            'event_code'  => null,
+            'note'        => null,
         ];
         $this->renderForm($npc, true, $returnUrl);
     }
@@ -165,6 +189,33 @@ class AdminNpcController extends Controller
         $this->redirect($returnUrl);
     }
 
+    public function toggleMapPlacement(string $id): void
+    {
+        $returnUrl = $this->sanitizeReturnUrl((string) Request::post('return_url', '/admin/npcs'));
+        if (!preg_match('/^\d+$/', $id)) {
+            Flash::error('ID vị trí NPC không hợp lệ.');
+            $this->redirect($returnUrl);
+            return;
+        }
+        $updated = AdminMapRepository::toggleMapNpcActive((int) $id);
+        if ($updated === null) {
+            Flash::error("Không tìm thấy vị trí NPC #{$id}.");
+            $this->redirect($returnUrl);
+            return;
+        }
+        $stateText = $updated['is_active'] === 1 ? 'bật' : 'ẩn';
+        Logger::info('Admin đổi trạng thái vị trí NPC trên map', [
+            'placement_id' => $updated['id'],
+            'map_id'       => $updated['map_id'],
+            'npc_id'       => $updated['npc_id'],
+            'is_active'    => $updated['is_active'],
+            'admin'        => auth()['username'] ?? '',
+        ]);
+        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/npcs');
+        Flash::success("Đã {$stateText} NPC #{$updated['npc_id']} trên Map #{$updated['map_id']} và đồng bộ map_template.npcs. (" . $sync['message'] . ')');
+        $this->redirect($this->appendReturnUrl('/admin/npcs/' . $updated['npc_id'] . '/edit?tab=maps', $returnUrl));
+    }
+
     /**
      * @param array<string, mixed> $npc
      */
@@ -184,6 +235,9 @@ class AdminNpcController extends Controller
             'isCreate'     => $isCreate,
             'activeTab'    => $activeTab,
             'returnUrl'    => $returnUrl,
+            'renderTypes'  => AdminNpcRepository::RENDER_TYPES,
+            'spawnScopes'  => AdminNpcRepository::SPAWN_SCOPES,
+            'events'       => AdminNpcRepository::listEvents(),
             'adjacentNpcs' => $isCreate ? ['prev' => null, 'next' => null] : AdminNpcRepository::getAdjacentNpcs($npcId),
             'relatedMaps'  => $isCreate ? [] : AdminNpcRepository::listRelatedMaps($npcId),
             'relatedShops' => $isCreate ? [] : AdminNpcRepository::listRelatedShops($npcId),
@@ -199,13 +253,33 @@ class AdminNpcController extends Controller
         if ($name === '' || mb_strlen($name) > 50) {
             return ['error' => 'Tên NPC phải dài từ 1 đến 50 ký tự.'];
         }
+        $renderType = trim((string) Request::post('render_type', 'character'));
+        if (!isset(AdminNpcRepository::RENDER_TYPES[$renderType])) {
+            $renderType = 'character';
+        }
+        $spawnScope = trim((string) Request::post('spawn_scope', 'global'));
+        if (!isset(AdminNpcRepository::SPAWN_SCOPES[$spawnScope])) {
+            $spawnScope = 'global';
+        }
+        $eventCodeRaw = trim((string) Request::post('event_code', ''));
+        if (mb_strlen($eventCodeRaw) > 64) {
+            return ['error' => 'Mã sự kiện tối đa 64 ký tự.'];
+        }
+        $noteRaw = trim((string) Request::post('note', ''));
+        if (mb_strlen($noteRaw) > 255) {
+            return ['error' => 'Ghi chú tối đa 255 ký tự.'];
+        }
         return [
             'data' => [
-                'name'   => $name,
-                'head'   => (int) Request::post('head', -1),
-                'body'   => (int) Request::post('body', -1),
-                'leg'    => (int) Request::post('leg', -1),
-                'avatar' => max(0, (int) Request::post('avatar', 0)),
+                'name'        => $name,
+                'head'        => (int) Request::post('head', -1),
+                'body'        => (int) Request::post('body', -1),
+                'leg'         => (int) Request::post('leg', -1),
+                'avatar'      => max(0, (int) Request::post('avatar', 0)),
+                'render_type' => $renderType,
+                'spawn_scope' => $spawnScope,
+                'event_code'  => $eventCodeRaw !== '' ? $eventCodeRaw : null,
+                'note'        => $noteRaw !== '' ? $noteRaw : null,
             ],
         ];
     }

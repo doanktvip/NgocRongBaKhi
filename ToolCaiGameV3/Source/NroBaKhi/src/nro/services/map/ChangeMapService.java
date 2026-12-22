@@ -25,6 +25,7 @@ import nro.utils.TimeUtil;
 import java.util.List;
 import nro.models.map.phoban.BanDoKhoBau;
 import nro.models.map.timed_map.BlackBallWarService;
+import nro.repositories.EventRepository;
 import nro.server.Manager;
 import nro.services.InventoryService;
 import nro.services.ItemService;
@@ -386,6 +387,12 @@ public class ChangeMapService {
         if (zoneJoin == null) {
             wp = MapService.gI().getWaypointPlayerIn(player);
             if (wp != null) {
+                if (wp.eventCode != null && !wp.eventCode.isBlank()
+                        && !EventRepository.gI().isEventActive(wp.eventCode)) {
+                    resetPoint(player);
+                    Service.gI().sendThongBao(player, "Sự kiện hiện chưa mở");
+                    return;
+                }
                 zoneJoin = MapService.gI().getMapCanJoin(player, wp.goMap, -1);
                 if (zoneJoin != null) {
                     xGo = wp.goX;

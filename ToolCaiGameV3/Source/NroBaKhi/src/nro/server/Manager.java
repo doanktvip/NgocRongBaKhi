@@ -230,8 +230,12 @@ public final class Manager {
                     mapTemp.zones, mapTemp.maxPlayerPerZone, mapTemp.wayPoints
             );
             MAPS.add(map);
-            map.initMob(mapTemp.mobTemp, mapTemp.mobLevel, mapTemp.mobHp, mapTemp.mobX, mapTemp.mobY);
-            map.initNpc(mapTemp.npcId, mapTemp.npcX, mapTemp.npcY);
+            if (mapTemp.mobSpawns != null && !mapTemp.mobSpawns.isEmpty()) {
+                map.initMobSpawns(mapTemp.mobSpawns);
+            } else {
+                map.initMob(mapTemp.mobTemp, mapTemp.mobLevel, mapTemp.mobHp, mapTemp.mobX, mapTemp.mobY);
+            }
+            map.initNpc(mapTemp.npcId, mapTemp.npcX, mapTemp.npcY, mapTemp.npcEventCode);
         }
         new NonInteractiveNPC().initNonInteractiveNPC();
 

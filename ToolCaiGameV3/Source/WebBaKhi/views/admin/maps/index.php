@@ -68,21 +68,32 @@ $buildUrl = static function (array $overrides = []) use ($baseArgs): string {
             <?php foreach ($maps as $m):
                 $mid = (int) $m['id'];
                 $wpArr = json_decode((string) ($m['waypoints'] ?? '[]'), true);
-                $mobArr = json_decode((string) ($m['mobs'] ?? '[]'), true);
-                $npcArr = json_decode((string) ($m['npcs'] ?? '[]'), true);
-                $wpCnt = is_array($wpArr) ? count($wpArr) : 0;
-                $mobCnt = is_array($mobArr) ? count($mobArr) : 0;
-                $npcCnt = is_array($npcArr) ? count($npcArr) : 0;
+                $wpActiveCnt = isset($m['wp_active_count']) ? (int) $m['wp_active_count'] : (is_array($wpArr) ? count($wpArr) : 0);
+                $wpTotalCnt = isset($m['wp_total_count']) ? (int) $m['wp_total_count'] : $wpActiveCnt;
+                $mobActiveCnt = (int) ($m['mob_active_count'] ?? 0);
+                $mobTotalCnt = (int) ($m['mob_total_count'] ?? $mobActiveCnt);
+                $npcActiveCnt = (int) ($m['npc_active_count'] ?? 0);
+                $npcTotalCnt = (int) ($m['npc_total_count'] ?? $npcActiveCnt);
+                $mapActive = ((int) ($m['is_active'] ?? 1)) === 1;
+                $mapEvent = (string) ($m['event_code'] ?? '');
             ?>
-                <tr>
+                <tr class="<?= $mapActive ? '' : 'u-opacity-dim' ?>">
                     <td><strong>#<?= $mid ?></strong></td>
-                    <td><?= e((string) $m['NAME']) ?></td>
+                    <td>
+                        <?= e((string) $m['NAME']) ?>
+                        <?php if (!$mapActive): ?>
+                            <span class="badge badge--red">Tắt</span>
+                        <?php endif; ?>
+                        <?php if ($mapEvent !== ''): ?>
+                            <span class="badge badge--orange"><?= e($mapEvent) ?></span>
+                        <?php endif; ?>
+                    </td>
                     <td><?= e($planets[(int) $m['planet_id']] ?? ('#' . (int) $m['planet_id'])) ?></td>
                     <td><span class="badge"><?= e($mapTypes[(int) $m['type']] ?? ('#' . (int) $m['type'])) ?></span></td>
                     <td class="u-nowrap"><?= (int) $m['zones'] ?> / <?= (int) $m['max_player'] ?></td>
-                    <td><?= $wpCnt ?></td>
-                    <td><?= $mobCnt ?></td>
-                    <td><?= $npcCnt ?></td>
+                    <td class="u-nowrap"><?= $wpTotalCnt > $wpActiveCnt ? "{$wpActiveCnt}/{$wpTotalCnt}" : (string) $wpActiveCnt ?></td>
+                    <td class="u-nowrap"><?= $mobTotalCnt > $mobActiveCnt ? "{$mobActiveCnt}/{$mobTotalCnt}" : (string) $mobActiveCnt ?></td>
+                    <td class="u-nowrap"><?= $npcTotalCnt > $npcActiveCnt ? "{$npcActiveCnt}/{$npcTotalCnt}" : (string) $npcActiveCnt ?></td>
                     <td class="u-text-right u-nowrap">
                         <a class="btn btn--primary btn--sm" href="<?= e(url('/admin/maps/' . $mid . '/edit')) ?>">Sửa</a>
                         <form method="POST" action="<?= e(url('/admin/maps/' . $mid . '/delete')) ?>" class="u-inline"

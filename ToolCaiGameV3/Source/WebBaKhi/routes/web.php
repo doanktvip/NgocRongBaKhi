@@ -215,6 +215,7 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::get('/npcs', [AdminNpcController::class, 'index']);
     Router::get('/npcs/create', [AdminNpcController::class, 'create']);
     Router::post('/npcs', [AdminNpcController::class, 'store'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/npcs/map-placements/{id}/toggle', [AdminNpcController::class, 'toggleMapPlacement'], [RateLimitMiddleware::sensitive()]);
     Router::get('/npcs/{id}/edit', [AdminNpcController::class, 'edit']);
     Router::post('/npcs/{id}/update', [AdminNpcController::class, 'update'], [RateLimitMiddleware::sensitive()]);
     Router::post('/npcs/{id}/delete', [AdminNpcController::class, 'delete'], [RateLimitMiddleware::sensitive()]);

@@ -72,6 +72,44 @@ $navReturnAmp = ($returnUrl ?? '/admin/npcs') !== '/admin/npcs' ? '&return_url='
                         <input id="n-leg" class="form-input" type="number" name="leg" value="<?= (int) $npc['leg'] ?>">
                     </div>
                 </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px;">
+                    <div>
+                        <label class="form-label" for="n-render-type">Kiểu hiển thị</label>
+                        <select id="n-render-type" class="form-input" name="render_type">
+                            <?php foreach ($renderTypes ?? [] as $rk => $rl): ?>
+                                <option value="<?= e((string) $rk) ?>" <?= ((string) ($npc['render_type'] ?? 'character')) === $rk ? 'selected' : '' ?>><?= e((string) $rl) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="n-spawn-scope">Phạm vi xuất hiện</label>
+                        <select id="n-spawn-scope" class="form-input" name="spawn_scope">
+                            <?php foreach ($spawnScopes ?? [] as $sk => $sl): ?>
+                                <option value="<?= e((string) $sk) ?>" <?= ((string) ($npc['spawn_scope'] ?? 'global')) === $sk ? 'selected' : '' ?>><?= e((string) $sl) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="n-event-code">Sự kiện gắn kèm</label>
+                        <select id="n-event-code" class="form-input" name="event_code">
+                            <option value="">Không gắn sự kiện</option>
+                            <?php $curEv = (string) ($npc['event_code'] ?? ''); $foundEv = false; ?>
+                            <?php foreach ($events ?? [] as $ev): ?>
+                                <?php $evName = (string) $ev['name']; if ($evName === $curEv) { $foundEv = true; } ?>
+                                <option value="<?= e($evName) ?>" <?= $curEv === $evName ? 'selected' : '' ?>>
+                                    <?= e((string) $ev['title'] !== '' ? $ev['title'] : $evName) ?> (<?= (int) $ev['is_active'] === 1 ? 'Bật' : 'Tắt' ?>)
+                                </option>
+                            <?php endforeach; ?>
+                            <?php if ($curEv !== '' && !$foundEv): ?>
+                                <option value="<?= e($curEv) ?>" selected><?= e($curEv) ?></option>
+                            <?php endif; ?>
+                        </select>
+                    </div>
+                </div>
+                <div style="margin-top:14px;">
+                    <label class="form-label" for="n-note">Ghi chú quản trị</label>
+                    <input id="n-note" class="form-input" type="text" name="note" maxlength="255" value="<?= e((string) ($npc['note'] ?? '')) ?>" placeholder="Ghi chú nội bộ (không gửi xuống client)...">
+                </div>
                 <div style="margin-top:16px;text-align:right;">
                     <button class="btn btn--primary" type="submit">Lưu thay đổi</button>
                 </div>
@@ -80,19 +118,53 @@ $navReturnAmp = ($returnUrl ?? '/admin/npcs') !== '/admin/npcs' ? '&return_url='
 
         <?php if (!$isCreate): ?>
         <div class="admin-card" data-ns-pane="maps" <?= $activeTab !== 'maps' ? 'hidden' : '' ?>>
-            <h3 style="margin-top:0;">Các bản đồ đang đặt NPC này (chỉ xem)</h3>
+            <h3 style="margin-top:0;">Các bản đồ đang đặt NPC này (<code>map_npcs</code>)</h3>
             <?php if (empty($relatedMaps)): ?>
-                <p class="u-muted">Chưa thấy NPC này xuất hiện trong <code>map_template.npcs</code>.</p>
+                <p class="u-muted">Chưa thấy NPC này xuất hiện trong <code>map_npcs</code>.</p>
             <?php else: ?>
                 <div class="table-wrap">
                     <table class="admin-table" style="width:100%;">
-                        <thead><tr><th>Map ID</th><th>Tên bản đồ</th><th class="u-text-center">Số lượng</th></tr></thead>
-                        <tbody>
-                        <?php foreach ($relatedMaps as $m): ?>
+                        <thead>
                             <tr>
-                                <td><code>#<?= (int) $m['id'] ?></code></td>
-                                <td><?= e($m['name']) ?></td>
-                                <td class="u-text-center"><?= (int) $m['count'] ?></td>
+                                <th>Bản đồ</th>
+                                <th class="u-text-center">Tọa độ (X, Y)</th>
+                                <th>Sự kiện</th>
+                                <th class="u-text-center">Trạng thái</th>
+                                <th class="u-text-right">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <?php foreach ($relatedMaps as $m):
+                            $isPlActive = (int) ($m['is_active'] ?? 1) === 1;
+                            $plId = (int) ($m['placement_id'] ?? 0);
+                            $mId = (int) ($m['map_id'] ?? 0);
+                            $mEv = (string) ($m['event_code'] ?? '');
+                        ?>
+                            <tr class="<?= $isPlActive ? '' : 'u-opacity-dim' ?>">
+                                <td>
+                                    <code>#<?= $mId ?></code>
+                                    <strong><?= e((string) $m['map_name']) ?></strong>
+                                </td>
+                                <td class="u-text-center tabular">(<?= (int) $m['x'] ?>, <?= (int) $m['y'] ?>)</td>
+                                <td>
+                                    <?php if ($mEv !== ''): ?>
+                                        <span class="badge badge--orange"><?= e($mEv) ?></span>
+                                    <?php else: ?>
+                                        <span class="u-muted u-text-xs">Kế thừa</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="u-text-center">
+                                    <form method="POST" action="<?= e(url('/admin/npcs/map-placements/' . $plId . '/toggle')) ?>" class="u-inline">
+                                        <?= \App\Core\Csrf::field() ?>
+                                        <input type="hidden" name="return_url" value="<?= e($returnUrl ?? '/admin/npcs') ?>">
+                                        <button type="submit" class="badge <?= $isPlActive ? 'badge--green' : 'badge--red' ?>" style="border:0;cursor:pointer;">
+                                            <?= $isPlActive ? 'Đang hiện' : 'Đang ẩn' ?>
+                                        </button>
+                                    </form>
+                                </td>
+                                <td class="u-text-right u-nowrap">
+                                    <a class="btn btn--ghost btn--sm" href="<?= e(url('/admin/maps/' . $mId . '/edit?tab=npcs')) ?>">Mở map &rarr;</a>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>
