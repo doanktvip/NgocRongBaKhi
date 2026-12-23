@@ -127,6 +127,9 @@ public final class GameDataPresenter {
                 msg.writer().writeByte(temp.speed);
                 msg.writer().writeByte(temp.dartType);
             }
+            for (NpcTemplate temp : Manager.NPC_TEMPLATES) {
+                msg.writer().writeByte(temp.layerMode);
+            }
             session.sendMessage(msg);
         } catch (Exception e) {
             log.warn("Loi gui updateMap", e);

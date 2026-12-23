@@ -4490,6 +4490,13 @@ namespace Game1
 				Mob.arrMobTemplate[b2].speed = d.readByte();
 				Mob.arrMobTemplate[b2].dartType = d.readByte();
 			}
+			if (d.available() >= Npc.arrNpcTemplate.Length)
+			{
+				for (int m = 0; m < Npc.arrNpcTemplate.Length; m++)
+				{
+					Npc.arrNpcTemplate[m].layerMode = d.readByte();
+				}
+			}
 		}
 
 		private void createData(myReader d, bool isSaveRMS)

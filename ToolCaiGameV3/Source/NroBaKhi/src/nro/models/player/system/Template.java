@@ -102,6 +102,7 @@ public class Template {
         public int body;
         public int leg;
         public int avatar;
+        public byte layerMode = 1;
         public String renderType = "character";
         public String spawnScope = "global";
         public String eventCode;

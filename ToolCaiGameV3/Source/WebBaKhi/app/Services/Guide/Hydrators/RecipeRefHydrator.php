@@ -122,8 +122,21 @@ class RecipeRefHydrator implements SectionHydratorInterface
 
                 $failPenalty = json_decode((string) ($tr['fail_penalty_json'] ?? 'null'), true);
                 $extra = json_decode((string) ($tr['extra_json'] ?? 'null'), true);
-                if (is_array($extra) && isset($extra['protect_stone_id'])) {
-                    $ctx->addItemId((int) $extra['protect_stone_id']);
+                if (is_array($extra)) {
+                    foreach (['protect_stone_id', 'protect_item_id'] as $pKey) {
+                        if (isset($extra[$pKey]) && is_numeric($extra[$pKey])) {
+                            $ctx->addItemId((int) $extra[$pKey]);
+                        }
+                    }
+                    foreach (['sub_option_pool', 'main_option_pool'] as $poolKey) {
+                        if (is_array($extra[$poolKey] ?? null)) {
+                            foreach ($extra[$poolKey] as $op) {
+                                if (is_array($op) && isset($op['id'])) {
+                                    $ctx->addOptionId((int) $op['id']);
+                                }
+                            }
+                        }
+                    }
                 }
 
                 $tr['materials']    = $mats;
@@ -189,8 +202,17 @@ class RecipeRefHydrator implements SectionHydratorInterface
      */
     private function hydrateTier(array $tier, GuideHydrationContext $ctx, array &$recipeMetaIds): array
     {
-        if (is_array($tier['extra'] ?? null) && isset($tier['extra']['protect_stone_id'])) {
-            $recipeMetaIds[] = (int) $tier['extra']['protect_stone_id'];
+        if (is_array($tier['extra'] ?? null)) {
+            foreach (['protect_stone_id', 'protect_item_id'] as $pKey) {
+                if (isset($tier['extra'][$pKey]) && is_numeric($tier['extra'][$pKey])) {
+                    $recipeMetaIds[] = (int) $tier['extra'][$pKey];
+                }
+            }
+            $tier['sub_option_pool']  = $this->hydrateOptionPool($tier['extra']['sub_option_pool'] ?? null, $ctx);
+            $tier['main_option_pool'] = $this->hydrateOptionPool($tier['extra']['main_option_pool'] ?? null, $ctx);
+        } else {
+            $tier['sub_option_pool']  = [];
+            $tier['main_option_pool'] = [];
         }
 
         foreach ($tier['materials'] as &$mat) {
@@ -275,5 +297,39 @@ class RecipeRefHydrator implements SectionHydratorInterface
         unset($res);
 
         return $tier;
+    }
+
+    /**
+     * @return array<int, array{id: int, min: int, max: int, weight: int, formatted: string}>
+     */
+    private function hydrateOptionPool(mixed $rawPool, GuideHydrationContext $ctx): array
+    {
+        if (!is_array($rawPool)) {
+            return [];
+        }
+
+        $out = [];
+        foreach ($rawPool as $op) {
+            if (!is_array($op) || !isset($op['id'])) {
+                continue;
+            }
+            $oid = (int) $op['id'];
+            $tpl = $ctx->optionsMap[$oid] ?? ('Option #' . $oid);
+            $min = (int) ($op['min'] ?? 0);
+            $max = max($min, (int) ($op['max'] ?? $min));
+            $out[] = [
+                'id'        => $oid,
+                'min'       => $min,
+                'max'       => $max,
+                'weight'    => max(1, (int) ($op['weight'] ?? 1)),
+                'formatted' => GuideService::formatOptionLabel($tpl, [
+                    'mode' => 'fixed_range',
+                    'min'  => $min,
+                    'max'  => $max,
+                ]),
+            ];
+        }
+
+        return $out;
     }
 }

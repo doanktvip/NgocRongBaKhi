@@ -111,6 +111,7 @@ $returnQuery     = $currentListUrl !== '/admin/npcs' ? '?return_url=' . rawurlen
                                 data-head="<?= (int) $n['head'] ?>"
                                 data-body="<?= (int) $n['body'] ?>"
                                 data-leg="<?= (int) $n['leg'] ?>"
+                                data-layer-mode="<?= (int) ($n['layer_mode'] ?? 1) ?>"
                                 style="background:rgba(255,255,255,.04);border-radius:8px;image-rendering:pixelated;"></canvas>
                     </td>
                     <td><code><?= (int) $n['id'] ?></code></td>

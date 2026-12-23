@@ -288,4 +288,17 @@ final class GuideServiceTest extends TestCase
         $this->assertSame(2, GuideService::minMatchTokens(4));
         $this->assertSame(3, GuideService::minMatchTokens(5));
     }
+
+    public function testExtractRequirementItemIdsIncludesProtectItemAndNgocBoiIds(): void
+    {
+        $ids = GuideService::extractRequirementItemIds([
+            'stone_by_item_type' => ['0' => 223, '1' => 222],
+            'guaranteed_stone_by_item_type' => ['0' => 543],
+            'protect_stone_id' => 987,
+            'protect_item_id' => 1337,
+            'ngoc_boi_ids' => [1338, 1339, 1412, 1338],
+        ]);
+
+        $this->assertSame([223, 222, 543, 1338, 1339, 1412, 987, 1337], $ids);
+    }
 }

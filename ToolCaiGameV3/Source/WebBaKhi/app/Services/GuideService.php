@@ -386,7 +386,7 @@ class GuideService
     public static function extractRequirementItemIds(array $req): array
     {
         $ids = [];
-        foreach (['stone_by_item_type', 'guaranteed_stone_by_item_type', 'normal_formula_ids', 'vip_formula_ids', 'shard_ids', 'upgrade_stone_ids', 'lucky_stone_ids', 'chan_thien_tu_ids'] as $mapKey) {
+        foreach (['stone_by_item_type', 'guaranteed_stone_by_item_type', 'normal_formula_ids', 'vip_formula_ids', 'shard_ids', 'upgrade_stone_ids', 'lucky_stone_ids', 'chan_thien_tu_ids', 'ngoc_boi_ids'] as $mapKey) {
             if (is_array($req[$mapKey] ?? null)) {
                 foreach ($req[$mapKey] as $val) {
                     if (is_numeric($val) && (int) $val >= 0) {
@@ -395,11 +395,10 @@ class GuideService
                 }
             }
         }
-        if (isset($req['protect_stone_id']) && is_numeric($req['protect_stone_id']) && (int) $req['protect_stone_id'] >= 0) {
-            $ids[] = (int) $req['protect_stone_id'];
-        }
-        if (isset($req['seal_item_id']) && is_numeric($req['seal_item_id']) && (int) $req['seal_item_id'] >= 0) {
-            $ids[] = (int) $req['seal_item_id'];
+        foreach (['protect_stone_id', 'protect_item_id', 'seal_item_id'] as $singleKey) {
+            if (isset($req[$singleKey]) && is_numeric($req[$singleKey]) && (int) $req[$singleKey] >= 0) {
+                $ids[] = (int) $req[$singleKey];
+            }
         }
 
         return array_values(array_unique($ids));

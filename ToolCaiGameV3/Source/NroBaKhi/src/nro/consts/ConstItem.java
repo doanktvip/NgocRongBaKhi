@@ -338,11 +338,13 @@ public class ConstItem {
     // =========================================================================
     // TYPE 14: NGỌC BỘI
     // =========================================================================
-    public static final int THUY_NGOC = 1412; // Lv.1 - Thủy ngọc
-    public static final int NHAT_NGOC = 1413; // Lv.1 - Nhật ngọc
-    public static final int MOC_NGOC = 1752; // Lv.1 - Mộc ngọc
-    public static final int BACH_NGOC = 1753; // Lv.1 - Bạch ngọc
-    public static final int NGUYET_NGOC = 1754; // Lv.1 - Nguyệt ngọc
+    public static final int HOA_NGOC = 1338;
+    public static final int BACH_NGOC = 1339;
+    public static final int THUY_NGOC = 1412;
+    public static final int NHAT_NGOC = 1413;
+    public static final int MOC_NGOC = 1752;
+    public static final int KIM_NGOC = 1753;
+    public static final int NGUYET_NGOC = 1754;
     // =========================================================================
     // TYPE 15: CHÂN THIÊN TỬ
     // =========================================================================
@@ -525,6 +527,14 @@ public class ConstItem {
     public static final int SAO_PHA_LE_LUC_LAP_LANH = 1432; // Lv.0 - Sao pha lê lục lấp lánh
     public static final int SAO_PHA_LE_DEN_LAP_LANH = 1433; // Lv.0 - Sao pha lê đen lấp lánh
     public static final int SAO_PHA_LE_TRANG_LAP_LANH = 1434; // Lv.0 - Sao pha lê trắng lấp lánh
+    public static final int TINH_THACH_THUY_BAO = 15660;
+    public static final int TINH_THACH_THAO_MOC = 15661;
+    public static final int TINH_THACH_TUYET_VAN = 15662;
+    public static final int TINH_THACH_NHAM_HOA = 15663;
+    public static final int HAN_BANG_TINH_THACH = 15664;
+    public static final int THIEN_DUC_TU_NGOC = 15665;
+    public static final int HUYET_HOA_TINH_THACH = 15666;
+    public static final int HUYEN_VAN_LAM_NGOC = 15667;
     // =========================================================================
     // TYPE 22: NGỌC RỒNG
     // =========================================================================

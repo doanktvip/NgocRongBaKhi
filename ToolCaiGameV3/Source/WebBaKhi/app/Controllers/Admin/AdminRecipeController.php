@@ -294,6 +294,10 @@ class AdminRecipeController extends Controller
                     'label'   => trim((string) ($res['label'] ?? '')),
                 ];
 
+                if (isset($res['weight']) && is_numeric($res['weight'])) {
+                    $resItem['weight'] = max(1, (int) $res['weight']);
+                }
+
                 if (isset($res['source_item_id']) && is_numeric($res['source_item_id']) && (int) $res['source_item_id'] >= 0) {
                     $resItem['source_item_id'] = (int) $res['source_item_id'];
                     $resItem['source_qty']     = max(1, (int) ($res['source_qty'] ?? 1));

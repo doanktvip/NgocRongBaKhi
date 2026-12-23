@@ -297,6 +297,46 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                 </div>
                                             <?php endforeach; ?>
 
+                                            <?php if (!empty($t['sub_option_pool']) || !empty($t['main_option_pool'])): ?>
+                                                <div class="guide-opt-pool">
+                                                    <?php if (!empty($t['sub_option_pool'])): ?>
+                                                        <div class="guide-reward-opts u-mb-sm">
+                                                            <span class="guide-reward-opts__label">Chỉ số phụ (cộng thẳng — ngẫu nhiên 1 dòng):</span>
+                                                            <div class="guide-opt-grid">
+                                                                <?php foreach ($t['sub_option_pool'] as $sop): ?>
+                                                                    <span class="guide-opt-chip tabular">
+                                                                        <?= e((string) $sop['formatted']) ?>
+                                                                        <?php if ((int) ($sop['max'] ?? 0) > (int) ($sop['min'] ?? 0)): ?>
+                                                                            <small class="guide-opt-max">Max: <?= $fmtNum((int) $sop['max']) ?></small>
+                                                                        <?php endif; ?>
+                                                                    </span>
+                                                                <?php endforeach; ?>
+                                                            </div>
+                                                        </div>
+                                                    <?php endif; ?>
+
+                                                    <?php if (!empty($t['main_option_pool'])): ?>
+                                                        <div class="guide-reward-opts">
+                                                            <span class="guide-reward-opts__label">Chỉ số chính (% — ngẫu nhiên 1 dòng):</span>
+                                                            <div class="guide-opt-grid">
+                                                                <?php foreach ($t['main_option_pool'] as $mop): ?>
+                                                                    <span class="guide-opt-chip guide-opt-chip--fixed tabular">
+                                                                        <?= e((string) $mop['formatted']) ?>
+                                                                        <?php if ((int) ($mop['max'] ?? 0) > (int) ($mop['min'] ?? 0)): ?>
+                                                                            <small class="guide-opt-max">Max: <?= $fmtNum((int) $mop['max']) ?>%</small>
+                                                                        <?php endif; ?>
+                                                                    </span>
+                                                                <?php endforeach; ?>
+                                                            </div>
+                                                        </div>
+                                                    <?php endif; ?>
+
+                                                    <?php if (!empty($t['extra']['allow_duplicate_stat_type'])): ?>
+                                                        <p class="guide-mat-note u-mt-xs">Chỉ số phụ và chỉ số chính quay độc lập, có thể trùng loại chỉ số.</p>
+                                                    <?php endif; ?>
+                                                </div>
+                                            <?php endif; ?>
+
                                             <?php if (!empty($t['fail_penalty']['note'])): ?>
                                                 <p class="guide-fail-note"><?= e((string) $t['fail_penalty']['note']) ?></p>
                                             <?php endif; ?>
@@ -309,14 +349,28 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                     $itemsMeta = is_array($recipe['items_meta'] ?? null) ? $recipe['items_meta'] : [];
                                     $stoneByType = is_array($reqs['stone_by_item_type'] ?? null) ? $reqs['stone_by_item_type'] : [];
                                     $guarByType = is_array($reqs['guaranteed_stone_by_item_type'] ?? null) ? $reqs['guaranteed_stone_by_item_type'] : [];
-                                    $reqProtectId = isset($reqs['protect_stone_id']) && is_numeric($reqs['protect_stone_id'])
-                                        ? (int) $reqs['protect_stone_id']
-                                        : -1;
-                                    $hasReqStrip = !empty($stoneByType) || !empty($guarByType) || $reqProtectId >= 0;
+                                    $reqProtectId = -1;
+                                    if (isset($reqs['protect_stone_id']) && is_numeric($reqs['protect_stone_id'])) {
+                                        $reqProtectId = (int) $reqs['protect_stone_id'];
+                                    } elseif (isset($reqs['protect_item_id']) && is_numeric($reqs['protect_item_id'])) {
+                                        $reqProtectId = (int) $reqs['protect_item_id'];
+                                    }
 
                                     $hasFailCol = false;
                                     $hasResults = false;
+                                    $subStatDownPct = 0;
                                     foreach ($tiers as $tCheck) {
+                                        if ($reqProtectId < 0) {
+                                            if (isset($tCheck['extra']['protect_stone_id']) && is_numeric($tCheck['extra']['protect_stone_id'])) {
+                                                $reqProtectId = (int) $tCheck['extra']['protect_stone_id'];
+                                            } elseif (isset($tCheck['extra']['protect_item_id']) && is_numeric($tCheck['extra']['protect_item_id'])) {
+                                                $reqProtectId = (int) $tCheck['extra']['protect_item_id'];
+                                            }
+                                        }
+                                        $tierSubDown = (int) ($tCheck['extra']['sub_stat_down_percent'] ?? 0);
+                                        if ($tierSubDown > $subStatDownPct) {
+                                            $subStatDownPct = $tierSubDown;
+                                        }
                                         if (!empty($tCheck['fail_penalty']) || (float) ($tCheck['success_rate'] ?? 100) < 100.0) {
                                             $hasFailCol = true;
                                         }
@@ -324,6 +378,7 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                             $hasResults = true;
                                         }
                                     }
+                                    $hasReqStrip = !empty($stoneByType) || !empty($guarByType) || $reqProtectId >= 0;
                                     ?>
 
                                     <?php if ($hasReqStrip): ?>
@@ -362,10 +417,15 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
 
                                             <div class="guide-req-supports">
                                                 <?php if ($reqProtectId >= 0): ?>
-                                                    <?php $pMeta = $itemsMeta[$reqProtectId] ?? ['name' => 'Đá bảo vệ', 'icon_id' => 0]; ?>
+                                                    <?php
+                                                    $pMeta = $itemsMeta[$reqProtectId] ?? ['name' => 'Vật phẩm bảo vệ', 'icon_id' => 0];
+                                                    $protectDesc = $subStatDownPct > 0
+                                                        ? ('giữ cấp và tránh trừ ' . $subStatDownPct . '% chỉ số phụ khi thất bại ở mốc rớt cấp')
+                                                        : 'giữ cấp khi thất bại ở mốc rớt cấp';
+                                                    ?>
                                                     <div class="guide-support-badge">
                                                         <?= $renderItemChip((string) $pMeta['name'], (int) $pMeta['icon_id'], $reqProtectId) ?>
-                                                        <span class="guide-support-badge__desc">giữ cấp khi thất bại ở mốc rớt cấp</span>
+                                                        <span class="guide-support-badge__desc"><?= e($protectDesc) ?></span>
                                                     </div>
                                                 <?php endif; ?>
                                                 <?php if (!empty($guarByType)): ?>
@@ -406,13 +466,25 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                         ? (int) $fp['downgrade_to']
                                                         : null;
                                                     $fpNote = trim((string) ($fp['note'] ?? ''));
-                                                    $tierProtectId = isset($t['extra']['protect_stone_id']) && is_numeric($t['extra']['protect_stone_id'])
-                                                        ? (int) $t['extra']['protect_stone_id']
-                                                        : $reqProtectId;
+                                                    if (isset($t['extra']['protect_stone_id']) && is_numeric($t['extra']['protect_stone_id'])) {
+                                                        $tierProtectId = (int) $t['extra']['protect_stone_id'];
+                                                    } elseif (isset($t['extra']['protect_item_id']) && is_numeric($t['extra']['protect_item_id'])) {
+                                                        $tierProtectId = (int) $t['extra']['protect_item_id'];
+                                                    } else {
+                                                        $tierProtectId = $reqProtectId;
+                                                    }
                                                     $tierProtectMeta = ($tierProtectId >= 0 && isset($itemsMeta[$tierProtectId])) ? $itemsMeta[$tierProtectId] : null;
+                                                    $mainStatUp = (int) ($t['extra']['main_stat_up'] ?? 0);
                                                     ?>
                                                     <tr>
-                                                        <td class="guide-tier-label"><strong><?= e((string) ($t['label'] !== '' ? $t['label'] : ('Bậc ' . (int) $t['tier']))) ?></strong></td>
+                                                        <td class="guide-tier-label">
+                                                            <strong><?= e((string) ($t['label'] !== '' ? $t['label'] : ('Bậc ' . (int) $t['tier']))) ?></strong>
+                                                            <?php if ($mainStatUp > 0): ?>
+                                                                <div class="u-mt-xs">
+                                                                    <span class="guide-opt-chip guide-opt-chip--compact guide-opt-chip--fixed tabular">+<?= $mainStatUp ?>% chỉ số chính</span>
+                                                                </div>
+                                                            <?php endif; ?>
+                                                        </td>
                                                         <td>
                                                             <div class="guide-tier-mats">
                                                                 <?php foreach ($t['materials'] ?? [] as $m): ?>

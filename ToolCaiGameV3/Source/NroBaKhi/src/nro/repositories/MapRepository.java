@@ -79,7 +79,7 @@ public class MapRepository implements IMapRepository {
      * Swap nguyên tử để hot-reload an toàn khi người chơi đang online.
      */
     public void loadNpcTemplates(Connection con) throws SQLException {
-        String sql = "SELECT id, name, head, body, leg, avatar, render_type, spawn_scope, event_code FROM npc_template";
+        String sql = "SELECT id, name, head, body, leg, avatar, layer_mode, render_type, spawn_scope, event_code FROM npc_template";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             List<NpcTemplate> next = new ArrayList<>();
@@ -91,6 +91,7 @@ public class MapRepository implements IMapRepository {
                 npcTemp.body = rs.getShort("body");
                 npcTemp.leg = rs.getShort("leg");
                 npcTemp.avatar = rs.getInt("avatar");
+                npcTemp.layerMode = rs.getByte("layer_mode");
                 String rType = rs.getString("render_type");
                 String sScope = rs.getString("spawn_scope");
                 String evCode = rs.getString("event_code");

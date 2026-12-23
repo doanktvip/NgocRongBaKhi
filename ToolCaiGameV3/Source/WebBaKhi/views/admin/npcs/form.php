@@ -74,6 +74,14 @@ $navReturnAmp = ($returnUrl ?? '/admin/npcs') !== '/admin/npcs' ? '&return_url='
                 </div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px;">
                     <div>
+                        <label class="form-label" for="n-layer-mode">Thứ tự lớp vẽ (Layer Mode)</label>
+                        <?php $curLayerMode = (int) ($npc['layer_mode'] ?? 1); ?>
+                        <select id="n-layer-mode" class="form-input" name="layer_mode">
+                            <option value="1" <?= $curLayerMode !== 0 ? 'selected' : '' ?>>Thân trên cùng (Mặc định NRO)</option>
+                            <option value="0" <?= $curLayerMode === 0 ? 'selected' : '' ?>>Đầu trên cùng</option>
+                        </select>
+                    </div>
+                    <div>
                         <label class="form-label" for="n-render-type">Kiểu hiển thị</label>
                         <select id="n-render-type" class="form-input" name="render_type">
                             <?php foreach ($renderTypes ?? [] as $rk => $rl): ?>

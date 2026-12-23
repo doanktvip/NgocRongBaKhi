@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 23, 2026 lúc 03:23 AM
+-- Thời gian đã tạo: Th12 23, 2026 lúc 01:21 PM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -58,7 +58,7 @@ CREATE TABLE `account` (
 --
 
 INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`, `pin`, `pin_unlocked`, `pin_reset_token`) VALUES
-(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-23 00:26:20', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '::1', 1, 278100, -1, 6500000, 10000000, 'da11c6cbdf987b95b079c0737bb05709283f36581707695b5d0ddbcb438bca3e|1798590380', '09e9e43d9c15dfc9f454b3691b2f4a0c812bdb1497837a2ac3efc9d30d3e4104', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
+(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-23 11:09:03', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '::1', 1, 278100, -1, 6500000, 10000000, 'a2b985b4dc5205fe0b1014c71797785f5d13a22747c53a454bc0b270e7e9de45|1798628943', '090d844d07084538cb4503d3830b58b6175f989529712a4eb87df3a3b1099c22', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
 (2, 'doan', 'pbkdf2$100000$7d38b8386cdf188c$ab03f682b3de60180a05d5a3a230f4896781e697710d4be21809ea7c7e454308', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-21 04:49:56', 0, 0, '2026-12-08 15:58:27', '2026-12-08 15:58:40', '::1', 0, 0, -1, 0, 0, 'f3f802ca834b753f3a0106161c2150bdecf697949b80dfe8c4ea27bb006efff4|1798433396', '4fb6569637217c1dddb2f0ac329950b6adb3cac9bff4ea4933caedee0a82ade3', NULL, NULL, 0, NULL);
 
 -- --------------------------------------------------------
@@ -120,6 +120,13 @@ CREATE TABLE `admin_audit_logs` (
   `ip_address` varchar(45) NOT NULL DEFAULT '',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `admin_audit_logs`
+--
+
+INSERT INTO `admin_audit_logs` (`id`, `admin_id`, `admin_username`, `action`, `target_type`, `target_id`, `detail_json`, `ip_address`, `created_at`) VALUES
+(1, 1, 'admin', 'sync.push', 'game_sync', 'all', '{\"modules\":\"items\",\"ok\":0,\"total\":1}', '::1', '2026-12-23 03:01:46');
 
 -- --------------------------------------------------------
 
@@ -1715,7 +1722,9 @@ INSERT INTO `combine_recipes` (`id`, `code`, `group_code`, `recipe_type`, `name`
 (36, 'tao_chan_thien_tu', 'chan_thien_tu', 'random_option', 'Tạo Chân Thiên Tử Tân Thủ', 'Chế tạo Chân Thiên Tử Tân Thủ từ 99 Tinh thể và 1 Ma quái (tỉ lệ 30%). Khi thành công nhận ngẫu nhiên 1 dòng chỉ số chính (Sức đánh, HP hoặc KI +1%), hạn sử dụng từ 3 đến 15 ngày có 5% ra Vĩnh viễn.', '[21]', '[42,43,44,84]', -1, NULL, 40, 1, '2026-12-22 03:23:47'),
 (37, 'nang_cap_chan_thien_tu', 'chan_thien_tu', 'tiered', 'Nâng cấp Chân Thiên Tử (Tân thủ → Thần thoại)', 'Nâng cấp Chân Thiên Tử qua 8 bậc từ Tân thủ lên Thần thoại bằng 99 Tinh thể và 1 Ma quái, tổng chỉ số chính cộng dồn từ +1% lên tối đa +18%. Thất bại giữ nguyên Chân Thiên Tử hiện tại.', '[21]', '[42,43,44,84]', -1, NULL, 41, 1, '2026-12-22 03:17:11'),
 (38, 'dot_pha_chan_thien_tu', 'chan_thien_tu', 'tiered', 'Đột phá Chân Thiên Tử', 'Dùng 1 Lõi Kim Long, Lõi Băng Long hoặc Lõi Hỏa Long để mở 1 dòng chỉ số đột phá cộng thẳng (Sức đánh, KI hoặc HP) cho Chân Thiên Tử.', '[21]', '[42,43,44,84]', -1, '{\"chan_thien_tu_ids\":[351,396,521,532,534,535,536,596,597],\"max_breakthrough_lines\":1}', 42, 1, '2026-12-22 03:17:11'),
-(39, 'tay_dot_pha_chan_thien_tu', 'chan_thien_tu', 'single', 'Tẩy dòng đột phá Chân Thiên Tử', 'Xóa dòng đột phá (Sức đánh, KI hoặc HP cộng thẳng) khỏi Chân Thiên Tử để có thể đột phá lại, giữ nguyên cấp, dòng chỉ số chính phần trăm và trạng thái hạn sử dụng hoặc vĩnh viễn.', '[21]', '[42,43,44,84]', -1, '{\"chan_thien_tu_ids\":[351,396,521,532,534,535,536,596,597],\"max_breakthrough_lines\":1}', 43, 1, '2026-12-22 03:17:11');
+(39, 'tay_dot_pha_chan_thien_tu', 'chan_thien_tu', 'single', 'Tẩy dòng đột phá Chân Thiên Tử', 'Xóa dòng đột phá (Sức đánh, KI hoặc HP cộng thẳng) khỏi Chân Thiên Tử để có thể đột phá lại, giữ nguyên cấp, dòng chỉ số chính phần trăm và trạng thái hạn sử dụng hoặc vĩnh viễn.', '[21]', '[42,43,44,84]', -1, '{\"chan_thien_tu_ids\":[351,396,521,532,534,535,536,596,597],\"max_breakthrough_lines\":1}', 43, 1, '2026-12-22 03:17:11'),
+(41, 'tao_ngoc_boi', 'ngoc_boi', 'random_option', 'Chế tạo Ngọc Bội', 'Ghép 10 Mảnh Vỡ Ngọc Bội và 10.000.000 vàng tại Thợ Ngọc (Đảo Kame) với tỉ lệ 50% nhận ngẫu nhiên 1 trong 7 Ngọc Bội kèm 1 chỉ số phụ (cộng thẳng) và 1 chỉ số chính (%).', '[119]', '[5]', -1, NULL, 50, 1, '2026-12-23 11:10:41'),
+(42, 'nang_cap_ngoc_boi', 'ngoc_boi', 'tiered', 'Nâng cấp Ngọc Bội (+1 đến +8)', 'Nâng cấp Ngọc Bội từ +0 lên tối đa +8 tại Thợ Ngọc (Đảo Kame) để tăng thêm chỉ số chính (%). Có thể bỏ kèm Bùa Bảo Ngọc ở các mốc rớt cấp để giữ cấp và tránh bị trừ 5% chỉ số phụ.', '[119]', '[5]', -1, '{\"max_level\":8,\"level_option_id\":44,\"protect_item_id\":1337,\"protect_qty\":1,\"ngoc_boi_ids\":[1338,1339,1412,1413,1752,1753,1754],\"sub_stat_down_percent\":5,\"downgrade_levels\":[2,4,6,7]}', 51, 1, '2026-12-23 11:10:42');
 
 -- --------------------------------------------------------
 
@@ -1818,7 +1827,16 @@ INSERT INTO `combine_recipe_tiers` (`id`, `recipe_id`, `tier`, `label`, `gold_co
 (361, 37, 8, 'Siêu thần → Thần thoại', 64000000, 0, 8, 0.30, '[{\"item_id\":596,\"qty\":1,\"fail_qty\":0,\"note\":\"Chân thiên tử siêu thần\"},{\"item_id\":699,\"qty\":99,\"fail_qty\":99,\"note\":\"Tinh thể\"},{\"item_id\":700,\"qty\":1,\"fail_qty\":1,\"note\":\"Ma quái\"}]', '[{\"item_id\":597,\"qty\":1,\"rate\":100,\"label\":\"Chân thiên tử thần thoại\"}]', '{\"keep_base_item\":true,\"downgrade_to\":null,\"note\":\"Thất bại mất 99 Tinh thể và 1 Ma quái, giữ nguyên Chân Thiên Tử hiện tại.\"}', '{\"add_main_option_percent\":3}'),
 (362, 38, 1, 'Lõi Kim Long', 500000000, 500, 50, 100.00, '[{\"group\":\"chan_thien_tu\",\"label\":\"Chân Thiên Tử (bất kỳ cấp)\",\"qty\":1,\"fail_qty\":0,\"note\":\"Chưa có dòng đột phá\"},{\"item_id\":1467,\"qty\":1,\"fail_qty\":1,\"note\":\"Lõi Kim Long\"}]', '[{\"item_id\":597,\"qty\":1,\"rate\":100,\"label\":\"Chân Thiên Tử (thêm dòng đột phá)\",\"random_options\":{\"roll_count\":1,\"pool\":[{\"id\":0,\"min\":1,\"max\":500,\"weight\":1}]}}]', NULL, NULL),
 (363, 38, 2, 'Lõi Băng Long', 500000000, 500, 50, 100.00, '[{\"group\":\"chan_thien_tu\",\"label\":\"Chân Thiên Tử (bất kỳ cấp)\",\"qty\":1,\"fail_qty\":0,\"note\":\"Chưa có dòng đột phá\"},{\"item_id\":1456,\"qty\":1,\"fail_qty\":1,\"note\":\"Lõi Băng Long\"}]', '[{\"item_id\":597,\"qty\":1,\"rate\":100,\"label\":\"Chân Thiên Tử (thêm dòng đột phá)\",\"random_options\":{\"roll_count\":1,\"pool\":[{\"id\":9,\"min\":1,\"max\":5000,\"weight\":1}]}}]', NULL, NULL),
-(364, 38, 3, 'Lõi Hỏa Long', 500000000, 500, 50, 100.00, '[{\"group\":\"chan_thien_tu\",\"label\":\"Chân Thiên Tử (bất kỳ cấp)\",\"qty\":1,\"fail_qty\":0,\"note\":\"Chưa có dòng đột phá\"},{\"item_id\":1386,\"qty\":1,\"fail_qty\":1,\"note\":\"Lõi Hỏa Long\"}]', '[{\"item_id\":597,\"qty\":1,\"rate\":100,\"label\":\"Chân Thiên Tử (thêm dòng đột phá)\",\"random_options\":{\"roll_count\":1,\"pool\":[{\"id\":7,\"min\":1,\"max\":5000,\"weight\":1}]}}]', NULL, NULL);
+(364, 38, 3, 'Lõi Hỏa Long', 500000000, 500, 50, 100.00, '[{\"group\":\"chan_thien_tu\",\"label\":\"Chân Thiên Tử (bất kỳ cấp)\",\"qty\":1,\"fail_qty\":0,\"note\":\"Chưa có dòng đột phá\"},{\"item_id\":1386,\"qty\":1,\"fail_qty\":1,\"note\":\"Lõi Hỏa Long\"}]', '[{\"item_id\":597,\"qty\":1,\"rate\":100,\"label\":\"Chân Thiên Tử (thêm dòng đột phá)\",\"random_options\":{\"roll_count\":1,\"pool\":[{\"id\":7,\"min\":1,\"max\":5000,\"weight\":1}]}}]', NULL, NULL),
+(365, 41, 1, 'Tạo mới', 10000000, 0, 0, 50.00, '[{\"item_id\":1340,\"qty\":10,\"fail_qty\":10,\"note\":\"Mảnh Vỡ Ngọc Bội\"}]', '[{\"item_id\":1338,\"qty\":1,\"rate\":14.29,\"weight\":1,\"label\":\"Hỏa Ngọc\"},{\"item_id\":1339,\"qty\":1,\"rate\":14.29,\"weight\":1,\"label\":\"Bạch Ngọc\"},{\"item_id\":1412,\"qty\":1,\"rate\":14.29,\"weight\":1,\"label\":\"Thủy Ngọc\"},{\"item_id\":1413,\"qty\":1,\"rate\":14.29,\"weight\":1,\"label\":\"Nhật Ngọc\"},{\"item_id\":1752,\"qty\":1,\"rate\":14.29,\"weight\":1,\"label\":\"Mộc Ngọc\"},{\"item_id\":1753,\"qty\":1,\"rate\":14.29,\"weight\":1,\"label\":\"Kim Ngọc\"},{\"item_id\":1754,\"qty\":1,\"rate\":14.29,\"weight\":1,\"label\":\"Nguyệt Ngọc\"}]', '{\"keep_base_item\":false,\"downgrade_to\":null,\"note\":\"Thất bại mất 10 Mảnh Vỡ Ngọc Bội và 10.000.000 vàng.\"}', '{\"sub_option_pool\":[{\"id\":0,\"min\":1,\"max\":500,\"weight\":1},{\"id\":7,\"min\":1,\"max\":5000,\"weight\":1},{\"id\":9,\"min\":1,\"max\":5000,\"weight\":1}],\"main_option_pool\":[{\"id\":1,\"min\":1,\"max\":5,\"weight\":1},{\"id\":8,\"min\":1,\"max\":5,\"weight\":1},{\"id\":10,\"min\":1,\"max\":5,\"weight\":1}],\"allow_duplicate_stat_type\":true}'),
+(366, 42, 1, '0 → +1', 500000, 0, 0, 80.00, '[{\"group\":\"ngoc_boi\",\"label\":\"Ngọc Bội hiện tại\",\"qty\":1,\"fail_qty\":0,\"note\":\"1 trong 7 loại Ngọc Bội\"},{\"item_id\":1336,\"qty\":10,\"fail_qty\":10,\"note\":\"Đá nâng cấp Ngọc Bội\"}]', '[]', NULL, '{\"level_option_id\":44,\"protect_item_id\":1337,\"protect_qty\":1,\"main_stat_up\":1,\"sub_stat_down_percent\":5,\"downgrade_levels\":[2,4,6,7]}'),
+(367, 42, 2, '+1 → +2', 1500000, 0, 0, 50.00, '[{\"group\":\"ngoc_boi\",\"label\":\"Ngọc Bội hiện tại\",\"qty\":1,\"fail_qty\":0,\"note\":\"1 trong 7 loại Ngọc Bội\"},{\"item_id\":1336,\"qty\":15,\"fail_qty\":15,\"note\":\"Đá nâng cấp Ngọc Bội\"}]', '[]', NULL, '{\"level_option_id\":44,\"protect_item_id\":1337,\"protect_qty\":1,\"main_stat_up\":1,\"sub_stat_down_percent\":5,\"downgrade_levels\":[2,4,6,7]}'),
+(368, 42, 3, '+2 → +3', 3000000, 0, 0, 25.00, '[{\"group\":\"ngoc_boi\",\"label\":\"Ngọc Bội hiện tại\",\"qty\":1,\"fail_qty\":0,\"note\":\"1 trong 7 loại Ngọc Bội\"},{\"item_id\":1336,\"qty\":20,\"fail_qty\":20,\"note\":\"Đá nâng cấp Ngọc Bội\"}]', '[]', '{\"keep_base_item\":true,\"downgrade_to\":1,\"note\":\"Rớt về +1 và trừ 5% chỉ số phụ nếu không có Bùa Bảo Ngọc.\"}', '{\"level_option_id\":44,\"protect_item_id\":1337,\"protect_qty\":1,\"main_stat_up\":1,\"sub_stat_down_percent\":5,\"downgrade_levels\":[2,4,6,7]}'),
+(369, 42, 4, '+3 → +4', 6000000, 0, 0, 15.00, '[{\"group\":\"ngoc_boi\",\"label\":\"Ngọc Bội hiện tại\",\"qty\":1,\"fail_qty\":0,\"note\":\"1 trong 7 loại Ngọc Bội\"},{\"item_id\":1336,\"qty\":25,\"fail_qty\":25,\"note\":\"Đá nâng cấp Ngọc Bội\"}]', '[]', NULL, '{\"level_option_id\":44,\"protect_item_id\":1337,\"protect_qty\":1,\"main_stat_up\":1,\"sub_stat_down_percent\":5,\"downgrade_levels\":[2,4,6,7]}'),
+(370, 42, 5, '+4 → +5', 12000000, 0, 0, 10.00, '[{\"group\":\"ngoc_boi\",\"label\":\"Ngọc Bội hiện tại\",\"qty\":1,\"fail_qty\":0,\"note\":\"1 trong 7 loại Ngọc Bội\"},{\"item_id\":1336,\"qty\":30,\"fail_qty\":30,\"note\":\"Đá nâng cấp Ngọc Bội\"}]', '[]', '{\"keep_base_item\":true,\"downgrade_to\":3,\"note\":\"Rớt về +3 và trừ 5% chỉ số phụ nếu không có Bùa Bảo Ngọc.\"}', '{\"level_option_id\":44,\"protect_item_id\":1337,\"protect_qty\":1,\"main_stat_up\":1,\"sub_stat_down_percent\":5,\"downgrade_levels\":[2,4,6,7]}'),
+(371, 42, 6, '+5 → +6', 25000000, 0, 0, 6.00, '[{\"group\":\"ngoc_boi\",\"label\":\"Ngọc Bội hiện tại\",\"qty\":1,\"fail_qty\":0,\"note\":\"1 trong 7 loại Ngọc Bội\"},{\"item_id\":1336,\"qty\":40,\"fail_qty\":40,\"note\":\"Đá nâng cấp Ngọc Bội\"}]', '[]', NULL, '{\"level_option_id\":44,\"protect_item_id\":1337,\"protect_qty\":1,\"main_stat_up\":2,\"sub_stat_down_percent\":5,\"downgrade_levels\":[2,4,6,7]}'),
+(372, 42, 7, '+6 → +7', 50000000, 0, 0, 2.00, '[{\"group\":\"ngoc_boi\",\"label\":\"Ngọc Bội hiện tại\",\"qty\":1,\"fail_qty\":0,\"note\":\"1 trong 7 loại Ngọc Bội\"},{\"item_id\":1336,\"qty\":50,\"fail_qty\":50,\"note\":\"Đá nâng cấp Ngọc Bội\"}]', '[]', '{\"keep_base_item\":true,\"downgrade_to\":5,\"note\":\"Rớt về +5 và trừ 5% chỉ số phụ nếu không có Bùa Bảo Ngọc.\"}', '{\"level_option_id\":44,\"protect_item_id\":1337,\"protect_qty\":1,\"main_stat_up\":2,\"sub_stat_down_percent\":5,\"downgrade_levels\":[2,4,6,7]}'),
+(373, 42, 8, '+7 → +8', 100000000, 0, 0, 0.50, '[{\"group\":\"ngoc_boi\",\"label\":\"Ngọc Bội hiện tại\",\"qty\":1,\"fail_qty\":0,\"note\":\"1 trong 7 loại Ngọc Bội\"},{\"item_id\":1336,\"qty\":60,\"fail_qty\":60,\"note\":\"Đá nâng cấp Ngọc Bội\"}]', '[]', '{\"keep_base_item\":true,\"downgrade_to\":6,\"note\":\"Rớt về +6 và trừ 5% chỉ số phụ nếu không có Bùa Bảo Ngọc.\"}', '{\"level_option_id\":44,\"protect_item_id\":1337,\"protect_qty\":1,\"main_stat_up\":2,\"sub_stat_down_percent\":5,\"downgrade_levels\":[2,4,6,7]}');
 
 -- --------------------------------------------------------
 
@@ -2179,11 +2197,12 @@ CREATE TABLE `guides` (
 INSERT INTO `guides` (`id`, `category_id`, `slug`, `title`, `summary`, `keywords`, `search_text`, `meta_json`, `sections_json`, `schema_version`, `is_pinned`, `status`, `is_active`, `sort_order`, `updated_by`, `created_at`, `updated_at`) VALUES
 (1, 2, 'lam-bong-tai-porata', 'Hướng dẫn làm và nâng cấp Bông Tai Porata C1 → C3', 'Tổng hợp công thức, nguyên liệu, chi phí và tỷ lệ nâng cấp và mở chỉ số Bông tai Porata cấp 2, cấp 3.', 'bong tai, porata, c2, c3, manh vo, manh hon, da xanh lam, ba hat mit', 'huong dan lam va nang cap bong tai porata c1 c3 tong hop cong thuc nguyen lieu chi phi va ty le nang cap va mo chi so bong tai porata cap 2 cap 3 bong tai porata c2 c3 manh vo manh hon da xanh lam ba hat mit', '{}', '[{\"type\":\"callout\",\"tone\":\"info\",\"title\":\"Đồng bộ trực tiếp với Game\",\"text\":\"Mọi con số chi phí, nguyên liệu và tỷ lệ dưới đây được nạp sống trực tiếp từ máy chủ game.\"},{\"type\":\"steps\",\"title\":\"Quy trình nâng cấp nhanh\",\"items\":[\"Kiếm Bông tai Porata Cấp 1 và thu thập Mảnh vỡ bông tai.\",\"Gặp Bà Hạt Mít tại các Vách núi hoặc Siêu thị, chọn chức năng Nâng cấp Bông tai Porata để lên Cấp 2 và Cấp 3.\",\"Dùng Mảnh hồn bông tai và Đá xanh lam để mở chỉ số: 2 dòng chỉ số hoàn toàn độc lập.\"]},{\"type\":\"recipe_ref\",\"title\":\"1. Nâng cấp Bông tai Porata Cấp 2\",\"recipe_code\":\"nang_cap_bong_tai_c2\"},{\"type\":\"recipe_ref\",\"title\":\"2. Mở chỉ số Bông tai Porata Cấp 2\",\"recipe_code\":\"mo_chi_so_bong_tai_c2\"},{\"type\":\"recipe_ref\",\"title\":\"3. Nâng cấp Bông tai Porata Cấp 3\",\"recipe_code\":\"nang_cap_bong_tai_c3\"},{\"type\":\"recipe_ref\",\"title\":\"4. Mở chỉ số Bông tai Porata Cấp 3\",\"recipe_code\":\"mo_chi_so_bong_tai_c3\"},{\"type\":\"callout\",\"tone\":\"warn\",\"title\":\"Lưu ý khi mở chỉ số\",\"text\":\"Mỗi lần mở chỉ số sẽ xóa dòng chỉ số ngẫu nhiên cũ trên bông tai và thay bằng chỉ số mới nếu thành công.\"}]', 1, 1, 'published', 1, 1, 1, '2026-12-21 06:13:19', '2026-12-21 08:19:50'),
 (2, 2, 'huong-dan-sao-pha-le', 'Hướng dẫn Sao Pha Lê (Đục lỗ, Nâng cấp, Ép và Tẩy sao)', 'Tổng hợp đầy đủ 9 màu Sao Pha Lê (Cấp 1, Cấp 2, Lấp lánh) cùng công thức đục lỗ, cường hóa lỗ 8-9, nâng cấp, đánh bóng, ép sao và tẩy sao đồng bộ trực tiếp với máy chủ game.', 'sao pha le, pha le hoa, duc lo, cuong hoa lo, danh bong, nang cap sao, ep sao, tay sao, hematite, dui duc, da mai, ba hat mit', 'huong dan sao pha le duc lo nang cap ep va tay sao tong hop day du 9 mau sao pha le cap 1 cap 2 lap lanh cung cong thuc duc lo cuong hoa lo 8 9 nang cap danh bong ep sao va tay sao dong bo truc tiep voi may chu game hematite dui duc da mai ba hat mit dao kame', NULL, '[{\"type\":\"callout\",\"tone\":\"info\",\"title\":\"Quy tắc ép sao và tẩy sao\",\"text\":\"Bạn có thể ép thoải mái Sao Pha Lê Cấp 1, Cấp 2 hoặc Lấp lánh vào mọi ô từ 1 đến 9. Riêng ô thứ 8 và ô thứ 9 bắt buộc phải cường hóa lỗ trước. Khi Tẩy sao, toàn bộ sao đã ép bị xóa về 0 (không hoàn lại sao cũ), số lỗ đã đục và trạng thái cường hóa lỗ 8-9 được giữ nguyên, chỉ số gốc của trang bị không bị ảnh hưởng. Phí tẩy sao tăng dần theo số sao đang ép.\"},{\"type\":\"table\",\"title\":\"Bảng chuẩn 9 màu Sao Pha Lê (Cấp 1, Cấp 2 và Lấp lánh)\",\"headers\":[\"Màu sao\",\"Chỉ số\",\"Cấp 1\",\"Cấp 2\",\"Lấp lánh\"],\"rows\":[[\"Sao pha lê Đỏ\",\"HP\",\"[item:441] +5%\",\"[item:1416] +7%\",\"[item:1426] +9%\"],[\"Sao pha lê Lam\",\"KI\",\"[item:442] +5%\",\"[item:1417] +7%\",\"[item:1427] +9%\"],[\"Sao pha lê Hồng\",\"Phản sát thương\",\"[item:443] +4%\",\"[item:1418] +6%\",\"[item:1428] +8%\"],[\"Sao pha lê Tím\",\"Giáp\",\"[item:444] +3%\",\"[item:1419] +5%\",\"[item:1429] +7%\"],[\"Sao pha lê Cam\",\"Sức đánh\",\"[item:445] +3%\",\"[item:1420] +5%\",\"[item:1430] +7%\"],[\"Sao pha lê Vàng\",\"Vàng từ quái\",\"[item:446] +5%\",\"[item:1421] +8%\",\"[item:1431] +10%\"],[\"Sao pha lê Lục\",\"Tiềm năng, sức mạnh\",\"[item:447] +5%\",\"[item:1422] +8%\",\"[item:1432] +10%\"],[\"Sao pha lê Đen\",\"Né đòn\",\"[item:964] +2%\",\"[item:1827] +3%\",\"[item:1433] +4%\"],[\"Sao pha lê Trắng\",\"Chí mạng\",\"[item:965] +1%\",\"[item:1826] +2%\",\"[item:1434] +3%\"]]},{\"type\":\"recipe_ref\",\"title\":\"1. Pha lê hóa trang bị (Đục lỗ sao 1 đến 9)\",\"recipe_code\":\"pha_le_hoa_trang_bi\"},{\"type\":\"recipe_ref\",\"title\":\"2. Cường hóa lỗ sao pha lê (Lỗ 8 và 9)\",\"recipe_code\":\"cuong_hoa_lo_sao_pha_le\"},{\"type\":\"recipe_ref\",\"title\":\"3. Nâng cấp Sao Pha Lê (Cấp 1 lên Cấp 2)\",\"recipe_code\":\"nang_cap_sao_pha_le\"},{\"type\":\"recipe_ref\",\"title\":\"4. Đánh bóng Sao Pha Lê (Cấp 2 lên Lấp lánh)\",\"recipe_code\":\"danh_bong_sao_pha_le\"},{\"type\":\"recipe_ref\",\"title\":\"5. Ép sao trang bị\",\"recipe_code\":\"ep_sao_trang_bi\"},{\"type\":\"recipe_ref\",\"title\":\"6. Tẩy sao trang bị\",\"recipe_code\":\"tay_sao_trang_bi\"}]', 1, 1, 'published', 1, 2, NULL, '2026-12-21 11:34:29', '2026-12-21 12:53:47'),
-(4, 2, 'huong-dan-nang-cap-vat-pham', 'Hướng dẫn Nâng cấp vật phẩm (+1 đến +8) và Giải phong hóa đá', 'Tổng hợp 15 loại đá nâng cấp cho Áo, Quần, Găng, Giày, Rađa cùng cách giải phong hóa bằng Bình nước phép và dùng Đá nguyên bản để chắc chắn 100% lên cấp.', 'nang cap vat pham, dap do, giai phong hoa, binh nuoc phep, da bao ve, da nguyen ban, da phong hoa, da linh hon, da khong gian, da thoi gian, da suc manh, da hien thuc, ba hat mit', 'huong dan nang cap vat pham 1 den 8 va giai phong hoa da tong hop 15 loai da nang cap cho ao quan gang giay rada cung cach giai phong hoa bang binh nuoc phep va dung da nguyen ban de chac chan 100 len cap nang cap vat pham dap do giai phong hoa binh nuoc phep da bao ve da nguyen ban da phong hoa da linh hon da khong gian da thoi gian da suc manh da hien thuc ba hat mit', '{}', '[{\"type\":\"callout\",\"tone\":\"info\",\"title\":\"3 chế độ khi nâng cấp trang bị (+1 đến +8)\",\"text\":\"(1) Thường: Bỏ Trang bị và Đá cơ bản tương ứng, có tỉ lệ rớt cấp tại +2, +4, +6, +7. \\n(2) Chống rớt cấp: Bỏ kèm 1 Đá bảo vệ, giữ nguyên cấp khi thất bại. \\n(3) Chắc chắn 100%: Bỏ kèm 1 Đá nguyên bản đúng loại trang bị, đảm bảo thành công 100% không bao giờ xịt.\"},{\"type\":\"table\",\"title\":\"Bảng ánh xạ 15 loại đá theo loại trang bị\",\"headers\":[\"Loại trang bị\",\"Đá cơ bản\",\"Đá phong hóa\",\"Đá nguyên bản (100%)\"],\"rows\":[[\"Áo\",\"[item:223] Đá Titan\",\"[item:362] Đá Linh Hồn phong hóa\",\"[item:543] Đá Linh Hồn\"],[\"Quần\",\"[item:222] Đá Ruby\",\"[item:714] Đá Hiện Thực phong hóa\",\"[item:715] Đá Hiện Thực\"],[\"Găng\",\"[item:224] Đá thạch anh tím\",\"[item:712] Đá Sức Mạnh phong hóa\",\"[item:713] Đá Sức Mạnh\"],[\"Giày\",\"[item:221] Đá Saphia\",\"[item:589] Đá Thời Gian phong hóa\",\"[item:670] Đá Thời Gian\"],[\"Rađa\",\"[item:220] Đá lục bảo\",\"[item:569] Đá Không Gian phong hóa\",\"[item:585] Đá Không Gian\"]]},{\"type\":\"recipe_ref\",\"title\":\"1. Giải phong hóa đá (dùng Bình nước phép)\",\"recipe_code\":\"giai_phong_hoa_da\"},{\"type\":\"recipe_ref\",\"title\":\"2. Nâng cấp vật phẩm (+1 đến +8)\",\"recipe_code\":\"nang_cap_vat_pham\"}]', 1, 1, 'published', 1, 3, 1, '2026-12-21 14:14:44', '2026-12-21 15:29:46'),
+(4, 2, 'huong-dan-nang-cap-vat-pham', 'Hướng dẫn Nâng cấp vật phẩm (+1 đến +8) và Giải phong hóa đá', 'Tổng hợp 15 loại đá nâng cấp cho Áo, Quần, Găng, Giày, Rađa cùng cách giải phong hóa bằng Bình nước phép và dùng Đá nguyên bản để chắc chắn 100% lên cấp.', 'trang bi, nang cap vat pham, dap do, giai phong hoa, binh nuoc phep, da bao ve, da nguyen ban, da phong hoa, da linh hon, da khong gian, da thoi gian, da suc manh, da hien thuc, ba hat mit', 'huong dan nang cap vat pham 1 den 8 va giai phong hoa da tong hop 15 loai da nang cap cho ao quan gang giay rada cung cach giai phong hoa bang binh nuoc phep va dung da nguyen ban de chac chan 100 len cap trang bi nang cap vat pham dap do giai phong hoa binh nuoc phep da bao ve da nguyen ban da phong hoa da linh hon da khong gian da thoi gian da suc manh da hien thuc ba hat mit', '{}', '[{\"type\":\"callout\",\"tone\":\"info\",\"title\":\"3 chế độ khi nâng cấp trang bị (+1 đến +8)\",\"text\":\"(1) Thường: Bỏ Trang bị và Đá cơ bản tương ứng, có tỉ lệ rớt cấp tại +2, +4, +6, +7. \\n(2) Chống rớt cấp: Bỏ kèm 1 Đá bảo vệ, giữ nguyên cấp khi thất bại. \\n(3) Chắc chắn 100%: Bỏ kèm 1 Đá nguyên bản đúng loại trang bị, đảm bảo thành công 100% không bao giờ xịt.\"},{\"type\":\"table\",\"title\":\"Bảng ánh xạ 15 loại đá theo loại trang bị\",\"headers\":[\"Loại trang bị\",\"Đá cơ bản\",\"Đá phong hóa\",\"Đá nguyên bản (100%)\"],\"rows\":[[\"Áo\",\"[item:223] Đá Titan\",\"[item:362] Đá Linh Hồn phong hóa\",\"[item:543] Đá Linh Hồn\"],[\"Quần\",\"[item:222] Đá Ruby\",\"[item:714] Đá Hiện Thực phong hóa\",\"[item:715] Đá Hiện Thực\"],[\"Găng\",\"[item:224] Đá thạch anh tím\",\"[item:712] Đá Sức Mạnh phong hóa\",\"[item:713] Đá Sức Mạnh\"],[\"Giày\",\"[item:221] Đá Saphia\",\"[item:589] Đá Thời Gian phong hóa\",\"[item:670] Đá Thời Gian\"],[\"Rađa\",\"[item:220] Đá lục bảo\",\"[item:569] Đá Không Gian phong hóa\",\"[item:585] Đá Không Gian\"]]},{\"type\":\"recipe_ref\",\"title\":\"1. Giải phong hóa đá (dùng Bình nước phép)\",\"recipe_code\":\"giai_phong_hoa_da\"},{\"type\":\"recipe_ref\",\"title\":\"2. Nâng cấp vật phẩm (+1 đến +8)\",\"recipe_code\":\"nang_cap_vat_pham\"}]', 1, 1, 'published', 1, 3, 1, '2026-12-21 14:14:44', '2026-12-23 02:33:21'),
 (6, 2, 'huong-dan-sach-tuyet-ky', 'Hướng dẫn Sách Tuyệt Kỹ (Cấp 1, Cấp 2, Giám định, Tẩy và Hồi phục)', 'Tổng hợp đầy đủ 9 công thức Sách Tuyệt Kỹ: chế tạo Cuốn sách cũ, đổi Sách C1, nâng cấp C2, giám định và tẩy độc lập từng dòng, thêm lượt tẩy và hồi phục độ bền.', 'sach tuyet ky, trang sach cu, bia sach, cuon sach cu, kim bam giay, bua giam dinh, con dau, tay sach, hoi phuc sach, them luot tay, do ben, ba hat mit', 'huong dan sach tuyet ky cap 1 cap 2 giam dinh tay va hoi phuc tong hop day du 9 cong thuc sach tuyet ky che tao cuon sach cu doi sach c1 nang cap c2 giam dinh va tay doc lap tung dong them luot tay va hoi phuc do ben sach tuyet ky trang sach cu bia sach cuon sach cu kim bam giay bua giam dinh con dau tay sach hoi phuc sach them luot tay do ben ba hat mit', '{}', '[{\"type\":\"callout\",\"tone\":\"info\",\"title\":\"Cơ chế 2 dòng chỉ số độc lập\",\"text\":\"Sách C1 có 1 dòng chỉ số (Dòng 1, vị trí 1). Khi nâng cấp lên Sách C2, Dòng 1 được giữ nguyên và mở thêm Dòng 2 (vị trí 2). Mọi thao tác Giám định và Tẩy đều tách riêng Dòng 1 và Dòng 2 để không ảnh hưởng dòng còn lại. Độ bền hồi đầy 1.000 với phí 1.000.000 vàng + 1 ngọc xanh mỗi điểm thiếu; thêm lượt tẩy tốn 99 Trang sách cũ + 100 Hồng Ngọc (tối đa 5 lượt).\"},{\"type\":\"recipe_ref\",\"title\":\"1. Chế tạo Cuốn sách cũ\",\"recipe_code\":\"che_tao_cuon_sach_cu\"},{\"type\":\"recipe_ref\",\"title\":\"2. Đổi Sách Tuyệt Kỹ Cấp 1\",\"recipe_code\":\"doi_sach_tuyet_ky_c1\"},{\"type\":\"recipe_ref\",\"title\":\"3. Giám định Sách (Dòng 1)\",\"recipe_code\":\"giam_dinh_sach_tuyet_ky_c1\"},{\"type\":\"recipe_ref\",\"title\":\"4. Nâng cấp Sách Tuyệt Kỹ lên Cấp 2\",\"recipe_code\":\"nang_cap_sach_tuyet_ky_c2\"},{\"type\":\"recipe_ref\",\"title\":\"5. Giám định Sách (Dòng 2)\",\"recipe_code\":\"giam_dinh_sach_tuyet_ky_c2\"},{\"type\":\"recipe_ref\",\"title\":\"6. Tẩy Sách (Dòng 1)\",\"recipe_code\":\"tay_sach_tuyet_ky_c1\"},{\"type\":\"recipe_ref\",\"title\":\"7. Tẩy Sách (Dòng 2)\",\"recipe_code\":\"tay_sach_tuyet_ky_c2\"},{\"type\":\"recipe_ref\",\"title\":\"8. Hồi phục độ bền Sách Tuyệt Kỹ\",\"recipe_code\":\"hoi_phuc_sach_tuyet_ky\"},{\"type\":\"recipe_ref\",\"title\":\"9. Thêm lượt tẩy Sách Tuyệt Kỹ\",\"recipe_code\":\"them_luot_tay_sach\"}]', 1, 1, 'published', 1, 4, 1, '2026-12-21 16:13:19', '2026-12-22 02:26:15'),
 (7, 2, 'huong-dan-che-tao-thien-su', 'Hướng dẫn Chế tạo Trang bị Thiên Sứ', 'Chi tiết cách chế tạo Trang bị Thiên Sứ tại Whis (Hành tinh Bill) bằng Công thức thường/VIP, 999 Mảnh Thiên Sứ, Đá nâng cấp C1-C5 và Đá may mắn C1-C5.', 'thien su, che tao thien su, whis, hanh tinh bill, manh thien su, cong thuc vip, da nang cap, da may man, ao thien su, quan thien su, gang thien su, giay thien su, nhan thien su', 'huong dan che tao trang bi thien su whis hanh tinh bill 154 manh thien su cong thuc thuong vip da nang cap c1 c5 da may man c1 c5 chi so phu', NULL, '[{\"type\":\"callout\",\"tone\":\"info\",\"title\":\"Quy tắc chế tạo và phạt thất bại\",\"text\":\"Gặp Whis tại Hành tinh Bill. Bạn bỏ vào 2 đến 4 món: bắt buộc 1 Công thức (quy định hành tinh: Thường 15% hoặc VIP 25%) và 999 Mảnh Thiên Sứ (quy định loại trang bị). Có thể thêm tối đa 1 Đá nâng cấp (C1-C5) và 1 Đá may mắn (C1-C5). Chi phí mỗi lần: 1.000.000.000 vàng, 1.000 ngọc xanh và 100 Hồng Ngọc. Nếu thất bại sẽ mất 99 Mảnh Thiên Sứ, Công thức, các viên đá phụ trợ (nếu dùng) và toàn bộ chi phí.\"},{\"type\":\"table\",\"title\":\"Bảng cộng tỉ lệ của Đá nâng cấp và Đá may mắn (C1 đến C5)\",\"headers\":[\"Cấp đá\",\"Đá nâng cấp (+tỉ lệ thành công)\",\"Đá may mắn (+tỉ lệ ra chỉ số phụ, gốc 5%)\"],\"rows\":[[\"Cấp 1\",\"[item:1074] +5%\",\"[item:1079] +10% (tổng 15%)\"],[\"Cấp 2\",\"[item:1075] +10%\",\"[item:1080] +20% (tổng 25%)\"],[\"Cấp 3\",\"[item:1076] +15%\",\"[item:1081] +30% (tổng 35%)\"],[\"Cấp 4\",\"[item:1077] +20%\",\"[item:1082] +40% (tổng 45%)\"],[\"Cấp 5\",\"[item:1078] +25%\",\"[item:1083] +50% (tổng 55%)\"]]},{\"type\":\"recipe_ref\",\"title\":\"Công thức Chế tạo Trang bị Thiên Sứ\",\"recipe_code\":\"che_tao_trang_bi_thien_su\"}]', 1, 1, 'published', 1, 5, NULL, '2026-12-22 02:09:30', '2026-12-22 02:26:15'),
 (10, 2, 'huong-dan-nhap-ngoc-rong', 'Hướng dẫn Nhập Ngọc Rồng và Ghép Ngọc Rồng Siêu Cấp', 'Tổng hợp công thức nhập 7 viên Ngọc Rồng cùng sao (7 sao đến 1 sao) và cách ghép 7 viên 1 sao với Lọ nước phép để tạo Ngọc Rồng Siêu Cấp.', 'nhap ngoc rong, ngoc rong sieu cap, lo nuoc phep, ba hat mit, ngoc rong 1 sao, ngoc rong 7 sao, ghep ngoc rong', 'huong dan nhap ngoc rong va ghep ngoc rong sieu cap lo nuoc phep ba hat mit 7 sao den 1 sao', NULL, '[{\"type\":\"callout\",\"tone\":\"info\",\"title\":\"Quy tắc nhập Ngọc Rồng\",\"text\":\"Gặp Bà Hạt Mít tại Vách núi Aru, Vách núi Moori, Vách núi Kakarot hoặc Siêu thị. Nhập 7 viên Ngọc Rồng cùng loại từ 7 sao đến 2 sao luôn thành công 100% và miễn phí. Khi ghép 7 viên Ngọc Rồng 1 sao kèm 1 Lọ nước phép để tạo Ngọc Rồng Siêu Cấp, tỉ lệ thành công là 50%; nếu thất bại sẽ mất 1 viên Ngọc Rồng 1 sao và 1 Lọ nước phép (giữ lại 6 viên 1 sao còn lại).\"},{\"type\":\"recipe_ref\",\"title\":\"Bảng công thức Nhập Ngọc Rồng (7 sao → Siêu Cấp)\",\"recipe_code\":\"nhap_ngoc_rong\"}]', 1, 0, 'published', 1, 6, NULL, '2026-12-22 02:43:39', '2026-12-22 02:43:39'),
-(12, 2, 'huong-dan-chan-thien-tu', 'Hướng dẫn Chân Thiên Tử (Chế tạo, Nâng cấp, Đột phá và Tẩy đột phá)', 'Tổng hợp trọn bộ công thức Chân Thiên Tử tại Bà Hạt Mít: tạo Tân thủ (5% vĩnh viễn), nâng cấp 8 bậc đến Thần thoại, đột phá 3 Lõi Long và tẩy dòng đột phá.', 'chan thien tu, tinh the, ma quai, loi kim long, loi bang long, loi hoa long, da tay dot pha, ba hat mit, dot pha chan thien tu, than thoai', 'huong dan chan thien tu che tao nang cap dot pha va tay dot pha tong hop tron bo cong thuc chan thien tu tai ba hat mit tao tan thu 5 vinh vien nang cap 8 bac den than thoai dot pha 3 loi long va tay dong dot pha chan thien tu tinh the ma quai loi kim long loi bang long loi hoa long da tay dot pha ba hat mit dot pha chan thien tu than thoai', '{}', '[{\"type\":\"callout\",\"tone\":\"info\",\"title\":\"Quy tắc chế tạo và hạn sử dụng\",\"text\":\"Gặp Bà Hạt Mít tại Vách núi Aru, Vách núi Moori, Vách núi Kakarot hoặc Siêu thị. Khi tạo Chân Thiên Tử Tân Thủ thành công (tỉ lệ 30%), bạn nhận ngẫu nhiên 1 dòng chỉ số chính (Sức đánh +1%, HP +1% hoặc KI +1%). Trong đó hạn sử dụng ngẫu nhiên từ 3 đến 15 ngày và 5% ra Vĩnh viễn.\"},{\"type\":\"recipe_ref\",\"title\":\"1. Tạo Chân Thiên Tử Tân Thủ\",\"recipe_code\":\"tao_chan_thien_tu\"},{\"type\":\"callout\",\"tone\":\"success\",\"title\":\"Lộ trình cộng dồn chỉ số chính khi nâng cấp\",\"text\":\"Chỉ số chính ban đầu là +1% ở cấp Tân thủ và được cộng dồn qua 8 bậc (+1%, +1%, +2%, +2%, +2%, +3%, +3%, +3%) lên tối đa +18% ở cấp Thần thoại. Khi nâng cấp vẫn giữ nguyên loại chỉ số chính, dòng đột phá (nếu có) và trạng thái hạn sử dụng hoặc vĩnh viễn.\"},{\"type\":\"recipe_ref\",\"title\":\"2. Nâng cấp Chân Thiên Tử (Tân thủ → Thần thoại)\",\"recipe_code\":\"nang_cap_chan_thien_tu\"},{\"type\":\"recipe_ref\",\"title\":\"3. Đột phá Chân Thiên Tử (tối đa 1 dòng)\",\"recipe_code\":\"dot_pha_chan_thien_tu\"},{\"type\":\"recipe_ref\",\"title\":\"4. Tẩy dòng đột phá Chân Thiên Tử\",\"recipe_code\":\"tay_dot_pha_chan_thien_tu\"}]', 1, 1, 'published', 1, 7, 1, '2026-12-22 03:17:11', '2026-12-22 03:25:19');
+(12, 2, 'huong-dan-chan-thien-tu', 'Hướng dẫn Chân Thiên Tử (Chế tạo, Nâng cấp, Đột phá và Tẩy đột phá)', 'Tổng hợp trọn bộ công thức Chân Thiên Tử tại Bà Hạt Mít: tạo Tân thủ (5% vĩnh viễn), nâng cấp 8 bậc đến Thần thoại, đột phá 3 Lõi Long và tẩy dòng đột phá.', 'chan thien tu, tinh the, ma quai, loi kim long, loi bang long, loi hoa long, da tay dot pha, ba hat mit, dot pha chan thien tu, than thoai', 'huong dan chan thien tu che tao nang cap dot pha va tay dot pha tong hop tron bo cong thuc chan thien tu tai ba hat mit tao tan thu 5 vinh vien nang cap 8 bac den than thoai dot pha 3 loi long va tay dong dot pha chan thien tu tinh the ma quai loi kim long loi bang long loi hoa long da tay dot pha ba hat mit dot pha chan thien tu than thoai', '{}', '[{\"type\":\"callout\",\"tone\":\"info\",\"title\":\"Quy tắc chế tạo và hạn sử dụng\",\"text\":\"Gặp Bà Hạt Mít tại Vách núi Aru, Vách núi Moori, Vách núi Kakarot hoặc Siêu thị. Khi tạo Chân Thiên Tử Tân Thủ thành công (tỉ lệ 30%), bạn nhận ngẫu nhiên 1 dòng chỉ số chính (Sức đánh +1%, HP +1% hoặc KI +1%). Trong đó hạn sử dụng ngẫu nhiên từ 3 đến 15 ngày và 5% ra Vĩnh viễn.\"},{\"type\":\"recipe_ref\",\"title\":\"1. Tạo Chân Thiên Tử Tân Thủ\",\"recipe_code\":\"tao_chan_thien_tu\"},{\"type\":\"callout\",\"tone\":\"success\",\"title\":\"Lộ trình cộng dồn chỉ số chính khi nâng cấp\",\"text\":\"Chỉ số chính ban đầu là +1% ở cấp Tân thủ và được cộng dồn qua 8 bậc (+1%, +1%, +2%, +2%, +2%, +3%, +3%, +3%) lên tối đa +18% ở cấp Thần thoại. Khi nâng cấp vẫn giữ nguyên loại chỉ số chính, dòng đột phá (nếu có) và trạng thái hạn sử dụng hoặc vĩnh viễn.\"},{\"type\":\"recipe_ref\",\"title\":\"2. Nâng cấp Chân Thiên Tử (Tân thủ → Thần thoại)\",\"recipe_code\":\"nang_cap_chan_thien_tu\"},{\"type\":\"recipe_ref\",\"title\":\"3. Đột phá Chân Thiên Tử (tối đa 1 dòng)\",\"recipe_code\":\"dot_pha_chan_thien_tu\"},{\"type\":\"recipe_ref\",\"title\":\"4. Tẩy dòng đột phá Chân Thiên Tử\",\"recipe_code\":\"tay_dot_pha_chan_thien_tu\"}]', 1, 1, 'published', 1, 7, 1, '2026-12-22 03:17:11', '2026-12-22 03:25:19'),
+(14, 2, 'huong-dan-ngoc-boi', 'Hướng dẫn Chế tạo và Nâng cấp Ngọc Bội (+1 đến +8)', 'Tổng hợp công thức chế tạo 7 loại Ngọc Bội tại Thợ Ngọc (Đảo Kame), cơ chế quay 2 dòng chỉ số và bảng nâng cấp từ +1 đến +8 kèm Bùa Bảo Ngọc.', 'ngọc bội, ngoc boi, thợ ngọc, tho ngoc, đảo kame, mảnh vỡ ngọc bội, bùa bảo ngọc, hỏa ngọc, bạch ngọc, thủy ngọc, nhật ngọc, mộc ngọc, kim ngọc, nguyệt ngọc, nâng cấp ngọc bội', 'huong dan che tao va nang cap ngoc boi 1 den 8 tho ngoc dao kame manh vo ngoc boi bua bao ngoc hoa ngoc bach ngoc thuy ngoc nhat ngoc moc ngoc kim ngoc nguyet ngoc chi so phu cong thang chi so chinh phan tram rot cap', NULL, '[{\"type\":\"callout\",\"tone\":\"info\",\"title\":\"Giới thiệu hệ thống Ngọc Bội và NPC Thợ Ngọc\",\"text\":\"Ngọc Bội được chế tạo và nâng cấp tại NPC Thợ Ngọc ở Đảo Kame. Khi chế tạo thành công, bạn nhận ngẫu nhiên 1 trong 7 loại Ngọc Bội (Hỏa Ngọc, Bạch Ngọc, Thủy Ngọc, Nhật Ngọc, Mộc Ngọc, Kim Ngọc, Nguyệt Ngọc), mỗi viên sở hữu đồng thời 1 dòng chỉ số phụ (cộng thẳng Sức đánh, HP hoặc KI) và 1 dòng chỉ số chính (cộng % Sức đánh, HP hoặc KI). Hai dòng chỉ số được quay độc lập nên có thể trùng cùng một loại chỉ số.\"},{\"type\":\"recipe_ref\",\"title\":\"1. Chế tạo Ngọc Bội\",\"recipe_code\":\"tao_ngoc_boi\"},{\"type\":\"recipe_ref\",\"title\":\"2. Nâng cấp Ngọc Bội (+1 đến +8)\",\"recipe_code\":\"nang_cap_ngoc_boi\"},{\"type\":\"callout\",\"tone\":\"warn\",\"title\":\"Cơ chế Bùa Bảo Ngọc khi nâng cấp\",\"text\":\"Ở các mốc nguy hiểm (+2 → +3, +4 → +5, +6 → +7 và +7 → +8), nếu nâng cấp thất bại mà không đặt kèm Bùa Bảo Ngọc, Ngọc Bội sẽ bị rớt cấp theo mốc và đồng thời giảm 5% giá trị dòng chỉ số phụ (cộng thẳng). Khi đặt kèm 1 Bùa Bảo Ngọc, bạn sẽ giữ nguyên cấp hiện tại và không bị trừ 5% chỉ số phụ khi thất bại.\"}]', 1, 0, 'published', 1, 25, NULL, '2026-12-23 11:10:42', '2026-12-23 11:10:42');
 
 -- --------------------------------------------------------
 
@@ -4929,7 +4948,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (394, 6, 2, 'Nón Noel Xanh', 'Vật phẩm giáng sinh, biến mất vào ngày 11/1', 1, 2787, 281, 0, 281, -1, -1),
 (395, 18, 3, 'Nhân vật bí ẩn', 'Mở ra avatar ngẫu nhiêu', 1, 2760, -1, 1, -1, -1, -1),
 (396, 15, 3, 'Chân thiên tử tập sự', 'Giúp tăng sức mạnh thiên tử và có thêm vòng chân thiên tử dưới chân cho bản thân', 1, 20007, 1019, 0, -1, -1, -1),
-(397, 22, 3, 'Ngọc Rồng Đen Siêu Cấp', 'Thu thập để ước Rồng Thần Đen Siêu Cấp', 0, 15916, -1, 1, -1, -1, -1),
+(397, 22, 3, 'Ngọc Rồng Đen Siêu Cấp', 'Thu thập để ước Rồng Thần Đen Siêu Cấp', 0, 13018, -1, 1, -1, -1, -1),
 (398, 8, 3, 'Bó hoa hồng VIP', 'VPSK', 1, 16144, 123, 0, -1, -1, -1),
 (399, 29, 3, 'Thiệp chúc tết', 'VPSK', 1, 2988, -1, 1, -1, -1, -1),
 (400, 6, 2, 'Avatar Thần Thiên Sứ', 'Giúp giảm sát thương', 1, 10039, 1948, 0, 1109, -1, -1),
@@ -5100,7 +5119,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (565, 3, 1, 'Giầy Thần Namếc', 'Giúp bạn tăng MP', 13, 4660, -1, 0, -1, -1, -1),
 (566, 2, 2, 'Găng Thần Xayda', 'Giúp bạn tăng sức đánh', 13, 4656, -1, 0, -1, -1, -1),
 (567, 3, 2, 'Giầy Thần Xayda', 'Giúp bạn tăng MP', 13, 4655, -1, 0, -1, -1, -1),
-(568, 17, 3, 'Quả Trứng', '', 0, 2164, -1, 1, -1, -1, -1),
+(568, 17, 3, 'Trứng MaBư', '', 0, 2164, -1, 1, -1, -1, -1),
 (569, 21, 3, 'Đá Không Gian phong hóa', 'Dùng Bình nước phép gặp Bà Hạt Mít để giải phong hóa', 0, 16822, -1, 1, -1, -1, -1),
 (570, 18, 3, 'Rương Gỗ', 'Giấu bên trong nhiều vật phẩm quý giá', 1, 265, -1, 1, -1, -1, -1),
 (571, 18, 3, 'Rương Bạc', 'Giấu bên trong nhiều vật phẩm quý giá', 1, 5006, -1, 1, -1, -1, -1);
@@ -5869,15 +5888,15 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1332, 11, 3, 'Thần Mèo Karin Cưỡi Thảm', '', 1, 16995, -1, 0, 1913, 1914, 1915),
 (1333, 5, 3, 'Cái trang Đường tăng', 'học kĩ năng đấm Galick', 1, 4521, -1, 0, 467, 468, 469),
 (1334, 27, 3, 'Đá tẩy đột phá', 'Dùng để tẩy đột phá của chân thiên tử', 0, 74, -1, 1, -1, -1, -1),
-(1335, 27, 3, 'Trứng linh thú', '', 0, 10690, -1, 1, -1, -1, -1),
-(1336, 99, 2, 'Hóa khỉ khổng lồ', 'học kỹ năng hóa thành khỉ khổng lồ', 0, 718, -1, 0, -1, -1, -1),
-(1337, 99, 2, 'Bom hi sinh', 'học kỹ năng bom hi sinh', 0, 2248, -1, 0, -1, -1, -1),
-(1338, 99, 2, 'Sách Trói', 'học phép trói', 0, 3779, -1, 0, -1, -1, -1),
-(1339, 99, 2, 'Sách Huýt Sáo', 'học phép Huýt Sáo', 0, 3781, -1, 0, -1, -1, -1),
-(1340, 99, 3, 'Khiên năng lượng', 'học kĩ năng khiên năng lượng', 0, 3784, -1, 0, -1, -1, -1),
-(1341, 99, 0, 'Sách Super Kamejoko', 'học kỹ năng Super Kamejoko', 0, 11162, -1, 0, -1, -1, -1),
-(1342, 99, 1, 'Sách Ma phong ba', 'học kỹ năng Ma phong ba', 0, 11194, -1, 0, -1, -1, -1),
-(1343, 99, 2, 'Sách Cađíc liên hoàn chưởng', 'học kỹ năng Cađíc liên hoàn chưởng', 0, 11193, -1, 0, -1, -1, -1),
+(1335, 21, 3, 'Tinh Thạch Thủy Bào', 'Ép sao pha lê cho linh thú', 0, 15660, -1, 1, -1, -1, -1),
+(1336, 27, 3, 'Đá thăng cấp', 'Nâng cấp ngọc bộ', 0, 9689, -1, 1, -1, -1, -1),
+(1337, 27, 3, 'Bùa Bảo Ngọc', 'Bảo vệ ngọc bội tránh bị hạ cấp', 0, 9688, -1, 1, -1, -1, -1),
+(1338, 14, 3, 'Hỏa Ngọc', 'Thăng hoa giúp tăng chỉ số sức mạnh tương ứng', 1, 15200, -1, 0, -1, -1, -1),
+(1339, 14, 3, 'Bạch Ngọc', 'Thăng hoa giúp tăng chỉ số sức mạnh tương ứng', 1, 15199, -1, 0, -1, -1, -1),
+(1340, 27, 3, 'Mảnh Vỡ Ngọc Bội', 'Ghép thành Ngọc Bội hoàn chỉnh', 0, 13054, -1, 1, -1, -1, -1),
+(1341, 17, 3, 'Trứng Linh Thú', '', 0, 13539, -1, 1, -1, -1, -1),
+(1342, 21, 3, 'Tinh Thạch Thảo Mộc', 'Ép sao pha lê cho linh thú', 0, 15661, -1, 1, -1, -1, -1),
+(1343, 21, 3, 'Tinh Thạch Tuyết Vân', 'Ép sao pha lê cho linh thú', 0, 15662, -1, 1, -1, -1, -1),
 (1344, 13, 3, 'Con Cat hường', 'Danh hiệu', 1, 11727, 234, 0, -1, -1, -1),
 (1345, 9, 3, 'Thú cưỡi mèo kéo xương', 'VPSK', 1, 11728, 19, 0, -1, -1, -1),
 (1346, 9, 3, 'Thú cưỡi Xe bí ngô', 'VPSK', 1, 11730, 20, 0, -1, -1, -1),
@@ -5946,8 +5965,8 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1409, 10, 3, 'Phượng Hoàng Lửa', 'Linh thú', 1, 20030, 1036, 0, -1, -1, -1),
 (1410, 10, 3, 'Tử Thần Lưỡi Hái', 'Linh thú', 1, 20031, 1037, 0, -1, -1, -1),
 (1411, 10, 3, 'U Linh Xanh', 'Linh thú', 1, 20032, 1039, 0, -1, -1, -1),
-(1412, 14, 3, 'Thủy ngọc', 'Thăng hoa giúp tăng chỉ số sức mạnh tương ứng', 1, 14526, -1, 0, -1, -1, -1),
-(1413, 14, 3, 'Nhật ngọc', 'Thăng hoa giúp tăng chỉ số sức mạnh tương ứng', 1, 14527, -1, 0, -1, -1, -1),
+(1412, 14, 3, 'Thủy Ngọc', 'Thăng hoa giúp tăng chỉ số sức mạnh tương ứng', 1, 14526, -1, 0, -1, -1, -1),
+(1413, 14, 3, 'Nhật Ngọc', 'Thăng hoa giúp tăng chỉ số sức mạnh tương ứng', 1, 14527, -1, 0, -1, -1, -1),
 (1414, 11, 3, 'Pet Shiba', 'VPSK', 1, 12096, -1, 0, 1341, 1342, 1343),
 (1415, 5, 3, 'Cải trang Dr Myuu', 'VPSK', 1, 12098, -1, 0, 258, 259, 260),
 (1416, 21, 3, 'Sao pha lê đỏ cấp 2', 'Ép vào đồ sao pha lê để tăng chỉ số', 0, 12231, -1, 1, -1, -1, -1),
@@ -5975,7 +5994,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1438, 27, 3, 'Dùi đục', 'Vật phẩm hổ trợ. Gặp bà Hạt Mít để sử dụng', 0, 12139, -1, 1, -1, -1, -1),
 (1439, 27, 3, 'Đá mài', 'Vật phẩm hổ trợ. Gặp bà Hạt Mít để sử dụng', 0, 12140, -1, 1, -1, -1, -1),
 (1440, 18, 3, 'Rương sao pha lê', 'Vật phẩm hổ trợ', 0, 12180, -1, 0, -1, -1, -1),
-(1441, 99, 3, 'Hematite (khóa)', 'Nguyên liệu. Gặp bà Hạt Mít để sử dụng', 0, 11759, -1, 1, -1, -1, -1),
+(1441, 21, 3, 'Tinh Thạch Nham Hỏa', 'Ép sao pha lê cho linh thú', 0, 15663, -1, 1, -1, -1, -1),
 (1442, 5, 3, 'Cải trang Super Xayda God', 'VPSK', 1, 12305, -1, 0, 1362, 1363, 1364),
 (1443, 9, 3, 'Phượng hoàng băng', 'VPSK', 1, 12324, 22, 0, -1, -1, -1),
 (1444, 29, 3, 'Mũi cà rốt', 'VPSK', 0, 12175, -1, 0, -1, -1, -1),
@@ -6069,7 +6088,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1532, 17, 3, 'Rađa kho báu', 'Trong vòng 15 phút, tiềm năng và sức mạnh nhận đượ...', 0, 12834, -1, 0, -1, -1, -1),
 (1533, 17, 3, 'Chuột mặp', 'Tìm thấy trong hang kho báu, thưởng thêm tiềm năng...', 0, 12831, -1, 0, -1, -1, -1),
 (1534, 9, 3, 'Thuyền Âu Lạc', 'Tăng 5% giảm sát thương khi bay cùng với Mị Nương', 1, 12844, 30, 0, -1, -1, -1),
-(1535, 99, 3, 'Thỏi vàng', 'VPSK', 0, 4028, -1, 0, -1, -1, -1),
+(1535, 21, 3, 'Hàn Băng Tinh Thạch', 'Ép sao pha lê cho linh thú', 0, 15664, -1, 1, -1, -1, -1),
 (1536, 8, 3, 'Hỏa Thần Hộ Pháp', 'Vật phẩm sự kiện', 1, 17017, 185, 0, -1, -1, -1),
 (1537, 18, 3, 'Hộp thần linh', 'Vật phẩm sự kiện', 0, 14520, -1, 0, -1, -1, -1),
 (1538, 8, 3, 'Berry', 'VPSK', 1, 9487, 59, 0, -1, -1, -1),
@@ -6100,7 +6119,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1563, 9, 3, 'Ván bay té nước', 'VPSK', 1, 12996, 34, 0, -1, -1, -1),
 (1564, 11, 3, 'Pet Po', 'Biến mọi người xung quanh thành bánh bao', 1, 12997, -1, 0, 1437, 1438, 1439),
 (1565, 29, 3, 'Bản đồ truyền thuyết', 'VPSK', 0, 12954, -1, 0, -1, -1, -1),
-(1566, 99, 3, 'CT Lích Tên béo', 'VPSK', 1, 8147, -1, 0, -1, -1, -1),
+(1566, 21, 3, 'Thiên Dực Tử Ngọc', 'Ép sao pha lê cho linh thú', 0, 15665, -1, 1, -1, -1, -1),
 (1567, 5, 3, 'CT Frieren', 'VPSK', 1, 12987, -1, 0, 1440, 1441, 1442),
 (1568, 11, 3, 'Pet Shimo', 'Tạo khí lạnh gây ảnh hưởng xung quanh. Đóng băng m...', 1, 12993, -1, 0, 1443, 1444, 1445),
 (1569, 18, 3, 'Kho báu hải tặc', 'VPSK', 0, 12846, -1, 0, -1, -1, -1),
@@ -6138,7 +6157,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1601, 5, 3, 'CT Mabư nhí', '+5% sức đánh, tối đa 10% khi ở gần Fide nhí, Xên n...', 1, 13303, -1, 0, 1482, 1483, 1484),
 (1602, 5, 3, 'CT Android 21 kid', 'VPSK', 1, 13430, -1, 0, 1485, 1486, 1487),
 (1603, 9, 3, 'Tên lửa cá mập', 'VPSK', 1, 13432, 37, 0, -1, -1, -1),
-(1604, 99, 3, 'CT Sư', 'VPSK', 1, 13303, -1, 0, -1, -1, -1),
+(1604, 21, 3, 'Huyết Hỏa Tinh Thạch', 'Ép sao pha lê cho linh thú', 0, 15666, -1, 1, -1, -1, -1),
 (1605, 18, 3, 'Hộp quà tháng 8', 'VPSK', 0, 11006, -1, 1, -1, -1, -1),
 (1606, 18, 3, 'Hộp quà tháng 8 VIP', 'VPSK', 0, 11202, -1, 1, -1, -1, -1),
 (1607, 8, 3, 'Bạch tuộc xanh', 'VPSK', 1, 15340, 158, 0, -1, -1, -1),
@@ -6286,9 +6305,9 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1749, 9, 3, 'Thú cưỡi Cây thông', 'Đi cùng Diều Rồng Băng tăng 4% giảm sát thương', 1, 14510, 48, 0, -1, -1, -1),
 (1750, 11, 3, 'Pet Khủng Long ngok', 'Vật phẩm sự kiện', 1, 13259, -1, 0, 1464, 1465, 1466),
 (1751, 8, 3, 'Diều rồng băng', 'Vật phẩm sự kiện', 1, 14511, 148, 0, -1, -1, -1),
-(1752, 14, 3, 'Mộc ngọc', 'Thăng hoa giúp tăng chỉ số sức mạnh tương ứng', 1, 14524, -1, 0, -1, -1, -1),
-(1753, 14, 3, 'Bạch ngọc', 'Thăng hoa giúp tăng chỉ số sức mạnh tương ứng', 1, 14523, -1, 0, -1, -1, -1),
-(1754, 14, 3, 'Nguyệt ngọc', 'Thăng hoa giúp tăng chỉ số sức mạnh tương ứng', 1, 14525, -1, 0, -1, -1, -1),
+(1752, 14, 3, 'Mộc Ngọc', 'Thăng hoa giúp tăng chỉ số sức mạnh tương ứng', 1, 14524, -1, 0, -1, -1, -1),
+(1753, 14, 3, 'Kim Ngọc', 'Thăng hoa giúp tăng chỉ số sức mạnh tương ứng', 1, 14523, -1, 0, -1, -1, -1),
+(1754, 14, 3, 'Nguyệt Ngọc', 'Thăng hoa giúp tăng chỉ số sức mạnh tương ứng', 1, 14525, -1, 0, -1, -1, -1),
 (1755, 18, 3, 'Hộp quà tháng 7 VIP', 'Vật phẩm sự kiện', 0, 11202, -1, 1, -1, -1, -1),
 (1756, 18, 3, 'Hộp quà Đua Top', 'Vật phẩm sự kiện', 0, 14518, -1, 1, -1, -1, -1),
 (1757, 18, 3, 'Hộp quà Đua Top VIP', 'Vật phẩm sự kiện', 0, 14521, -1, 1, -1, -1, -1),
@@ -6334,10 +6353,10 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1797, 5, 3, 'Cải trang Picolo', 'Vật phẩm sự kiện', 1, 15232, -1, 0, 1746, 1747, 1748),
 (1798, 29, 3, 'Tayaki', 'Vật phẩm sự kiện', 0, 15416, -1, 1, -1, -1, -1),
 (1799, 29, 3, 'Kẹo táo', 'Vật phẩm sự kiện', 0, 15414, -1, 1, -1, -1, -1),
-(1800, 29, 3, 'Kem que đôi', 'Vật phẩm sự kiện', 0, 15415, -1, 1, -1, -1, -1),
-(1801, 29, 3, 'Mochi', 'Vật phẩm sự kiện', 0, 15418, -1, 1, -1, -1, -1),
-(1802, 29, 3, 'Ramen', 'Vật phẩm sự kiện', 0, 15417, -1, 1, -1, -1, -1);
+(1800, 29, 3, 'Kem que đôi', 'Vật phẩm sự kiện', 0, 15415, -1, 1, -1, -1, -1);
 INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `level`, `icon_id`, `part`, `is_up_to_up`, `head`, `body`, `leg`) VALUES
+(1801, 29, 3, 'Mochi', 'Vật phẩm sự kiện', 0, 15418, -1, 1, -1, -1, -1),
+(1802, 29, 3, 'Ramen', 'Vật phẩm sự kiện', 0, 15417, -1, 1, -1, -1, -1),
 (1803, 5, 3, 'Cadic đi biển', 'Vật phẩm sự kiện', 1, 15450, -1, 0, 1749, 1750, 1751),
 (1804, 5, 3, 'Buma đi biển', 'Vật phẩm sự kiện', 1, 15483, -1, 0, 1752, 1753, 1754),
 (1805, 25, 3, 'Phiếu thức ăn', 'Vật phẩm sự kiện', 0, 15485, -1, 1, -1, -1, -1),
@@ -6366,7 +6385,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1828, 10, 3, 'Kỳ Lân Biển Hồng', 'Linh thú', 1, 20033, 1038, 0, -1, -1, -1),
 (1829, 10, 3, 'Mèo Nâu Mắt Vàng', 'Linh thú', 1, 20034, 1040, 0, -1, -1, -1),
 (1830, 10, 3, 'Đầu Lâu Hồn Ma', 'Linh thú', 1, 20035, 1041, 0, -1, -1, -1),
-(1831, 99, 3, '', '', 0, 0, -1, 0, -1, -1, -1),
+(1831, 21, 3, 'Huyền Vân Lam Ngọc', 'Ép sao pha lê cho linh thú', 0, 15667, -1, 1, -1, -1, -1),
 (1832, 99, 3, '', '', 0, 0, -1, 0, -1, -1, -1),
 (1833, 99, 3, '', '', 0, 0, -1, 0, -1, -1, -1),
 (1834, 99, 3, '', '', 0, 0, -1, 0, -1, -1, -1),
@@ -7576,7 +7595,15 @@ INSERT INTO `item_template_option` (`id`, `item_id`, `option_id`, `param`) VALUE
 (1970, 1429, 14, 7),
 (1971, 1428, 25, 8),
 (1972, 1432, 50, 10),
-(1973, 1431, 54, 10);
+(1973, 1431, 54, 10),
+(1974, 1335, 10, 5),
+(1975, 1441, 8, 5),
+(1976, 1342, 14, 5),
+(1977, 1566, 15, 5),
+(1978, 1604, 1, 3),
+(1979, 1535, 50, 10),
+(1980, 1831, 3, 3),
+(1981, 1343, 2, 2);
 
 -- --------------------------------------------------------
 
@@ -7631,9 +7658,6 @@ INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, 
 (25, 4, 7, 4, 600, NULL, 0, 0, 'normal', NULL, 1260, 288, NULL, 1, 4),
 (26, 4, 10, 5, 1000, NULL, 0, 0, 'normal', NULL, 612, 144, NULL, 1, 5),
 (27, 4, 10, 5, 1000, NULL, 0, 0, 'normal', NULL, 1092, 144, NULL, 1, 6),
-(28, 5, 13, 7, 3000, NULL, 0, 0, 'normal', NULL, 410, 288, NULL, 1, 0),
-(29, 5, 13, 7, 3000, NULL, 0, 0, 'normal', NULL, 550, 384, NULL, 1, 1),
-(30, 5, 13, 7, 3000, NULL, 0, 0, 'normal', NULL, 1560, 408, NULL, 1, 2),
 (31, 6, 19, 8, 12000, NULL, 0, 0, 'normal', NULL, 228, 336, NULL, 1, 0),
 (32, 6, 19, 8, 12000, NULL, 0, 0, 'normal', NULL, 396, 336, NULL, 1, 1),
 (33, 6, 19, 8, 12000, NULL, 0, 0, 'normal', NULL, 564, 336, NULL, 1, 2),
@@ -8282,11 +8306,11 @@ INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, 
 (676, 138, 37, 8, 40732, NULL, 0, 0, 'normal', NULL, 492, 168, NULL, 1, 3),
 (677, 138, 72, 8, 1000000, NULL, 0, 0, 'normal', NULL, 550, 336, NULL, 1, 4),
 (678, 141, 24, 8, 1300, NULL, 0, 0, 'normal', NULL, 204, 336, NULL, 1, 0),
-(679, 141, 24, 8, 1300, NULL, 0, 0, 'normal', NULL, 444, 336, NULL, 1, 1);
-INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, `dodge`, `damage_mode`, `damage_cap_value`, `x`, `y`, `respawn_ms`, `is_active`, `sort_order`) VALUES
+(679, 141, 24, 8, 1300, NULL, 0, 0, 'normal', NULL, 444, 336, NULL, 1, 1),
 (680, 141, 24, 8, 1300, NULL, 0, 0, 'normal', NULL, 684, 336, NULL, 1, 2),
 (681, 141, 24, 8, 1300, NULL, 0, 0, 'normal', NULL, 996, 336, NULL, 1, 3),
-(682, 141, 33, 8, 1300, NULL, 0, 0, 'normal', NULL, 324, 216, NULL, 1, 4),
+(682, 141, 33, 8, 1300, NULL, 0, 0, 'normal', NULL, 324, 216, NULL, 1, 4);
+INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, `dodge`, `damage_mode`, `damage_cap_value`, `x`, `y`, `respawn_ms`, `is_active`, `sort_order`) VALUES
 (683, 141, 33, 8, 1300, NULL, 0, 0, 'normal', NULL, 876, 216, NULL, 1, 5),
 (684, 141, 33, 8, 1300, NULL, 0, 0, 'normal', NULL, 588, 216, NULL, 1, 6),
 (685, 142, 26, 8, 1150, NULL, 0, 0, 'normal', NULL, 204, 336, NULL, 1, 0),
@@ -8936,11 +8960,11 @@ INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, 
 (1329, 240, 32, 7, 3000, NULL, 0, 0, 'normal', NULL, 924, 144, NULL, 1, 5),
 (1330, 240, 32, 7, 3000, NULL, 0, 0, 'normal', NULL, 1212, 168, NULL, 1, 6),
 (1331, 241, 23, 8, 6000, NULL, 0, 0, 'normal', NULL, 348, 312, NULL, 1, 0),
-(1332, 241, 23, 8, 6000, NULL, 0, 0, 'normal', NULL, 540, 312, NULL, 1, 1);
-INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, `dodge`, `damage_mode`, `damage_cap_value`, `x`, `y`, `respawn_ms`, `is_active`, `sort_order`) VALUES
+(1332, 241, 23, 8, 6000, NULL, 0, 0, 'normal', NULL, 540, 312, NULL, 1, 1),
 (1333, 241, 23, 8, 6000, NULL, 0, 0, 'normal', NULL, 756, 312, NULL, 1, 2),
 (1334, 241, 23, 8, 6000, NULL, 0, 0, 'normal', NULL, 972, 312, NULL, 1, 3),
-(1335, 241, 32, 7, 3000, NULL, 0, 0, 'normal', NULL, 804, 144, NULL, 1, 4),
+(1335, 241, 32, 7, 3000, NULL, 0, 0, 'normal', NULL, 804, 144, NULL, 1, 4);
+INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, `dodge`, `damage_mode`, `damage_cap_value`, `x`, `y`, `respawn_ms`, `is_active`, `sort_order`) VALUES
 (1336, 241, 32, 7, 3000, NULL, 0, 0, 'normal', NULL, 396, 144, NULL, 1, 5),
 (1337, 242, 18, 6, 1500, NULL, 0, 0, 'normal', NULL, 444, 336, NULL, 1, 0),
 (1338, 242, 18, 6, 1500, NULL, 0, 0, 'normal', NULL, 636, 336, NULL, 1, 1),
@@ -8973,7 +8997,10 @@ INSERT INTO `map_mobs` (`id`, `map_id`, `mob_id`, `level`, `hp`, `dame`, `def`, 
 (1377, 0, 0, 1, 100, NULL, 0, 0, 'normal', NULL, 780, 432, NULL, 1, 0),
 (1378, 0, 0, 1, 100, NULL, 0, 0, 'normal', NULL, 900, 432, NULL, 1, 1),
 (1379, 0, 0, 1, 100, NULL, 0, 0, 'normal', NULL, 1020, 432, NULL, 1, 2),
-(1380, 0, 0, 1, 100, NULL, 0, 0, 'normal', NULL, 660, 432, NULL, 1, 3);
+(1380, 0, 0, 1, 100, NULL, 0, 0, 'normal', NULL, 660, 432, NULL, 1, 3),
+(1384, 5, 13, 7, 3000, NULL, 0, 0, 'normal', NULL, 410, 288, NULL, 1, 0),
+(1385, 5, 13, 7, 3000, NULL, 0, 0, 'normal', NULL, 550, 384, NULL, 1, 1),
+(1386, 5, 13, 7, 3000, NULL, 0, 0, 'normal', NULL, 1560, 408, NULL, 1, 2);
 
 -- --------------------------------------------------------
 
@@ -9002,10 +9029,6 @@ INSERT INTO `map_npcs` (`id`, `map_id`, `npc_id`, `x`, `y`, `is_active`, `event_
 (2, 0, 76, 1090, 432, 1, NULL, 1),
 (3, 0, 75, 482, 432, 1, NULL, 2),
 (4, 0, 67, 612, 432, 1, NULL, 3),
-(5, 5, 13, 1092, 408, 1, NULL, 0),
-(6, 5, 39, 975, 408, 1, NULL, 1),
-(7, 5, 21, 1188, 408, 1, NULL, 2),
-(8, 5, 85, 280, 288, 1, NULL, 3),
 (9, 7, 8, 300, 432, 1, NULL, 0),
 (10, 7, 75, 644, 432, 1, NULL, 1),
 (11, 7, 83, 850, 432, 1, NULL, 2),
@@ -9167,7 +9190,12 @@ INSERT INTO `map_npcs` (`id`, `map_id`, `npc_id`, `x`, `y`, `is_active`, `event_
 (167, 231, 10, 400, 336, 1, NULL, 0),
 (168, 232, 11, 340, 336, 1, NULL, 0),
 (169, 233, 12, 250, 336, 1, NULL, 0),
-(170, 234, 117, 156, 192, 1, NULL, 0);
+(170, 234, 117, 156, 192, 1, NULL, 0),
+(176, 5, 13, 1095, 408, 1, NULL, 0),
+(177, 5, 39, 995, 408, 1, NULL, 1),
+(178, 5, 21, 1195, 408, 1, NULL, 2),
+(179, 5, 85, 280, 288, 1, NULL, 3),
+(180, 5, 119, 1295, 408, 1, NULL, 4);
 
 -- --------------------------------------------------------
 
@@ -9486,9 +9514,6 @@ INSERT INTO `map_waypoints` (`id`, `map_id`, `name`, `min_x`, `min_y`, `max_x`, 
 (12, 3, 'Rừng Bamboo', 1344, 312, 1416, 336, 1, 0, 27, 60, 192, 1, NULL, 2),
 (13, 4, 'Rừng nấm', 0, 288, 24, 312, 0, 0, 3, 1572, 336, 1, NULL, 0),
 (14, 4, 'Đảo Kamê', 1608, 312, 1632, 336, 0, 0, 5, 35, 288, 1, NULL, 1),
-(15, 5, 'Rừng xương', 0, 264, 24, 288, 0, 0, 4, 1572, 336, 1, NULL, 0),
-(16, 5, 'Đông Karin', 1704, 264, 1728, 288, 0, 0, 6, 60, 336, 1, NULL, 1),
-(17, 5, 'Nam Kamê', 792, 384, 864, 408, 1, 0, 29, 732, 360, 1, NULL, 2),
 (18, 6, 'Đảo Kamê', 0, 312, 24, 336, 0, 0, 5, 1693, 288, 1, NULL, 0),
 (19, 7, 'Đồi nấm tím', 1224, 408, 1248, 432, 0, 0, 8, 60, 432, 1, NULL, 0),
 (20, 7, 'Nhà Moori', 384, 408, 456, 432, 1, 1, 22, 207, 336, 1, NULL, 1),
@@ -9813,7 +9838,10 @@ INSERT INTO `map_waypoints` (`id`, `map_id`, `name`, `min_x`, `min_y`, `max_x`, 
 (339, 248, 'Làng Kakarot', 1416, 408, 1440, 432, 0, 0, 224, 60, 408, 1, NULL, 0),
 (343, 0, 'Đồi hoa cúc', 1224, 408, 1248, 432, 0, 0, 1, 60, 384, 1, NULL, 0),
 (344, 0, 'Nhà Gôhan', 288, 408, 360, 432, 1, 1, 21, 489, 336, 1, NULL, 1),
-(345, 0, 'Vách núi Aru', 0, 408, 24, 432, 0, 0, 42, 1380, 432, 1, NULL, 2);
+(345, 0, 'Vách núi Aru', 0, 408, 24, 432, 0, 0, 42, 1380, 432, 1, NULL, 2),
+(349, 5, 'Rừng xương', 0, 264, 24, 288, 0, 0, 4, 1572, 336, 1, NULL, 0),
+(350, 5, 'Đông Karin', 1704, 264, 1728, 288, 0, 0, 6, 60, 336, 1, NULL, 1),
+(351, 5, 'Nam Kamê', 792, 384, 864, 408, 1, 0, 29, 732, 360, 1, NULL, 2);
 
 -- --------------------------------------------------------
 
@@ -10033,6 +10061,7 @@ CREATE TABLE `npc_template` (
   `head` int(11) NOT NULL DEFAULT -1 COMMENT 'Mã Part Đầu (Head)',
   `body` int(11) NOT NULL DEFAULT -1 COMMENT 'Mã Part Thân (Body)',
   `leg` int(11) NOT NULL DEFAULT -1 COMMENT 'Mã Part Chân (Leg)',
+  `layer_mode` tinyint(1) NOT NULL DEFAULT 1 COMMENT '0 = Đầu trên cùng (Leg->Body->Head), 1 = Thân trên cùng (Head->Leg->Body)',
   `avatar` int(11) NOT NULL DEFAULT 0 COMMENT 'Mã icon đại diện Avatar đối thoại',
   `render_type` enum('character','static_icon','system_dialog') NOT NULL DEFAULT 'character',
   `spawn_scope` enum('global','event','personal','unused') NOT NULL DEFAULT 'global',
@@ -10044,126 +10073,127 @@ CREATE TABLE `npc_template` (
 -- Đang đổ dữ liệu cho bảng `npc_template`
 --
 
-INSERT INTO `npc_template` (`id`, `name`, `head`, `body`, `leg`, `avatar`, `render_type`, `spawn_scope`, `event_code`, `note`) VALUES
-(0, 'Ông Gôhan', 18, 19, 20, 349, 'character', 'global', NULL, NULL),
-(1, 'Ông Paragus', 24, 25, 26, 348, 'character', 'global', NULL, NULL),
-(2, 'Ông Moori', 21, 22, 23, 347, 'character', 'global', NULL, NULL),
-(3, 'Rương đồ', 74, 75, 265, 526, 'character', 'global', NULL, NULL),
-(4, 'Đậu thần', 84, 51, 84, 241, 'character', 'global', NULL, NULL),
-(5, 'Con mèo', 75, -1, -1, 1209, 'system_dialog', 'global', NULL, NULL),
-(6, 'Khu vực', -1, -1, 545, 561, 'character', 'global', NULL, NULL),
-(7, 'Bunma', 42, 43, 44, 562, 'character', 'global', NULL, NULL),
-(8, 'Dende', 45, 46, 47, 350, 'character', 'global', NULL, NULL),
-(9, 'Appule', 3, 4, 5, 565, 'character', 'global', NULL, NULL),
-(10, 'Dr. Brief', 784, 785, 786, 7184, 'character', 'global', NULL, NULL),
-(11, 'Cargo', 54, 55, 56, 641, 'character', 'global', NULL, NULL),
-(12, 'Cui', 48, 49, 50, 639, 'character', 'global', NULL, NULL),
-(13, 'Quy Lão Kame', 33, 34, 35, 564, 'character', 'global', NULL, NULL),
-(14, 'Trưởng lão Guru', 39, 40, 41, 566, 'character', 'global', NULL, NULL),
-(15, 'Vua Vegeta', 36, 37, 38, 563, 'character', 'global', NULL, NULL),
-(16, 'Uron', 61, 62, 63, 728, 'character', 'global', NULL, NULL),
-(17, 'Bò Mộng', 80, 81, 82, 1142, 'character', 'global', NULL, NULL),
-(18, 'Thần mèo Karin', 89, 90, 91, 1209, 'character', 'global', NULL, NULL),
-(19, 'Thượng Đế', 86, 87, 88, 1356, 'character', 'global', NULL, NULL),
-(20, 'Thần Vũ Trụ', 98, 99, 100, 1357, 'character', 'global', NULL, NULL),
-(21, 'Bà Hạt Mít', 117, 118, 119, 1410, 'character', 'global', NULL, NULL),
-(22, 'Trọng tài', 114, 115, 116, 1411, 'character', 'global', NULL, NULL),
-(23, 'Ghi danh', 120, 121, 122, 1415, 'character', 'global', NULL, NULL),
-(24, 'Rồng Thiêng', 103, 104, 105, 1358, 'system_dialog', 'global', NULL, NULL),
-(25, 'Lính canh', 132, 133, 134, 1468, 'character', 'global', NULL, NULL),
-(26, 'Độc Nhãn', 144, 145, 146, 1571, 'character', 'global', NULL, NULL),
-(27, 'Rồng Thần Namec', 0, 0, 0, 2294, 'system_dialog', 'global', NULL, NULL),
-(28, 'Cửa hàng ký gửi', 120, 121, 122, 1415, 'character', 'global', NULL, NULL),
-(29, 'Rồng Thần Sao Đen', 225, 226, 227, 2344, 'character', 'global', NULL, NULL),
-(30, 'Rồng 2 sao', 207, 208, 209, 2333, 'character', 'global', NULL, NULL),
-(31, 'Rồng 3 sao', 210, 211, 212, 2334, 'character', 'global', NULL, NULL),
-(32, 'Rồng 4 sao', 213, 214, 215, 2335, 'character', 'global', NULL, NULL),
-(33, 'Rồng 5 sao', 216, 217, 218, 2336, 'character', 'global', NULL, NULL),
-(34, 'Rồng 6 sao', 219, 220, 221, 2337, 'character', 'global', NULL, NULL),
-(35, 'Rồng 7 sao', 222, 223, 224, 2338, 'character', 'global', NULL, NULL),
-(36, 'Rồng Thần Tà Ác', 225, 226, 227, 2344, 'character', 'global', NULL, NULL),
-(37, 'Bunma', 267, 268, 269, 2752, 'character', 'global', NULL, NULL),
-(38, 'Ca Lích', 270, 271, 272, 1364, 'character', 'global', NULL, NULL),
-(39, 'Santa', 300, 301, 302, 2993, 'character', 'global', NULL, NULL),
-(40, 'Mabư mập', 297, 298, 299, 25549, 'character', 'global', NULL, NULL),
-(41, 'Trung thu', 120, 121, 122, 1415, 'character', 'unused', NULL, NULL),
-(42, 'Quốc Vương', 442, 443, 444, 4335, 'character', 'global', NULL, NULL),
-(43, 'Tổ Sư Kaio', 448, 449, 450, 4389, 'character', 'global', NULL, NULL),
-(44, 'Ôsin', 433, 434, 435, 4390, 'character', 'global', NULL, NULL),
-(45, 'Kibit', 436, 437, 438, 4391, 'character', 'global', NULL, NULL),
-(46, 'Babiđây', 430, 431, 432, 4388, 'character', 'global', NULL, NULL),
-(47, 'Giu-ma Béo', 445, 446, 447, 4339, 'character', 'global', NULL, NULL),
-(48, 'Ngộ Không', 462, 1341, 1341, 4520, 'character', 'global', NULL, NULL),
-(49, 'Đường Tăng', 467, 468, 469, 4544, 'character', 'global', NULL, NULL),
-(50, 'Trứng Mabu', -1, -1, -1, 2164, 'static_icon', 'personal', NULL, NULL),
-(51, 'Dưa hấu', -1, -1, -1, 4672, 'static_icon', 'personal', NULL, NULL),
-(52, 'Hùng Vương', 484, 485, 486, 4678, 'character', 'global', NULL, NULL),
-(53, 'Tapion', 481, 482, 483, 4668, 'character', 'global', NULL, NULL),
-(54, 'Lý Tiểu Nương', 487, 488, 489, 9077, 'character', 'unused', NULL, NULL),
-(55, 'Berrus', 508, 509, 510, 5067, 'character', 'global', NULL, NULL),
-(56, 'Whis', 505, 506, 507, 5073, 'character', 'global', NULL, NULL),
-(57, 'Champa', 511, 512, 513, 5068, 'character', 'unused', NULL, NULL),
-(58, 'Vados', 530, 531, 532, 5074, 'character', 'unused', NULL, NULL),
-(59, 'Trọng tài', 533, 534, 535, 1411, 'character', 'unused', NULL, NULL),
-(60, 'Goku SSJ', 101, 57, 66, 1359, 'character', 'global', NULL, NULL),
-(61, 'Goku SSJ', 0, 523, 524, 516, 'character', 'global', NULL, NULL),
-(62, 'Potage', 621, 622, 623, 5828, 'character', 'global', NULL, NULL),
-(63, 'Jaco', 624, 625, 626, 5833, 'character', 'global', NULL, NULL),
-(64, 'Thiên Sứ Whis', 505, 506, 507, 5073, 'character', 'global', NULL, NULL),
-(65, 'Yarirobe', 77, 78, 79, 1104, 'character', 'unused', NULL, NULL),
-(66, 'Nồi bánh', 766, 767, 768, 7084, 'character', 'global', NULL, NULL),
-(67, 'Mr Popo', 83, 84, 85, 2132, 'character', 'global', NULL, NULL),
-(68, 'Panchy', 787, 788, 789, 7188, 'character', 'global', NULL, NULL),
-(69, 'Mèo Đỏ Đen', 347, 348, 349, 3786, 'character', 'unused', NULL, NULL),
-(70, 'Bardock', 1012, 1013, 1014, 9075, 'character', 'global', NULL, NULL),
-(71, 'Berry', 1015, 1016, 1017, 9076, 'character', 'global', NULL, NULL),
-(72, 'Unknown', 1143, 1144, 1145, 10477, 'character', 'unused', NULL, NULL),
-(73, 'Fide', 1062, 1063, 1064, 9493, 'character', 'global', NULL, NULL),
-(74, 'Tori-Bot', 1143, 1144, 1145, 10477, 'character', 'unused', NULL, NULL),
-(75, 'Đại Thiên Sứ', 703, 704, 705, 6578, 'character', 'global', NULL, NULL),
-(76, 'Đường Tăng', 467, 468, 469, 4544, 'character', 'global', NULL, NULL),
-(77, 'Mị Nương', 841, 842, 843, 7742, 'character', 'unused', NULL, NULL),
-(78, 'Ca Đíc', 645, 646, 647, 6027, 'character', 'global', NULL, NULL),
-(79, 'Karin Lân', 1198, 1199, 1200, 11039, 'character', 'unused', NULL, NULL),
-(80, 'Cây Nêu Tết', 1371, 1372, 1373, 12340, 'character', 'unused', NULL, NULL),
-(81, 'Cây Thông Noel', 1814, 1815, 1816, 14515, 'character', 'unused', NULL, NULL),
-(82, 'Cây Thông Noel 2', 1356, 1357, 1358, 12224, 'character', 'unused', NULL, NULL),
-(83, 'Sự Kiện Vu Lan', 1273, 1271, 1272, 11469, 'character', 'global', NULL, NULL),
-(84, 'Bí Ngô Halloween', 754, 755, 756, 7016, 'character', 'global', NULL, NULL),
-(85, 'Tranh Ngọc Namec', 39, 40, 41, 566, 'character', 'global', NULL, NULL),
-(86, 'Sói Basil', 745, 746, 747, 6915, 'character', 'unused', NULL, NULL),
-(87, 'Sói Lavender', 748, 749, 750, 6947, 'character', 'unused', NULL, NULL),
-(88, 'Sói Bergamo', 751, 752, 753, 6979, 'character', 'unused', NULL, NULL),
-(89, 'Chi Chi', 1098, 1099, 1100, 9966, 'character', 'unused', NULL, NULL),
-(90, 'Bunma Xinh Gái', 409, 410, 411, 4119, 'character', 'unused', NULL, NULL),
-(91, 'Hoa Hồng', 1311, 1312, 1313, 11811, 'character', 'global', NULL, NULL),
-(92, 'Lồng Đèn Trung Thu', 1288, 1289, 1290, 11640, 'character', 'unused', NULL, NULL),
-(93, 'Thỏ Đại Ca', 403, 404, 405, 4118, 'character', 'unused', NULL, NULL),
-(94, 'Rương Bang Hội', 1868, 1869, 1870, 5007, 'character', 'global', NULL, NULL),
-(95, 'Vua Cờ Bạc', 101, 57, 66, 8928, 'character', 'unused', NULL, NULL),
-(96, 'Black Friday', 356, 357, 358, 4687, 'character', 'unused', NULL, NULL),
-(97, 'Rương sưu tập', 1799, 1800, 1801, 15288, 'character', 'global', NULL, NULL),
-(98, 'Lão Già - ATM', 1314, 1315, 1316, 11843, 'character', 'unused', NULL, NULL),
-(99, 'Sự Kiện Valentine', 1095, 1096, 1097, 9965, 'character', 'unused', NULL, NULL),
-(100, 'Sự Kiện 20/10', 1413, 1414, 1415, 12691, 'character', 'unused', NULL, NULL),
-(101, 'Vô Danh', -1, -1, -1, 0, 'system_dialog', 'unused', NULL, NULL),
-(102, 'Bà Hạt Mít (Sự kiện)', 117, 118, 119, 1410, 'character', 'unused', NULL, NULL),
-(103, 'Monkey D. Luffy', 582, 583, 584, 5717, 'character', 'unused', NULL, NULL),
-(104, 'Roronoa Zoro', 585, 586, 587, 5718, 'character', 'unused', NULL, NULL),
-(105, 'Vinsmoke Sanji', 588, 589, 590, 5715, 'character', 'unused', NULL, NULL),
-(106, 'Nami', 600, 601, 602, 5713, 'character', 'unused', NULL, NULL),
-(107, 'Nico Robin', 603, 604, 605, 5712, 'character', 'unused', NULL, NULL),
-(108, 'Usopp', 597, 598, 599, 5714, 'character', 'unused', NULL, NULL),
-(109, 'Chopper', 606, 607, 608, 5716, 'character', 'unused', NULL, NULL),
-(110, 'Franky', 594, 595, 596, 5720, 'character', 'unused', NULL, NULL),
-(111, 'Brook', 591, 592, 593, 5719, 'character', 'unused', NULL, NULL),
-(112, 'Bà Hạt Mít', 117, 118, 119, 1410, 'character', 'unused', NULL, NULL),
-(113, 'Whis (Sự kiện)', 505, 506, 507, 5073, 'character', 'unused', NULL, NULL),
-(114, 'Kibit', 436, 437, 438, 4391, 'character', 'unused', NULL, NULL),
-(115, 'Thượng Đế (Sự kiện)', 86, 87, 88, 1356, 'character', 'unused', NULL, NULL),
-(116, 'Whis (Sự kiện 2)', 505, 506, 507, 5073, 'character', 'unused', NULL, NULL),
-(117, 'Ca Lích Quá Khứ', 270, 71, 72, 1364, 'character', 'global', NULL, NULL),
-(118, 'Trứng linh thú', -1, -1, -1, 9676, 'static_icon', 'personal', NULL, NULL);
+INSERT INTO `npc_template` (`id`, `name`, `head`, `body`, `leg`, `layer_mode`, `avatar`, `render_type`, `spawn_scope`, `event_code`, `note`) VALUES
+(0, 'Ông Gôhan', 18, 19, 20, 1, 349, 'character', 'global', NULL, NULL),
+(1, 'Ông Paragus', 24, 25, 26, 1, 348, 'character', 'global', NULL, NULL),
+(2, 'Ông Moori', 21, 22, 23, 1, 347, 'character', 'global', NULL, NULL),
+(3, 'Rương đồ', 74, 75, 265, 1, 526, 'character', 'global', NULL, NULL),
+(4, 'Đậu thần', 84, 51, 84, 1, 241, 'character', 'global', NULL, NULL),
+(5, 'Con mèo', 75, -1, -1, 1, 1209, 'system_dialog', 'global', NULL, NULL),
+(6, 'Khu vực', -1, -1, 545, 1, 561, 'character', 'global', NULL, NULL),
+(7, 'Bunma', 42, 43, 44, 1, 562, 'character', 'global', NULL, NULL),
+(8, 'Dende', 45, 46, 47, 1, 350, 'character', 'global', NULL, NULL),
+(9, 'Appule', 3, 4, 5, 1, 565, 'character', 'global', NULL, NULL),
+(10, 'Dr. Brief', 784, 785, 786, 1, 7184, 'character', 'global', NULL, NULL),
+(11, 'Cargo', 54, 55, 56, 1, 641, 'character', 'global', NULL, NULL),
+(12, 'Cui', 48, 49, 50, 1, 639, 'character', 'global', NULL, NULL),
+(13, 'Quy Lão Kame', 33, 34, 35, 1, 564, 'character', 'global', NULL, NULL),
+(14, 'Trưởng lão Guru', 39, 40, 41, 1, 566, 'character', 'global', NULL, NULL),
+(15, 'Vua Vegeta', 36, 37, 38, 1, 563, 'character', 'global', NULL, NULL),
+(16, 'Uron', 61, 62, 63, 1, 728, 'character', 'global', NULL, NULL),
+(17, 'Bò Mộng', 80, 81, 82, 1, 1142, 'character', 'global', NULL, NULL),
+(18, 'Thần mèo Karin', 89, 90, 91, 1, 1209, 'character', 'global', NULL, NULL),
+(19, 'Thượng Đế', 86, 87, 88, 1, 1356, 'character', 'global', NULL, NULL),
+(20, 'Thần Vũ Trụ', 98, 99, 100, 1, 1357, 'character', 'global', NULL, NULL),
+(21, 'Bà Hạt Mít', 117, 118, 119, 1, 1410, 'character', 'global', NULL, NULL),
+(22, 'Trọng tài', 114, 115, 116, 1, 1411, 'character', 'global', NULL, NULL),
+(23, 'Ghi danh', 120, 121, 122, 1, 1415, 'character', 'global', NULL, NULL),
+(24, 'Rồng Thiêng', 103, 104, 105, 1, 1358, 'system_dialog', 'global', NULL, NULL),
+(25, 'Lính canh', 132, 133, 134, 1, 1468, 'character', 'global', NULL, NULL),
+(26, 'Độc Nhãn', 144, 145, 146, 1, 1571, 'character', 'global', NULL, NULL),
+(27, 'Rồng Thần Namec', 0, 0, 0, 1, 2294, 'system_dialog', 'global', NULL, NULL),
+(28, 'Cửa hàng ký gửi', 120, 121, 122, 1, 1415, 'character', 'global', NULL, NULL),
+(29, 'Rồng Thần Sao Đen', 225, 226, 227, 1, 2344, 'character', 'global', NULL, NULL),
+(30, 'Rồng 2 sao', 207, 208, 209, 1, 2333, 'character', 'global', NULL, NULL),
+(31, 'Rồng 3 sao', 210, 211, 212, 1, 2334, 'character', 'global', NULL, NULL),
+(32, 'Rồng 4 sao', 213, 214, 215, 1, 2335, 'character', 'global', NULL, NULL),
+(33, 'Rồng 5 sao', 216, 217, 218, 1, 2336, 'character', 'global', NULL, NULL),
+(34, 'Rồng 6 sao', 219, 220, 221, 1, 2337, 'character', 'global', NULL, NULL),
+(35, 'Rồng 7 sao', 222, 223, 224, 1, 2338, 'character', 'global', NULL, NULL),
+(36, 'Rồng Thần Tà Ác', 225, 226, 227, 1, 2344, 'character', 'global', NULL, NULL),
+(37, 'Bunma', 267, 268, 269, 1, 2752, 'character', 'global', NULL, NULL),
+(38, 'Ca Lích', 270, 271, 272, 1, 1364, 'character', 'global', NULL, NULL),
+(39, 'Santa', 300, 301, 302, 1, 2993, 'character', 'global', NULL, NULL),
+(40, 'Mabư mập', 297, 298, 299, 1, 25549, 'character', 'global', NULL, NULL),
+(41, 'Trung thu', 120, 121, 122, 1, 1415, 'character', 'unused', NULL, NULL),
+(42, 'Quốc Vương', 442, 443, 444, 1, 4335, 'character', 'global', NULL, NULL),
+(43, 'Tổ Sư Kaio', 448, 449, 450, 1, 4389, 'character', 'global', NULL, NULL),
+(44, 'Ôsin', 433, 434, 435, 1, 4390, 'character', 'global', NULL, NULL),
+(45, 'Kibit', 436, 437, 438, 1, 4391, 'character', 'global', NULL, NULL),
+(46, 'Babiđây', 430, 431, 432, 1, 4388, 'character', 'global', NULL, NULL),
+(47, 'Giu-ma Béo', 445, 446, 447, 1, 4339, 'character', 'global', NULL, NULL),
+(48, 'Ngộ Không', 462, 1341, 1341, 1, 4520, 'character', 'global', NULL, NULL),
+(49, 'Đường Tăng', 467, 468, 469, 1, 4544, 'character', 'global', NULL, NULL),
+(50, 'Trứng Mabu', -1, -1, -1, 1, 2164, 'static_icon', 'personal', NULL, NULL),
+(51, 'Dưa hấu', -1, -1, -1, 1, 4672, 'static_icon', 'personal', NULL, NULL),
+(52, 'Hùng Vương', 484, 485, 486, 1, 4678, 'character', 'global', NULL, NULL),
+(53, 'Tapion', 481, 482, 483, 1, 4668, 'character', 'global', NULL, NULL),
+(54, 'Lý Tiểu Nương', 487, 488, 489, 1, 9077, 'character', 'unused', NULL, NULL),
+(55, 'Berrus', 508, 509, 510, 1, 5067, 'character', 'global', NULL, NULL),
+(56, 'Whis', 505, 506, 507, 1, 5073, 'character', 'global', NULL, NULL),
+(57, 'Champa', 511, 512, 513, 1, 5068, 'character', 'unused', NULL, NULL),
+(58, 'Vados', 530, 531, 532, 1, 5074, 'character', 'unused', NULL, NULL),
+(59, 'Trọng tài', 533, 534, 535, 1, 1411, 'character', 'unused', NULL, NULL),
+(60, 'Goku SSJ', 101, 57, 66, 1, 1359, 'character', 'global', NULL, NULL),
+(61, 'Goku SSJ', 0, 523, 524, 1, 516, 'character', 'global', NULL, NULL),
+(62, 'Potage', 621, 622, 623, 1, 5828, 'character', 'global', NULL, NULL),
+(63, 'Jaco', 624, 625, 626, 1, 5833, 'character', 'global', NULL, NULL),
+(64, 'Thiên Sứ Whis', 505, 506, 507, 1, 5073, 'character', 'global', NULL, NULL),
+(65, 'Yarirobe', 77, 78, 79, 1, 1104, 'character', 'unused', NULL, NULL),
+(66, 'Nồi bánh', 766, 767, 768, 1, 7084, 'character', 'global', NULL, NULL),
+(67, 'Mr Popo', 83, 84, 85, 1, 2132, 'character', 'global', NULL, NULL),
+(68, 'Panchy', 787, 788, 789, 1, 7188, 'character', 'global', NULL, NULL),
+(69, 'Mèo Đỏ Đen', 347, 348, 349, 1, 3786, 'character', 'unused', NULL, NULL),
+(70, 'Bardock', 1012, 1013, 1014, 1, 9075, 'character', 'global', NULL, NULL),
+(71, 'Berry', 1015, 1016, 1017, 1, 9076, 'character', 'global', NULL, NULL),
+(72, 'Unknown', 1143, 1144, 1145, 1, 10477, 'character', 'unused', NULL, NULL),
+(73, 'Fide', 1062, 1063, 1064, 1, 9493, 'character', 'global', NULL, NULL),
+(74, 'Tori-Bot', 1143, 1144, 1145, 1, 10477, 'character', 'unused', NULL, NULL),
+(75, 'Đại Thiên Sứ', 703, 704, 705, 1, 6578, 'character', 'global', NULL, NULL),
+(76, 'Đường Tăng', 467, 468, 469, 1, 4544, 'character', 'global', NULL, NULL),
+(77, 'Mị Nương', 841, 842, 843, 1, 7742, 'character', 'unused', NULL, NULL),
+(78, 'Ca Đíc', 645, 646, 647, 1, 6027, 'character', 'global', NULL, NULL),
+(79, 'Karin Lân', 1198, 1199, 1200, 1, 11039, 'character', 'unused', NULL, NULL),
+(80, 'Cây Nêu Tết', 1371, 1372, 1373, 1, 12340, 'character', 'unused', NULL, NULL),
+(81, 'Cây Thông Noel', 1814, 1815, 1816, 1, 14515, 'character', 'unused', NULL, NULL),
+(82, 'Cây Thông Noel 2', 1356, 1357, 1358, 1, 12224, 'character', 'unused', NULL, NULL),
+(83, 'Sự Kiện Vu Lan', 1273, 1271, 1272, 1, 11469, 'character', 'global', NULL, NULL),
+(84, 'Bí Ngô Halloween', 754, 755, 756, 1, 7016, 'character', 'global', NULL, NULL),
+(85, 'Tranh Ngọc Namec', 39, 40, 41, 1, 566, 'character', 'global', NULL, NULL),
+(86, 'Sói Basil', 745, 746, 747, 1, 6915, 'character', 'unused', NULL, NULL),
+(87, 'Sói Lavender', 748, 749, 750, 1, 6947, 'character', 'unused', NULL, NULL),
+(88, 'Sói Bergamo', 751, 752, 753, 1, 6979, 'character', 'unused', NULL, NULL),
+(89, 'Chi Chi', 1098, 1099, 1100, 1, 9966, 'character', 'unused', NULL, NULL),
+(90, 'Bunma Xinh Gái', 409, 410, 411, 1, 4119, 'character', 'unused', NULL, NULL),
+(91, 'Hoa Hồng', 1311, 1312, 1313, 1, 11811, 'character', 'global', NULL, NULL),
+(92, 'Lồng Đèn Trung Thu', 1288, 1289, 1290, 1, 11640, 'character', 'unused', NULL, NULL),
+(93, 'Thỏ Đại Ca', 403, 404, 405, 1, 4118, 'character', 'unused', NULL, NULL),
+(94, 'Rương Bang Hội', 1868, 1869, 1870, 1, 5007, 'character', 'global', NULL, NULL),
+(95, 'Vua Cờ Bạc', 101, 57, 66, 1, 8928, 'character', 'unused', NULL, NULL),
+(96, 'Black Friday', 356, 357, 358, 1, 4687, 'character', 'unused', NULL, NULL),
+(97, 'Rương sưu tập', 1799, 1800, 1801, 1, 15288, 'character', 'global', NULL, NULL),
+(98, 'Lão Già - ATM', 1314, 1315, 1316, 1, 11843, 'character', 'unused', NULL, NULL),
+(99, 'Sự Kiện Valentine', 1095, 1096, 1097, 1, 9965, 'character', 'unused', NULL, NULL),
+(100, 'Sự Kiện 20/10', 1413, 1414, 1415, 1, 12691, 'character', 'unused', NULL, NULL),
+(101, 'Vô Danh', -1, -1, -1, 1, 0, 'system_dialog', 'unused', NULL, NULL),
+(102, 'Bà Hạt Mít (Sự kiện)', 117, 118, 119, 1, 1410, 'character', 'unused', NULL, NULL),
+(103, 'Monkey D. Luffy', 582, 583, 584, 1, 5717, 'character', 'unused', NULL, NULL),
+(104, 'Roronoa Zoro', 585, 586, 587, 1, 5718, 'character', 'unused', NULL, NULL),
+(105, 'Vinsmoke Sanji', 588, 589, 590, 1, 5715, 'character', 'unused', NULL, NULL),
+(106, 'Nami', 600, 601, 602, 1, 5713, 'character', 'unused', NULL, NULL),
+(107, 'Nico Robin', 603, 604, 605, 1, 5712, 'character', 'unused', NULL, NULL),
+(108, 'Usopp', 597, 598, 599, 1, 5714, 'character', 'unused', NULL, NULL),
+(109, 'Chopper', 606, 607, 608, 1, 5716, 'character', 'unused', NULL, NULL),
+(110, 'Franky', 594, 595, 596, 1, 5720, 'character', 'unused', NULL, NULL),
+(111, 'Brook', 591, 592, 593, 1, 5719, 'character', 'unused', NULL, NULL),
+(112, 'Bà Hạt Mít', 117, 118, 119, 1, 1410, 'character', 'unused', NULL, NULL),
+(113, 'Whis (Sự kiện)', 505, 506, 507, 1, 5073, 'character', 'unused', NULL, NULL),
+(114, 'Kibit', 436, 437, 438, 1, 4391, 'character', 'unused', NULL, NULL),
+(115, 'Thượng Đế (Sự kiện)', 86, 87, 88, 1, 1356, 'character', 'unused', NULL, NULL),
+(116, 'Whis (Sự kiện 2)', 505, 506, 507, 1, 5073, 'character', 'unused', NULL, NULL),
+(117, 'Ca Lích Quá Khứ', 270, 71, 72, 1, 1364, 'character', 'global', NULL, NULL),
+(118, 'Trứng linh thú', -1, -1, -1, 1, 9676, 'static_icon', 'personal', NULL, NULL),
+(119, 'Thợ Ngọc', 1916, 1917, 1918, 1, 14788, 'character', 'global', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -12104,9 +12134,9 @@ INSERT INTO `part` (`id`, `type`, `data`) VALUES
 (1913, 0, '[[2955,0,0],[2955,0,0],[2955,0,0]]'),
 (1914, 1, '[[2955,0,0],[16988,-1,-26],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0]]'),
 (1915, 2, '[[16990,0,-20],[16989,-10,-20],[16990,-8,-31],[16991,-6,-32],[16992,-10,-32],[16993,-6,-31],[16994,-8,-32],[16992,-13,-26],[16994,-13,-28],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0]]'),
-(1916, 2, '[[21291,4,2],[21292,-2,-11],[21293,-10,-8],[21294,0,-6],[21295,-4,-5],[21296,-1,-4],[21297,4,-5],[21298,0,-6],[21299,-1,-7],[21300,-6,-9],[21301,0,-5],[21302,-12,-8],[21303,0,-6],[2955,0,0]]'),
-(1917, 0, '[[21308,-1,-21],[21309,-5,-17],[2955,0,0]]'),
-(1918, 1, '[[21310,-17,-47],[21311,-14,-52],[21312,-19,-48],[21313,-15,-47],[21314,-14,-46],[21315,-12,-46],[21316,-16,-46],[21317,-10,-45],[21318,-9,-41],[21319,-19,-38],[21320,-18,-46],[21321,-18,-45],[21322,-15,-38],[21323,-40,-47],[21324,-14,-49],[21325,-16,-48],[2955,0,0]]'),
+(1916, 0, '[[14789,-9,-33],[2955,0,0],[2955,0,0]]'),
+(1917, 1, '[[2955,0,0],[14790,-3,-16],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0]]'),
+(1918, 2, '[[2955,0,0],[14791,-4,-7],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0]]'),
 (1920, 0, '[[21340,-5,-24],[21343,2,-19],[2955,0,0]]'),
 (1921, 0, '[[21341,-5,-24],[21344,2,-19],[2955,0,0]]'),
 (1922, 0, '[[21342,-5,-24],[21345,2,-19],[2955,0,0]]'),
@@ -13872,7 +13902,7 @@ ALTER TABLE `account`
 -- AUTO_INCREMENT cho bảng `admin_audit_logs`
 --
 ALTER TABLE `admin_audit_logs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT cho bảng `array_head_2_frames`
@@ -13902,13 +13932,13 @@ ALTER TABLE `caption`
 -- AUTO_INCREMENT cho bảng `combine_recipes`
 --
 ALTER TABLE `combine_recipes`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=43;
 
 --
 -- AUTO_INCREMENT cho bảng `combine_recipe_tiers`
 --
 ALTER TABLE `combine_recipe_tiers`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=365;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=374;
 
 --
 -- AUTO_INCREMENT cho bảng `comments`
@@ -13932,7 +13962,7 @@ ALTER TABLE `giftcode`
 -- AUTO_INCREMENT cho bảng `guides`
 --
 ALTER TABLE `guides`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT cho bảng `guide_categories`
@@ -13962,25 +13992,25 @@ ALTER TABLE `item_shop`
 -- AUTO_INCREMENT cho bảng `item_template_option`
 --
 ALTER TABLE `item_template_option`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1974;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1982;
 
 --
 -- AUTO_INCREMENT cho bảng `map_mobs`
 --
 ALTER TABLE `map_mobs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1381;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1387;
 
 --
 -- AUTO_INCREMENT cho bảng `map_npcs`
 --
 ALTER TABLE `map_npcs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=171;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=181;
 
 --
 -- AUTO_INCREMENT cho bảng `map_waypoints`
 --
 ALTER TABLE `map_waypoints`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=346;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=352;
 
 --
 -- AUTO_INCREMENT cho bảng `mob_drop_template`

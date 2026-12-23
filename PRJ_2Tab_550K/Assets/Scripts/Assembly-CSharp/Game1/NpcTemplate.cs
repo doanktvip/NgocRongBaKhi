@@ -12,6 +12,8 @@ namespace Game1
 
 		public int legId;
 
+		public sbyte layerMode = 1;
+
 		public string[][] menu;
 	}
 }

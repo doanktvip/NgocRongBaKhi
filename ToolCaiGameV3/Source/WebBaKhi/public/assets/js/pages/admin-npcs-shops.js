@@ -34,7 +34,7 @@
             }).catch(() => null);
     };
 
-    const drawChar = (canvas, partData, cf, dir) => {
+    const drawChar = (canvas, partData, cf, dir, layerMode = 1) => {
         if (!canvas || !partData) return;
         const ctx = canvas.getContext('2d');
         const info = CHAR_INFO[((cf % CHAR_INFO.length) + CHAR_INFO.length) % CHAR_INFO.length];
@@ -69,7 +69,11 @@
             if (dir === 1) { ctx.drawImage(img, cx + (ci[1] + Number(pi.dx || 0)) * k, y, w, h); }
             else { ctx.save(); ctx.translate(cx - (ci[1] + Number(pi.dx || 0)) * k, y); ctx.scale(-1, 1); ctx.drawImage(img, 0, 0, w, h); ctx.restore(); }
         };
-        draw(legImg, legPi, info[1]); draw(bodyImg, bodyPi, info[2]); draw(headImg, headPi, info[0]);
+        if (Number(layerMode) === 0) {
+            draw(legImg, legPi, info[1]); draw(bodyImg, bodyPi, info[2]); draw(headImg, headPi, info[0]);
+        } else {
+            draw(headImg, headPi, info[0]); draw(legImg, legPi, info[1]); draw(bodyImg, bodyPi, info[2]);
+        }
     };
 
     // NPC List thumbnails
@@ -83,7 +87,7 @@
             if (!slice.length) return;
             Promise.all(slice.map(c =>
                 fetchPartData(partBase, c.dataset.gender || 0, c.dataset.head || -1, c.dataset.body || -1, c.dataset.leg || -1)
-                    .then(d => { if (d) drawChar(c, d, 0, 1); })
+                    .then(d => { if (d) drawChar(c, d, 0, 1, c.dataset.layerMode ?? 1); })
             )).then(pump);
         };
         pump();
@@ -97,19 +101,24 @@
         const canvas = document.getElementById('ns-part-canvas');
         const caption = document.getElementById('ns-part-caption');
         const inH = document.getElementById('n-head'), inB = document.getElementById('n-body'), inL = document.getElementById('n-leg');
+        const inLayer = document.getElementById('n-layer-mode');
         const inAv = document.getElementById('n-avatar'), avImg = document.getElementById('n-avatar-preview');
+        const getLayerMode = () => Number(inLayer ? inLayer.value : 1);
         let curData = null, curPose = 'stand', curDir = 1, pIdx = 0, timer = null;
         setInterval(() => {
             if (!curData) return;
             const seq = POSES[curPose] || [0]; pIdx = (pIdx + 1) % seq.length;
-            drawChar(canvas, curData, seq[pIdx], curDir);
+            drawChar(canvas, curData, seq[pIdx], curDir, getLayerMode());
         }, 280);
         const refresh = () => {
             const h = inH?.value ?? -1, b = inB?.value ?? -1, l = inL?.value ?? -1;
             if (caption) caption.textContent = `Head: ${h} · Body: ${b} · Leg: ${l}`;
-            fetchPartData(partBase, 0, h, b, l).then(d => { if (d) { curData = d; drawChar(canvas, d, (POSES[curPose] || [0])[0], curDir); } });
+            fetchPartData(partBase, 0, h, b, l).then(d => { if (d) { curData = d; drawChar(canvas, d, (POSES[curPose] || [0])[0], curDir, getLayerMode()); } });
         };
         [inH, inB, inL].forEach(el => el && el.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(refresh, 220); }));
+        if (inLayer) inLayer.addEventListener('change', () => {
+            if (curData) drawChar(canvas, curData, (POSES[curPose] || [0])[pIdx], curDir, getLayerMode());
+        });
         if (inAv && avImg) inAv.addEventListener('input', () => {
             const v = Number(inAv.value || 0);
             if (v > 0) { avImg.src = `${iconBase}${v}`; avImg.style.display = ''; } else { avImg.style.display = 'none'; }
@@ -118,11 +127,11 @@
         document.querySelectorAll('.js-ns-pose').forEach(btn => btn.addEventListener('click', () => {
             curPose = btn.dataset.pose || 'stand'; pIdx = 0;
             document.querySelectorAll('.js-ns-pose').forEach(x => { x.classList.toggle('btn--primary', x === btn); x.classList.toggle('btn--ghost', x !== btn); });
-            if (curData) drawChar(canvas, curData, (POSES[curPose] || [0])[0], curDir);
+            if (curData) drawChar(canvas, curData, (POSES[curPose] || [0])[0], curDir, getLayerMode());
         }));
         document.getElementById('btn-ns-flip')?.addEventListener('click', () => {
             curDir = curDir === 1 ? -1 : 1;
-            if (curData) drawChar(canvas, curData, (POSES[curPose] || [0])[pIdx], curDir);
+            if (curData) drawChar(canvas, curData, (POSES[curPose] || [0])[pIdx], curDir, getLayerMode());
         });
         const tabInput = document.getElementById('ns-active-tab-input');
         document.querySelectorAll('[data-ns-tab]').forEach(btn => btn.addEventListener('click', () => {

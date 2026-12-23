@@ -1,20 +1,18 @@
 # GEMINI.md — Bộ Quy Tắc Thực Thi Bắt Buộc Cho AI Agent (NgocRongBaKhi)
 
 > **Phạm vi dự án:** `ToolCaiGameV3/Source/NroBaKhi` (Java 21 Server) và `ToolCaiGameV3/Source/WebBaKhi` (PHP 8.x MVC Web Portal & Admin).
-> Mọi lượt thực thi phải tuân thủ nghiêm ngặt các chốt chặn bên dưới. Chi tiết chuyên sâu nằm trong thư mục `ai_agent/` (chỉ nạp đúng file theo mảng đang làm).
+> **Nguyên tắc tối thượng:** **Mã nguồn thực tế là chân lý cuối cùng.** Các bản đồ trong `ai_agent/generated/` được sinh tự động từ code thật — nếu thấy dấu hiệu lệch sau đợt refactor lớn, hãy chạy `python ai_agent/scripts/refresh_context.py` (mất ~1 giây) thay vì đoán.
 
 ## 1. Giao Thức Ngữ Cảnh & Tiết Kiệm Token (Zero-Scan & Token Budget)
-Trước khi chạy `find`/`ls` hay đọc file lớn, tra cứu đúng đường dẫn `ai_agent/` theo bảng sau:
-
-| Mảng công việc | Bắt buộc đọc trước | Tra cứu bằng `grep` (CẤM đọc nguyên file) |
+| Mảng công việc | Bắt buộc đọc trước | Tra cứu bằng `grep` (CẤM đọc nguyên file lớn) |
 | :--- | :--- | :--- |
 | **Mọi phiên làm việc** | `ai_agent/tracking/CURRENT_STATE.md` (≤ 120 dòng) | `ai_agent/INDEX.md` |
-| **Web (`WebBaKhi`)** | `ai_agent/context/WEBBAKHI_CONTEXT.md` | `ai_agent/context/db_json_schema.md` |
-| **Server (`NroBaKhi`)** | `ai_agent/context/JAVA_SERVER_CONTEXT.md` | `ai_agent/context/codebase_map.md`, `ai_agent/context/GAME_CONSTANTS_INDEX.md`, `ai_agent/context/WORKFLOW_RECIPES.md` |
-| **SQL / Schema** | `ai_agent/tracking/SQL_PATCHES.md` | `ai_agent/context/db_json_schema.md` |
+| **Web (`WebBaKhi`)** | `ai_agent/context/WEBBAKHI_CONTEXT.md` | `ai_agent/generated/web_map.md`, `ai_agent/generated/db_tables.md` |
+| **Server (`NroBaKhi`)** | `ai_agent/context/JAVA_SERVER_CONTEXT.md` | `ai_agent/generated/java_map.md`, `ai_agent/context/GAME_CONSTANTS_INDEX.md`, `ai_agent/context/WORKFLOW_RECIPES.md` |
+| **SQL / JSON Schema** | `ai_agent/tracking/SQL_PATCHES.md` | `ai_agent/generated/db_tables.md`, `ai_agent/context/db_json_schema.md` |
 
 - **CẤM đọc mặc định** thư mục `ai_agent/tracking/archive/` (chỉ `grep` khi cần tìm lịch sử cũ).
-- **CẤM đọc nguyên file** với các file > 500 dòng (`Service.java`, `NPoint.java`, `Player.java`, `GAME_CONSTANTS_INDEX.md`, `nrobakhi_common.sql`...). Luôn `grep` từ khóa hoặc đọc đúng khoảng dòng (`StartLine..EndLine`) từ `codebase_map.md`.
+- **CẤM đọc nguyên file** với các file ≥ 500 dòng (`BossesData.java`, `NPoint.java`, `Player.java`, `Service.java`, `GAME_CONSTANTS_INDEX.md`, `nrobakhi_common.sql`...). Luôn `grep` từ khóa hoặc đọc đúng khoảng dòng từ `ai_agent/generated/java_map.md`.
 - **Cô lập ngữ cảnh:** Làm task Web không đọc file Java (trừ `LocalAdminApi` khi đụng đồng bộ); làm task Java không đọc file Web.
 
 ## 2. Phạm Vi Thực Thi & Kỷ Luật Viết Code
@@ -26,24 +24,26 @@ Trước khi chạy `find`/`ls` hay đọc file lớn, tra cứu đúng đườn
 - **An toàn SQL:** Tuyệt đối **KHÔNG** tự ý import/chạy file `.sql` vào DB đang chạy và **KHÔNG** sửa tay file dump `nrobakhi_common.sql`. Mọi SQL mới chỉ xuất file migration riêng và ghi vào `ai_agent/tracking/SQL_PATCHES.md`. Không chạy `DELETE FROM` không có `WHERE` xác định.
 
 ## 3. Chốt Chặn Riêng Cho Java Server (`NroBaKhi`)
-- **Classpath & Import:** Chỉ dùng JDK 21 chuẩn và đúng 14 `.jar` trong `ToolCaiGameV3/Source/NroBaKhi/lib/` (cấm `commons-lang3` hay lib ngoài). Mọi class ngoại package phải `import` tường minh ở đầu file — **CẤM** inline FQN trong thân code và cấm `import .*` bừa bãi.
+- **Classpath & Import:** Chỉ dùng JDK 21 chuẩn và đúng các file `.jar` hiện có trong `ToolCaiGameV3/Source/NroBaKhi/lib/` (xem `ai_agent/generated/java_map.md`; cấm `commons-lang3` hay lib ngoài). Mọi class ngoại package phải `import` tường minh ở đầu file — **CẤM** inline FQN trong thân code và cấm `import .*` bừa bãi.
 - **Giao thức nhị phân bất biến:** Không đổi kiểu dữ liệu (`writeByte`/`Short`/`Int`/`UTF`), thứ tự ghi trong `Message`, hay phân nhánh `session.version`.
 - **Đa luồng & vòng lặp game:**
   - Không tạo `new Thread` + `Thread.sleep` trong skill/pet/event; không gọi `map.run()` (game loop điều phối tập trung ở `Manager.initMap()`).
   - Duyệt danh sách `players`/`mobs`/`items` trong `Zone`/`Map` phải duyệt ngược (`for (int i = size - 1; i >= 0; i--)`) kèm check `null`.
   - Mọi giao dịch (`Trade`, `ShopService`, `ConsignShopService`, `InventoryService`) phải nguyên tử và khóa `synchronized` / `PlayerLockManager` để chống dup.
-- **Toàn vẹn dữ liệu & biên số:** `item.itemOptions` không bao giờ `null` (khởi tạo `new ArrayList<>()`). Kiểm tra trần `Inventory.LIMIT_GOLD` (tránh tràn số âm), dùng `long` cho tiềm năng/sức mạnh, kiểm tra `size >= N` trước khi đọc/ghi mảng JSON `player`.
-- **Anti-God-Class & Paired Files:** Logic mới của `UseItem` đưa vào 5 Handler trong `nro.models.services_func.useitem`. Sửa `PlayerDAO`/`MrBlue`/`BossesData`/`ConstNpc`/`ItemTime` phải đồng bộ đủ các file đối xứng (xem `ai_agent/context/JAVA_SERVER_CONTEXT.md`).
+- **Toàn vẹn dữ liệu & biên số:** `item.itemOptions` không bao giờ `null` (khởi tạo `new ArrayList<>()`). Kiểm tra trần vàng `getLimitGold()` / `LIMIT_GOLD_MAX` (tránh tràn số âm), dùng `long` cho tiềm năng/sức mạnh, kiểm tra `size >= N` trước khi đọc/ghi mảng JSON `player`.
+- **Anti-God-Class:** Logic mới của `UseItem` đưa vào 5 Handler trong `nro/services/func/useitem/`.
 
 ## 4. Chốt Chặn Riêng Cho Web Portal (`WebBaKhi`)
 - **Chuẩn PHP 8.x MVC:** 100% file trong `app/` và `tests/` có `declare(strict_types=1);` chuẩn `@PSR12`. **0 `SELECT *`**, **0 SQL trong Controller/Middleware**, không dùng superglobals ngoài `app/Core/`.
 - **CSP & Bảo mật:** Cấm inline `<script>` thực thi và thuộc tính `on*` trong `views/`. Truyền dữ liệu PHP → JS qua `<script type="application/json">` hoặc `data-*`. Không lộ raw ID nội bộ; bảo vệ admin bằng `AdminMiddleware` + Admin PIN và `RateLimitMiddleware::adminWrite()`.
 - **Đồng bộ Game (`GameServerBridge` ↔ `LocalAdminApi`):**
-  - Dữ liệu gameplay/nội dung (Items, Options, Shops, Giftcodes, Recipes, Tasks, Events, Notifies, Bosses, NPCs, Maps) dùng cơ chế chờ đồng bộ thủ công `GameSyncQueue::syncOrQueue()` (đẩy theo thứ tự `item_options → items → shops → còn lại` khi bấm nút **Đồng bộ Game**).
-  - Tác vụ tiền tệ/tài khoản/bảo trì giữ đồng bộ tức thời: khi player online (`server_login > 0`), không tự ý `UPDATE` tiền trực tiếp mà phải khóa nguyên tử (`claimForOnlineSync`) + gọi `LocalAdminApi` kèm `idempotency_key`.
+  - Dữ liệu gameplay/nội dung dùng cơ chế chờ đồng bộ thủ công `GameSyncQueue::syncOrQueue()` (đẩy theo thứ tự `item_options → items → shops → còn lại` khi bấm nút **Đồng bộ Game**).
+  - Tác vụ tiền tệ/tài khoản/bảo trì giữ đồng bộ tức thời: khi player online (`server_login > 0`), khóa nguyên tử (`claimForOnlineSync`) + gọi `LocalAdminApi` kèm `idempotency_key`.
 
 ## 5. Kiểm Chứng Tự Động & Cập Nhật Bộ Nhớ Cuối Task (Definition of Done)
 1. **Bắt buộc chạy kiểm tra trước khi báo hoàn thành:**
-   - Java: `cmd /c "cd /d ToolCaiGameV3\Source\NroBaKhi && compile_check.bat"` (phải đạt `[COMPILE_SUCCESS]`).
-   - Web: `cd /d ToolCaiGameV3\Source\WebBaKhi` → `composer analyse` (PHPStan Level 6), `composer test` (PHPUnit), và `node --check` trên các file JS đã sửa.
-2. **Cập nhật bộ nhớ ngắn gọn:** Chỉ ghi thêm **3–5 dòng** vào `ai_agent/tracking/CURRENT_STATE.md` (tên task, file đã sửa, lưu ý kỹ thuật). Nếu file vượt **120 dòng**, tự chuyển các mục cũ nhất sang `ai_agent/tracking/archive/`.
+   - Java: `cmd /c "cd /d ToolCaiGameV3\Source\NroBaKhi && compile_check.bat"`.
+   - Web: `cd /d ToolCaiGameV3\Source\WebBaKhi` → `composer analyse`, `composer test`, và `node --check` trên các file JS đã sửa.
+2. **Cập nhật bộ nhớ & bản đồ:**
+   - Ghi thêm **3–5 dòng** vào `ai_agent/tracking/CURRENT_STATE.md`; nếu vượt **120 dòng**, đẩy mục cũ sang `ai_agent/tracking/archive/`.
+   - Nếu có thêm/xóa file, route hoặc refactor lớn: chạy `python ai_agent/scripts/refresh_context.py` để làm mới `ai_agent/generated/`.
