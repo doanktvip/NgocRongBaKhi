@@ -203,8 +203,11 @@ class Request
         $trustProxy = filter_var(env('TRUST_PROXY', false), FILTER_VALIDATE_BOOLEAN);
 
         if ($trustProxy) {
-            $trustedList = array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', ''))));
-            $isTrustedProxy = $trustedList === [] || in_array($remoteAddr, $trustedList, true);
+            $trustedList = array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', '')))));
+            if ($trustedList === []) {
+                $trustedList = ['127.0.0.1', '::1'];
+            }
+            $isTrustedProxy = in_array($remoteAddr, $trustedList, true);
 
             if ($isTrustedProxy) {
                 $candidates = [];

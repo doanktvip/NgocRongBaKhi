@@ -294,10 +294,11 @@ class ForumController extends Controller
             return;
         }
 
-        $adminPinVerified = true;
-        if ($isAdmin) {
-            $adminPinVerified = AuthService::isAdminPinVerified();
+        if ($isAdmin && !$isOwner && !$this->requireAdminPinForForum('/forum/' . $postId . '/edit')) {
+            return;
         }
+
+        $adminPinVerified = $isAdmin ? AuthService::isAdminPinVerified() : true;
 
         $rawContent = (string) $post['noidung'];
         $editableContent = $isAdmin
@@ -350,6 +351,15 @@ class ForumController extends Controller
             $category = (int) $post['theloai'];
         } elseif (!array_key_exists($category, PostRepository::CATEGORIES)) {
             $category = (int) $post['theloai'];
+        }
+
+        $usesAdminPrivilege = $isAdmin && (
+            !$isOwner
+            || $category !== (int) $post['theloai']
+            || $rawHtml !== strip_tags($rawHtml)
+        );
+        if ($usesAdminPrivilege && !$this->requireAdminPinForForum('/forum/' . $postId . '/edit')) {
+            return;
         }
 
         $titleMin = (int) Config::get('forum.title_min', 5);
@@ -540,6 +550,10 @@ class ForumController extends Controller
             return;
         }
 
+        if ($isAdmin && !$isOwner && !$this->requireAdminPinForForum('/forum/' . $postId)) {
+            return;
+        }
+
         PostRepository::softDelete($postId);
         Flash::success('Đã xóa bài viết.');
         $this->redirect('/forum');
@@ -563,6 +577,21 @@ class ForumController extends Controller
         }
 
         $isAdmin = (int) ($user['is_admin'] ?? 0) === 1;
+        $commentMeta = PostRepository::findCommentMeta($cid);
+        if ($commentMeta === null) {
+            Flash::error('Không thể xóa bình luận này.');
+            $this->redirect($fallbackUrl);
+            return;
+        }
+
+        $isOwner = (int) $user['id'] === $commentMeta['account_id'];
+        if ($isAdmin && !$isOwner) {
+            $redirectTarget = '/forum/' . $commentMeta['post_id'] . '#comments';
+            if (!$this->requireAdminPinForForum($redirectTarget)) {
+                return;
+            }
+        }
+
         $postId = PostRepository::deleteCommentWithReplies($cid, (int) $user['id'], $isAdmin);
 
         if ($postId === null) {
@@ -583,5 +612,17 @@ class ForumController extends Controller
         }
 
         return (int) ($user['active'] ?? 0) === 1 || (int) ($user['is_admin'] ?? 0) === 1;
+    }
+
+    private function requireAdminPinForForum(string $redirectBack): bool
+    {
+        if (AuthService::isAdminPinVerified()) {
+            return true;
+        }
+
+        Session::set('_admin_pin_redirect', $redirectBack);
+        Flash::error('Vui lòng xác thực mã PIN Admin trước khi thực hiện thao tác quản trị.');
+        $this->redirect('/?admin_pin=1');
+        return false;
     }
 }

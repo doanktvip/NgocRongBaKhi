@@ -296,15 +296,65 @@ class TopupService
             ];
         }
 
-        // Tài khoản đang online -> đẩy qua GameServerBridge để cộng RAM + DB đồng bộ
+        // Tài khoản đang online -> khóa nguyên tử status = 2 trước khi đẩy qua GameServerBridge
         $serverId = (int) ($res['server_login'] ?? 1);
-        $sync = GameServerBridge::callServer($serverId, '/api/admin/player/sync-account', [
-            'account_id' => $accountId,
-            'vnd_delta'  => $amount,
+        return self::syncOnlineTransfer(
+            $transferId,
+            $accountId,
+            $serverId,
+            $amount,
+            $txId
+        );
+    }
+
+    /**
+     * Đồng bộ cộng VNĐ live cho giao dịch của tài khoản đang online kèm khóa nguyên tử và idempotency_key.
+     *
+     * @param callable(int): bool|null $claimFn
+     * @param callable(int, string, array<string, mixed>): array{synced: bool, message: string, data: array<mixed>, uncertain?: bool}|null $bridgeFn
+     * @param callable(int): string|null $markApprovedFn
+     * @param callable(int): bool|null $releaseClaimFn
+     * @return array{ok: bool, action: string, message: string, transfer_id?: int, synced?: bool}
+     */
+    public static function syncOnlineTransfer(
+        int $transferId,
+        int $accountId,
+        int $serverId,
+        int $amount,
+        string $txId = '',
+        ?callable $claimFn = null,
+        ?callable $bridgeFn = null,
+        ?callable $markApprovedFn = null,
+        ?callable $releaseClaimFn = null
+    ): array {
+        $claim = $claimFn ?? static fn (int $id): bool => AdminTransferRepository::claimForOnlineSync($id);
+        $bridge = $bridgeFn ?? static fn (int $svId, string $ep, array $pl): array => GameServerBridge::callServer($svId, $ep, $pl);
+        $markApproved = $markApprovedFn ?? static fn (int $id): string => AdminTransferRepository::markApprovedAfterOnlineVndSync($id);
+        $releaseClaim = $releaseClaimFn ?? static fn (int $id): bool => AdminTransferRepository::releaseOnlineSyncClaim($id);
+
+        if (!$claim($transferId)) {
+            Logger::info('SePay bỏ qua đồng bộ vì giao dịch đã được khóa/xử lý bởi luồng khác', [
+                'transfer_id' => $transferId,
+                'tx_id'       => $txId,
+                'account_id'  => $accountId,
+            ]);
+            return [
+                'ok'          => true,
+                'action'      => 'already_claiming',
+                'message'     => 'Giao dịch đang được đồng bộ hoặc đã xử lý trước đó.',
+                'transfer_id' => $transferId,
+                'synced'      => false,
+            ];
+        }
+
+        $sync = $bridge($serverId, '/api/admin/player/sync-account', [
+            'account_id'      => $accountId,
+            'vnd_delta'       => $amount,
+            'idempotency_key' => AdminTransferRepository::buildSyncIdempotencyKey($transferId),
         ]);
 
-        if (!empty($sync['synced'])) {
-            $mark = AdminTransferRepository::markApprovedAfterOnlineVndSync($transferId);
+        if ($sync['synced']) {
+            $mark = $markApproved($transferId);
             Logger::info('SePay tự động cộng VNĐ live (online)', [
                 'transfer_id' => $transferId,
                 'tx_id'       => $txId,
@@ -322,19 +372,39 @@ class TopupService
             ];
         }
 
-        Logger::warning('SePay ghi nhận pending vì đồng bộ Game Server thất bại', [
+        $uncertain = !empty($sync['uncertain']);
+        if (!$uncertain) {
+            $releaseClaim($transferId);
+            Logger::warning('SePay trả về pending vì không kết nối được Game Server', [
+                'transfer_id' => $transferId,
+                'tx_id'       => $txId,
+                'account_id'  => $accountId,
+                'server_id'   => $serverId,
+                'amount'      => $amount,
+                'bridge_msg'  => $sync['message'],
+            ]);
+            return [
+                'ok'          => true,
+                'action'      => 'pending_manual',
+                'message'     => 'Đã lưu giao dịch chờ duyệt bù (Game Server chưa phản hồi).',
+                'transfer_id' => $transferId,
+                'synced'      => false,
+            ];
+        }
+
+        Logger::warning('SePay giữ trạng thái Đang đồng bộ (2) do timeout không xác định', [
             'transfer_id' => $transferId,
             'tx_id'       => $txId,
             'account_id'  => $accountId,
             'server_id'   => $serverId,
             'amount'      => $amount,
-            'bridge_msg'  => (string) ($sync['message'] ?? ''),
+            'bridge_msg'  => $sync['message'],
         ]);
 
         return [
             'ok'          => true,
-            'action'      => 'pending_manual',
-            'message'     => 'Đã lưu giao dịch chờ duyệt bù (Game Server chưa phản hồi).',
+            'action'      => 'syncing_uncertain',
+            'message'     => 'Đồng bộ gặp timeout không xác định — giữ trạng thái Đang đồng bộ để thử lại an toàn.',
             'transfer_id' => $transferId,
             'synced'      => false,
         ];

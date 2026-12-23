@@ -112,21 +112,23 @@ class GameSyncQueue
         }
 
         $store = $cache ?? new FileCache();
-        $raw = $store->get(self::CACHE_KEY, []);
-        $map = is_array($raw) ? $raw : [];
+        self::withQueueLock($store, static function () use ($store, $module, $adminUsername, $meta): void {
+            $raw = $store->get(self::CACHE_KEY, []);
+            $map = is_array($raw) ? $raw : [];
 
-        $prev = isset($map[$module]) && is_array($map[$module]) ? $map[$module] : [];
-        $changes = (int) ($prev['changes'] ?? 0) + 1;
+            $prev = isset($map[$module]) && is_array($map[$module]) ? $map[$module] : [];
+            $changes = (int) ($prev['changes'] ?? 0) + 1;
 
-        $map[$module] = [
-            'module'     => $module,
-            'updated_at' => date('Y-m-d H:i:s'),
-            'admin'      => $adminUsername !== '' ? $adminUsername : 'Admin',
-            'changes'    => $changes,
-            'meta'       => $meta,
-        ];
+            $map[$module] = [
+                'module'     => $module,
+                'updated_at' => date('Y-m-d H:i:s'),
+                'admin'      => $adminUsername !== '' ? $adminUsername : 'Admin',
+                'changes'    => $changes,
+                'meta'       => $meta,
+            ];
 
-        $store->set(self::CACHE_KEY, $map, 0);
+            $store->set(self::CACHE_KEY, $map, 0);
+        });
     }
 
     /**
@@ -184,21 +186,52 @@ class GameSyncQueue
         }
 
         $store = $cache ?? new FileCache();
-        $raw = $store->get(self::CACHE_KEY, []);
-        if (!is_array($raw) || empty($raw)) {
+        self::withQueueLock($store, static function () use ($store, $modules): void {
+            $raw = $store->get(self::CACHE_KEY, []);
+            if (!is_array($raw) || empty($raw)) {
+                return;
+            }
+
+            foreach ($modules as $mod) {
+                unset($raw[$mod]);
+            }
+
+            if (empty($raw)) {
+                $store->forget(self::CACHE_KEY);
+                return;
+            }
+
+            $store->set(self::CACHE_KEY, $raw, 0);
+        });
+    }
+
+    /**
+     * Khóa độc quyền trên file .lock riêng để chống Lost Update khi nhiều Admin thao tác đồng thời.
+     */
+    private static function withQueueLock(FileCache $store, callable $fn): void
+    {
+        $dir = $store->getDir();
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+
+        $lockPath = $dir . '/' . self::CACHE_KEY . '.queue.lock';
+        $fp = @fopen($lockPath, 'cb');
+        if ($fp === false) {
+            $store->clearRuntimeEntry(self::CACHE_KEY);
+            $fn();
             return;
         }
 
-        foreach ($modules as $mod) {
-            unset($raw[$mod]);
+        try {
+            flock($fp, LOCK_EX);
+            // Xóa bộ đệm RAM trước khi đọc để luôn lấy trạng thái mới nhất từ đĩa
+            $store->clearRuntimeEntry(self::CACHE_KEY);
+            $fn();
+        } finally {
+            flock($fp, LOCK_UN);
+            fclose($fp);
         }
-
-        if (empty($raw)) {
-            $store->forget(self::CACHE_KEY);
-            return;
-        }
-
-        $store->set(self::CACHE_KEY, $raw, 0);
     }
 
     public static function countPending(?FileCache $cache = null): int

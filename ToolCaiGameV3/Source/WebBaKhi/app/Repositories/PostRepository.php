@@ -425,6 +425,24 @@ class PostRepository
         return is_array($row) ? $row : null;
     }
 
+    /** @return array{id: int, post_id: int, account_id: int}|null */
+    public static function findCommentMeta(int $commentId): ?array
+    {
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare('SELECT id, post_id, account_id FROM comments WHERE id = ? LIMIT 1');
+        $stmt->execute([$commentId]);
+        $row = $stmt->fetch();
+        if (!is_array($row)) {
+            return null;
+        }
+
+        return [
+            'id'         => (int) $row['id'],
+            'post_id'    => (int) $row['post_id'],
+            'account_id' => (int) $row['account_id'],
+        ];
+    }
+
     public static function deleteCommentWithReplies(int $commentId, int $actorId, bool $isAdmin): ?int
     {
         $pdo = Database::getInstance();

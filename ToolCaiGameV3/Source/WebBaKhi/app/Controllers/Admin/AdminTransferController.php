@@ -23,7 +23,7 @@ class AdminTransferController extends Controller
         $credited = (string) Request::query('credited', 'all');
         $perPage  = max(1, (int) config('pagination.admin_transfers_per_page', 20));
 
-        if (!in_array($status, ['all', '1', '0', '-1'], true)) {
+        if (!in_array($status, ['all', '2', '1', '0', '-1'], true)) {
             $status = 'all';
         }
         if (!in_array($credited, ['all', '1', '0'], true)) {
@@ -62,22 +62,31 @@ class AdminTransferController extends Controller
             ]);
             AdminAuditService::record('transfer.approve', 'bank_transfer', $txId, ['mode' => 'offline']);
             Flash::success('Đã duyệt và cộng tiền thành công cho giao dịch.');
-        } elseif ($result === 'online') {
+        } elseif ($result === 'online' || $result === 'syncing') {
             $tx = AdminTransferRepository::findPendingWithAccount($txId);
             $sv = (int) ($tx['server_login'] ?? -1);
             $accountId = (int) ($tx['account_id'] ?? 0);
             $amount = max(0, (int) ($tx['amount'] ?? 0));
 
             if ($tx && $sv > 0 && $accountId > 0) {
+                if ($result === 'online' && !AdminTransferRepository::claimForOnlineSync($txId)) {
+                    Flash::error('Giao dịch này đang được đồng bộ hoặc đã được xử lý bởi luồng khác.');
+                    $this->redirect('/admin/transfers');
+                    return;
+                }
+
                 $synced = true;
+                $uncertain = false;
                 $syncMsg = '';
                 if ($amount > 0) {
                     $sync = GameServerBridge::callServer($sv, '/api/admin/player/sync-account', [
-                        'account_id' => $accountId,
-                        'vnd_delta'  => $amount,
+                        'account_id'      => $accountId,
+                        'vnd_delta'       => $amount,
+                        'idempotency_key' => AdminTransferRepository::buildSyncIdempotencyKey($txId),
                     ]);
-                    $synced = !empty($sync['synced']);
-                    $syncMsg = (string) ($sync['message'] ?? '');
+                    $synced = $sync['synced'];
+                    $uncertain = !empty($sync['uncertain']);
+                    $syncMsg = $sync['message'];
                 }
 
                 if ($synced) {
@@ -103,12 +112,21 @@ class AdminTransferController extends Controller
                     return;
                 }
 
-                Flash::error('Không kết nối được tới Game Server để cộng tiền live: ' . $syncMsg);
+                if ($uncertain) {
+                    Flash::error('Đồng bộ gặp timeout hoặc lỗi không xác định (' . $syncMsg . '). Giao dịch được giữ ở trạng thái Đang đồng bộ — hãy bấm "Thử đồng bộ lại" để đối soát an toàn không cộng đúp.');
+                } else {
+                    AdminTransferRepository::releaseOnlineSyncClaim($txId);
+                    Flash::error('Không kết nối được tới Game Server để cộng tiền live: ' . $syncMsg);
+                }
                 $this->redirect('/admin/transfers');
                 return;
             }
 
-            Flash::error('Người chơi đang online trong game. Vui lòng yêu cầu thoát game trước khi duyệt cộng tiền.');
+            if ($result === 'syncing') {
+                Flash::error('Giao dịch đang ở trạng thái Đang đồng bộ nhưng tài khoản không còn online — hãy kiểm tra số dư thực tế trước khi xử lý.');
+            } else {
+                Flash::error('Người chơi đang online trong game. Vui lòng yêu cầu thoát game trước khi duyệt cộng tiền.');
+            }
         } elseif ($result === 'already_processed') {
             Flash::error('Giao dịch này đã được xử lý trước đó.');
         } elseif ($result === 'account_not_found') {

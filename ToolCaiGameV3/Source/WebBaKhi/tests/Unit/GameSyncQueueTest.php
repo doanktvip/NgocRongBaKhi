@@ -87,4 +87,29 @@ final class GameSyncQueueTest extends TestCase
 
         $this->assertSame(['item_options', 'items', 'shops', 'mob_drops'], $ordered);
     }
+
+    public function testFileLockPreventsLostUpdatesAcrossSeparateCacheInstances(): void
+    {
+        $cacheA = new FileCache($this->tempDir);
+        $cacheB = new FileCache($this->tempDir);
+
+        // Cache A đọc trước (nạp vào runtime cache), sau đó Cache B ghi module khác
+        GameSyncQueue::markDirty('items', 'admin_a', [], $cacheA);
+        $this->assertSame(1, GameSyncQueue::countPending($cacheA));
+
+        GameSyncQueue::markDirty('bosses', 'admin_b', [], $cacheB);
+
+        // Cache A ghi tiếp module thứ 3: nhờ flock + clearRuntimeEntry phải giữ nguyên 'bosses' của admin_b
+        GameSyncQueue::markDirty('npcs', 'admin_a', [], $cacheA);
+
+        $cacheFresh = new FileCache($this->tempDir);
+        $modules = array_column(GameSyncQueue::getPending($cacheFresh), 'module');
+        $this->assertSame(['items', 'bosses', 'npcs'], $modules);
+        $this->assertFileExists($this->tempDir . '/admin_game_sync_pending.queue.lock');
+
+        // Xóa chọn lọc từ cacheB không làm mất dữ liệu của cacheA
+        GameSyncQueue::clear(['bosses'], $cacheB);
+        $afterClear = array_column(GameSyncQueue::getPending(new FileCache($this->tempDir)), 'module');
+        $this->assertSame(['items', 'npcs'], $afterClear);
+    }
 }

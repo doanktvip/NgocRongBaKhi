@@ -9,6 +9,16 @@ use PDO;
 
 class AdminTransferRepository
 {
+    public const STATUS_REJECTED = -1;
+    public const STATUS_PENDING  = 0;
+    public const STATUS_APPROVED = 1;
+    public const STATUS_SYNCING  = 2;
+
+    public static function buildSyncIdempotencyKey(int $transferId): string
+    {
+        return 'transfer_' . $transferId;
+    }
+
     /** @return array{items: array<int, array<string, mixed>>, total: int, total_amount: int} */
     public static function paginate(
         int $page,
@@ -32,7 +42,7 @@ class AdminTransferRepository
             $params[] = '%' . $escaped . '%';
         }
 
-        if (in_array($status, ['1', '0', '-1'], true)) {
+        if (in_array($status, ['2', '1', '0', '-1'], true)) {
             $conditions[] = 'status = ?';
             $params[] = (int) $status;
         }
@@ -84,7 +94,10 @@ class AdminTransferRepository
             if (!$tx) {
                 return 'not_found';
             }
-            if ((int) $tx['status'] !== 0 || (int) $tx['is_credited'] === 1) {
+            if ((int) $tx['status'] === self::STATUS_SYNCING && (int) $tx['is_credited'] === 0) {
+                return 'syncing';
+            }
+            if ((int) $tx['status'] !== self::STATUS_PENDING || (int) $tx['is_credited'] === 1) {
                 return 'already_processed';
             }
 
@@ -147,6 +160,45 @@ class AdminTransferRepository
         return is_array($row) ? $row : null;
     }
 
+    /**
+     * Khóa nguyên tử giao dịch trước khi gọi Java Server để chống cộng tiền 2 lần (Double Credit).
+     * Chỉ chuyển từ status = 0 -> 2 (Đang đồng bộ) khi is_credited = 0.
+     */
+    public static function claimForOnlineSync(int $transferId): bool
+    {
+        if ($transferId <= 0) {
+            return false;
+        }
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare(
+            'UPDATE bank_transfers
+             SET status = ?
+             WHERE id = ? AND status = ? AND is_credited = 0'
+        );
+        $stmt->execute([self::STATUS_SYNCING, $transferId, self::STATUS_PENDING]);
+
+        return $stmt->rowCount() === 1;
+    }
+
+    /**
+     * Trả giao dịch từ trạng thái Đang đồng bộ (2) về Chờ duyệt (0) khi chắc chắn chưa gửi được tới Java Server.
+     */
+    public static function releaseOnlineSyncClaim(int $transferId): bool
+    {
+        if ($transferId <= 0) {
+            return false;
+        }
+        $pdo = Database::getInstance();
+        $stmt = $pdo->prepare(
+            'UPDATE bank_transfers
+             SET status = ?
+             WHERE id = ? AND status = ? AND is_credited = 0'
+        );
+        $stmt->execute([self::STATUS_PENDING, $transferId, self::STATUS_SYNCING]);
+
+        return $stmt->rowCount() === 1;
+    }
+
     public static function markApprovedAfterOnlineVndSync(int $id): string
     {
         return Database::transaction(function (PDO $pdo) use ($id): string {
@@ -162,7 +214,7 @@ class AdminTransferRepository
             if (!$tx) {
                 return 'not_found';
             }
-            if ((int) $tx['status'] !== 0 || (int) $tx['is_credited'] === 1) {
+            if ((int) $tx['status'] !== self::STATUS_SYNCING || (int) $tx['is_credited'] === 1) {
                 return 'already_processed';
             }
 
@@ -179,10 +231,10 @@ class AdminTransferRepository
 
             $updTx = $pdo->prepare(
                 'UPDATE bank_transfers
-                 SET status = 1, is_credited = 1
-                 WHERE id = ? AND status = 0 AND is_credited = 0'
+                 SET status = ?, is_credited = 1
+                 WHERE id = ? AND status = ? AND is_credited = 0'
             );
-            $updTx->execute([$id]);
+            $updTx->execute([self::STATUS_APPROVED, $id, self::STATUS_SYNCING]);
 
             return $updTx->rowCount() > 0 ? 'ok' : 'already_processed';
         });

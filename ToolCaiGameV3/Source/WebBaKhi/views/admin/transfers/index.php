@@ -18,6 +18,7 @@ $baseFilterUrl = url('/admin/transfers' . (!empty($queryArgs) ? '?' . http_build
             <select id="tx-status" class="form-input" name="status">
                 <option value="all" <?= $status === 'all' ? 'selected' : '' ?>>Tất cả</option>
                 <option value="0" <?= $status === '0' ? 'selected' : '' ?>>Chờ duyệt (0)</option>
+                <option value="2" <?= $status === '2' ? 'selected' : '' ?>>Đang đồng bộ (2)</option>
                 <option value="1" <?= $status === '1' ? 'selected' : '' ?>>Thành công (1)</option>
                 <option value="-1" <?= $status === '-1' ? 'selected' : '' ?>>Từ chối (-1)</option>
             </select>
@@ -64,9 +65,10 @@ $baseFilterUrl = url('/admin/transfers' . (!empty($queryArgs) ? '?' . http_build
                 <tbody>
                     <?php foreach ($transfers as $tx): ?>
                         <?php
-                        $st       = (int) ($tx['status'] ?? 0);
-                        $cred     = (int) ($tx['is_credited'] ?? 0);
-                        $canAct   = $st === 0 && $cred === 0;
+                        $st         = (int) ($tx['status'] ?? 0);
+                        $cred       = (int) ($tx['is_credited'] ?? 0);
+                        $canAct     = $st === 0 && $cred === 0;
+                        $canRetry   = $st === 2 && $cred === 0;
                         ?>
                         <tr>
                             <td class="tabular"><code><?= e((string) $tx['transaction_id']) ?></code></td>
@@ -81,13 +83,15 @@ $baseFilterUrl = url('/admin/transfers' . (!empty($queryArgs) ? '?' . http_build
                             <td><?= e((string) $tx['description']) ?></td>
                             <td>
                                 <?php if ($st === 1): ?>
-                                    <span class="badge badge--gold">Thành công</span>
+                                    <span class="badge badge--green">Thành công</span>
+                                <?php elseif ($st === 2): ?>
+                                    <span class="badge badge--gold">Đang đồng bộ</span>
                                 <?php elseif ($st === -1): ?>
-                                    <span class="badge badge--orange">Từ chối</span>
+                                    <span class="badge badge--red">Từ chối</span>
                                 <?php else: ?>
                                     <span class="badge badge--orange">Chờ duyệt</span>
                                 <?php endif; ?>
-                                <span class="badge <?= $cred === 1 ? 'badge--gold' : 'badge--orange' ?>">
+                                <span class="badge <?= $cred === 1 ? 'badge--green' : 'badge--orange' ?>">
                                     <?= $cred === 1 ? 'Đã cộng' : 'Chưa cộng' ?>
                                 </span>
                             </td>
@@ -101,6 +105,11 @@ $baseFilterUrl = url('/admin/transfers' . (!empty($queryArgs) ? '?' . http_build
                                     <form method="POST" action="<?= e(url('/admin/transfers/' . (int) $tx['id'] . '/reject')) ?>" data-confirm="Từ chối giao dịch <?= e((string) $tx['transaction_id']) ?>?">
                                         <?= \App\Core\Csrf::field() ?>
                                         <button class="btn btn--danger" type="submit" style="padding: 4px 8px; font-size: 0.78rem;">Từ chối</button>
+                                    </form>
+                                <?php elseif ($canRetry): ?>
+                                    <form method="POST" action="<?= e(url('/admin/transfers/' . (int) $tx['id'] . '/approve')) ?>" data-confirm="Thử đồng bộ lại giao dịch <?= e((string) $tx['transaction_id']) ?> (có khóa chống cộng đúp)?">
+                                        <?= \App\Core\Csrf::field() ?>
+                                        <button class="btn btn--primary" type="submit" style="padding: 4px 8px; font-size: 0.78rem;">Thử đồng bộ lại</button>
                                     </form>
                                 <?php else: ?>
                                     <span class="text-muted" style="font-size: 0.8rem;">&mdash;</span>

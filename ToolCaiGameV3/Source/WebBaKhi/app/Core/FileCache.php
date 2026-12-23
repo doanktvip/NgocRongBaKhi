@@ -17,6 +17,16 @@ class FileCache implements CacheInterface
         $this->dir = rtrim($dir ?? (dirname(__DIR__, 2) . '/storage/cache'), '/\\');
     }
 
+    public function getDir(): string
+    {
+        return $this->dir;
+    }
+
+    public function clearRuntimeEntry(string $key): void
+    {
+        unset(self::$runtimeCache[$this->runtimeKey($key)]);
+    }
+
     public function get(string $key, mixed $default = null): mixed
     {
         $now = time();

@@ -19,7 +19,7 @@ class AuthController extends Controller
 {
     public function showLogin(): void
     {
-        $redirect = $this->sanitizeRedirect((string) Request::query('redirect', ''));
+        $redirect = self::sanitizeRedirect((string) Request::query('redirect', ''));
         if ($redirect !== null) {
             Session::set('_login_redirect', $redirect);
         }
@@ -107,8 +107,8 @@ class AuthController extends Controller
         CaptchaService::clearLoginFails();
         AuthService::loginAccount($account, $remember);
 
-        $postRedirect = $this->sanitizeRedirect((string) Request::post('redirect', ''));
-        $sessRedirect = $this->sanitizeRedirect((string) Session::get('_login_redirect', ''));
+        $postRedirect = self::sanitizeRedirect((string) Request::post('redirect', ''));
+        $sessRedirect = self::sanitizeRedirect((string) Session::get('_login_redirect', ''));
         Session::remove('_login_redirect');
         $redirect = $postRedirect ?? $sessRedirect ?? '/';
 
@@ -116,15 +116,15 @@ class AuthController extends Controller
         $this->redirect($redirect);
     }
 
-    private function sanitizeRedirect(string $redirect): ?string
+    public static function sanitizeRedirect(string $redirect): ?string
     {
         $redirect = trim($redirect);
         if (
             $redirect === ''
             || !str_starts_with($redirect, '/')
             || str_starts_with($redirect, '//')
-            || str_contains($redirect, "\r")
-            || str_contains($redirect, "\n")
+            || str_contains($redirect, '\\')
+            || preg_match('/[\x00-\x1F\x7F]/', $redirect) === 1
         ) {
             return null;
         }

@@ -15,7 +15,7 @@ class GameServerBridge
 
     /**
      * @param array<string, mixed> $payload
-     * @return array{synced: bool, message: string, data: array<mixed>}
+     * @return array{synced: bool, message: string, data: array<mixed>, uncertain?: bool}
      */
     public static function callServer(int $serverId, string $endpoint, array $payload = [], string $method = 'POST'): array
     {
@@ -90,21 +90,21 @@ class GameServerBridge
 
     /**
      * @param array<string, mixed> $payload
-     * @return array{synced: bool, message: string, data: array<mixed>}
+     * @return array{synced: bool, message: string, data: array<mixed>, uncertain?: bool}
      */
     private static function sendToHost(string $host, int $port, string $endpoint, array $payload, string $method): array
     {
         $secretEnv = (string) config('game_bridge.secret_env', 'ADMIN_API_SECRET');
         $secret    = trim((string) env($secretEnv, ''));
         if ($secret === '' || $secret === 'CHANGE_ME_STRONG_SECRET_64_HEX') {
-            return ['synced' => false, 'message' => 'Chưa cấu hình ADMIN_API_SECRET.', 'data' => []];
+            return ['synced' => false, 'message' => 'Chưa cấu hình ADMIN_API_SECRET.', 'data' => [], 'uncertain' => false];
         }
 
         // Circuit breaker ngắn (15s) tránh làm treo PHP worker khi Game Server đang tắt/bảo trì
         $cbKey = self::circuitBreakerKey($host, $port);
         $cache = new FileCache();
         if ($cache->get($cbKey) === true) {
-            return ['synced' => false, 'message' => 'Game Server tạm không phản hồi (bỏ qua nhanh).', 'data' => []];
+            return ['synced' => false, 'message' => 'Game Server tạm không phản hồi (bỏ qua nhanh).', 'data' => [], 'uncertain' => false];
         }
 
         $upperMethod = strtoupper($method);
@@ -136,28 +136,46 @@ class GameServerBridge
                 $curlOpts[CURLOPT_POSTFIELDS] = $body;
             }
             curl_setopt_array($ch, $curlOpts);
-            $raw  = curl_exec($ch);
-            $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            $err  = curl_error($ch);
+            $raw   = curl_exec($ch);
+            $code  = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $errno = curl_errno($ch);
+            $err   = curl_error($ch);
             curl_close($ch);
 
             if ($raw === false || $code < 200 || $code >= 300) {
+                $uncertain = false;
                 if ($raw === false) {
                     $cache->set($cbKey, true, self::CIRCUIT_BREAKER_TTL_SEC);
+                    // Các lỗi không thể kết nối TCP (chưa gửi request tới Java) là chắc chắn chưa xử lý;
+                    // ngược lại (timeout sau khi đã nối, ngắt kết nối giữa chừng) là không chắc chắn.
+                    $definiteNotSent = in_array($errno, [
+                        CURLE_COULDNT_RESOLVE_PROXY,
+                        CURLE_COULDNT_RESOLVE_HOST,
+                        CURLE_COULDNT_CONNECT,
+                    ], true);
+                    $uncertain = !$definiteNotSent;
+                } elseif ($code >= 500) {
+                    $uncertain = true;
                 }
-                return ['synced' => false, 'message' => $err !== '' ? $err : "HTTP {$code}", 'data' => []];
+                return [
+                    'synced'    => false,
+                    'message'   => $err !== '' ? $err : "HTTP {$code}",
+                    'data'      => [],
+                    'uncertain' => $uncertain,
+                ];
             }
 
             $decoded = json_decode((string) $raw, true);
             $ok = is_array($decoded) && !empty($decoded['ok']);
             return [
-                'synced'  => $ok,
-                'message' => is_array($decoded) ? (string) ($decoded['message'] ?? ($ok ? 'OK' : 'ERROR')) : 'INVALID_JSON',
-                'data'    => is_array($decoded) && is_array($decoded['data'] ?? null) ? $decoded['data'] : [],
+                'synced'    => $ok,
+                'message'   => is_array($decoded) ? (string) ($decoded['message'] ?? ($ok ? 'OK' : 'ERROR')) : 'INVALID_JSON',
+                'data'      => is_array($decoded) && is_array($decoded['data'] ?? null) ? $decoded['data'] : [],
+                'uncertain' => false,
             ];
         }
 
-        return ['synced' => false, 'message' => 'Thiếu extension cURL.', 'data' => []];
+        return ['synced' => false, 'message' => 'Thiếu extension cURL.', 'data' => [], 'uncertain' => false];
     }
 
     public static function signRequest(string $timestamp, string $body, string $secret): string

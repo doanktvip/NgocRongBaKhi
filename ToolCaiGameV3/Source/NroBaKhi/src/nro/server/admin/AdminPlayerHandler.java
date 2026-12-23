@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import nro.data.LocalManager;
 import nro.models.item.Item;
 import nro.models.player.Inventory;
@@ -31,6 +32,10 @@ import org.json.simple.JSONValue;
  * Xử lý các endpoint thao tác người chơi & thông báo toàn server.
  */
 public final class AdminPlayerHandler {
+
+    private static final long IDEMPOTENCY_TTL_MS = 24L * 60L * 60L * 1000L;
+    private static final int IDEMPOTENCY_MAX_SIZE = 10_000;
+    private static final ConcurrentHashMap<String, Long> APPLIED_SYNC_KEYS = new ConcurrentHashMap<>();
 
     private AdminPlayerHandler() {
     }
@@ -56,32 +61,58 @@ public final class AdminPlayerHandler {
             return ApiResponse.error(400, "INVALID_ACCOUNT_ID");
         }
 
-        Player player = Client.gI().getPlayerByUser(accountId);
-        boolean online = player != null && player.getSession() != null;
+        String rawIdemKey = body.has("idempotency_key") ? body.get("idempotency_key").getAsString().trim() : "";
+        final String idemKey = rawIdemKey.length() > 128 ? rawIdemKey.substring(0, 128) : rawIdemKey;
 
-        if (body.has("active")) {
-            int active = body.get("active").getAsInt() == 1 ? 1 : 0;
-            AccountRepository.gI().updateActiveStatus(accountId, active);
-            if (online) {
-                player.getSession().actived = active == 1;
-            }
-        }
-        if (body.has("vnd_delta")) {
-            int delta = body.get("vnd_delta").getAsInt();
-            if (delta != 0) {
-                if (!AccountRepository.gI().adjustVnd(accountId, delta)) {
-                    return ApiResponse.error(400, "ADJUST_VND_FAILED");
+        return PlayerLockManager.gI().withAccountLock(accountId, () -> {
+            long now = System.currentTimeMillis();
+            if (!idemKey.isEmpty()) {
+                Long appliedAt = APPLIED_SYNC_KEYS.get(idemKey);
+                if (appliedAt != null && (now - appliedAt) < IDEMPOTENCY_TTL_MS) {
+                    Player cur = Client.gI().getPlayerByUser(accountId);
+                    Map<String, Object> dupData = new LinkedHashMap<>();
+                    dupData.put("account_id", accountId);
+                    dupData.put("online", cur != null && cur.getSession() != null);
+                    dupData.put("already_applied", true);
+                    return ApiResponse.ok("ALREADY_APPLIED", dupData);
                 }
+            }
+
+            Player player = Client.gI().getPlayerByUser(accountId);
+            boolean online = player != null && player.getSession() != null;
+
+            if (body.has("active")) {
+                int active = body.get("active").getAsInt() == 1 ? 1 : 0;
+                AccountRepository.gI().updateActiveStatus(accountId, active);
                 if (online) {
-                    player.getSession().vnd = Math.max(0, player.getSession().vnd + delta);
+                    player.getSession().actived = active == 1;
                 }
             }
-        }
+            if (body.has("vnd_delta")) {
+                int delta = body.get("vnd_delta").getAsInt();
+                if (delta != 0) {
+                    if (!AccountRepository.gI().adjustVnd(accountId, delta)) {
+                        return ApiResponse.error(400, "ADJUST_VND_FAILED");
+                    }
+                    if (online) {
+                        player.getSession().vnd = Math.max(0, player.getSession().vnd + delta);
+                    }
+                }
+            }
 
-        Map<String, Object> data = new LinkedHashMap<>();
-        data.put("account_id", accountId);
-        data.put("online", online);
-        return ApiResponse.ok("ACCOUNT_SYNCED", data);
+            if (!idemKey.isEmpty()) {
+                if (APPLIED_SYNC_KEYS.size() >= IDEMPOTENCY_MAX_SIZE) {
+                    APPLIED_SYNC_KEYS.entrySet().removeIf(e -> (now - e.getValue()) >= IDEMPOTENCY_TTL_MS);
+                }
+                APPLIED_SYNC_KEYS.put(idemKey, now);
+            }
+
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("account_id", accountId);
+            data.put("online", online);
+            data.put("already_applied", false);
+            return ApiResponse.ok("ACCOUNT_SYNCED", data);
+        });
     }
 
     public static ApiResponse sendGift(JsonObject body) {

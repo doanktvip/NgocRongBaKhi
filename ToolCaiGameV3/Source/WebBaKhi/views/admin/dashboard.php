@@ -140,8 +140,18 @@ $chartPayload = is_array($chartPayload ?? null) ? $chartPayload : [];
                         <?php
                         $isCredited = (int) ($tx['is_credited'] ?? 0) === 1;
                         $txStatus = (int) ($tx['status'] ?? 0);
-                        $statusBadgeClass = $txStatus === 1 ? 'badge--green' : ($txStatus === -1 ? 'badge--red' : 'badge--orange');
-                        $statusLabel = $txStatus === 1 ? 'Thành công' : ($txStatus === -1 ? 'Từ chối' : 'Chờ duyệt');
+                        $statusBadgeClass = match ($txStatus) {
+                            1 => 'badge--green',
+                            2 => 'badge--gold',
+                            -1 => 'badge--red',
+                            default => 'badge--orange',
+                        };
+                        $statusLabel = match ($txStatus) {
+                            1 => 'Thành công',
+                            2 => 'Đang đồng bộ',
+                            -1 => 'Từ chối',
+                            default => 'Chờ duyệt',
+                        };
                         ?>
                         <tr>
                             <td class="tabular">#<?= (int) $tx['id'] ?></td>
