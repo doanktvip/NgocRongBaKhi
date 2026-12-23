@@ -2,7 +2,7 @@
 
 Tài liệu này là **bản đồ tra cứu chuẩn xác 100%** được trích xuất trực tiếp từ **`nrobakhi.sql`** (43 bảng), **`PlayerDAO.java`** (hàm `createNewPlayer` & `updatePlayer`), **`MrBlue.java`** (hàm `login` & `loadPlayer`) và **`ClanService.java` / `Manager.java`**.
 
-Mục đích: Giúp Lập trình viên và AI Agent **không bao giờ phải đọc lại 2.500 dòng code của `PlayerDAO.java` và `MrBlue.java` hay quét lại file `nrobakhi.sql`** mỗi khi viết tính năng mới trên Server Java hoặc Web PHP (`WebTeamobi`).
+Mục đích: Giúp Lập trình viên và AI Agent **không bao giờ phải đọc lại 2.500 dòng code của `PlayerDAO.java` và `MrBlue.java` hay quét lại file `nrobakhi.sql`** mỗi khi viết tính năng mới trên Server Java hoặc Web PHP (`WebBaKhi`).
 
 ---
 
@@ -15,9 +15,9 @@ Mục đích: Giúp Lập trình viên và AI Agent **không bao giờ phải đ
 4. **`shop_ky_gui`**: Chợ ký gửi vật phẩm (`id`, `player_id`, `tab`, `item_id`, `gold`, `gem`, `quantity`, `itemOption` [JSON], `isUpTop`, `isBuy`).
 5. **`super_rank`**: Đấu trường Siêu Hạng (`id`, `player_id`, `name`, `rank`, `last_pk_time`, `last_reward_time`, `ticket`, `win`, `lose`, `history` [JSON], `info` [JSON]).
 6. **`history_transaction`**: Lịch sử giao dịch giữa 2 người chơi (`player_1`, `player_2`, `item_player_1`, `item_player_2`, `bag_1_before_tran`, `bag_2_before_tran`, `bag_1_after_tran`, `bag_2_after_tran`, `time_tran`).
-7. **`giftcode`** & **`giftcode_reload_request`**: Mã quà tặng (`code`, `count_left`, `detail` [JSON], `datecreate`, `expired`) và bảng tín hiệu yêu cầu Server nạp lại Giftcode từ Web Admin.
-8. **`shop_reload_request`**: Bảng tín hiệu yêu cầu Server nạp lại dữ liệu Cửa hàng (`item_shop`) từ Web Admin.
-9. **Nhóm bảng Web & Nạp tiền (`WebTeamobi`)**: `posts`, `comments`, `phongchat`, `napthe`, `payments`, `bank_transfers`, `adminpanel`, `settings`.
+7. **`giftcode`**: Mã quà tặng (`code`, `count_left`, `detail` [JSON], `datecreate`, `expired`). Hot-reload hiện thực hiện qua HTTP `LocalAdminApi` (`POST /api/admin/reload/giftcodes`).
+8. **Nhóm bảng Cấu hình & Đồng bộ mới (`nrobakhi_common`)**: `servers`, `combine_recipes`, `combine_recipe_tiers`, `boss_template`, `boss_drop_template`, `mob_drop_template`, `guides`, `guide_categories`.
+9. **Nhóm bảng Web & Nạp tiền (`WebBaKhi` trong `nrobakhi_common`)**: `settings` (gồm `downloads_json`), `posts` (gồm `edited_at`), `comments`, `post_likes`, `bank_transfers`, `hong_ngoc_packages`, `vnd_exchange_logs`, `admin_audit_logs`.
 
 ### 1.2. Nhóm Bảng Cấu Hình Tĩnh (Static Template Tables — Nạp vào `Manager.java` lúc bật Server)
 * **Vật phẩm & Cửa hàng**: `item_template`, `item_option_template`, `shop`, `tab_shop`, `item_shop`, `item_shop_option`, `flag_bag`, `head_avatar`, `part`, `data_badges`, `radar`.

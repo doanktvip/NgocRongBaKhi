@@ -1,6 +1,6 @@
 # CODEBASE_MAP.md — Bản Đồ Mã Nguồn & Chỉ Mục Dòng (NgocRongBaKhi)
 
-Tài liệu này là **Chỉ mục định vị nhanh (Zero-Search Codebase Index)** cho toàn bộ **554 tệp Java** (`ToolCaiGameV3/Source/NroBaKhi/src/nro/`) và **33 tệp PHP** (`ToolCaiGameV3/Source/WebTeamobi`).
+Tài liệu này là **Chỉ mục định vị nhanh (Zero-Search Codebase Index)** cho mã nguồn Java (`ToolCaiGameV3/Source/NroBaKhi/src/nro/`). Bản đồ Web Portal & Admin PHP (`WebBaKhi`) xem tại `ai_agent/context/WEBBAKHI_CONTEXT.md`.
 
 **Quy tắc dành cho AI Agent:**
 * Khi người dùng mô tả bằng ngôn ngữ trong game (Ví dụ: "sửa rơi đồ", "fix đệ tử"), hãy tra cứu ngay **Mục 0 (Ma Trận Tính Năng Game)** bên dưới để biết đích danh tệp.
@@ -21,7 +21,7 @@ Tài liệu này là **Chỉ mục định vị nhanh (Zero-Search Codebase Inde
 | **Nhiệm vụ chính tuyến, Bò Mộng, Bang hội** | `nro.services.TaskService.java`<br>`nro.models.task.TaskOrder.java` | `TaskService.doneTask()` (`L618`)<br>`TaskService.checkDoneTaskKillBoss()` (`L394`) |
 | **Kỹ năng (Skill), hồi chiêu, đánh quái, đánh người** | `nro.services.SkillService.java`<br>`nro.models.skill.Skill.java` | `SkillService.useSkill()` (`L48`)<br>`SkillService.playerAttackPlayer()` (`L961`) |
 | **Lệnh Chat Admin / GM** | `nro.server.Command.java` | `initAdminCommands()` (`L56`)<br>`initParameterizedCommands()` (`L71`) |
-| **Nạp tiền Web, Duyệt đơn, Tạo Giftcode, Hot-Reload** | `WebTeamobi/admin/` (`giftcode.php`, `vang.php`)<br>`nro.database.ShopDAO.java` | `ShopDAO.pollReloadRequests()`<br>`ajax_create_giftcode.php` |
+| **Nạp tiền Web, Duyệt đơn, Giftcode, Đồng bộ Game** | `WebBaKhi` (`TopupService`, `AdminSyncController`, `GameSyncQueue`)<br>`nro.server.admin.LocalAdminApi.java` | `AdminReloadHandler.java`<br>`AdminPlayerHandler.java` (`syncAccount`, `sendGift`) |
 
 ---
 
@@ -152,19 +152,7 @@ Khi cần đọc hoặc sửa các tệp dưới đây, hãy dùng công cụ `v
 
 ---
 
-## 3. Bản Đồ Mã Nguồn Web & Admin (`ToolCaiGameV3/Source/WebTeamobi`)
+## 3. Bản Đồ Mã Nguồn Web & Admin (`ToolCaiGameV3/Source/WebBaKhi`)
 
-### 3.1. Các Tệp Trang Chủ & Người Dùng (`WebTeamobi/`)
-* `config.php` (18 dòng) & `connect.php` (5 dòng): Cấu hình MySQLi (`localhost`, `root`, `nrobakhi`) và đường dẫn Zalo/TestFlight.
-* `dang-nhap.php` (120 dòng), `dang-ky.php` (140 dòng), `dangky.php` (77 dòng), `doimatkhau.php` (68 dòng): Xác thực tài khoản người chơi.
-* `tai-khoan.php` (1.291 dòng): Trang quản lý tài khoản người chơi, nạp thẻ, lịch sử giao dịch, đổi mật khẩu.
-* `bxh01.php` (332 dòng) & `bxh02.php` (327 dòng): Bảng xếp hạng Sức mạnh, Nhiệm vụ, Tổng nạp, Thỏi vàng (parse trực tiếp các cột JSON `data_point`, `data_task`, `items_bag`, `items_box` từ bảng `player`).
-* `forum.php` (390 dòng), `forum_data.php` (257 dòng), `bai-viet.php` (164 dòng), `post_detail_logic.php` (137 dòng): Diễn đàn cộng đồng, đăng bài và bình luận.
-
-### 3.2. Các Tệp Quản Trị Viên (`WebTeamobi/admin/`)
-* `panel.php` (423 dòng): Bảng điều khiển trung tâm của Admin.
-* `player.php` (842 dòng): Tìm kiếm, xem và chỉnh sửa trực tiếp chỉ số nhân vật (`data_point`), đệ tử (`pet`), hành trang (`items_body`, `items_bag`, `items_box`) trong bảng `player`.
-* `account.php` (826 dòng): Quản lý danh sách tài khoản `account` (khóa/mở khóa, cộng VNĐ/Tổng nạp, thêm tài khoản).
-* `vang.php` (573 dòng), `ngoc.php` (553 dòng), `itemshop.php` (158 dòng), `ajax_update_shop.php` (52 dòng): Quản lý vật phẩm bán trong Cửa hàng (`item_shop`, `item_shop_option`) và gửi tín hiệu `shop_reload_request` cho Java Server nạp lại.
-* `giftcode.php` (473 dòng), `taocode.php` (460 dòng), `ajax_create_giftcode.php` (56 dòng): Tạo và quản lý Giftcode kèm tín hiệu `giftcode_reload_request`.
-* `item.php` (518 dòng), `map.php` (533 dòng), `giaodich.php` (228 dòng): Tra cứu danh sách `item_template`, `map_template` và lịch sử `history_transaction`.
+> `WebTeamobi` cũ đã ngừng sử dụng và được thay hoàn toàn bằng **`WebBaKhi` (PHP 8.x Pure MVC)**.
+> Tra cứu đầy đủ Controller, Service, Middleware, luồng SePay/Topup và nút Đồng bộ Game tại `ai_agent/context/WEBBAKHI_CONTEXT.md`.

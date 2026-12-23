@@ -12,14 +12,14 @@ Mục tiêu cốt lõi: **Xóa bỏ hoàn toàn việc tìm kiếm mò mẫm tro
 
 Để thêm một con Boss mới xuất hiện trên bản đồ, có lời thoại, chiêu thức và tự động rơi vật phẩm khi bị tiêu diệt, thực hiện đúng **4 bước**:
 
-### Bước 1: Khai báo ID Boss tại [`nro/models/boss/BossID.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/BossID.java)
+### Bước 1: Khai báo ID Boss tại [`nro/models/boss/BossID.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/BossID.java)
 Mở tệp và thêm hằng số ID âm duy nhất (tránh trùng với các ID hiện có):
 ```java
 // Thêm vào cuối file hoặc nhóm phù hợp
 public static final int MY_NEW_BOSS = -950;
 ```
 
-### Bước 2: Khai báo Chỉ số & Ngoại hình tại [`nro/models/boss/BossesData.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/BossesData.java)
+### Bước 2: Khai báo Chỉ số & Ngoại hình tại [`nro/models/boss/BossesData.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/BossesData.java)
 Định nghĩa mẫu dữ liệu `BossData` cho Boss:
 ```java
 public static final BossData MY_NEW_BOSS_DATA = new BossData(
@@ -75,8 +75,8 @@ public class MyNewBoss extends Boss {
 }
 ```
 
-### Bước 4: Đăng ký Boss vào [`BossManager.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/Boss_Manager/BossManager.java)
-Mở [`BossManager.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/Boss_Manager/BossManager.java):
+### Bước 4: Đăng ký Boss vào [`BossManager.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/Boss_Manager/BossManager.java)
+Mở [`BossManager.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/boss/Boss_Manager/BossManager.java):
 1. Trong phương thức `createBoss(int id)`:
 ```java
 case BossID.MY_NEW_BOSS -> new MyNewBoss();
@@ -92,12 +92,12 @@ this.createBoss(BossID.MY_NEW_BOSS, 1); // Sinh 1 con
 
 Để tạo một NPC tương tác mới hoặc thêm các nhánh tùy chọn Menu vào NPC:
 
-### Bước 1: Khai báo NPC ID tại [`nro/models/consts/ConstNpc.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/consts/ConstNpc.java)
+### Bước 1: Khai báo NPC ID tại [`nro/models/consts/ConstNpc.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/consts/ConstNpc.java)
 ```java
 public static final byte MY_NEW_NPC = 99; // ID chưa bị chiếm
 ```
 
-### Bước 2: Tạo lớp NPC con kế thừa [`Npc`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/npc/Npc.java)
+### Bước 2: Tạo lớp NPC con kế thừa [`Npc`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/npc/Npc.java)
 Tạo tệp tại `src/nro/models/npc_list/MyNewNpc.java`:
 ```java
 package nro.models.npc_list;
@@ -139,8 +139,8 @@ public class MyNewNpc extends Npc {
 }
 ```
 
-### Bước 3: Đăng ký NPC vào [`NpcFactory.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/npc/NpcFactory.java)
-Mở [`NpcFactory.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/npc/NpcFactory.java), thêm vào lệnh `switch (tempId)` trong hàm `createNPC`:
+### Bước 3: Đăng ký NPC vào [`NpcFactory.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/npc/NpcFactory.java)
+Mở [`NpcFactory.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/npc/NpcFactory.java), thêm vào lệnh `switch (tempId)` trong hàm `createNPC`:
 ```java
 case ConstNpc.MY_NEW_NPC -> new MyNewNpc(mapId, status, cx, cy, tempId, avatar);
 ```
@@ -152,17 +152,17 @@ Khai báo tọa độ và map cho NPC trong bảng MySQL `map` (cột `npcs`) ho
 
 ## 3. Recipe 3: Cách Xử Lý 1 Vật Phẩm Mới Khi Sử Dụng (`UseItem`)
 
-Toàn bộ hệ thống sử dụng vật phẩm đã được tái cấu trúc theo mô hình **Facade + Handlers** gọn gàng. Tuyệt đối **không** viết code dài vào [`UseItem.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/UseItem.java). Thực hiện đúng **3 bước**:
+Toàn bộ hệ thống sử dụng vật phẩm đã được tái cấu trúc theo mô hình **Facade + Handlers** gọn gàng. Tuyệt đối **không** viết code dài vào [`UseItem.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/UseItem.java). Thực hiện đúng **3 bước**:
 
 ### Bước 1: Chọn đúng Handler chuyên biệt trong `nro.models.services_func.useitem`
-1. [`ConsumableHandler.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/useitem/ConsumableHandler.java): Thức ăn, nước uống, bùa thời gian, pháo bông, loa thế giới, thuốc tăng lực.
-2. [`GiftBoxHandler.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/useitem/GiftBoxHandler.java): Mở rương gỗ, hộp quà sự kiện, bao lì xì, capsule kích hoạt.
-3. [`MiniPetHandler.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/useitem/MiniPetHandler.java): Thú cưng đeo lưng (chỉ cần thêm ID vào bảng tra cứu).
-4. [`SkillAndPetHandler.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/useitem/SkillAndPetHandler.java): Thẻ card sưu tầm, sách chiêu thức, hợp thể Porata, trứng đệ tử.
-5. [`TeleportAndRadarHandler.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/useitem/TeleportAndRadarHandler.java): Capsule di chuyển, rada ngọc rồng, vé vào map riêng.
+1. [`ConsumableHandler.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/useitem/ConsumableHandler.java): Thức ăn, nước uống, bùa thời gian, pháo bông, loa thế giới, thuốc tăng lực.
+2. [`GiftBoxHandler.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/useitem/GiftBoxHandler.java): Mở rương gỗ, hộp quà sự kiện, bao lì xì, capsule kích hoạt.
+3. [`MiniPetHandler.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/useitem/MiniPetHandler.java): Thú cưng đeo lưng (chỉ cần thêm ID vào bảng tra cứu).
+4. [`SkillAndPetHandler.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/useitem/SkillAndPetHandler.java): Thẻ card sưu tầm, sách chiêu thức, hợp thể Porata, trứng đệ tử.
+5. [`TeleportAndRadarHandler.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/useitem/TeleportAndRadarHandler.java): Capsule di chuyển, rada ngọc rồng, vé vào map riêng.
 
 ### Bước 2: Viết logic nghiệp vụ tại Handler đã chọn
-*Ví dụ: Viết vào [`GiftBoxHandler.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/useitem/GiftBoxHandler.java)*:
+*Ví dụ: Viết vào [`GiftBoxHandler.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/useitem/GiftBoxHandler.java)*:
 ```java
 public void openMyNewBox(Player pl, Item item) {
     // 1. Kiểm tra ô trống hành trang
@@ -182,15 +182,15 @@ public void openMyNewBox(Player pl, Item item) {
 }
 ```
 
-### Bước 3: Móc nối 1 dòng điều phối trong [`UseItem.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/UseItem.java)
-Mở [`UseItem.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/UseItem.java), tìm hàm `handleItemByTemplateId(...)` và thêm 1 dòng:
+### Bước 3: Móc nối 1 dòng điều phối trong [`UseItem.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/UseItem.java)
+Mở [`UseItem.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/UseItem.java), tìm hàm `handleItemByTemplateId(...)` và thêm 1 dòng:
 ```java
 case 2050 -> GiftBoxHandler.gI().openMyNewBox(pl, item);
 ```
 
 > [!TIP]
 > **Trường hợp thêm Thú cưng đeo lưng (MiniPet):**
-> Bạn thậm chí **không cần sửa `UseItem.java`**! Chỉ cần mở [`MiniPetHandler.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/useitem/MiniPetHandler.java), thêm 1 dòng vào khối `static`:
+> Bạn thậm chí **không cần sửa `UseItem.java`**! Chỉ cần mở [`MiniPetHandler.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/services_func/useitem/MiniPetHandler.java), thêm 1 dòng vào khối `static`:
 > `map.put(ITEM_ID_MOI, new int[]{head, body, leg});`
 > Bộ điều phối `tryEquipMiniPet` sẽ tự động nhận diện và trang bị tức thì!
 
@@ -198,9 +198,9 @@ case 2050 -> GiftBoxHandler.gI().openMyNewBox(pl, item);
 
 ## 4. Recipe 4: Cách Thêm 1 Lệnh Chat Admin (`Command.java`)
 
-Toàn bộ lệnh chat của Admin đã được phân loại rõ ràng thành 2 bảng tra cứu tại [`nro/models/server/Command.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/server/Command.java), tự động ghi nhận **Audit Log màu tím** chống gian lận.
+Toàn bộ lệnh chat của Admin đã được phân loại rõ ràng thành 2 bảng tra cứu tại [`nro/models/server/Command.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/server/Command.java), tự động ghi nhận **Audit Log màu tím** chống gian lận.
 
-### Bước 1: Mở tệp [`nro/models/server/Command.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/server/Command.java)
+### Bước 1: Mở tệp [`nro/models/server/Command.java`](ToolCaiGameV3/Source/NroBaKhi/src/nro/models/server/Command.java)
 
 ### Bước 2: Chọn đúng kiểu lệnh để đăng ký
 #### Kiểu A: Lệnh không tham số (Đăng ký trong `initAdminCommands()`)
@@ -235,69 +235,41 @@ Chat bằng tài khoản có quyền `player.isAdmin() == true`. Lệnh sẽ th�
 
 ---
 
-## 5. Recipe 5: Cách Đồng Bộ Tính Năng Từ Web Admin Sang Server Java (Zero-Downtime Hot Reload)
+## 5. Recipe 5: Đồng Bộ Dữ Liệu Từ `WebBaKhi` Sang `NroBaKhi` (Zero-Downtime Hot Reload)
 
-Kiến trúc đồng bộ giữa Web PHP (`WebTeamobi`) và Game Server Java (`NroBaKhi`) hoạt động theo nguyên lý **Bảng Tín Hiệu (Signal Polling Table)** qua MySQL — **Không cần kết nối Socket phức tạp, không cần khởi động lại Server**.
+Kiến trúc đồng bộ hiện hành giữa **WebBaKhi (PHP 8.x MVC)** và **NroBaKhi (Java 21)** hoạt động qua **HTTP nội bộ có chữ ký HMAC-SHA256** (`GameServerBridge` ↔ `LocalAdminApi`) kết hợp cơ chế **Hàng đợi đồng bộ thủ công (`GameSyncQueue`)** để Admin sửa xong hết rồi mới bấm 1 nút đẩy vào game.
 
-### Bước 1: Tạo bảng tín hiệu trong MySQL `nrobakhi`
-```sql
-CREATE TABLE IF NOT EXISTS `system_reload_request` (
-    `id` BIGINT AUTO_INCREMENT PRIMARY KEY,
-    `type` VARCHAR(50) NOT NULL COMMENT 'giftcode, shop, event, notification',
-    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
-    `loaded_at` DATETIME NULL,
-    `record_count` INT DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-```
-
-### Bước 2: Ghi tín hiệu từ Web Admin PHP ([`Source/WebTeamobi`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/WebTeamobi))
-Trong tệp PHP xử lý Admin sau khi cập nhật dữ liệu vào MySQL:
-```php
-<?php
-// Sau khi admin bấm "Lưu thay đổi Cửa hàng / Giftcode"
-$db->query("INSERT INTO system_reload_request (`type`) VALUES ('shop')");
-?>
-```
-
-### Bước 3: Tạo phương thức Quét (Poll) trên Server Java
-Viết hàm trong DAO hoặc Manager tương ứng (mẫu chuẩn như [`GiftCodeManager.java`](file:///d:/NgocRongBaKhi/ToolCaiGameV3/Source/NroBaKhi/src/nro/models/managers/GiftCodeManager.java)):
+### Bước 1: Đăng ký endpoint reload bên Java (`LocalAdminApi.java` & `AdminReloadHandler.java`)
+1. Thêm hàm nạp lại an toàn (atomic swap, thread-safe) trong `ToolCaiGameV3/Source/NroBaKhi/src/nro/server/admin/AdminReloadHandler.java`:
 ```java
-public class MyFeatureManager {
-    private long lastReloadId = 0;
-
-    public void pollReloadRequests() {
-        try (Connection con = LocalManager.getConnection();
-             PreparedStatement ps = con.prepareStatement(
-                 "SELECT id FROM system_reload_request WHERE id > ? AND type = 'my_type' ORDER BY id DESC LIMIT 1")) {
-            ps.setLong(1, lastReloadId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) return;
-                long reqId = rs.getLong("id");
-                
-                // 1. Tải lại dữ liệu mới từ MySQL vào RAM
-                int count = reloadDataFromDb();
-                
-                // 2. Phản hồi xác nhận đã cập nhật xong
-                try (PreparedStatement ack = con.prepareStatement(
-                    "UPDATE system_reload_request SET loaded_at = NOW(), record_count = ? WHERE id = ?")) {
-                    ack.setInt(1, count);
-                    ack.setLong(2, reqId);
-                    ack.executeUpdate();
-                }
-                lastReloadId = reqId;
-                Logger.log(Logger.GREEN, "[HOT-RELOAD] Đã cập nhật MyFeature thành công: " + count + " bản ghi.\n");
-            }
-        } catch (Exception e) {
-            Logger.logException(MyFeatureManager.class, e);
-        }
+public static ApiResponse reloadMyFeature() {
+    try (Connection con = LocalManager.getCommonConnection()) {
+        int count = MyFeatureRepository.gI().reloadFromDatabase(con);
+        return ApiResponse.ok("RELOADED_MY_FEATURE", Map.of("count", count));
+    } catch (Exception e) {
+        return ApiResponse.error(500, "RELOAD_FAILED: " + e.getMessage());
     }
 }
 ```
+2. Đăng ký route `POST /api/admin/reload/my-feature` trong `switch (path)` của `LocalAdminApi.java`.
 
-### Bước 4: Móc hàm quét vào vòng lặp nhịp của Server
-Trong vòng lặp cập nhật định kỳ (`Manager.update()` hoặc luồng chạy mỗi giây):
-```java
-MyFeatureManager.gI().pollReloadRequests();
+### Bước 2: Khai báo module trong `GameSyncQueue` (`WebBaKhi`)
+Mở `ToolCaiGameV3/Source/WebBaKhi/app/Services/Admin/GameSyncQueue.php`, thêm key mới vào `GameSyncQueue::MODULES` theo đúng thứ tự phụ thuộc (`item_options → items → shops → các module khác`):
+```php
+'my_feature' => [
+    'label'       => 'Tên hiển thị trên /admin/sync',
+    'endpoint'    => '/api/admin/reload/my-feature',
+    'payload'     => [],
+    'description' => 'Mô tả ngắn bảng dữ liệu được nạp lại',
+],
 ```
-*Kết quả:* Khi Admin đổi dữ liệu trên Web, Server Java sẽ tự động làm mới bộ nhớ đệm RAM trong vòng **1 giây** mà **không làm mất kết nối của bất kỳ người chơi nào**.
 
+### Bước 3: Gọi `GameSyncQueue::syncOrQueue()` trong Admin Controller
+Sau khi lưu DB thành công trong Controller của `WebBaKhi`:
+```php
+$sync = GameSyncQueue::syncOrQueue('my_feature', (string) (auth()['username'] ?? 'Admin'));
+Flash::success('Đã lưu thay đổi. (' . $sync['message'] . ')');
+```
+- Khi `config/app.json` đặt `game_bridge.auto_sync_data: false` (mặc định): Web chỉ đánh dấu `dirty` (có `flock(LOCK_EX)` chống xung đột) và tăng badge trên nút **Đồng bộ Game** (`/admin/sync`).
+- Khi Admin bấm **Đồng bộ Game** (`POST /admin/sync/push`), `AdminSyncController` tự động gọi `GameServerBridge` theo đúng thứ tự phụ thuộc và chỉ xóa cờ `dirty` cho module đồng bộ thành công.
+- *Lưu ý:* Với tác vụ **tiền tệ / tài khoản / bảo trì / broadcast khẩn**, không đưa vào `GameSyncQueue` mà gọi trực tiếp `GameServerBridge::callServer()` kèm `claimForOnlineSync()` + `idempotency_key`.

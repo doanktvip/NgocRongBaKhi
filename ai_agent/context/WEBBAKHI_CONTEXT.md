@@ -1,42 +1,32 @@
-# WEBBAKHI_CONTEXT.md — Tóm Tắt Kiến Trúc Web Portal & Admin (`WebBaKhi`)
+# WEBBAKHI_CONTEXT.md — Kiến Trúc Web Portal & Admin (`WebBaKhi`)
 
-* **Đường dẫn**: `ToolCaiGameV3/Source/WebBaKhi` (PHP 8.x MVC thuần, chạy Apache/XAMPP + MySQL).
-* **DocumentRoot local**: Trỏ thẳng vào `public/` → URL gốc là `http://localhost/...` (không có tiền tố `/WebBaKhi/public`).
-* **Entry point**: `public/index.php` (autoload PSR-4 `App\`, `.env`, security headers CSP/HSTS/COOP, `Router::dispatch`).
+- **Đường dẫn:** `ToolCaiGameV3/Source/WebBaKhi` (PHP 8.x MVC thuần, Apache/XAMPP + MySQL).
+- **DocumentRoot:** Trỏ thẳng vào `public/` (URL gốc `http://localhost/...`). Entry point: `public/index.php` (PSR-4 `App\` fallback + Composer, `.env`, CSP/HSTS/COOP, lazy `Session::start()`, `Router::dispatch()`).
+- **Multi-DB:** `nrobakhi_common` (35+ bảng game + `settings`, `posts`, `comments`, `post_likes`, `bank_transfers`, `hong_ngoc_packages`, `vnd_exchange_logs`, `admin_audit_logs`) và DB từng server (`nrobakhi_sv1` chỉ đọc qua `Database::serverConnection($serverId)` + `FileCache`).
 
-## 1. Cấu trúc lớp chính
-* `app/Core/`: `Router`, `Controller`, `Request` (`cookie`, `referer`, `host`, `header` có fallback `REDIRECT_HTTP_` & `getallheaders`), `Response` (`json`, `redirect`, `abort`, `file`, `notModified`, `empty`), `Database`, `Session`, `Csrf`, `RateLimiter`, `FileCache`, `Settings`, `Config`, `Validator`, `Paginator`, `Logger`, `ErrorHandler`, `View`.
-* `app/Middlewares/`: `AuthMiddleware`, `AdminMiddleware`, `GuestMiddleware`, `CsrfMiddleware` (miễn `/api/webhook`, `/api/sepay`), `MaintenanceMiddleware`, `RateLimitMiddleware`.
-* `app/Controllers/`:
-  * User: `HomeController`, `AuthController`, `PasswordResetController`, `AccountController`, `PinController`, `ForumController`, `RankingController`, `GiftcodeController`, `DownloadController`, `TopupController`, `SepayWebhookController`.
-  * Admin: `AdminDashboardController`, `AdminAccountController`, `AdminMapController`, `AdminBossController`, `AdminNpcController`, `ItemCrudController`, `ItemMediaController`, `ItemOptionController`, `FlagBagController`, `AdminShopController`, `AdminTaskController`, `AdminGiftcodeController`, `AdminTopupPackageController`, `AdminContentController`, `AdminServerController`, `AdminSettingsController`, `AdminTransferController`.
-* `app/Services/`: `AuthService` (`PBKDF2-HMAC-SHA256` tương thích Java 21), `TopupService` (VietQR + SePay `hash_equals`), `GameServerBridge` (HMAC sync live sang Java Server), `PinService`, `ResetTokenService`, `MailService`, `CaptchaService`, `HtmlSanitizer`, `ContentFilter`, `GameIconService`, `PlayerJsonParser`, `Admin/*`.
+## 1. Các tầng chính
+- `app/Core/`: `Router`, `Controller`, `Request` (`ip()` chỉ tin `TRUSTED_PROXIES`, mặc định `127.0.0.1,::1` khi `TRUST_PROXY=true`), `Response`, `Database`, `Session` (`releaseLockIfReadOnly()` cho GET công khai), `Csrf`, `RateLimiter`, `FileCache` (atomic + stale-while-revalidate + `cleanupExpired()`), `Settings`, `Config`, `Validator`, `Paginator`, `Logger` (theo ngày `app-YYYY-MM-DD.log`), `ErrorHandler`, `View`.
+- `app/Middlewares/`: `AuthMiddleware` (đồng bộ session mỗi 15s cho GET, luôn check DB cho POST), `AdminMiddleware` (bắt buộc `is_admin=1` + Admin PIN), `GuestMiddleware`, `CsrfMiddleware` (miễn `/api/webhook`, `/api/sepay`), `MaintenanceMiddleware`, `RateLimitMiddleware` (`adminWrite()` 45 req/60s cho `/admin`; `sensitive()` cho tác vụ tài khoản; miễn `/admin/items/*` preview & `/admin/maps/tileset/`).
+- `app/Controllers/`:
+  - **Public:** `HomeController` (kèm trạng thái server live), `AuthController` (`sanitizeRedirect()` chặn `//`, `\`, control chars), `PasswordResetController`, `AccountController`, `PinController`, `ForumController` (có `edit`/`update`, bắt buộc `requireAdminPinForForum()` khi dùng quyền Admin), `RankingController`, `GiftcodeController`, `GuideController` (tìm kiếm tách token + `relevance_score` + `AbortController` ở `guide.js`), `DownloadController` (đọc `settings.downloads_json`, fallback `config/app.json`), `TopupController`, `SepayWebhookController`, `SitemapController` (`/sitemap.xml` cache 600s).
+  - **Admin:** `AdminDashboardController` (biểu đồ canvas 7/30 ngày + live health), `AdminSyncController` (`/admin/sync` & `/admin/sync/push`), `AdminAuditController` (`/admin/audit-logs`), `AdminAccountController` (xem nhân vật đa server + `sendGift`), `AdminBossController`, `AdminNpcController`, `AdminMapController`, `AdminShopController`, `AdminTaskController`, `AdminRecipeController`, `AdminGuideController`, `AdminGiftcodeController`, `AdminTopupPackageController`, `AdminContentController`, `AdminServerController`, `AdminSettingsController`, `AdminTransferController`, `ItemCrudController`, `ItemOptionController`, `ItemMediaController`, `FlagBagController`.
+- `app/Services/`: `AuthService` (PBKDF2-HMAC-SHA256), `TopupService`, `GameServerBridge` (HMAC-SHA256 + circuit breaker 15s + phân biệt `uncertain` timeout), `ServerHealthService` (`/api/admin/health` cache 12s), `InlineIconSheet` (CSS base64 sprite chống scrape), `GuideService` + 6 Hydrator trong `app/Services/Guide/Hydrators/`, `HtmlSanitizer`, `ContentFilter`, `Admin/GameSyncQueue` (`flock` LOCK_EX), `Admin/AdminAuditService`.
 
-## 2. Hệ thống Nạp VNĐ & Quy đổi Hồng Ngọc (100% CSDL)
-* **Migration**: `database/migrations/2026_12_21_topup_and_packages.sql` (DB `nrobakhi_common`).
-* **Bảng `settings`**: thêm `topup_prefix`, `topup_min_amount`, `topup_promo_percent`, `vietqr_template` (chỉnh tại `/admin/settings`).
-* **Bảng `hong_ngoc_packages`**: bảng giá quy đổi trực tiếp VNĐ → Hồng Ngọc (chỉnh tại `/admin/packages`, cache key `topup:packages:active` TTL 300s).
-* **Bảng `vnd_exchange_logs`**: lịch sử quy đổi.
-* **Webhook SePay**: `POST /api/webhook/sepay` (`Authorization: Apikey <SEPAY_WEBHOOK_TOKEN>`).
-  * Offline (`server_login <= 0`): cộng `vnd` + `tongnap` trực tiếp trong transaction `FOR UPDATE`.
-  * Online (`server_login > 0`): lưu `bank_transfers` pending + gọi `GameServerBridge` `/api/admin/player/sync-account`.
-  * Chống trùng `transaction_id` (check `FOR UPDATE` + catch SQLSTATE `23000`).
+## 2. Luồng Tiền Tệ & Đồng Bộ Game (Bắt buộc giữ nguyên)
+- **Nạp SePay & Duyệt nạp online (Chống Double Credit):**
+  - Offline (`server_login <= 0`): cộng `vnd` + `tongnap` trong transaction `FOR UPDATE`.
+  - Online (`server_login > 0`): khóa nguyên tử `AdminTransferRepository::claimForOnlineSync()` (`status: 0 -> 2`) → gọi `/api/admin/player/sync-account` kèm `idempotency_key` (`transfer_<id>`) → thành công thì `markApprovedAfterOnlineVndSync()` (`2 -> 1`, cộng `tongnap` + `hong_ngoc`); lỗi kết nối chắc chắn chưa gửi tới Java mới `releaseOnlineSyncClaim()` (`2 -> 0`).
+- **Đồng bộ dữ liệu Game thủ công (`GameSyncQueue`):**
+  - `config/app.json` → `game_bridge.auto_sync_data: false`. 10 Controller dữ liệu game chỉ lưu DB + `GameSyncQueue::syncOrQueue()`. Admin bấm nút **Đồng bộ Game** (`/admin/sync`) sẽ đẩy đúng thứ tự: `item_options → items (bump_vs_item: true) → shops → giftcodes → recipes → tasks → events → notifies → bosses → npcs → mob_drops`.
+  - Tác vụ nạp tiền, ban/kick, kích hoạt, bảo trì, broadcast giữ đồng bộ tức thời.
 
-## 3. Ràng buộc kỹ thuật bắt buộc
-* 100% file `app/` và `tests/` có `declare(strict_types=1);` & chuẩn PSR-12.
-* Không dùng `SELECT *`, không truy cập superglobals ngoài `app/Core/`, không `catch` rỗng.
-* **CSP nghiêm ngặt**: `script-src` đã gỡ `'unsafe-inline'`. Cấm inline `<script>` thực thi & inline `onclick=`/`onchange=`/`onerror=`. Truyền dữ liệu PHP → JS qua `<script type="application/json">` (`JSON_HEX_TAG | JSON_HEX_AMP`) hoặc `data-*`.
-* File CSS admin tách gọn tại `public/assets/css/pages/`: `admin-base.css`, `admin-items.css`, `admin-giftcodes.css`, `admin-tasks.css`.
-
-## 4. Bộ lệnh kiểm chứng (Definition of Done)
+## 3. Ràng buộc & Lệnh kiểm chứng (DoD)
+- 100% file `app/` và `tests/` có `declare(strict_types=1);`, `@PSR12`, 0 `SELECT *`, 0 SQL trong Controller/Middleware, 0 inline `<script>` / `on*` trong `views/`.
+- Cron dọn dẹp: `php scripts/cleanup_cache.php` (đã có PSR-4 fallback + tự xóa `storage/logs/app-*.log` > 30 ngày).
+- **Kiểm chứng bắt buộc:**
 ```cmd
 cd /d ToolCaiGameV3\Source\WebBaKhi
 scripts\check_quality.bat
 composer test
 composer analyse
-```
-CS-Fixer (khi chạy trong môi trường hạn chế temp dir):
-```powershell
-$env:TEMP = "D:\NgocRongBaKhi\ToolCaiGameV3\Source\WebBaKhi\storage\cache"; $env:TMP = $env:TEMP
-php vendor\friendsofphp\php-cs-fixer\php-cs-fixer fix --dry-run --diff --sequential --using-cache=no
 ```
