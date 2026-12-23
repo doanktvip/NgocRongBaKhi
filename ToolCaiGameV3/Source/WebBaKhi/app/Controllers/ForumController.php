@@ -275,6 +275,124 @@ class ForumController extends Controller
         $this->redirect('/forum/' . $postId);
     }
 
+    public function edit(string $id): void
+    {
+        $postId = ctype_digit($id) ? (int) $id : 0;
+        $post = $postId > 0 ? PostRepository::findPublishedById($postId) : null;
+        if ($post === null) {
+            Flash::error('Bài viết không tồn tại hoặc đã bị ẩn.');
+            $this->redirect('/forum');
+            return;
+        }
+
+        $user = auth();
+        $isAdmin = $user !== null && (int) ($user['is_admin'] ?? 0) === 1;
+        $isOwner = $user !== null && (int) $user['id'] === (int) $post['account_id'];
+        if (!$isAdmin && !$isOwner) {
+            Flash::error('Bạn không có quyền chỉnh sửa bài viết này.');
+            $this->redirect('/forum/' . $postId);
+            return;
+        }
+
+        $adminPinVerified = true;
+        if ($isAdmin) {
+            $adminPinVerified = AuthService::isAdminPinVerified();
+        }
+
+        $rawContent = (string) $post['noidung'];
+        $editableContent = $isAdmin
+            ? HtmlSanitizer::clean($rawContent)
+            : html_entity_decode(
+                strip_tags((string) preg_replace('#<br\s*/?>#i', "\n", $rawContent)),
+                ENT_QUOTES | ENT_HTML5,
+                'UTF-8'
+            );
+
+        $this->view('forum/edit', [
+            'title'            => 'Chỉnh sửa bài viết - Diễn đàn',
+            'post'             => $post,
+            'editableContent'  => $editableContent,
+            'categories'       => PostRepository::CATEGORIES,
+            'user'             => $user,
+            'isAdmin'          => $isAdmin,
+            'adminPinVerified' => $adminPinVerified,
+            'contentMin'       => (int) Config::get('forum.content_min', 10),
+            'contentMax'       => (int) Config::get('forum.content_max', 5000),
+            'styles'           => ['css/pages/forum.css'],
+            'scripts'          => $isAdmin ? ['js/pages/forum-editor.js'] : [],
+        ]);
+    }
+
+    public function update(string $id): void
+    {
+        $postId = ctype_digit($id) ? (int) $id : 0;
+        $post = $postId > 0 ? PostRepository::findPublishedById($postId) : null;
+        if ($post === null) {
+            Flash::error('Bài viết không tồn tại hoặc đã bị ẩn.');
+            $this->redirect('/forum');
+            return;
+        }
+
+        $user = auth();
+        $isAdmin = $user !== null && (int) ($user['is_admin'] ?? 0) === 1;
+        $isOwner = $user !== null && (int) $user['id'] === (int) $post['account_id'];
+        if (!$isAdmin && !$isOwner) {
+            Flash::error('Bạn không có quyền chỉnh sửa bài viết này.');
+            $this->redirect('/forum/' . $postId);
+            return;
+        }
+
+        $title = trim((string) Request::post('tieude', ''));
+        $rawHtml = trim((string) Request::post('noidung', ''));
+        $category = (int) Request::post('theloai', (int) $post['theloai']);
+
+        if (!$isAdmin) {
+            $category = (int) $post['theloai'];
+        } elseif (!array_key_exists($category, PostRepository::CATEGORIES)) {
+            $category = (int) $post['theloai'];
+        }
+
+        $titleMin = (int) Config::get('forum.title_min', 5);
+        $titleMax = (int) Config::get('forum.title_max', 120);
+        $contentMin = (int) Config::get('forum.content_min', 10);
+        $contentMax = (int) Config::get('forum.content_max', 5000);
+
+        $titleLen = mb_strlen($title, 'UTF-8');
+        if ($titleLen < $titleMin || $titleLen > $titleMax) {
+            Flash::error("Tiêu đề phải từ {$titleMin} đến {$titleMax} ký tự.");
+            $this->redirect('/forum/' . $postId . '/edit');
+            return;
+        }
+
+        if (mb_strlen($rawHtml, 'UTF-8') > 30000) {
+            Flash::error('Dung lượng bài viết vượt quá giới hạn cho phép.');
+            $this->redirect('/forum/' . $postId . '/edit');
+            return;
+        }
+
+        $cleanHtml = $isAdmin
+            ? HtmlSanitizer::clean($rawHtml)
+            : nl2br(e($rawHtml), false);
+        $plainText = trim(html_entity_decode(strip_tags($cleanHtml), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $plainLen = mb_strlen($plainText, 'UTF-8');
+
+        if ($plainLen < $contentMin || $plainLen > $contentMax) {
+            Flash::error("Nội dung bài viết phải từ {$contentMin} đến {$contentMax} ký tự.");
+            $this->redirect('/forum/' . $postId . '/edit');
+            return;
+        }
+
+        if (ContentFilter::containsProfanity($title) || ContentFilter::containsProfanity($plainText)) {
+            Flash::error('Tiêu đề hoặc nội dung chứa từ ngữ vi phạm tiêu chuẩn cộng đồng.');
+            $this->redirect('/forum/' . $postId . '/edit');
+            return;
+        }
+
+        PostRepository::update($postId, $title, $cleanHtml, $category);
+        Flash::success('Đã cập nhật bài viết thành công.');
+        $this->redirect('/forum/' . $postId);
+    }
+
     public function uploadImage(): void
     {
         $user = auth();

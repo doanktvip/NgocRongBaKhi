@@ -1,4 +1,5 @@
-public enum TabType
+﻿public enum TabType
 {
-    Tab1
+    Tab1,
+    Tab2
 }

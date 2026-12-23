@@ -18,6 +18,45 @@
     color: var(--text-muted);
 }
 
+.home-servers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--sp-3);
+    margin-top: var(--sp-4);
+    padding-top: var(--sp-4);
+    border-top: 1px solid var(--border);
+}
+
+.home-server-pill {
+    padding: var(--sp-3);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--bg-soft, rgba(255, 255, 255, 0.02));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.home-server-pill__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+}
+
+.home-server-pill__name {
+    font-size: 0.95rem;
+    color: var(--text);
+}
+
+.home-server-pill__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+}
+
 .home-events {
     display: flex;
     flex-wrap: wrap;

@@ -19,6 +19,7 @@
 $currentPath = \App\Core\Request::path();
 $adminUser   = auth() ?? [];
 $pendingTransfersCount = \App\Repositories\Admin\AdminStatsRepository::countPendingTransfers();
+$pendingSyncCount      = \App\Services\Admin\GameSyncQueue::countPending();
 $isNavActive = static function (string $prefix) use ($currentPath): bool {
     if ($prefix === '/admin') {
         return $currentPath === '/admin';
@@ -29,9 +30,11 @@ $navGroups = [
     'system' => [
         'label' => 'Hệ thống',
         'title' => 'Hệ thống',
-        'badge' => 0,
+        'badge' => $pendingSyncCount,
         'items' => [
             ['path' => '/admin', 'label' => 'Tổng quan'],
+            ['path' => '/admin/sync', 'label' => 'Đồng bộ Game', 'badge' => $pendingSyncCount],
+            ['path' => '/admin/audit-logs', 'label' => 'Nhật ký quản trị'],
             ['path' => '/admin/accounts', 'label' => 'Tài khoản'],
             ['path' => '/admin/servers', 'label' => 'Máy chủ'],
             ['path' => '/admin/settings', 'label' => 'Cấu hình Web'],
@@ -152,6 +155,9 @@ foreach ($navGroups as $groupKey => $groupData) {
                 <h1 class="admin-topbar__title"><?= e($title ?? 'Quản trị') ?></h1>
             </div>
             <div class="admin-topbar__actions">
+                <a href="<?= url('/admin/sync') ?>" class="btn <?= $pendingSyncCount > 0 ? 'btn--primary' : 'btn--ghost' ?> btn--sm">
+                    Đồng bộ Game<?php if ($pendingSyncCount > 0): ?> <span class="badge badge--orange tabular"><?= $pendingSyncCount ?></span><?php endif; ?>
+                </a>
                 <?php if ((int) \App\Core\Settings::get('status', 1) === 0): ?>
                     <a href="<?= url('/admin/settings') ?>" class="badge badge--orange admin-topbar__badge">Web đang Bảo trì</a>
                 <?php endif; ?>

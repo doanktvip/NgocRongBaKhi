@@ -13,6 +13,8 @@ use App\Repositories\Admin\AdminItemRepository;
 use App\Repositories\Admin\AdminMapDropRepository;
 use App\Repositories\Admin\AdminMapRepository;
 use App\Repositories\Admin\AdminNpcRepository;
+use App\Services\Admin\AdminAuditService;
+use App\Services\Admin\GameSyncQueue;
 use App\Services\Admin\MapInputParser;
 use App\Services\Admin\MapTileService;
 
@@ -85,7 +87,10 @@ class AdminMapController extends Controller
             $parsed['map_mobs'] ?? null,
             $parsed['map_waypoints'] ?? null
         );
-        Flash::set('success', "Đã tạo map #{$id}.");
+        $adminUser = (string) (auth()['username'] ?? '');
+        GameSyncQueue::syncOrQueue('npcs', $adminUser, [], ['map_id' => $id]);
+        $sync = GameSyncQueue::syncOrQueue('mob_drops', $adminUser, [], ['map_id' => $id]);
+        Flash::set('success', "Đã tạo map #{$id}. (" . $sync['message'] . ')');
         $this->redirect('/admin/maps/' . $id . '/edit');
     }
 
@@ -128,7 +133,10 @@ class AdminMapController extends Controller
             $parsed['map_mobs'] ?? null,
             $parsed['map_waypoints'] ?? null
         );
-        Flash::set('success', "Đã cập nhật map #{$mapId}.");
+        $adminUser = (string) (auth()['username'] ?? '');
+        GameSyncQueue::syncOrQueue('npcs', $adminUser, [], ['map_id' => $mapId]);
+        $sync = GameSyncQueue::syncOrQueue('mob_drops', $adminUser, [], ['map_id' => $mapId]);
+        Flash::set('success', "Đã cập nhật map #{$mapId}. (" . $sync['message'] . ')');
         $tab = (string) Request::post('active_tab', 'info');
         $this->redirect('/admin/maps/' . $mapId . '/edit?tab=' . urlencode($tab));
     }
@@ -137,7 +145,11 @@ class AdminMapController extends Controller
     {
         $mapId = (int) $id;
         if (AdminMapRepository::delete($mapId)) {
-            Flash::set('success', "Đã xóa map #{$mapId}.");
+            $adminUser = (string) (auth()['username'] ?? '');
+            AdminAuditService::record('map.delete', 'map', $mapId);
+            GameSyncQueue::syncOrQueue('npcs', $adminUser, [], ['map_id' => $mapId]);
+            $sync = GameSyncQueue::syncOrQueue('mob_drops', $adminUser, [], ['map_id' => $mapId]);
+            Flash::set('success', "Đã xóa map #{$mapId}. (" . $sync['message'] . ')');
         } else {
             Flash::set('error', "Không thể xóa map #{$mapId}.");
         }
@@ -159,7 +171,8 @@ class AdminMapController extends Controller
             return;
         }
         AdminMapDropRepository::create($parsed['data']);
-        Flash::set('success', 'Đã thêm vật phẩm rớt của quái.');
+        $sync = GameSyncQueue::syncOrQueue('mob_drops', (string) (auth()['username'] ?? ''), [], ['map_id' => $mid]);
+        Flash::set('success', 'Đã thêm vật phẩm rớt của quái. (' . $sync['message'] . ')');
         $this->redirect('/admin/maps/' . $mid . '/edit?tab=drops');
     }
 
@@ -186,7 +199,8 @@ class AdminMapController extends Controller
             return;
         }
         AdminMapDropRepository::update($did, $parsed['data']);
-        Flash::set('success', 'Đã cập nhật dòng drop.');
+        $sync = GameSyncQueue::syncOrQueue('mob_drops', (string) (auth()['username'] ?? ''), [], ['map_id' => $targetMapId]);
+        Flash::set('success', 'Đã cập nhật dòng drop. (' . $sync['message'] . ')');
         $this->redirect('/admin/maps/' . $returnMapId . '/edit?tab=drops');
     }
 
@@ -201,7 +215,8 @@ class AdminMapController extends Controller
             return;
         }
         AdminMapDropRepository::toggleActive($did);
-        Flash::set('success', 'Đã đổi trạng thái dòng drop.');
+        $sync = GameSyncQueue::syncOrQueue('mob_drops', (string) (auth()['username'] ?? ''), [], ['map_id' => (int) $row['map_id']]);
+        Flash::set('success', 'Đã đổi trạng thái dòng drop. (' . $sync['message'] . ')');
         $this->redirect('/admin/maps/' . $returnMapId . '/edit?tab=drops');
     }
 
@@ -216,7 +231,9 @@ class AdminMapController extends Controller
             return;
         }
         AdminMapDropRepository::delete($did);
-        Flash::set('success', 'Đã xóa dòng drop.');
+        AdminAuditService::record('map.delete', 'mob_drop', $did, ['map_id' => (int) $row['map_id']]);
+        $sync = GameSyncQueue::syncOrQueue('mob_drops', (string) (auth()['username'] ?? ''), [], ['map_id' => (int) $row['map_id']]);
+        Flash::set('success', 'Đã xóa dòng drop. (' . $sync['message'] . ')');
         $this->redirect('/admin/maps/' . $returnMapId . '/edit?tab=drops');
     }
 

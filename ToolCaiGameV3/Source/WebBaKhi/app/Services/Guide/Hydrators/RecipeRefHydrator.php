@@ -1,0 +1,279 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Guide\Hydrators;
+
+use App\Services\GuideService;
+use PDO;
+
+class RecipeRefHydrator implements SectionHydratorInterface
+{
+    /** @var array<string, array<string, mixed>> */
+    private array $recipesByCode = [];
+
+    public function supports(string $type): bool
+    {
+        return $type === 'recipe_ref';
+    }
+
+    public function collect(array $section, GuideHydrationContext $ctx): void
+    {
+        if (!empty($section['recipe_code'])) {
+            $ctx->recipeCodes[] = (string) $section['recipe_code'];
+        }
+    }
+
+    public function preload(PDO $pdo, GuideHydrationContext $ctx): void
+    {
+        $codes = array_values(array_unique($ctx->recipeCodes));
+        if ($codes === []) {
+            return;
+        }
+
+        $ph = implode(',', array_fill(0, count($codes), '?'));
+        $stmt = $pdo->prepare(
+            "SELECT id, code, group_code, recipe_type, name, description,
+                    npc_ids_json, map_ids_json, planet_filter, requirements_json, is_active
+             FROM combine_recipes
+             WHERE code IN ({$ph}) AND is_active = 1"
+        );
+        $stmt->execute($codes);
+
+        $recipeIds = [];
+        $recipesById = [];
+        foreach ($stmt->fetchAll() ?: [] as $row) {
+            $rid = (int) $row['id'];
+            $recipeIds[] = $rid;
+            $rowNpcIds = GuideService::decodeIntList((string) ($row['npc_ids_json'] ?? '[]'));
+            $rowMapIds = GuideService::decodeIntList((string) ($row['map_ids_json'] ?? '[]'));
+            foreach ($rowNpcIds as $nid) {
+                $ctx->addNpcId($nid);
+            }
+            foreach ($rowMapIds as $mid) {
+                $ctx->addMapId($mid);
+            }
+
+            $row['npc_ids'] = $rowNpcIds;
+            $row['map_ids'] = $rowMapIds;
+            $req = json_decode((string) ($row['requirements_json'] ?? 'null'), true);
+            $row['requirements'] = is_array($req) ? $req : null;
+            if (is_array($row['requirements'])) {
+                foreach (GuideService::extractRequirementItemIds($row['requirements']) as $reqItemId) {
+                    $ctx->addItemId($reqItemId);
+                }
+            }
+            $row['tiers'] = [];
+            $recipesById[$rid] = $row;
+        }
+
+        if ($recipeIds !== []) {
+            $tph = implode(',', array_fill(0, count($recipeIds), '?'));
+            $tStmt = $pdo->prepare(
+                "SELECT id, recipe_id, tier, label, gold_cost, gem_cost, ruby_cost, success_rate,
+                        materials_json, results_json, fail_penalty_json, extra_json
+                 FROM combine_recipe_tiers
+                 WHERE recipe_id IN ({$tph})
+                 ORDER BY recipe_id ASC, tier ASC"
+            );
+            $tStmt->execute($recipeIds);
+
+            foreach ($tStmt->fetchAll() ?: [] as $tr) {
+                $rid = (int) $tr['recipe_id'];
+                if (!isset($recipesById[$rid])) {
+                    continue;
+                }
+
+                $mats = json_decode((string) ($tr['materials_json'] ?? '[]'), true);
+                $mats = is_array($mats) ? $mats : [];
+                foreach ($mats as $m) {
+                    if (is_array($m) && isset($m['item_id'])) {
+                        $ctx->addItemId((int) $m['item_id']);
+                    }
+                }
+
+                $results = json_decode((string) ($tr['results_json'] ?? '[]'), true);
+                $results = is_array($results) ? $results : [];
+                foreach ($results as $res) {
+                    if (!is_array($res)) {
+                        continue;
+                    }
+                    if (isset($res['item_id'])) {
+                        $ctx->addItemId((int) $res['item_id']);
+                    }
+                    if (isset($res['source_item_id'])) {
+                        $ctx->addItemId((int) $res['source_item_id']);
+                    }
+                    if (is_array($res['options'] ?? null)) {
+                        foreach ($res['options'] as $op) {
+                            if (is_array($op) && isset($op['id'])) {
+                                $ctx->addOptionId((int) $op['id']);
+                            }
+                        }
+                    }
+                    if (is_array($res['random_options']['pool'] ?? null)) {
+                        foreach ($res['random_options']['pool'] as $op) {
+                            if (is_array($op) && isset($op['id'])) {
+                                $ctx->addOptionId((int) $op['id']);
+                            }
+                        }
+                    }
+                }
+
+                $failPenalty = json_decode((string) ($tr['fail_penalty_json'] ?? 'null'), true);
+                $extra = json_decode((string) ($tr['extra_json'] ?? 'null'), true);
+                if (is_array($extra) && isset($extra['protect_stone_id'])) {
+                    $ctx->addItemId((int) $extra['protect_stone_id']);
+                }
+
+                $tr['materials']    = $mats;
+                $tr['results']      = $results;
+                $tr['fail_penalty'] = is_array($failPenalty) ? $failPenalty : null;
+                $tr['extra']        = is_array($extra) ? $extra : null;
+                $recipesById[$rid]['tiers'][] = $tr;
+            }
+        }
+
+        foreach ($recipesById as $recipe) {
+            $this->recipesByCode[(string) $recipe['code']] = $recipe;
+        }
+    }
+
+    public function hydrate(array $section, GuideHydrationContext $ctx): array
+    {
+        $code = (string) ($section['recipe_code'] ?? '');
+        $recipe = $this->recipesByCode[$code] ?? null;
+
+        if ($recipe !== null) {
+            $npcNames = [];
+            foreach ($recipe['npc_ids'] as $nid) {
+                $npcNames[] = $ctx->npcsMap[$nid] ?? ('NPC #' . $nid);
+            }
+            $mapNames = [];
+            foreach ($recipe['map_ids'] as $mid) {
+                $mapNames[] = $ctx->mapsMap[$mid] ?? ('Map #' . $mid);
+            }
+            $recipe['npc_names'] = $npcNames;
+            $recipe['map_names'] = $mapNames;
+
+            $recipeMetaIds = is_array($recipe['requirements'] ?? null)
+                ? GuideService::extractRequirementItemIds($recipe['requirements'])
+                : [];
+
+            foreach ($recipe['tiers'] as &$tier) {
+                $tier = $this->hydrateTier($tier, $ctx, $recipeMetaIds);
+            }
+            unset($tier);
+
+            $itemsMeta = [];
+            foreach (array_unique($recipeMetaIds) as $metaId) {
+                if ($metaId >= 0 && isset($ctx->itemsMap[$metaId])) {
+                    $itemsMeta[$metaId] = [
+                        'id'      => $metaId,
+                        'name'    => $ctx->itemsMap[$metaId]['name'],
+                        'icon_id' => $ctx->itemsMap[$metaId]['icon_id'],
+                    ];
+                }
+            }
+            $recipe['items_meta'] = $itemsMeta;
+        }
+
+        $section['recipe'] = $recipe;
+        return $section;
+    }
+
+    /**
+     * @param array<string, mixed> $tier
+     * @param array<int, int> $recipeMetaIds
+     * @return array<string, mixed>
+     */
+    private function hydrateTier(array $tier, GuideHydrationContext $ctx, array &$recipeMetaIds): array
+    {
+        if (is_array($tier['extra'] ?? null) && isset($tier['extra']['protect_stone_id'])) {
+            $recipeMetaIds[] = (int) $tier['extra']['protect_stone_id'];
+        }
+
+        foreach ($tier['materials'] as &$mat) {
+            if (!empty($mat['group']) || !empty($mat['tag'])) {
+                $mat['item_name'] = (string) ($mat['label'] ?? $mat['group'] ?? $mat['tag']);
+                $mat['icon_id']   = 0;
+                continue;
+            }
+            $iid = (int) ($mat['item_id'] ?? -1);
+            $recipeMetaIds[] = $iid;
+            $mat['item_name'] = $ctx->itemsMap[$iid]['name'] ?? ('Item #' . $iid);
+            $mat['icon_id']   = $ctx->itemsMap[$iid]['icon_id'] ?? 0;
+        }
+        unset($mat);
+
+        foreach ($tier['results'] as &$res) {
+            $iid = (int) ($res['item_id'] ?? -1);
+            $recipeMetaIds[] = $iid;
+            $res['item_name'] = !empty($res['label'])
+                ? (string) $res['label']
+                : ($ctx->itemsMap[$iid]['name'] ?? ('Item #' . $iid));
+            $res['icon_id'] = $ctx->itemsMap[$iid]['icon_id'] ?? 0;
+
+            if (isset($res['source_item_id']) && (int) $res['source_item_id'] >= 0) {
+                $srcId = (int) $res['source_item_id'];
+                $recipeMetaIds[] = $srcId;
+                $res['source_item'] = [
+                    'item_id' => $srcId,
+                    'name'    => $ctx->itemsMap[$srcId]['name'] ?? ('Item #' . $srcId),
+                    'icon_id' => $ctx->itemsMap[$srcId]['icon_id'] ?? 0,
+                    'qty'     => max(1, (int) ($res['source_qty'] ?? 1)),
+                ];
+            }
+
+            $fixedList = [];
+            if (is_array($res['options'] ?? null)) {
+                foreach ($res['options'] as $op) {
+                    if (!is_array($op) || !isset($op['id'])) {
+                        continue;
+                    }
+                    $oid = (int) $op['id'];
+                    $tpl = $ctx->optionsMap[$oid] ?? ('Option #' . $oid);
+                    $fixedList[] = [
+                        'id'        => $oid,
+                        'mode'      => (string) ($op['mode'] ?? 'fixed'),
+                        'formatted' => GuideService::formatOptionLabel($tpl, $op),
+                    ];
+                }
+            }
+            $res['fixed_options'] = $fixedList;
+
+            $randList = [];
+            $rollCount = 1;
+            if (is_array($res['random_options'] ?? null)) {
+                $rollCount = max(1, (int) ($res['random_options']['roll_count'] ?? 1));
+                if (is_array($res['random_options']['pool'] ?? null)) {
+                    foreach ($res['random_options']['pool'] as $op) {
+                        if (!is_array($op) || !isset($op['id'])) {
+                            continue;
+                        }
+                        $oid = (int) $op['id'];
+                        $tpl = $ctx->optionsMap[$oid] ?? ('Option #' . $oid);
+                        $min = (int) ($op['min'] ?? 0);
+                        $max = max($min, (int) ($op['max'] ?? $min));
+                        $randList[] = [
+                            'id'        => $oid,
+                            'min'       => $min,
+                            'max'       => $max,
+                            'weight'    => max(1, (int) ($op['weight'] ?? 1)),
+                            'formatted' => GuideService::formatOptionLabel($tpl, [
+                                'mode' => 'fixed_range',
+                                'min'  => $min,
+                                'max'  => $max,
+                            ]),
+                        ];
+                    }
+                }
+            }
+            $res['random_roll_count'] = $rollCount;
+            $res['random_pool']       = $randList;
+        }
+        unset($res);
+
+        return $tier;
+    }
+}

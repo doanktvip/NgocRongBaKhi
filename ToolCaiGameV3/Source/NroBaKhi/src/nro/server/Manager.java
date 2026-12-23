@@ -100,7 +100,7 @@ public final class Manager {
     public static final Map<String, Byte> IMAGES_BY_NAME = SkillAndClassRepository.IMAGES_BY_NAME;
     public static volatile List<ItemTemplate> ITEM_TEMPLATES = ItemRepository.ITEM_TEMPLATES;
     public static final List<MobTemplate> MOB_TEMPLATES = MapRepository.MOB_TEMPLATES;
-    public static final List<NpcTemplate> NPC_TEMPLATES = MapRepository.NPC_TEMPLATES;
+    public static volatile List<NpcTemplate> NPC_TEMPLATES = MapRepository.NPC_TEMPLATES;
     public static final List<TaskMain> TASKS = TaskRepository.TASKS;
     public static final List<SideTaskTemplate> SIDE_TASKS_TEMPLATE = TaskRepository.SIDE_TASKS_TEMPLATE;
     public static final List<ClanTaskTemplate> CLAN_TASKS_TEMPLATE = TaskRepository.CLAN_TASKS_TEMPLATE;

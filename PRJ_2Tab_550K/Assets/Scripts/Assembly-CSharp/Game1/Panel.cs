@@ -11511,10 +11511,13 @@ else
                         SoundMn.gI().soundToolOption();
                         break;
                     case 3:
-                        SoundMn.gI().CaseAnalog();
+                        SoundMn.gI().CaseSizeScr();
                         break;
                     case 4:
-                        SoundMn.gI().changeZoomOption();
+                        SoundMn.gI().CaseAnalog();
+                        break;
+                    case 5:
+                        SoundMn.gI().CaseAnalog();
                         break;
                 }
             }

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Net.NetworkInformation;
 using System.Threading;
 using UnityEngine;
@@ -19,26 +18,6 @@ namespace Game1
             DontDestroyOnLoad(gameObject);
         }
         public static Main main;
-
-        private enum QueuedInputKind
-        {
-            PointerDown,
-            PointerDrag,
-            PointerUp,
-            KeyDown,
-            KeyUp
-        }
-
-        private struct QueuedInput
-        {
-            public QueuedInputKind Kind;
-            public int KeyCode;
-            public Action Callback;
-        }
-
-        private readonly Queue<QueuedInput> _inputQueue = new Queue<QueuedInput>();
-
-        private readonly HashSet<KeyCode> _heldKeys = new HashSet<KeyCode>();
 
 		public static mGraphics g;
 
@@ -192,18 +171,11 @@ namespace Game1
 				timefps = mSystem.currentTimeMillis();
 			}
 			fps++;
-			checkKeyInput();
+			checkInput();
 			Session_ME.update();
 			Session_ME2.update();
 			if (Management.tab == TabType.Tab1 && Event.current.type.Equals(EventType.Repaint) && paintCount <= updateCount)
 			{
-				Matrix4x4 oldMatrix = GUI.matrix;
-				if (ScaleGUI.scaleScreen && ScaleGUI.WIDTH > 0f && ScaleGUI.HEIGHT > 0f)
-				{
-					float sx = (float)Screen.width / ScaleGUI.WIDTH;
-					float sy = (float)Screen.height / ScaleGUI.HEIGHT;
-					GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(sx, sy, 1f));
-				}
 				if (GameMidlet.gameCanvas != null)
 				{
 					GameMidlet.gameCanvas.paint(g);
@@ -213,8 +185,6 @@ namespace Game1
 				{
 					g.reset();
 				}
-				GameMidlet.gameCanvas?.g?.reset();
-				GUI.matrix = oldMatrix;
 			}
 		}
 
@@ -222,10 +192,6 @@ namespace Game1
 		{
 			if (!isRun)
 			{
-				Screen.autorotateToPortrait = false;
-				Screen.autorotateToPortraitUpsideDown = false;
-				Screen.autorotateToLandscapeLeft = true;
-				Screen.autorotateToLandscapeRight = true;
 				Screen.orientation = ScreenOrientation.AutoRotation;
 				Application.runInBackground = true;
 				base.useGUILayout = false;
@@ -308,7 +274,7 @@ namespace Game1
 
 		public void doClearRMS()
 		{
-			if (Rms.loadRMSInt("lastZoomlevel") != mGraphics.zoomLevel)
+			if (isPC && Rms.loadRMSInt("lastZoomlevel") != mGraphics.zoomLevel)
 			{
 				Rms.saveRMSInt("lastZoomlevel", mGraphics.zoomLevel);
 				Rms.saveRMSInt("levelScreenKN", level);
@@ -345,34 +311,6 @@ namespace Game1
 				setsizeChange();
 				updateCount++;
 				ipKeyboard.update();
-				bool hasPointerDown = false;
-				HashSet<int> keysDownThisTick = null;
-				while (_inputQueue.Count > 0)
-				{
-					QueuedInput next = _inputQueue.Peek();
-					if (next.Kind == QueuedInputKind.PointerUp && hasPointerDown)
-					{
-						break;
-					}
-					if (next.Kind == QueuedInputKind.KeyUp && keysDownThisTick != null && keysDownThisTick.Contains(next.KeyCode))
-					{
-						break;
-					}
-					_inputQueue.Dequeue();
-					if (next.Kind == QueuedInputKind.PointerDown)
-					{
-						hasPointerDown = true;
-					}
-					else if (next.Kind == QueuedInputKind.KeyDown)
-					{
-						if (keysDownThisTick == null)
-						{
-							keysDownThisTick = new HashSet<int>();
-						}
-						keysDownThisTick.Add(next.KeyCode);
-					}
-					next.Callback?.Invoke();
-				}
 				if (GameMidlet.gameCanvas != null)
 				{
 					GameMidlet.gameCanvas.update();
@@ -391,129 +329,66 @@ namespace Game1
 			}
 		}
 
-        private void Update()
-        {
-            if (count >= 10 && Management.tab == TabType.Tab1)
-            {
-                checkInput();
-            }
-        }
-
         internal void checkInput()
         {
             if (Management.tab != TabType.Tab1) return;
-            float scaleX = (ScaleGUI.scaleScreen && Screen.width > 0) ? (ScaleGUI.WIDTH / (float)Screen.width) : 1f;
-            float scaleY = (ScaleGUI.scaleScreen && Screen.height > 0) ? (ScaleGUI.HEIGHT / (float)Screen.height) : 1f;
             if (Input.GetMouseButtonDown(0))
 			{
 				Vector3 mousePosition = Input.mousePosition;
-				float mx = mousePosition.x * scaleX / (float)mGraphics.zoomLevel;
-				float my = ((float)Screen.height - mousePosition.y) * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
-				int px = (int)mx;
-				int py = (int)my;
-				_inputQueue.Enqueue(new QueuedInput
-				{
-					Kind = QueuedInputKind.PointerDown,
-					Callback = () => GameMidlet.gameCanvas?.pointerPressed(px, py)
-				});
-				lastMousePos.x = mx;
-				lastMousePos.y = mousePosition.y * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
+				GameMidlet.gameCanvas.pointerPressed((int)(mousePosition.x / (float)mGraphics.zoomLevel), (int)(((float)Screen.height - mousePosition.y) / (float)mGraphics.zoomLevel) + mGraphics.addYWhenOpenKeyBoard);
+				lastMousePos.x = mousePosition.x / (float)mGraphics.zoomLevel;
+				lastMousePos.y = mousePosition.y / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
 			}
-			else if (Input.GetMouseButton(0))
+			if (Input.GetMouseButton(0))
 			{
 				Vector3 mousePosition2 = Input.mousePosition;
-				float mx = mousePosition2.x * scaleX / (float)mGraphics.zoomLevel;
-				float my = ((float)Screen.height - mousePosition2.y) * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
-				int px = (int)mx;
-				int py = (int)my;
-				_inputQueue.Enqueue(new QueuedInput
-				{
-					Kind = QueuedInputKind.PointerDrag,
-					Callback = () => GameMidlet.gameCanvas?.pointerDragged(px, py)
-				});
-				lastMousePos.x = mx;
-				lastMousePos.y = mousePosition2.y * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
+				GameMidlet.gameCanvas.pointerDragged((int)(mousePosition2.x / (float)mGraphics.zoomLevel), (int)(((float)Screen.height - mousePosition2.y) / (float)mGraphics.zoomLevel) + mGraphics.addYWhenOpenKeyBoard);
+				lastMousePos.x = mousePosition2.x / (float)mGraphics.zoomLevel;
+				lastMousePos.y = mousePosition2.y / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
 			}
 			if (Input.GetMouseButtonUp(0))
 			{
 				Vector3 mousePosition3 = Input.mousePosition;
-				float mx = mousePosition3.x * scaleX / (float)mGraphics.zoomLevel;
-				float my = ((float)Screen.height - mousePosition3.y) * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
-				int px = (int)mx;
-				int py = (int)my;
-				lastMousePos.x = mx;
-				lastMousePos.y = mousePosition3.y * scaleY / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
-				_inputQueue.Enqueue(new QueuedInput
+				lastMousePos.x = mousePosition3.x / (float)mGraphics.zoomLevel;
+				lastMousePos.y = mousePosition3.y / (float)mGraphics.zoomLevel + (float)mGraphics.addYWhenOpenKeyBoard;
+				GameMidlet.gameCanvas.pointerReleased((int)(mousePosition3.x / (float)mGraphics.zoomLevel), (int)(((float)Screen.height - mousePosition3.y) / (float)mGraphics.zoomLevel) + mGraphics.addYWhenOpenKeyBoard);
+			}
+			if (Input.anyKeyDown && Event.current.type == EventType.KeyDown)
+			{
+				int num = MyKeyMap.map(Event.current.keyCode);
+				if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
 				{
-					Kind = QueuedInputKind.PointerUp,
-					Callback = () => GameMidlet.gameCanvas?.pointerReleased(px, py)
-				});
+					switch (Event.current.keyCode)
+					{
+					case KeyCode.Alpha2:
+						num = 64;
+						break;
+					case KeyCode.Minus:
+						num = 95;
+						break;
+					}
+				}
+				if (num != 0)
+				{
+					GameMidlet.gameCanvas.keyPressedz(num);
+				}
+			}
+			if (Event.current.type == EventType.KeyUp)
+			{
+				int num2 = MyKeyMap.map(Event.current.keyCode);
+				if (num2 != 0)
+				{
+					GameMidlet.gameCanvas.keyReleasedz(num2);
+				}
 			}
 			if (isPC)
 			{
 				GameMidlet.gameCanvas.scrollMouse((int)(Input.GetAxis("Mouse ScrollWheel") * 10f));
-				float num3 = Input.mousePosition.x * scaleX;
-				float y = ((float)Screen.height - Input.mousePosition.y) * scaleY;
-				int x = (int)(num3 / (float)mGraphics.zoomLevel);
-				int y2 = (int)(y / (float)mGraphics.zoomLevel);
+				int num3 = (int)Input.mousePosition.x;
+				float y = Input.mousePosition.y;
+				int x = num3 / mGraphics.zoomLevel;
+				int y2 = (Screen.height - (int)y) / mGraphics.zoomLevel;
 				GameMidlet.gameCanvas.pointerMouse(x, y2);
-			}
-		}
-
-		private void checkKeyInput()
-		{
-			if (Management.tab != TabType.Tab1) return;
-			if (Event.current.type == EventType.KeyDown && Event.current.keyCode != KeyCode.None)
-			{
-				if (_heldKeys.Add(Event.current.keyCode))
-				{
-					int num = MyKeyMap.map(Event.current.keyCode);
-					if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
-					{
-						switch (Event.current.keyCode)
-						{
-						case KeyCode.Alpha2:
-							num = 64;
-							break;
-						case KeyCode.Minus:
-							num = 95;
-							break;
-						}
-					}
-					if (num != 0)
-					{
-						_inputQueue.Enqueue(new QueuedInput
-						{
-							Kind = QueuedInputKind.KeyDown,
-							KeyCode = num,
-							Callback = () => GameMidlet.gameCanvas?.keyPressedz(num)
-						});
-					}
-				}
-			}
-			if (Event.current.type == EventType.KeyUp && Event.current.keyCode != KeyCode.None)
-			{
-				_heldKeys.Remove(Event.current.keyCode);
-				int num2 = MyKeyMap.map(Event.current.keyCode);
-				if (num2 != 0)
-				{
-					_inputQueue.Enqueue(new QueuedInput
-					{
-						Kind = QueuedInputKind.KeyUp,
-						KeyCode = num2,
-						Callback = () => GameMidlet.gameCanvas?.keyReleasedz(num2)
-					});
-				}
-			}
-		}
-
-		private void OnApplicationFocus(bool hasFocus)
-		{
-			if (!hasFocus)
-			{
-				_heldKeys.Clear();
-				_inputQueue.Clear();
-				GameCanvas.clearKeyHold();
 			}
 		}
 
@@ -555,9 +430,6 @@ namespace Game1
 
 		public static void exit()
 		{
-#if UNITY_EDITOR
-			UnityEditor.EditorApplication.isPlaying = false;
-#endif
 			if (isPC)
 			{
 				main.OnApplicationQuit();

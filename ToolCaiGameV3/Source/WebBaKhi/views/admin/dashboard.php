@@ -1,11 +1,21 @@
+<?php
+$serversHealth = is_array($serversHealth ?? null) ? $serversHealth : [];
+$serverSummary = is_array($serverSummary ?? null) ? $serverSummary : ['total_servers' => 0, 'online_servers' => 0, 'total_online_players' => 0, 'any_maintenance' => false];
+$hasLiveHealth = (int) ($serverSummary['online_servers'] ?? 0) > 0;
+$liveOnlineCount = $hasLiveHealth
+    ? (int) ($serverSummary['total_online_players'] ?? 0)
+    : (int) ($stats['online_accounts'] ?? 0);
+$chartPayload = is_array($chartPayload ?? null) ? $chartPayload : [];
+?>
+
 <div class="admin-stats">
     <div class="admin-stat">
         <div class="admin-stat__label">Tổng tài khoản</div>
         <div class="admin-stat__value tabular"><?= number_format((int) $stats['total_accounts'], 0, ',', '.') ?></div>
     </div>
     <div class="admin-stat">
-        <div class="admin-stat__label">Đang Online</div>
-        <div class="admin-stat__value tabular" style="color: #4ade80;"><?= number_format((int) $stats['online_accounts'], 0, ',', '.') ?></div>
+        <div class="admin-stat__label"><?= $hasLiveHealth ? 'Đang Online (Live)' : 'Đang Online (DB)' ?></div>
+        <div class="admin-stat__value tabular" style="color: #4ade80;"><?= number_format($liveOnlineCount, 0, ',', '.') ?></div>
     </div>
     <div class="admin-stat">
         <div class="admin-stat__label">Bị khóa (Ban)</div>
@@ -19,6 +29,92 @@
         <div class="admin-stat__label">Chờ duyệt</div>
         <div class="admin-stat__value tabular" style="color: #fb923c;"><?= number_format((int) ($stats['pending_transfers'] ?? 0), 0, ',', '.') ?></div>
     </a>
+</div>
+
+<?php if (!empty($serversHealth)): ?>
+<div class="card u-mb-md">
+    <div class="u-flex-wrap u-justify-between u-items-center u-gap-sm u-mb-sm">
+        <h2 class="card__title" style="margin: 0;">Trạng thái Máy chủ Realtime</h2>
+        <span class="badge <?= $hasLiveHealth ? 'badge--green' : 'badge--red' ?> tabular">
+            <?= (int) ($serverSummary['online_servers'] ?? 0) ?> / <?= (int) ($serverSummary['total_servers'] ?? 0) ?> máy chủ online
+        </span>
+    </div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Máy chủ</th>
+                    <th>Trạng thái</th>
+                    <th>Người chơi</th>
+                    <th>Tỉ lệ EXP</th>
+                    <th>Bảo trì</th>
+                    <th>vs_item</th>
+                    <th>Kiểm tra lúc</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($serversHealth as $sv):
+                    $isOnline = !empty($sv['online']);
+                    $isMaint = !empty($sv['maintenance_running']);
+                ?>
+                    <tr>
+                        <td><strong>#<?= (int) $sv['id'] ?> — <?= e((string) $sv['name']) ?></strong></td>
+                        <td>
+                            <span class="badge <?= $isOnline ? 'badge--green' : 'badge--red' ?>">
+                                <?= $isOnline ? 'Online' : 'Offline' ?>
+                            </span>
+                        </td>
+                        <td class="tabular">
+                            <strong><?= number_format((int) $sv['online_players'], 0, ',', '.') ?></strong>
+                            / <?= number_format((int) $sv['max_player'], 0, ',', '.') ?>
+                        </td>
+                        <td class="tabular">x<?= (int) $sv['rate_exp_server'] ?></td>
+                        <td>
+                            <span class="badge <?= $isMaint ? 'badge--orange' : 'badge--green' ?>">
+                                <?= $isMaint ? 'Đang bảo trì' : 'Bình thường' ?>
+                            </span>
+                        </td>
+                        <td class="tabular"><?= $isOnline ? (int) $sv['vs_item'] : '—' ?></td>
+                        <td class="tabular u-text-xs u-muted">
+                            <?= e((string) ($sv['checked_at'] ?? '')) ?>
+                            <?php if (!$isOnline && !empty($sv['message'])): ?>
+                                <div class="u-text-xs" style="color: #f87171;"><?= e((string) $sv['message']) ?></div>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+<?php endif; ?>
+
+<div class="card u-mb-md">
+    <div class="u-flex-wrap u-justify-between u-items-center u-gap-sm u-mb-md">
+        <div>
+            <h2 class="card__title" style="margin: 0 0 4px;">Biểu đồ Doanh thu nạp và Đăng ký mới</h2>
+            <div class="u-flex-wrap u-gap-md u-text-sm u-muted tabular">
+                <span>Doanh thu: <strong id="chart-total-revenue" style="color: var(--gold);">—</strong> (<span id="chart-total-transfers">—</span>)</span>
+                <span>Đăng ký mới: <strong id="chart-total-registrations" style="color: #4ade80;">—</strong></span>
+            </div>
+        </div>
+        <div class="u-flex-wrap u-gap-xs">
+            <button type="button" class="btn btn--primary btn--sm" data-chart-range="7">7 ngày</button>
+            <button type="button" class="btn btn--ghost btn--sm" data-chart-range="30">30 ngày</button>
+        </div>
+    </div>
+
+    <div class="grid grid--2" style="gap: 18px;">
+        <div>
+            <div class="u-text-sm u-muted u-mb-xs">Doanh thu nạp thành công (VNĐ / ngày)</div>
+            <canvas id="chart-revenue" style="width: 100%; display: block;" aria-label="Biểu đồ doanh thu nạp theo ngày"></canvas>
+        </div>
+        <div>
+            <div class="u-text-sm u-muted u-mb-xs">Tài khoản đăng ký mới (tài khoản / ngày)</div>
+            <canvas id="chart-registrations" style="width: 100%; display: block;" aria-label="Biểu đồ đăng ký mới theo ngày"></canvas>
+        </div>
+    </div>
+    <script type="application/json" id="dashboard-charts-data"><?= json_encode($chartPayload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 </div>
 
 <div class="card">

@@ -66,6 +66,18 @@
         }
     });
 
+    const initialEl = document.getElementById('quill-initial-html');
+    if (initialEl && initialEl.textContent) {
+        try {
+            const initialHtml = JSON.parse(initialEl.textContent);
+            if (typeof initialHtml === 'string' && initialHtml !== '') {
+                quill.clipboard.dangerouslyPasteHTML(initialHtml);
+            }
+        } catch (err) {
+            console.error('Không thể nạp nội dung khởi tạo cho trình soạn thảo:', err);
+        }
+    }
+
     form.addEventListener('submit', function (e) {
         const plainLen = quill.getText().trim().length;
         if (plainLen < contentMin || plainLen > contentMax) {

@@ -151,6 +151,41 @@ class GuideRepository
         }
     }
 
+    /**
+     * Danh sách slug bài hướng dẫn đang hiển thị cho sitemap.xml.
+     *
+     * @return array<int, array{slug: string, updated_at: string}>
+     */
+    public static function listPublishedSlugsForSitemap(int $limit = 1000): array
+    {
+        try {
+            $pdo = Database::getInstance();
+            $stmt = $pdo->prepare(
+                "SELECT slug, updated_at
+                 FROM guides
+                 WHERE status = 'published' AND is_active = 1
+                 ORDER BY updated_at DESC, id DESC
+                 LIMIT ?"
+            );
+            $stmt->bindValue(1, max(1, min(5000, $limit)), PDO::PARAM_INT);
+            $stmt->execute();
+            $out = [];
+            foreach ($stmt->fetchAll() ?: [] as $row) {
+                $slug = trim((string) ($row['slug'] ?? ''));
+                if ($slug !== '') {
+                    $out[] = [
+                        'slug'       => $slug,
+                        'updated_at' => (string) ($row['updated_at'] ?? ''),
+                    ];
+                }
+            }
+            return $out;
+        } catch (Throwable $e) {
+            Logger::warning('GuideRepository::listPublishedSlugsForSitemap error: ' . $e->getMessage());
+            return [];
+        }
+    }
+
     public static function forgetCache(): void
     {
         $cache = new FileCache();

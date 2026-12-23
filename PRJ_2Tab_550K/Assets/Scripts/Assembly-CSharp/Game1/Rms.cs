@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Threading;
 using UnityEngine;
@@ -233,7 +233,7 @@ namespace Game1
 
         public static void DeleteStorage(string path)
         {
-            PlayerPrefs.DeleteKey(path + TabType.Tab1);
+            PlayerPrefs.DeleteKey(path);
         }
 
         public static string ByteArrayToString(byte[] ba)
@@ -256,7 +256,7 @@ namespace Game1
         {
             try
             {
-                PlayerPrefs.DeleteKey(name + TabType.Tab1);
+                PlayerPrefs.DeleteKey(name);
             }
             catch (Exception ex)
             {

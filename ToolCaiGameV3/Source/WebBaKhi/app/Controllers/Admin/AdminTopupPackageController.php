@@ -10,6 +10,7 @@ use App\Core\Logger;
 use App\Core\Request;
 use App\Core\Settings;
 use App\Repositories\Admin\AdminTopupPackageRepository;
+use App\Services\Admin\AdminAuditService;
 
 class AdminTopupPackageController extends Controller
 {
@@ -94,6 +95,7 @@ class AdminTopupPackageController extends Controller
             'package_id' => $pkgId,
             'admin'      => auth()['username'] ?? '',
         ]);
+        AdminAuditService::record('package.delete', 'hong_ngoc_package', $pkgId);
         Flash::success("Đã xóa gói quy đổi #{$pkgId}.");
         $this->redirect('/admin/packages');
     }

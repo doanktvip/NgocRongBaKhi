@@ -223,25 +223,8 @@ namespace Game1
 				text = "staccato";
 			}
 			this.id = id;
-			string fontName = text;
-			text = "FontSys/x" + mGraphics.zoomLevel + "/" + fontName;
+			text = "FontSys/x" + mGraphics.zoomLevel + "/" + text;
 			myFont = (Font)Resources.Load(text);
-			fontLoadedZoom = mGraphics.zoomLevel;
-			if (myFont == null)
-			{
-				int[] fb = new int[] { 2, 4, 3 };
-				for (int i = 0; i < fb.Length; i++)
-				{
-					int fz = fb[i];
-					myFont = (Font)Resources.Load("FontSys/x" + fz + "/" + fontName);
-					if (myFont != null)
-					{
-						fontLoadedZoom = fz;
-						scaledFontSize = Mathf.Max(1, Mathf.RoundToInt((float)myFont.fontSize * (float)mGraphics.zoomLevel / (float)fz));
-						break;
-					}
-				}
-			}
 			if (id < 25)
 			{
 				color1 = setColorFont(id);
@@ -255,22 +238,9 @@ namespace Game1
 			wO = getWidthExactOf("o");
 		}
 
-		private int fontLoadedZoom = 0;
-
-		private int scaledFontSize = 0;
-
-		private void applyFontStyle(GUIStyle style)
-		{
-			style.font = myFont;
-			if (scaledFontSize > 0)
-			{
-				style.fontSize = scaledFontSize;
-			}
-		}
-
 		public static void init()
 		{
-			if (false)
+			if (mGraphics.zoomLevel == 1)
 			{
 				tahoma_7b_red = new mFont(" 0123456789+-*='_?.,<>/[]{}!@#$%^&*():aáàảãạâấầẩẫậăắằẳẵặbcdđeéèẻẽẹêếềểễệfghiíìỉĩịjklmnoóòỏõọôốồổỗộơớờởỡợpqrstuúùủũụưứừửữựvxyýỳỷỹỵzwAÁÀẢÃẠĂẰẮẲẴẶÂẤẦẨẪẬBCDĐEÉÈẺẼẸÊẾỀỂỄỆFGHIÍÌỈĨỊJKLMNOÓÒỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢPQRSTUÚÙỦŨỤƯỨỪỬỮỰVXYÝỲỶỸỴZW", "/myfont/tahoma_7b_red.png", "/myfont/tahoma_7b", 0);
 				tahoma_7b_blue = new mFont(" 0123456789+-*='_?.,<>/[]{}!@#$%^&*():aáàảãạâấầẩẫậăắằẳẵặbcdđeéèẻẽẹêếềểễệfghiíìỉĩịjklmnoóòỏõọôốồổỗộơớờởỡợpqrstuúùủũụưứừửữựvxyýỳỷỹỵzwAÁÀẢÃẠĂẰẮẲẴẶÂẤẦẨẪẬBCDĐEÉÈẺẼẸÊẾỀỂỄỆFGHIÍÌỈĨỊJKLMNOÓÒỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢPQRSTUÚÙỦŨỤƯỨỪỬỮỰVXYÝỲỶỸỴZW", "/myfont/tahoma_7b_blue.png", "/myfont/tahoma_7b", 0);
@@ -361,7 +331,7 @@ namespace Game1
 			yAddFont = 1;
 			if (mGraphics.zoomLevel == 1)
 			{
-				yAddFont = 0;
+				yAddFont = -3;
 			}
 		}
 
@@ -444,7 +414,7 @@ namespace Game1
 
 		public void drawString(mGraphics g, string st, int x, int y, int align)
 		{
-			if (false)
+			if (mGraphics.zoomLevel == 1)
 			{
 				int length = st.Length;
 				int num = align switch
@@ -484,7 +454,7 @@ namespace Game1
 
 		public void drawStringBorder(mGraphics g, string st, int x, int y, int align)
 		{
-			if (false)
+			if (mGraphics.zoomLevel == 1)
 			{
 				drawString(g, st, x, y, align);
 			}
@@ -496,7 +466,7 @@ namespace Game1
 
 		public void drawStringBorder(mGraphics g, string st, int x, int y, int align, mFont font2)
 		{
-			if (false)
+			if (mGraphics.zoomLevel == 1)
 			{
 				drawString(g, st, x, y, align, font2);
 			}
@@ -521,7 +491,7 @@ namespace Game1
 
 		public void drawString(mGraphics g, string st, int x, int y, int align, mFont font)
 		{
-			if (false)
+			if (mGraphics.zoomLevel == 1)
 			{
 				int length = st.Length;
 				int num = align switch
@@ -614,7 +584,7 @@ namespace Game1
 
 		public int getWidth(string s)
 		{
-			if (false)
+			if (mGraphics.zoomLevel == 1)
 			{
 				int num = 0;
 				for (int i = 0; i < s.Length; i++)
@@ -635,9 +605,10 @@ namespace Game1
 		{
 			try
 			{
-				GUIStyle gUIStyle = new GUIStyle();
-				applyFontStyle(gUIStyle);
-				return (int)gUIStyle.CalcSize(new GUIContent(s)).x / mGraphics.zoomLevel;
+				return (int)new GUIStyle
+				{
+					font = myFont
+				}.CalcSize(new GUIContent(s)).x / mGraphics.zoomLevel;
 			}
 			catch (Exception ex)
 			{
@@ -653,7 +624,7 @@ namespace Game1
 
 		public int getHeight()
 		{
-			if (false)
+			if (mGraphics.zoomLevel == 1)
 			{
 				return height;
 			}
@@ -662,7 +633,7 @@ namespace Game1
 				return height / mGraphics.zoomLevel;
 			}
 			GUIStyle gUIStyle = new GUIStyle();
-			applyFontStyle(gUIStyle);
+			gUIStyle.font = myFont;
 			try
 			{
 				height = (int)gUIStyle.CalcSize(new GUIContent("Adg")).y + 2;
@@ -679,7 +650,7 @@ namespace Game1
 		{
 			y0 += yAddFont;
 			GUIStyle gUIStyle = new GUIStyle(GUI.skin.label);
-			applyFontStyle(gUIStyle);
+			gUIStyle.font = myFont;
 			float num = 0f;
 			float num2 = 0f;
 			switch (align)
@@ -702,15 +673,12 @@ namespace Game1
 				break;
 			}
 			gUIStyle.normal.textColor = color1;
-			gUIStyle.hover.textColor = color1;
-			gUIStyle.active.textColor = color1;
-			gUIStyle.focused.textColor = color1;
 			g.drawString(st, (int)num, (int)num2, gUIStyle);
 		}
 
 		public void reloadImage()
 		{
-			if (false)
+			if (mGraphics.zoomLevel == 1)
 			{
 				imgFont = GameCanvas.loadImage(pathImage);
 			}

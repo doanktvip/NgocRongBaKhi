@@ -3,6 +3,7 @@
 use App\Core\Router;
 use App\Controllers\AccountController;
 use App\Controllers\Admin\AdminAccountController;
+use App\Controllers\Admin\AdminAuditController;
 use App\Controllers\Admin\AdminContentController;
 use App\Controllers\Admin\AdminDashboardController;
 use App\Controllers\Admin\AdminGiftcodeController;
@@ -14,6 +15,7 @@ use App\Controllers\Admin\ItemOptionController;
 use App\Controllers\Admin\AdminRecipeController;
 use App\Controllers\Admin\AdminServerController;
 use App\Controllers\Admin\AdminSettingsController;
+use App\Controllers\Admin\AdminSyncController;
 use App\Controllers\Admin\AdminTopupPackageController;
 use App\Controllers\Admin\AdminBossController;
 use App\Controllers\Admin\AdminTaskController;
@@ -31,6 +33,7 @@ use App\Controllers\PasswordResetController;
 use App\Controllers\PinController;
 use App\Controllers\RankingController;
 use App\Controllers\SepayWebhookController;
+use App\Controllers\SitemapController;
 use App\Controllers\TopupController;
 use App\Middlewares\AdminMiddleware;
 use App\Middlewares\AuthMiddleware;
@@ -39,6 +42,7 @@ use App\Middlewares\RateLimitMiddleware;
 
 // Trang chủ
 Router::get('/', [HomeController::class, 'index']);
+Router::get('/sitemap.xml', [SitemapController::class, 'index']);
 
 // Bảng xếp hạng
 Router::get('/ranking', [RankingController::class, 'index']);
@@ -113,84 +117,89 @@ Router::post('/admin/pin', [PinController::class, 'verifyAdminPin'], [AuthMiddle
 Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], function () {
     Router::get('/', [AdminDashboardController::class, 'index']);
 
+    Router::get('/sync', [AdminSyncController::class, 'index']);
+    Router::post('/sync/push', [AdminSyncController::class, 'push'], [RateLimitMiddleware::adminWrite()]);
+    Router::get('/audit-logs', [AdminAuditController::class, 'index']);
+
     Router::get('/accounts', [AdminAccountController::class, 'index']);
     Router::get('/accounts/{id}', [AdminAccountController::class, 'show']);
-    Router::post('/accounts/{id}/ban', [AdminAccountController::class, 'toggleBan'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/accounts/{id}/active', [AdminAccountController::class, 'toggleActive'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/accounts/{id}/balance', [AdminAccountController::class, 'adjustBalance'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/accounts/{id}/reset-pin', [AdminAccountController::class, 'resetPin'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/accounts/{id}/ban', [AdminAccountController::class, 'toggleBan'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/accounts/{id}/active', [AdminAccountController::class, 'toggleActive'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/accounts/{id}/balance', [AdminAccountController::class, 'adjustBalance'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/accounts/{id}/reset-pin', [AdminAccountController::class, 'resetPin'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/accounts/{id}/send-gift', [AdminAccountController::class, 'sendGift'], [RateLimitMiddleware::adminWrite()]);
 
     Router::get('/bosses', [AdminBossController::class, 'index']);
     Router::get('/bosses/create', [AdminBossController::class, 'create']);
-    Router::post('/bosses', [AdminBossController::class, 'store'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/bosses', [AdminBossController::class, 'store'], [RateLimitMiddleware::adminWrite()]);
     Router::get('/bosses/items/search', [AdminBossController::class, 'searchItems']);
     Router::get('/bosses/{id}/edit', [AdminBossController::class, 'edit']);
-    Router::post('/bosses/{id}/update', [AdminBossController::class, 'update'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/bosses/{id}/toggle', [AdminBossController::class, 'toggle'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/bosses/{id}/delete', [AdminBossController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/bosses/{bossId}/drops', [AdminBossController::class, 'storeDrop'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/bosses/drops/{dropId}/update', [AdminBossController::class, 'updateDrop'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/bosses/drops/{dropId}/toggle', [AdminBossController::class, 'toggleDrop'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/bosses/drops/{dropId}/delete', [AdminBossController::class, 'deleteDrop'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/bosses/{id}/drops/than-linh', [AdminBossController::class, 'storeThanLinhSet'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/bosses/{id}/update', [AdminBossController::class, 'update'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/bosses/{id}/toggle', [AdminBossController::class, 'toggle'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/bosses/{id}/delete', [AdminBossController::class, 'delete'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/bosses/{bossId}/drops', [AdminBossController::class, 'storeDrop'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/bosses/drops/{dropId}/update', [AdminBossController::class, 'updateDrop'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/bosses/drops/{dropId}/toggle', [AdminBossController::class, 'toggleDrop'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/bosses/drops/{dropId}/delete', [AdminBossController::class, 'deleteDrop'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/bosses/{id}/drops/than-linh', [AdminBossController::class, 'storeThanLinhSet'], [RateLimitMiddleware::adminWrite()]);
 
     Router::get('/content', [AdminContentController::class, 'index']);
-    Router::post('/events', [AdminContentController::class, 'storeEvent'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/events/{id}/toggle', [AdminContentController::class, 'toggleEvent'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/events/{id}/delete', [AdminContentController::class, 'deleteEvent'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/notifies', [AdminContentController::class, 'storeNotify'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/notifies/{id}/delete', [AdminContentController::class, 'deleteNotify'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/posts/{id}/status', [AdminContentController::class, 'togglePostStatus'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/posts/{id}/pin', [AdminContentController::class, 'togglePostPin'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/events', [AdminContentController::class, 'storeEvent'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/events/{id}/toggle', [AdminContentController::class, 'toggleEvent'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/events/{id}/delete', [AdminContentController::class, 'deleteEvent'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/notifies', [AdminContentController::class, 'storeNotify'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/notifies/{id}/delete', [AdminContentController::class, 'deleteNotify'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/posts/{id}/status', [AdminContentController::class, 'togglePostStatus'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/posts/{id}/pin', [AdminContentController::class, 'togglePostPin'], [RateLimitMiddleware::adminWrite()]);
 
     Router::get('/settings', [AdminSettingsController::class, 'index']);
-    Router::post('/settings', [AdminSettingsController::class, 'update'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/settings', [AdminSettingsController::class, 'update'], [RateLimitMiddleware::adminWrite()]);
 
     Router::get('/servers', [AdminServerController::class, 'index']);
-    Router::post('/servers/{id}/update', [AdminServerController::class, 'update'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/servers/{id}/toggle-active', [AdminServerController::class, 'toggleActive'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/servers/{id}/toggle-maintenance', [AdminServerController::class, 'toggleMaintenance'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/servers/{id}/update', [AdminServerController::class, 'update'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/servers/{id}/toggle-active', [AdminServerController::class, 'toggleActive'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/servers/{id}/toggle-maintenance', [AdminServerController::class, 'toggleMaintenance'], [RateLimitMiddleware::adminWrite()]);
 
     Router::get('/giftcodes', [AdminGiftcodeController::class, 'index']);
-    Router::post('/giftcodes', [AdminGiftcodeController::class, 'store'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/giftcodes/batch', [AdminGiftcodeController::class, 'storeBatch'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/giftcodes/{id}/update', [AdminGiftcodeController::class, 'update'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/giftcodes/{id}/toggle-public', [AdminGiftcodeController::class, 'togglePublic'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/giftcodes/{id}/delete', [AdminGiftcodeController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/giftcodes', [AdminGiftcodeController::class, 'store'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/giftcodes/batch', [AdminGiftcodeController::class, 'storeBatch'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/giftcodes/{id}/update', [AdminGiftcodeController::class, 'update'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/giftcodes/{id}/toggle-public', [AdminGiftcodeController::class, 'togglePublic'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/giftcodes/{id}/delete', [AdminGiftcodeController::class, 'delete'], [RateLimitMiddleware::adminWrite()]);
 
     Router::get('/transfers', [AdminTransferController::class, 'index']);
-    Router::post('/transfers/{id}/approve', [AdminTransferController::class, 'approve'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/transfers/{id}/reject', [AdminTransferController::class, 'reject'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/transfers/{id}/approve', [AdminTransferController::class, 'approve'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/transfers/{id}/reject', [AdminTransferController::class, 'reject'], [RateLimitMiddleware::adminWrite()]);
 
     Router::get('/packages', [AdminTopupPackageController::class, 'index']);
-    Router::post('/packages', [AdminTopupPackageController::class, 'store'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/packages/{id}/update', [AdminTopupPackageController::class, 'update'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/packages/{id}/toggle', [AdminTopupPackageController::class, 'toggle'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/packages/{id}/delete', [AdminTopupPackageController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/packages', [AdminTopupPackageController::class, 'store'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/packages/{id}/update', [AdminTopupPackageController::class, 'update'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/packages/{id}/toggle', [AdminTopupPackageController::class, 'toggle'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/packages/{id}/delete', [AdminTopupPackageController::class, 'delete'], [RateLimitMiddleware::adminWrite()]);
 
     Router::get('/recipes', [AdminRecipeController::class, 'index']);
     Router::get('/recipes/create', [AdminRecipeController::class, 'create']);
-    Router::post('/recipes', [AdminRecipeController::class, 'store'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/recipes', [AdminRecipeController::class, 'store'], [RateLimitMiddleware::adminWrite()]);
     Router::get('/recipes/{id}/edit', [AdminRecipeController::class, 'edit']);
-    Router::post('/recipes/{id}/update', [AdminRecipeController::class, 'update'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/recipes/{id}/toggle', [AdminRecipeController::class, 'toggle'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/recipes/{id}/delete', [AdminRecipeController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/recipes/{id}/update', [AdminRecipeController::class, 'update'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/recipes/{id}/toggle', [AdminRecipeController::class, 'toggle'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/recipes/{id}/delete', [AdminRecipeController::class, 'delete'], [RateLimitMiddleware::adminWrite()]);
 
     Router::get('/guides', [AdminGuideController::class, 'index']);
     Router::get('/guides/create', [AdminGuideController::class, 'create']);
-    Router::post('/guides', [AdminGuideController::class, 'store'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/guides/categories', [AdminGuideController::class, 'storeCategory'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/guides/categories/{id}/update', [AdminGuideController::class, 'updateCategory'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/guides/categories/{id}/delete', [AdminGuideController::class, 'deleteCategory'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/guides', [AdminGuideController::class, 'store'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/guides/categories', [AdminGuideController::class, 'storeCategory'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/guides/categories/{id}/update', [AdminGuideController::class, 'updateCategory'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/guides/categories/{id}/delete', [AdminGuideController::class, 'deleteCategory'], [RateLimitMiddleware::adminWrite()]);
     Router::get('/guides/{id}/edit', [AdminGuideController::class, 'edit']);
-    Router::post('/guides/{id}/update', [AdminGuideController::class, 'update'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/guides/{id}/toggle', [AdminGuideController::class, 'toggle'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/guides/{id}/clone', [AdminGuideController::class, 'clone'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/guides/{id}/delete', [AdminGuideController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/guides/{id}/update', [AdminGuideController::class, 'update'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/guides/{id}/toggle', [AdminGuideController::class, 'toggle'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/guides/{id}/clone', [AdminGuideController::class, 'clone'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/guides/{id}/delete', [AdminGuideController::class, 'delete'], [RateLimitMiddleware::adminWrite()]);
 
     Router::get('/items', [ItemCrudController::class, 'index']);
     Router::get('/items/create', [ItemCrudController::class, 'create']);
-    Router::post('/items', [ItemCrudController::class, 'store'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/items', [ItemCrudController::class, 'store'], [RateLimitMiddleware::adminWrite()]);
     Router::get('/items/search', [ItemCrudController::class, 'search']);
     Router::get('/items/effect/{id}', [ItemMediaController::class, 'effectImage']);
     Router::get('/items/effect-data/{id}', [ItemMediaController::class, 'effectData']);
@@ -202,75 +211,74 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::get('/items/icon-meta/{id}', [ItemMediaController::class, 'iconMeta']);
     Router::get('/items/{id}/json', [ItemCrudController::class, 'detailJson']);
     Router::get('/items/{id}/edit', [ItemCrudController::class, 'edit']);
-    Router::post('/items/{id}/update', [ItemCrudController::class, 'update'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/items/{id}/quick-update', [ItemCrudController::class, 'quickUpdate'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/items/{id}/options', [ItemOptionController::class, 'addOption'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/items/{id}/options/{optId}/update', [ItemOptionController::class, 'updateOption'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/items/{id}/options/{optId}/delete', [ItemOptionController::class, 'deleteOption'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/items/{id}/update', [ItemCrudController::class, 'update'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/items/{id}/quick-update', [ItemCrudController::class, 'quickUpdate'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/items/{id}/options', [ItemOptionController::class, 'addOption'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/items/{id}/options/{optId}/update', [ItemOptionController::class, 'updateOption'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/items/{id}/options/{optId}/delete', [ItemOptionController::class, 'deleteOption'], [RateLimitMiddleware::adminWrite()]);
     Router::get('/item-options', [ItemOptionController::class, 'optionTemplates']);
 
     // Quản lý NPC
     Router::get('/npcs', [AdminNpcController::class, 'index']);
     Router::get('/npcs/create', [AdminNpcController::class, 'create']);
-    Router::post('/npcs', [AdminNpcController::class, 'store'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/npcs/map-placements/{id}/toggle', [AdminNpcController::class, 'toggleMapPlacement'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/npcs', [AdminNpcController::class, 'store'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/npcs/map-placements/{id}/toggle', [AdminNpcController::class, 'toggleMapPlacement'], [RateLimitMiddleware::adminWrite()]);
     Router::get('/npcs/{id}/edit', [AdminNpcController::class, 'edit']);
-    Router::post('/npcs/{id}/update', [AdminNpcController::class, 'update'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/npcs/{id}/delete', [AdminNpcController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/npcs/{id}/update', [AdminNpcController::class, 'update'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/npcs/{id}/delete', [AdminNpcController::class, 'delete'], [RateLimitMiddleware::adminWrite()]);
 
     // Quản lý Shop (để route tĩnh trước {id})
     Router::get('/shops', [AdminShopController::class, 'index']);
-    Router::post('/shops', [AdminShopController::class, 'storeShop'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/shops', [AdminShopController::class, 'storeShop'], [RateLimitMiddleware::adminWrite()]);
     Router::get('/shops/items/search', [AdminShopController::class, 'searchItems']);
     Router::get('/shops/items/base-options/{tempId}', [AdminShopController::class, 'baseOptions']);
     Router::get('/shops/{id}', [AdminShopController::class, 'show']);
-    Router::post('/shops/{id}/update', [AdminShopController::class, 'updateShop'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/shops/{id}/toggle', [AdminShopController::class, 'toggleShop'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/shops/{id}/delete', [AdminShopController::class, 'deleteShop'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/shops/{id}/update', [AdminShopController::class, 'updateShop'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/shops/{id}/toggle', [AdminShopController::class, 'toggleShop'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/shops/{id}/delete', [AdminShopController::class, 'deleteShop'], [RateLimitMiddleware::adminWrite()]);
 
     // Tab trong Shop
-    Router::post('/shops/{shopId}/tabs', [AdminShopController::class, 'storeTab'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/shops/tabs/{tabId}/update', [AdminShopController::class, 'updateTab'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/shops/tabs/{tabId}/toggle', [AdminShopController::class, 'toggleTab'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/shops/tabs/{tabId}/move', [AdminShopController::class, 'moveTab'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/shops/tabs/{tabId}/delete', [AdminShopController::class, 'deleteTab'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/shops/{shopId}/tabs', [AdminShopController::class, 'storeTab'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/shops/tabs/{tabId}/update', [AdminShopController::class, 'updateTab'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/shops/tabs/{tabId}/toggle', [AdminShopController::class, 'toggleTab'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/shops/tabs/{tabId}/move', [AdminShopController::class, 'moveTab'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/shops/tabs/{tabId}/delete', [AdminShopController::class, 'deleteTab'], [RateLimitMiddleware::adminWrite()]);
 
     // Vật phẩm trong Tab Shop
-    Router::post('/shops/tabs/{tabId}/items', [AdminShopController::class, 'storeItem'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/shops/items/{itemId}/update', [AdminShopController::class, 'updateItem'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/shops/items/{itemId}/toggle-sell', [AdminShopController::class, 'toggleItemSell'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/shops/items/{itemId}/toggle-new', [AdminShopController::class, 'toggleItemNew'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/shops/items/{itemId}/move', [AdminShopController::class, 'moveItem'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/shops/items/{itemId}/delete', [AdminShopController::class, 'deleteItem'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/shops/tabs/{tabId}/items', [AdminShopController::class, 'storeItem'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/shops/items/{itemId}/update', [AdminShopController::class, 'updateItem'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/shops/items/{itemId}/toggle-sell', [AdminShopController::class, 'toggleItemSell'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/shops/items/{itemId}/toggle-new', [AdminShopController::class, 'toggleItemNew'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/shops/items/{itemId}/move', [AdminShopController::class, 'moveItem'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/shops/items/{itemId}/delete', [AdminShopController::class, 'deleteItem'], [RateLimitMiddleware::adminWrite()]);
 
     // Quản lý Map & rớt đồ quái (mob_drop_template)
     Router::get('/maps', [AdminMapController::class, 'index']);
     Router::get('/maps/create', [AdminMapController::class, 'create']);
-    Router::post('/maps', [AdminMapController::class, 'store'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/maps', [AdminMapController::class, 'store'], [RateLimitMiddleware::adminWrite()]);
     Router::get('/maps/items/search', [AdminMapController::class, 'searchItems']);
     Router::get('/maps/{id}/edit', [AdminMapController::class, 'edit']);
     Router::get('/maps/{id}/tile-data', [AdminMapController::class, 'tileData']);
-    Router::post('/maps/{id}/tile-data', [AdminMapController::class, 'saveTiles'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/maps/{id}/tile-data', [AdminMapController::class, 'saveTiles'], [RateLimitMiddleware::adminWrite()]);
     Router::get('/maps/tileset/{tileSetId}', [AdminMapController::class, 'tilesetImage']);
-    Router::post('/maps/{id}/update', [AdminMapController::class, 'update'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/maps/{id}/delete', [AdminMapController::class, 'delete'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/maps/{mapId}/drops', [AdminMapController::class, 'storeDrop'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/maps/drops/{dropId}/update', [AdminMapController::class, 'updateDrop'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/maps/drops/{dropId}/toggle', [AdminMapController::class, 'toggleDrop'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/maps/drops/{dropId}/delete', [AdminMapController::class, 'deleteDrop'], [RateLimitMiddleware::sensitive()]);
-    
+    Router::post('/maps/{id}/update', [AdminMapController::class, 'update'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/maps/{id}/delete', [AdminMapController::class, 'delete'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/maps/{mapId}/drops', [AdminMapController::class, 'storeDrop'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/maps/drops/{dropId}/update', [AdminMapController::class, 'updateDrop'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/maps/drops/{dropId}/toggle', [AdminMapController::class, 'toggleDrop'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/maps/drops/{dropId}/delete', [AdminMapController::class, 'deleteDrop'], [RateLimitMiddleware::adminWrite()]);
 
     Router::get('/tasks', [AdminTaskController::class, 'index']);
-    Router::post('/tasks/main', [AdminTaskController::class, 'storeMain'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/tasks/main/{id}/update', [AdminTaskController::class, 'updateMain'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/tasks/main/{id}/delete', [AdminTaskController::class, 'deleteMain'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/tasks/main/{id}/subs', [AdminTaskController::class, 'storeSub'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/tasks/subs/{id}/update', [AdminTaskController::class, 'updateSub'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/tasks/subs/{id}/delete', [AdminTaskController::class, 'deleteSub'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/tasks/subs/{id}/move', [AdminTaskController::class, 'moveSub'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/item-options', [ItemOptionController::class, 'storeTemplate'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/item-options/{id}/update', [ItemOptionController::class, 'updateTemplate'], [RateLimitMiddleware::sensitive()]);
-    Router::post('/item-options/{id}/delete', [ItemOptionController::class, 'deleteTemplate'], [RateLimitMiddleware::sensitive()]);
+    Router::post('/tasks/main', [AdminTaskController::class, 'storeMain'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/tasks/main/{id}/update', [AdminTaskController::class, 'updateMain'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/tasks/main/{id}/delete', [AdminTaskController::class, 'deleteMain'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/tasks/main/{id}/subs', [AdminTaskController::class, 'storeSub'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/tasks/subs/{id}/update', [AdminTaskController::class, 'updateSub'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/tasks/subs/{id}/delete', [AdminTaskController::class, 'deleteSub'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/tasks/subs/{id}/move', [AdminTaskController::class, 'moveSub'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/item-options', [ItemOptionController::class, 'storeTemplate'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/item-options/{id}/update', [ItemOptionController::class, 'updateTemplate'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/item-options/{id}/delete', [ItemOptionController::class, 'deleteTemplate'], [RateLimitMiddleware::adminWrite()]);
     Router::get('/item-options/{id}/items', [ItemOptionController::class, 'itemsUsingTemplate']);
 });
 
@@ -279,6 +287,8 @@ Router::get('/forum', [ForumController::class, 'index']);
 Router::get('/forum/create', [ForumController::class, 'create'], [AuthMiddleware::class]);
 Router::post('/forum/upload-image', [ForumController::class, 'uploadImage'], [AdminMiddleware::class, RateLimitMiddleware::forumUpload()]);
 Router::get('/forum/{id}', [ForumController::class, 'show']);
+Router::get('/forum/{id}/edit', [ForumController::class, 'edit'], [AuthMiddleware::class]);
+Router::post('/forum/{id}/update', [ForumController::class, 'update'], [AuthMiddleware::class, RateLimitMiddleware::forumPost()]);
 Router::get('/forum/{id}/comments', [ForumController::class, 'comments'], [RateLimitMiddleware::forumReadComments()]);
 Router::post('/forum', [ForumController::class, 'store'], [AuthMiddleware::class, RateLimitMiddleware::forumPost()]);
 Router::post('/forum/{id}/comment', [ForumController::class, 'comment'], [AuthMiddleware::class, RateLimitMiddleware::forumComment()]);

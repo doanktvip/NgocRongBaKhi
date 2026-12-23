@@ -9,7 +9,8 @@ use App\Core\Flash;
 use App\Core\Logger;
 use App\Core\Request;
 use App\Repositories\Admin\AdminRecipeRepository;
-use App\Services\GameServerBridge;
+use App\Services\Admin\AdminAuditService;
+use App\Services\Admin\GameSyncQueue;
 
 class AdminRecipeController extends Controller
 {
@@ -117,7 +118,7 @@ class AdminRecipeController extends Controller
         }
 
         $id = AdminRecipeRepository::createWithTiers($parsed['recipe'], $parsed['tiers']);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/recipes');
+        $sync = GameSyncQueue::syncOrQueue('recipes', (string) (auth()['username'] ?? ''));
         Logger::info('Admin tạo công thức v2', ['id' => $id, 'code' => $parsed['recipe']['code'], 'admin' => auth()['username'] ?? '']);
         Flash::success('Đã thêm công thức "' . $parsed['recipe']['name'] . '". (' . $sync['message'] . ')');
         $this->redirect('/admin/recipes/' . $id . '/edit');
@@ -147,7 +148,7 @@ class AdminRecipeController extends Controller
         }
 
         AdminRecipeRepository::updateWithTiers($recipeId, $parsed['recipe'], $parsed['tiers']);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/recipes');
+        $sync = GameSyncQueue::syncOrQueue('recipes', (string) (auth()['username'] ?? ''));
         Logger::info('Admin cập nhật công thức v2', ['id' => $recipeId, 'code' => $parsed['recipe']['code'], 'admin' => auth()['username'] ?? '']);
         Flash::success('Đã cập nhật công thức "' . $parsed['recipe']['name'] . '". (' . $sync['message'] . ')');
         $this->redirect('/admin/recipes/' . $recipeId . '/edit');
@@ -163,7 +164,7 @@ class AdminRecipeController extends Controller
             return;
         }
 
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/recipes');
+        $sync = GameSyncQueue::syncOrQueue('recipes', (string) (auth()['username'] ?? ''));
         Flash::success(($next === 1 ? 'Đã bật công thức.' : 'Đã tắt công thức.') . ' (' . $sync['message'] . ')');
         $this->redirect('/admin/recipes');
     }
@@ -177,8 +178,9 @@ class AdminRecipeController extends Controller
             return;
         }
 
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/recipes');
+        $sync = GameSyncQueue::syncOrQueue('recipes', (string) (auth()['username'] ?? ''));
         Logger::warning('Admin xóa công thức', ['id' => $recipeId, 'admin' => auth()['username'] ?? '']);
+        AdminAuditService::record('recipe.delete', 'combine_recipe', $recipeId);
         Flash::success("Đã xóa công thức #{$recipeId}. (" . $sync['message'] . ')');
         $this->redirect('/admin/recipes');
     }

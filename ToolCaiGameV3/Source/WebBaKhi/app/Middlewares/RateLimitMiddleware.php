@@ -192,6 +192,16 @@ class RateLimitMiddleware implements MiddlewareInterface
         return self::limit((int) config('rate_limit.sensitive_max', 10), (int) config('rate_limit.sensitive_window_sec', 60), 'user', null);
     }
 
+    public static function adminWrite(): callable
+    {
+        return self::limit(
+            max(1, (int) config('rate_limit.admin_write_max', 45)),
+            max(1, (int) config('rate_limit.admin_write_window_sec', 60)),
+            'user',
+            'admin_write'
+        );
+    }
+
     public static function clearLoginLimit(string $username): void
     {
         $normalized = strtolower(trim($username));

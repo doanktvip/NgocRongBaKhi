@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 22, 2026 lúc 09:27 AM
+-- Thời gian đã tạo: Th12 23, 2026 lúc 03:05 AM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -58,7 +58,7 @@ CREATE TABLE `account` (
 --
 
 INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`, `pin`, `pin_unlocked`, `pin_reset_token`) VALUES
-(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-22 07:30:35', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '::1', 1, 278100, -1, 6500000, 10000000, '2f4a4b636d5958afdded6aa32c4fde9072d52601a38515008b82c5c79aecc51c|1798529435', '78929618cbd4a1cec7720be1d9e2babd6b10ec940eeb27a04f9ddce9f4b4d768', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
+(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-23 00:26:20', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '::1', 1, 278100, -1, 6500000, 10000000, 'da11c6cbdf987b95b079c0737bb05709283f36581707695b5d0ddbcb438bca3e|1798590380', '09e9e43d9c15dfc9f454b3691b2f4a0c812bdb1497837a2ac3efc9d30d3e4104', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
 (2, 'doan', 'pbkdf2$100000$7d38b8386cdf188c$ab03f682b3de60180a05d5a3a230f4896781e697710d4be21809ea7c7e454308', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-21 04:49:56', 0, 0, '2026-12-08 15:58:27', '2026-12-08 15:58:40', '::1', 0, 0, -1, 0, 0, 'f3f802ca834b753f3a0106161c2150bdecf697949b80dfe8c4ea27bb006efff4|1798433396', '4fb6569637217c1dddb2f0ac329950b6adb3cac9bff4ea4933caedee0a82ade3', NULL, NULL, 0, NULL);
 
 -- --------------------------------------------------------
@@ -101,6 +101,25 @@ INSERT INTO `achievement_template` (`id`, `info1`, `info2`, `money`, `max_count`
 (18, 'Tuyệt kỹ thành thạo', 'Dùng tuyệt kỹ (skill thứ 9) 7749 lần', 50000, 7749),
 (19, 'Chăm sóc đặc biệt', 'Được Namếc hồi sinh 2K lần', 15, 2000),
 (20, 'Trùm kết liễu Boss', 'Đánh đòn cuối hạ Boss 2K lần', 20, 2000);
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `admin_audit_logs`
+--
+
+DROP TABLE IF EXISTS `admin_audit_logs`;
+CREATE TABLE `admin_audit_logs` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `admin_id` int(11) NOT NULL DEFAULT 0,
+  `admin_username` varchar(60) NOT NULL DEFAULT '',
+  `action` varchar(80) NOT NULL,
+  `target_type` varchar(50) NOT NULL DEFAULT '',
+  `target_id` varchar(64) NOT NULL DEFAULT '',
+  `detail_json` longtext DEFAULT NULL,
+  `ip_address` varchar(45) NOT NULL DEFAULT '',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -12357,7 +12376,8 @@ CREATE TABLE `posts` (
   `trangthai` tinyint(2) NOT NULL DEFAULT 0 COMMENT '0: Công khai, 1: Chờ duyệt, -1: Ẩn/Khóa',
   `likes` int(11) NOT NULL DEFAULT 0 COMMENT 'Tổng lượt thích bài viết',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `edited_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC;
 
 -- --------------------------------------------------------
@@ -12551,15 +12571,16 @@ CREATE TABLE `settings` (
   `topup_prefix` varchar(20) NOT NULL DEFAULT 'NROBK',
   `topup_min_amount` int(10) UNSIGNED NOT NULL DEFAULT 10000,
   `topup_promo_percent` tinyint(3) UNSIGNED NOT NULL DEFAULT 0,
-  `vietqr_template` varchar(30) NOT NULL DEFAULT 'compact2'
+  `vietqr_template` varchar(30) NOT NULL DEFAULT 'compact2',
+  `downloads_json` longtext DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `settings`
 --
 
-INSERT INTO `settings` (`id`, `Title`, `Description`, `Keywords`, `SiteKey`, `SecretKey`, `ServerName`, `Fanpage`, `Group`, `Zalo`, `EmailSupport`, `status`, `link_android`, `link_ios`, `link_windows`, `link_java`, `bank_name`, `bank_account`, `bank_owner`, `topup_prefix`, `topup_min_amount`, `topup_promo_percent`, `vietqr_template`) VALUES
-(1, 'Ngọc Rồng Bá Khí', 'Máy chủ Ngọc Rồng Bá Khí', 'nro, ngọc rồng, ngoc rong ba khi, chu be rong', '', '', 'Ngọc Rồng Bá Khí', 'https://facebook.com/nrobakhi', 'https://facebook.com/groups/nrobakhi', 'https://facebook.com/groups/nrobakhi', 'admin@nrobakhi.com', 1, '/download/NroBaKhi.apk', '/download/NroBaKhi.ipa', '/download/NroBaKhi_PC.zip', '/download/NroBaKhi.jar', 'Agribank', '5109281001943', 'NGUYEN VAN DOAN', 'NROBK', 10000, 0, 'compact2');
+INSERT INTO `settings` (`id`, `Title`, `Description`, `Keywords`, `SiteKey`, `SecretKey`, `ServerName`, `Fanpage`, `Group`, `Zalo`, `EmailSupport`, `status`, `link_android`, `link_ios`, `link_windows`, `link_java`, `bank_name`, `bank_account`, `bank_owner`, `topup_prefix`, `topup_min_amount`, `topup_promo_percent`, `vietqr_template`, `downloads_json`) VALUES
+(1, 'Ngọc Rồng Bá Khí', 'Máy chủ Ngọc Rồng Bá Khí', 'nro, ngọc rồng, ngoc rong ba khi, chu be rong', '', '', 'Ngọc Rồng Bá Khí', 'https://facebook.com/nrobakhi', 'https://facebook.com/groups/nrobakhi', 'https://facebook.com/groups/nrobakhi', 'admin@nrobakhi.com', 1, '/download/NroBaKhi.apk', '/download/NroBaKhi.ipa', '/download/NroBaKhi_PC.zip', '/download/NroBaKhi.jar', 'Agribank', '5109281001943', 'NGUYEN VAN DOAN', 'NROBK', 10000, 0, 'compact2', NULL);
 
 -- --------------------------------------------------------
 
@@ -13460,6 +13481,16 @@ ALTER TABLE `achievement_template`
   ADD PRIMARY KEY (`id`) USING BTREE;
 
 --
+-- Chỉ mục cho bảng `admin_audit_logs`
+--
+ALTER TABLE `admin_audit_logs`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_audit_created` (`created_at`),
+  ADD KEY `idx_audit_admin` (`admin_username`,`created_at`),
+  ADD KEY `idx_audit_action` (`action`,`created_at`),
+  ADD KEY `idx_audit_target` (`target_type`,`target_id`);
+
+--
 -- Chỉ mục cho bảng `array_head_2_frames`
 --
 ALTER TABLE `array_head_2_frames`
@@ -13838,6 +13869,12 @@ ALTER TABLE `account`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
+-- AUTO_INCREMENT cho bảng `admin_audit_logs`
+--
+ALTER TABLE `admin_audit_logs`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT cho bảng `array_head_2_frames`
 --
 ALTER TABLE `array_head_2_frames`
@@ -13865,7 +13902,7 @@ ALTER TABLE `caption`
 -- AUTO_INCREMENT cho bảng `combine_recipes`
 --
 ALTER TABLE `combine_recipes`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=44;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
 
 --
 -- AUTO_INCREMENT cho bảng `combine_recipe_tiers`

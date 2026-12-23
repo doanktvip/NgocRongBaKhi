@@ -10,6 +10,7 @@ use App\Core\Logger;
 use App\Core\Paginator;
 use App\Core\Request;
 use App\Repositories\Admin\AdminTransferRepository;
+use App\Services\Admin\AdminAuditService;
 use App\Services\GameServerBridge;
 
 class AdminTransferController extends Controller
@@ -59,6 +60,7 @@ class AdminTransferController extends Controller
                 'transfer_id' => $txId,
                 'admin'       => auth()['username'] ?? '',
             ]);
+            AdminAuditService::record('transfer.approve', 'bank_transfer', $txId, ['mode' => 'offline']);
             Flash::success('Đã duyệt và cộng tiền thành công cho giao dịch.');
         } elseif ($result === 'online') {
             $tx = AdminTransferRepository::findPendingWithAccount($txId);
@@ -86,6 +88,12 @@ class AdminTransferController extends Controller
                             'account_id'  => $accountId,
                             'amount'      => $amount,
                             'admin'       => auth()['username'] ?? '',
+                        ]);
+                        AdminAuditService::record('transfer.approve', 'bank_transfer', $txId, [
+                            'mode'       => 'live',
+                            'account_id' => $accountId,
+                            'amount'     => $amount,
+                            'server_id'  => $sv,
                         ]);
                         Flash::success('Đã duyệt và đồng bộ cộng tiền live cho tài khoản đang online.');
                     } else {
@@ -122,6 +130,7 @@ class AdminTransferController extends Controller
                 'transfer_id' => $txId,
                 'admin'       => auth()['username'] ?? '',
             ]);
+            AdminAuditService::record('transfer.reject', 'bank_transfer', $txId);
             Flash::success('Đã từ chối giao dịch.');
         }
 

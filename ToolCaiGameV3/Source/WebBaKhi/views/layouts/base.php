@@ -1,9 +1,18 @@
 <?php
-$pageTitle = $title ?? setting('Title', env('APP_NAME', config('brand.name', 'Ngọc Rồng Bá Khí')));
+$siteName  = (string) setting('ServerName', env('APP_NAME', config('brand.name', 'Ngọc Rồng Bá Khí')));
+$pageTitle = $title ?? setting('Title', $siteName);
 $metaDesc  = $description ?? setting('Description', '');
 $metaKey   = $keywords ?? setting('Keywords', '');
 $flashOk   = \App\Core\Flash::get('success');
 $flashErr  = \App\Core\Flash::get('error');
+$appUrlCfg = rtrim(trim((string) env('APP_URL', '')), '/');
+if ($appUrlCfg === '' || preg_match('#^https?://#i', $appUrlCfg) !== 1) {
+    $hostHdr = trim((string) \App\Core\Request::header('Host', 'localhost'));
+    $appUrlCfg = (\App\Core\Request::isHttps() ? 'https://' : 'http://') . ($hostHdr !== '' ? $hostHdr : 'localhost');
+}
+$canonicalUrl = $canonical ?? ($appUrlCfg . url(\App\Core\Request::path()));
+$ogImageUrl   = $ogImage ?? ($appUrlCfg . asset('img/1.png'));
+$ogTypeVal    = $ogType ?? 'website';
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -17,6 +26,22 @@ $flashErr  = \App\Core\Flash::get('error');
     <?php if ($metaKey !== ''): ?>
         <meta name="keywords" content="<?= e($metaKey) ?>">
     <?php endif; ?>
+    <link rel="canonical" href="<?= e($canonicalUrl) ?>">
+    <meta property="og:type" content="<?= e($ogTypeVal) ?>">
+    <meta property="og:locale" content="vi_VN">
+    <meta property="og:site_name" content="<?= e($siteName) ?>">
+    <meta property="og:title" content="<?= e($pageTitle) ?>">
+    <?php if ($metaDesc !== ''): ?>
+        <meta property="og:description" content="<?= e($metaDesc) ?>">
+    <?php endif; ?>
+    <meta property="og:url" content="<?= e($canonicalUrl) ?>">
+    <meta property="og:image" content="<?= e($ogImageUrl) ?>">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<?= e($pageTitle) ?>">
+    <?php if ($metaDesc !== ''): ?>
+        <meta name="twitter:description" content="<?= e($metaDesc) ?>">
+    <?php endif; ?>
+    <meta name="twitter:image" content="<?= e($ogImageUrl) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">

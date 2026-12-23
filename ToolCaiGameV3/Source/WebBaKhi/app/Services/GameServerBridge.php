@@ -101,15 +101,18 @@ class GameServerBridge
         }
 
         // Circuit breaker ngắn (15s) tránh làm treo PHP worker khi Game Server đang tắt/bảo trì
-        $cbKey = 'bridge_down_' . preg_replace('/[^a-zA-Z0-9_-]/', '_', $host . '_' . $port);
+        $cbKey = self::circuitBreakerKey($host, $port);
         $cache = new FileCache();
         if ($cache->get($cbKey) === true) {
             return ['synced' => false, 'message' => 'Game Server tạm không phản hồi (bỏ qua nhanh).', 'data' => []];
         }
 
-        $body = empty($payload) ? '' : (string) json_encode($payload, JSON_UNESCAPED_UNICODE);
+        $upperMethod = strtoupper($method);
+        $body = ($upperMethod === 'GET' || empty($payload))
+            ? ''
+            : (string) json_encode($payload, JSON_UNESCAPED_UNICODE);
         $ts   = (string) time();
-        $sig  = hash_hmac('sha256', $ts . '.' . $body, $secret);
+        $sig  = self::signRequest($ts, $body, $secret);
         $url  = 'http://' . $host . ':' . $port . $endpoint;
 
         $connectTimeoutMs = max(200, (int) config('game_bridge.connect_timeout_ms', 1000));
@@ -117,10 +120,9 @@ class GameServerBridge
 
         if (function_exists('curl_init')) {
             $ch = curl_init($url);
-            curl_setopt_array($ch, [
+            $curlOpts = [
                 CURLOPT_RETURNTRANSFER    => true,
-                CURLOPT_CUSTOMREQUEST     => strtoupper($method),
-                CURLOPT_POSTFIELDS        => $body,
+                CURLOPT_CUSTOMREQUEST     => $upperMethod,
                 CURLOPT_CONNECTTIMEOUT_MS => $connectTimeoutMs,
                 CURLOPT_TIMEOUT_MS        => $timeoutMs,
                 CURLOPT_HTTPHEADER        => [
@@ -129,7 +131,11 @@ class GameServerBridge
                     'X-Admin-Timestamp: ' . $ts,
                     'X-Admin-Signature: ' . $sig,
                 ],
-            ]);
+            ];
+            if ($upperMethod !== 'GET') {
+                $curlOpts[CURLOPT_POSTFIELDS] = $body;
+            }
+            curl_setopt_array($ch, $curlOpts);
             $raw  = curl_exec($ch);
             $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $err  = curl_error($ch);
@@ -152,5 +158,33 @@ class GameServerBridge
         }
 
         return ['synced' => false, 'message' => 'Thiếu extension cURL.', 'data' => []];
+    }
+
+    public static function signRequest(string $timestamp, string $body, string $secret): string
+    {
+        return hash_hmac('sha256', $timestamp . '.' . $body, $secret);
+    }
+
+    public static function circuitBreakerKey(string $host, int $port): string
+    {
+        return 'bridge_down_' . preg_replace('/[^a-zA-Z0-9_-]/', '_', $host . '_' . $port);
+    }
+
+    public static function isCircuitOpen(string $host, int $port, ?FileCache $cache = null): bool
+    {
+        $store = $cache ?? new FileCache();
+        return $store->get(self::circuitBreakerKey($host, $port)) === true;
+    }
+
+    public static function tripCircuit(string $host, int $port, ?FileCache $cache = null, int $ttlSec = self::CIRCUIT_BREAKER_TTL_SEC): void
+    {
+        $store = $cache ?? new FileCache();
+        $store->set(self::circuitBreakerKey($host, $port), true, max(1, $ttlSec));
+    }
+
+    public static function resetCircuit(string $host, int $port, ?FileCache $cache = null): void
+    {
+        $store = $cache ?? new FileCache();
+        $store->forget(self::circuitBreakerKey($host, $port));
     }
 }

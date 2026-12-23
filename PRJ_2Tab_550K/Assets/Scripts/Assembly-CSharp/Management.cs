@@ -1,21 +1,23 @@
-using UnityEngine.SceneManagement;
+﻿using UnityEngine.SceneManagement;
 
 public class Management
 {
     public static bool isLogo = true;
 
-    public static string IpServer = "Bá Khí:127.0.0.1:14445:0,0,0";
+    public static string IpServer = "NRO GOD MOBI:116.118.47.179:14445:0,0,0";
 
     public static string LinkWeb = "@godmobi";
 
     private static TabType[] tabTypes = new TabType[]
     {
-        TabType.Tab1
+        TabType.Tab1,
+        TabType.Tab2
     };
 
     private static string[] SceneNames = new string[]
     {
-         "NROL"
+         "NROL",
+         "NROL1"
     };
     public static TabType tab;
 

@@ -20,13 +20,14 @@ class FileCache implements CacheInterface
     public function get(string $key, mixed $default = null): mixed
     {
         $now = time();
+        $rtKey = $this->runtimeKey($key);
 
-        if (isset(self::$runtimeCache[$key])) {
-            $entry = self::$runtimeCache[$key];
+        if (isset(self::$runtimeCache[$rtKey])) {
+            $entry = self::$runtimeCache[$rtKey];
             if ($entry['expires_at'] === 0 || $entry['expires_at'] >= $now) {
                 return $entry['value'];
             }
-            unset(self::$runtimeCache[$key]);
+            unset(self::$runtimeCache[$rtKey]);
         }
 
         $payload = $this->readPayload($key);
@@ -39,7 +40,7 @@ class FileCache implements CacheInterface
             return $default;
         }
 
-        self::$runtimeCache[$key] = [
+        self::$runtimeCache[$rtKey] = [
             'expires_at' => $expiresAt,
             'value' => $payload['value'],
         ];
@@ -80,7 +81,7 @@ class FileCache implements CacheInterface
             return;
         }
 
-        self::$runtimeCache[$key] = [
+        self::$runtimeCache[$this->runtimeKey($key)] = [
             'expires_at' => $expiresAt,
             'value' => $value,
         ];
@@ -98,8 +99,9 @@ class FileCache implements CacheInterface
         }
 
         $now = time();
-        if (isset(self::$runtimeCache[$key])) {
-            $entry = self::$runtimeCache[$key];
+        $rtKey = $this->runtimeKey($key);
+        if (isset(self::$runtimeCache[$rtKey])) {
+            $entry = self::$runtimeCache[$rtKey];
             if ($entry['expires_at'] === 0 || $entry['expires_at'] >= $now) {
                 return $entry['value'];
             }
@@ -109,7 +111,7 @@ class FileCache implements CacheInterface
         if ($payload !== null) {
             $expiresAt = (int) ($payload['expires_at'] ?? 0);
             if ($expiresAt === 0 || $now <= $expiresAt) {
-                self::$runtimeCache[$key] = [
+                self::$runtimeCache[$rtKey] = [
                     'expires_at' => $expiresAt,
                     'value' => $payload['value'],
                 ];
@@ -181,7 +183,7 @@ class FileCache implements CacheInterface
 
     public function forget(string $key): void
     {
-        unset(self::$runtimeCache[$key]);
+        unset(self::$runtimeCache[$this->runtimeKey($key)]);
         $file = $this->pathFor($key);
         if (is_file($file)) {
             @unlink($file);
@@ -190,6 +192,11 @@ class FileCache implements CacheInterface
         if (is_file($lockFile)) {
             @unlink($lockFile);
         }
+    }
+
+    private function runtimeKey(string $key): string
+    {
+        return $this->dir . "\0" . $key;
     }
 
     /**

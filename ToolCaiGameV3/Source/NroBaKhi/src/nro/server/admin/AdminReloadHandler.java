@@ -6,8 +6,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import nro.data.DataGame;
 import nro.data.LocalManager;
+import nro.repositories.BossRepository;
 import nro.repositories.EventRepository;
 import nro.repositories.ItemRepository;
+import nro.repositories.MapRepository;
+import nro.repositories.MobDropRepository;
 import nro.repositories.ShopRepository;
 import nro.repositories.SkillAndClassRepository;
 import nro.repositories.TaskRepository;
@@ -98,5 +101,40 @@ public final class AdminReloadHandler {
     public static ApiResponse reloadRecipes() {
         int count = CombineRecipeManager.gI().reload();
         return ApiResponse.ok("RELOADED_RECIPES", Map.of("recipes", count));
+    }
+
+    public static ApiResponse reloadBosses() {
+        try (Connection con = LocalManager.getCommonConnection()) {
+            BossRepository.gI().loadAll(con);
+            int dropCount = MobDropRepository.gI().loadBossDrops(con);
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("bosses", BossRepository.gI().getAll().size());
+            data.put("boss_drops", dropCount);
+            return ApiResponse.ok("RELOADED_BOSSES", data);
+        } catch (Exception e) {
+            return ApiResponse.error(500, "RELOAD_FAILED: " + e.getMessage());
+        }
+    }
+
+    public static ApiResponse reloadNpcs() {
+        try (Connection con = LocalManager.getCommonConnection()) {
+            MapRepository.gI().loadNpcTemplates(con);
+            int updatedPlacements = MapRepository.gI().reloadNpcEventCodes(con);
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("npc_templates", MapRepository.NPC_TEMPLATES.size());
+            data.put("updated_placements", updatedPlacements);
+            return ApiResponse.ok("RELOADED_NPCS", data);
+        } catch (Exception e) {
+            return ApiResponse.error(500, "RELOAD_FAILED: " + e.getMessage());
+        }
+    }
+
+    public static ApiResponse reloadMobDrops() {
+        try (Connection con = LocalManager.getCommonConnection()) {
+            int count = MobDropRepository.gI().loadMobDrops(con);
+            return ApiResponse.ok("RELOADED_MOB_DROPS", Map.of("mob_drops", count));
+        } catch (Exception e) {
+            return ApiResponse.error(500, "RELOAD_FAILED: " + e.getMessage());
+        }
     }
 }

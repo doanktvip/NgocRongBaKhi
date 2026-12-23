@@ -30,6 +30,9 @@ $safeContent = HtmlSanitizer::clean((string) $post['noidung']);
                         </div>
                         <div class="text-muted" style="font-size: 0.82rem;">
                             <?= e(date('d/m/Y H:i', strtotime((string) $post['created_at']))) ?>
+                            <?php if (!empty($post['edited_at'])): ?>
+                                &middot; <span class="badge" title="Chỉnh sửa lúc <?= e(date('d/m/Y H:i', strtotime((string) $post['edited_at']))) ?>">Đã chỉnh sửa</span>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>
@@ -72,6 +75,7 @@ $safeContent = HtmlSanitizer::clean((string) $post['noidung']);
                 <?php endif; ?>
 
                 <?php if ($isAdmin || $isOwner): ?>
+                    <a class="btn btn--ghost" href="<?= e(url('/forum/' . (int) $post['id'] . '/edit')) ?>">Chỉnh sửa</a>
                     <form method="POST" action="<?= e(url('/forum/' . (int) $post['id'] . '/delete')) ?>" style="display: inline;" data-confirm="Bạn chắc chắn muốn xóa bài viết này?" data-confirm-title="Xóa bài viết">
                         <?= Csrf::field() ?>
                         <button class="btn btn--danger" type="submit">Xóa bài</button>

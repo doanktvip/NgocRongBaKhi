@@ -134,30 +134,8 @@ namespace Game1
 			}
 		}
 
-		private static bool ensureImgNew(int id)
-		{
-			if (id < 0)
-			{
-				return false;
-			}
-			if (imgNew == null)
-			{
-				int size = (maxSmall > id) ? maxSmall : ((id + 1 > 32767) ? (id + 1) : 32767);
-				imgNew = new Small[size];
-			}
-			else if (id >= imgNew.Length)
-			{
-				return false;
-			}
-			return true;
-		}
-
 		public static void drawSmallImage(mGraphics g, int id, int x, int y, int transform, int anchor)
 		{
-			if (!ensureImgNew(id))
-			{
-				return;
-			}
 			if (imgbig != null)
 			{
 				if (smallImg != null)
@@ -178,20 +156,8 @@ namespace Game1
 					{
 						g.drawRegion(imgbig[smallImg[id][0]], smallImg[id][1], smallImg[id][2], smallImg[id][3], smallImg[id][4], transform, x, y, anchor);
 					}
-					else
-					{
-						Small smallFallback = imgNew[id];
-						if (smallFallback == null)
-						{
-							createImage(id);
-						}
-						else
-						{
-							smallFallback.paint(g, transform, x, y, anchor);
-						}
-					}
 				}
-				else
+				else if (GameCanvas.currentScreen != GameScr.gI())
 				{
 					Small small2 = imgNew[id];
 					if (small2 == null)
@@ -213,17 +179,13 @@ namespace Game1
 				}
 				else
 				{
-					small3.paint(g, transform, x, y, anchor);
+					g.drawRegion(small3, 0, 0, mGraphics.getImageWidth(small3.img), mGraphics.getImageHeight(small3.img), transform, x, y, anchor);
 				}
 			}
 		}
 
 		public static void drawSmallImage(mGraphics g, int id, int f, int x, int y, int w, int h, int transform, int anchor)
 		{
-			if (!ensureImgNew(id))
-			{
-				return;
-			}
 			if (imgbig == null)
 			{
 				Small small = imgNew[id];
@@ -238,14 +200,17 @@ namespace Game1
 			}
 			else if (smallImg == null)
 			{
-				Small small2 = imgNew[id];
-				if (small2 == null)
+				if (GameCanvas.currentScreen != GameScr.gI())
 				{
-					createImage(id);
-				}
-				else
-				{
-					small2.paint(g, transform, f, x, y, w, h, anchor);
+					Small small2 = imgNew[id];
+					if (small2 == null)
+					{
+						createImage(id);
+					}
+					else
+					{
+						small2.paint(g, transform, f, x, y, w, h, anchor);
+					}
 				}
 			}
 			else if (id >= smallImg.Length || smallImg[id] == null || smallImg[id][1] >= 256 || smallImg[id][3] >= 256 || smallImg[id][2] >= 256 || smallImg[id][4] >= 256)

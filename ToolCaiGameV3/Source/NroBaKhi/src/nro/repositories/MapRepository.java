@@ -5,15 +5,18 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import nro.models.map.WayPoint;
+import nro.models.npc.Npc;
 import nro.models.player.system.Template.MapMobSpawn;
 import nro.models.player.system.Template.MapTemplate;
 import nro.models.player.system.Template.MobTemplate;
 import nro.models.player.system.Template.NpcTemplate;
 import nro.repositories.interfaces.IMapRepository;
+import nro.server.Manager;
 import nro.utils.Logger;
 
 /**
@@ -28,7 +31,7 @@ public class MapRepository implements IMapRepository {
 
     public static MapTemplate[] MAP_TEMPLATES;
     public static final List<MobTemplate> MOB_TEMPLATES = new ArrayList<>();
-    public static final List<NpcTemplate> NPC_TEMPLATES = new ArrayList<>();
+    public static volatile List<NpcTemplate> NPC_TEMPLATES = Collections.emptyList();
 
     private static final MapRepository INSTANCE = new MapRepository();
 
@@ -72,13 +75,14 @@ public class MapRepository implements IMapRepository {
     }
 
     /**
-     * Nạp bảng npc_template (giữ nguyên 6 cột gốc gửi client + đọc thêm render_type, spawn_scope, event_code)
+     * Nạp bảng npc_template (giữ nguyên 6 cột gốc gửi client + đọc thêm render_type, spawn_scope, event_code).
+     * Swap nguyên tử để hot-reload an toàn khi người chơi đang online.
      */
     public void loadNpcTemplates(Connection con) throws SQLException {
         String sql = "SELECT id, name, head, body, leg, avatar, render_type, spawn_scope, event_code FROM npc_template";
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            NPC_TEMPLATES.clear();
+            List<NpcTemplate> next = new ArrayList<>();
             while (rs.next()) {
                 NpcTemplate npcTemp = new NpcTemplate();
                 npcTemp.id = rs.getByte("id");
@@ -93,10 +97,47 @@ public class MapRepository implements IMapRepository {
                 npcTemp.renderType = (rType == null || rType.isBlank()) ? "character" : rType.trim();
                 npcTemp.spawnScope = (sScope == null || sScope.isBlank()) ? "global" : sScope.trim();
                 npcTemp.eventCode = (evCode == null || evCode.isBlank()) ? null : evCode.trim();
-                NPC_TEMPLATES.add(npcTemp);
+                next.add(npcTemp);
             }
+            NPC_TEMPLATES = Collections.unmodifiableList(next);
+            Manager.NPC_TEMPLATES = NPC_TEMPLATES;
             Logger.success(Logger.RED + "Successfully loaded npc template (" + NPC_TEMPLATES.size() + ")\n");
         }
+    }
+
+    /**
+     * Đồng bộ nóng event_code cho các NPC đang đứng trên bản đồ từ bảng map_npcs
+     * (không thay đổi cấu trúc mảng map.npcs của người chơi đang online).
+     */
+    public int reloadNpcEventCodes(Connection con) throws SQLException {
+        Map<String, String> placementEvents = new HashMap<>();
+        String sql = "SELECT map_id, npc_id, is_active, event_code FROM map_npcs";
+        try (PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                if (rs.getInt("is_active") != 1) {
+                    continue;
+                }
+                int mid = rs.getInt("map_id");
+                int nid = rs.getInt("npc_id");
+                String ev = rs.getString("event_code");
+                String cleanEv = (ev == null || ev.isBlank()) ? null : ev.trim();
+                placementEvents.put(mid + ":" + nid, cleanEv);
+            }
+        }
+        int updated = 0;
+        for (int i = Manager.NPCS.size() - 1; i >= 0; i--) {
+            Npc npc = Manager.NPCS.get(i);
+            if (npc == null) {
+                continue;
+            }
+            String key = npc.mapId + ":" + npc.tempId;
+            if (placementEvents.containsKey(key)) {
+                npc.eventCode = placementEvents.get(key);
+                updated++;
+            }
+        }
+        return updated;
     }
 
     private record MapNpcRow(byte npcId, short x, short y, String eventCode) {

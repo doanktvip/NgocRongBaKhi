@@ -9,7 +9,8 @@ use App\Core\Flash;
 use App\Core\Logger;
 use App\Core\Request;
 use App\Repositories\Admin\AdminTaskRepository;
-use App\Services\GameServerBridge;
+use App\Services\Admin\AdminAuditService;
+use App\Services\Admin\GameSyncQueue;
 
 class AdminTaskController extends Controller
 {
@@ -72,7 +73,7 @@ class AdminTaskController extends Controller
 
         AdminTaskRepository::createMain($id, $code, $name, $detail, $isActive, $rewards);
         Logger::info('Admin tạo nhiệm vụ chính mới', ['id' => $id, 'code' => $code, 'name' => $name, 'admin' => auth()['username'] ?? '']);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/tasks');
+        $sync = GameSyncQueue::syncOrQueue('tasks', (string) (auth()['username'] ?? ''));
         Flash::success("Đã tạo nhiệm vụ #{$id} ({$code}). (" . $sync['message'] . ')');
         $this->redirect('/admin/tasks#task-' . $id);
     }
@@ -109,7 +110,7 @@ class AdminTaskController extends Controller
 
         AdminTaskRepository::updateMain($mainId, $code, $name, $detail, $isActive, $rewards);
         Logger::info('Admin cập nhật nhiệm vụ chính', ['id' => $mainId, 'code' => $code, 'is_active' => $isActive, 'admin' => auth()['username'] ?? '']);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/tasks');
+        $sync = GameSyncQueue::syncOrQueue('tasks', (string) (auth()['username'] ?? ''));
         Flash::success("Đã cập nhật nhiệm vụ #{$mainId} ({$code}). (" . $sync['message'] . ')');
         $this->redirect('/admin/tasks#task-' . $mainId);
     }
@@ -121,7 +122,8 @@ class AdminTaskController extends Controller
             Flash::error('Không tìm thấy nhiệm vụ để xóa.');
         } else {
             Logger::warning('Admin xóa nhiệm vụ chính', ['id' => $mainId, 'admin' => auth()['username'] ?? '']);
-            $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/tasks');
+            AdminAuditService::record('task.delete', 'task_main', $mainId);
+            $sync = GameSyncQueue::syncOrQueue('tasks', (string) (auth()['username'] ?? ''));
             Flash::success("Đã xóa nhiệm vụ #{$mainId} cùng toàn bộ bước con và phần thưởng. (" . $sync['message'] . ')');
         }
         $this->redirect('/admin/tasks');
@@ -172,7 +174,7 @@ class AdminTaskController extends Controller
 
         AdminTaskRepository::createSub($mainId, $step, $name, $notify, $objectiveType, $maxCount, $byPlanet);
         Logger::info('Admin thêm bước nhiệm vụ', ['main_id' => $mainId, 'step' => $step, 'objective_type' => $objectiveType, 'admin' => auth()['username'] ?? '']);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/tasks');
+        $sync = GameSyncQueue::syncOrQueue('tasks', (string) (auth()['username'] ?? ''));
         Flash::success("Đã thêm bước mới cho nhiệm vụ #{$mainId}. (" . $sync['message'] . ')');
         $this->redirect('/admin/tasks#task-' . $mainId);
     }
@@ -220,7 +222,7 @@ class AdminTaskController extends Controller
 
         AdminTaskRepository::updateSub($subId, $step, $name, $notify, $objectiveType, $maxCount, $byPlanet);
         Logger::info('Admin cập nhật bước nhiệm vụ', ['sub_id' => $subId, 'main_id' => $mainId, 'objective_type' => $objectiveType, 'admin' => auth()['username'] ?? '']);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/tasks');
+        $sync = GameSyncQueue::syncOrQueue('tasks', (string) (auth()['username'] ?? ''));
         Flash::success("Đã cập nhật bước #{$subId}. (" . $sync['message'] . ')');
         $this->redirect('/admin/tasks#task-' . $mainId);
     }
@@ -238,7 +240,8 @@ class AdminTaskController extends Controller
         $mainId = (int) $existing['task_main_id'];
         AdminTaskRepository::deleteSub($subId);
         Logger::warning('Admin xóa bước nhiệm vụ', ['sub_id' => $subId, 'main_id' => $mainId, 'admin' => auth()['username'] ?? '']);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/tasks');
+        AdminAuditService::record('task.delete', 'task_sub', $subId, ['task_main_id' => $mainId]);
+        $sync = GameSyncQueue::syncOrQueue('tasks', (string) (auth()['username'] ?? ''));
         Flash::success("Đã xóa bước #{$subId}. (" . $sync['message'] . ')');
         $this->redirect('/admin/tasks#task-' . $mainId);
     }
@@ -256,7 +259,7 @@ class AdminTaskController extends Controller
         $dir    = (string) Request::post('dir', 'up');
         $mainId = (int) $existing['task_main_id'];
         if (AdminTaskRepository::moveSub($subId, $dir === 'down' ? 'down' : 'up')) {
-            $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/tasks');
+            $sync = GameSyncQueue::syncOrQueue('tasks', (string) (auth()['username'] ?? ''));
             Flash::success('Đã đổi thứ tự bước. (' . $sync['message'] . ')');
         }
         $this->redirect('/admin/tasks#task-' . $mainId);

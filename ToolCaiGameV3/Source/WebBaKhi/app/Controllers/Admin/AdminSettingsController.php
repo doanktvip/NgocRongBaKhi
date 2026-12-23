@@ -10,6 +10,7 @@ use App\Core\Logger;
 use App\Core\Request;
 use App\Core\Settings;
 use App\Repositories\Admin\AdminSettingsRepository;
+use App\Services\Admin\AdminAuditService;
 use App\Services\TopupService;
 
 class AdminSettingsController extends Controller
@@ -17,12 +18,15 @@ class AdminSettingsController extends Controller
     public function index(): void
     {
         $settings = AdminSettingsRepository::get();
+        $downloads = AdminSettingsRepository::getDownloads();
 
         $this->view('admin/settings/index', [
             'title'          => 'Cấu hình Web',
             'settings'       => $settings,
+            'downloads'      => $downloads,
             'hasSecretKey'   => !empty($settings['SecretKey']),
             'banks'          => TopupService::supportedBanks(),
+            'scripts'        => ['js/pages/admin-settings.js'],
         ], 'layouts/admin');
     }
 
@@ -86,6 +90,14 @@ class AdminSettingsController extends Controller
             return;
         }
 
+        $parsedDownloads = $this->parseDownloadsFromPost();
+        if (isset($parsedDownloads['error'])) {
+            Flash::error($parsedDownloads['error']);
+            $this->redirect('/admin/settings');
+            return;
+        }
+        $downloadItems = $parsedDownloads['items'];
+
         AdminSettingsRepository::update([
             'ServerName'   => $serverName,
             'Title'        => $title,
@@ -107,10 +119,106 @@ class AdminSettingsController extends Controller
             'SecretKey'           => $secretKey,
         ]);
 
+        $downloadsSaved = AdminSettingsRepository::updateDownloads($downloadItems);
+
         Settings::clearCache();
-        Logger::warning('Admin cập nhật cấu hình web', ['admin' => auth()['username'] ?? '']);
-        Flash::success('Đã lưu cấu hình web thành công.');
+        Logger::warning('Admin cập nhật cấu hình web', [
+            'admin'           => auth()['username'] ?? '',
+            'downloads_count' => count($downloadItems),
+        ]);
+        AdminAuditService::record('settings.update', 'settings', 1, [
+            'status'          => $status,
+            'downloads_count' => count($downloadItems),
+            'downloads_saved' => $downloadsSaved ? 1 : 0,
+        ]);
+
+        if (!$downloadsSaved) {
+            Flash::success('Đã lưu cấu hình web (riêng danh sách link tải cần chạy migration bổ sung cột settings.downloads_json).');
+        } else {
+            Flash::success('Đã lưu cấu hình web và danh sách link tải thành công.');
+        }
         $this->redirect('/admin/settings');
+    }
+
+    /**
+     * @return array{items: array<int, array<string, string>>, error?: string}
+     */
+    private function parseDownloadsFromPost(): array
+    {
+        $platforms  = Request::post('dl_platform', []);
+        $names      = Request::post('dl_name', []);
+        $icons      = Request::post('dl_icon', []);
+        $versions   = Request::post('dl_version', []);
+        $sizes      = Request::post('dl_size', []);
+        $urls       = Request::post('dl_url', []);
+        $mirrors    = Request::post('dl_mirror_url', []);
+        $notes      = Request::post('dl_note', []);
+        $updatedAts = Request::post('dl_updated_at', []);
+
+        if (!is_array($names)) {
+            return ['items' => []];
+        }
+
+        $items = [];
+        $count = min(20, count($names));
+        $allowedPlatforms = ['pc', 'android', 'ios', 'java', 'other'];
+
+        for ($i = 0; $i < $count; $i++) {
+            $name = mb_substr(trim((string) ($names[$i] ?? '')), 0, 120, 'UTF-8');
+            $url = mb_substr(trim((string) (is_array($urls) ? ($urls[$i] ?? '') : '')), 0, 500, 'UTF-8');
+            $mirror = mb_substr(trim((string) (is_array($mirrors) ? ($mirrors[$i] ?? '') : '')), 0, 500, 'UTF-8');
+
+            if ($name === '' && $url === '' && $mirror === '') {
+                continue;
+            }
+
+            if ($url !== '' && !$this->isValidDownloadUrl($url)) {
+                return ['items' => [], 'error' => "Link tải chính của mục \"{$name}\" phải là đường dẫn nội bộ (/downloads/...) hoặc URL http(s):// hợp lệ."];
+            }
+            if ($mirror !== '' && !$this->isValidDownloadUrl($mirror)) {
+                return ['items' => [], 'error' => "Link mirror của mục \"{$name}\" phải là đường dẫn nội bộ (/downloads/...) hoặc URL http(s):// hợp lệ."];
+            }
+
+            $platform = strtolower(trim((string) (is_array($platforms) ? ($platforms[$i] ?? 'other') : 'other')));
+            if (!in_array($platform, $allowedPlatforms, true)) {
+                $platform = 'other';
+            }
+
+            $icon = mb_substr(trim((string) (is_array($icons) ? ($icons[$i] ?? '') : '')), 0, 120, 'UTF-8');
+            if ($icon === '') {
+                $icon = match ($platform) {
+                    'pc'      => 'img/pc.svg',
+                    'android' => 'img/android.svg',
+                    'ios'     => 'img/ios.svg',
+                    default   => '',
+                };
+            }
+
+            $items[] = [
+                'platform'   => $platform,
+                'name'       => $name !== '' ? $name : 'Phiên bản tải',
+                'icon'       => $icon,
+                'version'    => mb_substr(trim((string) (is_array($versions) ? ($versions[$i] ?? '') : '')), 0, 40, 'UTF-8'),
+                'size'       => mb_substr(trim((string) (is_array($sizes) ? ($sizes[$i] ?? '') : '')), 0, 40, 'UTF-8'),
+                'url'        => $url,
+                'mirror_url' => $mirror,
+                'note'       => mb_substr(trim((string) (is_array($notes) ? ($notes[$i] ?? '') : '')), 0, 250, 'UTF-8'),
+                'updated_at' => mb_substr(trim((string) (is_array($updatedAts) ? ($updatedAts[$i] ?? '') : '')), 0, 40, 'UTF-8'),
+            ];
+        }
+
+        return ['items' => $items];
+    }
+
+    private function isValidDownloadUrl(string $url): bool
+    {
+        if (preg_match('/[\x00-\x1F\x7F]/', $url)) {
+            return false;
+        }
+        if (str_starts_with($url, '/') && !str_starts_with($url, '//')) {
+            return !str_contains($url, '..');
+        }
+        return $this->isValidHttpUrl($url);
     }
 
     private function isValidHttpUrl(string $url): bool

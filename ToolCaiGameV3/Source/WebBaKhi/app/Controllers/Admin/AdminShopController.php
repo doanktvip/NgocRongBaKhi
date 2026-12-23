@@ -11,7 +11,8 @@ use App\Core\Paginator;
 use App\Core\Request;
 use App\Repositories\Admin\AdminNpcRepository;
 use App\Repositories\Admin\AdminShopRepository;
-use App\Services\GameServerBridge;
+use App\Services\Admin\AdminAuditService;
+use App\Services\Admin\GameSyncQueue;
 
 class AdminShopController extends Controller
 {
@@ -66,8 +67,8 @@ class AdminShopController extends Controller
             'is_active' => (string) Request::post('is_active', '1') === '0' ? 0 : 1,
         ]);
         Logger::info('Admin tạo shop mới', ['id' => $id, 'tag' => $tagName, 'admin' => auth()['username'] ?? '']);
-        GameServerBridge::broadcastAllActiveServers('/api/admin/reload/shops');
-        Flash::success("Đã tạo shop #{$id} ({$tagName}).");
+        $sync = GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['shop_id' => $id]);
+        Flash::success("Đã tạo shop #{$id} ({$tagName}). (" . $sync['message'] . ')');
         $this->redirect('/admin/shops/' . $id);
     }
 
@@ -132,7 +133,7 @@ class AdminShopController extends Controller
             'type_shop' => (int) Request::post('type_shop', 3),
             'is_active' => (string) Request::post('is_active', '1') === '0' ? 0 : 1,
         ]);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/shops');
+        $sync = GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['shop_id' => $shopId]);
         Flash::success("Đã cập nhật shop #{$shopId}. (" . $sync['message'] . ')');
         $this->redirect('/admin/shops/' . $shopId);
     }
@@ -143,8 +144,8 @@ class AdminShopController extends Controller
         if ($next === null) {
             Flash::error('Không tìm thấy shop.');
         } else {
-            GameServerBridge::broadcastAllActiveServers('/api/admin/reload/shops');
-            Flash::success(($next === 1 ? 'Đã bật' : 'Đã tắt') . " shop #{$id}.");
+            $sync = GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['shop_id' => (int) $id]);
+            Flash::success(($next === 1 ? 'Đã bật' : 'Đã tắt') . " shop #{$id}. (" . $sync['message'] . ')');
         }
         $this->redirect('/admin/shops');
     }
@@ -152,8 +153,9 @@ class AdminShopController extends Controller
     public function deleteShop(string $id): void
     {
         if (AdminShopRepository::deleteShop((int) $id)) {
-            GameServerBridge::broadcastAllActiveServers('/api/admin/reload/shops');
-            Flash::success("Đã xóa shop #{$id}.");
+            AdminAuditService::record('shop.delete', 'shop', (int) $id);
+            $sync = GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['shop_id' => (int) $id]);
+            Flash::success("Đã xóa shop #{$id}. (" . $sync['message'] . ')');
         } else {
             Flash::error('Không tìm thấy shop để xóa.');
         }
@@ -177,8 +179,8 @@ class AdminShopController extends Controller
             return;
         }
         $tid = AdminShopRepository::createTab($sid, mb_substr($name, 0, 50));
-        GameServerBridge::broadcastAllActiveServers('/api/admin/reload/shops');
-        Flash::success("Đã thêm tab '{$name}'.");
+        $sync = GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['shop_id' => $sid]);
+        Flash::success("Đã thêm tab '{$name}'. (" . $sync['message'] . ')');
         $this->redirect('/admin/shops/' . $sid . '?tab_id=' . $tid);
     }
 
@@ -202,8 +204,8 @@ class AdminShopController extends Controller
             (int) Request::post('sort_order', (int) $tab['sort_order']),
             (string) Request::post('is_active', '1') === '0' ? 0 : 1
         );
-        GameServerBridge::broadcastAllActiveServers('/api/admin/reload/shops');
-        Flash::success("Đã cập nhật tab #{$tab['id']}.");
+        $sync = GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['tab_id' => (int) $tab['id']]);
+        Flash::success("Đã cập nhật tab #{$tab['id']}. (" . $sync['message'] . ')');
         $this->redirect('/admin/shops/' . (int) $tab['shop_id'] . '?tab_id=' . (int) $tab['id']);
     }
 
@@ -215,8 +217,8 @@ class AdminShopController extends Controller
             return;
         }
         $next = AdminShopRepository::toggleTabActive((int) $tab['id']);
-        GameServerBridge::broadcastAllActiveServers('/api/admin/reload/shops');
-        Flash::success(($next === 1 ? 'Đã hiện' : 'Đã ẩn') . " tab #{$tab['id']}.");
+        $sync = GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['tab_id' => (int) $tab['id']]);
+        Flash::success(($next === 1 ? 'Đã hiện' : 'Đã ẩn') . " tab #{$tab['id']}. (" . $sync['message'] . ')');
         $this->redirect('/admin/shops/' . (int) $tab['shop_id'] . '?tab_id=' . (int) $tab['id']);
     }
 
@@ -229,7 +231,7 @@ class AdminShopController extends Controller
         }
         $dir = (string) Request::post('dir', 'up') === 'down' ? 'down' : 'up';
         AdminShopRepository::moveTab((int) $tab['id'], $dir);
-        GameServerBridge::broadcastAllActiveServers('/api/admin/reload/shops');
+        GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['tab_id' => (int) $tab['id']]);
         $this->redirect('/admin/shops/' . (int) $tab['shop_id'] . '?tab_id=' . (int) $tab['id']);
     }
 
@@ -242,8 +244,9 @@ class AdminShopController extends Controller
         }
         $sid = (int) $tab['shop_id'];
         AdminShopRepository::deleteTab((int) $tab['id']);
-        GameServerBridge::broadcastAllActiveServers('/api/admin/reload/shops');
-        Flash::success("Đã xóa tab #{$tab['id']}.");
+        AdminAuditService::record('shop.delete', 'tab_shop', (int) $tab['id'], ['shop_id' => $sid]);
+        $sync = GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['shop_id' => $sid]);
+        Flash::success("Đã xóa tab #{$tab['id']}. (" . $sync['message'] . ')');
         $this->redirect('/admin/shops/' . $sid);
     }
 
@@ -264,8 +267,8 @@ class AdminShopController extends Controller
             return;
         }
         AdminShopRepository::createItem(['tab_id' => (int) $tab['id']] + $parsed['data']);
-        GameServerBridge::broadcastAllActiveServers('/api/admin/reload/shops');
-        Flash::success('Đã thêm món vào shop.');
+        $sync = GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['tab_id' => (int) $tab['id']]);
+        Flash::success('Đã thêm món vào shop. (' . $sync['message'] . ')');
         $this->redirect('/admin/shops/' . (int) $tab['shop_id'] . '?tab_id=' . (int) $tab['id']);
     }
 
@@ -285,8 +288,8 @@ class AdminShopController extends Controller
             return;
         }
         AdminShopRepository::updateItem((int) $itemId, $parsed['data']);
-        GameServerBridge::broadcastAllActiveServers('/api/admin/reload/shops');
-        Flash::success("Đã cập nhật món #{$itemId}.");
+        $sync = GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['item_shop_id' => (int) $itemId]);
+        Flash::success("Đã cập nhật món #{$itemId}. (" . $sync['message'] . ')');
         $this->redirect('/admin/shops/' . (int) ($tab['shop_id'] ?? 0) . '?tab_id=' . (int) $existing['tab_id']);
     }
 
@@ -296,7 +299,7 @@ class AdminShopController extends Controller
         if ($existing) {
             $tab = AdminShopRepository::findTab((int) $existing['tab_id']);
             AdminShopRepository::toggleItemFlag((int) $itemId, 'is_sell');
-            GameServerBridge::broadcastAllActiveServers('/api/admin/reload/shops');
+            GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['item_shop_id' => (int) $itemId]);
             $this->redirect('/admin/shops/' . (int) ($tab['shop_id'] ?? 0) . '?tab_id=' . (int) $existing['tab_id']);
             return;
         }
@@ -309,7 +312,7 @@ class AdminShopController extends Controller
         if ($existing) {
             $tab = AdminShopRepository::findTab((int) $existing['tab_id']);
             AdminShopRepository::toggleItemFlag((int) $itemId, 'is_new');
-            GameServerBridge::broadcastAllActiveServers('/api/admin/reload/shops');
+            GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['item_shop_id' => (int) $itemId]);
             $this->redirect('/admin/shops/' . (int) ($tab['shop_id'] ?? 0) . '?tab_id=' . (int) $existing['tab_id']);
             return;
         }
@@ -323,7 +326,7 @@ class AdminShopController extends Controller
             $tab = AdminShopRepository::findTab((int) $existing['tab_id']);
             $dir = (string) Request::post('dir', 'up') === 'down' ? 'down' : 'up';
             AdminShopRepository::moveItem((int) $itemId, $dir);
-            GameServerBridge::broadcastAllActiveServers('/api/admin/reload/shops');
+            GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['item_shop_id' => (int) $itemId]);
             $this->redirect('/admin/shops/' . (int) ($tab['shop_id'] ?? 0) . '?tab_id=' . (int) $existing['tab_id']);
             return;
         }
@@ -336,8 +339,9 @@ class AdminShopController extends Controller
         if ($existing) {
             $tab = AdminShopRepository::findTab((int) $existing['tab_id']);
             AdminShopRepository::deleteItem((int) $itemId);
-            GameServerBridge::broadcastAllActiveServers('/api/admin/reload/shops');
-            Flash::success("Đã xóa món #{$itemId} khỏi shop.");
+            AdminAuditService::record('shop.delete', 'item_shop', (int) $itemId, ['tab_id' => (int) $existing['tab_id']]);
+            $sync = GameSyncQueue::syncOrQueue('shops', (string) (auth()['username'] ?? ''), [], ['item_shop_id' => (int) $itemId]);
+            Flash::success("Đã xóa món #{$itemId} khỏi shop. (" . $sync['message'] . ')');
             $this->redirect('/admin/shops/' . (int) ($tab['shop_id'] ?? 0) . '?tab_id=' . (int) $existing['tab_id']);
             return;
         }

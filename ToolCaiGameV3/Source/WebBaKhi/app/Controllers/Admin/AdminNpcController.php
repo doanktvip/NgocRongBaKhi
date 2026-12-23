@@ -11,7 +11,8 @@ use App\Core\Paginator;
 use App\Core\Request;
 use App\Repositories\Admin\AdminMapRepository;
 use App\Repositories\Admin\AdminNpcRepository;
-use App\Services\GameServerBridge;
+use App\Services\Admin\AdminAuditService;
+use App\Services\Admin\GameSyncQueue;
 
 class AdminNpcController extends Controller
 {
@@ -118,7 +119,7 @@ class AdminNpcController extends Controller
 
         AdminNpcRepository::create(['id' => $id] + $parsed['data']);
         Logger::info('Admin tạo NPC mới', ['id' => $id, 'name' => $parsed['data']['name'], 'admin' => auth()['username'] ?? '']);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/npcs');
+        $sync = GameSyncQueue::syncOrQueue('npcs', (string) (auth()['username'] ?? ''));
         Flash::success("Đã tạo NPC #{$id} ({$parsed['data']['name']}). (" . $sync['message'] . ')');
         $this->redirect($this->appendReturnUrl('/admin/npcs/' . $id . '/edit', $returnUrl));
     }
@@ -164,7 +165,7 @@ class AdminNpcController extends Controller
 
         AdminNpcRepository::update($npcId, $parsed['data']);
         Logger::info('Admin cập nhật NPC', ['id' => $npcId, 'name' => $parsed['data']['name'], 'admin' => auth()['username'] ?? '']);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/npcs');
+        $sync = GameSyncQueue::syncOrQueue('npcs', (string) (auth()['username'] ?? ''));
         Flash::success("Đã cập nhật NPC #{$npcId} ({$parsed['data']['name']}). (" . $sync['message'] . ')');
         $this->redirect($this->appendReturnUrl('/admin/npcs/' . $npcId . '/edit?tab=' . urlencode($tab), $returnUrl));
     }
@@ -184,7 +185,8 @@ class AdminNpcController extends Controller
             return;
         }
         Logger::info('Admin xóa NPC', ['id' => $npcId, 'admin' => auth()['username'] ?? '']);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/npcs');
+        AdminAuditService::record('npc.delete', 'npc', $npcId);
+        $sync = GameSyncQueue::syncOrQueue('npcs', (string) (auth()['username'] ?? ''));
         Flash::success("Đã xóa NPC #{$npcId}. (" . $sync['message'] . ')');
         $this->redirect($returnUrl);
     }
@@ -211,7 +213,7 @@ class AdminNpcController extends Controller
             'is_active'    => $updated['is_active'],
             'admin'        => auth()['username'] ?? '',
         ]);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/npcs');
+        $sync = GameSyncQueue::syncOrQueue('npcs', (string) (auth()['username'] ?? ''));
         Flash::success("Đã {$stateText} NPC #{$updated['npc_id']} trên Map #{$updated['map_id']} trong map_npcs. (" . $sync['message'] . ')');
         $this->redirect($this->appendReturnUrl('/admin/npcs/' . $updated['npc_id'] . '/edit?tab=maps', $returnUrl));
     }

@@ -25,6 +25,7 @@
     },
     "game_bridge": {
         "enabled": true,
+        "auto_sync_data": false,
         "connect_timeout_ms": 1000,
         "timeout_ms": 2500,
         "secret_env": "ADMIN_API_SECRET"
@@ -55,6 +56,8 @@
         "forgot_email_window_sec": 60,
         "sensitive_max": 5,
         "sensitive_window_sec": 600,
+        "admin_write_max": 45,
+        "admin_write_window_sec": 60,
         "pin_verify_max": 5,
         "pin_verify_window_sec": 900,
         "forum_post_max": 3,
@@ -78,7 +81,8 @@
             "/admin/items/effect-data/",
             "/admin/items/flag-bag/",
             "/admin/items/img-by-name",
-            "/admin/items/icon-meta/"
+            "/admin/items/icon-meta/",
+            "/admin/maps/tileset/"
         ]
     },
     "pagination": {

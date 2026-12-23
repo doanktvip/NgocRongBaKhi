@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Game1.Assets.src.g;
 using Game1.Mod;
 using UnityEngine;
@@ -149,7 +149,7 @@ namespace Game1
 
 		public static int planet = 0;
 
-		public mGraphics g = new mGraphics();
+		private mGraphics g = new mGraphics();
 
 		public static MyHashTable danhHieu = new MyHashTable();
 
@@ -2409,6 +2409,23 @@ namespace Game1
 					mFont.tahoma_7_yellow.drawString(g, thongBaoTest, xThongBaoTranslate, num, 0);
 					g.setClip(0, 0, w, h);
 				}
+                if (!panel.isShow)
+                {
+                    g.drawImage(mScreen.keyTouch != 10000 ? GameScr.imgNut : GameScr.imgNutF,GameScr.xC - 20, GameScr.yC + 17 + mGraphics.addYWhenOpenKeyBoard, mGraphics.HCENTER | mGraphics.VCENTER);
+                    mFont.tahoma_7b_white.drawString(g, "Đổi\nTab 2", GameScr.xC - 19, GameScr.yC + 5 + mGraphics.addYWhenOpenKeyBoard, mGraphics.HCENTER | mGraphics.VCENTER);
+                    if (isPointerHoldIn(GameScr.xC - 35, GameScr.yC + 1 + mGraphics.addYWhenOpenKeyBoard, GameScr.imgNut.getWidth(), GameScr.imgNut.getHeight()))
+                    {
+                        mScreen.keyTouch = 10000;
+                        isPointerJustDown = false;
+                        isPointerJustDown = false;
+                        GameScr.gI().isPointerDowning = false;
+                        if (isPointerClick && isPointerJustRelease)
+                        {
+							Management.ChangeTab(1);
+                            isPointerClick = (isPointerJustDown = (isPointerJustRelease = false));
+                        }
+                    }
+                }
             }
 			catch (Exception)
 			{
@@ -2489,7 +2506,6 @@ namespace Game1
 
 		public static Image loadImageRMS(string path)
 		{
-			string rawPath = path;
 			path = Main.res + "/x" + mGraphics.zoomLevel + path;
 			path = cutPng(path);
 			Image result = null;
@@ -2503,10 +2519,6 @@ namespace Game1
 				{
 					string[] array = Res.split(path, "/", 0);
 					sbyte[] array2 = Rms.loadRMS("x" + mGraphics.zoomLevel + array[array.Length - 1]);
-					if (array2 == null)
-					{
-						array2 = Rms.loadRMS("x" + mGraphics.zoomLevel + array[array.Length - 1] + ".png");
-					}
 					if (array2 != null)
 					{
 						result = Image.createImage(array2, 0, array2.Length);
@@ -2515,56 +2527,6 @@ namespace Game1
 				catch (Exception)
 				{
 					Cout.LogError("Loi ham khong tim thay a: " + ex.ToString());
-				}
-			}
-			if (result == null)
-			{
-				string[] rawParts = Res.split(cutPng(rawPath), "/", 0);
-				string fileName = rawParts[rawParts.Length - 1];
-				int[] fallbackZooms = new int[] { 4, 2, 3, 1 };
-				for (int i = 0; i < fallbackZooms.Length; i++)
-				{
-					int fz = fallbackZooms[i];
-					if (fz == mGraphics.zoomLevel)
-					{
-						continue;
-					}
-					try
-					{
-						Image img = null;
-						try
-						{
-							img = Image.createImage(cutPng(Main.res + "/x" + fz + rawPath));
-						}
-						catch (Exception)
-						{
-						}
-						if (img == null)
-						{
-							sbyte[] fbData = Rms.loadRMS("x" + fz + fileName);
-							if (fbData == null)
-							{
-								fbData = Rms.loadRMS("x" + fz + fileName + ".png");
-							}
-							if (fbData != null)
-							{
-								img = Image.createImage(fbData, 0, fbData.Length);
-							}
-						}
-						if (img != null && img.texture != null)
-						{
-							int nw = Mathf.Max(1, Mathf.RoundToInt((float)img.texture.width * (float)mGraphics.zoomLevel / (float)fz));
-							int nh = Mathf.Max(1, Mathf.RoundToInt((float)img.texture.height * (float)mGraphics.zoomLevel / (float)fz));
-							img.texture = Resize(img.texture, nw, nh);
-							img.w = img.texture.width;
-							img.h = img.texture.height;
-							Image.setTextureQuality(img.texture);
-							return img;
-						}
-					}
-					catch (Exception)
-					{
-					}
 				}
 			}
 			return result;
@@ -2625,30 +2587,20 @@ namespace Game1
 
 		public static Texture2D Resize(Texture2D texture2D, int targetX, int targetY)
 		{
-			targetX = Mathf.Max(1, targetX);
-			targetY = Mathf.Max(1, targetY);
-			RenderTexture prev = RenderTexture.active;
-			RenderTexture dest = RenderTexture.GetTemporary(targetX, targetY, 0, RenderTextureFormat.ARGB32);
-			try
-			{
-				RenderTexture.active = dest;
-				Graphics.Blit(texture2D, dest);
-				Texture2D texture2D2 = new Texture2D(targetX, targetY);
-				texture2D2.ReadPixels(new Rect(0f, 0f, targetX, targetY), 0, 0);
-				texture2D2.Apply();
-				return texture2D2;
-			}
-			finally
-			{
-				RenderTexture.active = prev;
-				RenderTexture.ReleaseTemporary(dest);
-			}
+			RenderTexture dest = (RenderTexture.active = new RenderTexture(targetX, targetY, 24));
+			Graphics.Blit(texture2D, dest);
+			Texture2D texture2D2 = new Texture2D(targetX, targetY);
+			texture2D2.ReadPixels(new Rect(0f, 0f, targetX, targetY), 0, 0);
+			texture2D2.Apply();
+			return texture2D2;
 		}
 
 		public static void resizeImage(Image img)
 		{
-			int targetX = Mathf.Max(1, Mathf.RoundToInt((float)img.w * mGraphics.zoomLevel / 4f));
-			int targetY = Mathf.Max(1, Mathf.RoundToInt((float)img.h * mGraphics.zoomLevel / 4f));
+			int num = img.w / 4;
+			int num2 = img.h / 4;
+			int targetX = num * mGraphics.zoomLevel;
+			int targetY = num2 * mGraphics.zoomLevel;
 			img.texture = Resize(img.texture, targetX, targetY);
 			img.w = img.texture.width;
 			img.h = img.texture.height;

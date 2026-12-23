@@ -129,6 +129,131 @@
         </div>
     </div>
 
+    <?php $downloadItems = is_array($downloads ?? null) ? $downloads : []; ?>
+    <div class="card">
+        <div class="u-flex-wrap u-justify-between u-items-center u-gap-sm u-mb-md">
+            <div>
+                <h2 class="card__title" style="margin: 0 0 4px;">Danh sách link tải game (/download)</h2>
+                <p class="u-muted u-text-sm" style="margin: 0;">
+                    Hỗ trợ đường dẫn nội bộ (VD: <code>/downloads/NroBaKhi.rar</code>) hoặc link ngoài (<code>https://...</code>).
+                    Nếu để trống toàn bộ sẽ tự dùng cấu hình mặc định trong <code>config/app.json</code>.
+                </p>
+            </div>
+            <button type="button" class="btn btn--ghost btn--sm" id="btn-add-download-row">+ Thêm bản tải</button>
+        </div>
+
+        <div id="downloads-list" class="stack stack--md">
+            <?php foreach ($downloadItems as $dl): ?>
+                <div class="js-download-row" style="padding: 14px; border: 1px solid var(--border); border-radius: 10px;">
+                    <div class="grid grid--2" style="gap: 10px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Nền tảng</label>
+                            <?php $pf = (string) ($dl['platform'] ?? 'other'); ?>
+                            <select class="form-input" name="dl_platform[]">
+                                <option value="pc" <?= $pf === 'pc' ? 'selected' : '' ?>>PC (Windows)</option>
+                                <option value="android" <?= $pf === 'android' ? 'selected' : '' ?>>Android (APK)</option>
+                                <option value="ios" <?= $pf === 'ios' ? 'selected' : '' ?>>iOS (iPhone/iPad)</option>
+                                <option value="java" <?= $pf === 'java' ? 'selected' : '' ?>>Java (JAR)</option>
+                                <option value="other" <?= $pf === 'other' ? 'selected' : '' ?>>Khác</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Tên hiển thị</label>
+                            <input class="form-input" type="text" name="dl_name[]" value="<?= e((string) ($dl['name'] ?? '')) ?>" placeholder="Phiên bản PC (Windows)">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Phiên bản</label>
+                            <input class="form-input" type="text" name="dl_version[]" value="<?= e((string) ($dl['version'] ?? '')) ?>" placeholder="v1.0.0">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Dung lượng (để trống = tự đo file nội bộ)</label>
+                            <input class="form-input" type="text" name="dl_size[]" value="<?= e((string) ($dl['size'] ?? '')) ?>" placeholder="45.2 MB">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Link tải chính</label>
+                            <input class="form-input" type="text" name="dl_url[]" value="<?= e((string) ($dl['url'] ?? '')) ?>" placeholder="/downloads/NroBaKhi.rar hoặc https://...">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Link Mirror (dự phòng)</label>
+                            <input class="form-input" type="text" name="dl_mirror_url[]" value="<?= e((string) ($dl['mirror_url'] ?? '')) ?>" placeholder="https://...">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Ghi chú cài đặt</label>
+                            <input class="form-input" type="text" name="dl_note[]" value="<?= e((string) ($dl['note'] ?? '')) ?>" placeholder="Giải nén trước khi chạy...">
+                        </div>
+                        <div class="grid grid--2" style="gap: 10px;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label">Ngày cập nhật</label>
+                                <input class="form-input" type="text" name="dl_updated_at[]" value="<?= e((string) ($dl['updated_at'] ?? '')) ?>" placeholder="23/12/2026">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label">Icon (assets)</label>
+                                <input class="form-input" type="text" name="dl_icon[]" value="<?= e((string) ($dl['icon'] ?? '')) ?>" placeholder="img/pc.svg">
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 10px; text-align: right;">
+                        <button type="button" class="btn btn--danger btn--xs js-remove-download-row">Xóa bản tải này</button>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+
+        <template id="download-row-tpl">
+            <div class="js-download-row" style="padding: 14px; border: 1px solid var(--border); border-radius: 10px;">
+                <div class="grid grid--2" style="gap: 10px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Nền tảng</label>
+                        <select class="form-input" name="dl_platform[]">
+                            <option value="pc">PC (Windows)</option>
+                            <option value="android">Android (APK)</option>
+                            <option value="ios">iOS (iPhone/iPad)</option>
+                            <option value="java">Java (JAR)</option>
+                            <option value="other" selected>Khác</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Tên hiển thị</label>
+                        <input class="form-input" type="text" name="dl_name[]" value="" placeholder="Tên phiên bản tải...">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Phiên bản</label>
+                        <input class="form-input" type="text" name="dl_version[]" value="v1.0.0" placeholder="v1.0.0">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Dung lượng</label>
+                        <input class="form-input" type="text" name="dl_size[]" value="" placeholder="45.2 MB">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Link tải chính</label>
+                        <input class="form-input" type="text" name="dl_url[]" value="" placeholder="/downloads/... hoặc https://...">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Link Mirror (dự phòng)</label>
+                        <input class="form-input" type="text" name="dl_mirror_url[]" value="" placeholder="https://...">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Ghi chú cài đặt</label>
+                        <input class="form-input" type="text" name="dl_note[]" value="" placeholder="Ghi chú ngắn...">
+                    </div>
+                    <div class="grid grid--2" style="gap: 10px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Ngày cập nhật</label>
+                            <input class="form-input" type="text" name="dl_updated_at[]" value="" placeholder="23/12/2026">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Icon (assets)</label>
+                            <input class="form-input" type="text" name="dl_icon[]" value="" placeholder="img/pc.svg">
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 10px; text-align: right;">
+                    <button type="button" class="btn btn--danger btn--xs js-remove-download-row">Xóa bản tải này</button>
+                </div>
+            </div>
+        </template>
+    </div>
+
     <div>
         <button class="btn btn--primary" type="submit">Lưu cấu hình</button>
     </div>

@@ -49,6 +49,8 @@ class Settings
     public static function clearCache(): void
     {
         self::$cache = null;
-        (new FileCache())->forget('settings_all');
+        $cache = new FileCache();
+        $cache->forget('settings_all');
+        $cache->forget('settings_downloads');
     }
 }

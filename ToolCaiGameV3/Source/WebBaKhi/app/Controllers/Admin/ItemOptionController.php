@@ -10,7 +10,8 @@ use App\Core\Logger;
 use App\Core\Paginator;
 use App\Core\Request;
 use App\Repositories\Admin\AdminItemRepository;
-use App\Services\GameServerBridge;
+use App\Services\Admin\AdminAuditService;
+use App\Services\Admin\GameSyncQueue;
 
 class ItemOptionController extends Controller
 {
@@ -47,7 +48,7 @@ class ItemOptionController extends Controller
             'param'     => $param,
             'admin'     => auth()['username'] ?? '',
         ]);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/item-options');
+        $sync = GameSyncQueue::syncOrQueue('item_options', (string) (auth()['username'] ?? ''));
         if (Request::wantsJson()) {
             $this->json([
                 'ok'      => true,
@@ -84,7 +85,7 @@ class ItemOptionController extends Controller
             'param'     => $param,
             'admin'     => auth()['username'] ?? '',
         ]);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/item-options');
+        $sync = GameSyncQueue::syncOrQueue('item_options', (string) (auth()['username'] ?? ''));
         $this->json([
             'ok'      => true,
             'message' => 'Đã cập nhật chỉ số. (' . $sync['message'] . ')',
@@ -109,7 +110,8 @@ class ItemOptionController extends Controller
                 'row_id'  => $rowId,
                 'admin'   => auth()['username'] ?? '',
             ]);
-            $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/item-options');
+            AdminAuditService::record('item_option.delete', 'item_template_option', $rowId, ['item_id' => $itemId]);
+            $sync = GameSyncQueue::syncOrQueue('item_options', (string) (auth()['username'] ?? ''));
             if (Request::wantsJson()) {
                 $this->json([
                     'ok'      => true,
@@ -203,7 +205,7 @@ class ItemOptionController extends Controller
             'type'  => $type,
             'admin' => auth()['username'] ?? '',
         ]);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/item-options');
+        $sync = GameSyncQueue::syncOrQueue('item_options', (string) (auth()['username'] ?? ''));
         Flash::success("Đã thêm chỉ số #{$id}. (" . $sync['message'] . ')');
         $this->redirect($returnUrl);
     }
@@ -238,7 +240,7 @@ class ItemOptionController extends Controller
             'type'  => $type,
             'admin' => auth()['username'] ?? '',
         ]);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/item-options');
+        $sync = GameSyncQueue::syncOrQueue('item_options', (string) (auth()['username'] ?? ''));
         Flash::success("Đã cập nhật chỉ số #{$optId}. (" . $sync['message'] . ')');
         $this->redirect($returnUrl);
     }
@@ -263,7 +265,8 @@ class ItemOptionController extends Controller
                 'id'    => $optId,
                 'admin' => auth()['username'] ?? '',
             ]);
-            $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/item-options');
+            AdminAuditService::record('item_option.delete', 'item_option_template', $optId);
+            $sync = GameSyncQueue::syncOrQueue('item_options', (string) (auth()['username'] ?? ''));
             Flash::success("Đã xóa chỉ số #{$optId}. (" . $sync['message'] . ')');
         }
 

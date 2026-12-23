@@ -34,9 +34,9 @@ public class BossRepository {
 
     private static final BossRepository INSTANCE = new BossRepository();
 
-    private final Map<Integer, BossTemplate> byId = new ConcurrentHashMap<>();
-    private final Map<String, BossTemplate> byCode = new ConcurrentHashMap<>();
-    private final Map<String, List<BossTemplate>> byGroup = new ConcurrentHashMap<>();
+    private volatile Map<Integer, BossTemplate> byId = new ConcurrentHashMap<>();
+    private volatile Map<String, BossTemplate> byCode = new ConcurrentHashMap<>();
+    private volatile Map<String, List<BossTemplate>> byGroup = new ConcurrentHashMap<>();
 
     public static BossRepository gI() {
         return INSTANCE;
@@ -63,12 +63,9 @@ public class BossRepository {
             }
         }
 
-        byId.clear();
-        byId.putAll(newById);
-        byCode.clear();
-        byCode.putAll(newByCode);
-        byGroup.clear();
-        byGroup.putAll(newByGroup);
+        this.byId = newById;
+        this.byCode = newByCode;
+        this.byGroup = newByGroup;
 
         Logger.success("Đã nạp " + byId.size() + " boss từ bảng boss_template.\n");
     }
@@ -77,7 +74,7 @@ public class BossRepository {
      * Nạp lại nóng danh sách boss mà không cần khởi động lại server.
      */
     public boolean reload() {
-        try (Connection con = LocalManager.getConnection()) {
+        try (Connection con = LocalManager.getCommonConnection()) {
             loadAll(con);
             return true;
         } catch (Exception e) {

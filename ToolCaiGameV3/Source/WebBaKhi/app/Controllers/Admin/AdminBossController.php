@@ -10,8 +10,9 @@ use App\Core\Logger;
 use App\Core\Paginator;
 use App\Core\Request;
 use App\Repositories\Admin\AdminBossRepository;
+use App\Services\Admin\AdminAuditService;
 use App\Services\Admin\BossInputParser;
-use App\Services\GameServerBridge;
+use App\Services\Admin\GameSyncQueue;
 
 class AdminBossController extends Controller
 {
@@ -134,7 +135,7 @@ class AdminBossController extends Controller
         $data = ['id' => $id] + $parsed['data'];
         AdminBossRepository::create($data);
         Logger::info('Admin tạo boss mới', ['id' => $id, 'code' => $data['code'], 'admin' => auth()['username'] ?? '']);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/bosses');
+        $sync = GameSyncQueue::syncOrQueue('bosses', (string) (auth()['username'] ?? ''));
         Flash::success("Đã tạo boss #{$id} ({$data['name']}). (" . $sync['message'] . ')');
         $this->redirect($this->appendReturnUrl('/admin/bosses/' . $id . '/edit', $returnUrl));
     }
@@ -183,7 +184,7 @@ class AdminBossController extends Controller
 
         AdminBossRepository::update($bossId, $parsed['data']);
         Logger::info('Admin cập nhật boss', ['id' => $bossId, 'code' => $parsed['data']['code'], 'admin' => auth()['username'] ?? '']);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/bosses');
+        $sync = GameSyncQueue::syncOrQueue('bosses', (string) (auth()['username'] ?? ''));
         Flash::success("Đã cập nhật boss #{$bossId} ({$parsed['data']['name']}). (" . $sync['message'] . ')');
         $this->redirect($this->appendReturnUrl('/admin/bosses/' . $bossId . '/edit?tab=' . urlencode($tab), $returnUrl));
     }
@@ -203,7 +204,7 @@ class AdminBossController extends Controller
             $this->redirect($returnUrl);
             return;
         }
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/bosses');
+        $sync = GameSyncQueue::syncOrQueue('bosses', (string) (auth()['username'] ?? ''));
         Flash::success(($next === 1 ? 'Đã bật' : 'Đã tắt') . " boss #{$bossId}. (" . $sync['message'] . ')');
         $this->redirect($returnUrl);
     }
@@ -223,7 +224,8 @@ class AdminBossController extends Controller
             return;
         }
         Logger::info('Admin xóa boss', ['id' => $bossId, 'admin' => auth()['username'] ?? '']);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/bosses');
+        AdminAuditService::record('boss.delete', 'boss', $bossId);
+        $sync = GameSyncQueue::syncOrQueue('bosses', (string) (auth()['username'] ?? ''));
         Flash::success("Đã xóa boss #{$bossId}. (" . $sync['message'] . ')');
         $this->redirect($returnUrl);
     }
@@ -247,8 +249,8 @@ class AdminBossController extends Controller
         }
         $data = ['boss_id' => $bid] + $parsed['data'];
         AdminBossRepository::createDrop($data);
-        GameServerBridge::broadcastAllActiveServers('/api/admin/reload/bosses');
-        Flash::success('Đã thêm dòng vật phẩm rớt.');
+        $sync = GameSyncQueue::syncOrQueue('bosses', (string) (auth()['username'] ?? ''), [], ['boss_id' => $bid]);
+        Flash::success('Đã thêm dòng vật phẩm rớt. (' . $sync['message'] . ')');
         $this->redirect($this->appendReturnUrl('/admin/bosses/' . $bid . '/edit?tab=drops', $returnUrl));
     }
 
@@ -270,8 +272,8 @@ class AdminBossController extends Controller
             return;
         }
         AdminBossRepository::updateDrop($did, $parsed['data']);
-        GameServerBridge::broadcastAllActiveServers('/api/admin/reload/bosses');
-        Flash::success("Đã cập nhật dòng drop #{$did}.");
+        $sync = GameSyncQueue::syncOrQueue('bosses', (string) (auth()['username'] ?? ''), [], ['boss_id' => $bid]);
+        Flash::success("Đã cập nhật dòng drop #{$did}. (" . $sync['message'] . ')');
         $this->redirect($this->appendReturnUrl('/admin/bosses/' . $bid . '/edit?tab=drops', $returnUrl));
     }
 
@@ -287,8 +289,8 @@ class AdminBossController extends Controller
         }
         $bid = (int) $existing['boss_id'];
         $next = AdminBossRepository::toggleDropActive($did);
-        GameServerBridge::broadcastAllActiveServers('/api/admin/reload/bosses');
-        Flash::success(($next === 1 ? 'Đã bật' : 'Đã tắt') . " dòng drop #{$did}.");
+        $sync = GameSyncQueue::syncOrQueue('bosses', (string) (auth()['username'] ?? ''), [], ['boss_id' => $bid]);
+        Flash::success(($next === 1 ? 'Đã bật' : 'Đã tắt') . " dòng drop #{$did}. (" . $sync['message'] . ')');
         $this->redirect($this->appendReturnUrl('/admin/bosses/' . $bid . '/edit?tab=drops', $returnUrl));
     }
 
@@ -304,8 +306,9 @@ class AdminBossController extends Controller
         }
         $bid = (int) $existing['boss_id'];
         AdminBossRepository::deleteDrop($did);
-        GameServerBridge::broadcastAllActiveServers('/api/admin/reload/bosses');
-        Flash::success("Đã xóa dòng drop #{$did}.");
+        AdminAuditService::record('boss.delete', 'boss_drop', $did, ['boss_id' => $bid]);
+        $sync = GameSyncQueue::syncOrQueue('bosses', (string) (auth()['username'] ?? ''), [], ['boss_id' => $bid]);
+        Flash::success("Đã xóa dòng drop #{$did}. (" . $sync['message'] . ')');
         $this->redirect($this->appendReturnUrl('/admin/bosses/' . $bid . '/edit?tab=drops', $returnUrl));
     }
 
@@ -326,7 +329,7 @@ class AdminBossController extends Controller
         $ownerOnly = (string) Request::post('owner_only', '1') === '0' ? 0 : 1;
 
         $count = AdminBossRepository::addThanLinhSet($bid, $totalPct, $groupCode, $ownerOnly);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/bosses');
+        $sync = GameSyncQueue::syncOrQueue('bosses', (string) (auth()['username'] ?? ''));
         Flash::success("Đã thêm nhanh {$count} món Thần Linh vào nhóm {$groupCode} (tổng " . number_format($totalPct, 2) . '%). (' . $sync['message'] . ')');
         $this->redirect($this->appendReturnUrl('/admin/bosses/' . $bid . '/edit?tab=drops', $returnUrl));
     }

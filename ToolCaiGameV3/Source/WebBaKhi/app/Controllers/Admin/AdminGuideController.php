@@ -10,6 +10,7 @@ use App\Core\Logger;
 use App\Core\Request;
 use App\Repositories\Admin\AdminGuideRepository;
 use App\Repositories\Admin\AdminRecipeRepository;
+use App\Services\Admin\AdminAuditService;
 use App\Services\GuideService;
 
 class AdminGuideController extends Controller
@@ -139,6 +140,7 @@ class AdminGuideController extends Controller
             Flash::error('Không tìm thấy bài hướng dẫn để xóa.');
         } else {
             Logger::warning('Admin xóa bài hướng dẫn', ['id' => $guideId, 'admin' => auth()['username'] ?? '']);
+            AdminAuditService::record('guide.delete', 'guide', $guideId);
             Flash::success("Đã xóa bài hướng dẫn #{$guideId}.");
         }
         $this->redirect('/admin/guides');
@@ -221,6 +223,7 @@ class AdminGuideController extends Controller
         if ($catId <= 0 || !AdminGuideRepository::deleteCategory($catId)) {
             Flash::error('Không thể xóa danh mục (không tồn tại, còn bài viết hoặc còn danh mục con).');
         } else {
+            AdminAuditService::record('guide.delete', 'guide_category', $catId);
             Flash::success("Đã xóa danh mục #{$catId}.");
         }
         $this->redirect('/admin/guides');

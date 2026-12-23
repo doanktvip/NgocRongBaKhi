@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use App\Services\Guide\Hydrators\GuideHydrationContext;
+use App\Services\Guide\Hydrators\MaterialsHydrator;
+use App\Services\Guide\Hydrators\TableHydrator;
 use App\Services\GuideService;
 use PHPUnit\Framework\TestCase;
 
@@ -210,5 +213,53 @@ final class GuideServiceTest extends TestCase
 
         $this->assertSame([42, 43, 44, 84], GuideService::decodeIntList('[42, 43, 44, 84, 42]'));
         $this->assertSame([], GuideService::decodeIntList('invalid-json'));
+    }
+
+    public function testMaterialsAndTableHydratorsPreserveOutputContract(): void
+    {
+        $ctx = new GuideHydrationContext();
+        $ctx->itemsMap = [
+            454 => ['id' => 454, 'name' => 'Bông tai Porata', 'icon_id' => 4387],
+            933 => ['id' => 933, 'name' => 'Mảnh vỡ bông tai', 'icon_id' => 8810],
+        ];
+
+        $matHydrator = new MaterialsHydrator();
+        $matSection = [
+            'type'  => 'materials',
+            'title' => 'Nguyên liệu',
+            'items' => [
+                ['item_id' => 454, 'qty' => 1],
+                ['group' => 'huy_diet', 'label' => 'Trang bị Hủy Diệt', 'qty' => 3],
+            ],
+        ];
+        $matHydrator->collect($matSection, $ctx);
+        $this->assertContains(454, $ctx->itemIds);
+
+        $hydratedMat = $matHydrator->hydrate($matSection, $ctx);
+        $this->assertSame('Bông tai Porata', $hydratedMat['items'][0]['item_name']);
+        $this->assertSame(4387, $hydratedMat['items'][0]['icon_id']);
+        $this->assertSame('Trang bị Hủy Diệt', $hydratedMat['items'][1]['item_name']);
+        $this->assertSame(0, $hydratedMat['items'][1]['icon_id']);
+
+        $tblHydrator = new TableHydrator();
+        $tblSection = [
+            'type'    => 'table',
+            'title'   => 'Bảng quy đổi',
+            'headers' => ['Vật phẩm'],
+            'rows'    => [['[item:454] + [item:933] x9999']],
+        ];
+        $tblHydrator->collect($tblSection, $ctx);
+        $this->assertContains(933, $ctx->itemIds);
+
+        $hydratedTbl = $tblHydrator->hydrate($tblSection, $ctx);
+        $cell = $hydratedTbl['hydrated_rows'][0][0];
+        $this->assertSame(4387, $cell['icon_id']);
+        $this->assertSame('Bông tai Porata', $cell['item_name']);
+        $this->assertSame('+ x9999', $cell['text']);
+        $this->assertCount(4, $cell['segments']);
+        $this->assertSame('item', $cell['segments'][0]['type']);
+        $this->assertSame(454, $cell['segments'][0]['item_id']);
+        $this->assertSame('item', $cell['segments'][2]['type']);
+        $this->assertSame(933, $cell['segments'][2]['item_id']);
     }
 }

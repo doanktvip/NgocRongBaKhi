@@ -333,7 +333,7 @@ class RateLimiter
     private function ensureDir(string $dir): bool
     {
         if (is_dir($dir)) {
-            return is_writable($dir);
+            return true;
         }
 
         return @mkdir($dir, 0755, true) || is_dir($dir);

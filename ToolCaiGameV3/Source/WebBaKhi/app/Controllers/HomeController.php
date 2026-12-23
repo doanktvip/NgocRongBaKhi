@@ -12,6 +12,7 @@ use App\Core\Session;
 use App\Core\Settings;
 use App\Repositories\ContentRepository;
 use App\Repositories\PostRepository;
+use App\Services\ServerHealthService;
 use Throwable;
 
 class HomeController extends Controller
@@ -25,6 +26,7 @@ class HomeController extends Controller
         $postsResult = ['items' => [], 'total' => 0];
         $events = [];
         $notifies = [];
+        $serversHealth = [];
 
         try {
             // Cache danh sách bài viết trang chủ (đặc biệt trang 1–3) để giảm tải MySQL khi nhiều người F5
@@ -33,9 +35,12 @@ class HomeController extends Controller
                 : PostRepository::paginatePublished($page, $perPage);
             $events = ContentRepository::getActiveEvents();
             $notifies = ContentRepository::getLatestNotifies(5);
+            $serversHealth = ServerHealthService::getAllActiveServersHealth();
         } catch (Throwable $e) {
             Logger::warning('Lỗi nạp dữ liệu trang chủ: ' . $e->getMessage());
         }
+
+        $serverSummary = ServerHealthService::summarize($serversHealth);
 
         $paginator = new Paginator(
             $postsResult['items'],
@@ -45,12 +50,14 @@ class HomeController extends Controller
         );
 
         $this->view('home/index', [
-            'title'     => setting('Title', env('APP_NAME', config('brand.name', 'Ngọc Rồng Bá Khí'))),
-            'paginator' => $paginator,
-            'events'    => $events,
-            'notifies'  => $notifies,
-            'settings'  => Settings::all(),
-            'styles'    => ['css/pages/home.css'],
+            'title'         => setting('Title', env('APP_NAME', config('brand.name', 'Ngọc Rồng Bá Khí'))),
+            'paginator'     => $paginator,
+            'events'        => $events,
+            'notifies'      => $notifies,
+            'settings'      => Settings::all(),
+            'serversHealth' => $serversHealth,
+            'serverSummary' => $serverSummary,
+            'styles'        => ['css/pages/home.css'],
         ]);
     }
 }

@@ -11,8 +11,8 @@ use App\Core\Paginator;
 use App\Core\Request;
 use App\Core\Session;
 use App\Repositories\Admin\AdminItemRepository;
+use App\Services\Admin\GameSyncQueue;
 use App\Services\GameIconService;
-use App\Services\GameServerBridge;
 
 class ItemCrudController extends Controller
 {
@@ -140,7 +140,7 @@ class ItemCrudController extends Controller
             'name'    => $data['name'],
             'admin'   => auth()['username'] ?? '',
         ]);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/items', ['bump_vs_item' => true]);
+        $sync = GameSyncQueue::syncOrQueue('items', (string) (auth()['username'] ?? ''), ['bump_vs_item' => true], ['item_id' => $data['id']]);
         Flash::success('Đã tạo vật phẩm #' . $data['id'] . ' thành công. (' . $sync['message'] . ')');
         $this->redirect($this->appendReturnUrl('/admin/items/' . $data['id'] . '/edit', $returnUrl));
     }
@@ -193,7 +193,7 @@ class ItemCrudController extends Controller
             'name'    => $data['name'],
             'admin'   => auth()['username'] ?? '',
         ]);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/items', ['bump_vs_item' => true]);
+        $sync = GameSyncQueue::syncOrQueue('items', (string) (auth()['username'] ?? ''), ['bump_vs_item' => true], ['item_id' => $itemId]);
         Flash::success('Đã cập nhật vật phẩm #' . $itemId . '. (' . $sync['message'] . ')');
         $this->redirect($this->appendReturnUrl('/admin/items/' . $itemId . '/edit', $returnUrl));
     }
@@ -234,7 +234,7 @@ class ItemCrudController extends Controller
             'level'   => $level,
             'admin'   => auth()['username'] ?? '',
         ]);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/items', ['bump_vs_item' => true]);
+        $sync = GameSyncQueue::syncOrQueue('items', (string) (auth()['username'] ?? ''), ['bump_vs_item' => true], ['item_id' => $itemId]);
         Flash::success('Đã lưu nhanh vật phẩm #' . $itemId . '. (' . $sync['message'] . ')');
         $this->redirect($returnUrl);
     }

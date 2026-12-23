@@ -6,6 +6,7 @@ namespace App\Repositories;
 
 use App\Core\Database;
 use App\Core\FileCache;
+use App\Core\Logger;
 use PDO;
 
 class PostRepository
@@ -18,17 +19,34 @@ class PostRepository
         4 => 'Giao lưu',
     ];
 
+    private static ?bool $hasEditedAtCol = null;
+
     public static function categoryLabel(int $category): string
     {
         return self::CATEGORIES[$category] ?? 'Khác';
     }
 
+    private static function hasEditedAtColumn(): bool
+    {
+        if (self::$hasEditedAtCol !== null) {
+            return self::$hasEditedAtCol;
+        }
+        try {
+            $pdo = Database::getInstance();
+            $stmt = $pdo->query("SHOW COLUMNS FROM posts LIKE 'edited_at'");
+            self::$hasEditedAtCol = $stmt !== false && $stmt->fetch() !== false;
+        } catch (\Throwable $e) {
+            Logger::warning('PostRepository::hasEditedAtColumn fallback: ' . $e->getMessage());
+            self::$hasEditedAtCol = false;
+        }
+        return self::$hasEditedAtCol;
+    }
+
     /**
      * Phiên bản có cache dành cho trang chủ (không filter/keyword), chống cache stampede.
      *
-     * @return array{items: array, total: int}
+     * @return array{items: array<int, array<string, mixed>>, total: int}
      */
-    /** @return array{items: array<int, array<string, mixed>>, total: int} */
     public static function paginatePublishedCached(int $page, int $perPage = 6, int $ttl = 30): array
     {
         $page = max(1, $page);
@@ -42,6 +60,37 @@ class PostRepository
         return is_array($result) && isset($result['items'], $result['total'])
             ? $result
             : ['items' => [], 'total' => 0];
+    }
+
+    /**
+     * Danh sách ID bài viết diễn đàn đang hiển thị cho sitemap.xml.
+     *
+     * @return array<int, array{id: int, created_at: string}>
+     */
+    public static function listPublishedIdsForSitemap(int $limit = 1000): array
+    {
+        try {
+            $pdo = Database::getInstance();
+            $stmt = $pdo->prepare(
+                'SELECT id, created_at
+                 FROM posts
+                 WHERE trangthai = 0
+                 ORDER BY id DESC
+                 LIMIT ?'
+            );
+            $stmt->bindValue(1, max(1, min(5000, $limit)), PDO::PARAM_INT);
+            $stmt->execute();
+            $out = [];
+            foreach ($stmt->fetchAll() ?: [] as $row) {
+                $out[] = [
+                    'id'         => (int) ($row['id'] ?? 0),
+                    'created_at' => (string) ($row['created_at'] ?? ''),
+                ];
+            }
+            return $out;
+        } catch (\Throwable) {
+            return [];
+        }
     }
 
     public static function forgetHomeCache(int $perPage = 6): void
@@ -59,9 +108,8 @@ class PostRepository
     }
 
     /**
-     * @return array{items: array, total: int}
+     * @return array{items: array<int, array<string, mixed>>, total: int}
      */
-    /** @return array{items: array<int, array<string, mixed>>, total: int} */
     public static function paginatePublished(
         int $page,
         int $perPage = 10,
@@ -103,6 +151,7 @@ class PostRepository
 
         // Tránh correlated subquery chạy N lần: chỉ đếm comment 1 lần duy nhất cho các bài viết trên trang (hoặc JOIN khi sort theo comment)
         $needsCommentJoin = in_array($sort, ['popular', 'most_commented'], true);
+        $editedSelect = self::hasEditedAtColumn() ? 'p.edited_at' : 'NULL AS edited_at';
 
         if ($needsCommentJoin) {
             $orderBy = match ($sort) {
@@ -111,7 +160,7 @@ class PostRepository
             };
 
             $sql = "SELECT p.id, p.account_id, p.player_id, p.tieude, p.noidung, p.theloai,
-                           p.ghimbai, p.image, p.likes, p.created_at,
+                           p.ghimbai, p.image, p.likes, p.created_at, {$editedSelect},
                            a.username, a.is_admin,
                            COALESCE(cc.cnt, 0) AS comment_count
                     FROM posts p
@@ -126,7 +175,7 @@ class PostRepository
                     LIMIT ? OFFSET ?";
         } else {
             $sql = "SELECT p.id, p.account_id, p.player_id, p.tieude, p.noidung, p.theloai,
-                           p.ghimbai, p.image, p.likes, p.created_at,
+                           p.ghimbai, p.image, p.likes, p.created_at, {$editedSelect},
                            a.username, a.is_admin,
                            0 AS comment_count
                     FROM posts p
@@ -181,17 +230,40 @@ class PostRepository
     public static function findPublishedById(int $id): ?array
     {
         $pdo = Database::getInstance();
+        $editedSelect = self::hasEditedAtColumn() ? 'p.edited_at' : 'NULL AS edited_at';
         $stmt = $pdo->prepare(
-            'SELECT p.id, p.account_id, p.player_id, p.tieude, p.noidung, p.theloai, p.ghimbai, p.image, p.trangthai, p.likes, p.created_at, p.updated_at, a.username, a.is_admin
+            "SELECT p.id, p.account_id, p.player_id, p.tieude, p.noidung, p.theloai, p.ghimbai, p.image, p.trangthai, p.likes, p.created_at, p.updated_at, {$editedSelect}, a.username, a.is_admin
              FROM posts p
              INNER JOIN account a ON a.id = p.account_id
              WHERE p.id = ? AND p.trangthai = 0
-             LIMIT 1'
+             LIMIT 1"
         );
         $stmt->execute([$id]);
         $row = $stmt->fetch();
 
         return is_array($row) ? $row : null;
+    }
+
+    public static function update(int $id, string $title, string $content, int $category): bool
+    {
+        $pdo = Database::getInstance();
+        if (self::hasEditedAtColumn()) {
+            $stmt = $pdo->prepare(
+                'UPDATE posts
+                 SET tieude = ?, noidung = ?, theloai = ?, edited_at = NOW()
+                 WHERE id = ? AND trangthai = 0'
+            );
+        } else {
+            $stmt = $pdo->prepare(
+                'UPDATE posts
+                 SET tieude = ?, noidung = ?, theloai = ?
+                 WHERE id = ? AND trangthai = 0'
+            );
+        }
+        $stmt->execute([$title, $content, $category, $id]);
+
+        self::forgetHomeCache();
+        return $stmt->rowCount() > 0;
     }
 
     public static function hasLiked(int $postId, int $accountId): bool

@@ -561,13 +561,13 @@ namespace Game1
 				}
 				case -92:
 					Main.typeClient = msg.reader().readByte();
-					if (Rms.loadRMSString("ResVersion_x" + mGraphics.zoomLevel) == null)
+					if (Rms.loadRMSString("ResVersion") == null)
 					{
 						Rms.clearAll();
 					}
 					Rms.saveRMSInt("clienttype", Main.typeClient);
 					Rms.saveRMSInt("lastZoomlevel", mGraphics.zoomLevel);
-					if (Rms.loadRMSString("ResVersion_x" + mGraphics.zoomLevel) == null)
+					if (Rms.loadRMSString("ResVersion") == null)
 					{
 						GameCanvas.startOK(mResources.plsRestartGame, 8885, null);
 					}
@@ -1138,7 +1138,7 @@ namespace Game1
 					if (b42 == 0)
 					{
 						int num150 = msg.reader().readInt();
-						string text5 = Rms.loadRMSString("ResVersion_x" + mGraphics.zoomLevel);
+						string text5 = Rms.loadRMSString("ResVersion");
 						int num151 = ((text5 == null || !(text5 != string.Empty)) ? (-1) : int.Parse(text5));
 						if (Session_ME.gI().isCompareIPConnect())
 						{
@@ -1180,7 +1180,7 @@ namespace Game1
 							ServerListScreen.demPercent++;
 							ServerListScreen.percent = ServerListScreen.demPercent * 100 / ServerListScreen.nBig;
 							string[] array14 = Res.split(msg.reader().readUTF(), "/", 0);
-							string filename = "x" + mGraphics.zoomLevel + GameCanvas.cutPng(array14[array14.Length - 1]);
+							string filename = "x" + mGraphics.zoomLevel + array14[array14.Length - 1];
 							int num152 = msg.reader().readInt();
 							sbyte[] data3 = new sbyte[num152];
 							msg.reader().read(ref data3, 0, num152);
@@ -1196,7 +1196,7 @@ namespace Game1
 						Rms.saveRMSInt("musicSize", ModFunc.musicCount);
 						ModFunc.InitMusic();
 						isLoadingData = false;
-						Rms.saveRMSString("ResVersion_x" + mGraphics.zoomLevel, msg.reader().readInt() + string.Empty);
+						Rms.saveRMSString("ResVersion", msg.reader().readInt() + string.Empty);
 						Service.gI().getResource(3, null);
 						GameCanvas.endDlg();
 						SmallImage.loadBigRMS();
@@ -1283,20 +1283,10 @@ namespace Game1
 					{
 						sbyte[] arr = NinjaUtil.readByteArray(msg);
 						Image image = createImage(arr);
-						if (image != null && num59 >= 0 && SmallImage.imgNew != null && num59 < SmallImage.imgNew.Length)
+						SmallImage.imgNew[num59].img = image;
+						if (mGraphics.zoomLevel > 1)
 						{
-							if (SmallImage.imgNew[num59] == null)
-							{
-								SmallImage.imgNew[num59] = new Small(image, num59);
-							}
-							else
-							{
-								SmallImage.imgNew[num59].img = image;
-							}
-							if (mGraphics.zoomLevel > 1)
-							{
-								SmallImage.imageRaw[num59] = image;
-							}
+							SmallImage.imageRaw.Add(num59, image);
 						}
 					}
 					catch (Exception)
@@ -5263,8 +5253,8 @@ namespace Game1
 						TileMap.types = null;
 						mSystem.gcc();
 						GameCanvas.debug("SA99", 2);
-						TileMap.tmw = msg.reader().readUnsignedByte();
-						TileMap.tmh = msg.reader().readUnsignedByte();
+						TileMap.tmw = msg.reader().readByte();
+						TileMap.tmh = msg.reader().readByte();
 						TileMap.maps = new int[TileMap.tmw * TileMap.tmh];
 						Res.err("   M apsize= " + TileMap.tmw * TileMap.tmh);
 						for (int i = 0; i < TileMap.maps.Length; i++)
@@ -5387,21 +5377,6 @@ namespace Game1
 			{
 				switch (msg.reader().readByte())
 				{
-				case -1:
-				{
-					sbyte action = msg.reader().readByte();
-					sbyte mobId = msg.reader().readByte();
-					if (action == 1)
-					{
-						Mob mob = GameScr.findMobInMap(mobId);
-						if (mob != null)
-						{
-							mob.injureThenDie = true;
-							mob.hp = 0;
-						}
-					}
-					break;
-				}
 				case 0:
 				{
 					RadarScr.list = new MyVector();

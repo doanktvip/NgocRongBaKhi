@@ -28,13 +28,25 @@ use App\Services\PlayerJsonParser;
 
             <div class="forum-toolbar">
                 <div class="forum-cats">
+                    <?php
+                    $allQuery = [];
+                    if ($keyword !== '') {
+                        $allQuery['q'] = $keyword;
+                    }
+                    if ($sort !== 'latest') {
+                        $allQuery['sort'] = $sort;
+                    }
+                    ?>
                     <a class="forum-cat <?= $activeCategory === null ? 'forum-cat--active' : '' ?>"
-                       href="<?= e(url('/forum' . ($keyword !== '' ? '?q=' . urlencode($keyword) : ''))) ?>">Tất cả</a>
+                       href="<?= e(url('/forum' . ($allQuery !== [] ? '?' . http_build_query($allQuery) : ''))) ?>">Tất cả</a>
                     <?php foreach ($categories as $catId => $catName): ?>
                         <?php
                         $catQuery = ['cat' => $catId];
                         if ($keyword !== '') {
                             $catQuery['q'] = $keyword;
+                        }
+                        if ($sort !== 'latest') {
+                            $catQuery['sort'] = $sort;
                         }
                         ?>
                         <a class="forum-cat <?= $activeCategory === $catId ? 'forum-cat--active' : '' ?>"
@@ -48,13 +60,16 @@ use App\Services\PlayerJsonParser;
                     <?php if ($activeCategory !== null): ?>
                         <input type="hidden" name="cat" value="<?= (int) $activeCategory ?>">
                     <?php endif; ?>
-                    <select class="form-input js-auto-submit" name="sort" style="min-width: 155px;">
+                    <select class="form-input js-auto-submit" name="sort" aria-label="Sắp xếp bài viết" style="min-width: 155px;">
                         <option value="latest" <?= $sort === 'latest' ? 'selected' : '' ?>>Mới nhất</option>
                         <option value="popular" <?= $sort === 'popular' ? 'selected' : '' ?>>Nổi bật nhất</option>
                         <option value="most_commented" <?= $sort === 'most_commented' ? 'selected' : '' ?>>Nhiều bình luận</option>
                     </select>
                     <input class="form-input" type="search" name="q" value="<?= e($keyword) ?>" placeholder="Tìm tiêu đề, nội dung...">
                     <button class="btn btn--ghost" type="submit">Tìm</button>
+                    <?php if ($activeCategory !== null || $keyword !== '' || $sort !== 'latest'): ?>
+                        <a class="btn btn--ghost" href="<?= e(url('/forum')) ?>">Xóa lọc</a>
+                    <?php endif; ?>
                 </form>
             </div>
 
@@ -96,6 +111,9 @@ use App\Services\PlayerJsonParser;
                                         <?php endif; ?>
                                     </span>
                                     <span><?= e(date('d/m/Y H:i', strtotime((string) $post['created_at']))) ?></span>
+                                    <?php if (!empty($post['edited_at'])): ?>
+                                        <span class="badge">Đã chỉnh sửa</span>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                             <div class="forum-item__stats">

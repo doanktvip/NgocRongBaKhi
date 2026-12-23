@@ -7,10 +7,6 @@
 !/.gitignore
 !/README.md
 
-# Thư mục & file AI Vibecoding (chỉ dùng local, không đẩy lên GitHub)
-/.ai/
-/GEMINI.md
-
 # Danh sách tường minh các thư mục client, mod, tools ngoài gốc
 /Mod Local/
 /NROTOOLS/

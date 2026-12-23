@@ -5,21 +5,19 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Core\Session;
+use App\Repositories\Admin\AdminSettingsRepository;
 
 class DownloadController extends Controller
 {
     public function index(): void
     {
-        $rawItems = config('downloads', []);
+        Session::releaseLockIfReadOnly();
+        $rawItems = AdminSettingsRepository::getDownloads();
         $downloads = [];
 
-        if (is_array($rawItems)) {
-            foreach ($rawItems as $item) {
-                if (!is_array($item)) {
-                    continue;
-                }
-                $downloads[] = $this->normalizeItem($item);
-            }
+        foreach ($rawItems as $item) {
+            $downloads[] = $this->normalizeItem($item);
         }
 
         $this->view('download/index', [

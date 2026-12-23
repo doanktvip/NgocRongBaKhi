@@ -12,7 +12,8 @@ use App\Core\Request;
 use App\Core\Session;
 use App\Repositories\Admin\AdminGiftcodeRepository;
 use App\Repositories\Admin\AdminItemRepository;
-use App\Services\GameServerBridge;
+use App\Services\Admin\AdminAuditService;
+use App\Services\Admin\GameSyncQueue;
 use DateTimeImmutable;
 
 class AdminGiftcodeController extends Controller
@@ -96,7 +97,7 @@ class AdminGiftcodeController extends Controller
             'expired'    => $expiredAt,
             'admin'      => auth()['username'] ?? '',
         ]);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/giftcodes');
+        $sync = GameSyncQueue::syncOrQueue('giftcodes', (string) (auth()['username'] ?? ''));
         Flash::success('Đã tạo Giftcode mới. (' . $sync['message'] . ')');
         $this->redirect('/admin/giftcodes');
     }
@@ -149,7 +150,7 @@ class AdminGiftcodeController extends Controller
         ]);
 
         Session::set('_batch_giftcodes', $codes);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/giftcodes');
+        $sync = GameSyncQueue::syncOrQueue('giftcodes', (string) (auth()['username'] ?? ''));
         Flash::success('Đã tạo ' . $created . ' giftcode riêng dùng 1 lần. (' . $sync['message'] . ')');
         $this->redirect('/admin/giftcodes?visibility=private');
     }
@@ -234,7 +235,7 @@ class AdminGiftcodeController extends Controller
             'expired'    => $expiredAt,
             'admin'      => auth()['username'] ?? '',
         ]);
-        $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/giftcodes');
+        $sync = GameSyncQueue::syncOrQueue('giftcodes', (string) (auth()['username'] ?? ''));
         Flash::success('Đã cập nhật Giftcode. (' . $sync['message'] . ')');
         $this->redirect('/admin/giftcodes');
     }
@@ -249,7 +250,8 @@ class AdminGiftcodeController extends Controller
                 'id'    => $giftId,
                 'admin' => auth()['username'] ?? '',
             ]);
-            $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/giftcodes');
+            AdminAuditService::record('giftcode.delete', 'giftcode', $giftId);
+            $sync = GameSyncQueue::syncOrQueue('giftcodes', (string) (auth()['username'] ?? ''));
             Flash::success('Đã xóa Giftcode. (' . $sync['message'] . ')');
         }
 
@@ -266,7 +268,7 @@ class AdminGiftcodeController extends Controller
                 'id'    => $giftId,
                 'admin' => auth()['username'] ?? '',
             ]);
-            $sync = GameServerBridge::broadcastAllActiveServers('/api/admin/reload/giftcodes');
+            $sync = GameSyncQueue::syncOrQueue('giftcodes', (string) (auth()['username'] ?? ''));
             Flash::success('Đã cập nhật trạng thái hiển thị của Giftcode. (' . $sync['message'] . ')');
         }
 
