@@ -12,6 +12,9 @@ class RecipeRefHydrator implements SectionHydratorInterface
     /** @var array<string, array<string, mixed>> */
     private array $recipesByCode = [];
 
+    /** @var array<int, array<int, array{option_id: int, param: int}>> */
+    private array $itemTemplateOptionsMap = [];
+
     public function supports(string $type): bool
     {
         return $type === 'recipe_ref';
@@ -42,6 +45,7 @@ class RecipeRefHydrator implements SectionHydratorInterface
 
         $recipeIds = [];
         $recipesById = [];
+        $allowedGemIds = [];
         foreach ($stmt->fetchAll() ?: [] as $row) {
             $rid = (int) $row['id'];
             $recipeIds[] = $rid;
@@ -61,6 +65,13 @@ class RecipeRefHydrator implements SectionHydratorInterface
             if (is_array($row['requirements'])) {
                 foreach (GuideService::extractRequirementItemIds($row['requirements']) as $reqItemId) {
                     $ctx->addItemId($reqItemId);
+                }
+                if (is_array($row['requirements']['allowed_gem_ids'] ?? null)) {
+                    foreach ($row['requirements']['allowed_gem_ids'] as $gid) {
+                        if (is_numeric($gid) && (int) $gid >= 0) {
+                            $allowedGemIds[] = (int) $gid;
+                        }
+                    }
                 }
             }
             $row['tiers'] = [];
@@ -137,6 +148,15 @@ class RecipeRefHydrator implements SectionHydratorInterface
                             }
                         }
                     }
+                    if (is_array($extra['allowed_gem_ids'] ?? null)) {
+                        foreach ($extra['allowed_gem_ids'] as $gid) {
+                            if (is_numeric($gid) && (int) $gid >= 0) {
+                                $gemId = (int) $gid;
+                                $ctx->addItemId($gemId);
+                                $allowedGemIds[] = $gemId;
+                            }
+                        }
+                    }
                 }
 
                 $tr['materials']    = $mats;
@@ -144,6 +164,27 @@ class RecipeRefHydrator implements SectionHydratorInterface
                 $tr['fail_penalty'] = is_array($failPenalty) ? $failPenalty : null;
                 $tr['extra']        = is_array($extra) ? $extra : null;
                 $recipesById[$rid]['tiers'][] = $tr;
+            }
+        }
+
+        $uniqueGemIds = array_values(array_unique($allowedGemIds));
+        if ($uniqueGemIds !== []) {
+            $gph = implode(',', array_fill(0, count($uniqueGemIds), '?'));
+            $gStmt = $pdo->prepare(
+                "SELECT item_id, option_id, param
+                 FROM item_template_option
+                 WHERE item_id IN ({$gph})
+                 ORDER BY item_id ASC, id ASC"
+            );
+            $gStmt->execute($uniqueGemIds);
+            foreach ($gStmt->fetchAll() ?: [] as $go) {
+                $iid = (int) $go['item_id'];
+                $oid = (int) $go['option_id'];
+                $ctx->addOptionId($oid);
+                $this->itemTemplateOptionsMap[$iid][] = [
+                    'option_id' => $oid,
+                    'param'     => (int) $go['param'],
+                ];
             }
         }
 
@@ -173,10 +214,47 @@ class RecipeRefHydrator implements SectionHydratorInterface
                 ? GuideService::extractRequirementItemIds($recipe['requirements'])
                 : [];
 
+            $allowedGemIds = [];
+            if (is_array($recipe['requirements']['allowed_gem_ids'] ?? null)) {
+                foreach ($recipe['requirements']['allowed_gem_ids'] as $gid) {
+                    if (is_numeric($gid) && (int) $gid >= 0) {
+                        $allowedGemIds[] = (int) $gid;
+                    }
+                }
+            }
+
             foreach ($recipe['tiers'] as &$tier) {
+                if (is_array($tier['extra']['allowed_gem_ids'] ?? null)) {
+                    foreach ($tier['extra']['allowed_gem_ids'] as $gid) {
+                        if (is_numeric($gid) && (int) $gid >= 0) {
+                            $allowedGemIds[] = (int) $gid;
+                            $recipeMetaIds[] = (int) $gid;
+                        }
+                    }
+                }
                 $tier = $this->hydrateTier($tier, $ctx, $recipeMetaIds);
             }
             unset($tier);
+
+            $allowedGems = [];
+            foreach (array_values(array_unique($allowedGemIds)) as $gid) {
+                $formattedOpts = [];
+                foreach ($this->itemTemplateOptionsMap[$gid] ?? [] as $rawOpt) {
+                    $oid = $rawOpt['option_id'];
+                    $tpl = $ctx->optionsMap[$oid] ?? ('Option #' . $oid);
+                    $formattedOpts[] = GuideService::formatOptionLabel($tpl, [
+                        'mode'  => 'fixed',
+                        'value' => $rawOpt['param'],
+                    ]);
+                }
+                $allowedGems[] = [
+                    'item_id' => $gid,
+                    'name'    => $ctx->itemsMap[$gid]['name'] ?? ('Item #' . $gid),
+                    'icon_id' => $ctx->itemsMap[$gid]['icon_id'] ?? 0,
+                    'options' => $formattedOpts,
+                ];
+            }
+            $recipe['allowed_gems'] = $allowedGems;
 
             $itemsMeta = [];
             foreach (array_unique($recipeMetaIds) as $metaId) {

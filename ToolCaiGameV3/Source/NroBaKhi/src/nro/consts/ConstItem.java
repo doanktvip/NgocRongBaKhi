@@ -560,6 +560,7 @@ public class ConstItem {
     public static final int NGOC_DEN_5_SAO = 811; // Lv.0 - Ngọc đen 5 sao
     public static final int NGOC_DEN_6_SAO = 812; // Lv.0 - Ngọc đen 6 sao
     public static final int NGOC_DEN_7_SAO = 813; // Lv.0 - Ngọc đen 7 sao
+    public static final int NGOC_RONG_SIEU_CAP = 1015; // Lv.0 - Ngọc rồng Siêu Cấp
     public static final int NGOC_RONG_BANG_1_SAO = 925; // Lv.0 - Ngọc rồng băng 1 sao
     public static final int NGOC_RONG_BANG_2_SAO = 926; // Lv.0 - Ngọc rồng băng 2 sao
     public static final int NGOC_RONG_BANG_3_SAO = 927; // Lv.0 - Ngọc rồng băng 3 sao
@@ -567,7 +568,6 @@ public class ConstItem {
     public static final int NGOC_RONG_BANG_5_SAO = 929; // Lv.0 - Ngọc rồng băng 5 sao
     public static final int NGOC_RONG_BANG_6_SAO = 930; // Lv.0 - Ngọc rồng băng 6 sao
     public static final int NGOC_RONG_BANG_7_SAO = 931; // Lv.0 - Ngọc rồng băng 7 sao
-    public static final int NGOC_RONG_SIEU_CAP = 1015; // Lv.0 - Ngọc rồng Siêu Cấp
     // =========================================================================
     // TYPE 23: SÁCH VÕ CÔNG
     // =========================================================================

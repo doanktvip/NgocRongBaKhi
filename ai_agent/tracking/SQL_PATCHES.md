@@ -6,6 +6,29 @@
 
 ## Bản vá đang chờ gộp
 
+### [2026-12-23] Seed công thức `nhap_ngoc_rong_den` & cập nhật Cẩm nang Nhập Ngọc Rồng (`huong-dan-nhap-ngoc-rong`)
+- **File migration:** `ToolCaiGameV3/Source/WebBaKhi/database/migrations/2026_12_23_seed_nhap_ngoc_rong_den_and_guide.sql`
+- **Mục đích:** Seed idempotent công thức `nhap_ngoc_rong_den` (7 bậc: Ngọc đen 7 sao `#813` → 1 sao `#807` → Ngọc rồng Siêu Cấp `#1015`, NPC `#21`, 4 map `[42,43,44,84]`, `group_code = 'ngoc_rong'`) vào `combine_recipes` + `combine_recipe_tiers` và cập nhật bài viết `huong-dan-nhap-ngoc-rong` (`category_id = 2`) gộp đủ 2 block `recipe_ref` (`nhap_ngoc_rong` và `nhap_ngoc_rong_den`).
+- **Rollback:**
+  ```sql
+  DELETE t FROM combine_recipe_tiers t
+  INNER JOIN combine_recipes r ON r.id = t.recipe_id
+  WHERE r.code = 'nhap_ngoc_rong_den';
+  DELETE FROM combine_recipes WHERE code = 'nhap_ngoc_rong_den';
+  ```
+
+### [2026-12-23] Seed công thức & Cẩm nang Sao Pha Lê Linh Thú (`pha_le_hoa_linh_thu`, `ep_sao_linh_thu`, `huong-dan-sao-pha-le-linh-thu`)
+- **File migration:** `ToolCaiGameV3/Source/WebBaKhi/database/migrations/2026_12_23_seed_linh_thu_sao_pha_le.sql`
+- **Mục đích:** Seed idempotent 2 công thức Sao Pha Lê Linh Thú (`pha_le_hoa_linh_thu` 5 tiers + `ep_sao_linh_thu` 5 tiers, NPC `#21 Bà Hạt Mít`, 4 map `[42,43,44,84]` Vách núi Aru/Moori/Kakarot & Siêu thị, `group_code = 'linh_thu'`, không tạo tẩy sao) vào `combine_recipes` + `combine_recipe_tiers` và bài viết `huong-dan-sao-pha-le-linh-thu` (`category_id = 2`) vào `guides`.
+- **Rollback:**
+  ```sql
+  DELETE FROM guides WHERE slug = 'huong-dan-sao-pha-le-linh-thu';
+  DELETE t FROM combine_recipe_tiers t
+  INNER JOIN combine_recipes r ON r.id = t.recipe_id
+  WHERE r.code IN ('pha_le_hoa_linh_thu', 'ep_sao_linh_thu');
+  DELETE FROM combine_recipes WHERE code IN ('pha_le_hoa_linh_thu', 'ep_sao_linh_thu');
+  ```
+
 ### [2026-12-23] Seed công thức & Cẩm nang Ngọc Bội (`tao_ngoc_boi`, `nang_cap_ngoc_boi`, `huong-dan-ngoc-boi`)
 - **File migration:** `ToolCaiGameV3/Source/WebBaKhi/database/migrations/2026_12_23_seed_ngoc_boi_recipes_and_guide.sql`
 - **Mục đích:** Seed idempotent 2 công thức ghép/nâng cấp Ngọc Bội (`tao_ngoc_boi` 1 tier + `nang_cap_ngoc_boi` 8 tiers, NPC `#119 Thợ Ngọc`, Map `#5 Đảo Kame`, `group_code = 'ngoc_boi'`) vào `combine_recipes` + `combine_recipe_tiers` và bài viết `huong-dan-ngoc-boi` (`category_id = 2`) vào `guides`.

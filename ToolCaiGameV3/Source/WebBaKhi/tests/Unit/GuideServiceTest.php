@@ -297,8 +297,9 @@ final class GuideServiceTest extends TestCase
             'protect_stone_id' => 987,
             'protect_item_id' => 1337,
             'ngoc_boi_ids' => [1338, 1339, 1412, 1338],
+            'allowed_gem_ids' => [1335, 1342, 1831],
         ]);
 
-        $this->assertSame([223, 222, 543, 1338, 1339, 1412, 987, 1337], $ids);
+        $this->assertSame([223, 222, 543, 1338, 1339, 1412, 1335, 1342, 1831, 987, 1337], $ids);
     }
 }

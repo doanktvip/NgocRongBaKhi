@@ -14,6 +14,7 @@ $groupLabels = [
     'ngoc_rong'     => 'Ngọc Rồng',
     'chan_thien_tu' => 'Chân Thiên Tử',
     'ngoc_boi'      => 'Ngọc Bội',
+    'linh_thu'      => 'Linh Thú',
 ];
 ?>
 <div class="card">

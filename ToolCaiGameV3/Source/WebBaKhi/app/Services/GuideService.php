@@ -386,7 +386,7 @@ class GuideService
     public static function extractRequirementItemIds(array $req): array
     {
         $ids = [];
-        foreach (['stone_by_item_type', 'guaranteed_stone_by_item_type', 'normal_formula_ids', 'vip_formula_ids', 'shard_ids', 'upgrade_stone_ids', 'lucky_stone_ids', 'chan_thien_tu_ids', 'ngoc_boi_ids'] as $mapKey) {
+        foreach (['stone_by_item_type', 'guaranteed_stone_by_item_type', 'normal_formula_ids', 'vip_formula_ids', 'shard_ids', 'upgrade_stone_ids', 'lucky_stone_ids', 'chan_thien_tu_ids', 'ngoc_boi_ids', 'allowed_gem_ids'] as $mapKey) {
             if (is_array($req[$mapKey] ?? null)) {
                 foreach ($req[$mapKey] as $val) {
                     if (is_numeric($val) && (int) $val >= 0) {

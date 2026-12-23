@@ -378,12 +378,15 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                             $hasResults = true;
                                         }
                                     }
-                                    $hasReqStrip = !empty($stoneByType) || !empty($guarByType) || $reqProtectId >= 0;
+                                    $allowedGems = is_array($recipe['allowed_gems'] ?? null) ? $recipe['allowed_gems'] : [];
+                                    $hasReqStrip = !empty($stoneByType) || !empty($guarByType) || $reqProtectId >= 0 || !empty($allowedGems);
                                     ?>
 
                                     <?php if ($hasReqStrip): ?>
                                         <div class="guide-req-panel">
-                                            <h3 class="guide-recipe__sub">Ánh xạ theo trang bị và Vật phẩm tùy chọn</h3>
+                                            <?php if (!empty($stoneByType) || !empty($guarByType) || $reqProtectId >= 0): ?>
+                                                <h3 class="guide-recipe__sub">Ánh xạ theo trang bị và Vật phẩm tùy chọn</h3>
+                                            <?php endif; ?>
                                             <?php if (!empty($stoneByType) || !empty($guarByType)): ?>
                                                 <div class="guide-req-grid">
                                                     <?php foreach ($itemTypeLabels as $typeKey => $typeName): ?>
@@ -415,30 +418,50 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                 </div>
                                             <?php endif; ?>
 
-                                            <div class="guide-req-supports">
-                                                <?php if ($reqProtectId >= 0): ?>
-                                                    <?php
-                                                    $pMeta = $itemsMeta[$reqProtectId] ?? ['name' => 'Vật phẩm bảo vệ', 'icon_id' => 0];
-                                                    $protectDesc = $subStatDownPct > 0
-                                                        ? ('giữ cấp và tránh trừ ' . $subStatDownPct . '% chỉ số phụ khi thất bại ở mốc rớt cấp')
-                                                        : 'giữ cấp khi thất bại ở mốc rớt cấp';
-                                                    ?>
-                                                    <div class="guide-support-badge">
-                                                        <?= $renderItemChip((string) $pMeta['name'], (int) $pMeta['icon_id'], $reqProtectId) ?>
-                                                        <span class="guide-support-badge__desc"><?= e($protectDesc) ?></span>
+                                            <?php if ($reqProtectId >= 0 || !empty($guarByType)): ?>
+                                                <div class="guide-req-supports">
+                                                    <?php if ($reqProtectId >= 0): ?>
+                                                        <?php
+                                                        $pMeta = $itemsMeta[$reqProtectId] ?? ['name' => 'Vật phẩm bảo vệ', 'icon_id' => 0];
+                                                        $protectDesc = $subStatDownPct > 0
+                                                            ? ('giữ cấp và tránh trừ ' . $subStatDownPct . '% chỉ số phụ khi thất bại ở mốc rớt cấp')
+                                                            : 'giữ cấp khi thất bại ở mốc rớt cấp';
+                                                        ?>
+                                                        <div class="guide-support-badge">
+                                                            <?= $renderItemChip((string) $pMeta['name'], (int) $pMeta['icon_id'], $reqProtectId) ?>
+                                                            <span class="guide-support-badge__desc"><?= e($protectDesc) ?></span>
+                                                        </div>
+                                                    <?php endif; ?>
+                                                    <?php if (!empty($guarByType)): ?>
+                                                        <?php
+                                                        $firstGuarId = (int) reset($guarByType);
+                                                        $firstGuarMeta = $itemsMeta[$firstGuarId] ?? ['name' => 'Đá nguyên bản', 'icon_id' => 0];
+                                                        ?>
+                                                        <div class="guide-support-badge guide-support-badge--ok">
+                                                            <?= $renderItemChip('Đá nguyên bản đúng loại', (int) $firstGuarMeta['icon_id'], -1) ?>
+                                                            <span class="guide-support-badge__desc">chắc chắn 100% lên cấp</span>
+                                                        </div>
+                                                    <?php endif; ?>
+                                                </div>
+                                            <?php endif; ?>
+
+                                            <?php if (!empty($allowedGems)): ?>
+                                                <div class="<?= (!empty($stoneByType) || !empty($guarByType) || $reqProtectId >= 0) ? 'u-mt-sm' : '' ?>">
+                                                    <h3 class="guide-recipe__sub">Vật phẩm ép hợp lệ (<?= count($allowedGems) ?> loại)</h3>
+                                                    <div class="guide-opt-grid">
+                                                        <?php foreach ($allowedGems as $ag): ?>
+                                                            <div class="guide-support-badge guide-support-badge--ok">
+                                                                <?= $renderItemChip((string) $ag['name'], (int) $ag['icon_id'], (int) $ag['item_id']) ?>
+                                                                <?php if (!empty($ag['options'])): ?>
+                                                                    <?php foreach ($ag['options'] as $agOpt): ?>
+                                                                        <span class="guide-opt-chip guide-opt-chip--compact guide-opt-chip--fixed tabular"><?= e((string) $agOpt) ?></span>
+                                                                    <?php endforeach; ?>
+                                                                <?php endif; ?>
+                                                            </div>
+                                                        <?php endforeach; ?>
                                                     </div>
-                                                <?php endif; ?>
-                                                <?php if (!empty($guarByType)): ?>
-                                                    <?php
-                                                    $firstGuarId = (int) reset($guarByType);
-                                                    $firstGuarMeta = $itemsMeta[$firstGuarId] ?? ['name' => 'Đá nguyên bản', 'icon_id' => 0];
-                                                    ?>
-                                                    <div class="guide-support-badge guide-support-badge--ok">
-                                                        <?= $renderItemChip('Đá nguyên bản đúng loại', (int) $firstGuarMeta['icon_id'], -1) ?>
-                                                        <span class="guide-support-badge__desc">chắc chắn 100% lên cấp</span>
-                                                    </div>
-                                                <?php endif; ?>
-                                            </div>
+                                                </div>
+                                            <?php endif; ?>
                                         </div>
                                     <?php endif; ?>
 
