@@ -9,24 +9,41 @@
     if (form && input && box) {
         const searchUrl = form.getAttribute('data-search-url') || '/guide/search';
         let timer = null;
+        let activeController = null;
 
         input.addEventListener('input', function () {
             const q = input.value.trim();
             clearTimeout(timer);
+            if (activeController) {
+                activeController.abort();
+                activeController = null;
+            }
             if (q.length < 2) {
                 box.hidden = true;
                 box.innerHTML = '';
                 return;
             }
             timer = setTimeout(async function () {
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                activeController = controller;
                 try {
                     const catInput = form.querySelector('input[name="cat"]');
                     const qs = new URLSearchParams({ q: q });
                     if (catInput && catInput.value) qs.set('cat', catInput.value);
-                    const res = await fetch(searchUrl + '?' + qs.toString(), {
+                    const fetchOpts = {
                         headers: { 'Accept': 'application/json' },
-                    });
+                    };
+                    if (controller) {
+                        fetchOpts.signal = controller.signal;
+                    }
+                    const res = await fetch(searchUrl + '?' + qs.toString(), fetchOpts);
+                    if (controller && controller.signal.aborted) {
+                        return;
+                    }
                     const data = await res.json();
+                    if (controller && controller.signal.aborted) {
+                        return;
+                    }
                     if (!data || !data.ok || !Array.isArray(data.items) || data.items.length === 0) {
                         box.innerHTML = '<div class="guide-live-item"><small>Không tìm thấy bài phù hợp.</small></div>';
                         box.hidden = false;
@@ -39,8 +56,16 @@
                             + '</a>';
                     }).join('');
                     box.hidden = false;
-                } catch (_) {
+                } catch (err) {
+                    if (err && err.name === 'AbortError') {
+                        return;
+                    }
+                    console.error('Lỗi tìm kiếm cẩm nang:', err);
                     box.hidden = true;
+                } finally {
+                    if (activeController === controller) {
+                        activeController = null;
+                    }
                 }
             }, 250);
         });

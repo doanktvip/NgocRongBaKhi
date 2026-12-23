@@ -20,16 +20,6 @@
 .guide-live-item:hover { background: var(--surface-hover); }
 .guide-live-item small { color: var(--text-muted); }
 
-.guide-quick-keywords {
-    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px;
-    margin-top: 12px; font-size: 0.86rem; color: var(--text-muted);
-}
-.guide-keyword-chip {
-    padding: 3px 10px; border-radius: 999px; background: var(--surface);
-    border: 1px solid var(--border); color: var(--text); text-decoration: none;
-}
-.guide-keyword-chip:hover { border-color: var(--accent); color: var(--accent-hover); }
-
 .guide-cats { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 22px; }
 .guide-cat-chip {
     padding: 8px 14px; border-radius: 999px; background: var(--surface);

@@ -60,49 +60,107 @@ class GuideRepository
         $offset  = ($page - 1) * $perPage;
         $keyword = trim($keyword);
         $ascii   = GuideService::toAsciiSearch($keyword);
+        $tokens  = GuideService::extractSearchTokens($keyword, 8);
 
-        $conditions = ["g.status = 'published'", 'g.is_active = 1'];
-        $params = [];
+        $baseConditions = ["g.status = 'published'", 'g.is_active = 1'];
+        /** @var array<int, array{0: int|string, 1: int}> $baseParams */
+        $baseParams = [];
 
         if ($categorySlug !== '') {
-            $conditions[] = 'c.slug = ?';
-            $params[] = $categorySlug;
+            $baseConditions[] = 'c.slug = ?';
+            $baseParams[] = [$categorySlug, PDO::PARAM_STR];
         }
-
-        if ($keyword !== '') {
-            $escapedRaw   = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $keyword);
-            $escapedAscii = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $ascii);
-            $conditions[] = "(g.title LIKE ? ESCAPE '\\\\' OR g.summary LIKE ? ESCAPE '\\\\' OR g.keywords LIKE ? ESCAPE '\\\\' OR g.search_text LIKE ? ESCAPE '\\\\')";
-            $params[] = '%' . $escapedRaw . '%';
-            $params[] = '%' . $escapedRaw . '%';
-            $params[] = '%' . $escapedRaw . '%';
-            $params[] = '%' . ($escapedAscii !== '' ? $escapedAscii : $escapedRaw) . '%';
-        }
-
-        $where = implode(' AND ', $conditions);
 
         try {
             $pdo = Database::getInstance();
 
-            $cntStmt = $pdo->prepare(
-                "SELECT COUNT(*)
-                 FROM guides g
-                 INNER JOIN guide_categories c ON c.id = g.category_id
-                 WHERE {$where}"
-            );
-            $cntStmt->execute($params);
-            $total = (int) $cntStmt->fetchColumn();
+            $conditions = $baseConditions;
+            $whereParams = $baseParams;
 
-            $orderSql = 'g.is_pinned DESC, g.sort_order ASC, g.id DESC';
-            $orderParams = [];
             if ($keyword !== '') {
-                $escapedRaw = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $keyword);
-                $orderSql = "g.is_pinned DESC, (CASE WHEN g.title LIKE ? ESCAPE '\\\\' THEN 0 ELSE 1 END) ASC, g.sort_order ASC, g.id DESC";
-                $orderParams[] = '%' . $escapedRaw . '%';
+                $likeRaw   = '%' . self::escapeLike($keyword) . '%';
+                $likeAscii = '%' . self::escapeLike($ascii !== '' ? $ascii : $keyword) . '%';
+
+                $exactPhraseSql = "(g.title LIKE ? ESCAPE '\\\\' OR g.summary LIKE ? ESCAPE '\\\\' OR g.keywords LIKE ? ESCAPE '\\\\' OR g.search_text LIKE ? ESCAPE '\\\\')";
+                $exactPhraseParams = [
+                    [$likeRaw, PDO::PARAM_STR],
+                    [$likeRaw, PDO::PARAM_STR],
+                    [$likeRaw, PDO::PARAM_STR],
+                    [$likeAscii, PDO::PARAM_STR],
+                ];
+
+                if ($tokens !== []) {
+                    $tokenClauses = [];
+                    $tokenParams = [];
+                    foreach ($tokens as $tok) {
+                        $tokenClauses[] = "g.search_text LIKE ? ESCAPE '\\\\'";
+                        $tokenParams[] = ['%' . self::escapeLike($tok) . '%', PDO::PARAM_STR];
+                    }
+                    $conditions[] = "({$exactPhraseSql} OR (" . implode(' AND ', $tokenClauses) . '))';
+                    $whereParams = array_merge($whereParams, $exactPhraseParams, $tokenParams);
+                } else {
+                    $conditions[] = $exactPhraseSql;
+                    $whereParams = array_merge($whereParams, $exactPhraseParams);
+                }
+            }
+
+            $where = implode(' AND ', $conditions);
+            $total = self::countMatchingGuides($pdo, $where, $whereParams);
+
+            // Fallback khi AND toàn bộ token ra 0 kết quả và có >= 2 token -> yêu cầu khớp ít nhất ceil(N/2) token
+            if ($total === 0 && $keyword !== '' && count($tokens) >= 2) {
+                $conditions = $baseConditions;
+                $whereParams = $baseParams;
+                $sumClauses = [];
+                foreach ($tokens as $tok) {
+                    $sumClauses[] = "(CASE WHEN g.search_text LIKE ? ESCAPE '\\\\' THEN 1 ELSE 0 END)";
+                    $whereParams[] = ['%' . self::escapeLike($tok) . '%', PDO::PARAM_STR];
+                }
+                $conditions[] = '(' . implode(' + ', $sumClauses) . ') >= ?';
+                $whereParams[] = [GuideService::minMatchTokens(count($tokens)), PDO::PARAM_INT];
+
+                $where = implode(' AND ', $conditions);
+                $total = self::countMatchingGuides($pdo, $where, $whereParams);
+            }
+
+            if ($total === 0) {
+                return ['items' => [], 'total' => 0];
+            }
+
+            $selectExtra = '';
+            /** @var array<int, array{0: int|string, 1: int}> $selectParams */
+            $selectParams = [];
+            $orderSql = 'g.is_pinned DESC, g.sort_order ASC, g.id DESC';
+
+            if ($keyword !== '') {
+                $likeRaw   = '%' . self::escapeLike($keyword) . '%';
+                $likeAscii = '%' . self::escapeLike($ascii !== '' ? $ascii : $keyword) . '%';
+
+                $scoreParts = [
+                    "(CASE WHEN g.title LIKE ? ESCAPE '\\\\' THEN 100 ELSE 0 END)",
+                    "(CASE WHEN g.keywords LIKE ? ESCAPE '\\\\' THEN 80 ELSE 0 END)",
+                    "(CASE WHEN g.summary LIKE ? ESCAPE '\\\\' THEN 40 ELSE 0 END)",
+                    "(CASE WHEN g.search_text LIKE ? ESCAPE '\\\\' THEN 30 ELSE 0 END)",
+                ];
+                $selectParams[] = [$likeRaw, PDO::PARAM_STR];
+                $selectParams[] = [$likeRaw, PDO::PARAM_STR];
+                $selectParams[] = [$likeRaw, PDO::PARAM_STR];
+                $selectParams[] = [$likeAscii, PDO::PARAM_STR];
+
+                foreach ($tokens as $tok) {
+                    $likeTok = '%' . self::escapeLike($tok) . '%';
+                    $scoreParts[] = "(CASE WHEN g.title LIKE ? ESCAPE '\\\\' THEN 20 ELSE 0 END)";
+                    $scoreParts[] = "(CASE WHEN g.keywords LIKE ? ESCAPE '\\\\' THEN 15 ELSE 0 END)";
+                    $selectParams[] = [$likeTok, PDO::PARAM_STR];
+                    $selectParams[] = [$likeTok, PDO::PARAM_STR];
+                }
+
+                $selectExtra = ', (' . implode(' + ', $scoreParts) . ') AS relevance_score';
+                $orderSql = 'relevance_score DESC, g.is_pinned DESC, g.sort_order ASC, g.id DESC';
             }
 
             $sql = "SELECT g.id, g.category_id, g.slug, g.title, g.summary, g.keywords, g.is_pinned, g.updated_at,
-                           c.name AS category_name, c.slug AS category_slug, c.icon AS category_icon
+                           c.name AS category_name, c.slug AS category_slug, c.icon AS category_icon{$selectExtra}
                     FROM guides g
                     INNER JOIN guide_categories c ON c.id = g.category_id
                     WHERE {$where}
@@ -110,8 +168,8 @@ class GuideRepository
                     LIMIT ? OFFSET ?";
             $stmt = $pdo->prepare($sql);
             $idx = 1;
-            foreach (array_merge($params, $orderParams) as $val) {
-                $stmt->bindValue($idx++, $val, PDO::PARAM_STR);
+            foreach (array_merge($selectParams, $whereParams) as [$val, $type]) {
+                $stmt->bindValue($idx++, $val, $type);
             }
             $stmt->bindValue($idx++, $perPage, PDO::PARAM_INT);
             $stmt->bindValue($idx, $offset, PDO::PARAM_INT);
@@ -125,6 +183,30 @@ class GuideRepository
             Logger::warning('GuideRepository::searchGuides error: ' . $e->getMessage());
             return ['items' => [], 'total' => 0];
         }
+    }
+
+    /**
+     * @param array<int, array{0: int|string, 1: int}> $params
+     */
+    private static function countMatchingGuides(PDO $pdo, string $where, array $params): int
+    {
+        $stmt = $pdo->prepare(
+            "SELECT COUNT(*)
+             FROM guides g
+             INNER JOIN guide_categories c ON c.id = g.category_id
+             WHERE {$where}"
+        );
+        foreach ($params as $i => [$val, $type]) {
+            $stmt->bindValue($i + 1, $val, $type);
+        }
+        $stmt->execute();
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    private static function escapeLike(string $value): string
+    {
+        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
     }
 
     /** @return array<string, mixed>|null */

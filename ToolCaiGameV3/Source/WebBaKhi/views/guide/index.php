@@ -17,17 +17,12 @@
                            value="<?= e($keyword) ?>"
                            placeholder="Tìm hướng dẫn: bông tai, porata, mảnh vỡ, săn boss...">
                     <button type="submit" class="btn btn--primary">Tìm</button>
+                    <?php if ($keyword !== '' || $categorySlug !== ''): ?>
+                        <a href="<?= e(url('/guide')) ?>" class="btn btn--ghost">Xóa lọc</a>
+                    <?php endif; ?>
                 </div>
                 <div id="guide-live-results" class="guide-live-results" hidden></div>
             </form>
-
-            <div class="guide-quick-keywords">
-                <span>Gợi ý:</span>
-                <a href="<?= e(url('/guide?q=bong+tai')) ?>" class="guide-keyword-chip">bông tai</a>
-                <a href="<?= e(url('/guide?q=porata')) ?>" class="guide-keyword-chip">porata</a>
-                <a href="<?= e(url('/guide?q=manh+vo')) ?>" class="guide-keyword-chip">mảnh vỡ</a>
-                <a href="<?= e(url('/guide?q=boss')) ?>" class="guide-keyword-chip">boss</a>
-            </div>
         </div>
 
         <div class="guide-cats">

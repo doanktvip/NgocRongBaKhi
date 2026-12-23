@@ -64,6 +64,47 @@ class GuideService
         return trim($text);
     }
 
+    /**
+     * Tách từ khóa tìm kiếm đã chuẩn hóa ASCII thành danh sách token duy nhất (tối đa $maxTokens, mỗi token >= 1 ký tự).
+     *
+     * @return array<int, string>
+     */
+    public static function extractSearchTokens(string $keyword, int $maxTokens = 8): array
+    {
+        $ascii = self::toAsciiSearch($keyword);
+        if ($ascii === '') {
+            return [];
+        }
+
+        $limit = max(1, $maxTokens);
+        $seen = [];
+        $tokens = [];
+        foreach (explode(' ', $ascii) as $part) {
+            if ($part === '' || isset($seen[$part])) {
+                continue;
+            }
+            $seen[$part] = true;
+            $tokens[] = $part;
+            if (count($tokens) >= $limit) {
+                break;
+            }
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * Số token tối thiểu cần khớp khi fallback từ chế độ AND toàn bộ token.
+     */
+    public static function minMatchTokens(int $tokenCount): int
+    {
+        if ($tokenCount <= 1) {
+            return max(0, $tokenCount);
+        }
+
+        return (int) ceil($tokenCount / 2);
+    }
+
     public static function slugify(string $title): string
     {
         $ascii = self::toAsciiSearch($title);

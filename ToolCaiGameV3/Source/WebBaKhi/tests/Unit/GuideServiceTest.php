@@ -262,4 +262,30 @@ final class GuideServiceTest extends TestCase
         $this->assertSame('item', $cell['segments'][2]['type']);
         $this->assertSame(933, $cell['segments'][2]['item_id']);
     }
+
+    public function testExtractSearchTokensAndMinMatchThreshold(): void
+    {
+        $this->assertSame(
+            ['bong', 'tai', 'porata', 'c2'],
+            GuideService::extractSearchTokens('  Bông Tai   Porata C2 bông tai!  ')
+        );
+        $this->assertSame(
+            ['a', '1', 'b'],
+            GuideService::extractSearchTokens('A 1 B a 1')
+        );
+        $this->assertSame([], GuideService::extractSearchTokens('   !!!   '));
+
+        // Giới hạn tối đa 8 token duy nhất
+        $many = GuideService::extractSearchTokens('t1 t2 t3 t4 t5 t6 t7 t8 t9 t10');
+        $this->assertCount(8, $many);
+        $this->assertSame(['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'], $many);
+
+        // Ngưỡng fallback ceil(N / 2)
+        $this->assertSame(0, GuideService::minMatchTokens(0));
+        $this->assertSame(1, GuideService::minMatchTokens(1));
+        $this->assertSame(1, GuideService::minMatchTokens(2));
+        $this->assertSame(2, GuideService::minMatchTokens(3));
+        $this->assertSame(2, GuideService::minMatchTokens(4));
+        $this->assertSame(3, GuideService::minMatchTokens(5));
+    }
 }
