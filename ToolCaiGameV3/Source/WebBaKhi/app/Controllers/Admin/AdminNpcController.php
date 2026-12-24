@@ -87,9 +87,10 @@ class AdminNpcController extends Controller
             'body'        => 1,
             'leg'         => 2,
             'avatar'      => 0,
-            'layer_mode'  => 1,
-            'render_type' => 'character',
-            'spawn_scope' => 'global',
+            'layer_mode'    => 1,
+            'render_type'   => 'character',
+            'icon_ids_json' => null,
+            'spawn_scope'   => 'global',
             'event_code'  => null,
             'note'        => null,
         ];
@@ -272,19 +273,77 @@ class AdminNpcController extends Controller
         if (mb_strlen($noteRaw) > 255) {
             return ['error' => 'Ghi chú tối đa 255 ký tự.'];
         }
+
+        $parsedIcons = $this->parseIconIdsJson((string) Request::post('icon_ids_json', ''));
+        if (isset($parsedIcons['error'])) {
+            return ['error' => $parsedIcons['error']];
+        }
+
         return [
             'data' => [
-                'name'        => $name,
-                'head'        => (int) Request::post('head', -1),
-                'body'        => (int) Request::post('body', -1),
-                'leg'         => (int) Request::post('leg', -1),
-                'avatar'      => max(0, (int) Request::post('avatar', 0)),
-                'layer_mode'  => (int) Request::post('layer_mode', 1) === 0 ? 0 : 1,
-                'render_type' => $renderType,
-                'spawn_scope' => $spawnScope,
-                'event_code'  => $eventCodeRaw !== '' ? $eventCodeRaw : null,
-                'note'        => $noteRaw !== '' ? $noteRaw : null,
+                'name'          => $name,
+                'head'          => (int) Request::post('head', -1),
+                'body'          => (int) Request::post('body', -1),
+                'leg'           => (int) Request::post('leg', -1),
+                'avatar'        => max(0, (int) Request::post('avatar', 0)),
+                'layer_mode'    => (int) Request::post('layer_mode', 1) === 0 ? 0 : 1,
+                'render_type'   => $renderType,
+                'icon_ids_json' => $parsedIcons['json'] ?? null,
+                'spawn_scope'   => $spawnScope,
+                'event_code'    => $eventCodeRaw !== '' ? $eventCodeRaw : null,
+                'note'          => $noteRaw !== '' ? $noteRaw : null,
             ],
         ];
+    }
+
+    /**
+     * Parse và validate danh sách icon_id tĩnh (nhận cả JSON mảng lẫn chuỗi phân tách dấu phẩy/khoảng trắng).
+     *
+     * @return array{json?: ?string, error?: string}
+     */
+    private function parseIconIdsJson(string $raw): array
+    {
+        $trimmed = trim($raw);
+        if ($trimmed === '') {
+            return ['json' => null];
+        }
+
+        $tokens = [];
+        if (str_starts_with($trimmed, '[')) {
+            $decoded = json_decode($trimmed, true);
+            if (!is_array($decoded) || !array_is_list($decoded)) {
+                return ['error' => 'icon_ids_json không đúng định dạng mảng JSON hợp lệ (ví dụ: [265] hoặc [4669,4670]).'];
+            }
+            $tokens = $decoded;
+        } else {
+            $parts = preg_split('/[\s,;]+/', $trimmed, -1, PREG_SPLIT_NO_EMPTY);
+            $tokens = is_array($parts) ? $parts : [];
+        }
+
+        if ($tokens === []) {
+            return ['json' => null];
+        }
+
+        if (count($tokens) > 50) {
+            return ['error' => 'Danh sách ảnh tĩnh NPC (icon_ids_json) tối đa 50 phần tử.'];
+        }
+
+        $ids = [];
+        foreach ($tokens as $tok) {
+            if (is_int($tok)) {
+                $val = $tok;
+            } elseif (is_string($tok) && preg_match('/^\d+$/', trim($tok)) === 1) {
+                $val = (int) trim($tok);
+            } else {
+                return ['error' => 'Danh sách ảnh tĩnh (icon_ids_json) chỉ được chứa các icon_id nguyên dương (1 đến 999999).'];
+            }
+
+            if ($val <= 0 || $val > 999999) {
+                return ['error' => "Icon ID tĩnh ({$val}) phải nằm trong khoảng từ 1 đến 999999."];
+            }
+            $ids[] = $val;
+        }
+
+        return ['json' => (string) json_encode(array_values($ids))];
     }
 }

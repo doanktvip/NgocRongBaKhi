@@ -121,7 +121,7 @@ class AdminNpcRepository
 
         $offset = ($page - 1) * $perPage;
         $sql = "SELECT n.id, n.name, n.head, n.body, n.leg, n.avatar, n.layer_mode,
-                       n.render_type, n.spawn_scope, n.event_code, n.note,
+                       n.render_type, n.icon_ids_json, n.spawn_scope, n.event_code, n.note,
                        (SELECT COUNT(*) FROM shop s WHERE s.npc_id = n.id) AS shop_count,
                        COALESCE(mn_agg.map_count, 0) AS map_count,
                        COALESCE(mn_agg.active_placement_count, 0) AS active_placement_count,
@@ -155,7 +155,7 @@ class AdminNpcRepository
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
-            'SELECT id, name, head, body, leg, avatar, layer_mode, render_type, spawn_scope, event_code, note
+            'SELECT id, name, head, body, leg, avatar, layer_mode, render_type, icon_ids_json, spawn_scope, event_code, note
              FROM npc_template
              WHERE id = ?
              LIMIT 1'
@@ -187,8 +187,8 @@ class AdminNpcRepository
     {
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare(
-            'INSERT INTO npc_template (id, name, head, body, leg, avatar, layer_mode, render_type, spawn_scope, event_code, note)
-             VALUES (:id, :name, :head, :body, :leg, :avatar, :layer_mode, :render_type, :spawn_scope, :event_code, :note)'
+            'INSERT INTO npc_template (id, name, head, body, leg, avatar, layer_mode, render_type, icon_ids_json, spawn_scope, event_code, note)
+             VALUES (:id, :name, :head, :body, :leg, :avatar, :layer_mode, :render_type, :icon_ids_json, :spawn_scope, :event_code, :note)'
         );
         $stmt->execute($data);
         self::clearCache();
@@ -204,7 +204,7 @@ class AdminNpcRepository
         $stmt = $pdo->prepare(
             'UPDATE npc_template
              SET name = :name, head = :head, body = :body, leg = :leg, avatar = :avatar, layer_mode = :layer_mode,
-                 render_type = :render_type, spawn_scope = :spawn_scope, event_code = :event_code, note = :note
+                 render_type = :render_type, icon_ids_json = :icon_ids_json, spawn_scope = :spawn_scope, event_code = :event_code, note = :note
              WHERE id = :id'
         );
         $stmt->execute($data);

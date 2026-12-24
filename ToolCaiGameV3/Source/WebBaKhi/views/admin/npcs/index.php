@@ -1,5 +1,6 @@
 <?php
 $partBase = url('/admin/items/part-preview');
+$iconBase = url('/admin/items/icon/x2/');
 $activeScope = (string) ($scope ?? 'active');
 $activeRenderType = (string) ($renderType ?? 'all');
 $counts = is_array($scopeCounts ?? null) ? $scopeCounts : ['active' => 0, 'event' => 0, 'personal' => 0, 'unused' => 0, 'all' => 0];
@@ -103,21 +104,51 @@ $returnQuery     = $currentListUrl !== '/admin/npcs' ? '?return_url=' . rawurlen
                     'personal' => '',
                     default    => 'badge--red',
                 };
+                $staticIconIds = [];
+                if ($rType === 'static_icon' && !empty($n['icon_ids_json'])) {
+                    $decodedIcons = json_decode((string) $n['icon_ids_json'], true);
+                    if (is_array($decodedIcons)) {
+                        foreach ($decodedIcons as $rawIconId) {
+                            if (is_numeric($rawIconId) && (int) $rawIconId > 0) {
+                                $staticIconIds[] = (int) $rawIconId;
+                            }
+                        }
+                    }
+                }
+                $hasStaticIcon = $rType === 'static_icon' && !empty($staticIconIds);
             ?>
                 <tr>
                     <td>
-                        <canvas class="ns-mini-canvas" width="56" height="56"
-                                data-gender="0"
-                                data-head="<?= (int) $n['head'] ?>"
-                                data-body="<?= (int) $n['body'] ?>"
-                                data-leg="<?= (int) $n['leg'] ?>"
-                                data-layer-mode="<?= (int) ($n['layer_mode'] ?? 1) ?>"
-                                style="background:rgba(255,255,255,.04);border-radius:8px;image-rendering:pixelated;"></canvas>
+                        <?php if ($hasStaticIcon): ?>
+                            <img src="<?= e($iconBase . $staticIconIds[0]) ?>"
+                                 alt="<?= e((string) $n['name']) ?>"
+                                 width="56"
+                                 height="56"
+                                 style="width:56px;height:56px;object-fit:contain;image-rendering:pixelated;background:rgba(255,255,255,.04);border-radius:8px;padding:4px;display:block;">
+                        <?php else: ?>
+                            <canvas class="ns-mini-canvas" width="56" height="56"
+                                    data-gender="0"
+                                    data-head="<?= (int) $n['head'] ?>"
+                                    data-body="<?= (int) $n['body'] ?>"
+                                    data-leg="<?= (int) $n['leg'] ?>"
+                                    data-layer-mode="<?= (int) ($n['layer_mode'] ?? 1) ?>"
+                                    style="background:rgba(255,255,255,.04);border-radius:8px;image-rendering:pixelated;"></canvas>
+                        <?php endif; ?>
                     </td>
                     <td><code><?= (int) $n['id'] ?></code></td>
                     <td>
                         <strong><?= e((string) $n['name']) ?></strong>
-                        <div class="u-muted u-text-xs"><code>[<?= (int) $n['head'] ?>, <?= (int) $n['body'] ?>, <?= (int) $n['leg'] ?>]</code></div>
+                        <?php if ($hasStaticIcon): ?>
+                            <div class="u-muted u-text-xs">
+                                <?php if (count($staticIconIds) === 1): ?>
+                                    <code>[<?= $staticIconIds[0] ?>]</code>
+                                <?php else: ?>
+                                    <code>#<?= $staticIconIds[0] ?> (+<?= count($staticIconIds) - 1 ?> ảnh)</code>
+                                <?php endif; ?>
+                            </div>
+                        <?php else: ?>
+                            <div class="u-muted u-text-xs"><code>[<?= (int) $n['head'] ?>, <?= (int) $n['body'] ?>, <?= (int) $n['leg'] ?>]</code></div>
+                        <?php endif; ?>
                         <?php if (!empty($n['note'])): ?>
                             <div class="u-muted u-text-xs"><?= e((string) $n['note']) ?></div>
                         <?php endif; ?>

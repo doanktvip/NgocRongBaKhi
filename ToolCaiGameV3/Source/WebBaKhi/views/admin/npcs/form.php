@@ -114,6 +114,17 @@ $navReturnAmp = ($returnUrl ?? '/admin/npcs') !== '/admin/npcs' ? '&return_url='
                         </select>
                     </div>
                 </div>
+                <div id="n-static-icons-section" style="margin-top:14px;padding:12px;border-radius:10px;border:1px solid var(--border-strong);background:rgba(255,255,255,.02);">
+                    <input type="hidden" id="n-icon-ids-json" name="icon_ids_json" value="<?= e((string) ($npc['icon_ids_json'] ?? '')) ?>">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                        <label class="form-label" style="margin:0;">Ảnh tĩnh trên map (<code>icon_ids_json</code>)</label>
+                        <button type="button" id="n-add-static-icon-btn" class="btn btn--ghost btn--xs">+ Thêm ảnh</button>
+                    </div>
+                    <div id="n-static-icons-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+                    <p class="u-muted u-text-xs" style="margin:8px 0 0;">
+                        Dùng cho NPC <code>static_icon</code> (1 ảnh như Rương đồ <code>[265]</code>, hoặc nhiều ảnh theo thứ tự giai đoạn như Dưa hấu <code>[4669, 4670, 4671, 4672]</code>). Để trống nếu là NPC người bình thường.
+                    </p>
+                </div>
                 <div style="margin-top:14px;">
                     <label class="form-label" for="n-note">Ghi chú quản trị</label>
                     <input id="n-note" class="form-input" type="text" name="note" maxlength="255" value="<?= e((string) ($npc['note'] ?? '')) ?>" placeholder="Ghi chú nội bộ (không gửi xuống client)...">
@@ -217,10 +228,15 @@ $navReturnAmp = ($returnUrl ?? '/admin/npcs') !== '/admin/npcs' ? '&return_url='
         <div style="background:#0f131a;border-radius:12px;padding:12px;margin-bottom:10px;">
             <canvas id="ns-part-canvas" width="240" height="220" style="width:100%;height:auto;image-rendering:pixelated;"></canvas>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px;">
+        <div id="ns-pose-controls" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px;">
             <button type="button" class="btn btn--primary js-ns-pose" data-pose="stand" style="padding:4px 9px;font-size:.82em;">Đứng</button>
             <button type="button" class="btn btn--ghost js-ns-pose" data-pose="run" style="padding:4px 9px;font-size:.82em;">Chạy</button>
             <button type="button" class="btn btn--ghost" id="btn-ns-flip" style="padding:4px 9px;font-size:.82em;">Lật hướng</button>
+        </div>
+        <div id="ns-static-frame-controls" hidden style="display:none;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;">
+            <button type="button" class="btn btn--ghost btn--xs" id="btn-ns-static-prev" aria-label="Giai đoạn trước">&larr;</button>
+            <span id="ns-static-frame-label" class="u-text-xs tabular">Giai đoạn 1 / 1</span>
+            <button type="button" class="btn btn--ghost btn--xs" id="btn-ns-static-next" aria-label="Giai đoạn sau">&rarr;</button>
         </div>
         <div id="ns-part-caption" style="font-size:.82em;opacity:.75;">Head / Body / Leg</div>
     </aside>
