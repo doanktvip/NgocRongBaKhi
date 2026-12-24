@@ -4,90 +4,99 @@ public class ConstMap {
     public static final int TILE_TOP = 2;
 
     //type map
-    public static final byte MAP_NORMAL = 0;
-    public static final byte MAP_OFFLINE = 1;
-    public static final byte MAP_DOANH_TRAI = 2;
-    public static final byte MAP_BLACK_BALL_WAR = 3;
-    public static final byte MAP_BAN_DO_KHO_BAU = 4;
-    public static final byte MAP_MA_BU = 5;
-    public static final byte MAP_CON_DUONG_RAN_DOC = 6;
-    public static final byte MAP_KHI_GAS_HUY_DIET = 7;
-    public static final byte MAP_TAY_KARIN = 8;
-    public static final byte MAP_MABU_14H = 9;
-// DataMap
-    public static final int LANG_ARU = 0;
-    public static final int DOI_HOA_CUC = 1;
-    public static final int THUNG_LUNG_TRE = 2;
-    public static final int RUNG_NAM = 3;
-    public static final int RUNG_XUONG = 4;
-    public static final int DAO_KAME = 5;
-    public static final int DONG_KARIN = 6;
-    public static final int LANG_MORI = 7;
-    public static final int DOI_NAM_TIM = 8;
-    public static final int THI_TRAN_MOORI = 9;
-    public static final int THUNG_LUNG_NAMEC = 10;
-    public static final int THUNG_LUNG_MAIMA = 11;
-    public static final int VUC_MAIMA = 12;
-    public static final int DAO_GURU = 13;
-    public static final int LANG_KAKAROT = 14;
-    public static final int DOI_HOANG = 15;
-    public static final int LANG_PLANT = 16;
-    public static final int RUNG_NGUYEN_SINH = 17;
-    public static final int RUNG_THONG_XAYDA = 18;
-    public static final int THANH_PHO_VEGETA = 19;
-    public static final int VACH_NUI_DEN = 20;
+    public static final byte MAP_NORMAL = 0;       // Công khai
+    public static final byte MAP_OFFLINE = 1;      // Cá nhân (Offline)
+    public static final byte MAP_CLAN = 2;         // Bang hội
+    public static final byte MAP_EVENT = 3;        // Sự kiện định kỳ
+    public static final byte MAP_CLAN_DUNGEON = 4; // Phó bản bang hội
+    public static final byte MAP_SOLO_DUNGEON = 5; // Phó bản cá nhân
+    //Map riêng tư
     public static final int NHA_GOHAN = 21;
     public static final int NHA_MOORI = 22;
     public static final int NHA_BROLY = 23;
-    public static final int TRAM_TAU_VU_TRU = 24;
-    public static final int TRAM_TAU_VU_TRU_25 = 25;
-    public static final int TRAM_TAU_VU_TRU_26 = 26;
-    public static final int RUNG_BAMBOO = 27;
-    public static final int RUNG_DUONG_XI = 28;
-    public static final int NAM_KAME = 29;
-    public static final int DAO_BULONG = 30;
-    public static final int NUI_HOA_VANG = 31;
-    public static final int NUI_HOA_TIM = 32;
-    public static final int NAM_GURU = 33;
-    public static final int DONG_NAM_GURU = 34;
-    public static final int RUNG_CO = 35;
-    public static final int RUNG_DA = 36;
-    public static final int THUNG_LUNG_DEN = 37;
-    public static final int BO_VUC_DEN = 38;
-    public static final int VACH_NUI_ARU = 39;
-    public static final int VACH_NUI_MOORI = 40;
-    public static final int VUC_PLANT = 41;
-    public static final int VACH_NUI_ARU_42 = 42;
-    public static final int VACH_NUI_MOORI_43 = 43;
-    public static final int VACH_NUI_KAKAROT = 44;
+    public static final int KHU_LUYEN_TAP_169 = 169;
+    public static final int KHU_LUYEN_TAP_170 = 170;
+    public static final int KHU_LUYEN_TAP_171 = 171;
+    public static final int NOI_BAT_DAU_39 = 39;
+    public static final int NOI_BAT_DAU_40 = 40;
+    public static final int NOI_BAT_DAU_41 = 41;
     public static final int THAN_DIEN = 45;
     public static final int THAP_KARIN = 46;
     public static final int RUNG_KARIN = 47;
     public static final int HANH_TINH_KAIO = 48;
     public static final int PHONG_TAP_THOI_GIAN = 49;
     public static final int THANH_DIA_KAIO = 50;
-    public static final int DAU_TRUONG = 51;
+    public static final int HANH_TINH_BILL = 154;
+    //Map trái đất
+    public static final int VACH_NUI_ARU = 42;
+    public static final int LANG_ARU = 0;
+    public static final int DOI_HOA_CUC = 1;
+    public static final int THUNG_LUNG_TRE = 2;
+    public static final int TRAM_TAU_VU_TRU_24 = 24;
+    public static final int RUNG_NAM = 3;
+    public static final int RUNG_XUONG = 4;
+    public static final int DAO_KAME = 5;
+    public static final int VO_DAI_HAT_MIT = 112;
+    public static final int DONG_KARIN = 6;
+    public static final int DONG_NAM_KARIN = 111;
+    public static final int RUNG_BAMBOO = 27;
+    public static final int RUNG_DUONG_XI = 28;
+    public static final int NAM_KAME = 29;
+    public static final int DAO_BULONG = 30;
+    //Map namek
+    public static final int VACH_NUI_MOORI = 43;
+    public static final int LANG_MORI = 7;
+    public static final int DOI_NAM_TIM = 8;
+    public static final int THI_TRAN_MOORI = 9;
+    public static final int TRAM_TAU_VU_TRU_25 = 25;
+    public static final int THUNG_LUNG_MAIMA = 11;
+    public static final int VUC_MAIMA = 12;
+    public static final int DAO_GURU = 13;
+    public static final int THUNG_LUNG_NAMEC = 10;
+    public static final int NUI_HOA_VANG = 31;
+    public static final int NUI_HOA_TIM = 32;
+    public static final int NAM_GURU = 33;
+    public static final int DONG_NAM_GURU = 34;
+    //Map xayda
+    public static final int VACH_NUI_KAKAROT = 44;
     public static final int DAI_HOI_VO_THUAT = 52;
+    public static final int DAI_HOI_VO_THUAT_113 = 113;
+    public static final int DAI_HOI_VO_THUAT_129 = 129;
+    public static final int DAU_TRUONG = 51;
+    public static final int LANG_KAKAROT = 14;
+    public static final int DOI_HOANG = 15;
+    public static final int LANG_PLANT = 16;
+    public static final int TRAM_TAU_VU_TRU_26 = 26;
+    public static final int RUNG_NGUYEN_SINH = 17;
+    public static final int RUNG_THONG_XAYDA = 18;
+    public static final int VACH_NUI_DEN = 20;
+    public static final int THANH_PHO_VEGETA = 19;
+    public static final int RUNG_CO = 35;
+    public static final int RUNG_DA = 36;
+    public static final int THUNG_LUNG_DEN = 37;
+    public static final int BO_VUC_DEN = 38;
+    //Map phó bản (doanh trại)
     public static final int TUONG_THANH_1 = 53;
-    public static final int TANG_3 = 54;
-    public static final int TANG_1 = 55;
-    public static final int TANG_2 = 56;
-    public static final int TANG_4 = 57;
     public static final int TUONG_THANH_2 = 58;
     public static final int TUONG_THANH_3 = 59;
     public static final int TRAI_DOC_NHAN_1 = 60;
     public static final int TRAI_DOC_NHAN_2 = 61;
     public static final int TRAI_DOC_NHAN_3 = 62;
-    public static final int TRAI_LINH_FIDE = 63;
-    public static final int NUI_DAY_LEO = 64;
-    public static final int NUI_CAY_QUY = 65;
-    public static final int TRAI_QUY_GIA = 66;
-    public static final int VUC_CHET = 67;
+    public static final int TANG_1 = 55;
+    public static final int TANG_2 = 56;
+    public static final int TANG_3 = 54;
+    public static final int TANG_4 = 57;
+    //Map nappa
     public static final int THUNG_LUNG_NAPPA = 68;
     public static final int VUC_CAM = 69;
     public static final int NUI_APPULE = 70;
     public static final int CAN_CU_RASPBERRY = 71;
     public static final int THUNG_LUNG_RASPBERRY = 72;
+    public static final int TRAI_LINH_FIDE = 63;
+    public static final int NUI_DAY_LEO = 64;
+    public static final int NUI_CAY_QUY = 65;
+    public static final int TRAI_QUY_GIA = 66;
+    public static final int VUC_CHET = 67;
     public static final int THUNG_LUNG_CHET = 73;
     public static final int DOI_CAY_FIDE = 74;
     public static final int KHE_NUI_TU_THAN = 75;
@@ -98,7 +107,10 @@ public class ConstMap {
     public static final int HANG_QUY_CHIM = 81;
     public static final int NUI_KHI_DEN = 82;
     public static final int HANG_KHI_DEN = 83;
+    //Map siêu thị
     public static final int SIEU_THI = 84;
+    public static final int SAN_SAU_SIEU_THI = 104;
+    //Map ngọc rồng sao đen
     public static final int HANH_TINH_M_2 = 85;
     public static final int HANH_TINH_POLARIS = 86;
     public static final int HANH_TINH_CRETACEOUS = 87;
@@ -106,6 +118,7 @@ public class ConstMap {
     public static final int HANH_TINH_RUDEEZE = 89;
     public static final int HANH_TINH_GELBO = 90;
     public static final int HANH_TINH_TIGERE = 91;
+    //Map tương lai
     public static final int THANH_PHO_PHIA_DONG = 92;
     public static final int THANH_PHO_PHIA_NAM = 93;
     public static final int DAO_BALE = 94;
@@ -116,51 +129,94 @@ public class ConstMap {
     public static final int THI_TRAN_GINDER = 100;
     public static final int NHA_BUNMA = 102;
     public static final int VO_DAI_XEN_BO_HUNG = 103;
-    public static final int SAN_SAU_SIEU_THI = 104;
+    //Map cold
     public static final int CANH_DONG_TUYET = 105;
     public static final int RUNG_TUYET = 106;
     public static final int NUI_TUYET = 107;
     public static final int DONG_SONG_BANG = 108;
     public static final int RUNG_BANG = 109;
     public static final int HANG_BANG = 110;
-    public static final int DONG_NAM_KARIN = 111;
-    public static final int VO_DAI_HAT_MIT = 112;
-    public static final int DAI_HOI_VO_THUAT_113 = 113;
+    //Map mabư 12h
     public static final int CONG_PHI_THUYEN = 114;
     public static final int PHONG_CHO = 115;
     public static final int CUA_AI_1 = 117;
     public static final int CUA_AI_2 = 118;
     public static final int CUA_AI_3 = 119;
     public static final int PHONG_CHI_HUY = 120;
-    public static final int NGU_HANH_SON = 122;
+    //Map Ngũ hàng sơn
     public static final int NGU_HANH_SON_123 = 123;
     public static final int NGU_HANH_SON_124 = 124;
+    public static final int NGU_HANH_SON_122 = 122;
+    //Map 22h
     public static final int THANH_PHO_SANTA = 126;
+    //Map mabư 14h
     public static final int CONG_PHI_THUYEN_127 = 127;
-    public static final int DAI_HOI_VO_THUAT_129 = 129;
+    public static final int BUNG_BU = 127;
+    //Map yardart
     public static final int HANH_TINH_YARDART = 131;
     public static final int HANH_TINH_YARDART_2 = 132;
     public static final int HANH_TINH_YARDART_3 = 133;
+    //Map bản đồ kho báu
     public static final int DONG_HAI_TAC = 135;
     public static final int HANG_BACH_TUOC = 136;
     public static final int DONG_KHO_BAU = 137;
     public static final int CANG_HAI_TAC = 138;
+    //Map hành tinh Potaufeu
     public static final int HANH_TINH_POTAUFEU = 139;
     public static final int HANG_DONG_POTAUFEU = 140;
+    //Map con đường rắn độc
     public static final int CON_DUONG_RAN_DOC = 141;
     public static final int CON_DUONG_RAN_DOC_142 = 142;
     public static final int CON_DUONG_RAN_DOC_143 = 143;
     public static final int HOANG_MAC = 144;
+    //Map võ đài siêu cấp
     public static final int VO_DAI_SIEU_CAP = 145;
+    //Map Tây karin
     public static final int TAY_KARIN = 146;
-    public static final int KHI_GAS_HUY_DIET_149 = 149;
-    public static final int HANH_TINH_BILL = 154;
+    //Map khí gas
+    public static final int SA_MAC = 147;
+    public static final int LAU_DAI_LYCHEE = 148;
+    public static final int HANH_TINH_BONG_TOI = 151;
+    public static final int VUNG_DAT_BANG_GIA = 152;
+    public static final int THANH_PHO_SANTA_149 = 149;
+    //Map bang hội
+    public static final int LANH_DIA_BANG_HOI = 153;
+    public static final int MAP_BOSS = 165;
+    public static final int TAY_THANH_DIA = 156;
+    public static final int DONG_THANH_DIA = 157;
+    public static final int BAC_THANH_DIA = 158;
+    public static final int NAM_THANH_DIA = 159;
+    //Map hành tinh ngục tù
     public static final int HANH_TINH_NGUC_TU = 155;
-    public static final int MAP_UP_PORATA_156 = 156;
+    //MAP hành tinh thực vật
     public static final int KHU_HANG_DONG = 160;
     public static final int BIA_RUNG_NGUYEN_THUY = 161;
     public static final int RUNG_NGUYEN_THUY = 162;
     public static final int LANG_PLANT_NGUYEN_THUY = 163;
+    //Map tranh ngọc rồng namek
+    public static final int TRANH_NGOC_NAMEK = 164;
+    //Map địa ngục
+    public static final int DIA_NGUC_TANG_1 = 167;
+    public static final int DIA_NGUC_TANG_2 = 168;
+    public static final int DIA_NGUC_TANG_3 = 172;
+    public static final int DIA_NGUC_TANG_4 = 173;
+    //Map Hùng vương
+    public static final int VOI_CHIN_NGA = 182;
+    public static final int GA_CHIN_CUA = 185;
+    public static final int NGUA_CHIN_LMAO = 186;
+    //Map kong vs godzilla
+    public static final int VINH_HA_LONG = 181;
+    //Map hành tinh Cereal
+    public static final int HANH_TINH_CEREAL = 194;
+    public static final int MANH_DAT_BO_HOANG = 195;
+    public static final int VACH_NUI_CEREAL = 196;
+    public static final int THI_TRAN_CEREAL = 197;
+    public static final int RUNG_CEREAL = 198;
+    public static final int THANH_PHO_SUGAR = 199;
+    public static final int NGOAI_O_SUGAR = 200;
+    public static final int THANH_PHO_NAT = 201;
+    //Map hành tinh chết
+    public static final int HANH_TINH_CHET = 201;
     //type change map
     public static final int CHANGE_CAPSULE = 500;
     public static final int CHANGE_BLACK_BALL = 501;
