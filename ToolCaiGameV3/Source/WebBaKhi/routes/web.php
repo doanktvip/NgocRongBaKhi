@@ -18,6 +18,7 @@ use App\Controllers\Admin\AdminSettingsController;
 use App\Controllers\Admin\AdminSyncController;
 use App\Controllers\Admin\AdminTopupPackageController;
 use App\Controllers\Admin\AdminBossController;
+use App\Controllers\Admin\AdminBoxDropController;
 use App\Controllers\Admin\AdminTaskController;
 use App\Controllers\Admin\AdminTransferController;
 use App\Controllers\Admin\AdminNpcController;
@@ -142,6 +143,17 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::post('/bosses/drops/{dropId}/toggle', [AdminBossController::class, 'toggleDrop'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/bosses/drops/{dropId}/delete', [AdminBossController::class, 'deleteDrop'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/bosses/{id}/drops/than-linh', [AdminBossController::class, 'storeThanLinhSet'], [RateLimitMiddleware::adminWrite()]);
+
+    // Quản lý Drop Hộp Quà (item_box_drop_template, type = 18)
+    Router::get('/box-drops', [AdminBoxDropController::class, 'index']);
+    Router::get('/box-drops/items/search', [AdminBoxDropController::class, 'searchItems']);
+    Router::get('/box-drops/items/base-options/{tempId}', [AdminBoxDropController::class, 'baseOptions']);
+    Router::get('/box-drops/{boxId}/edit', [AdminBoxDropController::class, 'edit']);
+    Router::post('/box-drops/{boxId}/drops', [AdminBoxDropController::class, 'storeDrop'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/box-drops/drops/{dropId}/update', [AdminBoxDropController::class, 'updateDrop'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/box-drops/drops/{dropId}/toggle', [AdminBoxDropController::class, 'toggleDrop'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/box-drops/drops/{dropId}/delete', [AdminBoxDropController::class, 'deleteDrop'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/box-drops/{boxId}/clone', [AdminBoxDropController::class, 'cloneDrops'], [RateLimitMiddleware::adminWrite()]);
 
     Router::get('/content', [AdminContentController::class, 'index']);
     Router::post('/events', [AdminContentController::class, 'storeEvent'], [RateLimitMiddleware::adminWrite()]);

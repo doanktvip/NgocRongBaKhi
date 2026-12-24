@@ -66,6 +66,7 @@ $navGroups = [
         'items' => [
             ['path' => '/admin/recipes', 'label' => 'Công thức'],
             ['path' => '/admin/items', 'label' => 'Vật phẩm'],
+            ['path' => '/admin/box-drops', 'label' => 'Drop Hộp Quà'],
             ['path' => '/admin/item-options', 'label' => 'Chỉ số Option'],
             ['path' => '/admin/tasks', 'label' => 'Nhiệm vụ'],
             ['path' => '/admin/bosses', 'label' => 'Boss'],

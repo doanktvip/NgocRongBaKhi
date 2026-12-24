@@ -1,8 +1,6 @@
 package nro.consts;
 public class ConstMap {
 
-    public static final int TILE_TOP = 2;
-
     //type map
     public static final byte MAP_NORMAL = 0;       // Công khai
     public static final byte MAP_OFFLINE = 1;      // Cá nhân (Offline)
@@ -151,7 +149,7 @@ public class ConstMap {
     public static final int THANH_PHO_SANTA = 126;
     //Map mabư 14h
     public static final int CONG_PHI_THUYEN_127 = 127;
-    public static final int BUNG_BU = 127;
+    public static final int BUNG_BU = 128;
     //Map yardart
     public static final int HANH_TINH_YARDART = 131;
     public static final int HANH_TINH_YARDART_2 = 132;
@@ -221,9 +219,4 @@ public class ConstMap {
     public static final int RUNG_RAM = 209;
     public static final int LANH_DIA_THUY_TINH = 208;
     public static final int LANH_DIA_SON_TINH = 207;
-    //type change map
-    public static final int CHANGE_CAPSULE = 500;
-    public static final int CHANGE_BLACK_BALL = 501;
-    public static final int CHANGE_MAP_MA_BU = 502;
-
 }

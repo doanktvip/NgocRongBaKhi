@@ -6,6 +6,14 @@
 
 ## Bản vá đang chờ gộp
 
+### [2026-12-24] Tạo bảng `item_box_drop_template` (Quản lý Drop Hộp Quà `type = 18`)
+- **File migration:** `ToolCaiGameV3/Source/NroBaKhi/sql/migrations/create_item_box_drop_template.sql`
+- **Mục đích:** Tạo bảng `item_box_drop_template` (idempotent `CREATE TABLE IF NOT EXISTS`, InnoDB `utf8mb4_unicode_ci`, hỗ trợ nhóm `group_code`, 4 loại phần thưởng `reward_type`, hành tinh `gender`, `options_json` có `json_valid`, `is_broadcast`, 2 index `idx_box_active_group` và `idx_reward_item`).
+- **Rollback:**
+  ```sql
+  DROP TABLE IF EXISTS `item_box_drop_template`;
+  ```
+
 ### [2026-12-23] Seed công thức `nhap_ngoc_rong_den` & cập nhật Cẩm nang Nhập Ngọc Rồng (`huong-dan-nhap-ngoc-rong`)
 - **File migration:** `ToolCaiGameV3/Source/WebBaKhi/database/migrations/2026_12_23_seed_nhap_ngoc_rong_den_and_guide.sql`
 - **Mục đích:** Seed idempotent công thức `nhap_ngoc_rong_den` (7 bậc: Ngọc đen 7 sao `#813` → 1 sao `#807` → Ngọc rồng Siêu Cấp `#1015`, NPC `#21`, 4 map `[42,43,44,84]`, `group_code = 'ngoc_rong'`) vào `combine_recipes` + `combine_recipe_tiers` và cập nhật bài viết `huong-dan-nhap-ngoc-rong` (`category_id = 2`) gộp đủ 2 block `recipe_ref` (`nhap_ngoc_rong` và `nhap_ngoc_rong_den`).

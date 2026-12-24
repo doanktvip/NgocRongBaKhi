@@ -1,6 +1,6 @@
 # java_map.md — Bản Đồ Tự Động `NroBaKhi` (Auto-Generated)
 
-> **Cập nhật tự động:** `2026-12-23 03:41:13` | **Tổng số file Java:** `655` | **JARs trong `lib/`:** `9`
+> **Cập nhật tự động:** `2026-12-24 14:29:34` | **Tổng số file Java:** `655` | **JARs trong `lib/`:** `9`
 > Không sửa tay file này. Chạy `ai_agent/scripts/refresh_context.bat` (hoặc `python ai_agent/scripts/refresh_context.py`) để cập nhật lại.
 
 ## 1. Danh Sách `.jar` Thực Tế Trong `NroBaKhi/lib/` (9 files)
@@ -31,10 +31,9 @@
 ## 3. Phân Bố Package (`src/nro/` — 94 packages)
 | Package | Số file | File lớn nhất (dòng) |
 | :--- | :---: | :--- |
-| `nro.consts` | 18 | `ConstItem.java` (844) |
+| `nro.consts` | 18 | `ConstItem.java` (854) |
 | `nro.data` | 5 | `ResultSetImpl.java` (456) |
 | `nro.interfaces` | 10 | `IMessage.java` (83) |
-| `nro.models.Bot` | 7 | `Bot.java` (272) |
 | `nro.models.account` | 1 | `AccountContext.java` (35) |
 | `nro.models.boss` | 6 | `BossesData.java` (2945) |
 | `nro.models.boss.Android` | 8 | `Poc.java` (55) |
@@ -71,6 +70,7 @@
 | `nro.models.boss.trai_dat` | 6 | `BUJIN.java` (102) |
 | `nro.models.boss.vo_dai_hat_mit` | 6 | `DeathOrAliveArena.java` (188) |
 | `nro.models.boss.yardrat` | 19 | `Yardart.java` (267) |
+| `nro.models.bot` | 7 | `Bot.java` (272) |
 | `nro.models.clan` | 3 | `Clan.java` (369) |
 | `nro.models.event` | 5 | `VuaHung.java` (348) |
 | `nro.models.event.interfaces` | 1 | `IEvent.java` (19) |
@@ -91,7 +91,7 @@
 | `nro.models.player.location` | 1 | `PlayerLocation.java` (55) |
 | `nro.models.player.minigame` | 2 | `WoodChestData.java` (65) |
 | `nro.models.player.security` | 1 | `AccountProtection.java` (74) |
-| `nro.models.player.system` | 3 | `Template.java` (347) |
+| `nro.models.player.system` | 3 | `Template.java` (348) |
 | `nro.models.player.training` | 1 | `OfflineTrainingData.java` (83) |
 | `nro.models.player.vip` | 1 | `PlayerVipState.java` (32) |
 | `nro.models.player.wallet` | 1 | `PlayerWallet.java` (226) |
@@ -171,7 +171,7 @@
 ### `nro/services/ClanService.java` (887 dòng)
 - `gI` (L67), `getClanById` (L71), `getClanById` (L75), `getClans` (L97), `getClan` (L121), `clanMessage` (L148), `clanDonate` (L169), `joinClan` (L216), `clanRemote` (L234), `clanInvite` (L258), `sendInviteClan` (L279), `acceptJoinClan` (L306), `acceptAskJoinClan` (L344), `cancelAskJoinClan` (L413), `askForPea` (L441), `askForJoinClan` (L467), `changeInfoClan` (L517), `createClan` (L528), `sendListClan` (L574), `sendListMemberClan` (L578), `sendMyClan` (L589), `sendClanId` (L593), `showMenuLeaveClan` (L597), `showMenuNhuongPc` (L603), `changeSlogan` (L613), `changeFlag` (L625), `leaveClan` (L659), `catChuc` (L696), `kickOut` (L722), `removeClanPlayer` (L758), `phongPho` (L763), `phongPc` (L788), `chat` (L816), `checkDoneTaskJoinClan` (L834), `close` (L842), `capsule` (L846)
 
-### `nro/consts/ConstItem.java` (844 dòng)
+### `nro/consts/ConstItem.java` (854 dòng)
 - *(Chủ yếu là hằng số / dữ liệu tĩnh — dùng `grep` theo tên hằng số)*
 
 ### `nro/protocol/presenter/CombatPresenter.java` (825 dòng)
@@ -213,8 +213,8 @@
 ### `nro/utils/Util.java` (598 dòng)
 - `createIdBossClone` (L41), `contains` (L45), `numberToMoney` (L49), `convertSecondsToTime` (L64), `convertMilliseconds` (L79), `getHead` (L87), `msToThang` (L98), `powerToString` (L135), `getDistance` (L150), `getDistance` (L154), `getDistance` (L158), `getDistance` (L162), `getDistance` (L166), `nextInt` (L170), `nextInt` (L174), `nextLong` (L178), `nextLong` (L182), `nextInt` (L186), `getOne` (L197), `replace` (L201), `isTrue` (L205), `isTrue` (L210), `isTrue` (L218), `highlightsItem` (L222), `isTrue` (L227), `tinhgio` (L235), `format` (L264), `haveSpecialCharacter` (L268), `canDoWithTime` (L275), `removeAccent` (L303), `removeAccent` (L311), `addArray` (L319), `randomBossId` (L333), `isAfterMidnight` (L341), `isTimeDifferenceGreaterThanNDays` (L350), `formatNumber` (L357), `threadPool` (L399), `formatBytes` (L409), `setTimeout` (L421), `addSlashes` (L432) ...
 
-### `nro/protocol/presenter/GameDataPresenter.java` (552 dòng)
-- `gI` (L41), `sendVersionGame` (L45), `updateData` (L69), `updateMap` (L104), `updateSkill` (L140), `sendEffectTemplate` (L218), `sendBgItemVersion` (L249), `sendItemBGTemplate` (L267), `sendDataItemBG` (L288), `sendIcon` (L310), `sendSmallVersion` (L348), `requestMobTemplate` (L366), `sendTileSetInfo` (L383), `sendMapTemp` (L399), `sendHeadAvatar` (L419), `sendImageByName` (L431), `sendVersionRes` (L455), `sendSizeRes` (L471), `sendRes` (L492), `sendLinkIP` (L536)
+### `nro/protocol/presenter/GameDataPresenter.java` (555 dòng)
+- `gI` (L41), `sendVersionGame` (L45), `updateData` (L69), `updateMap` (L104), `updateSkill` (L143), `sendEffectTemplate` (L221), `sendBgItemVersion` (L252), `sendItemBGTemplate` (L270), `sendDataItemBG` (L291), `sendIcon` (L313), `sendSmallVersion` (L351), `requestMobTemplate` (L369), `sendTileSetInfo` (L386), `sendMapTemp` (L402), `sendHeadAvatar` (L422), `sendImageByName` (L434), `sendVersionRes` (L458), `sendSizeRes` (L474), `sendRes` (L495), `sendLinkIP` (L539)
 
 ### `nro/services/shenron/SummonDragon.java` (531 dòng)
 - `active` (L102), `gI` (L133), `openMenuSummonShenron` (L137), `summonShenron` (L143), `reSummonShenron` (L186), `sendBlackGokuhesShenron` (L191), `activeShenron` (L212), `checkShenronBall` (L222), `sendNotifyShenronAppear` (L258), `confirmWish` (L264), `showConfirmShenron` (L445), `reOpenShenronWishes` (L494), `shenronLeave` (L514)
