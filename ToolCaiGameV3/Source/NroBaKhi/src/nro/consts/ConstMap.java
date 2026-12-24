@@ -216,7 +216,11 @@ public class ConstMap {
     public static final int NGOAI_O_SUGAR = 200;
     public static final int THANH_PHO_NAT = 201;
     //Map hành tinh chết
-    public static final int HANH_TINH_CHET = 201;
+    public static final int HANH_TINH_CHET = 206;
+    //Map chưa hoàn chỉnh
+    public static final int RUNG_RAM = 209;
+    public static final int LANH_DIA_THUY_TINH = 208;
+    public static final int LANH_DIA_SON_TINH = 207;
     //type change map
     public static final int CHANGE_CAPSULE = 500;
     public static final int CHANGE_BLACK_BALL = 501;
