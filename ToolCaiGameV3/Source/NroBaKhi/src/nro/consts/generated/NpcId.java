@@ -1,0 +1,132 @@
+package nro.consts.generated;
+
+/**
+ * AUTO-GENERATED FROM `nrobakhi_common.sql` (bảng `npc_template`) — CẤM SỬA TAY.
+ * Tổng số hằng số: 120. Chạy lại `python scripts/generate_consts.py` khi cập nhật DB.
+ */
+public final class NpcId {
+
+    private NpcId() {
+    }
+
+    public static final int ONG_GOHAN = 0; // Ông Gôhan
+    public static final int ONG_PARAGUS = 1; // Ông Paragus
+    public static final int ONG_MOORI = 2; // Ông Moori
+    public static final int RUONG_DO = 3; // Rương đồ
+    public static final int DAU_THAN = 4; // Đậu thần
+    public static final int CON_MEO = 5; // Con mèo
+    public static final int KHU_VUC = 6; // Khu vực
+    public static final int BUNMA_7 = 7; // Bunma
+    public static final int DENDE = 8; // Dende
+    public static final int APPULE = 9; // Appule
+    public static final int DR_BRIEF = 10; // Dr. Brief
+    public static final int CARGO = 11; // Cargo
+    public static final int CUI = 12; // Cui
+    public static final int QUY_LAO_KAME = 13; // Quy Lão Kame
+    public static final int TRUONG_LAO_GURU = 14; // Trưởng lão Guru
+    public static final int VUA_VEGETA = 15; // Vua Vegeta
+    public static final int URON = 16; // Uron
+    public static final int BO_MONG = 17; // Bò Mộng
+    public static final int THAN_MEO_KARIN = 18; // Thần mèo Karin
+    public static final int THUONG_DE = 19; // Thượng Đế
+    public static final int THAN_VU_TRU = 20; // Thần Vũ Trụ
+    public static final int BA_HAT_MIT_21 = 21; // Bà Hạt Mít
+    public static final int TRONG_TAI_22 = 22; // Trọng tài
+    public static final int GHI_DANH = 23; // Ghi danh
+    public static final int RONG_THIENG = 24; // Rồng Thiêng
+    public static final int LINH_CANH = 25; // Lính canh
+    public static final int DOC_NHAN = 26; // Độc Nhãn
+    public static final int RONG_THAN_NAMEC = 27; // Rồng Thần Namec
+    public static final int CUA_HANG_KY_GUI = 28; // Cửa hàng ký gửi
+    public static final int RONG_1_SAO_DEN = 29; // Rồng 1 Sao Đen
+    public static final int RONG_2_SAO_DEN = 30; // Rồng 2 Sao Đen
+    public static final int RONG_3_SAO_DEN = 31; // Rồng 3 Sao Đen
+    public static final int RONG_4_SAO_DEN = 32; // Rồng 4 Sao Đen
+    public static final int RONG_5_SAO_DEN = 33; // Rồng 5 Sao Đen
+    public static final int RONG_6_SAO_DEN = 34; // Rồng 6 Sao Đen
+    public static final int RONG_7_SAO_DEN = 35; // Rồng 7 Sao Đen
+    public static final int RONG_THAN_TA_AC = 36; // Rồng Thần Tà Ác
+    public static final int BUNMA_37 = 37; // Bunma
+    public static final int CA_LICH = 38; // Ca Lích
+    public static final int SANTA = 39; // Santa
+    public static final int MABU_MAP = 40; // Mabư mập
+    public static final int TRUNG_THU = 41; // Trung thu
+    public static final int QUOC_VUONG = 42; // Quốc Vương
+    public static final int TO_SU_KAIO = 43; // Tổ Sư Kaio
+    public static final int OSIN = 44; // Ôsin
+    public static final int KIBIT_45 = 45; // Kibit
+    public static final int BABIDAY = 46; // Babiđây
+    public static final int GIU_MA_BEO = 47; // Giu-ma Béo
+    public static final int NGO_KHONG = 48; // Ngộ Không
+    public static final int DUONG_TANG_49 = 49; // Đường Tăng
+    public static final int TRUNG_MABU = 50; // Trứng Mabu
+    public static final int DUA_HAU = 51; // Dưa hấu
+    public static final int HUNG_VUONG = 52; // Hùng Vương
+    public static final int TAPION = 53; // Tapion
+    public static final int LY_TIEU_NUONG = 54; // Lý Tiểu Nương
+    public static final int BERRUS = 55; // Berrus
+    public static final int WHIS = 56; // Whis
+    public static final int CHAMPA = 57; // Champa
+    public static final int VADOS = 58; // Vados
+    public static final int TRONG_TAI_59 = 59; // Trọng tài
+    public static final int GOKU_SSJ_60 = 60; // Goku SSJ
+    public static final int GOKU_SSJ_61 = 61; // Goku SSJ
+    public static final int POTAGE = 62; // Potage
+    public static final int JACO = 63; // Jaco
+    public static final int THIEN_SU_WHIS = 64; // Thiên Sứ Whis
+    public static final int YARIROBE = 65; // Yarirobe
+    public static final int NOI_BANH = 66; // Nồi bánh
+    public static final int MR_POPO = 67; // Mr Popo
+    public static final int PANCHY = 68; // Panchy
+    public static final int MEO_DO_DEN = 69; // Mèo Đỏ Đen
+    public static final int BARDOCK = 70; // Bardock
+    public static final int BERRY = 71; // Berry
+    public static final int UNKNOWN = 72; // Unknown
+    public static final int FIDE = 73; // Fide
+    public static final int TORI_BOT = 74; // Tori-Bot
+    public static final int DAI_THIEN_SU = 75; // Đại Thiên Sứ
+    public static final int DUONG_TANG_76 = 76; // Đường Tăng
+    public static final int MI_NUONG = 77; // Mị Nương
+    public static final int CA_DIC = 78; // Ca Đíc
+    public static final int KARIN_LAN = 79; // Karin Lân
+    public static final int CAY_NEU_TET = 80; // Cây Nêu Tết
+    public static final int CAY_THONG_NOEL = 81; // Cây Thông Noel
+    public static final int CAY_THONG_NOEL_2 = 82; // Cây Thông Noel 2
+    public static final int SU_KIEN_VU_LAN = 83; // Sự Kiện Vu Lan
+    public static final int BI_NGO_HALLOWEEN = 84; // Bí Ngô Halloween
+    public static final int TRANH_NGOC_NAMEC = 85; // Tranh Ngọc Namec
+    public static final int SOI_BASIL = 86; // Sói Basil
+    public static final int SOI_LAVENDER = 87; // Sói Lavender
+    public static final int SOI_BERGAMO = 88; // Sói Bergamo
+    public static final int CHI_CHI = 89; // Chi Chi
+    public static final int BUNMA_XINH_GAI = 90; // Bunma Xinh Gái
+    public static final int HOA_HONG = 91; // Hoa Hồng
+    public static final int LONG_DEN_TRUNG_THU = 92; // Lồng Đèn Trung Thu
+    public static final int THO_DAI_CA = 93; // Thỏ Đại Ca
+    public static final int RUONG_BANG_HOI = 94; // Rương Bang Hội
+    public static final int VUA_CO_BAC = 95; // Vua Cờ Bạc
+    public static final int BLACK_FRIDAY = 96; // Black Friday
+    public static final int RUONG_SUU_TAP = 97; // Rương sưu tập
+    public static final int LAO_GIA_ATM = 98; // Lão Già - ATM
+    public static final int SU_KIEN_VALENTINE = 99; // Sự Kiện Valentine
+    public static final int SU_KIEN_20_10 = 100; // Sự Kiện 20/10
+    public static final int VO_DANH = 101; // Vô Danh
+    public static final int BA_HAT_MIT_SU_KIEN = 102; // Bà Hạt Mít (Sự kiện)
+    public static final int MONKEY_D_LUFFY = 103; // Monkey D. Luffy
+    public static final int RORONOA_ZORO = 104; // Roronoa Zoro
+    public static final int VINSMOKE_SANJI = 105; // Vinsmoke Sanji
+    public static final int NAMI = 106; // Nami
+    public static final int NICO_ROBIN = 107; // Nico Robin
+    public static final int USOPP = 108; // Usopp
+    public static final int CHOPPER = 109; // Chopper
+    public static final int FRANKY = 110; // Franky
+    public static final int BROOK = 111; // Brook
+    public static final int BA_HAT_MIT_112 = 112; // Bà Hạt Mít
+    public static final int WHIS_SU_KIEN = 113; // Whis (Sự kiện)
+    public static final int KIBIT_114 = 114; // Kibit
+    public static final int THUONG_DE_SU_KIEN = 115; // Thượng Đế (Sự kiện)
+    public static final int WHIS_SU_KIEN_2 = 116; // Whis (Sự kiện 2)
+    public static final int CA_LICH_QUA_KHU = 117; // Ca Lích Quá Khứ
+    public static final int TRUNG_LINH_THU = 118; // Trứng linh thú
+    public static final int THO_NGOC = 119; // Thợ Ngọc
+}

@@ -1,6 +1,6 @@
 # java_map.md — Bản Đồ Tự Động `NroBaKhi` (Auto-Generated)
 
-> **Cập nhật tự động:** `2026-12-25 15:17:43` | **Tổng số file Java:** `655` | **JARs trong `lib/`:** `9`
+> **Cập nhật tự động:** `2026-12-25 15:52:00` | **Tổng số file Java:** `673` | **JARs trong `lib/`:** `9`
 > Không sửa tay file này. Chạy `ai_agent/scripts/refresh_context.bat` (hoặc `python ai_agent/scripts/refresh_context.py`) để cập nhật lại.
 
 ## 1. Danh Sách `.jar` Thực Tế Trong `NroBaKhi/lib/` (9 files)
@@ -28,10 +28,13 @@
 | `POST` | `/api/admin/player/send-gift` | `AdminPlayerHandler.sendGift(body)` |
 | `POST` | `/api/admin/broadcast` | `AdminPlayerHandler.broadcast(body)` |
 
-## 3. Phân Bố Package (`src/nro/` — 94 packages)
+## 3. Phân Bố Package (`src/nro/` — 97 packages)
 | Package | Số file | File lớn nhất (dòng) |
 | :--- | :---: | :--- |
 | `nro.consts` | 18 | `ConstItem.java` (854) |
+| `nro.consts.enums` | 7 | `ItemType.java` (64) |
+| `nro.consts.generated` | 10 | `ItemId.java` (1892) |
+| `nro.consts.rules` | 1 | `GameRules.java` (31) |
 | `nro.data` | 5 | `ResultSetImpl.java` (456) |
 | `nro.interfaces` | 10 | `IMessage.java` (83) |
 | `nro.models.account` | 1 | `AccountContext.java` (35) |
@@ -126,11 +129,14 @@
 | `nro.systems.minigame` | 5 | `ConSoMayManGold.java` (271) |
 | `nro.utils` | 7 | `Util.java` (598) |
 
-## 4. Chỉ Mục Hàm Cho Các File Java Lớn (≥ 500 dòng — 35 files)
+## 4. Chỉ Mục Hàm Cho Các File Java Lớn (≥ 500 dòng — 36 files)
 > Dùng bảng này để đọc đúng `StartLine..EndLine`, không đọc toàn bộ file.
 
 ### `nro/models/boss/BossesData.java` (2945 dòng)
 - `TRUNG_UY_TRANG` (L1139), `TRUNG_UY_XANH_LO` (L1166), `TRUNG_UY_THEP` (L1193), `NINJA_AO_TIM` (L1219), `NINJA_CLONE` (L1245), `ROBOT_VE_SI` (L1271), `TRUNG_UY_XANH_LO_BDKB` (L1294)
+
+### `nro/consts/generated/ItemId.java` (1892 dòng)
+- *(Chủ yếu là hằng số / dữ liệu tĩnh — dùng `grep` theo tên hằng số)*
 
 ### `nro/models/player/NPoint.java` (1607 dòng)
 - `initDefaultNewPlayer` (L164), `calPoint` (L186), `getRealTlNeDon` (L193), `createOptionAppliers` (L228), `setPointWhenWearClothes` (L319), `applyEquippedCardStats` (L325), `applyEquippedBodyItemOptions` (L332), `addOption` (L358), `applyOption` (L364), `setDameTrainArmor` (L371), `setBasePoint` (L402), `setTinhNhatNguyetAn` (L415), `setHpHoi` (L421), `setMpHoi` (L434), `setHpMax` (L447), `setHp` (L588), `setMpMax` (L592), `setMp` (L685), `getHP` (L689), `setHP` (L693), `getMP` (L701), `setMP` (L705), `setDame` (L713), `setDame` (L853), `setDef` (L861), `setCrit` (L870), `resetPoint` (L887), `addHp` (L959), `addMp` (L970), `setHp` (L982), `setMp` (L990), `setIsCrit` (L998), `getDameAttack` (L1010), `getCurrPercentHP` (L1221), `getCurrPercentMP` (L1228), `setFullHpMp` (L1232), `subHP` (L1237), `subMP` (L1245), `calSucManhTiemNang` (L1256), `calSubTNSM` (L1339) ...
@@ -215,6 +221,3 @@
 
 ### `nro/protocol/presenter/GameDataPresenter.java` (555 dòng)
 - `gI` (L41), `sendVersionGame` (L45), `updateData` (L69), `updateMap` (L104), `updateSkill` (L143), `sendEffectTemplate` (L221), `sendBgItemVersion` (L252), `sendItemBGTemplate` (L270), `sendDataItemBG` (L291), `sendIcon` (L313), `sendSmallVersion` (L351), `requestMobTemplate` (L369), `sendTileSetInfo` (L386), `sendMapTemp` (L402), `sendHeadAvatar` (L422), `sendImageByName` (L434), `sendVersionRes` (L458), `sendSizeRes` (L474), `sendRes` (L495), `sendLinkIP` (L539)
-
-### `nro/services/shenron/SummonDragon.java` (531 dòng)
-- `active` (L102), `gI` (L133), `openMenuSummonShenron` (L137), `summonShenron` (L143), `reSummonShenron` (L186), `sendBlackGokuhesShenron` (L191), `activeShenron` (L212), `checkShenronBall` (L222), `sendNotifyShenronAppear` (L258), `confirmWish` (L264), `showConfirmShenron` (L445), `reOpenShenronWishes` (L494), `shenronLeave` (L514)
