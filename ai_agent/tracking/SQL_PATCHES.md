@@ -6,6 +6,16 @@
 
 ## Bản vá đang chờ gộp
 
+### [2026-12-25] Bộ SQL dọn sạch 7 lỗi toàn vẹn CSDL (`nrobakhi_common` & `nrobakhi_sv1`) trước khi đóng băng Schema
+- **File migration 1 (`nrobakhi_common`):** `ToolCaiGameV3/Source/NroBaKhi/sql/migrations/01_cleanup_nrobakhi_common.sql`
+  - Xóa 50 dòng `item_shop` mồ côi (`9` `temp_id` + `41` `tab_id`) & dòng `item_template_option` mồ côi (`#2430`); remap `option_id 204 → 28` trên 9 dòng `boss_drop_template`; xóa sạch 16 option legacy ngoài `0..112` khỏi `item_template_option` & 139 dòng `item_shop.options_json`.
+  - Chèn placeholder `map_template.id = 205` (`is_active = 0`) cho dãy liên tục `0..248` (`249` dòng); chuẩn hóa 4 map `type` legacy (`#165 → 0`, `#207..#209 → 3`).
+  - Remap skill `27, 28, 29` của 5 boss (`-133`, `-101..-98`) về skill hợp lệ `18, 19, 22` trong `skill_template`.
+  - Gán `type = 99` + `[RESERVED_<id>]` cho 107 item tên rỗng & tắt `is_sell = 0` trên dòng shop trỏ item `type = 99`; chuẩn hóa 20 bảng về `InnoDB + utf8mb4_unicode_ci`.
+- **File migration 2 (`nrobakhi_sv1`):** `ToolCaiGameV3/Source/NroBaKhi/sql/migrations/02_cleanup_nrobakhi_sv1.sql`
+  - Xóa 4 cột legacy/trùng lặp trên `player` (`nhiem_vu_kol`, `captcha`, `rank`, `data_task`), chuẩn hóa mọi cột JSON sang `LONGTEXT` + `CHECK (json_valid(...))`, chuẩn hóa cả 5 bảng về `InnoDB + utf8mb4_unicode_ci`.
+- **Script kiểm chứng:** `ToolCaiGameV3/Source/NroBaKhi/sql/migrations/verify_db_integrity.py` (`7/7 PASS`).
+
 ### [2026-12-25] Hệ thống Nhiệm vụ KOL Theo Tháng (`nrobakhi_common` + `nrobakhi_sv1`) & Sửa Danh hiệu KOL (`#1297`)
 - **File migration (`nrobakhi_common`):** `ToolCaiGameV3/Source/WebBaKhi/database/migrations/2026_12_25_kol_monthly_tasks_common.sql`
   - Cập nhật `task_badges_template` (`id = 9, id_item = 1297`) thành `'Hoàn thành 30 nhiệm vụ KOL'` (`maxCount = 30`).
