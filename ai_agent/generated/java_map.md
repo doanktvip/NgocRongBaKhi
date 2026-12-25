@@ -1,6 +1,6 @@
 # java_map.md — Bản Đồ Tự Động `NroBaKhi` (Auto-Generated)
 
-> **Cập nhật tự động:** `2026-12-24 14:29:34` | **Tổng số file Java:** `655` | **JARs trong `lib/`:** `9`
+> **Cập nhật tự động:** `2026-12-25 15:17:43` | **Tổng số file Java:** `655` | **JARs trong `lib/`:** `9`
 > Không sửa tay file này. Chạy `ai_agent/scripts/refresh_context.bat` (hoặc `python ai_agent/scripts/refresh_context.py`) để cập nhật lại.
 
 ## 1. Danh Sách `.jar` Thực Tế Trong `NroBaKhi/lib/` (9 files)

@@ -1,6 +1,6 @@
 # db_tables.md — Danh Sách Bảng Tự Động Từ SQL Dump (Auto-Generated)
 
-> **Cập nhật tự động:** `2026-12-24 14:29:34`
+> **Cập nhật tự động:** `2026-12-25 15:17:43`
 > Chi tiết index `[0]..[N]` của 39 cột mảng JSON trong bảng `player` & `clan` xem tại `ai_agent/context/db_json_schema.md`.
 
 ## File `ToolCaiGameV3/scratch/SQL/nrobakhi_master.sql` (46 bảng)
@@ -52,7 +52,7 @@
 - **`bank_transfers`** (11 cột): `id` (int(11)), `transaction_id` (varchar(100)), `account_id` (int(11)), `username` (varchar(50)), `amount` (int(11)), `thoi_vang_nhan` (int(11)), `description` (varchar(255)), `bank_name` (varchar(50)), `status` (tinyint(2)), `is_credited` (tinyint(1)), `created_at` (timestamp)
 - **`post_likes`** (3 cột): `post_id` (int(11)), `account_id` (int(11)), `created_at` (timestamp)
 
-## File `ToolCaiGameV3/Source/NroBaKhi/sql/nrobakhi_common.sql` (54 bảng)
+## File `ToolCaiGameV3/Source/NroBaKhi/sql/nrobakhi_common.sql` (55 bảng)
 
 - **`account`** (22 cột): `id` (int(11)), `username` (varchar(20)), `password` (varchar(100)), `email` (varchar(255)), `create_time` (timestamp), `update_time` (timestamp), `ban` (tinyint(1)), `is_admin` (tinyint(4)), `last_time_login` (timestamp), `last_time_logout` (timestamp), `ip_address` (varchar(50)), `active` (int(11)), `hong_ngoc` (int(11)), `server_login` (int(11)), `vnd` (int(11)), `tongnap` (int(11)), `token` (varchar(255)), `xsrf_token` (varchar(255)), `newpass` (varchar(100)), `pin` (varchar(100)), `pin_unlocked` (tinyint(1)), `pin_reset_token` (varchar(120))
 - **`achievement_template`** (5 cột): `id` (int(11)), `info1` (varchar(255)), `info2` (varchar(255)), `money` (int(11)), `max_count` (bigint(20))
@@ -77,6 +77,7 @@
 - **`hong_ngoc_packages`** (9 cột): `id` (int(10)), `name` (varchar(100)), `vnd_cost` (int(10)), `hong_ngoc` (int(10)), `badge` (varchar(30)), `sort_order` (int(11)), `is_active` (tinyint(1)), `created_at` (timestamp), `updated_at` (timestamp)
 - **`img_by_name`** (3 cột): `id` (int(11)), `name` (varchar(55)), `n_frame` (int(11))
 - **`intrinsic`** (6 cột): `id` (int(11)), `name` (varchar(255)), `param_from` (int(11)), `param_to` (int(11)), `icon` (int(11)), `gender` (smallint(6))
+- **`item_box_drop_template`** (14 cột): `id` (int(11)), `box_item_id` (int(11)), `group_code` (varchar(32)), `reward_type` (tinyint(3)), `item_id` (int(11)), `gender` (tinyint(4)), `quantity_min` (bigint(20)), `quantity_max` (bigint(20)), `rate_pct` (decimal(6), `options_json` (longtext), `is_broadcast` (tinyint(1)), `sort_order` (smallint(5)), `note` (varchar(150)), `is_active` (tinyint(1))
 - **`item_option_template`** (3 cột): `id` (int(11)), `name` (varchar(255)), `type` (tinyint(4))
 - **`item_shop`** (24 cột): `id` (int(11)), `tab_id` (int(11)), `temp_id` (int(11)), `quantity` (int(11)), `is_new` (tinyint(1)), `is_sell` (tinyint(1)), `type_sell` (tinyint(4)), `cost` (int(11)), `icon_spec` (int(11)), `options_json` (longtext), `create_time` (datetime), `sort_order` (int(11)), `id` (int(11)), `type` (tinyint(4)), `gender` (tinyint(4)), `name` (varchar(255)), `description` (varchar(255)), `level` (int(11)), `icon_id` (int(11)), `part` (int(11)), `is_up_to_up` (tinyint(1)), `head` (int(11)), `body` (int(11)), `leg` (int(11))
 - **`item_template_option`** (4 cột): `id` (int(11)), `item_id` (smallint(6)), `option_id` (int(11)), `param` (int(11))
@@ -88,7 +89,7 @@
 - **`mob_template`** (6 cột): `id` (int(11)), `type` (tinyint(4)), `name` (varchar(100)), `range_move` (smallint(6)), `dart_type` (smallint(6)), `speed` (tinyint(4))
 - **`nclass`** (2 cột): `id` (int(11)), `name` (varchar(100))
 - **`notify`** (3 cột): `id` (int(11)), `name` (varchar(255)), `text` (text)
-- **`npc_template`** (11 cột): `id` (int(11)), `name` (varchar(50)), `head` (int(11)), `body` (int(11)), `leg` (int(11)), `layer_mode` (tinyint(1)), `avatar` (int(11)), `render_type` (enum('character'), `spawn_scope` (enum('global'), `event_code` (varchar(64)), `note` (varchar(255))
+- **`npc_template`** (12 cột): `id` (int(11)), `name` (varchar(50)), `head` (int(11)), `body` (int(11)), `leg` (int(11)), `layer_mode` (tinyint(1)), `avatar` (int(11)), `icon_ids_json` (longtext), `render_type` (enum('character'), `spawn_scope` (enum('global'), `event_code` (varchar(64)), `note` (varchar(255))
 - **`part`** (3 cột): `id` (int(11)), `type` (int(11)), `data` (text)
 - **`planet_terms`** (3 cột): `planet` (tinyint(3)), `token` (varchar(32)), `value` (varchar(128))
 - **`posts`** (13 cột): `id` (int(11)), `account_id` (int(11)), `player_id` (int(11)), `tieude` (varchar(255)), `noidung` (longtext), `theloai` (tinyint(2)), `ghimbai` (tinyint(1)), `image` (varchar(255)), `trangthai` (tinyint(2)), `likes` (int(11)), `created_at` (timestamp), `updated_at` (timestamp), `edited_at` (datetime)
@@ -116,3 +117,8 @@
 - **`player`** (50 cột): `id` (int(11)), `account_id` (int(11)), `name` (varchar(20)), `head` (int(11)), `gender` (tinyint(2)), `clan_id` (int(11)), `rank` (int(11)), `create_time` (timestamp), `firstTimeLogin` (timestamp), `power_updated_at` (bigint(20)), `total_power` (bigint(20)), `task_id` (int(11)), `sub_task` (int(11)), `task_time` (bigint(20)), `data_location` (varchar(255)), `data_point` (text), `data_inventory` (text), `items_body` (text), `items_bag` (text), `items_box` (text), `items_box_caitrang` (text), `items_box_lucky_round` (text), `items_daban` (text), `skills` (text), `skills_shortcut` (text), `data_intrinsic` (text), `data_charm` (text), `data_item_time` (text), `pet` (text), `data_magic_tree` (text), `data_mabu_egg` (text), `data_duahau_egg` (text), `data_black_ball` (text), `data_task` (text), `data_side_task` (text), `data_clan_task` (varchar(255)), `data_achievement` (text), `dataTaskBadges` (text), `nhiem_vu_kol` (text), `data_card` (text), `data_luyentap` (text), `vodaisinhtu` (varchar(1000)), `ruonggo` (varchar(255)), `friends` (text), `enemies` (text), `baovetaikhoan` (varchar(1000)), `captcha` (varchar(1000)), `giftcode` (text), `notify` (text), `have_tennis_space_ship` (tinyint(1))
 - **`shop_ky_gui`** (9 cột): `id` (int(11)), `player_id` (int(11)), `tab` (int(11)), `item_id` (int(11)), `thoi_vang` (int(11)), `quantity` (int(11)), `itemOption` (text), `isUpTop` (int(11)), `isBuy` (int(11))
 - **`super_rank`** (12 cột): `id` (int(11)), `player_id` (int(11)), `name` (varchar(255)), `rank` (int(11)), `last_pk_time` (bigint(20)), `last_reward_time` (bigint(20)), `ticket` (int(11)), `win_streak` (int(11)), `win` (int(11)), `lose` (int(11)), `history` (text), `info` (text)
+
+## File `ToolCaiGameV3/Source/WebBaKhi/database/migrations/2026_12_25_kol_monthly_tasks_common.sql` (2 bảng)
+
+- **`task_kol_template`** (9 cột): `id` (INT(11)), `sort_order` (TINYINT(3)), `info` (VARCHAR(255)), `objective_type` (ENUM('COMPLETE_TASK'), `params_json` (LONGTEXT), `max_count` (INT(11)), `normal_rewards_json` (LONGTEXT), `vip_rewards_json` (LONGTEXT), `is_active` (TINYINT(1))
+- **`kol_monthly_boxes`** (3 cột): `month` (TINYINT(3)), `normal_box_item_id` (INT(11)), `vip_box_item_id` (INT(11))

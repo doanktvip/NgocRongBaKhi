@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 24, 2026 lúc 04:27 PM
+-- Thời gian đã tạo: Th12 25, 2026 lúc 09:33 AM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -58,7 +58,7 @@ CREATE TABLE `account` (
 --
 
 INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`, `pin`, `pin_unlocked`, `pin_reset_token`) VALUES
-(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-24 14:37:47', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '::1', 1, 278100, -1, 6500000, 10000000, '52b576af8d317334b2236076ae2f21a579e06d770f414431ea538e318d902981|1798727867', '827fdeee001858858946e9a2b7e2c066a6709d742bd07215389fe11b15ed3da3', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
+(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-25 08:31:13', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '::1', 1, 278100, -1, 6500000, 10000000, 'bfaa0675e709c7515a419cbc06dc258551463e04ec2de2b441619d29459ba841|1798792273', '351d4a68f1fcdf226ca5e66af72f2cca10028c27a1b3f5bdf77344bb0a7e5075', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
 (2, 'doan', 'pbkdf2$100000$7d38b8386cdf188c$ab03f682b3de60180a05d5a3a230f4896781e697710d4be21809ea7c7e454308', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-21 04:49:56', 0, 0, '2026-12-08 15:58:27', '2026-12-08 15:58:40', '::1', 0, 0, -1, 0, 0, 'f3f802ca834b753f3a0106161c2150bdecf697949b80dfe8c4ea27bb006efff4|1798433396', '4fb6569637217c1dddb2f0ac329950b6adb3cac9bff4ea4933caedee0a82ade3', NULL, NULL, 0, NULL);
 
 -- --------------------------------------------------------
@@ -158,7 +158,58 @@ INSERT INTO `admin_audit_logs` (`id`, `admin_id`, `admin_username`, `action`, `t
 (30, 1, 'admin', 'item_option.delete', 'item_template_option', '1149', '{\"item_id\":1308}', '::1', '2026-12-24 09:08:15'),
 (31, 1, 'admin', 'item_option.delete', 'item_template_option', '1150', '{\"item_id\":1308}', '::1', '2026-12-24 09:08:15'),
 (32, 1, 'admin', 'item_option.delete', 'item_template_option', '1271', '{\"item_id\":1532}', '::1', '2026-12-24 09:13:35'),
-(33, 1, 'admin', 'item_option.delete', 'item_template_option', '1324', '{\"item_id\":1635}', '::1', '2026-12-24 09:24:10');
+(33, 1, 'admin', 'item_option.delete', 'item_template_option', '1324', '{\"item_id\":1635}', '::1', '2026-12-24 09:24:10'),
+(34, 1, 'admin', 'box_drop.create', 'item_box_drop', '1', '{\"box_item_id\":722}', '::1', '2026-12-25 03:25:01'),
+(35, 1, 'admin', 'box_drop.create', 'item_box_drop', '2', '{\"box_item_id\":1822}', '::1', '2026-12-25 03:49:27'),
+(36, 1, 'admin', 'box_drop.create', 'item_box_drop', '3', '{\"box_item_id\":1822}', '::1', '2026-12-25 03:50:02'),
+(37, 1, 'admin', 'box_drop.create', 'item_box_drop', '4', '{\"box_item_id\":1822}', '::1', '2026-12-25 03:50:39'),
+(38, 1, 'admin', 'box_drop.create', 'item_box_drop', '5', '{\"box_item_id\":1822}', '::1', '2026-12-25 03:51:04'),
+(39, 1, 'admin', 'box_drop.create', 'item_box_drop', '6', '{\"box_item_id\":1822}', '::1', '2026-12-25 03:51:19'),
+(40, 1, 'admin', 'box_drop.create', 'item_box_drop', '7', '{\"box_item_id\":1822}', '::1', '2026-12-25 03:52:08'),
+(41, 1, 'admin', 'box_drop.create', 'item_box_drop', '8', '{\"box_item_id\":1822}', '::1', '2026-12-25 03:52:28'),
+(42, 1, 'admin', 'box_drop.update', 'item_box_drop', '8', '{\"box_item_id\":1822}', '::1', '2026-12-25 03:56:56'),
+(43, 1, 'admin', 'box_drop.update', 'item_box_drop', '7', '{\"box_item_id\":1822}', '::1', '2026-12-25 03:57:05'),
+(44, 1, 'admin', 'box_drop.update', 'item_box_drop', '6', '{\"box_item_id\":1822}', '::1', '2026-12-25 03:57:13'),
+(45, 1, 'admin', 'box_drop.update', 'item_box_drop', '5', '{\"box_item_id\":1822}', '::1', '2026-12-25 03:57:21'),
+(46, 1, 'admin', 'box_drop.update', 'item_box_drop', '4', '{\"box_item_id\":1822}', '::1', '2026-12-25 03:57:30'),
+(47, 1, 'admin', 'box_drop.update', 'item_box_drop', '3', '{\"box_item_id\":1822}', '::1', '2026-12-25 03:57:40'),
+(48, 1, 'admin', 'box_drop.update', 'item_box_drop', '2', '{\"box_item_id\":1822}', '::1', '2026-12-25 03:57:47'),
+(49, 1, 'admin', 'box_drop.create', 'item_box_drop', '9', '{\"box_item_id\":1823}', '::1', '2026-12-25 04:00:11'),
+(50, 1, 'admin', 'box_drop.create', 'item_box_drop', '10', '{\"box_item_id\":1823}', '::1', '2026-12-25 04:00:53'),
+(51, 1, 'admin', 'box_drop.create', 'item_box_drop', '11', '{\"box_item_id\":1823}', '::1', '2026-12-25 04:01:17'),
+(52, 1, 'admin', 'box_drop.create', 'item_box_drop', '12', '{\"box_item_id\":1823}', '::1', '2026-12-25 04:01:45'),
+(53, 1, 'admin', 'box_drop.create', 'item_box_drop', '13', '{\"box_item_id\":1823}', '::1', '2026-12-25 04:02:13'),
+(54, 1, 'admin', 'box_drop.create', 'item_box_drop', '14', '{\"box_item_id\":1823}', '::1', '2026-12-25 04:02:46'),
+(55, 1, 'admin', 'box_drop.create', 'item_box_drop', '15', '{\"box_item_id\":1823}', '::1', '2026-12-25 04:03:05'),
+(56, 1, 'admin', 'box_drop.create', 'item_box_drop', '16', '{\"box_item_id\":1823}', '::1', '2026-12-25 04:03:35'),
+(57, 1, 'admin', 'box_drop.update', 'item_box_drop', '16', '{\"box_item_id\":1823}', '::1', '2026-12-25 04:06:14'),
+(58, 1, 'admin', 'item_option.delete', 'item_template_option', '1011', '{\"item_id\":1143}', '::1', '2026-12-25 04:32:22'),
+(59, 1, 'admin', 'item_option.delete', 'item_template_option', '1012', '{\"item_id\":1143}', '::1', '2026-12-25 04:32:23'),
+(60, 1, 'admin', 'item_option.delete', 'item_template_option', '2079', '{\"item_id\":1320}', '::1', '2026-12-25 04:34:04'),
+(61, 1, 'admin', 'box_drop.create', 'item_box_drop', '17', '{\"box_item_id\":385}', '::1', '2026-12-25 04:48:34'),
+(62, 1, 'admin', 'box_drop.create', 'item_box_drop', '18', '{\"box_item_id\":385}', '::1', '2026-12-25 04:49:01'),
+(63, 1, 'admin', 'box_drop.create', 'item_box_drop', '19', '{\"box_item_id\":385}', '::1', '2026-12-25 04:49:21'),
+(64, 1, 'admin', 'box_drop.update', 'item_box_drop', '17', '{\"box_item_id\":385}', '::1', '2026-12-25 04:52:31'),
+(65, 1, 'admin', 'box_drop.update', 'item_box_drop', '18', '{\"box_item_id\":385}', '::1', '2026-12-25 04:52:39'),
+(66, 1, 'admin', 'box_drop.update', 'item_box_drop', '17', '{\"box_item_id\":385}', '::1', '2026-12-25 04:52:43'),
+(67, 1, 'admin', 'box_drop.update', 'item_box_drop', '19', '{\"box_item_id\":385}', '::1', '2026-12-25 04:52:49'),
+(68, 1, 'admin', 'box_drop.update', 'item_box_drop', '18', '{\"box_item_id\":385}', '::1', '2026-12-25 04:53:02'),
+(69, 1, 'admin', 'box_drop.create', 'item_box_drop', '20', '{\"box_item_id\":1154}', '::1', '2026-12-25 04:54:17'),
+(70, 1, 'admin', 'box_drop.update', 'item_box_drop', '20', '{\"box_item_id\":1154}', '::1', '2026-12-25 04:54:36'),
+(71, 1, 'admin', 'box_drop.create', 'item_box_drop', '21', '{\"box_item_id\":1154}', '::1', '2026-12-25 04:55:16'),
+(72, 1, 'admin', 'box_drop.update', 'item_box_drop', '20', '{\"box_item_id\":1154}', '::1', '2026-12-25 04:55:23'),
+(73, 1, 'admin', 'box_drop.create', 'item_box_drop', '22', '{\"box_item_id\":1833}', '::1', '2026-12-25 04:56:07'),
+(74, 1, 'admin', 'box_drop.update', 'item_box_drop', '22', '{\"box_item_id\":1833}', '::1', '2026-12-25 04:56:25'),
+(75, 1, 'admin', 'box_drop.create', 'item_box_drop', '23', '{\"box_item_id\":1833}', '::1', '2026-12-25 04:56:50'),
+(76, 1, 'admin', 'item_option.delete', 'item_template_option', '1021', '{\"item_id\":1154}', '::1', '2026-12-25 05:01:47'),
+(77, 1, 'admin', 'box_drop.update', 'item_box_drop', '1', '{\"box_item_id\":722}', '::1', '2026-12-25 06:47:45'),
+(78, 1, 'admin', 'item_option.delete', 'item_template_option', '1497', '{\"item_id\":1836}', '::1', '2026-12-25 06:48:44'),
+(79, 1, 'admin', 'item_option.delete', 'item_template_option', '1498', '{\"item_id\":1836}', '::1', '2026-12-25 06:48:45'),
+(80, 1, 'admin', 'box_drop.create', 'item_box_drop', '24', '{\"box_item_id\":1836}', '::1', '2026-12-25 06:49:40'),
+(81, 1, 'admin', 'item_option.delete', 'item_template_option', '1502', '{\"item_id\":1838}', '::1', '2026-12-25 07:36:19'),
+(82, 1, 'admin', 'item_option.delete', 'item_template_option', '1501', '{\"item_id\":1838}', '::1', '2026-12-25 07:36:19'),
+(83, 1, 'admin', 'item_option.delete', 'item_template_option', '1499', '{\"item_id\":1837}', '::1', '2026-12-25 07:37:21'),
+(84, 1, 'admin', 'item_option.delete', 'item_template_option', '1500', '{\"item_id\":1837}', '::1', '2026-12-25 07:37:22');
 
 -- --------------------------------------------------------
 
@@ -1346,6 +1397,9 @@ CREATE TABLE `boss_template` (
 --
 
 INSERT INTO `boss_template` (`id`, `code`, `name`, `gender`, `outfit_json`, `damage`, `hp`, `damage_taken_type`, `damage_cap_pct`, `defense`, `dodge_rate`, `damage_reduction_pct`, `map_join_json`, `zone_spawn_mode`, `skill_temp_json`, `text_start_json`, `text_mid_json`, `text_end_json`, `seconds_rest`, `max_alive`, `type_appear`, `appear_together_json`, `boss_group`, `is_active`) VALUES
+(-154, 'MIU_MIU', 'Miu Miu', 0, '[1926,1927,1928,-1,-1,-1]', 1000, 1000000, 0, 1.00, 0, 0, 0, '[]', 1, '[[0,7]]', NULL, NULL, NULL, 600, 1, 0, NULL, 'WORLD', 1),
+(-153, 'MUSASHI', 'Musashi', 0, '[1923,1924,1925,-1,-1,-1]', 1000, 1000000, 0, 1.00, 0, 0, 0, '[]', 1, '[[0,7],[1,7]]', NULL, NULL, NULL, 600, 1, 0, NULL, 'WORLD', 1),
+(-152, 'KOJIRO', 'Kojiro', 0, '[1920,1921,1922,-1,-1,-1]', 1000, 1000000, 0, 1.00, 0, 0, 0, '[]', 1, '[[0,7],[1,7]]', NULL, NULL, NULL, 600, 1, 0, NULL, 'WORLD', 1),
 (-151, 'LAN_CON', 'Lân con', 2, '[763, 764, 765, -1, -1, -1]', 5000, 5000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[8, 7]]', NULL, '[\"|-1|Tùng tùng xèng xèng\"]', NULL, 60, 1, 0, NULL, 'EVENT_TET', 1),
 (-150, 'ONG_GIA_NOEL', 'Ông già Noel', 2, '[657, 658, 659, -1, -1, -1]', 5000000, 500, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[8, 7]]', NULL, '[\"|-1|Mé ri chịch mệt\", \"|-1|Hô hô hô\", \"|-1|Giáng sinh vui vẻ!\"]', '[\"|-1|Giáng sinh vui vẻ!\"]', 60, 1, 0, NULL, 'EVENT_NOEL', 1),
 (-149, 'THUY_TINH', 'Thủy Tinh', 2, '[1686, 1687, 1688, -1, -1, -1]', 1000, 50000000, 0, 1.00, 0, 0, 0, '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,26,27,28,29,30,31,32,33,34,35,36,37,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,92,93,94,96,97,98,99,100,102,103,104,105,106,107,108,109,110]', 1, '[[4, 1], [5, 1]]', NULL, '[\"|-1|Trả Mị Nương lại cho ta\", \"|-1|Ta cho nước dâng chìm cả lũ bây giờ\"]', NULL, 900, 1, 0, '[-148]', 'EVENT_HUNGVUONG', 1),
@@ -1476,9 +1530,9 @@ INSERT INTO `boss_template` (`id`, `code`, `name`, `gender`, `outfit_json`, `dam
 (-24, 'XEN_BO_HUNG_1', 'Xên bọ hung', 2, '[228, 229, 230, -1, -1, -1]', 22000, 50000000, 0, 1.00, 0, 0, 0, '[100]', 1, '[[1, 7], [17, 7], [20, 7], [6, 7]]', '[\"|-1|Hôm nay sẽ là ngày đáng nhớ đây!\", \"|-1|Ta sẽ hấp thụ số 17 và 18 để đạt được dạng hoàn hảo!\", \"|-1|Sao vậy? Nếu muốn ngăn cản ta thì xông lên hết đi!\"]', '[\"|-1|Đến đây nào! Khi kết hợp với ta, các ngươi sẽ trở thành một phần của thể sống hoàn mỹ!\", \"|-1|Làm đứt đuôi ta ư? Đừng quên ta có tế bào của Picôlô, ta có thể tái tạo mọi bộ phận cơ thể!\", \"|-1|Có vẻ như ta đã trở nên quá mạnh, ta đã giết nhiều người hơn dự tính!!\", \"|-1|Các ngươi không thể thắng nổi ta đâu! Mau từ bỏ đi!!\", \"|-1|Hê hê hê, rồi ngươi sẽ trở thành một phần của con quái vật này thôi!\"]', '[\"|-1|Á... Hahaha! Cảm ơn số 17! Chuẩn bị chiêm ngưỡng hình thái mới của ta đây!!\"]', 600, 1, 0, '[-25, -26]', 'MAIN_TASK', 1),
 (-23, 'KING_KONG', 'King Kong', 0, '[243, 244, 245, -1, -1, -1]', 12000, 20000000, 0, 1.00, 0, 0, 0, '[97, 98, 99]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|King Kong đã tới! Mau đền mạng cho đồng đội của ta!\"]', '[\"|-1|Sức mạnh của ta chênh nhau với các ngươi một trời một vực đấy!\", \"|-1|Đừng ép ta phải dùng đến toàn bộ sức mạnh!\"]', '[\"|-1|Bảo vệ tự nhiên... và những loài chim nhỏ bé...\"]', 600, 1, 0, '[-22, -21]', 'MAIN_TASK', 1),
 (-22, 'PIC', 'Pic', 0, '[237, 238, 239, -1, -1, -1]', 17022, 10000000, 0, 1.00, 0, 0, 0, '[97, 98, 99]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Chào! Có Goku ở đây không? Mau nói cho bọn ta biết!\"]', '[\"|-1|Lần này ta không nương tay đâu!\", \"|-1|Ngươi thực sự rất nhanh, nhưng chưa đủ thực lực đâu!\"]', '[\"|-1|Pic tiêu rồi, King Kong lên báo thù cho bọn ta!\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1),
-(-21, 'POC', 'Poc', 0, '[240, 241, 242, -1, -1, -1]', 18000, 15000000, 0, 1.00, 0, 0, 0, '[97, 98, 99]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Đừng tưởng ta là con gái mà dễ bắt nạt nhé!\"]', '[\"|-1|Đừng có mà trọng nam khinh nữ!\", \"|-1|Khôn hồn thì chỉ chỗ Goku cho bọn ta nhanh đi!\"]', '[\"|-1|Poc tiêu rồi, Pic lên tiếp chiêu đi!\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1),
-(-20, 'ANDROID_13', 'Android 13', 0, '[252, 253, 254, -1, -1, -1]', 12500, 6000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Mục tiêu của bọn ta là Songoku, kẻ nào cản đường đều phải chết!\"]', '[\"|-1|Sao thế hả? Ta mới chỉ khởi động thôi mà!\", \"|-1|Đừng có tưởng bở lũ sâu bọ, ta sẽ tiêu diệt tất cả!\"]', '[\"|-1|Sô.. Songoku.....\"]', 600, 1, 0, '[-18, -19]', 'MAIN_TASK', 1);
+(-21, 'POC', 'Poc', 0, '[240, 241, 242, -1, -1, -1]', 18000, 15000000, 0, 1.00, 0, 0, 0, '[97, 98, 99]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Đừng tưởng ta là con gái mà dễ bắt nạt nhé!\"]', '[\"|-1|Đừng có mà trọng nam khinh nữ!\", \"|-1|Khôn hồn thì chỉ chỗ Goku cho bọn ta nhanh đi!\"]', '[\"|-1|Poc tiêu rồi, Pic lên tiếp chiêu đi!\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1);
 INSERT INTO `boss_template` (`id`, `code`, `name`, `gender`, `outfit_json`, `damage`, `hp`, `damage_taken_type`, `damage_cap_pct`, `defense`, `dodge_rate`, `damage_reduction_pct`, `map_join_json`, `zone_spawn_mode`, `skill_temp_json`, `text_start_json`, `text_mid_json`, `text_end_json`, `seconds_rest`, `max_alive`, `type_appear`, `appear_together_json`, `boss_group`, `is_active`) VALUES
+(-20, 'ANDROID_13', 'Android 13', 0, '[252, 253, 254, -1, -1, -1]', 12500, 6000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Mục tiêu của bọn ta là Songoku, kẻ nào cản đường đều phải chết!\"]', '[\"|-1|Sao thế hả? Ta mới chỉ khởi động thôi mà!\", \"|-1|Đừng có tưởng bở lũ sâu bọ, ta sẽ tiêu diệt tất cả!\"]', '[\"|-1|Sô.. Songoku.....\"]', 600, 1, 0, '[-18, -19]', 'MAIN_TASK', 1),
 (-19, 'ANDROID_14', 'Android 14', 0, '[246, 247, 248, -1, -1, -1]', 12000, 5000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Bọn ta là rôbốt sát thủ, sinh ra từ lòng căm thù để giết Songoku!\"]', '[\"|-1|Cản đường bọn ta chỉ có một con đường chết!\", \"|-1|Các ngươi không thể cảm nhận được khí của bọn ta đâu!\"]', '[\"|-1|Số 14 và số 15 tiêu tùng cả rồi à?\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1),
 (-18, 'ANDROID_15', 'Android 15', 0, '[261, 262, 263, -1, -1, -1]', 12200, 4000000, 0, 1.00, 0, 0, 0, '[104]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Android 15 xuất trận! Đừng hòng sống sót rời khỏi đây!\"]', '[\"|-1|Lũ con người yếu ớt!\", \"|-1|Ngươi chỉ đang tốn sức vô ích thôi!\"]', '[\"|-1|Thì ra vẫn chỉ là một đống sắt vụn!\"]', 0, 1, 1, NULL, 'MAIN_TASK', 1),
 (-17, 'DR_KORE', 'Dr.Kôrê', 0, '[255, 256, 257, -1, -1, -1]', 12000, 2000000, 0, 1.00, 0, 0, 0, '[96, 94, 93]', 1, '[[3, 7], [4, 7], [17, 7], [6, 7]]', '[\"|-1|Mau đền mạng cho thằng em trai ta!\"]', '[\"|-1|Cho dù ngươi có mạnh đến đâu.. thì cũng không đánh bại được rôbốt bọn ta!\", \"|-1|Lôi Công Trảo! Hút hết năng lượng của các ngươi!\", \"|-1|Số 19! Xuất chiêu đi nào!\"]', '[\"|-1|Chết tiệt... không thể tin được ta lại thua lũ sâu bọ này...\"]', 600, 1, 0, '[-16]', 'MAIN_TASK', 1),
@@ -3103,6 +3157,36 @@ CREATE TABLE `item_box_drop_template` (
   `is_active` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Đang đổ dữ liệu cho bảng `item_box_drop_template`
+--
+
+INSERT INTO `item_box_drop_template` (`id`, `box_item_id`, `group_code`, `reward_type`, `item_id`, `gender`, `quantity_min`, `quantity_max`, `rate_pct`, `options_json`, `is_broadcast`, `sort_order`, `note`, `is_active`) VALUES
+(1, 722, 'MAIN', 0, 861, -1, 500, 1000, 100.000, NULL, 0, 0, NULL, 1),
+(2, 1822, 'CO_NGOC_RONG', 0, 1579, -1, 1, 1, 3.000, '[[110,19,19],[2,5,5],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(3, 1822, 'CO_NGOC_RONG', 0, 1580, -1, 1, 1, 6.000, '[[110,18,18],[3,10,10],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(4, 1822, 'CO_NGOC_RONG', 0, 1581, -1, 1, 1, 10.000, '[[110,17,17],[14,5,5],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(5, 1822, 'CO_NGOC_RONG', 0, 1582, -1, 1, 1, 14.000, '[[110,16,16],[15,5,5],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(6, 1822, 'CO_NGOC_RONG', 0, 1583, -1, 1, 1, 18.000, '[[110,15,15],[4,5,5],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(7, 1822, 'CO_NGOC_RONG', 0, 1584, -1, 1, 1, 22.000, '[[110,14,14],[5,5,5],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(8, 1822, 'CO_NGOC_RONG', 0, 1585, -1, 1, 1, 27.000, '[[110,13,13],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(9, 1823, 'CO_NGOC_RONG', 0, 1579, -1, 1, 1, 4.000, '[[110,19,19],[2,5,5],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(10, 1823, 'CO_NGOC_RONG', 0, 1580, -1, 1, 1, 6.000, '[[110,18,18],[3,10,10],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(11, 1823, 'CO_NGOC_RONG', 0, 1581, -1, 1, 1, 9.000, '[[110,17,17],[14,5,5],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(12, 1823, 'CO_NGOC_RONG', 0, 1582, -1, 1, 1, 13.000, '[[110,16,16],[15,5,5],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(13, 1823, 'CO_NGOC_RONG', 0, 1583, -1, 1, 1, 17.000, '[[110,15,15],[4,5,5],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(14, 1823, 'CO_NGOC_RONG', 0, 1584, -1, 1, 1, 22.000, '[[110,14,14],[5,5,5],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(15, 1823, 'CO_NGOC_RONG', 0, 1585, -1, 1, 1, 27.000, '[[110,13,13],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(16, 1823, 'CO_NGOC_RONG', 0, 1586, -1, 1, 1, 2.000, '[[110,22,22],[3,10,10],[2,5,5],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(17, 385, 'POKEBALL', 0, 1320, -1, 1, 1, 33.333, '[[1,6,6],[8,10,10],[10,6,6],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(18, 385, 'POKEBALL', 0, 1319, -1, 1, 1, 33.334, '[[1,10,10],[8,6,6],[10,6,6],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(19, 385, 'POKEBALL', 0, 1143, -1, 1, 1, 33.333, '[[1,6,6],[8,6,6],[10,10,10],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(20, 1154, 'ULTRABALL', 0, 1141, -1, 1, 1, 50.000, '[[1,14,14],[8,10,10],[10,10,10],[2,4,4],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(21, 1154, 'ULTRABALL', 0, 1622, -1, 1, 1, 50.000, '[[110,12,12],[15,5,5],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(22, 1833, 'MASTERBALL', 0, 1321, -1, 1, 1, 20.000, '[[1,20,20],[12,16,16],[3,12,12],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(23, 1833, 'MASTERBALL', 0, 1874, -1, 1, 1, 80.000, '[[110,18,18],[14,8,8],[26,5,5],[36,3,15,99.5]]', 0, 0, NULL, 1),
+(24, 1836, 'MAIN', 0, 861, -1, 100, 500, 100.000, NULL, 0, 0, NULL, 1);
+
 -- --------------------------------------------------------
 
 --
@@ -4603,7 +4687,9 @@ INSERT INTO `item_shop` (`id`, `tab_id`, `temp_id`, `quantity`, `is_new`, `is_se
 (11636, 38, 1152, 1, 1, 1, 4, 0, 0, '[[76,10,10]]', '2026-04-01 21:46:45', 1337),
 (11637, 38, 1153, 1, 1, 1, 4, 0, 0, '[[76,10,10]]', '2026-04-01 21:46:45', 1338),
 (11638, 38, 1154, 1, 1, 1, 4, 0, 0, '[[76,10,10]]', '2026-04-01 21:46:45', 1339),
-(11639, 38, 1995, 1, 0, 1, 0, 0, 0, '[[5,15,15],[30,0,0],[50,20,20],[76,2000,2000],[77,25,25],[103,25,25],[210,2,2],[231,0,0]]', '2026-04-01 21:46:45', 1340);
+(11639, 38, 1995, 1, 0, 1, 0, 0, 0, '[[5,15,15],[30,0,0],[50,20,20],[76,2000,2000],[77,25,25],[103,25,25],[210,2,2],[231,0,0]]', '2026-04-01 21:46:45', 1340),
+(11640, 26, 1835, 1, 1, 1, 3, 500, 932, '[]', '2026-12-25 15:28:37', 1258),
+(11641, 26, 1825, 1, 1, 1, 3, 2000, 932, '[]', '2026-12-25 15:28:37', 1259);
 
 -- --------------------------------------------------------
 
@@ -4828,19 +4914,19 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (193, 0, 1, 'Áo Thần Thiên Sứ', 'Giúp giảm sát thương', 16, 10190, 1117, 0, -1, -1, -1),
 (194, 16, 3, 'Viên Capsule đặc biệt', 'Tàu Vận Chuyển VIP dùng không giới hạn số lần', 0, 1088, -1, 0, -1, -1, -1),
 (195, 1, 1, 'Quần Thần Thiên Sứ', 'Giúp bạn tăng HP', 16, 10191, 1118, 0, -1, -1, -1),
-(196, 18, 2, 'Hộp quà tháng 10', 'Vật phẩm sự kiện', 0, 11006, -1, 1, -1, -1, -1),
-(197, 18, 2, 'Hộp quà tháng 10 VIP', 'Vật phẩm sự kiện', 0, 11202, -1, 1, -1, -1, -1),
-(198, 18, 2, 'Hộp quà tháng 11', 'Vật phẩm sự kiện', 0, 11006, -1, 1, -1, -1, -1),
-(199, 18, 2, 'Hộp quà tháng 11 VIP', 'Vật phẩm sự kiện', 0, 11202, -1, 1, -1, -1, -1),
-(200, 18, 2, 'Hộp quà tháng 12', 'Vật phẩm sự kiện', 0, 11006, -1, 1, -1, -1, -1),
-(201, 18, 0, 'Hộp quà tháng 12 VIP', 'Vật phẩm sự kiện', 0, 11202, -1, 1, -1, -1, -1),
-(202, 18, 2, 'Hộp quà tháng 1', 'Vật phẩm sự kiện', 0, 11006, -1, 1, -1, -1, -1),
-(203, 18, 0, 'Hộp quà tháng 1 VIP', 'Vật phẩm sự kiện', 0, 11202, -1, 1, -1, -1, -1),
-(204, 18, 0, 'Hộp quà tháng 2', 'Vật phẩm sự kiện', 0, 11006, -1, 1, -1, -1, -1),
-(205, 18, 0, 'Hộp quà tháng 2 VIP', 'Vật phẩm sự kiện', 0, 11202, -1, 1, -1, -1, -1),
-(206, 18, 1, 'Hộp quà tháng 3', 'Vật phẩm sự kiện', 0, 11006, -1, 1, -1, -1, -1),
-(207, 18, 1, 'Hộp quà tháng 3 VIP', 'Vật phẩm sự kiện', 0, 11202, -1, 1, -1, -1, -1),
-(208, 18, 1, 'Hộp quà tháng 4', 'Vật phẩm sự kiện', 0, 11006, -1, 1, -1, -1, -1),
+(196, 18, 3, 'Hộp quà tháng 10', 'Vật phẩm sự kiện', 0, 11006, -1, 1, -1, -1, -1),
+(197, 18, 3, 'Hộp quà tháng 10 VIP', 'Vật phẩm sự kiện', 0, 11202, -1, 1, -1, -1, -1),
+(198, 18, 3, 'Hộp quà tháng 11', 'Vật phẩm sự kiện', 0, 11006, -1, 1, -1, -1, -1),
+(199, 18, 3, 'Hộp quà tháng 11 VIP', 'Vật phẩm sự kiện', 0, 11202, -1, 1, -1, -1, -1),
+(200, 18, 3, 'Hộp quà tháng 12', 'Vật phẩm sự kiện', 0, 11006, -1, 1, -1, -1, -1),
+(201, 18, 3, 'Hộp quà tháng 12 VIP', 'Vật phẩm sự kiện', 0, 11202, -1, 1, -1, -1, -1),
+(202, 18, 3, 'Hộp quà tháng 1', 'Vật phẩm sự kiện', 0, 11006, -1, 1, -1, -1, -1),
+(203, 18, 3, 'Hộp quà tháng 1 VIP', 'Vật phẩm sự kiện', 0, 11202, -1, 1, -1, -1, -1),
+(204, 18, 3, 'Hộp quà tháng 2', 'Vật phẩm sự kiện', 0, 11006, -1, 1, -1, -1, -1),
+(205, 18, 3, 'Hộp quà tháng 2 VIP', 'Vật phẩm sự kiện', 0, 11202, -1, 1, -1, -1, -1),
+(206, 18, 3, 'Hộp quà tháng 3', 'Vật phẩm sự kiện', 0, 11006, -1, 1, -1, -1, -1),
+(207, 18, 3, 'Hộp quà tháng 3 VIP', 'Vật phẩm sự kiện', 0, 11202, -1, 1, -1, -1, -1),
+(208, 18, 3, 'Hộp quà tháng 4', 'Vật phẩm sự kiện', 0, 11006, -1, 1, -1, -1, -1),
 (209, 6, 2, 'Avatar', 'Dùng để thay đổi khuôn mặt', 1, 17, 0, 0, 0, -1, -1),
 (210, 8, 3, 'Cú đêm', 'VPSK', 1, 16137, 122, 0, -1, -1, -1),
 (211, 2, 0, 'Găng Thần Thiên Sứ', 'Giúp bạn tăng sức đánh', 16, 10173, -1, 0, -1, -1, -1),
@@ -5017,7 +5103,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (382, 17, 3, 'Bổ huyết', 'Tác dụng trong vòng 10 phút', 0, 2755, -1, 1, -1, -1, -1),
 (383, 17, 3, 'Bổ khí', 'Tác dụng trong vòng 10 phút', 0, 2756, -1, 1, -1, -1, -1),
 (384, 17, 3, 'Giáp Xên bọ hung', 'Tác dụng trong vòng 10 phút', 0, 2757, -1, 1, -1, -1, -1),
-(385, 99, 3, 'Ẩn danh', 'Ẩn khỏi máy dò trong 10 phút (tối đa 30 phút)', 0, 2760, -1, 1, -1, -1, -1),
+(385, 18, 3, 'Bóng Poké', 'Vật phẩm sự kiện', 0, 15736, -1, 1, -1, -1, -1),
 (386, 6, 0, 'Nón Noel Xám', 'Vật phẩm giáng sinh, biến mất vào ngày 11/1', 1, 2782, 277, 0, 277, -1, -1),
 (387, 6, 0, 'Nón Noel Đỏ', 'Vật phẩm giáng sinh, biến mất vào ngày 11/1', 1, 2783, 276, 0, 276, -1, -1),
 (388, 6, 0, 'Nón Noel Xanh', 'Vật phẩm giáng sinh, biến mất vào ngày 11/1', 1, 2781, 278, 0, 278, -1, -1),
@@ -5355,7 +5441,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (719, 5, 3, 'Cải trang', 'Cải trang thành Urôn', 1, 6734, -1, 0, 724, 725, 726),
 (720, 18, 3, 'Mảnh cải trang', 'Thu thập để đổi cải trang thành Urôn', 0, 6777, -1, 1, -1, -1, -1),
 (721, 11, 3, 'Cáp mập cuto', '', 1, 14785, -1, 0, 1989, 1990, 1991),
-(722, 18, 3, 'Capsule hồng', 'VPSK', 1, 6782, -1, 1, -1, -1, -1),
+(722, 18, 3, 'Capsule hồng VIP', 'Vật phẩm sự kiện', 0, 6782, -1, 1, -1, -1, -1),
 (723, 29, 3, 'Bông hồng', 'VPSK', 1, 5206, -1, 1, -1, -1, -1),
 (724, 5, 3, 'Cải trang', 'Cải trang thành Chi Chi', 1, 6783, -1, 0, 736, 737, 738),
 (725, 17, 3, 'Siêu thần thủy', 'Sử dụng sẽ tăng Tiềm Năng và Sức Mạnh vĩnh viễn.', 0, 6848, -1, 1, -1, -1, -1),
@@ -5774,9 +5860,9 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1138, 8, 3, 'Cờ FIFA', 'VPSK', 1, 10642, 92, 0, -1, -1, -1),
 (1139, 8, 3, 'Quả Bóng Vàng', 'VPSK', 1, 10643, 93, 0, -1, -1, -1),
 (1140, 8, 3, 'Mèo mun đột biến', 'VPSK', 1, 10697, 94, 0, -1, -1, -1),
-(1141, 11, 3, 'Pet Pikachu', 'VPSK', 1, 15728, -1, 0, 1824, 1825, 1826),
+(1141, 11, 3, 'Pet Pikachu', 'Pet theo lưng', 1, 15728, -1, 0, 1824, 1825, 1826),
 (1142, 8, 3, 'Bong bóng heo', 'VPSK', 1, 10706, 95, 0, -1, -1, -1),
-(1143, 11, 3, 'Pet Squirtle', '', 1, 15729, -1, 0, 1827, 1828, 1829),
+(1143, 11, 3, 'Pet Squirtle', 'Pet theo lưng', 1, 15729, -1, 0, 1827, 1828, 1829),
 (1144, 9, 3, 'Phượng hoàng lửa', 'VPSK', 1, 10710, 13, 0, -1, -1, -1),
 (1145, 6, 3, 'Cải trang Black goku ssj 3 White', 'VPSK', 1, 10711, 1169, 0, 1169, -1, -1),
 (1146, 6, 0, 'Avatar Gohan White', 'Dùng để thay đổi khuôn mặt', 1, 10686, 1167, 0, 1167, -1, -1),
@@ -5787,7 +5873,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1151, 17, 3, 'Bổ khí 2', 'Tác dụng trong vòng 10 phút', 0, 10715, -1, 1, -1, -1, -1),
 (1152, 17, 3, 'Bổ huyết 2', 'Tác dụng trong vòng 10 phút', 0, 10714, -1, 1, -1, -1, -1),
 (1153, 17, 3, 'Giáp Xên bọ hung 2', 'Tác dụng trong vòng 10 phút', 0, 10712, -1, 1, -1, -1, -1),
-(1154, 99, 3, 'Ẩn danh 2', 'Khi bạn cần sự riêng tư +10 phút (tối đa 40 phút) ...', 0, 10717, -1, 1, -1, -1, -1),
+(1154, 18, 3, 'Bóng Ultra', 'Vật phẩm sự kiện', 0, 15737, -1, 1, -1, -1, -1),
 (1155, 5, 0, 'Noel 2022 Goku', 'VPSK', 1, 10718, -1, 0, 1170, 1171, 1172),
 (1156, 5, 2, 'Noel 2022 Cađíc', 'VPSK', 1, 10749, -1, 0, 1173, 1174, 1175),
 (1157, 5, 1, 'Noel 2022 Pôcôlô', 'VPSK', 1, 10780, -1, 0, 1176, 1177, 1178),
@@ -5953,9 +6039,9 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1316, 29, 3, 'Giỏ bánh trung thu', 'VPSK', 0, 11718, -1, 0, -1, -1, -1),
 (1317, 29, 3, 'Giỏ bánh trung thu độc đáo', 'VPSK', 0, 11719, -1, 0, -1, -1, -1),
 (1318, 11, 3, 'Pet Mông Quỷ', 'VPSK', 1, 11726, -1, 0, 1299, 1300, 1301),
-(1319, 11, 3, 'Pet Charmander', '', 1, 15730, -1, 0, 1830, 1831, 1832),
-(1320, 11, 3, 'Pet Bulbasaur', '', 1, 15731, -1, 0, 1833, 1834, 1835),
-(1321, 11, 3, 'Pet Mewtwo', '', 1, 15732, -1, 0, 1836, 1837, 1838),
+(1319, 11, 3, 'Pet Charmander', 'Pet theo lưng', 1, 15730, -1, 0, 1830, 1831, 1832),
+(1320, 11, 3, 'Pet Bulbasaur', 'Pet theo lưng', 1, 15731, -1, 0, 1833, 1834, 1835),
+(1321, 11, 3, 'Pet Mewtwo', 'Pet theo lưng', 1, 15732, -1, 0, 1836, 1837, 1838),
 (1322, 11, 3, 'Gấu dâu Lotso', '', 1, 16074, -1, 0, 1839, 1840, 1841),
 (1323, 11, 3, 'Ngựa Khóc Nhè', '', 1, 16339, -1, 0, 1842, 1843, 1844),
 (1324, 11, 3, 'Pet Ma Bư Người Tuyết', '', 1, 16442, -1, 0, 1845, 1846, 1847),
@@ -6074,7 +6160,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1437, 5, 3, 'Cải trang Bông Băng Vàng', 'VPSK', 1, 12223, -1, 0, 1353, 1354, 1355),
 (1438, 27, 3, 'Dùi đục', 'Vật phẩm hổ trợ. Gặp bà Hạt Mít để sử dụng', 0, 12139, -1, 1, -1, -1, -1),
 (1439, 27, 3, 'Đá mài', 'Vật phẩm hổ trợ. Gặp bà Hạt Mít để sử dụng', 0, 12140, -1, 1, -1, -1, -1),
-(1440, 18, 3, 'Rương sao pha lê', 'Vật phẩm hổ trợ', 0, 12180, -1, 0, -1, -1, -1),
+(1440, 18, 3, 'Rương sao pha lê', 'Vật phẩm hổ trợ', 0, 14792, -1, 0, -1, -1, -1),
 (1441, 21, 3, 'Tinh Thạch Nham Hỏa', 'Ép sao pha lê cho linh thú', 0, 15663, -1, 1, -1, -1, -1),
 (1442, 5, 3, 'Cải trang Super Xayda God', 'VPSK', 1, 12305, -1, 0, 1362, 1363, 1364),
 (1443, 9, 3, 'Phượng hoàng băng', 'VPSK', 1, 12324, 22, 0, -1, -1, -1),
@@ -6087,7 +6173,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1450, 5, 3, 'Cải trang Broly Base', 'VPSK', 1, 12272, -1, 0, 1359, 1360, 1361),
 (1451, 29, 3, 'Nón Noel', 'VPSK', 0, 12314, -1, 0, -1, -1, -1),
 (1452, 11, 3, 'Pet Ông già Noel', 'VPSK', 1, 12313, -1, 0, 1365, 1366, 1367),
-(1453, 18, 3, 'Rương sao pha lê VIP', 'Vật phẩm hổ trợ', 0, 12180, -1, 0, -1, -1, -1),
+(1453, 18, 3, 'Rương sao pha lê 2', 'Vật phẩm hổ trợ', 0, 14793, -1, 0, -1, -1, -1),
 (1454, 5, 3, 'Cải trang Super Black Goku Rose', 'VPSK', 1, 5173, -1, 0, 553, 551, 552),
 (1455, 9, 3, 'Quả bóng tuyết', 'VPSK', 1, 12315, 25, 0, -1, -1, -1),
 (1456, 27, 3, 'Lõi Băng Long', 'VPSK', 0, 57, -1, 1, -1, -1, -1),
@@ -6213,14 +6299,14 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1576, 29, 3, 'Pháo bông VIP', 'VPSK', 0, 4548, -1, 1, -1, -1, -1),
 (1577, 8, 3, 'Cánh sấm sét hoàng kim', 'VPSK', 1, 13046, 117, 0, -1, -1, -1),
 (1578, 9, 3, 'Mây mưa', 'VPSK', 1, 13053, 35, 0, -1, -1, -1),
-(1579, 8, 3, 'Cờ ngọc rồng 1 sao', 'VPSK', 1, 13063, 176, 0, -1, -1, -1),
-(1580, 8, 3, 'Cờ ngọc rồng 2 sao', 'VPSK', 1, 13118, 177, 0, -1, -1, -1),
-(1581, 8, 3, 'Cờ ngọc rồng 3 sao', 'VPSK', 1, 13080, 178, 0, -1, -1, -1),
-(1582, 8, 3, 'Cờ ngọc rồng 4 sao', 'VPSK', 1, 13090, 179, 0, -1, -1, -1),
-(1583, 8, 3, 'Cờ ngọc rồng 5 sao', 'VPSK', 1, 13099, 180, 0, -1, -1, -1),
-(1584, 8, 3, 'Cờ ngọc rồng 6 sao', 'VPSK', 1, 13108, 181, 0, -1, -1, -1),
-(1585, 8, 3, 'Cờ ngọc rồng 7 sao', 'VPSK', 1, 13117, 182, 0, -1, -1, -1),
-(1586, 8, 3, 'Cờ ngọc rồng Super', 'VPSK', 1, 13175, 183, 0, -1, -1, -1),
+(1579, 8, 3, 'Cờ ngọc rồng 1 sao', 'Vật phẩm đeo lưng', 1, 13063, 176, 0, -1, -1, -1),
+(1580, 8, 3, 'Cờ ngọc rồng 2 sao', 'Vật phẩm đeo lưng', 1, 13118, 177, 0, -1, -1, -1),
+(1581, 8, 3, 'Cờ ngọc rồng 3 sao', 'Vật phẩm đeo lưng', 1, 13080, 178, 0, -1, -1, -1),
+(1582, 8, 3, 'Cờ ngọc rồng 4 sao', 'Vật phẩm đeo lưng', 1, 13090, 179, 0, -1, -1, -1),
+(1583, 8, 3, 'Cờ ngọc rồng 5 sao', 'Vật phẩm đeo lưng', 1, 13099, 180, 0, -1, -1, -1),
+(1584, 8, 3, 'Cờ ngọc rồng 6 sao', 'Vật phẩm đeo lưng', 1, 13108, 181, 0, -1, -1, -1),
+(1585, 8, 3, 'Cờ ngọc rồng 7 sao', 'Vật phẩm đeo lưng', 1, 13117, 182, 0, -1, -1, -1),
+(1586, 8, 3, 'Cờ ngọc rồng Super', 'Vật phẩm đeo lưng', 1, 13175, 183, 0, -1, -1, -1),
 (1587, 5, 3, 'CT Goku SSJ3', 'VPSK', 1, 13209, -1, 0, 1449, 1450, 1451),
 (1588, 5, 3, 'CT Goku', 'VPSK', 1, 17, -1, 0, 0, 1, 2),
 (1589, 5, 3, 'CT Goku SSJ', 'VPSK', 1, 1330, -1, 0, 1454, 1450, 1451),
@@ -6256,7 +6342,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1619, 8, 3, 'Túi nước mía', 'VPSK', 1, 13258, 128, 0, -1, -1, -1),
 (1620, 11, 3, 'Pet Baby Shark', 'VPSK', 1, 13487, -1, 0, 1496, 1497, 1498),
 (1621, 8, 3, 'Đuôi rắn rực lửa', 'VPSK', 1, 14651, 152, 0, -1, -1, -1),
-(1622, 8, 3, 'Cờ bóng Pokemon', 'VPSK', 1, 15690, 162, 0, -1, -1, -1),
+(1622, 8, 3, 'Cờ bóng Pokemon', 'Vật phẩm đeo lưng', 1, 15690, 162, 0, -1, -1, -1),
 (1623, 8, 3, 'Trái bóng Euro', 'VPSK', 1, 13500, 129, 0, -1, -1, -1),
 (1624, 8, 3, 'Cup Euro', 'VPSK', 1, 13505, 130, 0, -1, -1, -1),
 (1625, 9, 3, 'Tivi bay', 'VPSK', 1, 13506, 38, 0, -1, -1, -1),
@@ -6437,10 +6523,10 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1800, 29, 3, 'Kem que đôi', 'Vật phẩm sự kiện', 0, 15415, -1, 1, -1, -1, -1),
 (1801, 29, 3, 'Mochi', 'Vật phẩm sự kiện', 0, 15418, -1, 1, -1, -1, -1),
 (1802, 29, 3, 'Ramen', 'Vật phẩm sự kiện', 0, 15417, -1, 1, -1, -1, -1),
-(1803, 5, 3, 'Cadic đi biển', 'Vật phẩm sự kiện', 1, 15450, -1, 0, 1749, 1750, 1751),
-(1804, 5, 3, 'Buma đi biển', 'Vật phẩm sự kiện', 1, 15483, -1, 0, 1752, 1753, 1754),
-(1805, 25, 3, 'Phiếu thức ăn', 'Vật phẩm sự kiện', 0, 15485, -1, 1, -1, -1, -1);
+(1803, 5, 3, 'Cadic đi biển', 'Vật phẩm sự kiện', 1, 15450, -1, 0, 1749, 1750, 1751);
 INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `level`, `icon_id`, `part`, `is_up_to_up`, `head`, `body`, `leg`) VALUES
+(1804, 5, 3, 'Buma đi biển', 'Vật phẩm sự kiện', 1, 15483, -1, 0, 1752, 1753, 1754),
+(1805, 25, 3, 'Phiếu thức ăn', 'Vật phẩm sự kiện', 0, 15485, -1, 1, -1, -1, -1),
 (1806, 8, 3, 'Đeo lưng ẩm thực', 'Vật phẩm sự kiện', 1, 15495, 160, 0, -1, -1, -1),
 (1807, 5, 3, 'Goku ssj 4 kid', 'Vật phẩm sự kiện', 1, 14985, -1, 0, 1755, 1756, 1757),
 (1808, 5, 3, 'Kid jiren', 'Vật phẩm sự kiện', 1, 8063, -1, 0, 876, 877, 878),
@@ -6460,7 +6546,7 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1822, 18, 3, 'Rada ngọc rồng', 'Vật phẩm sự kiện', 0, 15002, -1, 1, -1, -1, -1),
 (1823, 18, 3, 'Rada ngọc rồng Vip', 'Vật phẩm sự kiện', 0, 15003, -1, 1, -1, -1, -1),
 (1824, 11, 3, 'Cậu Vàng', 'Đến gặp Anh Hai rồi,Vất ra đất để nhận thưởng.', 1, 16290, -1, 0, 1944, 1945, 1946),
-(1825, 26, 3, 'Vé Nhiệm Vụ KOL Vip', 'Vật phầm sự kiện', 0, 15293, -1, 1, -1, -1, -1),
+(1825, 26, 3, 'Vé Nhiệm Vụ KOL Vip', 'Mở khóa nhánh quà VIP nhiệm vụ KOL tháng hiện tại', 0, 15293, -1, 1, -1, -1, -1),
 (1826, 21, 3, 'Sao pha lê trắng cấp 2', 'Ép vào đồ sao pha lê để tăng chỉ số', 0, 12238, -1, 1, -1, -1, -1),
 (1827, 21, 3, 'Sao pha lê đen cấp 2', 'Ép vào đồ sao pha lê để tăng chỉ số', 0, 12239, -1, 1, -1, -1, -1),
 (1828, 10, 3, 'Kỳ Lân Biển Hồng', 'Linh thú', 1, 20033, 1038, 0, -1, -1, -1),
@@ -6468,15 +6554,15 @@ INSERT INTO `item_template` (`id`, `type`, `gender`, `name`, `description`, `lev
 (1830, 10, 3, 'Đầu Lâu Hồn Ma', 'Linh thú', 1, 20035, 1041, 0, -1, -1, -1),
 (1831, 21, 3, 'Huyền Vân Lam Ngọc', 'Ép sao pha lê cho linh thú', 0, 15667, -1, 1, -1, -1, -1),
 (1832, 27, 3, 'Ngọc Hồn Linh Thú', 'Giúp nở trứng linh thú nhanh hơn', 0, 9677, -1, 1, -1, -1, -1),
-(1833, 99, 3, '', '', 0, 0, -1, 0, -1, -1, -1),
-(1834, 99, 3, '', '', 0, 0, -1, 0, -1, -1, -1),
-(1835, 99, 3, 'Vé nhiệm vụ tháng Vip', 'Vật phẩm sự kiện', 0, 15293, -1, 1, -1, -1, -1),
-(1836, 99, 3, '', '', 0, 0, -1, 0, -1, -1, -1),
-(1837, 99, 3, '', '', 0, 0, -1, 0, -1, -1, -1),
-(1838, 99, 3, '', '', 0, 0, -1, 0, -1, -1, -1),
-(1839, 99, 3, '', '', 0, 0, -1, 0, -1, -1, -1),
+(1833, 18, 3, 'Bóng Master', 'Vật phẩm sự kiện', 0, 15738, -1, 1, -1, -1, -1),
+(1834, 18, 3, 'Trứng rồng nhí', 'Vật phẩm sự kiện', 0, 15127, -1, 1, -1, -1, -1),
+(1835, 26, 3, 'Vé Nhiệm Vụ KOL', 'Mở khóa nhánh quà Thường nhiệm vụ KOL tháng hiện tại', 0, 15293, -1, 1, -1, -1, -1),
+(1836, 18, 3, 'Capsule hồng', 'Vật phẩm sự kiện', 0, 6782, -1, 1, -1, -1, -1),
+(1837, 18, 3, 'Rương sao pha lê lấp lánh', 'Vật phẩm hổ trợ', 0, 12180, -1, 1, -1, -1, -1),
+(1838, 18, 3, 'Rương đá phong hóa', 'Vật phẩm hổ trợ', 0, 14794, -1, 1, -1, -1, -1),
+(1839, 18, 3, 'Hộp Rồng Thần', 'Vật phẩm hổ trợ', 0, 15866, -1, 1, -1, -1, -1),
 (1840, 18, 3, 'Hộp quà Đua Top VIP', 'Vật phẩm sự kiện', 0, 14519, -1, 1, -1, -1, -1),
-(1841, 99, 3, 'Cải trang Gốc', 'Cải trang Gốc', 1, 21524, -1, 0, -1, -1, -1),
+(1841, 18, 3, 'Hộp Rồng Thần VIP', 'Vật phẩm hổ trợ', 0, 15867, -1, 1, -1, -1, -1),
 (1842, 99, 3, 'Cải trang Gốc', 'Cải trang Gốc', 1, 21472, -1, 0, -1, -1, -1),
 (1843, 99, 3, 'Cải trang Gốc', 'Cải trang Gốc', 1, 21414, -1, 0, -1, -1, -1),
 (1844, 99, 3, 'Cải trang Gốc', 'Cải trang Gốc', 1, 21411, -1, 0, -1, -1, -1),
@@ -7116,13 +7202,10 @@ INSERT INTO `item_template_option` (`id`, `item_id`, `option_id`, `param`) VALUE
 (1006, 1115, 9, 60),
 (1007, 1115, 30, 0),
 (1010, 1117, 93, 30),
-(1011, 1143, 30, 0),
-(1012, 1143, 76, 250),
 (1017, 1150, 1, 150),
 (1018, 1151, 10, 150),
 (1019, 1152, 8, 150),
 (1020, 1153, 26, 40),
-(1021, 1154, 76, 10),
 (1022, 1169, 87, 0),
 (1023, 1169, 93, 30),
 (1024, 1171, 93, 30),
@@ -7235,12 +7318,6 @@ INSERT INTO `item_template_option` (`id`, `item_id`, `option_id`, `param`) VALUE
 (1454, 1800, 93, 30),
 (1455, 1801, 30, 0),
 (1456, 1801, 93, 30),
-(1497, 1836, 30, 0),
-(1498, 1836, 93, 30),
-(1499, 1837, 30, 0),
-(1500, 1837, 93, 30),
-(1501, 1838, 30, 0),
-(1502, 1838, 93, 30),
 (1505, 1846, 50, 10),
 (1506, 1846, 77, 10),
 (1507, 1846, 93, 30),
@@ -7728,7 +7805,75 @@ INSERT INTO `item_template_option` (`id`, `item_id`, `option_id`, `param`) VALUE
 (2054, 1672, 110, 10),
 (2055, 1795, 49, 0),
 (2056, 1795, 39, 0),
-(2057, 757, 50, 50);
+(2057, 757, 50, 50),
+(2058, 1579, 110, 19),
+(2059, 1580, 110, 18),
+(2060, 1581, 110, 17),
+(2061, 1582, 110, 16),
+(2062, 1583, 110, 15),
+(2063, 1584, 110, 14),
+(2064, 1585, 110, 13),
+(2065, 1586, 110, 22),
+(2066, 1586, 3, 10),
+(2067, 1586, 2, 5),
+(2068, 1579, 2, 5),
+(2069, 1580, 3, 10),
+(2070, 1581, 14, 5),
+(2071, 1582, 15, 5),
+(2072, 1583, 4, 5),
+(2073, 1584, 5, 5),
+(2074, 1319, 1, 10),
+(2075, 1143, 1, 6),
+(2076, 1320, 1, 6),
+(2077, 1320, 8, 10),
+(2078, 1320, 10, 6),
+(2080, 1319, 8, 6),
+(2081, 1319, 10, 6),
+(2082, 1143, 8, 6),
+(2083, 1143, 10, 10),
+(2084, 1141, 1, 14),
+(2085, 1141, 8, 10),
+(2086, 1141, 10, 10),
+(2087, 1141, 2, 4),
+(2088, 1622, 110, 12),
+(2089, 1622, 15, 5),
+(2090, 1321, 1, 20),
+(2091, 1321, 12, 16),
+(2092, 1321, 3, 12),
+(2093, 1874, 110, 18),
+(2094, 1874, 14, 8),
+(2095, 1874, 26, 5);
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `kol_monthly_boxes`
+--
+
+DROP TABLE IF EXISTS `kol_monthly_boxes`;
+CREATE TABLE `kol_monthly_boxes` (
+  `month` tinyint(3) UNSIGNED NOT NULL COMMENT 'Tháng trong năm (1..12)',
+  `normal_box_item_id` int(11) NOT NULL COMMENT 'Item ID hộp quà tháng (Thường)',
+  `vip_box_item_id` int(11) NOT NULL COMMENT 'Item ID hộp quà tháng (VIP)'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Ánh xạ 12 cặp Hộp quà tháng cho mốc 10 Nhiệm vụ KOL';
+
+--
+-- Đang đổ dữ liệu cho bảng `kol_monthly_boxes`
+--
+
+INSERT INTO `kol_monthly_boxes` (`month`, `normal_box_item_id`, `vip_box_item_id`) VALUES
+(1, 202, 203),
+(2, 204, 205),
+(3, 206, 207),
+(4, 208, 225),
+(5, 430, 431),
+(6, 580, 581),
+(7, 1723, 1755),
+(8, 1605, 1606),
+(9, 1695, 1696),
+(10, 196, 197),
+(11, 198, 199),
+(12, 200, 201);
 
 -- --------------------------------------------------------
 
@@ -12263,15 +12408,15 @@ INSERT INTO `part` (`id`, `type`, `data`) VALUES
 (1916, 0, '[[14789,-9,-33],[2955,0,0],[2955,0,0]]'),
 (1917, 1, '[[2955,0,0],[14790,-3,-16],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0]]'),
 (1918, 2, '[[2955,0,0],[14791,-4,-7],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0]]'),
-(1920, 0, '[[21340,-5,-24],[21343,2,-19],[2955,0,0]]'),
-(1921, 0, '[[21341,-5,-24],[21344,2,-19],[2955,0,0]]'),
-(1922, 0, '[[21342,-5,-24],[21345,2,-19],[2955,0,0]]'),
-(1923, 1, '[[21346,-12,-10],[21347,-10,-15],[21348,-2,-14],[21349,6,-12],[21350,5,-11],[21351,6,-11],[21352,7,-10],[21353,-6,-17],[21354,-3,-13],[21355,-12,-19],[21356,-2,-47],[21357,-2,-32],[21358,2,-11],[21359,6,-10],[21360,-9,-17],[21361,-15,-12],[2955,0,0]]'),
-(1924, 2, '[[21362,4,-2],[21363,-4,-9],[21364,1,-6],[21365,2,-5],[21366,0,-5],[21367,1,-6],[21368,1,-7],[21369,-2,-7],[21370,-3,-7],[21371,-8,-9],[21372,-4,-9],[21373,-3,-3],[21374,-4,-11],[2955,0,0]]'),
-(1925, 0, '[[21377,0,-20],[21379,2,-19],[2955,0,0]]'),
-(1926, 0, '[[21378,0,-20],[21380,2,-19],[2955,0,0]]'),
-(1927, 1, '[[21381,-17,-10],[21382,-13,-15],[21383,-12,-20],[21384,-19,-19],[21385,-3,-14],[21386,6,-14],[21387,-3,-15],[21388,-16,-18],[21389,-14,-16],[21390,-24,-17],[21391,-12,-27],[21392,-19,-32],[21393,-6,-24],[21394,-12,-15],[21395,-25,-19],[21396,-21,-15],[2955,0,0]]'),
-(1928, 2, '[[21397,3,-1],[21398,-3,-10],[21399,1,-8],[21400,0,-9],[21401,4,-8],[21402,3,-5],[21403,4,-9],[21404,-3,-6],[21405,-1,-9],[21406,-2,-11],[21407,-3,-9],[21408,-3,-4],[21409,0,-11],[2955,0,0]]'),
+(1920, 0, '[[15740,1,-10],[15741,2,-10],[2955,0,0]]'),
+(1921, 1, '[[15742,0,-7],[15743,-2,-11],[15744,0,-10],[15745,0,-11],[15746,1,-10],[15747,1,-11],[15748,0,-10],[15749,-3,-14],[15750,-3,-10],[15751,-7,-12],[15752,0,-8],[15753,0,-12],[15754,-2,-16],[15755,3,-11],[15756,-4,-11],[15757,0,-11],[2955,0,0]]'),
+(1922, 2, '[[15758,3,1],[15759,-3,-7],[15760,1,-4],[15761,2,-7],[15762,-1,-5],[15763,0,-5],[15764,-1,-5],[15765,-5,-4],[15766,-2,-4],[15767,-2,-6],[15768,2,-6],[15769,0,-2],[15770,-3,-5],[2955,0,0]]'),
+(1923, 0, '[[15773,-5,-8],[15774,-5,-9],[2955,0,0]]'),
+(1924, 1, '[[15775,-1,-8],[15776,-2,-11],[15777,0,-13],[15778,-2,-12],[15779,1,-12],[15780,-1,-11],[15781,3,-12],[15782,0,-15],[15783,-2,-12],[15784,-4,-13],[15785,-5,-11],[15786,-3,-12],[15787,-1,-14],[15788,1,-11],[15789,-6,-14],[15790,-1,-11],[2955,0,0]]'),
+(1925, 2, '[[15791,5,1],[15792,2,-8],[15793,0,-7],[15794,1,-7],[15795,0,-6],[15796,0,-7],[15797,1,-7],[15798,-1,-4],[15799,-2,-5],[15800,-4,-9],[15801,1,-3],[15802,0,2],[15803,-2,0],[2955,0,0]]'),
+(1926, 0, '[[2955,0,0],[2955,0,0],[2955,0,0]]'),
+(1927, 1, '[[2955,0,0],[15806,-6,-18],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0]]'),
+(1928, 2, '[[15808,4,-12],[15807,-10,-11],[15808,-6,-24],[15809,-5,-27],[15810,-8,-26],[15811,-4,-26],[15812,-6,-26],[15811,-9,-18],[15810,-11,-20],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0],[2955,0,0]]'),
 (1929, 0, '[[21416,-3,-23],[21419,-6,-23],[2955,0,0]]'),
 (1930, 0, '[[21417,-3,-23],[21420,-6,-23],[2955,0,0]]'),
 (1931, 0, '[[21418,-3,-23],[21421,-6,-23],[2955,0,0]]'),
@@ -13035,7 +13180,7 @@ INSERT INTO `task_badges_template` (`id`, `name`, `maxCount`, `id_item`) VALUES
 (6, 'Hoàn thành 100 nhiệm vụ siêu khó tại Bò Mộng', 100, 1294),
 (7, 'Nhặt đồ 10.000 lần', 10000, 1295),
 (8, 'Tiêu diệt 300 boss Ăn Trộm', 300, 1296),
-(9, 'Fan cứng KOL', 1, 1297),
+(9, 'Hoàn thành 30 nhiệm vụ KOL', 30, 1297),
 (10, 'Sử dụng 150 bình Siêu thần thủy', 150, 1344),
 (11, 'Mở 50 rương gỗ cấp 12', 50, 1392),
 (12, 'Mở 300 hộp quà Giáng sinh', 300, 1457),
@@ -13051,23 +13196,32 @@ INSERT INTO `task_badges_template` (`id`, `name`, `maxCount`, `id_item`) VALUES
 
 DROP TABLE IF EXISTS `task_kol_template`;
 CREATE TABLE `task_kol_template` (
-  `id` int(11) NOT NULL COMMENT 'Mã nhiệm vụ KOL (0-6)',
-  `info` varchar(255) NOT NULL COMMENT 'Nội dung và tiêu chí hoàn thành nhiệm vụ',
-  `max_count` int(11) NOT NULL DEFAULT 1 COMMENT 'Số lượng tích lũy yêu cầu'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Bảng mẫu nhiệm vụ danh hiệu KOL (KOL Task Template)' ROW_FORMAT=DYNAMIC;
+  `id` int(11) NOT NULL COMMENT 'Mã mốc nhiệm vụ KOL (1..10)',
+  `sort_order` tinyint(3) UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Thứ tự hiển thị',
+  `info` varchar(255) NOT NULL COMMENT 'Mô tả mục tiêu nhiệm vụ',
+  `objective_type` enum('COMPLETE_TASK','KILL_MOB','CLEAR_DUNGEON','KILL_BOSS','PVP_WIN') NOT NULL COMMENT 'Loại sự kiện theo dõi song song',
+  `params_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (`params_json` is null or json_valid(`params_json`)),
+  `max_count` int(11) NOT NULL DEFAULT 1 COMMENT 'Mục tiêu hoàn thành',
+  `normal_rewards_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`normal_rewards_json`)),
+  `vip_rewards_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`vip_rewards_json`)),
+  `is_active` tinyint(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Nhiệm vụ KOL theo tháng (2 nhánh Thường #1835 / VIP #1825)';
 
 --
 -- Đang đổ dữ liệu cho bảng `task_kol_template`
 --
 
-INSERT INTO `task_kol_template` (`id`, `info`, `max_count`) VALUES
-(0, 'Thu thập %1 cuốn chả giò (Quái doanh trại)', 100),
-(1, 'Thu thập %1 chai Kuke  (Boss doanh trại)', 10),
-(2, 'Hoàn thành phó bản Destroy Gas cấp 100 trở lên %1 lần', 20),
-(3, 'Đánh bại %1 người trong đại hội võ thuật', 10),
-(4, 'Hoàn thành %1 nhiệm vụ Siêu Khó hằng ngày', 30),
-(5, 'Tham gia hạ boss Baby %1 lần', 5),
-(6, 'Hạ %1 quái(Dùng tự động luyện tập)', 100000);
+INSERT INTO `task_kol_template` (`id`, `sort_order`, `info`, `objective_type`, `params_json`, `max_count`, `normal_rewards_json`, `vip_rewards_json`, `is_active`) VALUES
+(1, 1, 'Hoàn thành 30 nhiệm vụ hằng ngày (Khó trở lên)', 'COMPLETE_TASK', '{\"task_kind\":\"SIDE\",\"min_level\":3}', 30, '[{\"item_id\":385,\"qty\":5}]', '[{\"item_id\":385,\"qty\":20}]', 1),
+(2, 2, 'Hạ 15.000 quái', 'KILL_MOB', '{}', 15000, '[{\"item_id\":1154,\"qty\":5}]', '[{\"item_id\":1154,\"qty\":20}]', 1),
+(3, 3, 'Hoàn thành phó bản Doanh Trại Độc Nhãn 3 lần', 'CLEAR_DUNGEON', '{\"dungeon\":\"DOANH_TRAI\",\"require_win\":true}', 3, '[{\"item_id\":1833,\"qty\":5}]', '[{\"item_id\":1833,\"qty\":20}]', 1),
+(4, 4, 'Hoàn thành 30 nhiệm vụ Bang hội', 'COMPLETE_TASK', '{\"task_kind\":\"CLAN\"}', 30, '[{\"item_id\":1839,\"qty\":5}]', '[{\"item_id\":1839,\"qty\":20}]', 1),
+(5, 5, 'Hoàn thành phó bản Con đường rắn độc 9 lần (cấp >= 50)', 'CLEAR_DUNGEON', '{\"dungeon\":\"CON_DUONG_RAN_DOC\",\"min_level\":50,\"require_win\":true}', 9, '[{\"item_id\":1841,\"qty\":5}]', '[{\"item_id\":1841,\"qty\":20}]', 1),
+(6, 6, 'Hạ Boss Thế Giới 5 lần', 'KILL_BOSS', '{\"boss_group\":\"WORLD\"}', 5, '[{\"item_id\":1834,\"qty\":5}]', '[{\"item_id\":1834,\"qty\":20}]', 1),
+(7, 7, 'Hoàn thành phó bản Khí Gas Hủy Diệt 9 lần (cấp >= 50)', 'CLEAR_DUNGEON', '{\"dungeon\":\"KHI_GAS\",\"min_level\":50,\"require_win\":true}', 9, '[{\"item_id\":1821,\"qty\":5}]', '[{\"item_id\":1821,\"qty\":20}]', 1),
+(8, 8, 'Thắng 30 trận Đại Hội Võ Thuật', 'PVP_WIN', '{\"mode\":\"DHVT\"}', 30, '[{\"item_id\":1822,\"qty\":5}]', '[{\"item_id\":1822,\"qty\":20}]', 1),
+(9, 9, 'Hoàn thành phó bản Bản đồ kho báu 9 lần (cấp >= 50)', 'CLEAR_DUNGEON', '{\"dungeon\":\"BDKB\",\"min_level\":50,\"require_win\":true}', 9, '[{\"item_id\":1823,\"qty\":5}]', '[{\"item_id\":1823,\"qty\":20}]', 1),
+(10, 10, 'Hoàn thành 30 nhiệm vụ hằng ngày (Siêu Khó trở lên)', 'COMPLETE_TASK', '{\"task_kind\":\"SIDE\",\"min_level\":4}', 30, '[{\"token\":\"MONTHLY_BOX_NORMAL\",\"qty\":5},{\"item_id\":1836,\"qty\":1}]', '[{\"token\":\"MONTHLY_BOX_VIP\",\"qty\":5},{\"item_id\":722,\"qty\":1}]', 1);
 
 -- --------------------------------------------------------
 
@@ -13832,6 +13986,12 @@ ALTER TABLE `item_template_option`
   ADD KEY `idx_option_id` (`option_id`);
 
 --
+-- Chỉ mục cho bảng `kol_monthly_boxes`
+--
+ALTER TABLE `kol_monthly_boxes`
+  ADD PRIMARY KEY (`month`);
+
+--
 -- Chỉ mục cho bảng `map_mobs`
 --
 ALTER TABLE `map_mobs`
@@ -13990,7 +14150,8 @@ ALTER TABLE `task_badges_template`
 -- Chỉ mục cho bảng `task_kol_template`
 --
 ALTER TABLE `task_kol_template`
-  ADD PRIMARY KEY (`id`) USING BTREE;
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_kol_sort_active` (`is_active`,`sort_order`,`id`);
 
 --
 -- Chỉ mục cho bảng `task_main_template`
@@ -14036,7 +14197,7 @@ ALTER TABLE `account`
 -- AUTO_INCREMENT cho bảng `admin_audit_logs`
 --
 ALTER TABLE `admin_audit_logs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=34;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=85;
 
 --
 -- AUTO_INCREMENT cho bảng `array_head_2_frames`
@@ -14120,7 +14281,7 @@ ALTER TABLE `img_by_name`
 -- AUTO_INCREMENT cho bảng `item_box_drop_template`
 --
 ALTER TABLE `item_box_drop_template`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=25;
 
 --
 -- AUTO_INCREMENT cho bảng `item_shop`
@@ -14132,7 +14293,7 @@ ALTER TABLE `item_shop`
 -- AUTO_INCREMENT cho bảng `item_template_option`
 --
 ALTER TABLE `item_template_option`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2058;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2096;
 
 --
 -- AUTO_INCREMENT cho bảng `map_mobs`

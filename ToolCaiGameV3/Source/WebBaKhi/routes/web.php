@@ -19,6 +19,7 @@ use App\Controllers\Admin\AdminSyncController;
 use App\Controllers\Admin\AdminTopupPackageController;
 use App\Controllers\Admin\AdminBossController;
 use App\Controllers\Admin\AdminBoxDropController;
+use App\Controllers\Admin\AdminKolTaskController;
 use App\Controllers\Admin\AdminTaskController;
 use App\Controllers\Admin\AdminTransferController;
 use App\Controllers\Admin\AdminNpcController;
@@ -154,6 +155,15 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::post('/box-drops/drops/{dropId}/toggle', [AdminBoxDropController::class, 'toggleDrop'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/box-drops/drops/{dropId}/delete', [AdminBoxDropController::class, 'deleteDrop'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/box-drops/{boxId}/clone', [AdminBoxDropController::class, 'cloneDrops'], [RateLimitMiddleware::adminWrite()]);
+
+    // Quản lý Nhiệm vụ KOL Theo Tháng (task_kol_template + Danh hiệu KOL #1297)
+    Router::get('/kol-tasks', [AdminKolTaskController::class, 'index']);
+    Router::get('/kol-tasks/items/search', [AdminKolTaskController::class, 'searchItems']);
+    Router::post('/kol-tasks', [AdminKolTaskController::class, 'store'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/kol-tasks/badge', [AdminKolTaskController::class, 'updateBadge'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/kol-tasks/{id}/update', [AdminKolTaskController::class, 'update'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/kol-tasks/{id}/toggle', [AdminKolTaskController::class, 'toggle'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/kol-tasks/{id}/delete', [AdminKolTaskController::class, 'delete'], [RateLimitMiddleware::adminWrite()]);
 
     Router::get('/content', [AdminContentController::class, 'index']);
     Router::post('/events', [AdminContentController::class, 'storeEvent'], [RateLimitMiddleware::adminWrite()]);

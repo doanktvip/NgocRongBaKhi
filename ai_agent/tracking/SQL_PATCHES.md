@@ -6,6 +6,23 @@
 
 ## Bản vá đang chờ gộp
 
+### [2026-12-25] Hệ thống Nhiệm vụ KOL Theo Tháng (`nrobakhi_common` + `nrobakhi_sv1`) & Sửa Danh hiệu KOL (`#1297`)
+- **File migration (`nrobakhi_common`):** `ToolCaiGameV3/Source/WebBaKhi/database/migrations/2026_12_25_kol_monthly_tasks_common.sql`
+  - Cập nhật `task_badges_template` (`id = 9, id_item = 1297`) thành `'Hoàn thành 30 nhiệm vụ KOL'` (`maxCount = 30`).
+  - Thiết kế lại `task_kol_template` (10 mốc song song 2 nhánh Thường `#1835` / VIP `#1825`) + tạo bảng `kol_monthly_boxes` (12 tháng).
+  - Chuẩn hóa `item_template.gender = 3` cho 13 hộp quà tháng (`196..208`), cập nhật mô tả vé `#1835` / `#1825` và thêm bán 2 vé vào Shop Santa (`tab_id = 26`).
+- **File migration (`nrobakhi_sv1`):** `ToolCaiGameV3/Source/WebBaKhi/database/migrations/2026_12_25_kol_monthly_tasks_sv1.sql`
+  - Thêm cột `player.kol_task_data LONGTEXT NULL` (có `json_valid`).
+- **Rollback:**
+  ```sql
+  -- Trên nrobakhi_sv1:
+  ALTER TABLE `player` DROP COLUMN IF EXISTS `kol_task_data`;
+  -- Trên nrobakhi_common:
+  DELETE FROM `item_shop` WHERE `tab_id` = 26 AND `temp_id` IN (1835, 1825);
+  DROP TABLE IF EXISTS `kol_monthly_boxes`;
+  UPDATE `task_badges_template` SET `name` = 'Fan cứng KOL', `maxCount` = 1 WHERE `id` = 9 AND `id_item` = 1297;
+  ```
+
 ### [2026-12-24] Tạo bảng `item_box_drop_template` (Quản lý Drop Hộp Quà `type = 18`)
 - **File migration:** `ToolCaiGameV3/Source/NroBaKhi/sql/migrations/create_item_box_drop_template.sql`
 - **Mục đích:** Tạo bảng `item_box_drop_template` (idempotent `CREATE TABLE IF NOT EXISTS`, InnoDB `utf8mb4_unicode_ci`, hỗ trợ nhóm `group_code`, 4 loại phần thưởng `reward_type`, hành tinh `gender`, `options_json` có `json_valid`, `is_broadcast`, 2 index `idx_box_active_group` và `idx_reward_item`).
