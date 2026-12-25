@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 25, 2026 lúc 12:55 PM
+-- Thời gian đã tạo: Th12 25, 2026 lúc 04:28 PM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -58,7 +58,7 @@ CREATE TABLE `account` (
 --
 
 INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`, `pin`, `pin_unlocked`, `pin_reset_token`) VALUES
-(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-25 08:31:13', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '::1', 1, 278100, -1, 6500000, 10000000, 'bfaa0675e709c7515a419cbc06dc258551463e04ec2de2b441619d29459ba841|1798792273', '351d4a68f1fcdf226ca5e66af72f2cca10028c27a1b3f5bdf77344bb0a7e5075', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
+(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-25 13:53:35', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '::1', 1, 278100, -1, 6500000, 10000000, '1db5154a2f41004d6f9df8953cfaea2f84378bd78fe28772e45c41577818ee51|1798811615', '02cef73aaca534f1bf000882400b07cb79f9f8f89a31f651fe7cba52f8c5c33b', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
 (2, 'doan', 'pbkdf2$100000$7d38b8386cdf188c$ab03f682b3de60180a05d5a3a230f4896781e697710d4be21809ea7c7e454308', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-21 04:49:56', 0, 0, '2026-12-08 15:58:27', '2026-12-08 15:58:40', '::1', 0, 0, -1, 0, 0, 'f3f802ca834b753f3a0106161c2150bdecf697949b80dfe8c4ea27bb006efff4|1798433396', '4fb6569637217c1dddb2f0ac329950b6adb3cac9bff4ea4933caedee0a82ade3', NULL, NULL, 0, NULL);
 
 -- --------------------------------------------------------
@@ -1680,79 +1680,26 @@ INSERT INTO `clan_flag` (`flag_bag_id`, `name`, `icon_id`, `cost_type`, `cost_ic
 
 DROP TABLE IF EXISTS `clan_task_template`;
 CREATE TABLE `clan_task_template` (
-  `id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `max_count_lv1` varchar(255) NOT NULL,
-  `max_count_lv2` varchar(255) NOT NULL,
-  `max_count_lv3` varchar(255) NOT NULL,
-  `max_count_lv4` varchar(255) NOT NULL,
-  `max_count_lv5` varchar(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `id` int(11) NOT NULL COMMENT 'ID nhiệm vụ Bang hội hằng ngày',
+  `objective_type` enum('PICK_GOLD','KILL_MOB','KILL_BOSS','KILL_PLAYER','DONATE_PEA') NOT NULL COMMENT 'Loại mục tiêu',
+  `name` varchar(255) NOT NULL COMMENT 'Mô tả nhiệm vụ với biến %1 là số lượng',
+  `max_count_lv1` varchar(255) NOT NULL COMMENT 'Khoảng mục tiêu Dễ (min-max)',
+  `max_count_lv2` varchar(255) NOT NULL COMMENT 'Khoảng mục tiêu Vừa (min-max)',
+  `max_count_lv3` varchar(255) NOT NULL COMMENT 'Khoảng mục tiêu Khó (min-max)',
+  `max_count_lv4` varchar(255) NOT NULL COMMENT 'Khoảng mục tiêu Siêu khó (min-max)',
+  `max_count_lv5` varchar(255) NOT NULL COMMENT 'Khoảng mục tiêu Địa ngục (min-max)',
+  `is_active` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1: Bật, 0: Tắt'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Bảng mẫu nhiệm vụ Bang hội hằng ngày chuẩn Bá Khí' ROW_FORMAT=DYNAMIC;
 
 --
 -- Đang đổ dữ liệu cho bảng `clan_task_template`
 --
 
-INSERT INTO `clan_task_template` (`id`, `name`, `max_count_lv1`, `max_count_lv2`, `max_count_lv3`, `max_count_lv4`, `max_count_lv5`) VALUES
-(0, 'Hạ %1 khủng long', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(1, 'Hạ %1 lợn lòi', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(2, 'Hạ %1 quỷ đất', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(3, 'Hạ %1 khủng long mẹ', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(4, 'Hạ %1 lợn lòi mẹ', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(5, 'Hạ %1 quỷ đất mẹ', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(6, 'Hạ %1 thằn lằn bay', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(7, 'Hạ %1 phi long', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(8, 'Hạ %1 quỷ bay', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(9, 'Hạ %1 thằn lằn mẹ', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(10, 'Hạ %1 phi long mẹ', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(11, 'Hạ %1 quỷ bay mẹ', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(12, 'Hạ %1 heo rừng', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(13, 'Hạ %1 heo da xanh', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(14, 'Hạ %1 heo xayda', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(15, 'Hạ %1 ốc mượn hồn', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(16, 'Hạ %1 ốc sên', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(17, 'Hạ %1 heo xayda mẹ', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(18, 'Hạ %1 không tặc', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(19, 'Hạ %1 quỷ đầu to', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(20, 'Hạ %1 quỷ địa ngục', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(21, 'Hạ %1 heo rừng mẹ', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(22, 'Hạ %1 heo xanh mẹ', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(23, 'Hạ %1 alien', '1-20', '20-100', '100-500', '500-2000', '2000-5000'),
-(24, 'Hạ %1 tambourine', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(25, 'Hạ %1 drum', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(26, 'Hạ %1 akkuman', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(27, 'Hạ %1 nappa', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(28, 'Hạ %1 soldier', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(29, 'Hạ %1 appule', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(30, 'Hạ %1 raspberry', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(31, 'Hạ %1 thằn lằn xanh', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(32, 'Hạ %1 quỷ đầu nhọn', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(33, 'Hạ %1 quỷ đầu vàng', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(34, 'Hạ %1 quỷ da tím', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(35, 'Hạ %1 quỷ già', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(36, 'Hạ %1 cá sấu', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(37, 'Hạ %1 dơi da xanh', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(38, 'Hạ %1 quỷ chim', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(39, 'Hạ %1 lính đầu trọc', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(40, 'Hạ %1 lính tai dài', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(41, 'Hạ %1 lính vũ trụ', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(42, 'Hạ %1 khỉ lông đen', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(43, 'Hạ %1 khỉ giáp sắt', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(44, 'Hạ %1 khỉ lông đỏ', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(45, 'Hạ %1 khỉ lông vàng', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(46, 'Hạ %1 xên con cấp 1', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(47, 'Hạ %1 xên con cấp 2', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(48, 'Hạ %1 xên con cấp 3', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(49, 'Hạ %1 xên con cấp 4', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(50, 'Hạ %1 xên con cấp 5', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(51, 'Hạ %1 xên con cấp 6', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(52, 'Hạ %1 xên con cấp 7', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(53, 'Hạ %1 xên con cấp 8', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(54, 'Hạ %1 tai tím', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(55, 'Hạ %1 abo', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(56, 'Hạ %1 kado', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(57, 'Hạ %1 da xanh', '1-5', '5-20', '20-100', '100-500', '500-1000'),
-(58, 'Nhặt %1 vàng', '1000-3000', '3000-20000', '20000-100000', '100000-10000000', '10000000-100000000');
+INSERT INTO `clan_task_template` (`id`, `objective_type`, `name`, `max_count_lv1`, `max_count_lv2`, `max_count_lv3`, `max_count_lv4`, `max_count_lv5`, `is_active`) VALUES
+(0, 'PICK_GOLD', 'Nhặt %1 vàng', '50000-200000', '200000-1000000', '1000000-5000000', '5000000-20000000', '20000000-50000000', 1),
+(1, 'KILL_MOB', 'Tiêu diệt %1 quái', '50-150', '150-500', '500-1500', '1500-3500', '3500-7000', 1),
+(2, 'KILL_BOSS', 'Tiêu diệt %1 boss', '1-2', '2-4', '4-7', '7-12', '12-20', 1),
+(3, 'DONATE_PEA', 'Cho đậu thần bang hội %1 lần', '1-2', '2-4', '4-6', '6-10', '10-15', 1);
 
 -- --------------------------------------------------------
 
@@ -1961,6 +1908,58 @@ CREATE TABLE `comments` (
   `image` varchar(255) DEFAULT NULL COMMENT 'Ảnh đính kèm trong bình luận',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `daily_task_reward`
+--
+
+DROP TABLE IF EXISTS `daily_task_reward`;
+CREATE TABLE `daily_task_reward` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `task_kind` enum('SIDE','CLAN') NOT NULL COMMENT 'SIDE: Bò Mộng hằng ngày | CLAN: Bang hội',
+  `difficulty_level` tinyint(3) UNSIGNED NOT NULL COMMENT '1: Dễ, 2: Vừa, 3: Khó, 4: Siêu khó, 5: Địa ngục',
+  `reward_type` enum('GOLD','GEM','RUBY','CAPSULE_BANG','ITEM') NOT NULL COMMENT 'Loại phần thưởng',
+  `item_id` int(11) DEFAULT NULL COMMENT 'ID vật phẩm trong item_template (chỉ điền khi reward_type = ITEM)',
+  `min_amount` bigint(20) UNSIGNED NOT NULL DEFAULT 1 COMMENT 'Số lượng tối thiểu',
+  `max_amount` bigint(20) UNSIGNED NOT NULL DEFAULT 1 COMMENT 'Số lượng tối đa (random từ min đến max)',
+  `rate` decimal(5,2) UNSIGNED NOT NULL DEFAULT 100.00 COMMENT 'Tỉ lệ nhận (%) - 100.00 là chắc chắn nhận'
+) ;
+
+--
+-- Đang đổ dữ liệu cho bảng `daily_task_reward`
+--
+
+INSERT INTO `daily_task_reward` (`id`, `task_kind`, `difficulty_level`, `reward_type`, `item_id`, `min_amount`, `max_amount`, `rate`) VALUES
+(1, 'SIDE', 1, 'GOLD', NULL, 500000, 1000000, 100.00),
+(2, 'SIDE', 1, 'GEM', NULL, 5, 10, 100.00),
+(3, 'SIDE', 2, 'GOLD', NULL, 1000000, 2500000, 100.00),
+(4, 'SIDE', 2, 'GEM', NULL, 10, 20, 100.00),
+(5, 'SIDE', 3, 'GOLD', NULL, 3000000, 6000000, 100.00),
+(6, 'SIDE', 3, 'GEM', NULL, 20, 40, 100.00),
+(7, 'SIDE', 3, 'RUBY', NULL, 5, 10, 100.00),
+(8, 'SIDE', 4, 'GOLD', NULL, 8000000, 15000000, 100.00),
+(9, 'SIDE', 4, 'GEM', NULL, 50, 80, 100.00),
+(10, 'SIDE', 4, 'RUBY', NULL, 15, 25, 100.00),
+(11, 'SIDE', 5, 'GOLD', NULL, 20000000, 40000000, 100.00),
+(12, 'SIDE', 5, 'GEM', NULL, 100, 150, 100.00),
+(13, 'SIDE', 5, 'RUBY', NULL, 30, 50, 100.00),
+(14, 'CLAN', 1, 'CAPSULE_BANG', NULL, 5, 10, 100.00),
+(15, 'CLAN', 1, 'GOLD', NULL, 500000, 1000000, 100.00),
+(16, 'CLAN', 2, 'CAPSULE_BANG', NULL, 10, 20, 100.00),
+(17, 'CLAN', 2, 'GOLD', NULL, 1500000, 3000000, 100.00),
+(18, 'CLAN', 3, 'CAPSULE_BANG', NULL, 25, 40, 100.00),
+(19, 'CLAN', 3, 'GOLD', NULL, 3500000, 7000000, 100.00),
+(20, 'CLAN', 3, 'GEM', NULL, 15, 30, 100.00),
+(21, 'CLAN', 4, 'CAPSULE_BANG', NULL, 50, 80, 100.00),
+(22, 'CLAN', 4, 'GOLD', NULL, 8000000, 15000000, 100.00),
+(23, 'CLAN', 4, 'GEM', NULL, 35, 60, 100.00),
+(24, 'CLAN', 4, 'RUBY', NULL, 10, 20, 100.00),
+(25, 'CLAN', 5, 'CAPSULE_BANG', NULL, 100, 150, 100.00),
+(26, 'CLAN', 5, 'GOLD', NULL, 20000000, 35000000, 100.00),
+(27, 'CLAN', 5, 'GEM', NULL, 80, 120, 100.00),
+(28, 'CLAN', 5, 'RUBY', NULL, 25, 40, 100.00);
 
 -- --------------------------------------------------------
 
@@ -12811,23 +12810,25 @@ INSERT INTO `shop` (`id`, `npc_id`, `tag_name`, `type_shop`, `is_active`) VALUES
 DROP TABLE IF EXISTS `side_task_template`;
 CREATE TABLE `side_task_template` (
   `id` int(11) NOT NULL COMMENT 'ID nhiệm vụ phụ hàng ngày Bò Mộng',
+  `objective_type` enum('PICK_GOLD','KILL_MOB','KILL_BOSS','KILL_PLAYER','DONATE_PEA') NOT NULL,
   `name` varchar(255) NOT NULL COMMENT 'Tên/Mô tả nhiệm vụ phụ với biến %1 là số lượng',
   `max_count_lv1` varchar(255) NOT NULL COMMENT 'Khoảng mục tiêu độ khó Dễ (lv1: min-max)',
   `max_count_lv2` varchar(255) NOT NULL COMMENT 'Khoảng mục tiêu độ khó Vừa (lv2: min-max)',
   `max_count_lv3` varchar(255) NOT NULL COMMENT 'Khoảng mục tiêu độ khó Khó (lv3: min-max)',
   `max_count_lv4` varchar(255) NOT NULL COMMENT 'Khoảng mục tiêu độ khó Siêu khó (lv4: min-max)',
-  `max_count_lv5` varchar(255) NOT NULL COMMENT 'Khoảng mục tiêu độ khó Địa ngục (lv5: min-max)'
+  `max_count_lv5` varchar(255) NOT NULL COMMENT 'Khoảng mục tiêu độ khó Địa ngục (lv5: min-max)',
+  `is_active` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Bảng mẫu nhiệm vụ phụ hàng ngày Bò Mộng chuẩn Ba Khi' ROW_FORMAT=DYNAMIC;
 
 --
 -- Đang đổ dữ liệu cho bảng `side_task_template`
 --
 
-INSERT INTO `side_task_template` (`id`, `name`, `max_count_lv1`, `max_count_lv2`, `max_count_lv3`, `max_count_lv4`, `max_count_lv5`) VALUES
-(0, 'Nhặt %1 vàng', '50000-200000', '200000-1000000', '1000000-5000000', '5000000-20000000', '20000000-50000000'),
-(1, 'Tiêu diệt %1 quái', '50-150', '150-500', '500-1500', '1500-3500', '3500-7000'),
-(2, 'Tiêu diệt %1 boss', '1-2', '2-4', '4-7', '7-12', '12-20'),
-(3, 'Tiêu diệt %1 người chơi', '1-3', '3-6', '6-10', '10-18', '18-30');
+INSERT INTO `side_task_template` (`id`, `objective_type`, `name`, `max_count_lv1`, `max_count_lv2`, `max_count_lv3`, `max_count_lv4`, `max_count_lv5`, `is_active`) VALUES
+(0, 'PICK_GOLD', 'Nhặt %1 vàng', '50000-200000', '200000-1000000', '1000000-5000000', '5000000-20000000', '20000000-50000000', 1),
+(1, 'KILL_MOB', 'Tiêu diệt %1 quái', '50-150', '150-500', '500-1500', '1500-3500', '3500-7000', 1),
+(2, 'KILL_BOSS', 'Tiêu diệt %1 boss', '1-2', '2-4', '4-7', '7-12', '12-20', 1),
+(3, 'KILL_PLAYER', 'Tiêu diệt %1 người chơi', '1-3', '3-6', '6-10', '10-18', '18-30', 1);
 
 -- --------------------------------------------------------
 
@@ -13038,7 +13039,7 @@ CREATE TABLE `task_kol_template` (
   `id` int(11) NOT NULL COMMENT 'Mã mốc nhiệm vụ KOL (1..10)',
   `sort_order` tinyint(3) UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Thứ tự hiển thị',
   `info` varchar(255) NOT NULL COMMENT 'Mô tả mục tiêu nhiệm vụ',
-  `objective_type` enum('COMPLETE_TASK','KILL_MOB','CLEAR_DUNGEON','KILL_BOSS','PVP_WIN') NOT NULL COMMENT 'Loại sự kiện theo dõi song song',
+  `objective_type` enum('COMPLETE_TASK','KILL_MOB','CLEAR_DUNGEON','KILL_BOSS','PVP_WIN') NOT NULL COMMENT 'Loại sự kiện theo dõi tuần tự từng mốc',
   `params_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (`params_json` is null or json_valid(`params_json`)),
   `max_count` int(11) NOT NULL DEFAULT 1 COMMENT 'Mục tiêu hoàn thành',
   `normal_rewards_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`normal_rewards_json`)),
@@ -13052,13 +13053,13 @@ CREATE TABLE `task_kol_template` (
 
 INSERT INTO `task_kol_template` (`id`, `sort_order`, `info`, `objective_type`, `params_json`, `max_count`, `normal_rewards_json`, `vip_rewards_json`, `is_active`) VALUES
 (1, 1, 'Hoàn thành 30 nhiệm vụ hằng ngày (Khó trở lên)', 'COMPLETE_TASK', '{\"task_kind\":\"SIDE\",\"min_level\":3}', 30, '[{\"item_id\":385,\"qty\":5}]', '[{\"item_id\":385,\"qty\":20}]', 1),
-(2, 2, 'Hạ 15.000 quái', 'KILL_MOB', '{}', 15000, '[{\"item_id\":1154,\"qty\":5}]', '[{\"item_id\":1154,\"qty\":20}]', 1),
+(2, 2, 'Hạ 50.000 quái', 'KILL_MOB', '{}', 50000, '[{\"item_id\":1154,\"qty\":5}]', '[{\"item_id\":1154,\"qty\":20}]', 1),
 (3, 3, 'Hoàn thành phó bản Doanh Trại Độc Nhãn 3 lần', 'CLEAR_DUNGEON', '{\"dungeon\":\"DOANH_TRAI\",\"require_win\":true}', 3, '[{\"item_id\":1833,\"qty\":5}]', '[{\"item_id\":1833,\"qty\":20}]', 1),
 (4, 4, 'Hoàn thành 30 nhiệm vụ Bang hội', 'COMPLETE_TASK', '{\"task_kind\":\"CLAN\"}', 30, '[{\"item_id\":1839,\"qty\":5}]', '[{\"item_id\":1839,\"qty\":20}]', 1),
 (5, 5, 'Hoàn thành phó bản Con đường rắn độc 9 lần (cấp >= 50)', 'CLEAR_DUNGEON', '{\"dungeon\":\"CON_DUONG_RAN_DOC\",\"min_level\":50,\"require_win\":true}', 9, '[{\"item_id\":1841,\"qty\":5}]', '[{\"item_id\":1841,\"qty\":20}]', 1),
-(6, 6, 'Hạ Boss Thế Giới 5 lần', 'KILL_BOSS', '{\"boss_group\":\"WORLD\"}', 5, '[{\"item_id\":1834,\"qty\":5}]', '[{\"item_id\":1834,\"qty\":20}]', 1),
+(6, 6, 'Hạ Boss Thế Giới 15 lần', 'KILL_BOSS', '{\"boss_group\":\"WORLD\"}', 15, '[{\"item_id\":1834,\"qty\":5}]', '[{\"item_id\":1834,\"qty\":20}]', 1),
 (7, 7, 'Hoàn thành phó bản Khí Gas Hủy Diệt 9 lần (cấp >= 50)', 'CLEAR_DUNGEON', '{\"dungeon\":\"KHI_GAS\",\"min_level\":50,\"require_win\":true}', 9, '[{\"item_id\":1821,\"qty\":5}]', '[{\"item_id\":1821,\"qty\":20}]', 1),
-(8, 8, 'Thắng 30 trận Đại Hội Võ Thuật', 'PVP_WIN', '{\"mode\":\"DHVT\"}', 30, '[{\"item_id\":1822,\"qty\":5}]', '[{\"item_id\":1822,\"qty\":20}]', 1),
+(8, 8, 'Thắng 20 trận Đại Hội Võ Thuật', 'PVP_WIN', '{\"mode\":\"DHVT\"}', 20, '[{\"item_id\":1822,\"qty\":5}]', '[{\"item_id\":1822,\"qty\":20}]', 1),
 (9, 9, 'Hoàn thành phó bản Bản đồ kho báu 9 lần (cấp >= 50)', 'CLEAR_DUNGEON', '{\"dungeon\":\"BDKB\",\"min_level\":50,\"require_win\":true}', 9, '[{\"item_id\":1823,\"qty\":5}]', '[{\"item_id\":1823,\"qty\":20}]', 1),
 (10, 10, 'Hoàn thành 30 nhiệm vụ hằng ngày (Siêu Khó trở lên)', 'COMPLETE_TASK', '{\"task_kind\":\"SIDE\",\"min_level\":4}', 30, '[{\"token\":\"MONTHLY_BOX_NORMAL\",\"qty\":5},{\"item_id\":1836,\"qty\":1}]', '[{\"token\":\"MONTHLY_BOX_VIP\",\"qty\":5},{\"item_id\":722,\"qty\":1}]', 1);
 
@@ -13722,6 +13723,13 @@ ALTER TABLE `comments`
   ADD KEY `parent_id` (`parent_id`) USING BTREE;
 
 --
+-- Chỉ mục cho bảng `daily_task_reward`
+--
+ALTER TABLE `daily_task_reward`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_daily_task_reward_lookup` (`task_kind`,`difficulty_level`);
+
+--
 -- Chỉ mục cho bảng `event`
 --
 ALTER TABLE `event`
@@ -14079,6 +14087,12 @@ ALTER TABLE `combine_recipe_tiers`
 --
 ALTER TABLE `comments`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT cho bảng `daily_task_reward`
+--
+ALTER TABLE `daily_task_reward`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT cho bảng `event`

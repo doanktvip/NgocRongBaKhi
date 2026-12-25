@@ -6,6 +6,17 @@
 
 ## Bản vá đang chờ gộp
 
+### [2026-12-25] Chuẩn hóa `side_task_template`, `clan_task_template` và tạo bảng `daily_task_reward` (`nrobakhi_common`)
+- **File migration:** `ToolCaiGameV3/Source/NroBaKhi/sql/migrations/03_daily_and_clan_tasks_rewards.sql`
+  - Làm lại `clan_task_template` (4 dòng chuẩn `id = 0..3`: `PICK_GOLD`, `KILL_MOB`, `KILL_BOSS`, `DONATE_PEA`, có `objective_type` và `is_active`).
+  - Bổ sung cột `objective_type` và `is_active` cho `side_task_template` (idempotent `ADD COLUMN IF NOT EXISTS`) và gán mapping chuẩn cho 4 dòng `0..3`.
+  - Tạo mới và seed bảng `daily_task_reward` (`SIDE` và `CLAN`, độ khó `1..5`, hỗ trợ `GOLD`, `GEM`, `RUBY`, `CAPSULE_BANG`, `ITEM`, kèm `CHECK` ràng buộc `min_amount`/`max_amount`, `rate` và `item_id`).
+- **Rollback:**
+  ```sql
+  DROP TABLE IF EXISTS `daily_task_reward`;
+  ALTER TABLE `side_task_template` DROP COLUMN IF EXISTS `is_active`, DROP COLUMN IF EXISTS `objective_type`;
+  ```
+
 ### [2026-12-25] Bộ SQL dọn sạch 7 lỗi toàn vẹn CSDL (`nrobakhi_common` & `nrobakhi_sv1`) trước khi đóng băng Schema
 - **File migration 1 (`nrobakhi_common`):** `ToolCaiGameV3/Source/NroBaKhi/sql/migrations/01_cleanup_nrobakhi_common.sql`
   - Xóa 50 dòng `item_shop` mồ côi (`9` `temp_id` + `41` `tab_id`) & dòng `item_template_option` mồ côi (`#2430`); remap `option_id 204 → 28` trên 9 dòng `boss_drop_template`; xóa sạch 16 option legacy ngoài `0..112` khỏi `item_template_option` & 139 dòng `item_shop.options_json`.

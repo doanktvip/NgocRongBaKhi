@@ -19,6 +19,7 @@ use App\Controllers\Admin\AdminSyncController;
 use App\Controllers\Admin\AdminTopupPackageController;
 use App\Controllers\Admin\AdminBossController;
 use App\Controllers\Admin\AdminBoxDropController;
+use App\Controllers\Admin\AdminDailyTaskController;
 use App\Controllers\Admin\AdminKolTaskController;
 use App\Controllers\Admin\AdminTaskController;
 use App\Controllers\Admin\AdminTransferController;
@@ -164,6 +165,17 @@ Router::group(['prefix' => '/admin', 'middleware' => AdminMiddleware::class], fu
     Router::post('/kol-tasks/{id}/update', [AdminKolTaskController::class, 'update'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/kol-tasks/{id}/toggle', [AdminKolTaskController::class, 'toggle'], [RateLimitMiddleware::adminWrite()]);
     Router::post('/kol-tasks/{id}/delete', [AdminKolTaskController::class, 'delete'], [RateLimitMiddleware::adminWrite()]);
+
+    // Quản lý Nhiệm vụ Hằng ngày (Bò Mộng), Nhiệm vụ Bang hội và Phần thưởng
+    Router::get('/daily-tasks', [AdminDailyTaskController::class, 'index']);
+    Router::get('/daily-tasks/items/search', [AdminDailyTaskController::class, 'searchItems']);
+    Router::post('/daily-tasks/templates/{kind}', [AdminDailyTaskController::class, 'storeTemplate'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/daily-tasks/templates/{kind}/{id}/update', [AdminDailyTaskController::class, 'updateTemplate'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/daily-tasks/templates/{kind}/{id}/toggle', [AdminDailyTaskController::class, 'toggleTemplate'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/daily-tasks/templates/{kind}/{id}/delete', [AdminDailyTaskController::class, 'deleteTemplate'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/daily-tasks/rewards', [AdminDailyTaskController::class, 'storeReward'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/daily-tasks/rewards/{id}/update', [AdminDailyTaskController::class, 'updateReward'], [RateLimitMiddleware::adminWrite()]);
+    Router::post('/daily-tasks/rewards/{id}/delete', [AdminDailyTaskController::class, 'deleteReward'], [RateLimitMiddleware::adminWrite()]);
 
     Router::get('/content', [AdminContentController::class, 'index']);
     Router::post('/events', [AdminContentController::class, 'storeEvent'], [RateLimitMiddleware::adminWrite()]);

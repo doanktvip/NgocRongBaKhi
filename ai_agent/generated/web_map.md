@@ -1,19 +1,19 @@
 # web_map.md — Bản Đồ Tự Động `WebBaKhi` (Auto-Generated)
 
-> **Cập nhật tự động:** `2026-12-25 15:52:00` | **File PHP trong `app/`:** `130` | **Unit Tests:** `17` | **File JS:** `33`
+> **Cập nhật tự động:** `2026-12-25 22:11:07` | **File PHP trong `app/`:** `133` | **Unit Tests:** `18` | **File JS:** `34`
 > Không sửa tay file này. Chạy `ai_agent/scripts/refresh_context.bat` để cập nhật lại.
 
 ## 1. Các Tầng Lớp Trong `app/`
 - **`app/Contracts` (2):** `CacheInterface`, `MiddlewareInterface`
 - **`app/Controllers` (13):** `AccountController`, `AuthController`, `DownloadController`, `ForumController`, `GiftcodeController`, `GuideController`, `HomeController`, `PasswordResetController`, `PinController`, `RankingController`, `SepayWebhookController`, `SitemapController`, `TopupController`
-- **`app/Controllers/Admin` (23):** `AdminAccountController`, `AdminAuditController`, `AdminBossController`, `AdminBoxDropController`, `AdminContentController`, `AdminDashboardController`, `AdminGiftcodeController`, `AdminGuideController`, `AdminKolTaskController`, `AdminMapController`, `AdminNpcController`, `AdminRecipeController`, `AdminServerController`, `AdminSettingsController`, `AdminShopController`, `AdminSyncController`, `AdminTaskController`, `AdminTopupPackageController`, `AdminTransferController`, `FlagBagController`, `ItemCrudController`, `ItemMediaController`, `ItemOptionController`
+- **`app/Controllers/Admin` (24):** `AdminAccountController`, `AdminAuditController`, `AdminBossController`, `AdminBoxDropController`, `AdminContentController`, `AdminDailyTaskController`, `AdminDashboardController`, `AdminGiftcodeController`, `AdminGuideController`, `AdminKolTaskController`, `AdminMapController`, `AdminNpcController`, `AdminRecipeController`, `AdminServerController`, `AdminSettingsController`, `AdminShopController`, `AdminSyncController`, `AdminTaskController`, `AdminTopupPackageController`, `AdminTransferController`, `FlagBagController`, `ItemCrudController`, `ItemMediaController`, `ItemOptionController`
 - **`app/Core` (18):** `Config`, `Controller`, `Csrf`, `Database`, `ErrorHandler`, `FileCache`, `Flash`, `Logger`, `Paginator`, `RateLimiter`, `Request`, `Response`, `Router`, `Session`, `Settings`, `Validator`, `View`, `helpers`
 - **`app/Http/Requests` (4):** `CreatePostRequest`, `LoginRequest`, `RegisterRequest`, `StoreItemRequest`
 - **`app/Middlewares` (6):** `AdminMiddleware`, `AuthMiddleware`, `CsrfMiddleware`, `GuestMiddleware`, `MaintenanceMiddleware`, `RateLimitMiddleware`
 - **`app/Repositories` (10):** `AccountRepository`, `ContentRepository`, `GiftcodeRepository`, `GuideRepository`, `PlayerRepository`, `PostRepository`, `RankingRepository`, `RankingTaskMapRepository`, `ServerRepository`, `TopupRepository`
-- **`app/Repositories/Admin` (23):** `AdminAccountDetailRepository`, `AdminAccountRepository`, `AdminAuditRepository`, `AdminBossDropRepository`, `AdminBossRepository`, `AdminBoxDropRepository`, `AdminContentRepository`, `AdminGiftcodeRepository`, `AdminGuideRepository`, `AdminItemOptionRepository`, `AdminItemRepository`, `AdminKolTaskRepository`, `AdminMapDropRepository`, `AdminMapRepository`, `AdminNpcRepository`, `AdminRecipeRepository`, `AdminServerRepository`, `AdminSettingsRepository`, `AdminShopRepository`, `AdminStatsRepository`, `AdminTaskRepository`, `AdminTopupPackageRepository`, `AdminTransferRepository`
+- **`app/Repositories/Admin` (24):** `AdminAccountDetailRepository`, `AdminAccountRepository`, `AdminAuditRepository`, `AdminBossDropRepository`, `AdminBossRepository`, `AdminBoxDropRepository`, `AdminContentRepository`, `AdminDailyTaskRepository`, `AdminGiftcodeRepository`, `AdminGuideRepository`, `AdminItemOptionRepository`, `AdminItemRepository`, `AdminKolTaskRepository`, `AdminMapDropRepository`, `AdminMapRepository`, `AdminNpcRepository`, `AdminRecipeRepository`, `AdminServerRepository`, `AdminSettingsRepository`, `AdminShopRepository`, `AdminStatsRepository`, `AdminTaskRepository`, `AdminTopupPackageRepository`, `AdminTransferRepository`
 - **`app/Services` (16):** `AuthService`, `CaptchaService`, `ContentFilter`, `ForumImageService`, `GameDataPath`, `GameIconService`, `GameServerBridge`, `GuideService`, `HtmlSanitizer`, `InlineIconSheet`, `MailService`, `PinService`, `PlayerJsonParser`, `ResetTokenService`, `ServerHealthService`, `TopupService`
-- **`app/Services/Admin` (7):** `AdminAuditService`, `BossInputParser`, `BoxDropInputParser`, `GameSyncQueue`, `KolTaskInputParser`, `MapInputParser`, `MapTileService`
+- **`app/Services/Admin` (8):** `AdminAuditService`, `BossInputParser`, `BoxDropInputParser`, `DailyTaskInputParser`, `GameSyncQueue`, `KolTaskInputParser`, `MapInputParser`, `MapTileService`
 - **`app/Services/Guide/Hydrators` (8):** `BossRefHydrator`, `GuideHydrationContext`, `MapDropRefHydrator`, `MaterialsHydrator`, `RecipeRefHydrator`, `SectionHydratorInterface`, `ShopRefHydrator`, `TableHydrator`
 
 ## 2. Thứ Tự Module Đồng Bộ (`GameSyncQueue::MODULES` — 11 modules)
@@ -31,10 +31,10 @@
 | `npcs` | NPC và Vị trí NPC | `/api/admin/reload/npcs` |
 | `mob_drops` | Rớt đồ quái và Map | `/api/admin/reload/mob-drops` |
 
-## 3. Unit Test Suites (`tests/Unit/` — 17 suites)
-- `AuthServiceTest`, `BoxDropInputParserTest`, `ContentFilterTest`, `FileCacheTest`, `GameServerBridgeTest`, `GameSyncQueueTest`, `GuideServiceTest`, `HtmlSanitizerTest`, `InlineIconSheetTest`, `KolTaskInputParserTest`, `PaginatorTest`, `PinServiceTest`, `RateLimiterTest`, `SecurityFixesTest`, `SepayWebhookTest`, `TopupServiceTest`, `ValidatorTest`
+## 3. Unit Test Suites (`tests/Unit/` — 18 suites)
+- `AuthServiceTest`, `BoxDropInputParserTest`, `ContentFilterTest`, `DailyTaskInputParserTest`, `FileCacheTest`, `GameServerBridgeTest`, `GameSyncQueueTest`, `GuideServiceTest`, `HtmlSanitizerTest`, `InlineIconSheetTest`, `KolTaskInputParserTest`, `PaginatorTest`, `PinServiceTest`, `RateLimiterTest`, `SecurityFixesTest`, `SepayWebhookTest`, `TopupServiceTest`, `ValidatorTest`
 
-## 4. Danh Sách Route (`routes/web.php` — 218 routes)
+## 4. Danh Sách Route (`routes/web.php` — 227 routes)
 | Method | Path (trong group tương ứng) | Controller::Action |
 | :--- | :--- | :--- |
 | `GET` | `/` | `HomeController::index` |
@@ -124,6 +124,15 @@
 | `POST` | `/kol-tasks/{id}/update` | `AdminKolTaskController::update` |
 | `POST` | `/kol-tasks/{id}/toggle` | `AdminKolTaskController::toggle` |
 | `POST` | `/kol-tasks/{id}/delete` | `AdminKolTaskController::delete` |
+| `GET` | `/daily-tasks` | `AdminDailyTaskController::index` |
+| `GET` | `/daily-tasks/items/search` | `AdminDailyTaskController::searchItems` |
+| `POST` | `/daily-tasks/templates/{kind}` | `AdminDailyTaskController::storeTemplate` |
+| `POST` | `/daily-tasks/templates/{kind}/{id}/update` | `AdminDailyTaskController::updateTemplate` |
+| `POST` | `/daily-tasks/templates/{kind}/{id}/toggle` | `AdminDailyTaskController::toggleTemplate` |
+| `POST` | `/daily-tasks/templates/{kind}/{id}/delete` | `AdminDailyTaskController::deleteTemplate` |
+| `POST` | `/daily-tasks/rewards` | `AdminDailyTaskController::storeReward` |
+| `POST` | `/daily-tasks/rewards/{id}/update` | `AdminDailyTaskController::updateReward` |
+| `POST` | `/daily-tasks/rewards/{id}/delete` | `AdminDailyTaskController::deleteReward` |
 | `GET` | `/content` | `AdminContentController::index` |
 | `POST` | `/events` | `AdminContentController::storeEvent` |
 | `POST` | `/events/{id}/toggle` | `AdminContentController::toggleEvent` |

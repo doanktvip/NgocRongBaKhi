@@ -1,14 +1,15 @@
 package nro.consts.enums;
 
 /**
- * Loại phần thưởng — khớp 1-1 với cột `item_box_drop_template.reward_type` (0..3).
+ * Loại phần thưởng — khớp 1-1 với `item_box_drop_template.reward_type` (0..3) và `daily_task_reward.reward_type`.
  */
 public enum RewardType {
 
     ITEM((byte) 0),
     GOLD((byte) 1),
     GEM((byte) 2),
-    RUBY((byte) 3);
+    RUBY((byte) 3),
+    CAPSULE_BANG((byte) 4);
 
     public final byte id;
 
@@ -23,5 +24,16 @@ public enum RewardType {
             }
         }
         return ITEM;
+    }
+
+    public static RewardType fromCode(String code) {
+        if (code == null || code.isBlank()) {
+            return ITEM;
+        }
+        try {
+            return RewardType.valueOf(code.trim().toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            return ITEM;
+        }
     }
 }
