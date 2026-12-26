@@ -157,6 +157,12 @@ class RecipeRefHydrator implements SectionHydratorInterface
                             }
                         }
                     }
+                    if ((string) ($extra['rate_scaling'] ?? '') === 'proportional_to_option') {
+                        $reqOptId = isset($extra['required_option_id']) && is_numeric($extra['required_option_id'])
+                            ? (int) $extra['required_option_id']
+                            : 92;
+                        $ctx->addOptionId($reqOptId);
+                    }
                 }
 
                 $tr['materials']    = $mats;
@@ -288,9 +294,31 @@ class RecipeRefHydrator implements SectionHydratorInterface
             }
             $tier['sub_option_pool']  = $this->hydrateOptionPool($tier['extra']['sub_option_pool'] ?? null, $ctx);
             $tier['main_option_pool'] = $this->hydrateOptionPool($tier['extra']['main_option_pool'] ?? null, $ctx);
+            if ((string) ($tier['extra']['rate_scaling'] ?? '') === 'proportional_to_option') {
+                $reqOptId = isset($tier['extra']['required_option_id']) && is_numeric($tier['extra']['required_option_id'])
+                    ? (int) $tier['extra']['required_option_id']
+                    : 92;
+                $reqOptMin = max(1, (int) ($tier['extra']['required_option_min'] ?? 1));
+                $optMax = max(
+                    $reqOptMin,
+                    (int) ($tier['extra']['option_92_max'] ?? $tier['extra']['required_option_max'] ?? 9999)
+                );
+                $baseRate = (float) ($tier['success_rate'] ?? 10.0);
+                $tier['proportional_rate'] = [
+                    'option_id'    => $reqOptId,
+                    'option_name'  => $ctx->optionsMap[$reqOptId] ?? ('Option #' . $reqOptId),
+                    'option_min'   => $reqOptMin,
+                    'option_max'   => $optMax,
+                    'base_rate'    => $baseRate,
+                    'max_rate_pct' => self::computeProportionalMaxRate($baseRate, $reqOptMin, $optMax),
+                ];
+            } else {
+                $tier['proportional_rate'] = null;
+            }
         } else {
-            $tier['sub_option_pool']  = [];
-            $tier['main_option_pool'] = [];
+            $tier['sub_option_pool']   = [];
+            $tier['main_option_pool']  = [];
+            $tier['proportional_rate'] = null;
         }
 
         foreach ($tier['materials'] as &$mat) {
@@ -375,6 +403,19 @@ class RecipeRefHydrator implements SectionHydratorInterface
         unset($res);
 
         return $tier;
+    }
+
+    /**
+     * Tính tỉ lệ tối đa (%) cho cơ chế tăng tỉ lệ tuyến tính theo option:
+     * min(100, (optMax / optMin) * baseRate), làm tròn 2 chữ số thập phân.
+     */
+    public static function computeProportionalMaxRate(float $baseRate, int $optMin, int $optMax): float
+    {
+        if ($baseRate <= 0.0 || $optMin <= 0 || $optMax <= 0) {
+            return 0.0;
+        }
+
+        return round(min(100.0, ($optMax / $optMin) * $baseRate), 2);
     }
 
     /**

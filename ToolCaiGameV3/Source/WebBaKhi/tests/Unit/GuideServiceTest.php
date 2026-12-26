@@ -6,6 +6,7 @@ namespace Tests\Unit;
 
 use App\Services\Guide\Hydrators\GuideHydrationContext;
 use App\Services\Guide\Hydrators\MaterialsHydrator;
+use App\Services\Guide\Hydrators\RecipeRefHydrator;
 use App\Services\Guide\Hydrators\TableHydrator;
 use App\Services\GuideService;
 use PHPUnit\Framework\TestCase;
@@ -301,5 +302,15 @@ final class GuideServiceTest extends TestCase
         ]);
 
         $this->assertSame([223, 222, 543, 1338, 1339, 1412, 1335, 1342, 1831, 987, 1337], $ids);
+    }
+
+    public function testComputeProportionalMaxRateForGiapTapLuyenTiers(): void
+    {
+        $this->assertSame(99.99, RecipeRefHydrator::computeProportionalMaxRate(10.0, 1000, 9999));
+        $this->assertSame(50.0, RecipeRefHydrator::computeProportionalMaxRate(10.0, 2000, 9999));
+        $this->assertSame(33.33, RecipeRefHydrator::computeProportionalMaxRate(10.0, 3000, 9999));
+        $this->assertSame(25.0, RecipeRefHydrator::computeProportionalMaxRate(10.0, 4000, 9999));
+        $this->assertSame(100.0, RecipeRefHydrator::computeProportionalMaxRate(10.0, 1000, 15000));
+        $this->assertSame(0.0, RecipeRefHydrator::computeProportionalMaxRate(10.0, 0, 9999));
     }
 }

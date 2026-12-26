@@ -1,11 +1,11 @@
 package nro.consts.enums;
 
 /**
- * Loại vật phẩm — khớp 1-1 với cột `item_template.type` (0..30 và 99) trong `nrobakhi_common`.
+ * Loại vật phẩm — khớp 1-1 với cột `item_template.type` (0..31 và 99) trong `nrobakhi_common`.
  */
 public enum ItemType {
 
-    // [A. Trang bị mặc trên người: 0..15]
+    // [A. Trang bị mặc trên người: 0..15 và 31]
     AO((byte) 0),
     QUAN((byte) 1),
     GANG((byte) 2),
@@ -22,6 +22,7 @@ public enum ItemType {
     DANH_HIEU((byte) 13),
     NGOC_BOI((byte) 14),
     CHAN_THIEN_TU((byte) 15),
+    BONG_MO((byte) 31),            // Khi cài slot mặc sẽ map sang items_body index 16
 
     // [B. Vật phẩm trong hành trang: 16..30]
     VINH_VIEN((byte) 16),          // Porata, Capsule...
@@ -50,7 +51,7 @@ public enum ItemType {
     }
 
     public boolean isEquippable() {
-        return this.id >= 0 && this.id <= 15;
+        return (this.id >= 0 && this.id <= 15) || this.id == 31;
     }
 
     public static ItemType fromId(int id) {

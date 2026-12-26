@@ -101,25 +101,25 @@
 .guide-reward-opts--compact { margin-top: 6px; gap: 4px; }
 .guide-reward-opts__label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
 .guide-tier-mat { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
-.guide-tier-mats { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.guide-tier-mats { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 185px; }
 .guide-item-chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 3px 9px;
+    padding: 4px 10px;
     border-radius: 8px;
     background: var(--surface);
     border: 1px solid var(--border);
     font-size: 0.84rem;
-    line-height: 1.3;
+    line-height: 1.35;
     color: var(--text);
     max-width: 100%;
 }
 .guide-item-chip--group { border-style: dashed; border-color: var(--border-strong); background: rgba(255, 255, 255, 0.03); }
 .guide-item-chip--ok { border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.08); }
-.guide-item-chip__badge { font-size: 0.7rem; padding: 1px 6px; }
-.guide-item-chip__name { overflow-wrap: anywhere; }
-.guide-item-chip__qty { font-weight: 700; color: var(--accent-hover); white-space: nowrap; }
+.guide-item-chip__badge { font-size: 0.7rem; padding: 1px 6px; flex-shrink: 0; }
+.guide-item-chip__name { overflow-wrap: break-word; word-break: normal; }
+.guide-item-chip__qty { font-weight: 700; color: var(--accent-hover); white-space: nowrap; flex-shrink: 0; }
 
 .guide-req-panel {
     margin-bottom: 14px;
@@ -196,8 +196,11 @@
 .guide-tier-table { width: 100%; }
 .guide-tier-table th,
 .guide-tier-table td { vertical-align: middle; }
-.guide-tier-label,
+.guide-tier-label { white-space: normal; min-width: 130px; max-width: 210px; }
+.guide-tier-label > strong { display: inline-block; overflow-wrap: break-word; word-break: normal; }
 .guide-tier-cost { white-space: nowrap; }
+.guide-tier-fail { min-width: 175px; }
+.guide-tier-result { min-width: 165px; }
 .guide-recipe__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .guide-recipe__sub { margin: 0 0 8px; font-size: 0.92rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
 

@@ -498,6 +498,13 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                     }
                                                     $tierProtectMeta = ($tierProtectId >= 0 && isset($itemsMeta[$tierProtectId])) ? $itemsMeta[$tierProtectId] : null;
                                                     $mainStatUp = (int) ($t['extra']['main_stat_up'] ?? 0);
+                                                    $tierRuleNotes = [];
+                                                    if (!empty($t['extra']['preserve_star_sockets'])) {
+                                                        $tierRuleNotes[] = 'Giữ nguyên sao pha lê';
+                                                    }
+                                                    if (!empty($t['extra']['apply_base_options_from_template'])) {
+                                                        $tierRuleNotes[] = 'Nhận chỉ số gốc cấp mới';
+                                                    }
                                                     ?>
                                                     <tr>
                                                         <td class="guide-tier-label">
@@ -505,6 +512,11 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                             <?php if ($mainStatUp > 0): ?>
                                                                 <div class="u-mt-xs">
                                                                     <span class="guide-opt-chip guide-opt-chip--compact guide-opt-chip--fixed tabular">+<?= $mainStatUp ?>% chỉ số chính</span>
+                                                                </div>
+                                                            <?php endif; ?>
+                                                            <?php if (!empty($tierRuleNotes)): ?>
+                                                                <div class="u-mt-xs">
+                                                                    <small class="guide-mat-note"><?= e(implode(' · ', $tierRuleNotes)) ?></small>
                                                                 </div>
                                                             <?php endif; ?>
                                                         </td>
@@ -536,9 +548,19 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                             <?php if ($tRuby > 0): ?><div>Hồng ngọc: <?= $fmtNum($tRuby) ?></div><?php endif; ?>
                                                             <?php if ($tGold <= 0 && $tGem <= 0 && $tRuby <= 0): ?><span class="u-muted">Miễn phí</span><?php endif; ?>
                                                         </td>
-                                                        <td class="tabular"><span class="badge badge--orange"><?= e($fmtRate($t['success_rate'] ?? 100)) ?></span></td>
+                                                        <td class="tabular">
+                                                            <?php $propRate = is_array($t['proportional_rate'] ?? null) ? $t['proportional_rate'] : null; ?>
+                                                            <?php if ($propRate !== null): ?>
+                                                                <span class="badge badge--orange"><?= e($fmtRate($propRate['base_rate'])) ?> &rarr; tối đa <?= e(str_replace('.', ',', $fmtRate($propRate['max_rate_pct']))) ?></span>
+                                                                <div class="u-mt-xs">
+                                                                    <small class="guide-mat-note">Yêu cầu &ge; <?= $fmtNum((int) $propRate['option_min']) ?> phút (tối đa <?= $fmtNum((int) $propRate['option_max']) ?> phút, tính lẻ tuyến tính)</small>
+                                                                </div>
+                                                            <?php else: ?>
+                                                                <span class="badge badge--orange"><?= e($fmtRate($t['success_rate'] ?? 100)) ?></span>
+                                                            <?php endif; ?>
+                                                        </td>
                                                         <?php if ($hasFailCol): ?>
-                                                            <td>
+                                                            <td class="guide-tier-fail">
                                                                 <?php if ($downgradeTo !== null): ?>
                                                                     <div class="guide-fail-warn">
                                                                         <span><?= e($fpNote !== '' ? $fpNote : ('Rớt xuống +' . $downgradeTo . ' nếu không dùng Đá bảo vệ')) ?></span>
@@ -556,7 +578,7 @@ $renderItemChip = static function (string $name, int $iconId = 0, int $itemId = 
                                                             </td>
                                                         <?php endif; ?>
                                                         <?php if ($hasResults): ?>
-                                                            <td>
+                                                            <td class="guide-tier-result">
                                                                 <?php foreach ($t['results'] ?? [] as $res): ?>
                                                                     <div class="u-mb-xs">
                                                                         <?= $renderItemChip(

@@ -27,6 +27,7 @@ class AdminItemRepository
             13 => 'Danh hiệu',
             14 => 'Ngọc bội',
             15 => 'Chân thiên tử',
+            31 => 'Bóng mờ',
         ],
         'Vật phẩm túi' => [
             16 => 'Vĩnh viễn',

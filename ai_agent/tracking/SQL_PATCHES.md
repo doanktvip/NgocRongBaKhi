@@ -6,6 +6,21 @@
 
 ## Bản vá đang chờ gộp
 
+### [2026-12-26] Công thức Nâng cấp Giáp tập luyện (Cấp 1 → Cấp 5) và Cẩm nang (`nrobakhi_common`)
+- **File migration:** `ToolCaiGameV3/Source/NroBaKhi/sql/migrations/05_nang_cap_giap_tap_luyen.sql`
+  - Bổ sung idempotent option gốc `(92, 0)` vào `item_template_option` cho Giáp cấp 4 (`#1716`) và Cấp 5 (`#1869`).
+  - Seed idempotent công thức `nang_cap_giap_tap_luyen` (`combine_recipes`, `group_code = 'trang_bi'`, `recipe_type = 'tiered'`, NPC `#21`, Map `[42,43,44,84]`) và 4 bậc trong `combine_recipe_tiers` (`529 → 530 → 531 → 1716 → 1869`, `#1842` Tinh Cầu Trọng Lực `10/20/30/40`, vàng `100/200/300/400M`, hồng ngọc `10/20/30/40`, `rate_scaling = 'proportional_to_option'`, `preserve_star_sockets = true`, `apply_base_options_from_template = true`).
+  - Seed idempotent bài Cẩm nang `huong-dan-nang-cap-giap-tap-luyen` trong bảng `guides` (`category_id = 2`, `status = 'published'`, 3 block `callout info` + `recipe_ref` + `callout warn`).
+- **Rollback:**
+  ```sql
+  DELETE FROM `guides` WHERE `slug` = 'huong-dan-nang-cap-giap-tap-luyen';
+  DELETE t FROM `combine_recipe_tiers` t
+  INNER JOIN `combine_recipes` r ON r.id = t.recipe_id
+  WHERE r.code = 'nang_cap_giap_tap_luyen';
+  DELETE FROM `combine_recipes` WHERE `code` = 'nang_cap_giap_tap_luyen';
+  DELETE FROM `item_template_option` WHERE `item_id` IN (1716, 1869) AND `option_id` = 92 AND `param` = 0;
+  ```
+
 ### [2026-12-26] Bổ sung `reward_type = 'CLAN_POINT'` cho bảng `daily_task_reward` (`nrobakhi_common`)
 - **File migration:** `ToolCaiGameV3/Source/NroBaKhi/sql/migrations/04_add_clan_point_daily_reward.sql`
   - Mở rộng ENUM `daily_task_reward.reward_type` thêm `'CLAN_POINT'` (cộng trực tiếp `clan.power_point` trong `nrobakhi_sv1`).
