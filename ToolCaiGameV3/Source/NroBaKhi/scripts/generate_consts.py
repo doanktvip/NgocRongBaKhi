@@ -456,8 +456,14 @@ def main() -> int:
     )
     write_java_file(OUT_DIR / "BossId.java", render_int_class("BossId", "boss_template", boss_consts))
 
-    # 7. SkillId
-    skill_rows = sorted(data["skill_template"], key=lambda r: int(r["id"]))
+    # 7. SkillId (lọc trùng theo id — skill_template có thể lặp id theo nclass_id, vd id=19)
+    seen_skill_ids: set[int] = set()
+    skill_rows = []
+    for r in sorted(data["skill_template"], key=lambda r: int(r["id"])):
+        sid = int(r["id"])
+        if sid not in seen_skill_ids:
+            seen_skill_ids.add(sid)
+            skill_rows.append(r)
     skill_consts = resolve_unique_names(
         [(int(r["id"]), str(r["name"]), str(r["name"])) for r in skill_rows],
         fallback_prefix="SKILL",
