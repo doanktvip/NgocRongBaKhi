@@ -1,6 +1,6 @@
 # web_map.md — Bản Đồ Tự Động `WebBaKhi` (Auto-Generated)
 
-> **Cập nhật tự động:** `2026-12-25 22:11:07` | **File PHP trong `app/`:** `133` | **Unit Tests:** `18` | **File JS:** `34`
+> **Cập nhật tự động:** `2026-12-26 14:19:31` | **File PHP trong `app/`:** `133` | **Unit Tests:** `18` | **File JS:** `34`
 > Không sửa tay file này. Chạy `ai_agent/scripts/refresh_context.bat` để cập nhật lại.
 
 ## 1. Các Tầng Lớp Trong `app/`

@@ -70,11 +70,11 @@ public final class MobId {
     public static final int XEN_CON_CAP_1 = 58; // Xên con cấp 1
     public static final int XEN_CON_CAP_2 = 59; // Xên con cấp 2
     public static final int XEN_CON_CAP_3 = 60; // Xên con cấp 3
-    public static final int XEN_CON_CAP_4 = 61; // Xên con cấp  4
-    public static final int XEN_CON_CAP_5 = 62; // Xên con cấp  5
-    public static final int XEN_CON_CAP_6 = 63; // Xên con cấp  6
-    public static final int XEN_CON_CAP_7 = 64; // Xên con cấp  7
-    public static final int XEN_CON_CAP_8 = 65; // Xên con cấp  8
+    public static final int XEN_CON_CAP_4 = 61; // Xên con cấp 4
+    public static final int XEN_CON_CAP_5 = 62; // Xên con cấp 5
+    public static final int XEN_CON_CAP_6 = 63; // Xên con cấp 6
+    public static final int XEN_CON_CAP_7 = 64; // Xên con cấp 7
+    public static final int XEN_CON_CAP_8 = 65; // Xên con cấp 8
     public static final int TAI_TIM = 66; // Tai tím
     public static final int ABO = 67; // Abo
     public static final int KADO = 68; // Kado

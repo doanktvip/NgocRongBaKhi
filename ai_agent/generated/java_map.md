@@ -1,6 +1,6 @@
 # java_map.md — Bản Đồ Tự Động `NroBaKhi` (Auto-Generated)
 
-> **Cập nhật tự động:** `2026-12-25 22:11:07` | **Tổng số file Java:** `673` | **JARs trong `lib/`:** `9`
+> **Cập nhật tự động:** `2026-12-26 14:19:31` | **Tổng số file Java:** `673` | **JARs trong `lib/`:** `9`
 > Không sửa tay file này. Chạy `ai_agent/scripts/refresh_context.bat` (hoặc `python ai_agent/scripts/refresh_context.py`) để cập nhật lại.
 
 ## 1. Danh Sách `.jar` Thực Tế Trong `NroBaKhi/lib/` (9 files)
@@ -32,8 +32,8 @@
 | Package | Số file | File lớn nhất (dòng) |
 | :--- | :---: | :--- |
 | `nro.consts` | 18 | `ConstItem.java` (854) |
-| `nro.consts.enums` | 7 | `ItemType.java` (64) |
-| `nro.consts.generated` | 10 | `ItemId.java` (1892) |
+| `nro.consts.enums` | 7 | `ItemType.java` (65) |
+| `nro.consts.generated` | 10 | `ItemId.java` (1962) |
 | `nro.consts.rules` | 1 | `GameRules.java` (31) |
 | `nro.data` | 5 | `ResultSetImpl.java` (456) |
 | `nro.interfaces` | 10 | `IMessage.java` (83) |
@@ -89,7 +89,7 @@
 | `nro.models.npc.list` | 59 | `QuyLaoKame.java` (617) |
 | `nro.models.player` | 29 | `NPoint.java` (1607) |
 | `nro.models.player.badges` | 3 | `BagesTemplate.java` (91) |
-| `nro.models.player.equipment` | 2 | `BodyEquipment.java` (202) |
+| `nro.models.player.equipment` | 2 | `BodyEquipment.java` (205) |
 | `nro.models.player.inventory` | 2 | `WardrobeBox.java` (85) |
 | `nro.models.player.location` | 1 | `PlayerLocation.java` (55) |
 | `nro.models.player.minigame` | 2 | `WoodChestData.java` (65) |
@@ -135,7 +135,7 @@
 ### `nro/models/boss/BossesData.java` (2945 dòng)
 - `TRUNG_UY_TRANG` (L1139), `TRUNG_UY_XANH_LO` (L1166), `TRUNG_UY_THEP` (L1193), `NINJA_AO_TIM` (L1219), `NINJA_CLONE` (L1245), `ROBOT_VE_SI` (L1271), `TRUNG_UY_XANH_LO_BDKB` (L1294)
 
-### `nro/consts/generated/ItemId.java` (1892 dòng)
+### `nro/consts/generated/ItemId.java` (1962 dòng)
 - *(Chủ yếu là hằng số / dữ liệu tĩnh — dùng `grep` theo tên hằng số)*
 
 ### `nro/models/player/NPoint.java` (1607 dòng)
@@ -162,8 +162,8 @@
 ### `nro/services/func/useitem/GiftBoxHandler.java` (1092 dòng)
 - `gI` (L93), `openRuongGo` (L97), `calculateRequiredEmptySlots` (L234), `randClothes` (L283), `openCSKB` (L292), `OpenHopThanlinh` (L322), `OpenHopQuaThuong` (L379), `OpenTrungRongNhi` (L412), `randomInRange` (L452), `OpenHopQuaVip` (L457), `OpenHopQuaGokuDay` (L490), `OpenHopQuaGokuDayVangNgoc` (L523), `OpenHopQuaGokuDayVip` (L556), `OpenHopQuaCadic` (L597), `NoelItemBox` (L630), `HopQuaChinhChu` (L723), `HopQuaNheNhang` (L765), `BlackGokuItemBoxEventNoel` (L807), `C5` (L858), `C7` (L886), `ChuLunBox` (L914), `NonNoelDo` (L947), `CapsuleKichHoat` (L977), `openLevel12EquipmentBox` (L982), `receiveLevel12EquipmentSet` (L993), `TuiVang` (L1035), `RuongNgocRong` (L1052)
 
-### `nro/services/InventoryService.java` (1080 dòng)
-- `gI` (L43), `findItem` (L51), `findItemBody` (L64), `findItemBag` (L68), `findItemBox` (L72), `isExistItem` (L76), `isExistItemBody` (L84), `isExistItemBag` (L88), `isExistItemBox` (L92), `copyList` (L100), `copyItemsBody` (L108), `copyItemsBag` (L112), `copyItemsBox` (L116), `throwItem` (L124), `removeItem` (L158), `removeItem` (L163), `removeItemBag` (L177), `removeItemBag` (L181), `removeItemBody` (L185), `removeItemPetBody` (L189), `removeItemBox` (L193), `subQuantityItemsBag` (L201), `subQuantityItemsBody` (L205), `subQuantityItemsBox` (L209), `subQuantityItem` (L213), `sortItems` (L231), `finditemBongHoa` (L253), `sortItemv2` (L262), `putItemBag` (L279), `putItemBox` (L290), `putItemBody` (L301), `itemBagToBody` (L381), `itemBodyToBag` (L399), `itemBagToPetBody` (L424), `itemPetBodyToBag` (L448), `itemBoxToBodyOrBag` (L461), `itemBagToBox` (L506), `itemBodyToBox` (L532), `sendItemBags` (L550), `sendItemBody` (L554) ...
+### `nro/services/InventoryService.java` (1081 dòng)
+- `gI` (L43), `findItem` (L51), `findItemBody` (L64), `findItemBag` (L68), `findItemBox` (L72), `isExistItem` (L76), `isExistItemBody` (L84), `isExistItemBag` (L88), `isExistItemBox` (L92), `copyList` (L100), `copyItemsBody` (L108), `copyItemsBag` (L112), `copyItemsBox` (L116), `throwItem` (L124), `removeItem` (L158), `removeItem` (L163), `removeItemBag` (L177), `removeItemBag` (L181), `removeItemBody` (L185), `removeItemPetBody` (L189), `removeItemBox` (L193), `subQuantityItemsBag` (L201), `subQuantityItemsBody` (L205), `subQuantityItemsBox` (L209), `subQuantityItem` (L213), `sortItems` (L231), `finditemBongHoa` (L253), `sortItemv2` (L262), `putItemBag` (L279), `putItemBox` (L290), `putItemBody` (L301), `itemBagToBody` (L382), `itemBodyToBag` (L400), `itemBagToPetBody` (L425), `itemPetBodyToBag` (L449), `itemBoxToBodyOrBag` (L462), `itemBagToBox` (L507), `itemBodyToBox` (L533), `sendItemBags` (L551), `sendItemBody` (L555) ...
 
 ### `nro/services/ShopService.java` (1058 dòng)
 - `gI` (L63), `opendShop` (L67), `getShop` (L108), `resolveShop` (L117), `resolveShopBua` (L124), `openShopType0` (L178), `openShopDanhHieu` (L186), `openShopType1` (L194), `openShopType3` (L202), `openShopType4` (L210), `openShopType8` (L218), `takeItem` (L226), `subMoneyByItemShop` (L268), `subMoneyByItemShopV2` (L303), `buyItemBua` (L345), `learnKyNang` (L366), `buyItem` (L430), `checkAutoTrainPurchase` (L664), `updateAutoTrainPurchase` (L677), `buyDanhHieu` (L693), `changeDanhHieu` (L718), `subIemByItemShop` (L739), `showConfirmSellItem` (L781), `sellItem` (L822), `getItemSideBoxLuckyRound` (L891), `buyItemDaBan` (L937), `buyItemHD` (L976), `buyMagicPean` (L1046)

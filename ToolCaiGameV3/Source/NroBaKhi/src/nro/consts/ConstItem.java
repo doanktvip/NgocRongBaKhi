@@ -527,14 +527,14 @@ public class ConstItem {
     public static final int SAO_PHA_LE_LUC_LAP_LANH = 1432; // Lv.0 - Sao pha lê lục lấp lánh
     public static final int SAO_PHA_LE_DEN_LAP_LANH = 1433; // Lv.0 - Sao pha lê đen lấp lánh
     public static final int SAO_PHA_LE_TRANG_LAP_LANH = 1434; // Lv.0 - Sao pha lê trắng lấp lánh
-    public static final int TINH_THACH_THUY_BAO = 15660;
-    public static final int TINH_THACH_THAO_MOC = 15661;
-    public static final int TINH_THACH_TUYET_VAN = 15662;
-    public static final int TINH_THACH_NHAM_HOA = 15663;
-    public static final int HAN_BANG_TINH_THACH = 15664;
-    public static final int THIEN_DUC_TU_NGOC = 15665;
-    public static final int HUYET_HOA_TINH_THACH = 15666;
-    public static final int HUYEN_VAN_LAM_NGOC = 15667;
+    public static final int TINH_THACH_THUY_BAO = 1335;
+    public static final int TINH_THACH_THAO_MOC = 1342;
+    public static final int TINH_THACH_TUYET_VAN = 1343;
+    public static final int TINH_THACH_NHAM_HOA = 1441;
+    public static final int HAN_BANG_TINH_THACH = 1535;
+    public static final int THIEN_DUC_TU_NGOC = 1566;
+    public static final int HUYET_HOA_TINH_THACH = 1604;
+    public static final int HUYEN_VAN_LAM_NGOC = 1831;
     // =========================================================================
     // TYPE 22: NGỌC RỒNG
     // =========================================================================

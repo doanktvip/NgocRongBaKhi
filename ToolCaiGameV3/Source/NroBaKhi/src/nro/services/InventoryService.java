@@ -352,7 +352,8 @@ public class InventoryService {
 
         if (player.isPet && (slot == BodySlot.THU_CUOI || slot == BodySlot.GIAP_TAP_LUYEN
                 || slot == BodySlot.SACH_TUYET_KY || slot == BodySlot.DANH_HIEU
-                || slot == BodySlot.NGOC_BOI || slot == BodySlot.CHAN_THIEN_TU)) {
+                || slot == BodySlot.NGOC_BOI || slot == BodySlot.CHAN_THIEN_TU
+                || slot == BodySlot.BONG_MO)) {
             Player recipient = ((Pet) player).master;
             if (recipient == null) {
                 recipient = player;

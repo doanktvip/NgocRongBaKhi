@@ -110,7 +110,7 @@ public final class OptionId {
     public static final int TINH_AN = 98; // Tinh ấn
     public static final int NGUYET_AN = 99; // Nguyệt ấn
     public static final int NHAT_AN = 100; // Nhật ấn
-    public static final int XINBATO_TANG_PERCENT_NE_DON_CHO_BAN_THAN_VA_XUNG_QUANH_M = 101; // Xinbato: Tăng #% né đòn cho bản thân và xung quanh mỗi 10 giây
+    public static final int XINBATO_TANG_PERCENT_NE_DON_CHO_BAN_THAN_VA_XUNG_QUANH_MOI_10_GIAY = 101; // Xinbato: Tăng #% né đòn cho bản thân và xung quanh mỗi 10 giây
     public static final int CHUA_CO = 102; // Chưa có
     public static final int CON_LAI_PHUT = 103; // Còn lại # phút
     public static final int CON_LAI_GIO = 104; // Còn lại # giờ

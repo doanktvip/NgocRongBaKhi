@@ -1,7 +1,7 @@
 package nro.models.player.equipment;
 
 /**
- * Danh mục 15 vị trí trang bị trên cơ thể nhân vật (items_body):
+ * Danh mục 17 vị trí trang bị trên cơ thể nhân vật (items_body):
  * 0: Áo
  * 1: Quần
  * 2: Găng
@@ -14,9 +14,11 @@ package nro.models.player.equipment;
  * 9: Thú cưỡi
  * 10: Linh thú
  * 11: Pet theo sau
- * 12: Danh hiệu
- * 13: Ngọc bội
- * 14: Chân thiên tử
+ * 12: Sách tuyệt kỹ
+ * 13: Danh hiệu
+ * 14: Ngọc bội
+ * 15: Chân thiên tử
+ * 16: Bóng mờ (type = 31)
  *
  * @author By Antigravity (Refactor OOP Domain Model)
  */
@@ -36,7 +38,8 @@ public enum BodySlot {
     SACH_TUYET_KY(12, "Sách tuyệt kỹ"),
     DANH_HIEU(13, "Danh hiệu"),
     NGOC_BOI(14, "Ngọc bội"),
-    CHAN_THIEN_TU(15, "Chân thiên tử");
+    CHAN_THIEN_TU(15, "Chân thiên tử"),
+    BONG_MO(16, "Bóng mờ");
 
     public final int slot;
     public final String name;
@@ -62,8 +65,8 @@ public enum BodySlot {
     /**
      * Ánh xạ từ cột `type` trong bảng CSDL `item_template` sang ô trang bị BodySlot.
      * Chuẩn mới [A.Mặc]: 0:Áo, 1:Quần, 2:Găng, 3:Giày, 4:Rada, 5:Cải trang, 6:Avatar,
-     * 7:Giáp tập luyện, 8:Đeo lưng, 9:Thú cưỡi, 10:Linh thú, 11:Pet theo sau, 12:Danh hiệu,
-     * 13:Ngọc bội, 14:Chân thiên tử.
+     * 7:Giáp tập luyện, 8:Đeo lưng, 9:Thú cưỡi, 10:Linh thú, 11:Pet theo sau, 12:Sách tuyệt kỹ,
+     * 13:Danh hiệu, 14:Ngọc bội, 15:Chân thiên tử, 31:Bóng mờ (slot 16).
      */
     public static BodySlot getSlotByItemType(int itemType, boolean isPet) {
         switch (itemType) {
@@ -83,6 +86,7 @@ public enum BodySlot {
             case 13: return DANH_HIEU;
             case 14: return NGOC_BOI;
             case 15: return CHAN_THIEN_TU;
+            case 31: return BONG_MO;
             default: return null;
         }
     }

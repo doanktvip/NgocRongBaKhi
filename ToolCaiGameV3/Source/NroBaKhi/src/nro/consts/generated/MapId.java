@@ -2,7 +2,7 @@ package nro.consts.generated;
 
 /**
  * AUTO-GENERATED FROM `nrobakhi_common.sql` (bảng `map_template`) — CẤM SỬA TAY.
- * Tổng số hằng số: 248. Chạy lại `python scripts/generate_consts.py` khi cập nhật DB.
+ * Tổng số hằng số: 249. Chạy lại `python scripts/generate_consts.py` khi cập nhật DB.
  */
 public final class MapId {
 
@@ -214,6 +214,7 @@ public final class MapId {
     public static final int TRAM_HUY_DIET_TRAI_DAT = 202; // Trạm Huỷ Diệt Trái Đất
     public static final int TRAM_HUY_DIET_NAMEC = 203; // Trạm Huỷ Diệt Namec
     public static final int MAP_204 = 204; // 204
+    public static final int MAP_DU_PHONG_205 = 205; // Map dự phòng #205
     public static final int HANH_TINH_CHET = 206; // Hành Tinh Chết
     public static final int LANH_DIA_SON_TINH = 207; // Lãnh Địa Sơn Tinh
     public static final int LANH_DIA_THUY_TINH = 208; // Lãnh Địa Thuỷ Tinh

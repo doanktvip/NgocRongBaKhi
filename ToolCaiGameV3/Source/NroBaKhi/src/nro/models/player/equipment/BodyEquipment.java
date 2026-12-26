@@ -5,14 +5,14 @@ import java.util.List;
 import nro.models.item.Item;
 
 /**
- * First-Class Collection đóng gói toàn bộ 15 trang bị trên cơ thể nhân vật (items_body).
+ * First-Class Collection đóng gói toàn bộ 17 trang bị trên cơ thể nhân vật (items_body).
  * Triệt tiêu lỗi IndexOutOfBoundsException và loại bỏ việc sử dụng magic number rải rác.
  *
  * @author By Antigravity (Refactor OOP Domain Model)
  */
 public class BodyEquipment {
 
-    public static final int MAX_SLOTS = 16;
+    public static final int MAX_SLOTS = 17;
     private final ArrayList<Item> items;
 
     public BodyEquipment() {
@@ -96,7 +96,7 @@ public class BodyEquipment {
     }
 
     // =========================================================================
-    // GETTER & SETTER CHO TỪNG Ô TRANG BỊ CỤ THỂ (15 SLOTS)
+    // GETTER & SETTER CHO TỪNG Ô TRANG BỊ CỤ THỂ (17 SLOTS)
     // =========================================================================
 
     public Item getAo() { return get(BodySlot.AO); }
@@ -146,6 +146,9 @@ public class BodyEquipment {
 
     public Item getChanThienTu() { return get(BodySlot.CHAN_THIEN_TU); }
     public void setChanThienTu(Item item) { set(BodySlot.CHAN_THIEN_TU, item); }
+
+    public Item getBongMo() { return get(BodySlot.BONG_MO); }
+    public void setBongMo(Item item) { set(BodySlot.BONG_MO, item); }
 
     // =========================================================================
     // CÁC HÀM HỖ TRỢ NGHIỆP VỤ & KIỂM TRA ĐANG MẶC (BUSINESS HELPERS)
