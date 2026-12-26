@@ -284,15 +284,26 @@ window.createAdminItemPreview = function (opts) {
         const url = effectBase + partId + '?zoom=' + encodeURIComponent(activeZoom);
         const dataUrl = effectDataBase + partId;
         try {
-            const [img, metaRes] = await Promise.all([
-                loadImg(url),
+            const [imgFetch, metaRes] = await Promise.all([
+                fetch(url, { signal: signal }).then(async function (r) {
+                    if (!r.ok) return null;
+                    const hdrZoom = r.headers.get('X-Actual-Zoom') || activeZoom;
+                    const blob = await r.blob();
+                    const objUrl = URL.createObjectURL(blob);
+                    const loaded = await loadImg(objUrl);
+                    URL.revokeObjectURL(objUrl);
+                    return loaded ? { img: loaded, zoom: hdrZoom } : null;
+                }).catch(function () { return null; }),
                 fetch(dataUrl, { headers: { 'Accept': 'application/json' }, signal: signal }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
             ]);
             if (!isCurrentSeq(seq)) return;
+            const img = imgFetch ? imgFetch.img : null;
             if (!img || !img.width || !img.height) {
                 caption.textContent = 'Chưa có ảnh ' + url;
                 return;
             }
+            const actualZoomStr = imgFetch ? imgFetch.zoom : activeZoom;
+            const actualZoomFactor = actualZoomStr === 'x4' ? 4 : (actualZoomStr === 'x3' ? 3 : (actualZoomStr === 'x2' ? 2 : 1));
             if (metaRes && metaRes.ok && Array.isArray(metaRes.frames) && metaRes.frames.length > 0) {
                 const imgInfo = metaRes.imgInfo || {};
                 const frames = metaRes.frames;
@@ -320,7 +331,7 @@ window.createAdminItemPreview = function (opts) {
                 const cy = Math.floor(canvas.height / 2);
                 const ox = Number.isFinite(minX) ? cx - ((minX + maxX) / 2) * scale : cx;
                 const oy = Number.isFinite(minY) ? cy - ((minY + maxY) / 2) * scale : cy;
-                const actualZoom = zoomFactor;
+                const actualZoom = actualZoomFactor;
 
                 let seqIdx = 0;
                 const renderBinaryFrame = function () {
