@@ -1,0 +1,10 @@
+.env
+vendor/
+storage/logs/*.log
+storage/cache/*
+.DS_Store
+Thumbs.db
+
+# Ignore local download binaries, keep .htaccess
+public/downloads/*
+!public/downloads/.htaccess

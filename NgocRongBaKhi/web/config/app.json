@@ -1,0 +1,158 @@
+{
+    "app": {
+        "timezone": "Asia/Ho_Chi_Minh"
+    },
+    "brand": {
+        "name": "Ngọc Rồng Bá Khí",
+        "logo_prefix": "NGỌC RỒNG",
+        "logo_highlight": "BÁ KHÍ"
+    },
+    "ui": {
+        "favicon_count": 7,
+        "favicon_interval_ms": 1000
+    },
+    "membership": {
+        "activation_cost": 10000
+    },
+    "session": {
+        "lifetime_sec": 7200
+    },
+    "cache": {
+        "settings_ttl_sec": 60,
+        "item_options_ttl_sec": 600,
+        "icon_http_max_age_sec": 86400,
+        "giftcodes_ttl_sec": 60
+    },
+    "game_bridge": {
+        "enabled": true,
+        "auto_sync_data": false,
+        "connect_timeout_ms": 1000,
+        "timeout_ms": 2500,
+        "secret_env": "ADMIN_API_SECRET"
+    },
+    "auth": {
+        "pbkdf2_iterations": 100000,
+        "remember_ttl_days": 7,
+        "reset_ttl_sec": 1800,
+        "pin_reset_ttl_sec": 1800,
+        "reject_weak_pin": false,
+        "reject_weak_password": false,
+        "captcha_login_threshold": 3,
+        "captcha_fail_window_sec": 900
+    },
+    "rate_limit": {
+        "enabled": true,
+        "global_max": 90,
+        "global_window_sec": 60,
+        "login_ip_max": 15,
+        "login_ip_window_sec": 60,
+        "login_user_max": 5,
+        "login_user_window_sec": 60,
+        "register_max": 3,
+        "register_window_sec": 600,
+        "forgot_ip_max": 3,
+        "forgot_ip_window_sec": 600,
+        "forgot_email_max": 1,
+        "forgot_email_window_sec": 60,
+        "sensitive_max": 5,
+        "sensitive_window_sec": 600,
+        "admin_write_max": 45,
+        "admin_write_window_sec": 60,
+        "pin_verify_max": 5,
+        "pin_verify_window_sec": 900,
+        "forum_post_max": 3,
+        "forum_post_window_sec": 600,
+        "forum_comment_max": 5,
+        "forum_comment_window_sec": 60,
+        "forum_like_max": 20,
+        "forum_like_window_sec": 60,
+        "forum_upload_max": 15,
+        "forum_upload_window_sec": 600,
+        "forum_delete_max": 10,
+        "forum_delete_window_sec": 60,
+        "forum_comments_read_max": 30,
+        "forum_comments_read_window_sec": 60,
+        "forum_search_max": 20,
+        "forum_search_window_sec": 60,
+        "exempt_prefixes": [
+            "/admin/items/icon/",
+            "/admin/items/part-preview",
+            "/admin/items/effect/",
+            "/admin/items/effect-data/",
+            "/admin/items/flag-bag/",
+            "/admin/items/img-by-name",
+            "/admin/items/icon-meta/",
+            "/admin/maps/tileset/"
+        ]
+    },
+    "pagination": {
+        "home_per_page": 6,
+        "recent_transfers_limit": 5,
+        "admin_events_per_page": 5,
+        "admin_notifies_per_page": 5,
+        "admin_posts_per_page": 5,
+        "admin_accounts_per_page": 20,
+        "admin_giftcodes_per_page": 15,
+        "admin_items_per_page": 25,
+        "admin_item_options_per_page": 30,
+        "admin_transfers_per_page": 20
+    },
+    "ranking": {
+        "limit": 100,
+        "per_page": 20,
+        "cache_ttl_sec": 60
+    },
+    "security": {
+        "exempt_prefixes": [
+            "/api/webhook",
+            "/api/sepay"
+        ]
+    },
+    "forum": {
+        "per_page": 10,
+        "comments_per_page": 10,
+        "daily_post_limit": 1,
+        "title_min": 5,
+        "title_max": 120,
+        "content_min": 10,
+        "content_max": 5000,
+        "comment_min": 2,
+        "comment_max": 1000,
+        "upload_max_mb": 2
+    },
+    "downloads": [
+        {
+            "platform": "pc",
+            "name": "Phiên bản PC (Windows)",
+            "icon": "img/pc.svg",
+            "version": "v1.0.0",
+            "size": "",
+            "url": "/downloads/NroBaKhi.rar",
+            "mirror_url": "",
+            "note": "Giải nén toàn bộ thư mục trước khi chạy game.",
+            "updated_at": "03/12/2026"
+        },
+        {
+            "platform": "android",
+            "name": "Phiên bản Android (APK)",
+            "icon": "img/android.svg",
+            "version": "v1.0.0",
+            "size": "",
+            "url": "/downloads/NroBaKhi.apk",
+            "mirror_url": "",
+            "note": "Hỗ trợ Android 7.0 trở lên.",
+            "updated_at": "03/12/2026"
+        },
+        {
+            "platform": "ios",
+            "name": "Phiên bản iOS (iPhone/iPad)",
+            "icon": "img/ios.svg",
+            "version": "v1.0.0",
+            "size": "",
+            "url": "/downloads/NroBaKhi.ipa",
+            "mirror_url": "",
+            "note": "Cài đặt qua TestFlight hoặc IPA.",
+            "updated_at": "03/12/2026"
+        }
+    ]
+}

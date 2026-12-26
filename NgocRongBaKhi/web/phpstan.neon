@@ -1,0 +1,11 @@
+parameters:
+    level: 6
+    treatPhpDocTypesAsCertain: false
+    dynamicConstantNames:
+        - APP_ROOT
+    paths:
+        - app
+    bootstrapFiles:
+        - phpstan-bootstrap.php
+        - vendor/autoload.php
+        - app/Core/helpers.php

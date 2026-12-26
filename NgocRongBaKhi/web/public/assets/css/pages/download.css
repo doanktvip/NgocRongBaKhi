@@ -1,0 +1,118 @@
+/* ==========================================================================
+   Download Page (/download)
+   ========================================================================== */
+
+.download-page {
+    padding: 28px 0 48px;
+}
+
+.download-header {
+    margin-bottom: 22px;
+}
+
+.download-header__title {
+    margin: 0 0 6px;
+    font-size: 1.6rem;
+    color: var(--text);
+}
+
+.download-header__sub {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.94rem;
+}
+
+.download-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.download-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.download-card:hover {
+    border-color: var(--accent);
+    background: var(--surface-hover);
+}
+
+.download-card__top {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.download-card__icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    object-fit: contain;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    padding: 6px;
+    flex-shrink: 0;
+}
+
+.download-card__title {
+    margin: 0 0 6px;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.download-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.download-card__note {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+.download-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.download-guide__list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding-left: 18px;
+    color: var(--text-muted);
+    line-height: 1.65;
+    font-size: 0.93rem;
+}
+
+.download-guide__list strong {
+    color: var(--text);
+}
+
+@media (max-width: 720px) {
+    .download-grid {
+        grid-template-columns: 1fr;
+    }
+    .download-card__actions .btn {
+        flex: 1;
+        justify-content: center;
+    }
+}

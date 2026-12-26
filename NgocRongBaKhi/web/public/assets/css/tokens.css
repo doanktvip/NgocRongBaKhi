@@ -1,0 +1,41 @@
+:root {
+    /* Bảng màu Manga Editorial / Game Portal */
+    --bg: #101217;
+    --bg-elevated: #161922;
+    --surface: #1c202b;
+    --surface-hover: #242938;
+    --border: rgba(247, 244, 238, 0.1);
+    --border-strong: rgba(247, 244, 238, 0.2);
+
+    --text: #f7f4ee;
+    --text-muted: #9ca3af;
+    --text-dim: #6b7280;
+
+    --accent: #ea580c;
+    --accent-hover: #f97316;
+    --gold: #d97706;
+    --gold-soft: rgba(217, 119, 6, 0.16);
+    --success: #16a34a;
+    --danger: #dc2626;
+
+    /* Font */
+    --font-display: 'Chakra Petch', system-ui, sans-serif;
+    --font-body: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+
+    /* Khoảng cách (bội số 4px) */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-6: 24px;
+    --sp-8: 32px;
+    --sp-12: 48px;
+
+    /* Bo góc & Layout */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --container-max: 1200px;
+    --header-h: 64px;
+    --transition: 180ms ease;
+}

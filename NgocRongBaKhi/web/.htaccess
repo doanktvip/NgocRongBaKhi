@@ -1,0 +1,28 @@
+# Chặn truy cập trực tiếp các file nhạy cảm — hoạt động kể cả khi mod_rewrite tắt
+<FilesMatch "^\.env$|^\.env\.|^composer\.(json|lock)$|^app\.json$|\.log$|\.sql$">
+    <IfModule authz_core_module>
+        Require all denied
+    </IfModule>
+    <IfModule !authz_core_module>
+        Order deny,allow
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Chặn truy cập thư mục .git
+<IfModule mod_alias.c>
+    RedirectMatch 403 /\.git
+</IfModule>
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Chặn .git trước khi chuyển hướng
+    RewriteRule (^|/)\.git(/|$) - [F,L]
+
+    # Redirect 302 về public/ — giữ URL trình duyệt đồng bộ với SCRIPT_NAME
+    RewriteRule ^$ public/ [R=302,L]
+    RewriteRule ^(?!public/)(.*)$ public/$1 [R=302,L]
+</IfModule>
