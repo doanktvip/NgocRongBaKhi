@@ -1,0 +1,87 @@
+# =============================================================================
+# NgocRongBaKhi Monorepo .gitignore
+# =============================================================================
+
+# --- Java Server (server/) ---
+server/NroBaKhi.jar
+server/build/
+server/build_check/
+server/build_sources.txt
+server/dist/
+server/static_data/
+server/data/
+server/data.rar
+server/Config.properties
+server/nbproject/private/
+*.class
+*.log
+*.bak
+*.tmp
+
+!server/Config.properties.example
+!server/lib/*.jar
+!server/src/**
+!server/scripts/**
+
+# --- Web Portal (web/) ---
+web/.env
+web/config.php
+web/vendor/
+web/cache/
+web/sessions/
+web/uploads/
+web/icon/
+web/download/
+web/public/assets/download/
+web/images/avatar/
+web/images/screen/
+web/images/forum/
+web/storage/logs/
+web/storage/cache/
+
+!web/.env.example
+
+# --- Unity Client (client/) ---
+client/[Ll]ibrary/
+client/[Tt]emp/
+client/[Oo]bj/
+client/[Bb]uild/
+client/[Bb]uilds/
+client/[Ll]ogs/
+client/[Uu]ser[Ss]ettings/
+client/[Mm]emoryCaptures/
+client/[Rr]ecordings/
+client/Assets/Resources/
+client/**/.vs/
+client/**/.vscode/
+client/**/.idea/
+client/**/*.csproj
+client/**/*.unityproj
+client/**/*.sln
+client/**/*.suo
+client/**/*.user
+client/**/*.pdb
+client/**/*.mdb
+client/**/*.unitypackage
+
+# --- Database (database/) ---
+!database/schema/*.sql
+!database/migrations/*.sql
+
+# --- Chung (Archives, Binaries, OS, Logs, Runtime State) ---
+*.rar
+*.zip
+*.7z
+*.tar
+*.gz
+*.mp4
+*.exe
+*.apk
+*.ipa
+*.resS
+*.assets
+.DS_Store
+Thumbs.db
+**/.state/
+**/log/
+**/Logs/
