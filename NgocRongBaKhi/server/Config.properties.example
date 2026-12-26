@@ -1,0 +1,35 @@
+#SERVER
+server.local=false
+server.test=false
+server.daoautoupdater=false
+server.sv=1
+server.name=Ba Khi S1
+server.ip=127.0.0.1
+server.port=14445
+server.waitlogin=3
+server.maxperip=5
+server.maxplayer=1000
+server.expserver=3
+
+#DATABASE (DB dung chung; cau hinh DB tung server nam trong bang `servers`)
+database.driver=com.mysql.cj.jdbc.Driver
+database.host=127.0.0.1
+database.port=3306
+database.name=nrobakhi_common
+database.user=root
+database.pass=
+database.min=4
+database.max=20
+database.lifetime=1800000
+
+#TRADE_AND_OPS
+trade.timems=180000
+trade.maxgold=10000000
+trade.delayms=10000
+server.restartcmd=
+
+#LOCAL_ADMIN_API
+admin.api.enabled=true
+admin.api.host=127.0.0.1
+admin.api.port=14446
+admin.api.secret=CHANGE_ME_STRONG_SECRET_64_HEX

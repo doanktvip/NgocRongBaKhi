@@ -4,6 +4,8 @@
 
 # --- Java Server (server/) ---
 server/NroBaKhi.jar
+server/target/
+server/logs/
 server/build/
 server/build_check/
 server/build_sources.txt

@@ -16,9 +16,21 @@
 /Garp_skin/
 /AWN_Version/
 /NROBAKHI/
-/SRC GAME/
 /Teamobi2026/
 /scratch/
+
+# Chỉ lấy phần code sạch của SRC GAME/Teamobi2026/SRC (bỏ qua data/, build/, dist/, 20.jar, Config.properties, tài liệu rời)
+!/SRC GAME/
+/SRC GAME/*
+!/SRC GAME/Teamobi2026/
+/SRC GAME/Teamobi2026/*
+!/SRC GAME/Teamobi2026/SRC/
+/SRC GAME/Teamobi2026/SRC/*
+!/SRC GAME/Teamobi2026/SRC/src/
+!/SRC GAME/Teamobi2026/SRC/lib/
+!/SRC GAME/Teamobi2026/SRC/nbproject/
+!/SRC GAME/Teamobi2026/SRC/build.xml
+!/SRC GAME/Teamobi2026/SRC/manifest.mf
 
 # ==============================================================================
 # 2. BỎ QUA TOÀN BỘ DATA & TÀI NGUYÊN NẶNG TRONG ToolCaiGameV3 (src < 100MB)
