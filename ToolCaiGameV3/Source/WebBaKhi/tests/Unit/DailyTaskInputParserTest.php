@@ -148,6 +148,28 @@ class DailyTaskInputParserTest extends TestCase
         $this->assertSame('100.00', $res['data']['rate']);
     }
 
+    public function testParseRewardValidClanPointForcesNullItemId(): void
+    {
+        $res = DailyTaskInputParser::parseReward([
+            'task_kind'        => 'clan',
+            'difficulty_level' => '2',
+            'reward_type'      => 'clan_point',
+            'item_id'          => '457',
+            'min_amount'       => '100',
+            'max_amount'       => '200',
+            'rate'             => '100',
+        ]);
+
+        $this->assertArrayNotHasKey('error', $res);
+        $this->assertSame('CLAN', $res['data']['task_kind']);
+        $this->assertSame(2, $res['data']['difficulty_level']);
+        $this->assertSame('CLAN_POINT', $res['data']['reward_type']);
+        $this->assertNull($res['data']['item_id']);
+        $this->assertSame(100, $res['data']['min_amount']);
+        $this->assertSame(200, $res['data']['max_amount']);
+        $this->assertSame('100.00', $res['data']['rate']);
+    }
+
     public function testParseRewardValidItemChecksExistence(): void
     {
         $res = DailyTaskInputParser::parseReward([

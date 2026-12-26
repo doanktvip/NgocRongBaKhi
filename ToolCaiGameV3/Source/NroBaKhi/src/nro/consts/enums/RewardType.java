@@ -2,6 +2,7 @@ package nro.consts.enums;
 
 /**
  * Loại phần thưởng — khớp 1-1 với `item_box_drop_template.reward_type` (0..3) và `daily_task_reward.reward_type`.
+ * Trong đó {@link #CLAN_POINT} dùng để cộng trực tiếp `clan.power_point` (`nrobakhi_sv1.clan`).
  */
 public enum RewardType {
 
@@ -9,7 +10,8 @@ public enum RewardType {
     GOLD((byte) 1),
     GEM((byte) 2),
     RUBY((byte) 3),
-    CAPSULE_BANG((byte) 4);
+    CAPSULE_BANG((byte) 4),
+    CLAN_POINT((byte) 5);
 
     public final byte id;
 

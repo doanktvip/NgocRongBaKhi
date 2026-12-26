@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 25, 2026 lúc 04:28 PM
+-- Thời gian đã tạo: Th12 26, 2026 lúc 03:55 AM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.0.30
 
@@ -58,7 +58,7 @@ CREATE TABLE `account` (
 --
 
 INSERT INTO `account` (`id`, `username`, `password`, `email`, `create_time`, `update_time`, `ban`, `is_admin`, `last_time_login`, `last_time_logout`, `ip_address`, `active`, `hong_ngoc`, `server_login`, `vnd`, `tongnap`, `token`, `xsrf_token`, `newpass`, `pin`, `pin_unlocked`, `pin_reset_token`) VALUES
-(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-25 13:53:35', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '::1', 1, 278100, -1, 6500000, 10000000, '1db5154a2f41004d6f9df8953cfaea2f84378bd78fe28772e45c41577818ee51|1798811615', '02cef73aaca534f1bf000882400b07cb79f9f8f89a31f651fe7cba52f8c5c33b', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
+(1, 'admin', 'pbkdf2$100000$baabdd916be9a52d$1954737d384854090d63d64be876200bfbfdf2c41d7dbbdd0fea0ac7422545df', 'admin@nrobakhi.com', '2025-12-31 17:00:00', '2026-12-26 02:24:42', 0, 1, '2026-12-17 14:13:51', '2026-12-17 14:14:31', '::1', 1, 278100, -1, 6500000, 10000000, 'bd45ba0ff2d859a2a0ab95027b5af5197c9dd0b0430ed748d71bd7745418034e|1798856682', 'f7038ec84ecff76ba3f65c4324574096380c4be2222535a95104f80ef8423545', NULL, 'pbkdf2$100000$830c5d2758ffca40$078e2dd2cd6e5a260c6ec2943139d11a9e37f3d211346b4ee243d0a1f9c0ff90', 0, NULL),
 (2, 'doan', 'pbkdf2$100000$7d38b8386cdf188c$ab03f682b3de60180a05d5a3a230f4896781e697710d4be21809ea7c7e454308', '1123asdfas@gmail.com', '2026-12-08 15:58:06', '2026-12-21 04:49:56', 0, 0, '2026-12-08 15:58:27', '2026-12-08 15:58:40', '::1', 0, 0, -1, 0, 0, 'f3f802ca834b753f3a0106161c2150bdecf697949b80dfe8c4ea27bb006efff4|1798433396', '4fb6569637217c1dddb2f0ac329950b6adb3cac9bff4ea4933caedee0a82ade3', NULL, NULL, 0, NULL);
 
 -- --------------------------------------------------------
@@ -1920,7 +1920,7 @@ CREATE TABLE `daily_task_reward` (
   `id` int(10) UNSIGNED NOT NULL,
   `task_kind` enum('SIDE','CLAN') NOT NULL COMMENT 'SIDE: Bò Mộng hằng ngày | CLAN: Bang hội',
   `difficulty_level` tinyint(3) UNSIGNED NOT NULL COMMENT '1: Dễ, 2: Vừa, 3: Khó, 4: Siêu khó, 5: Địa ngục',
-  `reward_type` enum('GOLD','GEM','RUBY','CAPSULE_BANG','ITEM') NOT NULL COMMENT 'Loại phần thưởng',
+  `reward_type` enum('GOLD','GEM','RUBY','CAPSULE_BANG','CLAN_POINT','ITEM') NOT NULL COMMENT 'Loại phần thưởng (CLAN_POINT: cộng trực tiếp clan.power_point trong nrobakhi_sv1)',
   `item_id` int(11) DEFAULT NULL COMMENT 'ID vật phẩm trong item_template (chỉ điền khi reward_type = ITEM)',
   `min_amount` bigint(20) UNSIGNED NOT NULL DEFAULT 1 COMMENT 'Số lượng tối thiểu',
   `max_amount` bigint(20) UNSIGNED NOT NULL DEFAULT 1 COMMENT 'Số lượng tối đa (random từ min đến max)',
@@ -1959,7 +1959,12 @@ INSERT INTO `daily_task_reward` (`id`, `task_kind`, `difficulty_level`, `reward_
 (25, 'CLAN', 5, 'CAPSULE_BANG', NULL, 100, 150, 100.00),
 (26, 'CLAN', 5, 'GOLD', NULL, 20000000, 35000000, 100.00),
 (27, 'CLAN', 5, 'GEM', NULL, 80, 120, 100.00),
-(28, 'CLAN', 5, 'RUBY', NULL, 25, 40, 100.00);
+(28, 'CLAN', 5, 'RUBY', NULL, 25, 40, 100.00),
+(29, 'CLAN', 1, 'CLAN_POINT', NULL, 50, 100, 100.00),
+(30, 'CLAN', 2, 'CLAN_POINT', NULL, 100, 200, 100.00),
+(31, 'CLAN', 3, 'CLAN_POINT', NULL, 250, 400, 100.00),
+(32, 'CLAN', 4, 'CLAN_POINT', NULL, 500, 800, 100.00),
+(33, 'CLAN', 5, 'CLAN_POINT', NULL, 1000, 1500, 100.00);
 
 -- --------------------------------------------------------
 

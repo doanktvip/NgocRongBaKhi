@@ -61,7 +61,7 @@ class RankingController extends Controller
 
         $user        = auth();
         $myAccountId = ($user && !is_admin()) ? (int) ($user['id'] ?? 0) : 0;
-        $myClanId    = ($myAccountId > 0 && $tab === 'clan') ? RankingRepository::getMyClanId($selectedServerId, $myAccountId) : 0;
+        $myClanId    = ($myAccountId > 0 && $tab === 'clan') ? RankingRepository::getMyClanId($selectedServerId, $myAccountId) : -1;
         $myRank      = $myAccountId > 0
             ? RankingRepository::findMyRank($tab, $selectedServerId, $dungeon, $myAccountId, $allRows, $myClanId)
             : null;

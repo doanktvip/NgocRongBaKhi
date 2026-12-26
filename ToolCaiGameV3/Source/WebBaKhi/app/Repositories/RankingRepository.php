@@ -156,17 +156,17 @@ class RankingRepository
             try {
                 if ($dungeon === 'power') {
                     $stmt = $pdo->prepare(
-                        'SELECT id, NAME AS name, LEVEL AS level, power_point, clan_point,
+                        'SELECT id, NAME AS name, LEVEL AS level, power_point, capsule_clan,
                                 img_id, members, max_member, create_time
                          FROM clan
                          ORDER BY LEVEL DESC, power_point DESC, id ASC
                          LIMIT ?'
                     );
                 } else {
-                    $levelPath = '$.' . $dungeon . '.level';
-                    $timePath = '$.' . $dungeon . '.time';
+                    $levelPath = '$.' . $dungeon . '.level_done';
+                    $timePath = '$.' . $dungeon . '.time_done';
                     $stmt = $pdo->prepare(
-                        "SELECT id, NAME AS name, LEVEL AS level, power_point, clan_point,
+                        "SELECT id, NAME AS name, LEVEL AS level, power_point, capsule_clan,
                                 img_id, members, max_member,
                                CAST(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(dungeon_data, '{$levelPath}')), '0') AS UNSIGNED) AS dungeon_level,
                                CAST(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(dungeon_data, '{$timePath}')), '0') AS UNSIGNED) AS dungeon_time
@@ -285,17 +285,18 @@ class RankingRepository
     public static function getMyClanId(int $serverId, int $accountId): int
     {
         if ($accountId <= 0) {
-            return 0;
+            return -1;
         }
         $res = self::rememberWithTtl("my_clan_s{$serverId}_u{$accountId}", 120, static function () use ($serverId, $accountId): array {
             $pdo = Database::serverConnection($serverId);
             $stmt = $pdo->prepare('SELECT clan_id FROM player WHERE account_id = ? LIMIT 1');
             $stmt->execute([$accountId]);
-            $cid = (int) ($stmt->fetchColumn() ?: 0);
+            $raw = $stmt->fetchColumn();
+            $cid = $raw === false ? -1 : (int) $raw;
             return ['clan_id' => $cid];
         });
 
-        return (int) ($res['clan_id'] ?? 0);
+        return isset($res['clan_id']) ? (int) $res['clan_id'] : -1;
     }
 
     /**
@@ -308,19 +309,19 @@ class RankingRepository
         string $dungeon,
         int $accountId,
         array $allRows,
-        int $myClanId = 0
+        int $myClanId = -1
     ): ?array {
         if ($accountId <= 0) {
             return null;
         }
-        if ($tab === 'clan' && $myClanId <= 0) {
+        if ($tab === 'clan' && $myClanId < 0) {
             return null;
         }
 
         foreach ($allRows as $idx => $row) {
             $match = match ($tab) {
                 'topup' => (int) ($row['id'] ?? 0) === $accountId,
-                'clan'  => (int) ($row['id'] ?? 0) === $myClanId,
+                'clan'  => isset($row['id']) && (int) $row['id'] === $myClanId,
                 default => (int) ($row['account_id'] ?? 0) === $accountId,
             };
             if ($match) {
@@ -353,14 +354,22 @@ class RankingRepository
 
             if ($tab === 'clan') {
                 $pdo = Database::serverConnection($serverId);
-                $stmt = $pdo->prepare('SELECT id, NAME AS name, LEVEL AS level, power_point, clan_point FROM clan WHERE id = ? LIMIT 1');
+                $stmt = $pdo->prepare('SELECT id, NAME AS name, LEVEL AS level, power_point, capsule_clan FROM clan WHERE id = ? LIMIT 1');
                 $stmt->execute([$myClanId]);
                 $me = $stmt->fetch();
                 if (!$me) {
                     return [];
                 }
-                $cntStmt = $pdo->prepare('SELECT COUNT(*) + 1 FROM clan WHERE power_point > ?');
-                $cntStmt->execute([(int) ($me['power_point'] ?? 0)]);
+                $myLevel = (int) ($me['level'] ?? 0);
+                $myPower = (int) ($me['power_point'] ?? 0);
+                $myId = (int) ($me['id'] ?? $myClanId);
+                $cntStmt = $pdo->prepare(
+                    'SELECT COUNT(*) + 1 FROM clan
+                     WHERE LEVEL > ?
+                        OR (LEVEL = ? AND power_point > ?)
+                        OR (LEVEL = ? AND power_point = ? AND id < ?)'
+                );
+                $cntStmt->execute([$myLevel, $myLevel, $myPower, $myLevel, $myPower, $myId]);
                 return ['rank' => (int) $cntStmt->fetchColumn(), 'row' => $me, 'in_top' => false];
             }
 

@@ -157,7 +157,7 @@ $baseUrl   = $buildUrl([]);
                                     if ($tab === 'topup') {
                                         $isMe = (int) ($row['id'] ?? 0) === (int) $myAccountId;
                                     } elseif ($tab === 'clan') {
-                                        $isMe = !empty($myClanId) && (int) ($row['id'] ?? 0) === (int) $myClanId;
+                                        $isMe = isset($myClanId) && (int) $myClanId >= 0 && isset($row['id']) && (int) $row['id'] === (int) $myClanId;
                                     } else {
                                         $isMe = (int) ($row['account_id'] ?? 0) === (int) $myAccountId;
                                     }

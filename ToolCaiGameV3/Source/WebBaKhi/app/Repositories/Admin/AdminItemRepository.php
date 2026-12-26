@@ -280,21 +280,6 @@ class AdminItemRepository
             );
             $stmt->execute([$id]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
-            if ($row) {
-                return $row;
-            }
-        } catch (\Throwable $e) {
-            // Fallback sang nrobakhi_common.flag_bag bên dưới
-        }
-        try {
-            $stmt = $pdo->prepare(
-                "SELECT fb.id, fb.icon_data, COALESCE(cf.name, '') AS name, COALESCE(cf.icon_id, -1) AS icon_id
-                 FROM nrobakhi_common.flag_bag fb
-                 LEFT JOIN nrobakhi_common.clan_flag cf ON cf.flag_bag_id = fb.id
-                 WHERE fb.id = ? LIMIT 1"
-            );
-            $stmt->execute([$id]);
-            $row = $stmt->fetch(PDO::FETCH_ASSOC);
             return $row ?: null;
         } catch (\Throwable $e) {
             return null;

@@ -16,6 +16,7 @@ $rewardBadgeStyle = [
     'GEM'          => 'background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.4);',
     'RUBY'         => 'background:rgba(236,72,153,.18);color:#f9a8d4;border:1px solid rgba(236,72,153,.4);',
     'CAPSULE_BANG' => 'background:rgba(59,130,246,.18);color:#93c5fd;border:1px solid rgba(59,130,246,.45);',
+    'CLAN_POINT'   => 'background:rgba(6,182,212,.18);color:#67e8f9;border:1px solid rgba(6,182,212,.45);',
     'ITEM'         => 'background:rgba(168,85,247,.18);color:#d8b4fe;border:1px solid rgba(168,85,247,.45);',
 ];
 

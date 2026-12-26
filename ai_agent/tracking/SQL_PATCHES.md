@@ -6,6 +6,18 @@
 
 ## Bản vá đang chờ gộp
 
+### [2026-12-26] Bổ sung `reward_type = 'CLAN_POINT'` cho bảng `daily_task_reward` (`nrobakhi_common`)
+- **File migration:** `ToolCaiGameV3/Source/NroBaKhi/sql/migrations/04_add_clan_point_daily_reward.sql`
+  - Mở rộng ENUM `daily_task_reward.reward_type` thêm `'CLAN_POINT'` (cộng trực tiếp `clan.power_point` trong `nrobakhi_sv1`).
+  - Seed idempotent 5 dòng thưởng `CLAN_POINT` (`item_id = NULL`, `rate = 100.00`) cho nhiệm vụ `CLAN` độ khó `1..5` (`50..100`, `100..200`, `250..400`, `500..800`, `1000..1500`).
+- **Rollback:**
+  ```sql
+  DELETE FROM `daily_task_reward` WHERE `reward_type` = 'CLAN_POINT';
+  ALTER TABLE `daily_task_reward`
+    MODIFY COLUMN `reward_type`
+      ENUM('GOLD','GEM','RUBY','CAPSULE_BANG','ITEM') NOT NULL;
+  ```
+
 ### [2026-12-25] Chuẩn hóa `side_task_template`, `clan_task_template` và tạo bảng `daily_task_reward` (`nrobakhi_common`)
 - **File migration:** `ToolCaiGameV3/Source/NroBaKhi/sql/migrations/03_daily_and_clan_tasks_rewards.sql`
   - Làm lại `clan_task_template` (4 dòng chuẩn `id = 0..3`: `PICK_GOLD`, `KILL_MOB`, `KILL_BOSS`, `DONATE_PEA`, có `objective_type` và `is_active`).

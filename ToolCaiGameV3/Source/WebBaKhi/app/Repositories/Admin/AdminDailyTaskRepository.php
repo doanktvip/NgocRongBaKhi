@@ -40,6 +40,7 @@ class AdminDailyTaskRepository
         'GEM'          => 'Ngọc xanh',
         'RUBY'         => 'Hồng ngọc',
         'CAPSULE_BANG' => 'Capsule Bang',
+        'CLAN_POINT'   => 'Điểm Clan (Power Point)',
         'ITEM'         => 'Vật phẩm',
     ];
 

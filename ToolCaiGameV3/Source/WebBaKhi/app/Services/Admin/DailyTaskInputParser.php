@@ -32,19 +32,17 @@ class DailyTaskInputParser
         $levels = [];
         for ($lv = 1; $lv <= 5; $lv++) {
             $key = 'max_count_lv' . $lv;
+            $lvName = AdminDailyTaskRepository::DIFFICULTY_LEVELS[$lv];
             $raw = trim((string) ($input[$key] ?? ''));
             if (preg_match('/^(\d+)-(\d+)$/', $raw, $m) !== 1) {
-                $lvName = AdminDailyTaskRepository::DIFFICULTY_LEVELS[$lv] ?? ("Lv{$lv}");
                 return ['error' => "Khoảng mục tiêu {$lvName} ({$key}) phải đúng định dạng min-max (ví dụ: 50-150)."];
             }
             $minVal = (int) $m[1];
             $maxVal = (int) $m[2];
             if ($minVal < 1) {
-                $lvName = AdminDailyTaskRepository::DIFFICULTY_LEVELS[$lv] ?? ("Lv{$lv}");
                 return ['error' => "Giá trị tối thiểu của {$lvName} ({$key}) phải >= 1."];
             }
             if ($maxVal < $minVal) {
-                $lvName = AdminDailyTaskRepository::DIFFICULTY_LEVELS[$lv] ?? ("Lv{$lv}");
                 return ['error' => "Giá trị tối đa của {$lvName} ({$key}) phải >= giá trị tối thiểu."];
             }
             $levels[$key] = "{$minVal}-{$maxVal}";
